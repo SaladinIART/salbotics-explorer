@@ -15,3 +15,6 @@ cad/robot/out/mesh_*.json
 
 # B-3 product build output (built from the repo, never committed)
 product/bench_guide/out/
+# B-4 private business records (customer data, never committed)
+[removed: business detail]
+product/characterization_service/jobs.csv
