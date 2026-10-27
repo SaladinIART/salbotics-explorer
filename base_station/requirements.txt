@@ -1,1 +1,4 @@
 pytest>=8
+mujoco>=3.2
+numpy
+matplotlib
