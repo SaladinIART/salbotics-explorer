@@ -32,3 +32,4 @@ python sim/leg_torque_screen.py # Calculated quasi-static torque screen (CP-6 in
 - Wheel = velocity actuator with 0.2 N·m cap (Assumption, N20 has no datasheet).
 - Contact model is MuJoCo soft contact. Turning needs a 0.25 ms timestep (at 1 ms, μ = 0.3 turned the wrong way; D-007).
 - Pending for CP-7 completion: one-leg sim vs bench comparison once CP-4 data exists.
+

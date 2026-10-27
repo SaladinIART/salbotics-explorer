@@ -20,3 +20,4 @@ product/bench_guide/out/
 product/characterization_service/jobs.csv
 product/workshop/feedback.csv
 cad/testbed/out/mesh_*.json
+sim/out/testbed_b.xml
