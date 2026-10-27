@@ -12,3 +12,6 @@ cad/bench_rig/out/mesh.json
 cad/wheel_leg/out/mesh.json
 sim/out/testbed.xml
 cad/robot/out/mesh_*.json
+
+# B-3 product build output (built from the repo, never committed)
+product/bench_guide/out/
