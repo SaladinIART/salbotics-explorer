@@ -1,0 +1,9 @@
+.pio/
+.vscode/
+__pycache__/
+*.pyc
+.venv/
+*.FCBak
+*.FCStd1
+.DS_Store
+Thumbs.db
