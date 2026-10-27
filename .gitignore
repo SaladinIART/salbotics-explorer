@@ -9,3 +9,4 @@ __pycache__/
 Thumbs.db
 firmware/src/secrets.h
 cad/bench_rig/out/mesh.json
+cad/wheel_leg/out/mesh.json
