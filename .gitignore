@@ -8,3 +8,4 @@ __pycache__/
 .DS_Store
 Thumbs.db
 firmware/src/secrets.h
+cad/bench_rig/out/mesh.json
