@@ -7,3 +7,4 @@ __pycache__/
 *.FCStd1
 .DS_Store
 Thumbs.db
+firmware/src/secrets.h

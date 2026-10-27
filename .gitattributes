@@ -4,3 +4,4 @@
 *.stl binary
 *.png binary
 *.pdf binary
+*.gz binary

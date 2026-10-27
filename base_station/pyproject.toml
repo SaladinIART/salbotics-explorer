@@ -1,0 +1,9 @@
+[project]
+name = "testbed-base"
+version = "0.1.0"
+description = "the earlier test bed base-station tools (telemetry logger, commands, simulated robot)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
