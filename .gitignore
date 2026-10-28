@@ -21,3 +21,6 @@ product/characterization_service/jobs.csv
 product/workshop/feedback.csv
 cad/testbed/out/mesh_*.json
 sim/out/testbed_b.xml
+# FreeCAD backups and the views log
+*.FCBak
+cad/views/freecad_views.log
