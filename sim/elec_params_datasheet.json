@@ -1,0 +1,33 @@
+{
+  "_comment": "CP-R3 electrical model parameters, datasheet/seller values. Evidence label: Assumption (seller labels, no manufacturer datasheet). CP-R8 replaces this file with a bench fit from CP-4 (same keys).",
+  "evidence_label": "Assumption",
+  "servo_MG946R": {
+    "rail_v": 6.0,
+    "stall_torque_nm": 1.274,
+    "stall_current_a": 2.5,
+    "no_load_speed_rad_s": 6.16,
+    "no_load_current_a": 0.15,
+    "quiescent_current_a": 0.01,
+    "_sources": {
+      "stall_torque_nm": "seller label 13 kg*cm at 6 V (docs/TESTBED_PLAN.md, D-010)",
+      "stall_current_a": "Assumption, same as sim/power_budget.py servo_stall_a",
+      "no_load_speed_rad_s": "seller label 0.17 s/60 deg at 6 V",
+      "no_load_current_a": "Assumption, typical metal-gear standard servo while moving unloaded",
+      "quiescent_current_a": "Assumption, control electronics idle"
+    }
+  },
+  "motor_N20_85rpm": {
+    "rail_v": 6.0,
+    "stall_torque_nm": 0.2,
+    "stall_current_a": 0.6,
+    "no_load_speed_rad_s": 8.9,
+    "no_load_current_a": 0.06,
+    "quiescent_current_a": 0.0,
+    "_sources": {
+      "stall_torque_nm": "Assumption, same as sim wheel_torque_limit_nm",
+      "stall_current_a": "Assumption, typical 6 V N20 gearmotor",
+      "no_load_speed_rad_s": "Cytron listing 85 rpm at 6 V",
+      "no_load_current_a": "Assumption, typical 6 V N20 gearmotor"
+    }
+  }
+}
