@@ -3,3 +3,5 @@ mujoco>=3.2
 numpy
 matplotlib
 reportlab>=4
+pyserial>=3.5        # X1 servo bus (BSD-3-Clause)
+minimalmodbus>=2.1   # Variant B test axis only (Apache-2.0)
