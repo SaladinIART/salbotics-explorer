@@ -34,7 +34,8 @@
   ],
   "bends_ok": true,
   "hole_to_bend_min_mm": {
-    "face": "side",
+    "face": "side_L",
+    "what": "wire window",
     "edge_to_bend_mm": 6.0
   },
   "holes_ok": true,

@@ -30,6 +30,8 @@
     "_evidence": "Assumption: common press-brake practice for 2 mm mild steel with a 12 mm V-die; the steel shop confirms at CP-3",
     "thickness_mm": 2.0,
     "inner_bend_radius_mm": 2.0,
+    "k_factor": 0.38,
+    "_k_note": "Assumption for air bending 2 mm mild steel with inner radius = thickness; the shop re-unfolds with its own bend deduction. Outside dimensions on the drawing are the ones that matter.",
     "min_flange_mm": 10.0,
     "min_hole_to_bend_mm": 6.0,
     "_hole_rule": "hole edge at least 2 x thickness + bend radius from the bend tangent line, so the hole does not stretch",

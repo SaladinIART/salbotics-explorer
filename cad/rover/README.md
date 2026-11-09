@@ -34,3 +34,17 @@ python sim/rover_sizing.py
 - Mass: steel body 1,516 g, robot 2,309 g. CP-1's panel estimate (1,214 g body) was 25 % light; the sizing now uses
   the CAD mass (`rover.json` body.cad_mass_g), and CAD and sizing agree within 0.5 %.
 - Centre of mass: x -0.2 mm, y -1.2 mm, z 37.9 mm (within 10 % of wheelbase and track from the middle).
+
+## Quote pack for the steel shop (CP-3)
+
+```
+python cad/rover/quote_pack.py      # after build_rover.py
+```
+
+`out/quote/`: `tray_flat.dxf`, `deck_flat.dxf` (layer CUT = laser, layer BEND = bend lines), `tray.step`,
+`deck.step`, `rover_steel_drawing.pdf` (3 pages, PNG previews `drawing_p1..3.png`), `flat_checks.json`.
+Flat pattern: inside face up, all bends UP 90°, K = 0.38 (bend allowance 4.34 mm). Holes and slots come from
+`features.py`, which `build_rover.py` also uses, so the drawing and the 3D model cannot drift apart.
+Quote request text (English and Malay): `product/rover/QUOTE_REQUEST.md`.
+
+![tray flat pattern](out/quote/drawing_p1.png)

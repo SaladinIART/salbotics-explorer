@@ -16,11 +16,15 @@ Board sizes and masses are Assumptions from rover.json until CP-4 picks the part
 """
 import json
 import math
+import sys
 from itertools import combinations
 from pathlib import Path
 
 import FreeCAD as App
 import Part
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import features as FT  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
@@ -41,7 +45,6 @@ M3 = 3.2
 WHEEL_R = D["wheel_diameter_mm"] / 2
 AXLE_Z = WHEEL_R
 AX = MM["axle_x_mm"]
-LIP_BOLT_Y = 70.0                             # deck-to-lip bolt line, 6.4 mm from the lip bend
 STEEL = SPEC["materials"][B["material"]]["density_g_cm3"] / 1000.0   # g per mm3
 
 
@@ -98,59 +101,38 @@ def build_tray():
                       "flange_mm": ZTOP - Z0})
     tray = parts[0].fuse(parts[1:]).removeSplitter()
 
-    # --- holes: (shape, face, distance from the nearest bend tangent line to the hole edge)
-    def add(shape, face, edge_to_bend):
-        holes.append({"face": face, "edge_to_bend_mm": round(edge_to_bend, 2)})
-        return shape
-    cutters = []
-    for sy in (1, -1):                               # side walls: motor boss holes, motor screws, wire window
-        y0 = HY - T if sy > 0 else -HY
-        for sx in (1, -1):
-            x = sx * AX
-            cutters.append(add(cyl(MM["output_boss_diameter_mm"] / 2 + 0.5, T, (x, y0, AXLE_Z), (0, 1, 0)),
-                               "side", AXLE_Z - (MM["output_boss_diameter_mm"] / 2 + 0.5) - zb))
-            for dx in (-MM["face_hole_spacing_mm"] / 2, MM["face_hole_spacing_mm"] / 2):
-                cutters.append(add(cyl(M3 / 2, T, (x + dx, y0, AXLE_Z), (0, 1, 0)), "side",
-                                   AXLE_Z - M3 / 2 - zb))
-        cutters.append(add(stadium(0.0, 40.0, 100.0, 22.0, y0, T), "side",
-                           min(40.0 - 11.0 - zb, zl - (40.0 + 11.0))))
-    for sx, name in ((1, "front"), (-1, "rear")):     # end walls: pack grid (rear: switch cut-out instead of 2 holes)
-        x0 = HX - T if sx > 0 else -HX
-        for y in [PITCH * k for k in range(-3, 4)]:
-            for z in (30.0, 50.0):
-                if name == "rear" and abs(y + 40.0) < 1:
-                    continue
-                cutters.append(add(cyl(M3 / 2, T, (x0, y, z), (1, 0, 0)), name,
-                                   min(z - M3 / 2 - zb, ye - (abs(y) + M3 / 2))))
-        if name == "rear":
-            cutters.append(add(box(x0, -40.0 - 9.5, 40.0 - 6.5, T, 19.0, 13.0), "rear_switch", 40.0 - 6.5 - zb))
-    for x in [PITCH * k for k in range(-2, 3)]:      # floor: electronics grid
-        for y in [PITCH * k for k in range(-3, 4)]:
-            cutters.append(add(cyl(M3 / 2, T, (x, y, Z0), (0, 0, 1)), "floor",
-                               min(xf - abs(x), yf - abs(y)) - M3 / 2))
-    for sx in (1, -1):                               # floor: motor wire slots
-        cutters.append(add(box(sx * 50.0 - 6.0, -30.0, Z0, 12.0, 60.0, T), "floor", xf - 56.0))
-    for sy in (1, -1):                               # lips: deck bolts
-        for x in (-80.0, -40.0, 0.0, 40.0, 80.0):
-            cutters.append(add(cyl(M3 / 2, T, (x, sy * LIP_BOLT_Y, ZTOP - T), (0, 0, 1)), "lip",
-                               yf - LIP_BOLT_Y - M3 / 2))
-    tray = tray.cut(Part.makeCompound(cutters))
+    holes = [{"face": f["face"], "what": f["what"], "edge_to_bend_mm": round(FT.edge_to_bend(f, SPEC), 2)}
+             for f in FT.tray_features(SPEC)]
+    tray = tray.cut(Part.makeCompound([cutter(f) for f in FT.tray_features(SPEC)]))
     return tray, bends, holes
+
+
+def cutter(f):
+    """3D cutting shape for a feature from features.py (through the sheet thickness)."""
+    face, kind = f["face"], f["kind"]
+    if face in ("floor", "deck") or face.startswith("lip"):
+        z0 = {"floor": Z0, "deck": ZTOP}.get(face, ZTOP - T)
+        if kind == "circle":
+            return cyl(f["d"] / 2, T, (f["x"], f["y"], z0), (0, 0, 1))
+        return box(f["x"] - f["w"] / 2, f["y"] - f["h"] / 2, z0, f["w"], f["h"], T)
+    if face.startswith("side"):
+        y0 = HY - T if face == "side_L" else -HY
+        if kind == "circle":
+            return cyl(f["d"] / 2, T, (f["x"], y0, f["z"]), (0, 1, 0))
+        if kind == "slot":
+            return stadium(f["x"], f["z"], f["len"], f["h"], y0, T)
+        return box(f["x"] - f["w"] / 2, y0, f["z"] - f["h"] / 2, f["w"], T, f["h"])
+    x0 = HX - T if face == "front" else -HX
+    if kind == "circle":
+        return cyl(f["d"] / 2, T, (x0, f["y"], f["z"]), (1, 0, 0))
+    return box(x0, f["y"] - f["w"] / 2, f["z"] - f["h"] / 2, T, f["w"], f["h"])
 
 
 def build_deck():
     deck = box(-HX, -HY, ZTOP, L, W, T)
-    cutters, grid = [cyl(12.0, T, (0, 0, ZTOP), (0, 0, 1))], []
-    for x in [PITCH * k for k in range(-5, 6)]:
-        for y in [PITCH * k for k in range(-3, 4)]:
-            if math.hypot(x, y) < 15.0:
-                continue
-            cutters.append(cyl(M3 / 2, T, (x, y, ZTOP), (0, 0, 1)))
-            grid.append((x, y))
-    for sy in (1, -1):
-        for x in (-80.0, -40.0, 0.0, 40.0, 80.0):
-            cutters.append(cyl(M3 / 2, T, (x, sy * LIP_BOLT_Y, ZTOP), (0, 0, 1)))
-    return deck.cut(Part.makeCompound(cutters)), grid
+    feats = FT.deck_features(SPEC)
+    grid = [(f["x"], f["y"]) for f in feats if f["what"] == "pack grid M3"]
+    return deck.cut(Part.makeCompound([cutter(f) for f in feats])), grid
 
 
 # ---------------------------------------------------------------- bought parts (simple shapes)
@@ -272,6 +254,9 @@ def main():
     doc.recompute()
     doc.saveAs(str(OUT / "rover_base.FCStd"))
     Part.makeCompound(list(shapes.values())).exportStep(str(OUT / "rover_base.step"))
+    (OUT / "quote").mkdir(exist_ok=True)              # bent steel parts on their own, for the steel shop (CP-3)
+    shapes["tray"].exportStep(str(OUT / "quote" / "tray.step"))
+    shapes["deck"].exportStep(str(OUT / "quote" / "deck.step"))
     (OUT / "rover_checks.json").write_text(json.dumps(c, indent=2), encoding="utf-8")
     write_viewer(shapes)
     print(json.dumps({k: c[k] for k in ("sheet_solids", "overlaps_mm3", "bends_ok", "holes_ok", "hole_to_bend_min_mm", "grid_ok",

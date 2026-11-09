@@ -65,8 +65,19 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   least 3 shops (Lasertec, Toyomi, Oh Tung Sang, Sunlink, Kitsumetal).
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: files done 2026-11-09; waiting for the owner to send them to 3 shops
+- Model used: opus-5.5 (Claude Code)
+- Results (`cad/rover/quote_pack.py`, `cad/rover/features.py`, `cad/rover/out/quote/`, `product/rover/QUOTE_REQUEST.md`):
+  - `tray_flat.dxf` (flat 292.7 x 275.3 mm, 88 cut-outs, 6 bend lines on layer BEND) and `deck_flat.dxf`
+    (210 x 164 mm, 87 holes); both re-imported in FreeCAD at the right size.
+  - `rover_steel_drawing.pdf`: tray flat pattern with bend lines and directions, cut-out table and notes (material,
+    finish, tolerances, K = 0.38, gooseneck question); deck; bent sections with outside dimensions.
+  - `tray.step`, `deck.step` for shops that unfold themselves.
+  - Flat mass within 0.7 % of the CAD mass. Holes and slots now come from one shared list (`features.py`) used by
+    both the 3D CAD and the flat patterns.
+  - Quote request in English and Malay, for 1, 10 and 50 sets, powder coat and zinc priced separately, with a log
+    table for replies.
+  - Before sending: check the motor screw spacing (17 mm) and boss hole (8 mm) against the motor chosen in CP-4.
 
 ### CP-4: Electronics and power BOM
 - Goal: the base's electronics, priced from Malaysian sellers.

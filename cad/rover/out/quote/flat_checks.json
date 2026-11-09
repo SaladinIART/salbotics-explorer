@@ -1,0 +1,28 @@
+{
+  "bend_allowance_mm": 4.335,
+  "k_factor": 0.38,
+  "tray_flat_size_mm": [
+    292.67,
+    275.34
+  ],
+  "deck_flat_size_mm": [
+    210.0,
+    164.0
+  ],
+  "tray_flat_mass_g": 987.0,
+  "tray_cad_mass_g": 993.6,
+  "deck_flat_mass_g": 522.7,
+  "deck_cad_mass_g": 522.7,
+  "tray_features": 88,
+  "deck_features": 87,
+  "all_features_inside_outline": true,
+  "outside_dims_mm": {
+    "length": 210.0,
+    "width": 164.0,
+    "wall_height_from_floor_underside": 45.0,
+    "lip": 18.0
+  },
+  "tray_mass_diff_pct": -0.66,
+  "deck_mass_diff_pct": 0.0,
+  "flat_matches_cad": true
+}
