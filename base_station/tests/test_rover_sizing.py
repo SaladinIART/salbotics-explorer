@@ -65,3 +65,13 @@ def test_run_sizes_on_the_heaviest_config_and_fuse_covers_peak():
         assert e["runtime_h"] > 0
         assert e["logic_regulator_load_fraction"] < 1.0
     assert res["forklift_tipping"]["static_margin"] > 1.0
+
+
+def test_cad_body_mass_used_and_scaled_by_material():
+    spec = copy.deepcopy(rs.SPEC)
+    spec["body"]["cad_mass_g"] = 1000.0
+    assert rs.cad_body_mass_g(spec) == pytest.approx(1000.0)
+    # 3 mm aluminium vs 2 mm steel: (3 x 2.70) / (2 x 7.85)
+    assert rs.cad_body_mass_g(spec, "aluminium_3mm") == pytest.approx(1000.0 * 8.1 / 15.7)
+    del spec["body"]["cad_mass_g"]
+    assert rs.cad_body_mass_g(spec) == pytest.approx(rs.body_mass_g(spec))

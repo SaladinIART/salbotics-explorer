@@ -1,0 +1,70 @@
+{
+  "overlaps_mm3": {},
+  "bends": [
+    {
+      "name": "floor_to_side_L",
+      "inner_radius": 2.0,
+      "flange_mm": 45.0
+    },
+    {
+      "name": "side_to_lip_L",
+      "inner_radius": 2.0,
+      "flange_mm": 18.0
+    },
+    {
+      "name": "floor_to_side_R",
+      "inner_radius": 2.0,
+      "flange_mm": 45.0
+    },
+    {
+      "name": "side_to_lip_R",
+      "inner_radius": 2.0,
+      "flange_mm": 18.0
+    },
+    {
+      "name": "floor_to_front",
+      "inner_radius": 2.0,
+      "flange_mm": 45.0
+    },
+    {
+      "name": "floor_to_rear",
+      "inner_radius": 2.0,
+      "flange_mm": 45.0
+    }
+  ],
+  "bends_ok": true,
+  "hole_to_bend_min_mm": {
+    "face": "side",
+    "edge_to_bend_mm": 6.0
+  },
+  "holes_ok": true,
+  "deck_grid_pitch_mm": 20.0,
+  "deck_grid_holes": 76,
+  "grid_ok": true,
+  "ground_clearance_mm": 16.0,
+  "wheels_on_ground": true,
+  "track_mm": 200.0,
+  "wheelbase_mm": 150.0,
+  "geometry_matches_spec": true,
+  "sheet_solids": {
+    "tray": 1,
+    "deck": 1
+  },
+  "mass_g": {
+    "tray": 993.6,
+    "deck": 522.7,
+    "body_cad": 1516.4,
+    "body_cp1": 1516.4,
+    "robot_cad": 2309.4,
+    "robot_cp1": 2297.4,
+    "robot_diff_pct": 0.5
+  },
+  "mass_within_10pct": true,
+  "com_mm": [
+    -0.2,
+    -1.2,
+    37.9
+  ],
+  "com_within_10pct": true,
+  "all_pass": true
+}

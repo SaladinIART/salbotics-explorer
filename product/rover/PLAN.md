@@ -47,8 +47,16 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   mass from CAD within 10 % of CP-1; pack hole grid matches `rover.json`; render and 3D viewer data.
 - Recommended model: sonnet-4-6 high
 - Token estimate: about 90k (approximate)
-- Status: todo
-- Model used: —
+- Status: done 2026-11-09
+- Model used: opus-5.5 (Claude Code)
+- Results (`cad/rover/build_rover.py`, `cad/rover/out/rover_checks.json`, `cad/rover/README.md`):
+  - Tray (one bent sheet, 994 g) + top deck (523 g); bends inner radius 2 mm, flanges 18-45 mm, holes at least
+    6.0 mm from bends; no overlaps; pack grid 20 mm (73 deck holes); ground clearance 16 mm (lowered from 18 mm so
+    the motors clear the floor bend).
+  - Mass: CP-1's estimate was 25 % light on the body (1,214 g vs 1,516 g CAD), so the robot was 15.8 % over. Fixed by
+    feeding the CAD mass back into the sizing: CAD and sizing now agree within 0.5 %. New motor requirement:
+    at least 5.1 kg·cm stall and 210 rpm no-load at 7.2 V (was 4.6 kg·cm).
+  - Centre of mass within 1.2 mm of the middle. 3D viewer: [removed link]
 
 ### CP-3: Quote pack for steel shops
 - Goal: everything a Malaysian shop needs to quote: flat patterns and a drawing.

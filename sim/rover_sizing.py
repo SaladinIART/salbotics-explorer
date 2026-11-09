@@ -46,10 +46,21 @@ def body_mass_g(spec=SPEC, material: str | None = None) -> float:
     return total
 
 
+def cad_body_mass_g(spec=SPEC, material: str | None = None) -> float:
+    """Body mass from CAD when CP-2 has written it (other materials scaled by thickness x density), else the
+    panel estimate."""
+    cad = spec["body"].get("cad_mass_g")
+    if cad is None:
+        return body_mass_g(spec, material)
+    base = spec["materials"][spec["body"]["material"]]
+    mat = spec["materials"][material or spec["body"]["material"]]
+    return cad * (mat["thickness_mm"] * mat["density_g_cm3"]) / (base["thickness_mm"] * base["density_g_cm3"])
+
+
 def masses(packs: list[str], spec=SPEC, material: str | None = None) -> dict:
     d, e, b, pk = spec["drive"], spec["electronics"], spec["battery"], spec["packs"]
     parts = {
-        "body": body_mass_g(spec, material),
+        "body": cad_body_mass_g(spec, material),
         "motors": 4 * d["motor_mass_g"],
         "wheels": 4 * d["wheel_mass_g"],
         "battery": b["series"] * b["cell_mass_g"] + b["holder_mass_g"],
@@ -163,7 +174,7 @@ def forklift_tipping(total_g_without_load: float, spec=SPEC) -> dict:
 def material_compare(spec=SPEC) -> dict:
     out = {}
     for mat in (k for k in spec["materials"] if not k.startswith("_")):
-        body = body_mass_g(spec, mat)
+        body = cad_body_mass_g(spec, mat)
         tot = masses(["forklift", "forklift_load"], spec, mat)["total_g"]
         out[mat] = {"body_g": round(body, 1), "robot_forklift_loaded_g": tot,
                     "required_stall_torque_kgcm": requirement(tot, spec)["required_stall_torque_kgcm"]}

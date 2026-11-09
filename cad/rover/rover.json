@@ -21,7 +21,32 @@
       {"name": "top_deck_pack_plate", "w": 210.0, "h": 164.0, "count": 1, "cutout_fraction": 0.35},
       {"name": "motor_bracket_L", "w": 25.0, "h": 70.0, "count": 4, "cutout_fraction": 0.10}
     ],
-    "_cutout_note": "Cutout fractions are Assumptions: wheel and wire passes, grid holes, lightening slots. CP-2 replaces them with CAD areas."
+    "_cutout_note": "Cutout fractions are Assumptions: wheel and wire passes, grid holes, lightening slots. CP-2 replaces them with CAD areas.",
+    "cad_mass_g": 1516.4,
+    "_cad_note": "Calculated from CAD volume x density (cad/rover/out/rover_checks.json, CP-2, tray 993.6 g + deck 522.7 g). sim/rover_sizing.py uses this instead of the panel estimate when present."
+  },
+
+  "sheet": {
+    "_evidence": "Assumption: common press-brake practice for 2 mm mild steel with a 12 mm V-die; the steel shop confirms at CP-3",
+    "thickness_mm": 2.0,
+    "inner_bend_radius_mm": 2.0,
+    "min_flange_mm": 10.0,
+    "min_hole_to_bend_mm": 6.0,
+    "_hole_rule": "hole edge at least 2 x thickness + bend radius from the bend tangent line, so the hole does not stretch",
+    "ground_clearance_mm": 16.0,
+    "lip_flange_mm": 18.0,
+    "corner_gap_mm": 1.0
+  },
+
+  "motor_mount": {
+    "_evidence": "Assumption for JGA25-370 class; check against the bought motor before CP-3 sends drawings",
+    "gearbox_diameter_mm": 25.0,
+    "face_hole_spacing_mm": 17.0,
+    "face_hole": "M3",
+    "output_boss_diameter_mm": 7.0,
+    "shaft_diameter_mm": 4.0,
+    "axle_x_mm": 75.0,
+    "hub_gap_mm": 5.0
   },
 
   "materials": {
