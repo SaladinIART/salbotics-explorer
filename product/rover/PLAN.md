@@ -234,8 +234,9 @@ as an Assumption and CP-R3 checks them against the set when it arrives.
   outside dimensions; flat mass within 2 % of CAD; `QUOTE_REQUEST.md` updated (parts per set, 1 / 10 / 50 sets).
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-09). Flat mass within 0.71 % of CAD (plate -0.26 %, deck -0.01 %, bracket -0.71 %);
+  holes keep 6.4 mm from bends and edges; 4-page PDF; quote request v2 with 1 / 10 / 50 sets.
+- Model used: opus-5-5
 
 ### CP-R3: Hardware list and budget
 - Goal: count every bolt, nut, washer and standoff and update the parts list.

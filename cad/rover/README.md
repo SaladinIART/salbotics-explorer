@@ -51,5 +51,12 @@ washers, about 105 g (`out/rover_checks.json` hardware_counts).
 Assumptions to confirm (CP-R3): bolt lengths in the set, M3 hardware sizes, board hole patterns (the ESP32-S3
 DevKitC-1 has no mounting holes), the motor's face screw depth (M3 x 8 goes 4.7 mm in).
 
-The old bent-tray quote pack in `out/quote/` (tray_flat.dxf, tray.step, rover_steel_drawing.pdf) is superseded;
-CP-R2 replaces it. `out/quote/plate.step`, `deck.step` and `bracket.step` are the new parts.
+## Steel quote pack (CP-R2)
+
+    python cad/rover/quote_pack.py
+
+Writes `out/quote/`: `plate_flat.dxf`, `deck_flat.dxf`, `bracket_flat.dxf` (layer CUT = laser, layer BEND = bend
+lines), `rover_steel_drawing.pdf` (p1 plate, p2 deck, p3 L-bracket, p4 bent outside dimensions) and
+`flat_checks.json`. Run `build_rover.py` first: the flat masses are checked against its CAD masses (within 2 %).
+Per set: 1 plate (296.7 x 164 flat, 2 bends), 1 deck (224 x 164), 4 identical L-brackets (40 x 58.3 flat, 1 bend).
+K = 0.38, bend allowance 4.34 mm. The shop's email is in `product/rover/QUOTE_REQUEST.md`.

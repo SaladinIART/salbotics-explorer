@@ -1,20 +1,24 @@
-"""Steel-shop quote pack for the rover body, CP-3 of product/rover/PLAN.md (D-021).
+"""Steel-shop quote pack v2 for the two-deck rover body, CP-R2 of product/rover/PLAN.md (D-022).
 
     python cad/rover/quote_pack.py
 Reads cad/rover/rover.json and cad/rover/features.py (the same holes as the 3D CAD). Writes cad/rover/out/quote/:
-    tray_flat.dxf, deck_flat.dxf    flat patterns in mm. Layer CUT = laser profile and holes; layer BEND = bend
-                                    centre lines (not cut)
-    rover_steel_drawing.pdf         page 1 tray flat pattern, page 2 deck, page 3 bent parts with outside dimensions
-    flat_checks.json                flat sizes, bend allowance, flat mass vs CAD mass, hole counts
-The per-part STEP files (tray.step, deck.step) come from build_rover.py.
+    plate_flat.dxf, deck_flat.dxf, bracket_flat.dxf   flat patterns in mm. Layer CUT = laser profile and holes;
+                                                      layer BEND = bend centre lines (not cut)
+    rover_steel_drawing.pdf         p1 bottom plate flat, p2 top deck, p3 L-bracket flat + bent, p4 bent outside sizes
+    flat_checks.json                flat sizes, bend allowance, flat mass vs CAD mass, hole counts, parts per set
+The bent STEP files (plate.step, deck.step, bracket.step) come from build_rover.py.
 
-Unfolding: inside face up. Each 90° bend adds a bend allowance BA = (pi/2) x (inner radius + K x thickness).
-Flat coordinates (u, v): floor u = x, v = y; side walls continue outward in v; front and rear walls continue in u.
+Unfolding: inside face up. Each 90 deg bend adds a bend allowance BA = (pi/2) x (inner radius + K x thickness).
+Flat coordinates (u, v):
+    plate    u = x (flanges continue outward in u), v = y
+    deck     u = x, v = y
+    bracket  u = across the bracket width, v = 0 at the foot's free end, running over the bend and up the upright
 """
 from __future__ import annotations
 
 import json
 import math
+import textwrap
 from pathlib import Path
 
 import features as FT
@@ -22,6 +26,8 @@ import features as FT
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out" / "quote"
 SPEC = FT.SPEC
+PER_SET = {"plate": 1, "deck": 1, "bracket": 4}
+SET_QTYS = (1, 10, 50)
 
 
 def bend_allowance(spec=SPEC) -> float:
@@ -29,52 +35,54 @@ def bend_allowance(spec=SPEC) -> float:
     return math.pi / 2 * (s["inner_bend_radius_mm"] + s["k_factor"] * s["thickness_mm"])
 
 
-def tray_layout(spec=SPEC) -> dict:
+# ------------------------------------------------------------------ layouts
+def plate_layout(spec=SPEC) -> dict:
     g, ba = FT.geometry(spec), bend_allowance(spec)
-    lw = g["zl"] - g["zb"]                       # side wall flat
-    le = g["ztop"] - g["zb"]                     # end wall flat
-    llip = g["lip"] - g["ro"]                    # lip flat
-    v_end = g["yf"] + 2 * ba + lw + llip
-    u_end = g["xf"] + ba + le
-    xf, yf, ye = g["xf"], g["yf"], g["ye"]
-    outline = [(xf, -ye), (u_end, -ye), (u_end, ye), (xf, ye), (xf, yf), (xf, v_end), (-xf, v_end), (-xf, yf),
-               (-xf, ye), (-u_end, ye), (-u_end, -ye), (-xf, -ye), (-xf, -yf), (-xf, -v_end), (xf, -v_end),
-               (xf, -yf)]
-    bends = []
-    for sv, name in ((1, "L"), (-1, "R")):
-        bends.append({"name": f"B{name}1 floor-side", "a": (-xf, sv * (yf + ba / 2)), "b": (xf, sv * (yf + ba / 2))})
-        v2 = yf + ba + lw + ba / 2
-        bends.append({"name": f"B{name}2 side-lip", "a": (-xf, sv * v2), "b": (xf, sv * v2)})
-    for su, name in ((1, "F"), (-1, "B")):
-        bends.append({"name": f"B{name} floor-{'front' if su > 0 else 'rear'}",
-                      "a": (su * (xf + ba / 2), -ye), "b": (su * (xf + ba / 2), ye)})
-    return {"ba": ba, "lw": lw, "le": le, "llip": llip, "u_end": u_end, "v_end": v_end, "outline": outline,
-            "bends": bends}
+    lf = g["flange_top"] - g["zb"]               # flange flat length
+    u_end = g["xf"] + ba + lf
+    hy = g["hy"]
+    outline = [(-u_end, -hy), (u_end, -hy), (u_end, hy), (-u_end, hy)]
+    bends = [{"name": "BF plate-front", "a": (g["xf"] + ba / 2, -hy), "b": (g["xf"] + ba / 2, hy)},
+             {"name": "BR plate-rear", "a": (-g["xf"] - ba / 2, -hy), "b": (-g["xf"] - ba / 2, hy)}]
+    return {"ba": ba, "lf": lf, "u_end": u_end, "v_end": hy, "outline": outline, "bends": bends}
+
+
+def deck_layout(spec=SPEC) -> dict:
+    g = FT.geometry(spec)
+    hx, hy = g["hx"], g["hy"]
+    return {"u_end": hx, "v_end": hy, "outline": [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)], "bends": []}
+
+
+def bracket_layout(spec=SPEC) -> dict:
+    g, ba = FT.geometry(spec), bend_allowance(spec)
+    lfoot = g["br_foot"] - g["foot_flat_w0"]     # foot flat (free end to bend tangent)
+    lup = g["up_top"] - g["up_flat_z0"]          # upright flat (bend tangent to top edge)
+    hw = g["br_w"] / 2
+    v_end = lfoot + ba + lup
+    outline = [(-hw, 0.0), (hw, 0.0), (hw, v_end), (-hw, v_end)]
+    bends = [{"name": "B1 foot-upright", "a": (-hw, lfoot + ba / 2), "b": (hw, lfoot + ba / 2)}]
+    return {"ba": ba, "lfoot": lfoot, "lup": lup, "u_end": hw, "v_end": v_end, "outline": outline, "bends": bends}
 
 
 def flat_feature(f, spec=SPEC) -> dict:
-    """Map a 3D face feature to flat (u, v) with its sizes along u and v."""
-    g, lay = FT.geometry(spec), tray_layout(spec)
+    """Map a 3D face feature to flat (u, v) with its half sizes along u and v."""
+    g, ba = FT.geometry(spec), bend_allowance(spec)
     face = f["face"]
     out = {"kind": f["kind"], "what": f["what"]}
-    if face in ("floor", "deck"):
-        u, v = f["x"], f["y"]
-        su, sv = FT.half_extent(f)
-    elif face.startswith("side"):
-        s = 1 if face == "side_L" else -1
-        u, v = f["x"], s * (g["yf"] + lay["ba"] + (f["z"] - g["zb"]))
-        su, sv = FT.half_extent(f)
-    elif face.startswith("lip"):
-        s = 1 if face == "lip_L" else -1
-        u = f["x"]
-        v = s * (g["yf"] + 2 * lay["ba"] + lay["lw"] + (g["yf"] - abs(f["y"])))
-        su, sv = FT.half_extent(f)
-    else:                                         # front / rear: z runs along u, y along v
-        s = 1 if face == "front" else -1
-        u, v = s * (g["xf"] + lay["ba"] + (f["z"] - g["zb"])), f["y"]
-        a, b = FT.half_extent(f)
-        su, sv = b, a
-    out.update({"u": u, "v": v, "hu": su, "hv": sv})
+    a, b = FT.half_extent(f)
+    if face in ("plate", "deck"):
+        u, v, hu, hv = f["x"], f["y"], a, b
+    elif face.startswith("flange"):              # flange: z runs along u (outward), y along v
+        s = 1 if face == "flange_F" else -1
+        u, v, hu, hv = s * (g["xf"] + ba + (f["z"] - g["zb"])), f["y"], b, a
+    elif face == "foot":                         # w measured in from the upright's outer face
+        u, v, hu, hv = f["u"], g["br_foot"] - f["w"], a, b
+    elif face == "upright":
+        lfoot = g["br_foot"] - g["foot_flat_w0"]
+        u, v, hu, hv = f["u"], lfoot + ba + (f["z"] - g["up_flat_z0"]), a, b
+    else:
+        raise ValueError(face)
+    out.update({"u": u, "v": v, "hu": hu, "hv": hv})
     if f["kind"] == "circle":
         out["d"] = f["d"]
     return out
@@ -93,12 +101,24 @@ def feature_area(ff) -> float:
     return 4 * ff["hu"] * ff["hv"]
 
 
-def point_in_polygon(p, poly) -> bool:
-    x, y, inside = p[0], p[1], False
-    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
-        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
-            inside = not inside
-    return inside
+def inside_margin(ff, lay) -> float:
+    """Smallest distance from the feature's edge to the flat outline (all outlines are rectangles)."""
+    xs = [p[0] for p in lay["outline"]]
+    ys = [p[1] for p in lay["outline"]]
+    return min(ff["u"] - ff["hu"] - min(xs), max(xs) - ff["u"] - ff["hu"],
+               ff["v"] - ff["hv"] - min(ys), max(ys) - ff["v"] - ff["hv"])
+
+
+def bend_margin(ff, lay) -> float:
+    """Smallest distance from the feature's edge to a bend zone edge (BA strip around the bend line)."""
+    m = math.inf
+    for b in lay["bends"]:
+        half = lay["ba"] / 2
+        if abs(b["a"][0] - b["b"][0]) < 1e-9:    # bend line along v, at u = const
+            m = min(m, abs(ff["u"] - b["a"][0]) - half - ff["hu"])
+        else:
+            m = min(m, abs(ff["v"] - b["a"][1]) - half - ff["hv"])
+    return m
 
 
 # ------------------------------------------------------------------ DXF (R12, entities only)
@@ -147,62 +167,77 @@ class Dxf:
         Path(path).write_text("\n".join(head + self.e + ["0", "ENDSEC", "0", "EOF"]) + "\n", encoding="ascii")
 
 
+# ------------------------------------------------------------------ build + checks
 def build(spec=SPEC) -> dict:
-    lay = tray_layout(spec)
-    g = FT.geometry(spec)
-    t, rho = spec["sheet"]["thickness_mm"], spec["materials"][spec["body"]["material"]]["density_g_cm3"] / 1000
-    tray_ff = [flat_feature(f, spec) for f in FT.tray_features(spec)]
-    deck_ff = [flat_feature(f, spec) for f in FT.deck_features(spec)]
-    deck_outline = [(-g["hx"], -g["hy"]), (g["hx"], -g["hy"]), (g["hx"], g["hy"]), (-g["hx"], g["hy"])]
-    tray_area = polygon_area(lay["outline"]) - sum(feature_area(f) for f in tray_ff)
-    deck_area = polygon_area(deck_outline) - sum(feature_area(f) for f in deck_ff)
+    t = spec["sheet"]["thickness_mm"]
+    rho = spec["materials"][spec["body"]["material"]]["density_g_cm3"] / 1000
     cad = json.loads((HERE / "out" / "rover_checks.json").read_text(encoding="utf-8"))["mass_g"]
-    checks = {
-        "bend_allowance_mm": round(lay["ba"], 3),
-        "k_factor": spec["sheet"]["k_factor"],
-        "tray_flat_size_mm": [round(2 * lay["u_end"], 2), round(2 * lay["v_end"], 2)],
-        "deck_flat_size_mm": [2 * g["hx"], 2 * g["hy"]],
-        "tray_flat_mass_g": round(tray_area * t * rho, 1),
-        "tray_cad_mass_g": cad["tray"],
-        "deck_flat_mass_g": round(deck_area * t * rho, 1),
-        "deck_cad_mass_g": cad["deck"],
-        "tray_features": len(tray_ff),
-        "deck_features": len(deck_ff),
-        "all_features_inside_outline": all(point_in_polygon((f["u"], f["v"]), lay["outline"]) for f in tray_ff),
-        "outside_dims_mm": {"length": 2 * g["hx"], "width": 2 * g["hy"],
-                            "wall_height_from_floor_underside": g["ztop"] - g["z0"], "lip": g["lip"]},
+    cad_mass = {"plate": cad["plate"], "deck": cad["deck"], "bracket": cad["bracket_each"]}
+    parts = {
+        "plate": (plate_layout(spec), FT.plate_features(spec)),
+        "deck": (deck_layout(spec), FT.deck_features(spec)),
+        "bracket": (bracket_layout(spec), FT.bracket_features(spec)),
     }
-    checks["tray_mass_diff_pct"] = round(100 * (checks["tray_flat_mass_g"] - cad["tray"]) / cad["tray"], 2)
-    checks["deck_mass_diff_pct"] = round(100 * (checks["deck_flat_mass_g"] - cad["deck"]) / cad["deck"], 2)
-    checks["flat_matches_cad"] = abs(checks["tray_mass_diff_pct"]) <= 2.0 and abs(checks["deck_mass_diff_pct"]) <= 0.5
-    return {"layout": lay, "tray_ff": tray_ff, "deck_ff": deck_ff, "deck_outline": deck_outline, "checks": checks}
+    res, checks = {}, {"bend_allowance_mm": round(bend_allowance(spec), 3), "k_factor": spec["sheet"]["k_factor"],
+                       "thickness_mm": t, "parts": {}}
+    ok_all = True
+    for name, (lay, feats) in parts.items():
+        ff = [flat_feature(f, spec) for f in feats]
+        area = polygon_area(lay["outline"]) - sum(feature_area(f) for f in ff)
+        mass = area * t * rho
+        diff = 100 * (mass - cad_mass[name]) / cad_mass[name]
+        im = min(inside_margin(f, lay) for f in ff)
+        bm = min((bend_margin(f, lay) for f in ff), default=math.inf)
+        xs = [p[0] for p in lay["outline"]]
+        ys = [p[1] for p in lay["outline"]]
+        size = [round(max(xs) - min(xs), 2), round(max(ys) - min(ys), 2)]
+        ok = abs(diff) <= 2.0 and im >= 2 * t - 1e-9
+        ok_all &= ok
+        res[name] = {"layout": lay, "ff": ff}
+        checks["parts"][name] = {
+            "per_set": PER_SET[name], "flat_size_mm": size, "bends": len(lay["bends"]), "cutouts": len(ff),
+            "flat_mass_g": round(mass, 1), "cad_mass_g": cad_mass[name], "mass_diff_pct": round(diff, 2),
+            "min_feature_to_outline_mm": round(im, 2),
+            "min_feature_to_bend_zone_mm": None if bm == math.inf else round(bm, 2),
+            "ok": ok,
+        }
+    g = FT.geometry(spec)
+    checks["bent_outside_mm"] = {
+        "plate": {"length": 2 * g["hx"], "width": 2 * g["hy"], "flange_height": g["flange_top"] - g["z0"]},
+        "deck": {"length": 2 * g["hx"], "width": 2 * g["hy"]},
+        "bracket": {"width": g["br_w"], "foot": g["br_foot"], "upright": g["up_top"] - g["zp"]},
+    }
+    set_mass = sum(PER_SET[n] * checks["parts"][n]["flat_mass_g"] for n in PER_SET)
+    checks["set_flat_mass_g"] = round(set_mass, 1)
+    checks["set_cad_mass_g"] = cad["steel_parts"]
+    checks["order_qty"] = {f"{s}_sets": {n: s * PER_SET[n] for n in PER_SET} for s in SET_QTYS}
+    checks["flat_matches_cad"] = ok_all
+    res["checks"] = checks
+    return res
 
 
 def write_dxf(res):
-    d = Dxf()
-    d.polygon(res["layout"]["outline"])
-    for f in res["tray_ff"]:
-        d.feature(f)
-    for b in res["layout"]["bends"]:
-        d.line(b["a"], b["b"], "BEND")
-    d.write(OUT / "tray_flat.dxf")
-    d = Dxf()
-    d.polygon(res["deck_outline"])
-    for f in res["deck_ff"]:
-        d.feature(f)
-    d.write(OUT / "deck_flat.dxf")
+    for name in PER_SET:
+        d = Dxf()
+        lay = res[name]["layout"]
+        d.polygon(lay["outline"])
+        for f in res[name]["ff"]:
+            d.feature(f)
+        for b in lay["bends"]:
+            d.line(b["a"], b["b"], "BEND")
+        d.write(OUT / f"{name}_flat.dxf")
 
 
 # ------------------------------------------------------------------ PDF drawing
 NOTES = [
     "MATERIAL: mild steel plate 2.0 mm (MS / SPHC or equal). Units: mm. Scale: fit to page, do not measure the print.",
-    "FINISH: deburr all edges, no sharp edges (student kit). Quote both: powder coat (colour TBC) and zinc plating.",
+    "FINISH: deburr all edges, no sharp edges (student kit). Quote both: powder coat (colour TBC) and zinc plating. "
+    "Keep powder coat out of the 3.2 mm holes if possible (mask or ream), or tell us the coat thickness.",
     "TOLERANCES (unless stated): laser profile and holes +/-0.1; bent flange length +/-0.3; bend angle +/-1 deg.",
-    "BENDS: all 90 deg, inner radius 2 mm (or your standard close to the thickness), all bends UP towards the face shown.",
+    "BENDS: all 90 deg, inner radius 2 mm (or your standard close to the thickness), bends UP towards the face shown.",
     "FLAT PATTERN uses K = 0.38 (bend allowance 4.34 mm per bend). Re-unfold from the STEP file with your own bend "
-    "deduction if you prefer: the OUTSIDE dimensions of the bent part on page 3 are the ones that matter.",
-    "The two inward lips (bends BL2, BR2) may need a gooseneck punch: please confirm the bend sequence.",
-    "Do not tap any hole. All small holes are 3.2 mm clearance for M3 bolts with nuts. Corners are left open.",
+    "deduction if you prefer: the OUTSIDE dimensions of the bent parts on page 4 are the ones that matter.",
+    "Do not tap any hole. All small holes are 3.2 mm clearance for M3 bolts with nuts.",
 ]
 
 
@@ -214,13 +249,13 @@ def draw_pdf(res):
     from matplotlib.patches import Circle, Polygon, Rectangle
 
     g = FT.geometry(SPEC)
-    lay, ck = res["layout"], res["checks"]
+    ck = res["checks"]
 
     def frame(title, sub):
         fig = plt.figure(figsize=(16.54, 11.69))          # A3 landscape
         fig.text(0.03, 0.965, title, fontsize=18, weight="bold")
         fig.text(0.03, 0.94, sub, fontsize=10, color="#444444")
-        tb = ("Salbotics | Rover base body (modular robot kit, concept) | Rev A, 2026-11-09 | "
+        tb = ("Salbotics | Rover base body, two-deck (modular robot kit, concept) | Rev B, 2026-11-09 | "
               "Generated by cad/rover/quote_pack.py | Not built or tested yet")
         fig.text(0.03, 0.015, tb, fontsize=8.5, color="#444444")
         return fig
@@ -243,126 +278,150 @@ def draw_pdf(res):
                     pts += [(u + r * math.cos(math.pi + a), v - s + r * math.sin(math.pi + a)) for a in th]
                 ax.add_patch(Polygon(pts, closed=True, fill=False, lw=0.7))
 
-    def dim(ax, a, b, off, text, vertical=False):
-        if vertical:
-            x = a[0] + off
-            ax.annotate("", (x, a[1]), (x, b[1]), arrowprops=dict(arrowstyle="<->", lw=0.6))
-            ax.text(x + 3, (a[1] + b[1]) / 2, text, rotation=90, va="center", fontsize=8)
-        else:
-            y = a[1] + off
-            ax.annotate("", (a[0], y), (b[0], y), arrowprops=dict(arrowstyle="<->", lw=0.6))
-            ax.text((a[0] + b[0]) / 2, y + 3, text, ha="center", fontsize=8)
-
-    with PdfPages(OUT / "rover_steel_drawing.pdf") as pdf:
-        # Page 1: tray flat pattern
-        fig = frame("Part 1: Tray, flat pattern (2.0 mm mild steel, qty 1 per set)",
-                    f"Flat size {ck['tray_flat_size_mm'][0]} x {ck['tray_flat_size_mm'][1]} mm | "
-                    f"{ck['tray_features']} cut-outs | about {ck['tray_flat_mass_g']:.0f} g | file tray_flat.dxf "
-                    "(layer CUT = laser, layer BEND = bend lines, not cut)")
-        ax = fig.add_axes([0.03, 0.08, 0.62, 0.84])
-        ax.add_patch(Polygon(lay["outline"], closed=True, fill=True, fc="#eef1f4", ec="black", lw=1.0))
-        draw_feats(ax, res["tray_ff"])
+    def draw_bends(ax, lay, fs=7.5):
         for b in lay["bends"]:
             ax.plot([b["a"][0], b["b"][0]], [b["a"][1], b["b"][1]], ls="--", color="#c0392b", lw=0.9)
             mx, my = (b["a"][0] + b["b"][0]) / 2, (b["a"][1] + b["b"][1]) / 2
             vert = abs(b["a"][0] - b["b"][0]) < 1e-6
-            ax.text(mx + (2 if vert else 0), my + (0 if vert else 2), b["name"] + "  UP 90 R2", color="#c0392b",
-                    fontsize=7.5, rotation=90 if vert else 0, ha="left" if vert else "center", va="bottom")
-        ue, ve = lay["u_end"], lay["v_end"]
-        dim(ax, (-ue, -ve), (ue, -ve), -14, f"{2 * ue:.2f}")
-        dim(ax, (ue, -ve), (ue, ve), 14, f"{2 * ve:.2f}", vertical=True)
-        dim(ax, (-g["xf"], ve), (g["xf"], ve), 8, f"{2 * g['xf']:.1f} (floor between bend tangents)")
-        ax.set_xlim(-ue - 25, ue + 35)
-        ax.set_ylim(-ve - 30, ve + 25)
-        ax.set_aspect("equal")
-        ax.axis("off")
+            ax.text(mx + (2 if vert else 0), my + (0 if vert else 1.5), b["name"] + "  UP 90 R2", color="#c0392b",
+                    fontsize=fs, rotation=90 if vert else 0, ha="left" if vert else "center", va="bottom")
+
+    def dim(ax, a, b, off, text, vertical=False, fs=8):
+        if vertical:
+            x = a[0] + off
+            ax.annotate("", (x, a[1]), (x, b[1]), arrowprops=dict(arrowstyle="<->", lw=0.6))
+            ax.text(x + 1.5, (a[1] + b[1]) / 2, text, rotation=90, va="center", fontsize=fs)
+        else:
+            y = a[1] + off
+            ax.annotate("", (a[0], y), (b[0], y), arrowprops=dict(arrowstyle="<->", lw=0.6))
+            ax.text((a[0] + b[0]) / 2, y + 1.5, text, ha="center", fontsize=fs)
+
+    def side_panel(fig, ff, extra=()):
         side = fig.add_axes([0.67, 0.08, 0.30, 0.84])
         side.axis("off")
-        rows = [("Feature", "Qty", "Size")]
         counts = {}
-        for f in res["tray_ff"]:
+        for f in ff:
             key = (f["what"], "%.1f dia" % f["d"] if f["kind"] == "circle" else
-                   "%.0f x %.0f %s" % (2 * f["hu"], 2 * f["hv"], f["kind"]))
+                   "%.1f x %.1f %s" % (2 * f["hu"], 2 * f["hv"], f["kind"]))
             counts[key] = counts.get(key, 0) + 1
-        rows += [(w, str(n), s) for (w, s), n in counts.items()]
         y = 0.98
         side.text(0, y, "CUT-OUTS", weight="bold", fontsize=10)
-        for r in rows:
+        for w, s, n in [("Feature", "Size", "Qty")] + [(w, s, str(n)) for (w, s), n in counts.items()]:
             y -= 0.03
-            side.text(0, y, r[0], fontsize=8.5)
-            side.text(0.55, y, r[1], fontsize=8.5)
-            side.text(0.68, y, r[2], fontsize=8.5)
+            side.text(0, y, w, fontsize=8.5)
+            side.text(0.50, y, s, fontsize=8.5)
+            side.text(0.88, y, n, fontsize=8.5)
+        for line in extra:
+            y -= 0.03
+            side.text(0, y, line, fontsize=8.5)
         y -= 0.05
         side.text(0, y, "NOTES", weight="bold", fontsize=10)
-        import textwrap
         for n in NOTES:
             for k, line in enumerate(textwrap.wrap(n, 62)):
                 y -= 0.026
                 side.text(0, y, ("- " if k == 0 else "  ") + line, fontsize=8.2)
-        pdf.savefig(fig)
-        fig.savefig(OUT / "drawing_p1.png", dpi=70)
-        plt.close(fig)
 
-        # Page 2: deck
-        fig = frame("Part 2: Top deck, flat plate (2.0 mm mild steel, qty 1 per set, no bends)",
-                    f"Size {2 * g['hx']:.0f} x {2 * g['hy']:.0f} mm | {ck['deck_features']} holes "
-                    f"(M3 clearance 3.2 mm on a 20 mm grid, cable hole 24 mm) | about {ck['deck_flat_mass_g']:.0f} g | "
-                    "file deck_flat.dxf")
-        ax = fig.add_axes([0.05, 0.08, 0.9, 0.84])
-        ax.add_patch(Polygon(res["deck_outline"], closed=True, fc="#eef1f4", ec="black", lw=1.0))
-        draw_feats(ax, res["deck_ff"])
-        dim(ax, (-g["hx"], -g["hy"]), (g["hx"], -g["hy"]), -10, f"{2 * g['hx']:.0f}")
-        dim(ax, (g["hx"], -g["hy"]), (g["hx"], g["hy"]), 10, f"{2 * g['hy']:.0f}", vertical=True)
-        dim(ax, (-100, g["hy"]), (100, g["hy"]), 6, "grid: 11 columns x 20 = 200 (hole centres)")
-        ax.text(0, -g["hy"] - 22, "Deck bolts: 2 rows of 5 holes at y = +/-70 mm, x = -80, -40, 0, 40, 80 mm. "
-                "All holes 3.2 mm except the 24 mm cable hole at the centre.", ha="center", fontsize=9)
-        ax.set_xlim(-g["hx"] - 20, g["hx"] + 25)
-        ax.set_ylim(-g["hy"] - 30, g["hy"] + 20)
+    def flat_page(pdf, name, title, sub, n_page, extra=(), annotate=None):
+        lay, ff = res[name]["layout"], res[name]["ff"]
+        fig = frame(title, sub)
+        ax = fig.add_axes([0.03, 0.08, 0.62, 0.84])
+        ax.add_patch(Polygon(lay["outline"], closed=True, fill=True, fc="#eef1f4", ec="black", lw=1.0))
+        draw_feats(ax, ff)
+        draw_bends(ax, lay)
+        xs = [p[0] for p in lay["outline"]]
+        ys = [p[1] for p in lay["outline"]]
+        span = max(max(xs) - min(xs), max(ys) - min(ys))
+        o = span * 0.05
+        dim(ax, (min(xs), min(ys)), (max(xs), min(ys)), -o, f"{max(xs) - min(xs):.2f}")
+        dim(ax, (max(xs), min(ys)), (max(xs), max(ys)), o, f"{max(ys) - min(ys):.2f}", vertical=True)
+        if annotate:
+            annotate(ax, lay, o)
+        ax.set_xlim(min(xs) - 2 * o, max(xs) + 3 * o)
+        ax.set_ylim(min(ys) - 3 * o, max(ys) + 2.5 * o)
         ax.set_aspect("equal")
         ax.axis("off")
+        side_panel(fig, ff, extra)
         pdf.savefig(fig)
-        fig.savefig(OUT / "drawing_p2.png", dpi=70)
+        fig.savefig(OUT / f"drawing_p{n_page}.png", dpi=70)
         plt.close(fig)
 
-        # Page 3: bent tray, outside dimensions (section views)
-        fig = frame("Part 1: Tray, bent (outside dimensions are the critical ones)",
-                    "Section A: across the body (left-right). Section B: along the body (front-rear). "
-                    "Inner bend radius 2 mm. Motor holes centre 16.5 mm above the floor underside.")
-        t, ro = g["t"], g["ro"]
-        h = g["ztop"] - g["z0"]
-        ax = fig.add_axes([0.04, 0.12, 0.44, 0.75])
-        W, L = 2 * g["hy"], 2 * g["hx"]
-        lipw = g["lip"]
-        sec = [(-W / 2, 0), (W / 2, 0), (W / 2, h), (W / 2 - lipw, h), (W / 2 - lipw, h - t), (W / 2 - t, h - t),
-               (W / 2 - t, t), (-W / 2 + t, t), (-W / 2 + t, h - t), (-W / 2 + lipw, h - t), (-W / 2 + lipw, h),
-               (-W / 2, h)]
+    p = ck["parts"]
+    with PdfPages(OUT / "rover_steel_drawing.pdf") as pdf:
+        def ann_plate(ax, lay, o):
+            dim(ax, (-g["xf"], lay["v_end"]), (g["xf"], lay["v_end"]), o * 0.6,
+                f"{2 * g['xf']:.1f} (plate between bend tangents)")
+            ax.text(lay["u_end"] - lay["lf"] / 2, 0, "front flange", rotation=90, ha="center", va="center",
+                    fontsize=8, color="#555555")
+            ax.text(-lay["u_end"] + lay["lf"] / 2, 0, "rear flange", rotation=90, ha="center", va="center",
+                    fontsize=8, color="#555555")
+
+        flat_page(pdf, "plate", "Part 1: Bottom plate, flat pattern (2.0 mm mild steel, qty 1 per set)",
+                  f"Flat size {p['plate']['flat_size_mm'][0]} x {p['plate']['flat_size_mm'][1]} mm | 2 bends | "
+                  f"{p['plate']['cutouts']} cut-outs | about {p['plate']['flat_mass_g']:.0f} g | file plate_flat.dxf "
+                  "(layer CUT = laser, layer BEND = bend lines, not cut)", 1, annotate=ann_plate)
+
+        flat_page(pdf, "deck", "Part 2: Top deck, flat plate (2.0 mm mild steel, qty 1 per set, no bends)",
+                  f"Size {p['deck']['flat_size_mm'][0]:.0f} x {p['deck']['flat_size_mm'][1]:.0f} mm | "
+                  f"{p['deck']['cutouts']} holes (M3 clearance 3.2 mm on a 20 mm grid, cable hole 24 mm) | "
+                  f"about {p['deck']['flat_mass_g']:.0f} g | file deck_flat.dxf", 2)
+
+        def ann_bracket(ax, lay, o):
+            ax.text(0, lay["lfoot"] / 2 - 4, "foot", ha="center", fontsize=8, color="#555555")
+            ax.text(0, lay["v_end"] - 3, "upright (motor side)", ha="center", fontsize=8, color="#555555")
+            dim(ax, (-lay["u_end"], 0), (-lay["u_end"], lay["lfoot"]), -o * 1.2, f"{lay['lfoot']:.1f}",
+                vertical=True)
+
+        flat_page(pdf, "bracket", "Part 3: Motor L-bracket, flat pattern (2.0 mm mild steel, qty 4 per set)",
+                  f"Flat size {p['bracket']['flat_size_mm'][0]:.0f} x {p['bracket']['flat_size_mm'][1]} mm | 1 bend | "
+                  f"{p['bracket']['cutouts']} cut-outs | about {p['bracket']['flat_mass_g']:.0f} g each | "
+                  "file bracket_flat.dxf | all 4 brackets identical (symmetric, no left/right hand)", 3,
+                  extra=("", "Motor slots: 6.0 x 3.2 mm, so the motor face", "screws can float +/-1.4 mm."),
+                  annotate=ann_bracket)
+
+        # Page 4: bent parts, outside dimensions (sections)
+        fig = frame("Bent parts: outside dimensions (the critical ones)",
+                    "Section A: bottom plate along the body (front-rear). Section B: L-bracket across its bend. "
+                    "Inner bend radius 2 mm on every bend.")
+        t, ri, ro = g["t"], g["ri"], g["ro"]
+        L, h = 2 * g["hx"], g["flange_top"] - g["z0"]
+
+        def arc_pts(cx, cy, r, a0, a1, n=12):
+            return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                     cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+        ax = fig.add_axes([0.04, 0.12, 0.56, 0.75])
+        xf = g["xf"]
+        sec = ([(-xf, 0)] + [(xf, 0)] + arc_pts(xf, ro, ro, -90, 0) + [(L / 2, h), (L / 2 - t, h)]
+               + arc_pts(xf, ro, ri, 0, -90) + [(-xf, t)] + arc_pts(-xf, ro, ri, -90, -180)
+               + [(-L / 2 + t, h), (-L / 2, h)] + arc_pts(-xf, ro, ro, 180, 270))
         ax.add_patch(Polygon(sec, closed=True, fc="#9aa6b0", ec="black", lw=1.0))
-        dim(ax, (-W / 2, 0), (W / 2, 0), -10, f"{W:.0f} outside")
-        dim(ax, (W / 2, 0), (W / 2, h), 8, f"{h:.0f} outside", vertical=True)
-        dim(ax, (W / 2 - lipw, h), (W / 2, h), 6, f"lip {lipw:.0f}")
-        ax.text(0, -26, "Section A (looking forward)", ha="center", fontsize=10)
-        ax.set_xlim(-W / 2 - 20, W / 2 + 30)
+        dim(ax, (-L / 2, 0), (L / 2, 0), -10, f"{L:.0f} outside")
+        dim(ax, (L / 2, 0), (L / 2, h), 8, f"{h:.0f} outside", vertical=True)
+        ax.text(0, -24, "Section A: bottom plate, front flange right (looking from the right side)", ha="center",
+                fontsize=10)
+        ax.set_xlim(-L / 2 - 20, L / 2 + 30)
         ax.set_ylim(-35, h + 25)
         ax.set_aspect("equal")
         ax.axis("off")
-        ax = fig.add_axes([0.52, 0.12, 0.44, 0.75])
-        secb = [(-L / 2, 0), (L / 2, 0), (L / 2, h), (L / 2 - t, h), (L / 2 - t, t), (-L / 2 + t, t),
-                (-L / 2 + t, h), (-L / 2, h)]
+
+        ax = fig.add_axes([0.64, 0.12, 0.33, 0.75])
+        F, U = g["br_foot"], g["up_top"] - g["zp"]
+        # upright outer face at y = 0, foot runs to +y; z up from foot underside
+        secb = ([(F, 0), (ro, 0)] + arc_pts(ro, ro, ro, -90, -180) + [(0, U), (t, U)]
+                + arc_pts(ro, ro, ri, 180, 270) + [(F, t)])
         ax.add_patch(Polygon(secb, closed=True, fc="#9aa6b0", ec="black", lw=1.0))
-        az = g["axle_z"] - g["z0"]
-        for sx in (1, -1):
-            ax.add_patch(Circle((sx * g["axle_x"], az), (SPEC["motor_mount"]["output_boss_diameter_mm"] + 1) / 2,
-                                fill=False, lw=0.8, ls="--"))
-        dim(ax, (-L / 2, 0), (L / 2, 0), -10, f"{L:.0f} outside")
-        dim(ax, (-g["axle_x"], az), (g["axle_x"], az), 22, f"motor holes {2 * g['axle_x']:.0f} apart (side walls)")
-        dim(ax, (L / 2, 0), (L / 2, az), 8, f"{az:.1f}", vertical=True)
-        ax.text(0, -26, "Section B (side wall seen from inside, motor boss holes dashed)", ha="center", fontsize=10)
-        ax.set_xlim(-L / 2 - 20, L / 2 + 30)
-        ax.set_ylim(-35, h + 40)
+        az = g["axle_z"] - g["zp"]
+        ax.plot([-4, t + 4], [az, az], ls="-.", color="#555555", lw=0.6)
+        dim(ax, (0, 0), (F, 0), -5, f"{F:.0f} outside", fs=9)
+        dim(ax, (F, 0), (F, U), 5, f"{U:.0f} outside", vertical=True, fs=9)
+        dim(ax, (-6, 0), (-6, az), 0, f"motor axis {az:.1f}", vertical=True, fs=8)
+        ax.text(F / 2, -14, f"Section B: L-bracket (width {g['br_w']:.0f})", ha="center", fontsize=10)
+        ax.set_xlim(-14, F + 16)
+        ax.set_ylim(-20, U + 10)
         ax.set_aspect("equal")
         ax.axis("off")
         pdf.savefig(fig)
-        fig.savefig(OUT / "drawing_p3.png", dpi=70)
+        fig.savefig(OUT / "drawing_p4.png", dpi=70)
         plt.close(fig)
 
 

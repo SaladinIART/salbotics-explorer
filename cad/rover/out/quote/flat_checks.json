@@ -1,28 +1,88 @@
 {
   "bend_allowance_mm": 4.335,
   "k_factor": 0.38,
-  "tray_flat_size_mm": [
-    292.67,
-    275.34
-  ],
-  "deck_flat_size_mm": [
-    210.0,
-    164.0
-  ],
-  "tray_flat_mass_g": 985.0,
-  "tray_cad_mass_g": 991.6,
-  "deck_flat_mass_g": 522.7,
-  "deck_cad_mass_g": 522.7,
-  "tray_features": 88,
-  "deck_features": 87,
-  "all_features_inside_outline": true,
-  "outside_dims_mm": {
-    "length": 210.0,
-    "width": 164.0,
-    "wall_height_from_floor_underside": 45.0,
-    "lip": 18.0
+  "thickness_mm": 2.0,
+  "parts": {
+    "plate": {
+      "per_set": 1,
+      "flat_size_mm": [
+        296.67,
+        164.0
+      ],
+      "bends": 2,
+      "cutouts": 102,
+      "flat_mass_g": 747.2,
+      "cad_mass_g": 749.2,
+      "mass_diff_pct": -0.26,
+      "min_feature_to_outline_mm": 6.4,
+      "min_feature_to_bend_zone_mm": 6.4,
+      "ok": true
+    },
+    "deck": {
+      "per_set": 1,
+      "flat_size_mm": [
+        224.0,
+        164.0
+      ],
+      "bends": 0,
+      "cutouts": 77,
+      "flat_mass_g": 560.1,
+      "cad_mass_g": 560.1,
+      "mass_diff_pct": -0.01,
+      "min_feature_to_outline_mm": 10.4,
+      "min_feature_to_bend_zone_mm": null,
+      "ok": true
+    },
+    "bracket": {
+      "per_set": 4,
+      "flat_size_mm": [
+        40.0,
+        58.34
+      ],
+      "bends": 1,
+      "cutouts": 5,
+      "flat_mass_g": 34.8,
+      "cad_mass_g": 35.1,
+      "mass_diff_pct": -0.71,
+      "min_feature_to_outline_mm": 6.4,
+      "min_feature_to_bend_zone_mm": 8.0,
+      "ok": true
+    }
   },
-  "tray_mass_diff_pct": -0.67,
-  "deck_mass_diff_pct": 0.0,
+  "bent_outside_mm": {
+    "plate": {
+      "length": 224.0,
+      "width": 164.0,
+      "flange_height": 40.0
+    },
+    "deck": {
+      "length": 224.0,
+      "width": 164.0
+    },
+    "bracket": {
+      "width": 40.0,
+      "foot": 26.0,
+      "upright": 36.0
+    }
+  },
+  "set_flat_mass_g": 1446.5,
+  "set_cad_mass_g": 1449.6,
+  "order_qty": {
+    "1_sets": {
+      "plate": 1,
+      "deck": 1,
+      "bracket": 4
+    },
+    "10_sets": {
+      "plate": 10,
+      "deck": 10,
+      "bracket": 40
+    },
+    "50_sets": {
+      "plate": 50,
+      "deck": 50,
+      "bracket": 200
+    }
+  },
   "flat_matches_cad": true
 }
