@@ -1,31 +1,51 @@
 {
   "_comment": "Modular steel robot kit (rover, working name), base body spec. CP-1 of product/rover/PLAN.md, decision D-021. Millimetres and grams unless named. Evidence label on every value group: Calculated, Assumption, Supplier-published or Owner decision. CAD (CP-2) and sim/rover_sizing.py read this file.",
-
   "frame": {
     "chassis": "4 wheels, skid steering (left pair and right pair driven together)",
     "wheelbase_mm": 150.0,
     "track_mm": 200.0,
     "_geometry_note": "Calculated rule: wheelbase must not exceed track, or point turns need more grip than the wheels have (sim/rover_sizing.py point_turn). Track 200 mm also fits two motors end to end inside the body (2 x 72 mm + walls). Owner to confirm."
   },
-
   "body": {
-    "_evidence": "Owner decision (2 mm mild steel, D-021); panel sizes are Claude's default for CP-2 to refine",
+    "_evidence": "Owner decisions: 2 mm mild steel (D-021), two-deck sandwich on M3 hardware (D-022); sizes are Claude's CP-R1 layout",
     "material": "mild_steel_2mm",
-    "length_mm": 210.0,
+    "length_mm": 224.0,
     "outer_width_mm": 164.0,
-    "wall_height_mm": 45.0,
     "panels": [
-      {"name": "base_tray_floor", "w": 210.0, "h": 164.0, "count": 1, "cutout_fraction": 0.30},
-      {"name": "side_wall", "w": 210.0, "h": 45.0, "count": 2, "cutout_fraction": 0.25},
-      {"name": "end_wall", "w": 164.0, "h": 45.0, "count": 2, "cutout_fraction": 0.30},
-      {"name": "top_deck_pack_plate", "w": 210.0, "h": 164.0, "count": 1, "cutout_fraction": 0.35},
-      {"name": "motor_bracket_L", "w": 25.0, "h": 70.0, "count": 4, "cutout_fraction": 0.10}
+      {
+        "name": "bottom_plate",
+        "w": 224.0,
+        "h": 164.0,
+        "count": 1,
+        "cutout_fraction": 0.05
+      },
+      {
+        "name": "bumper_flange",
+        "w": 164.0,
+        "h": 40.0,
+        "count": 2,
+        "cutout_fraction": 0.06
+      },
+      {
+        "name": "top_deck",
+        "w": 224.0,
+        "h": 164.0,
+        "count": 1,
+        "cutout_fraction": 0.06
+      },
+      {
+        "name": "motor_bracket",
+        "w": 40.0,
+        "h": 62.0,
+        "count": 4,
+        "cutout_fraction": 0.08
+      }
     ],
-    "_cutout_note": "Cutout fractions are Assumptions: wheel and wire passes, grid holes, lightening slots. CP-2 replaces them with CAD areas.",
-    "cad_mass_g": 1514.3,
-    "_cad_note": "Calculated from CAD volume x density (cad/rover/out/rover_checks.json, CP-2, tray 991.6 g + deck 522.7 g, after the CP-4 motor slots). sim/rover_sizing.py uses this instead of the panel estimate when present."
+    "_cutout_note": "Panel estimate for the two-deck body (D-022); CP-R1 writes the CAD mass to cad_mass_g.",
+    "cad_mass_g": 1449.6,
+    "_cad_note": "Calculated from CAD volume x density (CP-R1, D-022): bottom plate 749.2 g + deck 560.1 g + 4 brackets x 35.1 g. sim/rover_sizing.py uses this instead of the panel estimate when present.",
+    "layout": "two_deck"
   },
-
   "sheet": {
     "_evidence": "Assumption: common press-brake practice for 2 mm mild steel with a 12 mm V-die; the steel shop confirms at CP-3",
     "thickness_mm": 2.0,
@@ -35,11 +55,8 @@
     "min_flange_mm": 10.0,
     "min_hole_to_bend_mm": 6.0,
     "_hole_rule": "hole edge at least 2 x thickness + bend radius from the bend tangent line, so the hole does not stretch",
-    "ground_clearance_mm": 16.0,
-    "lip_flange_mm": 18.0,
-    "corner_gap_mm": 1.0
+    "ground_clearance_mm": 14.0
   },
-
   "motor_mount": {
     "_evidence": "Assumption for JGA25-370 class; check against the bought motor before CP-3 sends drawings",
     "gearbox_diameter_mm": 25.0,
@@ -52,14 +69,24 @@
     "axle_x_mm": 75.0,
     "hub_gap_mm": 5.0
   },
-
   "materials": {
     "_evidence": "Densities: standard handbook values (Calculated mass per m2). Only mild steel is in the current plan; the others are for the later website option (D-021 decision 2).",
-    "mild_steel_2mm": {"thickness_mm": 2.0, "density_g_cm3": 7.85, "finish": "powder coat or zinc plating (rust)"},
-    "aluminium_3mm": {"thickness_mm": 3.0, "density_g_cm3": 2.70, "finish": "anodise or bare"},
-    "acrylic_3mm": {"thickness_mm": 3.0, "density_g_cm3": 1.19, "finish": "none; crack risk at screw holes"}
+    "mild_steel_2mm": {
+      "thickness_mm": 2.0,
+      "density_g_cm3": 7.85,
+      "finish": "powder coat or zinc plating (rust)"
+    },
+    "aluminium_3mm": {
+      "thickness_mm": 3.0,
+      "density_g_cm3": 2.7,
+      "finish": "anodise or bare"
+    },
+    "acrylic_3mm": {
+      "thickness_mm": 3.0,
+      "density_g_cm3": 1.19,
+      "finish": "none; crack risk at screw holes"
+    }
   },
-
   "drive": {
     "_evidence": "Assumption until CP-4 picks a part and CP-9 measures it",
     "motor_class": "25 mm geared DC motor with dual-channel Hall encoder (JGA25-370 class)",
@@ -73,21 +100,40 @@
     "wheel_diameter_mm": 65.0,
     "wheel_width_mm": 26.0,
     "wheel_mass_g": 35.0,
-    "lazada_price_rm_9nov": [44.36, 94.06],
+    "lazada_price_rm_9nov": [
+      44.36,
+      94.06
+    ],
     "_price_note": "JGA25-370 encoder motors from China sellers on Lazada, 9 Nov 2026 (Supplier-published listing prices). Cytron's planetary encoder motors are RM 199-279 each."
   },
-
   "electronics": {
     "_evidence": "Assumption masses; parts chosen at CP-4",
-    "controller": {"name": "ESP32-S3 dev board", "mass_g": 12.0, "avg_current_ma_5v": 150.0},
-    "motor_drivers": {"name": "2 x dual-channel brushed driver, >= 3 A continuous per channel, 7-9 V", "mass_g": 30.0},
-    "logic_regulator": {"name": "5 V buck, 3 A", "mass_g": 10.0, "efficiency": 0.85},
-    "protection": {"name": "2S protection board (BMS) + blade fuse + switch", "mass_g": 20.0},
-    "sensors_base": {"name": "encoders on motors; battery voltage divider", "avg_current_ma_5v": 40.0},
+    "controller": {
+      "name": "ESP32-S3 dev board",
+      "mass_g": 12.0,
+      "avg_current_ma_5v": 150.0
+    },
+    "motor_drivers": {
+      "name": "2 x dual-channel brushed driver, >= 3 A continuous per channel, 7-9 V",
+      "mass_g": 30.0
+    },
+    "logic_regulator": {
+      "name": "5 V buck, 3 A",
+      "mass_g": 10.0,
+      "efficiency": 0.85
+    },
+    "protection": {
+      "name": "2S protection board (BMS) + blade fuse + switch",
+      "mass_g": 20.0
+    },
+    "sensors_base": {
+      "name": "encoders on motors; battery voltage divider",
+      "avg_current_ma_5v": 40.0
+    },
     "wiring_and_connectors_g": 30.0,
-    "fasteners_g": 50.0
+    "fasteners_g": 105.0,
+    "_fasteners_note": "CP-R1 CAD: 6 x 40 mm and 10 x 6 mm brass standoffs, 32 M3 bolts, 24 nuts, 48 flat + 48 spring washers"
   },
-
   "battery": {
     "_evidence": "Owner decision: 2S 18650, cells bought locally (D-021). Cell figures are Assumptions for a brand-name high-drain cell.",
     "series": 2,
@@ -99,22 +145,34 @@
     "holder_mass_g": 15.0,
     "usable_fraction": 0.8
   },
-
   "packs": {
     "_evidence": "Assumption masses until each pack's CP",
-    "line_follower": {"mass_g": 50.0, "avg_current_ma_5v": 120.0},
-    "remote_control": {"mass_g": 10.0, "avg_current_ma_5v": 30.0},
-    "forklift": {"mass_g": 300.0, "max_load_g": 300.0, "load_centre_ahead_of_front_axle_mm": 100.0}
+    "line_follower": {
+      "mass_g": 50.0,
+      "avg_current_ma_5v": 120.0
+    },
+    "remote_control": {
+      "mass_g": 10.0,
+      "avg_current_ma_5v": 30.0
+    },
+    "forklift": {
+      "mass_g": 300.0,
+      "max_load_g": 300.0,
+      "load_centre_ahead_of_front_axle_mm": 100.0
+    }
   },
-
   "pack_interface": {
     "_evidence": "Claude default for CP-2, owner to confirm",
-    "hole": "3.2 mm clearance (M3), through-bolt with nut or rivet nut; 2 mm steel is too thin for tapped M3",
+    "hole": "3.2 mm clearance (M3), hex bolt + spring washer + flat washer + hex nut, or into an M3 brass standoff",
     "pitch_mm": 20.0,
-    "faces": ["top_deck_pack_plate", "front end_wall"],
+    "faces": [
+      "top_deck",
+      "front bumper flange",
+      "rear bumper flange",
+      "bottom plate grid"
+    ],
     "power_out": "5 V logic header on the top deck; packs that need servo power bring their own regulator"
   },
-
   "targets": {
     "_evidence": "Claude defaults for sizing, owner to confirm",
     "top_speed_m_s": 0.5,
@@ -125,7 +183,6 @@
     "tyre_mu": 0.8,
     "_mu_note": "Rubber on smooth floor or competition mat, Assumption; the earlier test bed's sim swept 0.3-0.9"
   },
-
   "factors": {
     "mass_stress": 1.2,
     "dynamic": 1.5,
@@ -133,11 +190,114 @@
     "motor_efficiency": 0.4,
     "_note": "Same factors as an earlier project and the earlier test bed (cad/testbed/testbed.json). Motor efficiency for small brushed gearmotors under load is an Assumption."
   },
-
   "duty_for_runtime": {
     "_evidence": "Assumption: a lesson or line-follow session",
     "avg_speed_m_s": 0.3,
     "turn_fraction": 0.2,
     "idle_fraction": 0.3
+  },
+  "two_deck": {
+    "_evidence": "Claude's CP-R1 layout (D-022); owner to review in the 3D viewer",
+    "column_length_mm": 40.0,
+    "columns_xy": [
+      [
+        100,
+        60
+      ],
+      [
+        100,
+        -60
+      ],
+      [
+        0,
+        60
+      ],
+      [
+        0,
+        -60
+      ],
+      [
+        -100,
+        60
+      ],
+      [
+        -100,
+        -60
+      ]
+    ],
+    "bumper_flange_height_mm": 40.0,
+    "bracket": {
+      "width_mm": 40.0,
+      "foot_mm": 26.0,
+      "upright_mm": 36.0,
+      "foot_bolt_dx_mm": 12.0,
+      "foot_bolt_w_mm": 16.0
+    },
+    "board_standoff_mm": 6.0
+  },
+  "hardware": {
+    "_evidence": "D-022 parts: Shopee 800-piece stainless hex bolt/nut/washer set (M3-M6) and M3 brass male-female hex standoffs. Dimensions are typical ISO 4017 / 4032 / 7089 values for M3 (Assumption until the set arrives, CP-R3).",
+    "bolt_head_af": 5.5,
+    "bolt_head_h": 2.0,
+    "nut_af": 5.5,
+    "nut_h": 2.4,
+    "washer_od": 7.0,
+    "washer_id": 3.2,
+    "washer_t": 0.5,
+    "spring_washer_od": 6.2,
+    "spring_washer_id": 3.1,
+    "spring_washer_t": 0.8,
+    "standoff_af": 5.0,
+    "standoff_thread_depth": 6.0,
+    "standoff_male_mm": 6.0,
+    "bolt_lengths_mm": [
+      8,
+      10,
+      12,
+      16,
+      20
+    ],
+    "_bolt_lengths_note": "Assumed lengths in the set; the listing shows them only in photos",
+    "standoff_lengths_mm": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      22,
+      24,
+      25,
+      26,
+      28,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      90,
+      100
+    ],
+    "spanner_clearance_mm": 5.0,
+    "stainless_density_g_cm3": 7.9,
+    "brass_density_g_cm3": 8.5
   }
 }

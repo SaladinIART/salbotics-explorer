@@ -2,70 +2,99 @@
   "overlaps_mm3": {},
   "bends": [
     {
-      "name": "floor_to_side_L",
+      "name": "plate_to_front",
       "inner_radius": 2.0,
-      "flange_mm": 45.0
+      "flange_mm": 40.0
     },
     {
-      "name": "side_to_lip_L",
+      "name": "plate_to_rear",
       "inner_radius": 2.0,
-      "flange_mm": 18.0
+      "flange_mm": 40.0
     },
     {
-      "name": "floor_to_side_R",
+      "name": "bracket_FL",
       "inner_radius": 2.0,
-      "flange_mm": 45.0
+      "flange_mm": 26.0
     },
     {
-      "name": "side_to_lip_R",
+      "name": "bracket_FR",
       "inner_radius": 2.0,
-      "flange_mm": 18.0
+      "flange_mm": 26.0
     },
     {
-      "name": "floor_to_front",
+      "name": "bracket_RL",
       "inner_radius": 2.0,
-      "flange_mm": 45.0
+      "flange_mm": 26.0
     },
     {
-      "name": "floor_to_rear",
+      "name": "bracket_RR",
       "inner_radius": 2.0,
-      "flange_mm": 45.0
+      "flange_mm": 26.0
     }
   ],
   "bends_ok": true,
-  "hole_to_bend_min_mm": {
-    "face": "side_L",
-    "what": "wire window",
-    "edge_to_bend_mm": 6.0
+  "hole_to_bend_min": {
+    "face": "plate",
+    "what": "column M3",
+    "mm": 6.4
+  },
+  "hole_to_edge_min": {
+    "face": "flange_F",
+    "what": "pack grid M3",
+    "mm": 6.4
   },
   "holes_ok": true,
-  "deck_grid_pitch_mm": 20.0,
-  "deck_grid_holes": 76,
+  "bolt_engagement_ok": true,
+  "bolt_engagement_worst": [
+    {
+      "joint": "column_0",
+      "type": "bolt in standoff",
+      "engaged_mm": 4.7,
+      "ok": true
+    }
+  ],
+  "spanner_fails": {},
+  "spanner_ok": true,
   "grid_ok": true,
-  "ground_clearance_mm": 16.0,
+  "ground_clearance_plate_mm": 14.0,
+  "ground_clearance_lowest_mm": 10.0,
   "wheels_on_ground": true,
   "track_mm": 200.0,
   "wheelbase_mm": 150.0,
   "geometry_matches_spec": true,
   "sheet_solids": {
-    "tray": 1,
-    "deck": 1
+    "bottom_plate": 1,
+    "top_deck": 1,
+    "bracket_FL": 1,
+    "bracket_FR": 1,
+    "bracket_RL": 1,
+    "bracket_RR": 1
   },
   "mass_g": {
-    "tray": 991.6,
-    "deck": 522.7,
-    "body_cad": 1514.4,
-    "body_cp1": 1514.3,
-    "robot_cad": 2307.4,
-    "robot_cp1": 2295.3,
-    "robot_diff_pct": 0.5
+    "steel_parts": 1449.6,
+    "plate": 749.2,
+    "deck": 560.1,
+    "bracket_each": 35.1,
+    "hardware": 105.0,
+    "robot_cad": 2285.6,
+    "robot_sizing": 2285.6,
+    "robot_diff_pct": -0.0
   },
   "mass_within_10pct": true,
   "com_mm": [
     -0.2,
-    -1.2,
-    37.9
+    -1.3,
+    33.7
   ],
   "com_within_10pct": true,
+  "hardware_counts": {
+    "M3 brass standoff 40 mm": 6,
+    "M3 brass standoff 6 mm": 10,
+    "M3 flat washer": 48,
+    "M3 hex bolt x 10 mm": 8,
+    "M3 hex bolt x 8 mm": 24,
+    "M3 hex nut": 24,
+    "M3 spring washer": 48
+  },
   "all_pass": true
 }

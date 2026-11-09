@@ -194,3 +194,61 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
 | CP-11 | Forklift pack concept | sonnet-4-6 high | 70k |
 | CP-12 | Leg pack check | opus-4-7 medium | 50k |
 | | **Total** | | **about 635k** |
+
+## Redesign R (D-022, 2026-11-09): two-deck sandwich on M3 hardware
+
+Supersedes the CP-2 bent tray and the CP-3 quote pack. **Do not send the old tray drawings to steel shops.**
+Hardware: Shopee 800-piece stainless hex bolt/nut/washer set (M3-M6) and M3 brass male-female hex standoffs.
+Bolt lengths in the set are not listed in text (photos only): CP-R1 uses common lengths (M3 x 8, 10, 12, 16, 20 mm)
+as an Assumption and CP-R3 checks them against the set when it arrives.
+
+### CP-R1: Two-deck body CAD
+- Goal: rebuild the base as bottom plate + top deck on M3 standoff columns, 4 bent L-brackets for the motors, with
+  the bolts, nuts, washers and standoffs modelled.
+- Acceptance criteria:
+  - Bottom plate (front and rear bumper flanges), top deck, L-bracket (one design, 4 off); M3 holes only; 20 mm pack
+    grid kept on the deck and the front and rear flanges.
+  - Standoff lengths chosen from the listed sizes (3-100 mm); bolt lengths from standard M3 lengths.
+  - No overlaps; spanner and nut-driver clearance around every nut (at least 5 mm free around a 5.5 mm nut);
+    bend radius, flange and hole-to-bend rules from CP-2; wheels on the ground; wheelbase and track as the spec.
+  - Mass and centre of mass from CAD fed back into `sim/rover_sizing.py`; motor requirement re-checked against the
+    CP-4 motor estimate.
+  - `features.py` updated so the quote pack follows; render and 3D viewer data.
+- Recommended model: sonnet-4-6 high
+- Token estimate: about 100k (approximate)
+- Status: done 2026-11-09
+- Model used: opus-5.5 (Claude Code)
+- Results (`cad/rover/build_rover.py`, `features.py`, `rover.json`, `out/rover_checks.json`, `cad/rover/README.md`):
+  - Bottom plate 224 x 164 mm with 40 mm bumper flanges (749 g), deck (560 g), 4 L-brackets (35 g each), six 40 mm
+    standoff columns; body 14 mm longer than CP-2 so the corner columns keep 6.4 mm from the flange bends.
+  - All checks pass: no overlaps, bends, holes >= 6.4 mm from bends and edges, bolt engagement (worst 4.7 mm into a
+    standoff), spanner room around all 24 nuts in assembly order, grid, wheels, geometry, one solid per part.
+  - Hardware: 6 x 40 mm + 10 x 6 mm standoffs, 24 x M3x8 + 8 x M3x10 bolts, 24 nuts, 48 + 48 washers (105 g).
+  - CAD mass fed back into the sizing: robot 2,286 g, motor need 5.07 kg·cm (CP-4 motor estimate 8.3).
+  - Viewer updated (same link); 5 new tests in `test_rover_features.py`; the old quote-pack tests are skipped until
+    CP-R2.
+
+### CP-R2: Quote pack v2
+- Goal: flat patterns, drawing and quote request for the three steel parts.
+- Acceptance criteria: DXF per part (bottom plate, deck, L-bracket x 4 per set); PDF drawing with bend lines and
+  outside dimensions; flat mass within 2 % of CAD; `QUOTE_REQUEST.md` updated (parts per set, 1 / 10 / 50 sets).
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 50k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R3: Hardware list and budget
+- Goal: count every bolt, nut, washer and standoff and update the parts list.
+- Acceptance criteria: fastener table per joint (size, length, quantity); standoff lengths and counts with prices;
+  `bom.csv` and the budget updated (still within [removed]); assembly order notes for the manual (CP-8).
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 30k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-R1 | Two-deck body CAD | sonnet-4-6 high | 100k |
+| CP-R2 | Quote pack v2 | sonnet-4-6 medium | 50k |
+| CP-R3 | Hardware list and budget | sonnet-4-6 medium | 30k |
+| | **Total** | | **about 180k** |

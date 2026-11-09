@@ -1,7 +1,9 @@
-# Rover base CAD (modular steel robot kit, D-021)
+# Rover base CAD (modular steel robot kit, D-021, two-deck redesign D-022)
 
-Standard base body for the modular robot kit: a 2 mm mild steel tray and top deck, 4 geared encoder motors, 65 mm
-wheels, ESP32-S3, 2 motor drivers, power parts. Spec: `rover.json`. Plan: `product/rover/PLAN.md`.
+Standard base body: a 2 mm mild steel bottom plate (front and rear bumper flanges) and a flat top deck on six
+40 mm M3 brass standoff columns, 4 identical bent L-brackets for the JGA25-370 motors, 65 mm wheels, ESP32-S3,
+2 motor drivers and the power parts. Every M3 hex bolt, nut, flat and spring washer and standoff is modelled.
+Spec: `rover.json`. Shared holes and slots: `features.py`. Plan: `product/rover/PLAN.md`.
 3D viewer (private): [removed link]
 
 ```
@@ -12,39 +14,42 @@ python sim/rover_sizing.py
 ![rover base](out/rover_base.png)
 ![parts as they come out of the box](out/rover_base_parts.png)
 
-## Steel parts (CP-2, concept CAD, not built)
+## Steel parts (CP-R1, concept CAD, not built)
 
-| Part | What it is | Mass (Calculated) |
-|---|---|---|
-| Tray | One sheet: floor, 2 side walls with 18 mm inward top lips, front and rear walls; corners open (1 mm gap) | 994 g |
-| Top deck | Flat plate on the lips: M3 clearance holes on a 20 mm grid (73 holes), 24 mm cable hole, 10 deck bolts | 523 g |
+| Part | What it is | Qty per set | Mass each (Calculated) |
+|---|---|---:|---:|
+| Bottom plate | 224 x 164 mm, front and rear bumper flanges bent up 40 mm; M3 grid (20 mm), column, bracket and pack holes; rear switch cut-out | 1 | 749 g |
+| Top deck | 224 x 164 mm flat; M3 pack grid (20 mm) and 24 mm cable hole | 1 | 560 g |
+| Motor bracket | 40 mm wide L, foot 26 mm, upright 36 mm; one 90° bend; 9 mm boss hole, 2 x 6 mm M3 slots, 2 foot holes | 4 | 35 g |
 
-- Bends: inner radius 2 mm (= thickness), flanges 18-45 mm (minimum 10 mm). Holes at least 6 mm from every bend
-  tangent line (worst 6.0 mm, side-wall window).
-- Motors bolt to the side walls through their gearbox face: 2 x M3 in 6 mm slots (screw spacing 17 +/- 2.8 mm
-  fits) and a 9 mm boss hole (CP-4), because no datasheet confirmed the JGA25-370's screw spacing.
-- Packs bolt to the top deck and to the front and rear walls (M3 grid, 20 mm pitch). The rear wall also carries the
-  power switch cut-out.
-- Bend order and the inward lips (they need a gooseneck punch) are for the steel shop to confirm at CP-3.
+- All holes M3 clearance (3.2 mm); one 5.5 mm spanner fits every nut (D-022).
+- Bends: inner radius 2 mm, flanges 26-40 mm. Holes at least 6.4 mm from bends and free edges.
+- Deck underside 56 mm above the ground (40 mm columns); bottom plate 14 mm above the ground; lowest hardware 10 mm.
+
+## Joints
+
+| Joint | Hardware (per joint) | Count |
+|---|---|---:|
+| Deck column | 40 mm M-F standoff, nut + spring + flat washer under the plate, M3 x 8 bolt + washers on the deck | 6 |
+| Bracket foot | M3 x 10 bolt from under the plate, washers + nut on the foot | 8 |
+| Motor face | M3 x 8 bolt + washers through the upright slot into the motor face | 8 |
+| Board standoff | 6 mm M-F standoff, nut under the plate (or deck), M3 x 8 bolt on the board | 10 |
+
+Totals: 6 x 40 mm and 10 x 6 mm standoffs, 24 x M3 x 8 and 8 x M3 x 10 bolts, 24 nuts, 48 flat and 48 spring
+washers, about 105 g (`out/rover_checks.json` hardware_counts).
 
 ## Checks (`out/rover_checks.json`, all pass)
 
-- No overlaps between parts (> 1 mm3).
-- Wheels on the ground; ground clearance 16 mm; wheelbase 150 mm and track 200 mm match the spec.
-- Mass: steel body 1,516 g, robot 2,309 g. CP-1's panel estimate (1,214 g body) was 25 % light; the sizing now uses
-  the CAD mass (`rover.json` body.cad_mass_g), and CAD and sizing agree within 0.5 %.
-- Centre of mass: x -0.2 mm, y -1.2 mm, z 37.9 mm (within 10 % of wheelbase and track from the middle).
+- No overlaps (the motor face screws enter the motor body on purpose).
+- Bolt engagement: every nut fully on its thread; bolts 4.7 mm into the 6 mm standoff threads.
+- Spanner room: at least 5 mm free around every nut when it is tightened, in assembly order (brackets, motors,
+  wheels, boards, columns and deck, controller).
+- Wheels on the ground; wheelbase 150 mm and track 200 mm match the spec; 20 mm pack grid.
+- Mass: steel 1,450 g, hardware 105 g, robot 2,286 g; fed back into the sizing (motor needs 5.1 kg·cm stall).
+- Centre of mass: x -0.2 mm, y -1.3 mm, z 33.7 mm.
 
-## Quote pack for the steel shop (CP-3)
+Assumptions to confirm (CP-R3): bolt lengths in the set, M3 hardware sizes, board hole patterns (the ESP32-S3
+DevKitC-1 has no mounting holes), the motor's face screw depth (M3 x 8 goes 4.7 mm in).
 
-```
-python cad/rover/quote_pack.py      # after build_rover.py
-```
-
-`out/quote/`: `tray_flat.dxf`, `deck_flat.dxf` (layer CUT = laser, layer BEND = bend lines), `tray.step`,
-`deck.step`, `rover_steel_drawing.pdf` (3 pages, PNG previews `drawing_p1..3.png`), `flat_checks.json`.
-Flat pattern: inside face up, all bends UP 90°, K = 0.38 (bend allowance 4.34 mm). Holes and slots come from
-`features.py`, which `build_rover.py` also uses, so the drawing and the 3D model cannot drift apart.
-Quote request text (English and Malay): `product/rover/QUOTE_REQUEST.md`.
-
-![tray flat pattern](out/quote/drawing_p1.png)
+The old bent-tray quote pack in `out/quote/` (tray_flat.dxf, tray.step, rover_steel_drawing.pdf) is superseded;
+CP-R2 replaces it. `out/quote/plate.step`, `deck.step` and `bracket.step` are the new parts.
