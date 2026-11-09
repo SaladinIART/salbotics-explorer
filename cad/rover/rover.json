@@ -1,0 +1,113 @@
+{
+  "_comment": "Modular steel robot kit (rover, working name), base body spec. CP-1 of product/rover/PLAN.md, decision D-021. Millimetres and grams unless named. Evidence label on every value group: Calculated, Assumption, Supplier-published or Owner decision. CAD (CP-2) and sim/rover_sizing.py read this file.",
+
+  "frame": {
+    "chassis": "4 wheels, skid steering (left pair and right pair driven together)",
+    "wheelbase_mm": 150.0,
+    "track_mm": 200.0,
+    "_geometry_note": "Calculated rule: wheelbase must not exceed track, or point turns need more grip than the wheels have (sim/rover_sizing.py point_turn). Track 200 mm also fits two motors end to end inside the body (2 x 72 mm + walls). Owner to confirm."
+  },
+
+  "body": {
+    "_evidence": "Owner decision (2 mm mild steel, D-021); panel sizes are Claude's default for CP-2 to refine",
+    "material": "mild_steel_2mm",
+    "length_mm": 210.0,
+    "outer_width_mm": 164.0,
+    "wall_height_mm": 45.0,
+    "panels": [
+      {"name": "base_tray_floor", "w": 210.0, "h": 164.0, "count": 1, "cutout_fraction": 0.30},
+      {"name": "side_wall", "w": 210.0, "h": 45.0, "count": 2, "cutout_fraction": 0.25},
+      {"name": "end_wall", "w": 164.0, "h": 45.0, "count": 2, "cutout_fraction": 0.30},
+      {"name": "top_deck_pack_plate", "w": 210.0, "h": 164.0, "count": 1, "cutout_fraction": 0.35},
+      {"name": "motor_bracket_L", "w": 25.0, "h": 70.0, "count": 4, "cutout_fraction": 0.10}
+    ],
+    "_cutout_note": "Cutout fractions are Assumptions: wheel and wire passes, grid holes, lightening slots. CP-2 replaces them with CAD areas."
+  },
+
+  "materials": {
+    "_evidence": "Densities: standard handbook values (Calculated mass per m2). Only mild steel is in the current plan; the others are for the later website option (D-021 decision 2).",
+    "mild_steel_2mm": {"thickness_mm": 2.0, "density_g_cm3": 7.85, "finish": "powder coat or zinc plating (rust)"},
+    "aluminium_3mm": {"thickness_mm": 3.0, "density_g_cm3": 2.70, "finish": "anodise or bare"},
+    "acrylic_3mm": {"thickness_mm": 3.0, "density_g_cm3": 1.19, "finish": "none; crack risk at screw holes"}
+  },
+
+  "drive": {
+    "_evidence": "Assumption until CP-4 picks a part and CP-9 measures it",
+    "motor_class": "25 mm geared DC motor with dual-channel Hall encoder (JGA25-370 class)",
+    "motor_mass_g": 95.0,
+    "motor_length_with_encoder_mm": 72.0,
+    "encoder_pulses_per_motor_rev": 11,
+    "stall_current_a_at_battery_nominal": 2.0,
+    "_stall_note": "Assumption for fuse and driver sizing only; no datasheet found for this class (9 Nov). CP-9 measures it; re-run the sizing then.",
+    "_encoder_note": "11 pulses per motor revolution per channel is the common figure for this class (seller listings, Assumption)",
+    "wheel_diameter_mm": 65.0,
+    "wheel_width_mm": 26.0,
+    "wheel_mass_g": 35.0,
+    "lazada_price_rm_9nov": [44.36, 94.06],
+    "_price_note": "JGA25-370 encoder motors from China sellers on Lazada, 9 Nov 2026 (Supplier-published listing prices). Cytron's planetary encoder motors are RM 199-279 each."
+  },
+
+  "electronics": {
+    "_evidence": "Assumption masses; parts chosen at CP-4",
+    "controller": {"name": "ESP32-S3 dev board", "mass_g": 12.0, "avg_current_ma_5v": 150.0},
+    "motor_drivers": {"name": "2 x dual-channel brushed driver, >= 3 A continuous per channel, 7-9 V", "mass_g": 30.0},
+    "logic_regulator": {"name": "5 V buck, 3 A", "mass_g": 10.0, "efficiency": 0.85},
+    "protection": {"name": "2S protection board (BMS) + blade fuse + switch", "mass_g": 20.0},
+    "sensors_base": {"name": "encoders on motors; battery voltage divider", "avg_current_ma_5v": 40.0},
+    "wiring_and_connectors_g": 30.0,
+    "fasteners_g": 50.0
+  },
+
+  "battery": {
+    "_evidence": "Owner decision: 2S 18650, cells bought locally (D-021). Cell figures are Assumptions for a brand-name high-drain cell.",
+    "series": 2,
+    "cell_capacity_mah": 2500.0,
+    "cell_nominal_v": 3.6,
+    "cell_full_v": 4.2,
+    "cell_cutoff_v": 3.2,
+    "cell_mass_g": 47.0,
+    "holder_mass_g": 15.0,
+    "usable_fraction": 0.8
+  },
+
+  "packs": {
+    "_evidence": "Assumption masses until each pack's CP",
+    "line_follower": {"mass_g": 50.0, "avg_current_ma_5v": 120.0},
+    "remote_control": {"mass_g": 10.0, "avg_current_ma_5v": 30.0},
+    "forklift": {"mass_g": 300.0, "max_load_g": 300.0, "load_centre_ahead_of_front_axle_mm": 100.0}
+  },
+
+  "pack_interface": {
+    "_evidence": "Claude default for CP-2, owner to confirm",
+    "hole": "3.2 mm clearance (M3), through-bolt with nut or rivet nut; 2 mm steel is too thin for tapped M3",
+    "pitch_mm": 20.0,
+    "faces": ["top_deck_pack_plate", "front end_wall"],
+    "power_out": "5 V logic header on the top deck; packs that need servo power bring their own regulator"
+  },
+
+  "targets": {
+    "_evidence": "Claude defaults for sizing, owner to confirm",
+    "top_speed_m_s": 0.5,
+    "speed_at_fraction_of_no_load": 0.7,
+    "accel_m_s2": 1.0,
+    "ramp_deg": 15.0,
+    "rolling_resistance": 0.03,
+    "tyre_mu": 0.8,
+    "_mu_note": "Rubber on smooth floor or competition mat, Assumption; the earlier test bed's sim swept 0.3-0.9"
+  },
+
+  "factors": {
+    "mass_stress": 1.2,
+    "dynamic": 1.5,
+    "gate_margin": 2.0,
+    "motor_efficiency": 0.4,
+    "_note": "Same factors as an earlier project and the earlier test bed (cad/testbed/testbed.json). Motor efficiency for small brushed gearmotors under load is an Assumption."
+  },
+
+  "duty_for_runtime": {
+    "_evidence": "Assumption: a lesson or line-follow session",
+    "avg_speed_m_s": 0.3,
+    "turn_fraction": 0.2,
+    "idle_fraction": 0.3
+  }
+}

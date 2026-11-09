@@ -1,0 +1,159 @@
+# Modular steel robot kit ("rover", working name): plan
+
+Decision: D-021 (2026-11-09). Market research: [removed link].
+Working name only. Never use "TorqueLab" or a public product name until it is chosen and MyIPO-checked.
+
+**Product:** one standard 2 mm mild steel 4-wheel body (ESP32-S3, 2S 18650 with cells bought locally) plus add-on
+packs: line follower first, remote control, forklift, legs last. Premium: [removed] for base + line follower +
+[removed: business detail]
+
+**Defaults set by Claude, confirmed by the owner 2026-11-09 (CP-1):**
+- Wheels: 4 rubber wheels about 65 mm on 25 mm-class geared motors with encoders, skid steering. Mecanum wheels are a
+  possible later pack.
+- One mounting hole grid on the top and front of the body, so every pack bolts to the same holes.
+- Work lives in this repo: `product/rover/` (plan, BOM, manual), `cad/rover/` (FreeCAD scripts),
+  `firmware/rover/` (ESP32-S3 code).
+
+Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
+
+### CP-1: Base requirements and sizing
+- Goal: write the base body's spec as data and size the motors, battery and regulator by calculation.
+- Acceptance criteria:
+  - `cad/rover/rover.json`: body size, wheel and motor, battery, ESP32-S3 and board positions, pack hole grid,
+    material table (2 mm mild steel; aluminium and acrylic for later), target masses.
+  - `sim/rover_sizing.py` with tests: mass budget, wheel torque for 0.5 g acceleration and a 15° ramp with a 300 g
+    forklift load, motor current, run time on 2 x 2,500 mAh cells, regulator peak current. Every number is labelled.
+  - Owner confirms the defaults above.
+- Recommended model: opus-4-7 medium
+- Token estimate: about 50k (approximate)
+- Status: done 2026-11-09; owner confirmed the defaults the same day
+- Model used: opus-5.5 (Claude Code)
+- Results (`sim/out/rover_sizing.json`, Calculated from Assumptions; 7 tests in `base_station/tests/test_rover_sizing.py`):
+  - Mass: steel body about 1,214 g; base about 2.0 kg; with line follower 2.05 kg; forklift with 300 g load 2.6 kg.
+    Same body in 3 mm aluminium 626 g, in 3 mm acrylic 276 g.
+  - Turning on the spot is the hardest case for every configuration (not the 15° ramp). It needs wheelbase <= track:
+    150 mm wheelbase / 200 mm track = 0.75.
+  - Motor to buy (CP-4): at least 4.6 kg·cm stall torque and 210 rpm no-load at 7.2 V, about 2.5 W peak output
+    each. A 12 V motor run on 2S loses about 40 % of its torque and speed, so look for a 6 V winding or check the
+    12 V table at 7.2 V.
+  - Power: peak about 8.2 A if all 4 motors stall (stall current 2 A each is an Assumption), so a 10 A fuse, a 2S
+    protection board and cells rated at least 10 A continuous. The 5 V 3 A logic regulator runs at about 10-20 %.
+  - Run time on 2 x 2,500 mAh: about 3.7-4.6 h per charge (duty Assumption).
+  - Forklift static tipping margin 5.7 with 300 g at 100 mm ahead of the front axle (lift height not included).
+
+### CP-2: Base body CAD (2 mm steel)
+- Goal: FreeCAD model of the body as bent sheet-metal parts, with motors, wheels, battery and boards placed.
+- Acceptance criteria: no overlaps; bend radii and minimum flange lengths valid for 2 mm mild steel; mass and centre of
+  mass from CAD within 10 % of CP-1; pack hole grid matches `rover.json`; render and 3D viewer data.
+- Recommended model: sonnet-4-6 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-3: Quote pack for steel shops
+- Goal: everything a Malaysian shop needs to quote: flat patterns and a drawing.
+- Acceptance criteria: DXF flat pattern per part; PDF drawing with bend lines, bend directions, hole sizes,
+  tolerances, material and finish (powder coat or zinc); quote request text for 1, 10 and 50 sets. Owner sends it to at
+  least 3 shops (Lasertec, Toyomi, Oh Tung Sang, Sunlink, Kitsumetal).
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 50k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-4: Electronics and power BOM
+- Goal: the base's electronics, priced from Malaysian sellers.
+- Acceptance criteria: BOM with seller, price and date for each part; wiring diagram; power path (2S cells, protection
+  board, fuse, switch, 5-6 V regulator, motor drivers); total within the [removed] cap together with the steel quote.
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 50k (approximate)
+- Status: todo
+- Model used: —
+
+### [removed: business detail]
+- Goal: a B-1 form for this product using CAD renders, and the owner's demand and test gate.
+- [removed: business detail]
+  items and a lecturer branch; `analyze.py` scores it; the gate is written into D-021. Owner runs 10 student and
+  2 lecturer interviews while the prototype is built.
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 40k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-6: Prototype buy list and order (owner)
+- Goal: order the prototype parts inside [removed].
+- Acceptance criteria: final buy list with links; owner approves and orders; receipts logged in `docs/BUDGET.csv`.
+- Recommended model: haiku-4-5 low
+- Token estimate: about 15k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-7: Base firmware and self-test
+- Goal: ESP32-S3 firmware for driving, encoders and a self-test the manual can use.
+- Acceptance criteria: drive and encoder code; serial test console; self-test that checks each motor and encoder and
+  the battery voltage and prints PASS/FAIL with the expected range; host tests; safe stop on low battery or lost link.
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-8: Manual chapters 1-3
+- Goal: the first lessons: build the body, first power-up, motor and encoder test.
+- Acceptance criteria: each chapter = lecture (why), build steps with pictures from CAD, test with expected readings,
+  fault cards; reviewed against CP-2 and CP-7 outputs.
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-9: Build and test the prototype
+- Goal: owner builds the prototype from the manual; Claude records results.
+- Acceptance criteria: build time; every self-test result; mass and drive tests against CP-1; list of manual fixes.
+  Evidence level becomes Bench-tested.
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 40k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-10: Line follower pack
+- Goal: IR sensor bar bracket, firmware and lesson.
+- Acceptance criteria: bracket CAD on the pack hole grid; calibration and PID code; lesson with lap-time test and
+  fault cards; tested on a printed track.
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-11: Forklift pack concept
+- Goal: mast, lift drive and forks for the same body.
+- Acceptance criteria: CAD; tipping limit and lift torque calculated; parts cost; lesson outline.
+- Recommended model: sonnet-4-6 high
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-12: Leg pack check
+- Goal: decide whether the steel body can walk on test-bed-style legs.
+- Acceptance criteria: mass with legs; joint torque need from the earlier test bed screen; servo choice with 2x margin; cost of
+  8 servos; lighter leg-mode top plate if needed. Waits for the earlier test bed Gate A.
+- Recommended model: opus-4-7 medium
+- Token estimate: about 50k (approximate)
+- Status: todo
+- Model used: —
+
+## Model and token table
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-1 | Base requirements and sizing | opus-4-7 medium | 50k |
+| CP-2 | Base body CAD (2 mm steel) | sonnet-4-6 high | 90k |
+| CP-3 | Quote pack for steel shops | sonnet-4-6 medium | 50k |
+| CP-4 | Electronics and power BOM | sonnet-4-6 medium | 50k |
+| [removed: business detail]
+| CP-6 | Prototype buy list and order | haiku-4-5 low | 15k |
+| CP-7 | Base firmware and self-test | sonnet-4-6 medium | 60k |
+| CP-8 | Manual chapters 1-3 | sonnet-4-6 medium | 60k |
+| CP-9 | Build and test the prototype | sonnet-4-6 medium | 40k |
+| CP-10 | Line follower pack | sonnet-4-6 medium | 60k |
+| CP-11 | Forklift pack concept | sonnet-4-6 high | 70k |
+| CP-12 | Leg pack check | opus-4-7 medium | 50k |
+| | **Total** | | **about 635k** |
