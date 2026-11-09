@@ -104,8 +104,17 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   2 lecturer interviews while the prototype is built.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 40k (approximate)
-- Status: todo
-- Model used: —
+- Status: done 2026-11-09 (interviews are the owner's step and run while the prototype is built)
+- Model used: opus-5.5 (Claude Code)
+- [removed: business detail]
+  - [removed: business detail]
+    [removed: business detail]
+  - [removed: business detail]
+    rover above the kit questions. `INTERVIEW_SCRIPT.md` Part B updated (English and Malay).
+  - `tracker.csv` v3 header (empty), `import_form.py` applies the email rule to the ladder columns, `analyze.py` v3
+    [removed: business detail]
+  - [removed: business detail]
+    [removed: business detail]
 
 ### CP-6: Prototype buy list and order (owner)
 - Goal: order the prototype parts inside [removed].
