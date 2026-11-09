@@ -121,8 +121,10 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
 - Acceptance criteria: final buy list with links; owner approves and orders; receipts logged in `docs/BUDGET.csv`.
 - Recommended model: haiku-4-5 low
 - Token estimate: about 15k (approximate)
-- Status: todo
-- Model used: —
+- Status: in progress (2026-11-09). Order list ready: `product/rover/ORDER.md` from `order_list.py` (links,
+  checks, one section per seller; [removed] to order now, steel after the quotes); 21 planned lines in
+  `docs/BUDGET.csv`. Waiting for the owner to order and mark lines `ordered <date>`.
+- Model used: opus-5-5 (list)
 
 ### CP-7: Base firmware and self-test
 - Goal: ESP32-S3 firmware for driving, encoders and a self-test the manual can use.
