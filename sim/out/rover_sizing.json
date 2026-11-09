@@ -9,28 +9,28 @@
           "wheels": 140.0,
           "battery": 109.0,
           "electronics": 72.0,
-          "wiring_fasteners": 135.0
+          "wiring_fasteners": 137.1
         },
-        "total_g": 2285.6
+        "total_g": 2287.7
       },
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 1.613,
+          "ramp": 1.615,
           "accel": 0.74,
-          "point_turn": 3.363
+          "point_turn": 3.366
         },
         "torque_per_wheel_nm": {
-          "ramp": 0.0524,
-          "accel": 0.024,
-          "point_turn": 0.1093
+          "ramp": 0.0525,
+          "accel": 0.0241,
+          "point_turn": 0.1094
         },
         "worst_case": "point_turn",
-        "grip_per_wheel_n": 4.484,
+        "grip_per_wheel_n": 4.488,
         "point_turn_possible": true,
         "wheelbase_over_track": 0.75,
-        "design_torque_per_wheel_nm": 0.1967,
-        "required_stall_torque_nm": 0.3935,
-        "required_stall_torque_kgcm": 4.01,
+        "design_torque_per_wheel_nm": 0.1969,
+        "required_stall_torque_nm": 0.3938,
+        "required_stall_torque_kgcm": 4.02,
         "required_no_load_rpm_at_battery_nominal": 209.9,
         "battery_nominal_v": 7.2,
         "required_peak_mech_power_w": 2.16,
@@ -41,7 +41,7 @@
         "avg_logic_power_w": 1.12,
         "logic_current_5v_a": 0.19,
         "battery_usable_wh": 14.4,
-        "runtime_h": 4.3,
+        "runtime_h": 4.2,
         "peak_battery_current_a_all_stalled": 8.2,
         "fuse_a": 10,
         "cell_min_continuous_a": 8.2,
@@ -57,28 +57,28 @@
           "wheels": 140.0,
           "battery": 109.0,
           "electronics": 72.0,
-          "wiring_fasteners": 135.0,
+          "wiring_fasteners": 137.1,
           "line_follower": 50.0
         },
-        "total_g": 2335.6
+        "total_g": 2337.7
       },
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 1.649,
+          "ramp": 1.65,
           "accel": 0.756,
-          "point_turn": 3.437
+          "point_turn": 3.44
         },
         "torque_per_wheel_nm": {
           "ramp": 0.0536,
           "accel": 0.0246,
-          "point_turn": 0.1117
+          "point_turn": 0.1118
         },
         "worst_case": "point_turn",
-        "grip_per_wheel_n": 4.582,
+        "grip_per_wheel_n": 4.587,
         "point_turn_possible": true,
         "wheelbase_over_track": 0.75,
-        "design_torque_per_wheel_nm": 0.2011,
-        "required_stall_torque_nm": 0.4021,
+        "design_torque_per_wheel_nm": 0.2012,
+        "required_stall_torque_nm": 0.4025,
         "required_stall_torque_kgcm": 4.1,
         "required_no_load_rpm_at_battery_nominal": 209.9,
         "battery_nominal_v": 7.2,
@@ -106,28 +106,28 @@
           "wheels": 140.0,
           "battery": 109.0,
           "electronics": 72.0,
-          "wiring_fasteners": 135.0,
+          "wiring_fasteners": 137.1,
           "remote_control": 10.0
         },
-        "total_g": 2295.6
+        "total_g": 2297.7
       },
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 1.62,
+          "ramp": 1.622,
           "accel": 0.743,
-          "point_turn": 3.378
+          "point_turn": 3.381
         },
         "torque_per_wheel_nm": {
           "ramp": 0.0527,
-          "accel": 0.0241,
-          "point_turn": 0.1098
+          "accel": 0.0242,
+          "point_turn": 0.1099
         },
         "worst_case": "point_turn",
-        "grip_per_wheel_n": 4.504,
+        "grip_per_wheel_n": 4.508,
         "point_turn_possible": true,
         "wheelbase_over_track": 0.75,
-        "design_torque_per_wheel_nm": 0.1976,
-        "required_stall_torque_nm": 0.3953,
+        "design_torque_per_wheel_nm": 0.1978,
+        "required_stall_torque_nm": 0.3956,
         "required_stall_torque_kgcm": 4.03,
         "required_no_load_rpm_at_battery_nominal": 209.9,
         "battery_nominal_v": 7.2,
@@ -155,29 +155,29 @@
           "wheels": 140.0,
           "battery": 109.0,
           "electronics": 72.0,
-          "wiring_fasteners": 135.0,
+          "wiring_fasteners": 137.1,
           "forklift": 300.0,
           "forklift_load": 300.0
         },
-        "total_g": 2885.6
+        "total_g": 2887.7
       },
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 2.037,
+          "ramp": 2.038,
           "accel": 0.934,
-          "point_turn": 4.246
+          "point_turn": 4.249
         },
         "torque_per_wheel_nm": {
           "ramp": 0.0662,
-          "accel": 0.0303,
-          "point_turn": 0.138
+          "accel": 0.0304,
+          "point_turn": 0.1381
         },
         "worst_case": "point_turn",
-        "grip_per_wheel_n": 5.662,
+        "grip_per_wheel_n": 5.666,
         "point_turn_possible": true,
         "wheelbase_over_track": 0.75,
-        "design_torque_per_wheel_nm": 0.2484,
-        "required_stall_torque_nm": 0.4968,
+        "design_torque_per_wheel_nm": 0.2486,
+        "required_stall_torque_nm": 0.4972,
         "required_stall_torque_kgcm": 5.07,
         "required_no_load_rpm_at_battery_nominal": 209.9,
         "battery_nominal_v": 7.2,
@@ -206,25 +206,25 @@
     "min_peak_mech_power_w": 2.73
   },
   "forklift_tipping": {
-    "restoring_kg_m": 0.1939,
+    "restoring_kg_m": 0.1941,
     "tipping_kg_m": 0.03,
-    "static_margin": 6.46,
+    "static_margin": 6.47,
     "_note": "Static only, CoG at mid wheelbase (Assumption). Lift height and braking are checked in CP-11."
   },
   "materials": {
     "mild_steel_2mm": {
       "body_g": 1449.6,
-      "robot_forklift_loaded_g": 2885.6,
+      "robot_forklift_loaded_g": 2887.7,
       "required_stall_torque_kgcm": 5.07
     },
     "aluminium_3mm": {
       "body_g": 747.9,
-      "robot_forklift_loaded_g": 2183.9,
-      "required_stall_torque_kgcm": 3.83
+      "robot_forklift_loaded_g": 2186.0,
+      "required_stall_torque_kgcm": 3.84
     },
     "acrylic_3mm": {
       "body_g": 329.6,
-      "robot_forklift_loaded_g": 1765.6,
+      "robot_forklift_loaded_g": 1767.7,
       "required_stall_torque_kgcm": 3.1
     }
   }

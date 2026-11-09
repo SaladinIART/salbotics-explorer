@@ -1,0 +1,80 @@
+{
+ "totals": {
+  "M3 flat washer": 62,
+  "M3 spring washer": 62,
+  "M3 hex bolt x 10 mm": 8,
+  "M3 hex nut": 28,
+  "M3 hex bolt x 8 mm": 28,
+  "M3 brass standoff 6 mm": 12,
+  "M3 brass standoff 40 mm": 6
+ },
+ "cad_totals": {
+  "M3 flat washer": 56,
+  "M3 spring washer": 56,
+  "M3 hex bolt x 10 mm": 8,
+  "M3 hex nut": 24,
+  "M3 hex bolt x 8 mm": 24,
+  "M3 brass standoff 6 mm": 10,
+  "M3 brass standoff 40 mm": 6
+ },
+ "order": {
+  "M3 brass standoff 40 mm": {
+   "need": 6,
+   "spare": 2,
+   "buy": 8
+  },
+  "M3 brass standoff 6 mm": {
+   "need": 12,
+   "spare": 2,
+   "buy": 14
+  },
+  "M3 flat washer": {
+   "need": 62,
+   "spare": 7,
+   "buy": 69
+  },
+  "M3 hex bolt x 10 mm": {
+   "need": 8,
+   "spare": 2,
+   "buy": 10
+  },
+  "M3 hex bolt x 8 mm": {
+   "need": 28,
+   "spare": 3,
+   "buy": 31
+  },
+  "M3 hex nut": {
+   "need": 28,
+   "spare": 3,
+   "buy": 31
+  },
+  "M3 spring washer": {
+   "need": 62,
+   "spare": 7,
+   "buy": 69
+  }
+ },
+ "standoffs": {
+  "40": {
+   "need": 6,
+   "buy": 8,
+   "rm_each": 2.44,
+   "rm": 19.52
+  },
+  "6": {
+   "need": 12,
+   "buy": 14,
+   "rm_each": 2.44,
+   "rm": 34.16
+  }
+ },
+ "standoff_rm": 53.68,
+ "bolt_set_rm": 38.01,
+ "pieces_from_set": 210,
+ "rm_per_set_piece": 0.0475,
+ "kit_hardware_rm_estimate": 52.85,
+ "bolt_lengths_needed": [
+  8,
+  10
+ ]
+}

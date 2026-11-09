@@ -1,4 +1,4 @@
-# Rover base prototype: parts, power and wiring (CP-4)
+# Rover base prototype: parts, power and wiring (CP-4, hardware updated CP-R3)
 
 Parts list with sellers and prices: [`bom.csv`](bom.csv) (prices seen 9 Nov 2026 on Cytron, Shopee and Lazada).
 Requirement from `sim/rover_sizing.py`: each motor at least **5.1 kg·cm stall** and **210 rpm no-load at 7.2 V**.
@@ -9,14 +9,17 @@ Requirement from `sim/rover_sizing.py`: each motor at least **5.1 kg·cm stall**
 |---|---:|
 | Motors (4 + 1 comparison), wheels, couplers | 184.88 |
 | Controller, drivers, power parts, switch, fuse | 129.66 |
-| Standoffs, bolts, wire, connectors, small parts | 45.50 |
+| Brass standoffs, M3 bolt/nut/washer set, wire, connectors, small parts | 113.69 |
 | Cells and charger (prototype only) | 48.50 |
-| Shipping (about 6 sellers) | 30.00 |
-| Steel tray + deck, 1 set (placeholder until CP-3 quotes) | 250.00 |
-| **Total** | **688.54** |
+| Shipping (about 7 sellers) | 35.00 |
+| Steel plate + deck + 4 L-brackets, 1 set (placeholder until the CP-R2 quotes) | 250.00 |
+| **Total** | **761.73** |
 
 Headroom [removed]: the steel set can cost up to about [removed] and the prototype still fits the cap.
-[removed] of the total is Assumption-priced (no live listing seen): mostly the steel placeholder, wire and bolts.
+[removed] of the total is Assumption-priced (no live per-item price seen): mostly the steel placeholder, the
+standoffs (budgeted at the listing's top price), wire and shipping.
+
+Fasteners per joint, spares and the assembly order: [`HARDWARE.md`](HARDWARE.md) (CP-R3, generated from the CAD).
 
 ## Motor choice
 
@@ -35,7 +38,7 @@ rated voltage (Assumption): stall torque = 4 x power / no-load speed; voltage sc
 voltage. Stall torque and stall current are measured at CP-9 with the wheel, a lever and a kitchen scale; the sizing
 is re-run then.
 
-**Mounting:** the screw spacing and boss size were not confirmed from a datasheet, so the side walls now have 6 mm
+**Mounting:** the screw spacing and boss size were not confirmed from a datasheet, so the L-brackets have 6 mm
 slots (screw spacing 17 ± 2.8 mm fits) and a 9 mm boss hole. The steel can be ordered before the motors arrive.
 
 ## Power path

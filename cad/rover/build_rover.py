@@ -151,6 +151,8 @@ class Kit:
         self.engagement = []
 
     def add(self, name, shape, stage, joint=None, density=None, mass_g=None, kind=None):
+        if name in self.shapes:
+            raise ValueError(f"duplicate shape name {name}")
         self.shapes[name], self.stage[name], self.joint[name] = shape, stage, joint
         self.density[name], self.mass_g[name], self.kind[name] = density, mass_g, kind or name
         return shape
@@ -236,7 +238,7 @@ def build():
                 j = f"foot_{tag}_{'a' if du < 0 else 'b'}"
                 yb = yo - sy * br["foot_bolt_w_mm"]
                 tip = kit.bolt(j, (cx + du, yb, Z0), (0, 0, -1), 10, 1, j)
-                far = kit.nut(j, (cx + du, yb, ZP + T), (0, 0, 1), 1, j)
+                far = kit.nut(j + "_top", (cx + du, yb, ZP + T), (0, 0, 1), 1, j)
                 kit.engagement.append({"joint": j, "type": "bolt through nut",
                                        "protrusion_mm": round(tip[2] - far[2], 2), "ok": tip[2] >= far[2] - 1e-6})
             # Motor: gearbox face on the upright's inner face; 2 face screws from outside through the slots
@@ -406,6 +408,12 @@ def main():
         if kit.density[n] in (SST, BRASS):
             counts[kit.kind[n]] = counts.get(kit.kind[n], 0) + 1
     c["hardware_counts"] = dict(sorted(counts.items()))
+    joints = {}                                          # per joint: stage and hardware items (CP-R3 reads this)
+    for n in sh:
+        if kit.density[n] in (SST, BRASS) and kit.joint[n]:
+            j = joints.setdefault(kit.joint[n], {"joint": kit.joint[n], "stage": kit.stage[n], "items": {}})
+            j["items"][kit.kind[n]] = j["items"].get(kit.kind[n], 0) + 1
+    (OUT / "hardware_joints.json").write_text(json.dumps(list(joints.values()), indent=1), encoding="utf-8")
     c["all_pass"] = (not c["overlaps_mm3"] and c["bends_ok"] and c["holes_ok"] and c["bolt_engagement_ok"]
                      and c["spanner_ok"] and c["grid_ok"] and c["wheels_on_ground"] and c["geometry_matches_spec"]
                      and c["mass_within_10pct"] and c["com_within_10pct"]

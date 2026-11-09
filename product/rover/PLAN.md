@@ -223,7 +223,8 @@ as an Assumption and CP-R3 checks them against the set when it arrives.
     standoff columns; body 14 mm longer than CP-2 so the corner columns keep 6.4 mm from the flange bends.
   - All checks pass: no overlaps, bends, holes >= 6.4 mm from bends and edges, bolt engagement (worst 4.7 mm into a
     standoff), spanner room around all 24 nuts in assembly order, grid, wheels, geometry, one solid per part.
-  - Hardware: 6 x 40 mm + 10 x 6 mm standoffs, 24 x M3x8 + 8 x M3x10 bolts, 24 nuts, 48 + 48 washers (105 g).
+  - Hardware: 6 x 40 mm + 10 x 6 mm standoffs, 24 x M3x8 + 8 x M3x10 bolts, 24 nuts, 48 + 48 washers (105 g); CP-R3 found 8 + 8 more
+    washers under the foot bolt heads (56 + 56, 107 g).
   - CAD mass fed back into the sizing: robot 2,286 g, motor need 5.07 kg·cm (CP-4 motor estimate 8.3).
   - Viewer updated (same link); 5 new tests in `test_rover_features.py`; the old quote-pack tests are skipped until
     CP-R2.
@@ -244,8 +245,10 @@ as an Assumption and CP-R3 checks them against the set when it arrives.
   `bom.csv` and the budget updated (still within [removed]); assembly order notes for the manual (CP-8).
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 30k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-09). `product/rover/HARDWARE.md` generated from the CAD joints (7 joint types, 36
+  joints incl. 4 not modelled yet), 18 brass standoffs [removed] at the listing's top price, 800-pc bolt set
+  [removed]; `bom.csv` total [removed] ([removed] under the cap; steel may cost up to about [removed]).
+- Model used: opus-5-5
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|

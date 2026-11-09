@@ -35,8 +35,8 @@ python sim/rover_sizing.py
 | Motor face | M3 x 8 bolt + washers through the upright slot into the motor face | 8 |
 | Board standoff | 6 mm M-F standoff, nut under the plate (or deck), M3 x 8 bolt on the board | 10 |
 
-Totals: 6 x 40 mm and 10 x 6 mm standoffs, 24 x M3 x 8 and 8 x M3 x 10 bolts, 24 nuts, 48 flat and 48 spring
-washers, about 105 g (`out/rover_checks.json` hardware_counts).
+Totals: 6 x 40 mm and 10 x 6 mm standoffs, 24 x M3 x 8 and 8 x M3 x 10 bolts, 24 nuts, 56 flat and 56 spring
+washers, about 107 g (`out/rover_checks.json` hardware_counts).
 
 ## Checks (`out/rover_checks.json`, all pass)
 
@@ -45,7 +45,7 @@ washers, about 105 g (`out/rover_checks.json` hardware_counts).
 - Spanner room: at least 5 mm free around every nut when it is tightened, in assembly order (brackets, motors,
   wheels, boards, columns and deck, controller).
 - Wheels on the ground; wheelbase 150 mm and track 200 mm match the spec; 20 mm pack grid.
-- Mass: steel 1,450 g, hardware 105 g, robot 2,286 g; fed back into the sizing (motor needs 5.1 kg·cm stall).
+- Mass: steel 1,450 g, hardware 107 g, robot 2,288 g; fed back into the sizing (motor needs 5.1 kg·cm stall).
 - Centre of mass: x -0.2 mm, y -1.3 mm, z 33.7 mm.
 
 Assumptions to confirm (CP-R3): bolt lengths in the set, M3 hardware sizes, board hole patterns (the ESP32-S3
@@ -60,3 +60,13 @@ lines), `rover_steel_drawing.pdf` (p1 plate, p2 deck, p3 L-bracket, p4 bent outs
 `flat_checks.json`. Run `build_rover.py` first: the flat masses are checked against its CAD masses (within 2 %).
 Per set: 1 plate (296.7 x 164 flat, 2 bends), 1 deck (224 x 164), 4 identical L-brackets (40 x 58.3 flat, 1 bend).
 K = 0.38, bend allowance 4.34 mm. The shop's email is in `product/rover/QUOTE_REQUEST.md`.
+
+## Hardware list (CP-R3)
+
+    python cad/rover/hardware_bom.py
+
+Reads `out/hardware_joints.json` (written by `build_rover.py`, one entry per joint with its stage and hardware),
+adds the joints not modelled yet (battery holder, 5 V regulator) and spares, and writes
+`product/rover/HARDWARE.md` (fastener table per joint, standoffs with prices, assembly order) and
+`out/hardware_bom.json`. CP-R3 also fixed a CP-R1 naming clash that dropped the 8 washer pairs under the bracket
+foot bolt heads; `Kit.add` now refuses duplicate names.

@@ -131,8 +131,8 @@
       "avg_current_ma_5v": 40.0
     },
     "wiring_and_connectors_g": 30.0,
-    "fasteners_g": 105.0,
-    "_fasteners_note": "CP-R1 CAD: 6 x 40 mm and 10 x 6 mm brass standoffs, 32 M3 bolts, 24 nuts, 48 flat + 48 spring washers"
+    "fasteners_g": 107.1,
+    "_fasteners_note": "CAD (CP-R3 fix): 6 x 40 mm and 10 x 6 mm brass standoffs, 32 M3 bolts, 24 nuts, 56 flat + 56 spring washers"
   },
   "battery": {
     "_evidence": "Owner decision: 2S 18650, cells bought locally (D-021). Cell figures are Assumptions for a brand-name high-drain cell.",
