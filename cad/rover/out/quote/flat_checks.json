@@ -9,8 +9,8 @@
     210.0,
     164.0
   ],
-  "tray_flat_mass_g": 987.0,
-  "tray_cad_mass_g": 993.6,
+  "tray_flat_mass_g": 985.0,
+  "tray_cad_mass_g": 991.6,
   "deck_flat_mass_g": 522.7,
   "deck_cad_mass_g": 522.7,
   "tray_features": 88,
@@ -22,7 +22,7 @@
     "wall_height_from_floor_underside": 45.0,
     "lip": 18.0
   },
-  "tray_mass_diff_pct": -0.66,
+  "tray_mass_diff_pct": -0.67,
   "deck_mass_diff_pct": 0.0,
   "flat_matches_cad": true
 }

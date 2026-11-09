@@ -21,8 +21,8 @@ python sim/rover_sizing.py
 
 - Bends: inner radius 2 mm (= thickness), flanges 18-45 mm (minimum 10 mm). Holes at least 6 mm from every bend
   tangent line (worst 6.0 mm, side-wall window).
-- Motors bolt to the side walls through their gearbox face (2 x M3, 17 mm apart, 8 mm boss hole). Motor screw
-  spacing and boss size are Assumptions: check against the bought motor before CP-3 sends drawings.
+- Motors bolt to the side walls through their gearbox face: 2 x M3 in 6 mm slots (screw spacing 17 +/- 2.8 mm
+  fits) and a 9 mm boss hole (CP-4), because no datasheet confirmed the JGA25-370's screw spacing.
 - Packs bolt to the top deck and to the front and rear walls (M3 grid, 20 mm pitch). The rear wall also carries the
   power switch cut-out.
 - Bend order and the inward lips (they need a gooseneck punch) are for the steel shop to confirm at CP-3.

@@ -52,12 +52,12 @@
     "deck": 1
   },
   "mass_g": {
-    "tray": 993.6,
+    "tray": 991.6,
     "deck": 522.7,
-    "body_cad": 1516.4,
-    "body_cp1": 1516.4,
-    "robot_cad": 2309.4,
-    "robot_cp1": 2297.4,
+    "body_cad": 1514.4,
+    "body_cp1": 1514.3,
+    "robot_cad": 2307.4,
+    "robot_cp1": 2295.3,
     "robot_diff_pct": 0.5
   },
   "mass_within_10pct": true,

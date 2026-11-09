@@ -85,8 +85,17 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   board, fuse, switch, 5-6 V regulator, motor drivers); total within the [removed] cap together with the steel quote.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: done 2026-11-09 (steel price is a [removed] placeholder until the CP-3 quotes)
+- Model used: opus-5.5 (Claude Code)
+- Results (`product/rover/bom.csv`, `product/rover/BOM.md`):
+  - 20 lines with seller, ships-from, price and date (Cytron, Shopee, Lazada, 9 Nov). Total [removed] including
+    [removed] steel placeholder: [removed] under the [removed] cap.
+  - Motor: JGA25-370 6 V 170 rpm with encoder, [removed] (estimate 8.3 kg·cm stall, 204 rpm at 7.2 V; firmware caps
+    the average motor voltage at 7.2 V). One 6 V 280 rpm bought to compare at CP-9.
+  - Power path (2S cells, 15 A protection board, 10 A fuse, switch, 2 x MDD3A, LM2596 5 V, battery divider) and
+    ESP32-S3 pin map in BOM.md. Encoders on 3.3 V.
+  - CAD change: motor screw holes are now 6 mm slots and the boss hole 9 mm, because no datasheet confirmed the
+    motor's screw spacing; steel can be ordered before the motors arrive. All CAD checks still pass.
 
 ### [removed: business detail]
 - Goal: a B-1 form for this product using CAD renders, and the owner's demand and test gate.

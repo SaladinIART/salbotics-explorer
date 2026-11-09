@@ -22,8 +22,8 @@
       {"name": "motor_bracket_L", "w": 25.0, "h": 70.0, "count": 4, "cutout_fraction": 0.10}
     ],
     "_cutout_note": "Cutout fractions are Assumptions: wheel and wire passes, grid holes, lightening slots. CP-2 replaces them with CAD areas.",
-    "cad_mass_g": 1516.4,
-    "_cad_note": "Calculated from CAD volume x density (cad/rover/out/rover_checks.json, CP-2, tray 993.6 g + deck 522.7 g). sim/rover_sizing.py uses this instead of the panel estimate when present."
+    "cad_mass_g": 1514.3,
+    "_cad_note": "Calculated from CAD volume x density (cad/rover/out/rover_checks.json, CP-2, tray 991.6 g + deck 522.7 g, after the CP-4 motor slots). sim/rover_sizing.py uses this instead of the panel estimate when present."
   },
 
   "sheet": {
@@ -45,6 +45,8 @@
     "gearbox_diameter_mm": 25.0,
     "face_hole_spacing_mm": 17.0,
     "face_hole": "M3",
+    "screw_slot_extra_mm": 2.8,
+    "_slot_note": "CP-4: no datasheet gives the JGA25-370 face screw spacing, so the side-wall screw holes are 6 mm slots (17 +/- 2.8 mm fits) and the boss hole is 9 mm (boss 7 +/- 1 mm fits). Steel can be ordered before the motors arrive.",
     "output_boss_diameter_mm": 7.0,
     "shaft_diameter_mm": 4.0,
     "axle_x_mm": 75.0,
@@ -61,6 +63,7 @@
   "drive": {
     "_evidence": "Assumption until CP-4 picks a part and CP-9 measures it",
     "motor_class": "25 mm geared DC motor with dual-channel Hall encoder (JGA25-370 class)",
+    "motor_choice": "JGA25-370 6 V 170 rpm with encoder (CP-4, product/rover/BOM.md); firmware caps average motor voltage at 7.2 V",
     "motor_mass_g": 95.0,
     "motor_length_with_encoder_mm": 72.0,
     "encoder_pulses_per_motor_rev": 11,

@@ -37,10 +37,12 @@ def tray_features(spec=SPEC) -> list[dict]:
         for sx in (1, -1):
             x = sx * g["axle_x"]
             f.append({"face": side, "kind": "circle", "x": x, "z": g["axle_z"],
-                      "d": mm["output_boss_diameter_mm"] + 1.0, "what": "motor boss"})
+                      "d": mm["output_boss_diameter_mm"] + 2.0, "what": "motor boss"})
             for dx in (-mm["face_hole_spacing_mm"] / 2, mm["face_hole_spacing_mm"] / 2):
-                f.append({"face": side, "kind": "circle", "x": x + dx, "z": g["axle_z"], "d": M3,
-                          "what": "motor screw M3"})
+                # Short slot along x, so motors with screw spacing 17 +/- 2.8 mm all fit (CP-4: spacing not
+                # confirmed from a datasheet)
+                f.append({"face": side, "kind": "slot", "x": x + dx, "z": g["axle_z"],
+                          "len": M3 + mm["screw_slot_extra_mm"], "h": M3, "what": "motor screw M3 slot"})
         f.append({"face": side, "kind": "slot", "x": 0.0, "z": 40.0, "len": 100.0, "h": 22.0,
                   "what": "wire window"})
     for end in ("front", "rear"):
