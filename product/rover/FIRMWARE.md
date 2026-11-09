@@ -1,0 +1,103 @@
+# Rover base firmware: console and self-test (CP-7, D-021)
+
+Code: [`firmware/src/rover/main.cpp`](../../firmware/src/rover/main.cpp) (pins and hardware only) and
+[`firmware/lib/rover_core/src/`](../../firmware/lib/rover_core/src/) (all logic, host-tested). Pin map:
+[`BOM.md`](BOM.md). Evidence: **Calculated / Assumption**. Nothing has run on a real board yet; CP-9 tests it on the
+prototype and sets the ranges below from measurements.
+
+## Flash and connect
+
+1. USB cable into the board's **COM** port (the UART port, not the one marked USB).
+2. `pio run -d firmware -e rover -t upload`, then `pio device monitor -d firmware -e rover` (115200 baud).
+3. The robot beeps once and prints `Salbotics rover base, firmware CP-7. Type help.`
+
+With the battery switch off, the board runs from USB: the console works, the motors stay off
+(`Battery: no battery (USB power only)`).
+
+## Console commands
+
+**Press Enter on an empty line to stop the motors.** That is the keyboard emergency stop.
+
+| Command | What it does |
+|---|---|
+| `status` | battery volts and state, encoder totals, wheel rpm, counts per wheel turn |
+| `watch` | `status` 5 times a second; type `watch` again to turn it off |
+| `test` | self-test (below); wheels must be off the ground |
+| `drive <speed> <turn> [ms]` | drive, -100..100 % of 7.2 V; turn > 0 turns right; runs 1,000 ms by default, 5,000 ms at most |
+| `motor <fl\|rl\|fr\|rr> <percent> [ms]` | one motor only |
+| `rc <speed> <turn>` | for a program or remote: stops if the next `rc` does not arrive within 300 ms |
+| `zero` | encoder totals to 0 |
+| `cal <wheel> <turns>` | counts per wheel turn from a hand turn (below), saved in the board |
+| `stop` | stop |
+
+## Safety stops
+
+Every stop is immediate: no ramp, and the MDD3A brakes the motors.
+
+| Stop | When | Message |
+|---|---|---|
+| Keyboard | Enter on an empty line, or `stop` | `STOP: stop command` |
+| Command time over | a `drive` or `motor` command reaches its time | none (normal end) |
+| Lost link | no `rc` for 300 ms | `STOP: link lost (no rc command for 300 ms)` |
+| Battery cut-off | below 6.4 V (3.2 V per cell) for 2 s; stays off until the cells read above 7.0 V | `Battery: cut-off: motors off, charge the cells` + 3 beeps |
+| No battery | below 5.0 V (switch off, fuse blown) | `Battery: no battery (USB power only)` |
+
+Below 6.8 V for 2 s the robot beeps every 5 s and keeps driving (`Battery: low: charge soon`).
+Short dips during motor starts (under 2 s) do not trip anything.
+
+**Motor voltage cap:** the motors are 6 V parts on a 2S battery (8.4 V full), so the firmware never gives them more
+than 7.2 V on average: the PWM duty is at most 7.2 V divided by the measured battery voltage (86 % on a full
+battery). Starts are soft: 0 to 7.2 V takes 0.5 s.
+
+## Self-test
+
+Put the robot on its stand (wheels off the ground), type `test`, and watch each wheel as the console names it.
+It starts after 3 s; any key cancels it. Each motor runs alone at 3.6 V, forward and then reverse, for 1 s
+(0.4 s to spin up, 0.6 s measured). The test takes about 11 s.
+
+| Check | Expected (Assumption until CP-9) | Why this range |
+|---|---|---|
+| battery at rest | 6.4 to 8.5 V | 2 cells between cut-off and full, plus 0.1 V for the divider |
+| each wheel, forward | 60 to 140 rpm | 170 rpm motor x 3.6 V / 6 V = 102 rpm (Calculated), +-40 % until measured |
+| each wheel, reverse | -140 to -60 rpm | same |
+| battery under load | not more than 0.8 V below the rest voltage | one motor at 3.6 V should barely load 2 good cells |
+
+Example line: `PASS  front-left forward        101.8 rpm (expected 60.0 to 140.0 rpm)`. It ends with
+`SELF-TEST PASS: 10 of 10 checks passed` (1 long beep) or `SELF-TEST FAIL` (3 short beeps).
+
+### Fault cards (printed as `fix:` under a failed line)
+
+| What the test saw | Likely cause | Fix |
+|---|---|---|
+| No battery | switch off, cells flat or missing, fuse blown | switch on, check cells and fuse; motor tests are skipped |
+| Battery low | cells under 3.2 V each | charge both cells to 4.2 V |
+| Battery high | wrong divider resistor | 100k on top, 33k to ground |
+| No counts | motor not turning (wires, driver, power), or encoder not powered | if the wheel did not turn: motor wires and driver; if it turned: encoder 3.3 V, GND, A, B |
+| Wrong wheel moved or counted (names the other wheel) | motor or encoder cables of two wheels swapped | watch which wheel turns; swap the cables back |
+| Counted backwards | motor wires reversed, or encoder A and B reversed | wheel turned backwards: swap the 2 motor wires at the driver; wheel turned forwards: swap encoder A and B |
+| Another wheel counted too (names it) | encoder wires crossed or touching between two ports | check the encoder cables of both wheels |
+| Too slow | wheel rubbing, stiff gearbox, loose coupler, or wrong counts-per-turn | free the wheel; run `cal` |
+| Too fast | 280 rpm motor fitted, or wrong counts-per-turn | check the motor label; run `cal` |
+| Battery dropped too far | weak cells, loose battery wire, poor fuse holder contact | charge or replace cells; tighten the battery wiring |
+
+## Counts per wheel turn (`cal`)
+
+The encoder gives 11 pulses per motor turn (Assumption), the firmware counts 4 edges per pulse, and the gearbox
+ratio of the 170 rpm motor is assumed to be 34, so the default is 11 x 4 x 34 = 1,496 counts per wheel turn.
+Measure it once per robot:
+
+1. Mark the wheel and the bracket with a pen.
+2. Type `zero`.
+3. Turn that wheel forward by hand exactly 10 turns.
+4. Type `cal fl 10` (use the wheel you turned). The board saves the result and keeps it after power-off.
+
+Accepted range: 200 to 20,000 counts per turn; anything else is refused, with the counts it saw.
+
+## Host tests
+
+`pio test -d firmware -e native -f "test_rover_*"`: 37 tests in four groups. They run in CI on every push.
+- **drive:** skid-steer mixing, 7.2 V cap, MDD3A pins, soft start, motion hold, lost link, millis wrap,
+  calibration.
+- **battery:** divider, low warning, latched cut-off, short sag, USB only.
+- **self-test:** a simulated robot, healthy and with each wiring fault in the table above.
+- **console:** commands, bad numbers, CR/LF line endings.

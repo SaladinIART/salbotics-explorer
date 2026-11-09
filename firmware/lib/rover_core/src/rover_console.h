@@ -1,0 +1,155 @@
+// Rover base CP-7: serial test console parser, host-testable. 115200 baud, one command per line.
+// An empty line (just Enter) stops the motors: the student's emergency stop at the keyboard.
+#pragma once
+#include <ctype.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "rover_config.h"
+
+namespace rover {
+
+enum class Cmd : uint8_t {
+  kStop,     // "" or "stop"
+  kHelp,     // help
+  kStatus,   // status
+  kWatch,    // watch          toggle a 5 Hz status line
+  kTest,     // test           run the self-test (wheels off the ground)
+  kDrive,    // drive <speed%> <turn%> [ms]
+  kMotor,    // motor <fl|rl|fr|rr> <percent> [ms]
+  kRemote,   // rc <speed%> <turn%>  for a program or remote; must repeat within 300 ms
+  kZero,     // zero           encoder totals to 0
+  kCal,      // cal <wheel> <turns>   counts per wheel turn from a hand-turn
+  kUnknown,
+  kBadArgs,
+};
+
+struct Command {
+  Cmd cmd = Cmd::kUnknown;
+  int wheel = -1;
+  float a = 0.0f;  // speed % or motor %, or turns for cal
+  float b = 0.0f;  // turn %
+  uint32_t ms = 0;
+};
+
+inline const char* help_text() {
+  return "Commands (Enter on an empty line stops the motors):\n"
+         "  status                    battery, encoders, speeds\n"
+         "  watch                     status 5 times a second (again to turn off)\n"
+         "  test                      self-test: put the robot on its stand, wheels off the ground\n"
+         "  drive <speed> <turn> [ms] drive, -100..100 %, default 1000 ms, max 5000 ms\n"
+         "  motor <fl|rl|fr|rr> <percent> [ms]   one motor only\n"
+         "  rc <speed> <turn>         remote drive: stops if not repeated within 300 ms\n"
+         "  zero                      encoder totals to 0\n"
+         "  cal <fl|rl|fr|rr> <turns> after zero, turn that wheel by hand, then save counts per turn\n"
+         "  stop\n";
+}
+
+namespace detail {
+inline bool parse_float(const char* s, float* out) {
+  if (!s) return false;
+  char* end = nullptr;
+  const float v = strtof(s, &end);
+  if (end == s || *end != '\0') return false;
+  *out = v;
+  return true;
+}
+inline int parse_wheel(const char* s) {
+  if (!s) return -1;
+  for (int w = 0; w < kWheels; ++w)
+    if (strcmp(s, wheel_code(w)) == 0) return w;
+  return -1;
+}
+inline bool parse_ms(const char* s, uint32_t* ms) {
+  if (!s) {
+    *ms = kDriveDefaultMs;
+    return true;
+  }
+  float v;
+  if (!parse_float(s, &v) || v <= 0.0f) return false;
+  *ms = v > (float)kDriveMaxMs ? kDriveMaxMs : (uint32_t)v;
+  return true;
+}
+inline bool in_pct(float v) { return v >= -100.0f && v <= 100.0f; }
+}  // namespace detail
+
+// Parses one line. Case does not matter; extra spaces are fine.
+inline Command parse_command(const char* line) {
+  char buf[64];
+  size_t n = 0;
+  for (; line[n] && n < sizeof buf - 1; ++n) buf[n] = (char)tolower((unsigned char)line[n]);
+  buf[n] = '\0';
+  const char* tok[5] = {nullptr, nullptr, nullptr, nullptr, nullptr};
+  int nt = 0;
+  for (char* p = strtok(buf, " \t\r\n"); p && nt < 5; p = strtok(nullptr, " \t\r\n")) tok[nt++] = p;
+
+  Command c;
+  if (nt == 0) {
+    c.cmd = Cmd::kStop;
+    return c;
+  }
+  const char* w = tok[0];
+  const auto bad = [&c]() {
+    c.cmd = Cmd::kBadArgs;
+    return c;
+  };
+  if (!strcmp(w, "stop")) c.cmd = Cmd::kStop;
+  else if (!strcmp(w, "help") || !strcmp(w, "?")) c.cmd = Cmd::kHelp;
+  else if (!strcmp(w, "status")) c.cmd = Cmd::kStatus;
+  else if (!strcmp(w, "watch")) c.cmd = Cmd::kWatch;
+  else if (!strcmp(w, "test")) c.cmd = Cmd::kTest;
+  else if (!strcmp(w, "zero")) c.cmd = Cmd::kZero;
+  else if (!strcmp(w, "drive")) {
+    c.cmd = Cmd::kDrive;
+    if (nt < 3 || nt > 4 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) ||
+        !detail::in_pct(c.a) || !detail::in_pct(c.b) || !detail::parse_ms(nt == 4 ? tok[3] : nullptr, &c.ms))
+      return bad();
+  } else if (!strcmp(w, "motor")) {
+    c.cmd = Cmd::kMotor;
+    c.wheel = detail::parse_wheel(tok[1]);
+    if (nt < 3 || nt > 4 || c.wheel < 0 || !detail::parse_float(tok[2], &c.a) || !detail::in_pct(c.a) ||
+        !detail::parse_ms(nt == 4 ? tok[3] : nullptr, &c.ms))
+      return bad();
+  } else if (!strcmp(w, "rc")) {
+    c.cmd = Cmd::kRemote;
+    c.ms = kRemoteHoldMs;
+    if (nt != 3 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) ||
+        !detail::in_pct(c.a) || !detail::in_pct(c.b))
+      return bad();
+  } else if (!strcmp(w, "cal")) {
+    c.cmd = Cmd::kCal;
+    c.wheel = detail::parse_wheel(tok[1]);
+    if (nt != 3 || c.wheel < 0 || !detail::parse_float(tok[2], &c.a) || c.a < 1.0f || c.a > 100.0f) return bad();
+  } else {
+    c.cmd = Cmd::kUnknown;
+  }
+  return c;
+}
+
+// Collects characters into lines without blocking. Returns true when a full line is ready in line().
+class LineReader {
+ public:
+  // A line ends with CR, LF or CR LF (serial monitors differ). The LF of a CR LF pair is skipped, so it does
+  // not count as an empty line (which would stop the motors right after every command).
+  bool feed(char ch) {
+    const bool after_cr = last_cr_;
+    last_cr_ = ch == '\r';
+    if (ch == '\n' && after_cr) return false;
+    if (ch == '\r' || ch == '\n') {
+      buf_[n_] = '\0';
+      n_ = 0;
+      return true;
+    }
+    if (n_ < sizeof buf_ - 1) buf_[n_++] = ch;
+    return false;
+  }
+  const char* line() const { return buf_; }
+
+ private:
+  char buf_[64] = {};
+  size_t n_ = 0;
+  bool last_cr_ = false;
+};
+
+}  // namespace rover

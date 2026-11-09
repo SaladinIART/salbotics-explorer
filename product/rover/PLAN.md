@@ -132,8 +132,23 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   the battery voltage and prints PASS/FAIL with the expected range; host tests; safe stop on low battery or lost link.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done in code (2026-11-10); not run on a board yet (parts not ordered). Target build not run: the
+  ESP32-S3 compiler is not downloaded on this PC; `main.cpp` passed a syntax check against stub headers. CI now
+  builds `-e rover` on every push, so the first push is the real build check.
+- Model used: opus-5-5
+- Results ([`FIRMWARE.md`](FIRMWARE.md), `firmware/lib/rover_core/`, `firmware/src/rover/main.cpp`, env `rover`):
+  - 50 Hz scan: battery -> encoders (4 hardware pulse counters, 4 counts per pulse) -> console -> self-test or
+    drive -> safety gates -> MDD3A PWM at 20 kHz. Motor voltage capped at 7.2 V from the measured battery voltage;
+    0.5 s soft start; stops are immediate.
+  - Console: status, watch, test, drive, motor, rc, zero, cal, stop; Enter on an empty line stops.
+  - Safe stop: battery cut-off 6.4 V for 2 s (latched until 7.0 V), no battery, command time over, lost link
+    (no `rc` for 300 ms).
+  - Self-test: battery at rest, each wheel forward and reverse at 3.6 V (60-140 rpm, Assumption), battery sag;
+    PASS/FAIL line with the expected range and a fix for each fault (wrong wheel, backwards, crossed, no counts,
+    too slow/fast, weak battery).
+  - Counts per wheel turn measured by hand turn (`cal`), saved in the board; default 1,496 (Assumption).
+  - 37 host tests in 4 groups (`test_rover_*`), including a simulated robot with each wiring fault; pass under
+    g++ 11 with address and undefined-behaviour sanitizers.
 
 ### CP-8: Manual chapters 1-3
 - Goal: the first lessons: build the body, first power-up, motor and encoder test.

@@ -1,0 +1,101 @@
+// Rover CP-7: console command parser and line reader.
+#include <string.h>
+#include <unity.h>
+
+#include "rover_console.h"
+
+using namespace rover;
+
+void setUp() {}
+void tearDown() {}
+
+void test_empty_line_is_stop() {
+  TEST_ASSERT_TRUE(parse_command("").cmd == Cmd::kStop);
+  TEST_ASSERT_TRUE(parse_command("   ").cmd == Cmd::kStop);
+  TEST_ASSERT_TRUE(parse_command("STOP").cmd == Cmd::kStop);
+}
+
+void test_drive_with_default_and_capped_time() {
+  Command c = parse_command("drive 50 -20");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kDrive);
+  TEST_ASSERT_EQUAL_FLOAT(50, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(-20, c.b);
+  TEST_ASSERT_EQUAL_UINT32(kDriveDefaultMs, c.ms);
+  c = parse_command("Drive 30 0 99999");
+  TEST_ASSERT_EQUAL_UINT32(kDriveMaxMs, c.ms);
+  c = parse_command("drive 30 0 1500");
+  TEST_ASSERT_EQUAL_UINT32(1500, c.ms);
+}
+
+void test_drive_rejects_bad_numbers() {
+  TEST_ASSERT_TRUE(parse_command("drive 150 0").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("drive fast 0").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("drive 50").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("drive 50 0 -5").cmd == Cmd::kBadArgs);
+}
+
+void test_motor_names_a_wheel() {
+  Command c = parse_command("motor rr -40");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kMotor);
+  TEST_ASSERT_EQUAL_INT(kRR, c.wheel);
+  TEST_ASSERT_EQUAL_FLOAT(-40, c.a);
+  TEST_ASSERT_TRUE(parse_command("motor xx 40").cmd == Cmd::kBadArgs);
+}
+
+void test_remote_holds_300_ms_only() {
+  Command c = parse_command("rc 60 10");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kRemote);
+  TEST_ASSERT_EQUAL_UINT32(kRemoteHoldMs, c.ms);
+  TEST_ASSERT_TRUE(parse_command("rc 60 10 5000").cmd == Cmd::kBadArgs);  // a remote cannot ask for a long hold
+}
+
+void test_cal_and_simple_commands() {
+  Command c = parse_command("cal fl 10");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kCal);
+  TEST_ASSERT_EQUAL_INT(kFL, c.wheel);
+  TEST_ASSERT_EQUAL_FLOAT(10, c.a);
+  TEST_ASSERT_TRUE(parse_command("cal fl 0").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("test").cmd == Cmd::kTest);
+  TEST_ASSERT_TRUE(parse_command("zero").cmd == Cmd::kZero);
+  TEST_ASSERT_TRUE(parse_command("watch").cmd == Cmd::kWatch);
+  TEST_ASSERT_TRUE(parse_command("help").cmd == Cmd::kHelp);
+  TEST_ASSERT_TRUE(parse_command("status").cmd == Cmd::kStatus);
+  TEST_ASSERT_TRUE(parse_command("fly 10").cmd == Cmd::kUnknown);
+}
+
+static int feed_all(LineReader& r, const char* s, char lines[][64]) {
+  int n = 0;
+  for (; *s; ++s)
+    if (r.feed(*s)) strcpy(lines[n++], r.line());
+  return n;
+}
+
+void test_line_reader_handles_cr_lf_without_extra_stop() {
+  LineReader r;
+  char lines[4][64];
+  TEST_ASSERT_EQUAL_INT(2, feed_all(r, "drive 50 0\r\nstatus\r\n", lines));  // CR LF: no empty line between
+  TEST_ASSERT_EQUAL_STRING("drive 50 0", lines[0]);
+  TEST_ASSERT_EQUAL_STRING("status", lines[1]);
+  TEST_ASSERT_EQUAL_INT(1, feed_all(r, "test\r", lines));  // CR only
+  TEST_ASSERT_EQUAL_INT(2, feed_all(r, "zero\n\n", lines));  // LF then Enter on an empty line = stop
+  TEST_ASSERT_EQUAL_STRING("", lines[1]);
+}
+
+void test_help_lists_every_command() {
+  const char* h = help_text();
+  const char* const names[] = {"status", "watch", "test", "drive", "motor", "rc ", "zero", "cal", "stop"};
+  for (const char* n : names) TEST_ASSERT_NOT_NULL_MESSAGE(strstr(h, n), n);
+}
+
+int main(int, char**) {
+  UNITY_BEGIN();
+  RUN_TEST(test_empty_line_is_stop);
+  RUN_TEST(test_drive_with_default_and_capped_time);
+  RUN_TEST(test_drive_rejects_bad_numbers);
+  RUN_TEST(test_motor_names_a_wheel);
+  RUN_TEST(test_remote_holds_300_ms_only);
+  RUN_TEST(test_cal_and_simple_commands);
+  RUN_TEST(test_line_reader_handles_cr_lf_without_extra_stop);
+  RUN_TEST(test_help_lists_every_command);
+  return UNITY_END();
+}
