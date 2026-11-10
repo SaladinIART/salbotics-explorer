@@ -315,3 +315,147 @@ as an Assumption and CP-R3 checks them against the set when it arrives.
 | CP-R2 | Quote pack v2 | sonnet-4-6 medium | 50k |
 | CP-R3 | Hardware list and budget | sonnet-4-6 medium | 30k |
 | | **Total** | | **about 180k** |
+
+## [removed: business detail]
+
+[removed: business detail]
+[removed: business detail]
+cap [removed]. The wiring and assembly manuals the owner asked for on 2026-11-11 land in CP-P10, once the PCB and the
+body changes are fixed.
+
+**Order now (owner):** everything in ORDER.md except the wire/connector line, the resistor/buzzer/diode line and the
+6 mm standoffs (all change with the PCB). Order the ADS1115 early (backorder).
+
+### CP-P1: Tier spec and costing
+- Goal: fix what is in each tier and what each costs at 1, 10 and 50 kits.
+- Acceptance criteria:
+  - [removed: business detail]
+  - IMU and laser distance sensor models chosen with local prices and links (Supplier-published or Assumption).
+  - Cost per tier at 1/10/50 (generated from `bom.csv` by a script, with tests); gross margin at each test price;
+    a margin target set with the owner.
+  - Prototype budget re-checked against [removed].
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 50k (approximate)
+- Status: done 2026-11-11
+- Model used: opus-5.5 (Claude Code)
+- Results (`product/rover/kit_cost.py`, `kit_bom.csv`, `TIERS.md`; 8 tests in `base_station/tests/test_rover_tiers.py`):
+  - Sensors: GY-521 MPU6050 IMU RM 10.50 (RM 9.90 for 10+) and VL53L0X V2 laser sensor RM 25.00 (RM 22.50 for 10+),
+    both Cytron, Supplier-published 11 Nov. Three VL53L0X share address 0x29: the carrier PCB needs XSHUT lines to
+    give them new addresses at start (CP-P3).
+  - At the D-023 test prices the kits lost money until rev 2 (FYP Pro [removed]: [removed] at 10 kits). Owner's rule: at
+    least [removed] at 50 kits with the rev 2 board. List prices: Body [removed] Starter [removed] FYP Pro [removed] ([removed] rev 2,
+    [removed: business detail]
+  - Prototype: [removed] of the [removed] cap (order now [removed]; after the PCB [removed]; steel may cost up to
+    [removed]). `order_list.py` has the new cap and an "after PCB" stage.
+
+### [removed: business detail]
+- Goal: test the new tiers and prices with students and lecturers.
+- [removed: business detail]
+  [removed: business detail]
+  prototype passes CP-9); tests updated.
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 35k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P3: Carrier PCB rev 1 schematic
+- Goal: one board that joins every electrical part with keyed plugs.
+- Acceptance criteria:
+  - Schematic (KiCad, or a scripted netlist if KiCad is not installed) with: ESP32-S3-DevKitC-1 socket, 2 MDD3A
+    plug-on sockets, 4 motor + encoder plugs, battery input with fuse, LM2596 plug-on or footprint, diode, divider,
+    buzzer, at least 4 I2C ports (3.3 V), pack header (5 V, 3.3 V, GND, SDA, SCL, GPIO 41/42/47, VBAT).
+  - A test checks the netlist against `rover_config.h` pins.
+  - Current per trace and connector rating listed (motor current stays on the MDD3A side).
+- Recommended model: opus-4-7 high
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P4: Carrier PCB layout and fab pack
+- Goal: a board a PCB maker can build and assemble.
+- Acceptance criteria: 2-layer layout, DRC clean; mounting holes on the 20 mm deck grid; Gerbers, BOM and placement
+  files for assembled boards; quote for 5 and 50 boards; 3D model for the CAD.
+- Recommended model: sonnet-4-6 high
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P5: Body CAD update for the carrier and sensors
+- Goal: fit the carrier PCB, the IMU and 3 laser sensors on the body.
+- Acceptance criteria: carrier on the deck with MDD3A modules; laser sensor bracket (front, front-left, front-right);
+  IMU near the centre; clearances and spanner checks pass; DXFs and HARDWARE.md regenerated; steel quote pack
+  updated if any hole changes.
+- Recommended model: sonnet-4-6 high
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P6: Firmware: speed control, odometry, sensors
+- Goal: real robot motion from the encoders and the new sensors.
+- Acceptance criteria: per-wheel speed PID; odometry (x, y, heading) with IMU heading fusion; `drive_cm`,
+  `turn_deg`; laser distance reading and obstacle stop; host tests including a simulated square drive.
+- Recommended model: sonnet-4-6 high
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P7: Firmware: Wi-Fi phone dashboard
+- Goal: drive, watch and tune from a phone browser, no app install.
+- Acceptance criteria: ESP32-S3 access point serving one page: drive pad, live graphs (wheel speed, battery, line
+  position, distances), PID sliders, CSV log download; link-loss stop within 300 ms (MotionGuard); CI build passes.
+- Recommended model: sonnet-4-6 high
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P8: Arduino library and examples
+- Goal: students write their own robot code in a few lines.
+- Acceptance criteria: public header (drive, turn, read sensors, log); 6 example sketches (square drive, wall
+  follow, obstacle avoid, line follow, data log, dashboard); every example builds in CI.
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P9: ROS 2 (micro-ROS)
+- Goal: university students drive and read the robot from ROS 2 on a laptop.
+- Acceptance criteria: micro-ROS over Wi-Fi with cmd_vel, odom, imu, range and battery topics; laptop guide
+  (Docker agent); CI build; one test on hardware at CP-9.
+- Recommended model: opus-4-7 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P10: Wiring and mechanical assembly manuals
+- Goal: the owner's 2026-11-11 request: complete electrical and mechanical assembly manuals for the new build.
+- Acceptance criteria: wiring manual (power path diagram, carrier plug map, cable list with plug types, checks);
+  mechanical assembly manual (all stages, pictures from the CAD, fastener tables, checks); chapters 1-4 updated;
+  manual tests updated; shareable page published.
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P11: FYP guide
+- Goal: the reason students buy: experiments and report material.
+- Acceptance criteria: 6 experiments with predicted results (from the sims) and blank result tables; report
+  templates; 20 project ideas with difficulty; competition notes (FIRA Malaysia, UTP RoboTrack).
+- Recommended model: sonnet-4-6 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-P1 | Tier spec and costing | sonnet-4-6 medium | 50k |
+| [removed: business detail]
+| CP-P3 | Carrier PCB rev 1 schematic | opus-4-7 high | 80k |
+| CP-P4 | Carrier PCB layout and fab pack | sonnet-4-6 high | 80k |
+| CP-P5 | Body CAD update for carrier and sensors | sonnet-4-6 high | 70k |
+| CP-P6 | Firmware: speed control, odometry, sensors | sonnet-4-6 high | 80k |
+| CP-P7 | Firmware: Wi-Fi phone dashboard | sonnet-4-6 high | 80k |
+| CP-P8 | Arduino library and examples | sonnet-4-6 medium | 60k |
+| CP-P9 | ROS 2 (micro-ROS) | opus-4-7 medium | 70k |
+| CP-P10 | Wiring and mechanical assembly manuals | sonnet-4-6 medium | 70k |
+| CP-P11 | FYP guide | sonnet-4-6 medium | 60k |
+| | **Total** | | **about 735k** |
