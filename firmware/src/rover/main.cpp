@@ -46,6 +46,7 @@ uint32_t g_last_tick = 0, g_last_watch = 0, g_last_low_beep = 0, g_test_at = 0;
 int g_results_printed = 0;
 int g_prompted = -1;
 BattState g_last_state = BattState::kAbsent;
+bool g_batt_reported = false;
 
 // --- Buzzer: n beeps of on_ms, without blocking the scan ---
 int g_beeps_left = 0;
@@ -234,7 +235,8 @@ void handle_line(const char* line) {
 void scan(uint32_t now, float dt_s) {
   // 1. Battery
   const BattState st = g_batt.update(read_battery(), now);
-  if (st != g_last_state) {
+  if (st != g_last_state || !g_batt_reported) {  // also once at boot, so the first state is always shown
+    g_batt_reported = true;
     Serial.printf("Battery: %s (%.2f V)\n", batt_state_name(st), g_batt.volts());
     if (st == BattState::kCutoff) beep(3, 150);
     g_last_state = st;

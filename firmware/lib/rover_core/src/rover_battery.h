@@ -33,8 +33,8 @@ class BatteryMonitor {
   explicit BatteryMonitor(float alpha = 0.1f) : alpha_(alpha) {}
 
   BattState update(float vbat, uint32_t now_ms) {
-    if (!primed_ || vbat < kBattAbsentV) {
-      filt_ = vbat;  // first sample, or the battery was just switched off: no smoothing
+    if (!primed_ || vbat < kBattAbsentV || filt_ < kBattAbsentV) {
+      filt_ = vbat;  // first sample, or the battery was just switched off or on: no smoothing
       primed_ = true;
     } else {
       filt_ += alpha_ * (vbat - filt_);

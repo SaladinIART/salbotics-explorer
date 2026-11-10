@@ -95,9 +95,9 @@ Accepted range: 200 to 20,000 counts per turn; anything else is refused, with th
 
 ## Host tests
 
-`pio test -d firmware -e native -f "test_rover_*"`: 37 tests in four groups. They run in CI on every push.
+`pio test -d firmware -e native -f "test_rover_*"`: 38 tests in four groups. They run in CI on every push.
 - **drive:** skid-steer mixing, 7.2 V cap, MDD3A pins, soft start, motion hold, lost link, millis wrap,
   calibration.
-- **battery:** divider, low warning, latched cut-off, short sag, USB only.
+- **battery:** divider, low warning, latched cut-off, short sag, USB only, switch-on reading.
 - **self-test:** a simulated robot, healthy and with each wiring fault in the table above.
 - **console:** commands, bad numbers, CR/LF line endings.

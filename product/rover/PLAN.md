@@ -122,7 +122,7 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
 - Recommended model: haiku-4-5 low
 - Token estimate: about 15k (approximate)
 - Status: in progress (2026-11-09). Order list ready: `product/rover/ORDER.md` from `order_list.py` (links,
-  checks, one section per seller; [removed] to order now, steel after the quotes); 21 planned lines in
+  checks, one section per seller; [removed] to order now, [removed] after CP-8 added the 5 V diode; steel after the quotes); 21 planned lines in
   `docs/BUDGET.csv`. Waiting for the owner to order and mark lines `ordered <date>`.
 - Model used: opus-5-5 (list)
 
@@ -132,9 +132,9 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   the battery voltage and prints PASS/FAIL with the expected range; host tests; safe stop on low battery or lost link.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 60k (approximate)
-- Status: done in code (2026-11-10); not run on a board yet (parts not ordered). Target build not run: the
-  ESP32-S3 compiler is not downloaded on this PC; `main.cpp` passed a syntax check against stub headers. CI now
-  builds `-e rover` on every push, so the first push is the real build check.
+- Status: done in code (2026-11-10); not run on a board yet (parts not ordered). The ESP32-S3 build passes in CI
+  (`pio run -e rover`, commit d8582b0). CP-8 fixed two console messages (battery state shown at boot; true voltage
+  shown at switch-on) and added a test.
 - Model used: opus-5-5
 - Results ([`FIRMWARE.md`](FIRMWARE.md), `firmware/lib/rover_core/`, `firmware/src/rover/main.cpp`, env `rover`):
   - 50 Hz scan: battery -> encoders (4 hardware pulse counters, 4 counts per pulse) -> console -> self-test or
@@ -147,7 +147,7 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
     PASS/FAIL line with the expected range and a fix for each fault (wrong wheel, backwards, crossed, no counts,
     too slow/fast, weak battery).
   - Counts per wheel turn measured by hand turn (`cal`), saved in the board; default 1,496 (Assumption).
-  - 37 host tests in 4 groups (`test_rover_*`), including a simulated robot with each wiring fault; pass under
+  - 38 host tests in 4 groups (`test_rover_*`), including a simulated robot with each wiring fault; pass under
     g++ 11 with address and undefined-behaviour sanitizers.
 
 ### CP-8: Manual chapters 1-3
@@ -156,8 +156,23 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   fault cards; reviewed against CP-2 and CP-7 outputs.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done as a draft (2026-11-10); nobody has built from it yet (CP-9 does).
+- Model used: opus-5-5
+- Results ([`manual/`](manual/README.md)):
+  - Chapter 1 build the body (steps 1-3, rolling chassis about 1.45 kg), chapter 2 wiring and first power-up
+    (steps 4-6, power path, pin table, power-up checks one at a time with meter readings, flashing), chapter 3 motor
+    and encoder test (PWM and quadrature, hand-turn encoder check, `cal`, self-test, predicted vs measured drive
+    of 0.65 m, lost-link demo). Each has why, parts, steps, a test table and fault cards.
+  - 9 pictures drawn from the CAD (`cad/rover/render_steps.py`): one per assembly stage plus the foot and column
+    joints pulled apart. The CAD now writes `out/parts_map.json` for it.
+  - Review against CP-R1/R3 and CP-7 is a test: `base_station/tests/test_rover_manual.py` (18 checks: parts per
+    step vs the CAD joints, pin table vs `rover_config.h`, test ranges vs the self-test, console commands and
+    quoted messages vs the firmware, CAD masses and clearances, pictures).
+  - Found while reviewing: (1) USB and the 5 V regulator meet at the board's 5V pin during the self-test, so a
+    1N5819 diode was added in the 5 V line (regulator now set to 5.2 V); `bom.csv` [removed], order now [removed].
+    (2) Two firmware messages fixed (see CP-7).
+  - Assumptions to check at CP-9: encoder wire colours, motor face thread depth, holder and regulator hole
+    positions, whether the DevKitC-1 blocks USB back-feed, BMS wake-up, step times.
 
 ### CP-9: Build and test the prototype
 - Goal: owner builds the prototype from the manual; Claude records results.

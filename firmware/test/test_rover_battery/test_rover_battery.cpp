@@ -67,6 +67,14 @@ void test_switch_off_after_cutoff_clears_latch_for_fresh_cells() {
   TEST_ASSERT_TRUE(b.state() == BattState::kOk);
 }
 
+void test_switch_on_reads_full_voltage_at_once() {
+  BatteryMonitor b;
+  uint32_t t = hold(b, 0.2f, 0, 200);  // USB only
+  b.update(8.1f, t);                    // switch on: no slow climb through the low-battery band
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 8.1f, b.volts());
+  TEST_ASSERT_TRUE(b.state() == BattState::kOk);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_divider_full_battery_reads_8v4);
@@ -76,5 +84,6 @@ int main(int, char**) {
   RUN_TEST(test_low_warns_but_keeps_driving);
   RUN_TEST(test_cutoff_latches_until_recharged);
   RUN_TEST(test_switch_off_after_cutoff_clears_latch_for_fresh_cells);
+  RUN_TEST(test_switch_on_reads_full_voltage_at_once);
   return UNITY_END();
 }

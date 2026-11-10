@@ -9,11 +9,11 @@ Requirement from `sim/rover_sizing.py`: each motor at least **5.1 kg·cm stall**
 |---|---:|
 | Motors (4 + 1 comparison), wheels, couplers | 184.88 |
 | Controller, drivers, power parts, switch, fuse | 129.66 |
-| Brass standoffs, M3 bolt/nut/washer set, wire, connectors, small parts | 113.69 |
+| Brass standoffs, M3 bolt/nut/washer set, wire, connectors, small parts | 114.19 |
 | Cells and charger (prototype only) | 48.50 |
 | Shipping (about 7 sellers) | 35.00 |
 | Steel plate + deck + 4 L-brackets, 1 set (placeholder until the CP-R2 quotes) | 250.00 |
-| **Total** | **761.73** |
+| **Total** | **762.23** |
 
 Headroom [removed]: the steel set can cost up to about [removed] and the prototype still fits the cap.
 [removed] of the total is Assumption-priced (no live per-item price seen): mostly the steel placeholder, the
@@ -51,10 +51,11 @@ flowchart LR
     SW --> BUS["Battery bus VBAT"]
     BUS --> D1["MDD3A #1<br/>left motors"]
     BUS --> D2["MDD3A #2<br/>right motors"]
-    BUS --> BUCK["LM2596 buck<br/>set to 5.0 V"]
+    BUS --> BUCK["LM2596 buck<br/>set to 5.2 V"]
     BUS --> DIV["100k / 33k divider<br/>to GPIO1"]
     BUS --> PACKV["Pack header VBAT<br/>(packs bring their own regulator)"]
-    BUCK --> ESP["ESP32-S3 DevKitC-1<br/>5V pin"]
+    BUCK --> DIO["1N5819 diode<br/>(USB cannot back-feed)"]
+    DIO --> ESP["ESP32-S3 DevKitC-1<br/>5V pin"]
     ESP --> V33["3.3 V to encoders<br/>(ESP32 pins are not 5 V tolerant)"]
 ```
 

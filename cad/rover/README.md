@@ -70,3 +70,13 @@ adds the joints not modelled yet (battery holder, 5 V regulator) and spares, and
 `product/rover/HARDWARE.md` (fastener table per joint, standoffs with prices, assembly order) and
 `out/hardware_bom.json`. CP-R3 also fixed a CP-R1 naming clash that dropped the 8 washer pairs under the bracket
 foot bolt heads; `Kit.add` now refuses duplicate names.
+
+## Manual pictures (CP-8)
+
+`render_steps.py` draws the build-step pictures for `product/rover/manual/` from the CAD: one picture per assembly
+stage (new parts in colour, earlier parts faded) and two exploded joints. `build_rover.py` writes
+`out/parts_map.json` (stage, kind and joint of every part) for it. Two steps, because FreeCAD's Python has no
+matplotlib:
+
+    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump   # -> out/steps_mesh.json (not committed)
+    python cad/rover/render_steps.py draw                                          # -> product/rover/manual/img/*.png

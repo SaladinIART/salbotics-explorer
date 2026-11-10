@@ -1,0 +1,252 @@
+"""Build-step pictures for the rover manual (CP-8), drawn from the CAD so they always match it.
+
+    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump
+    python cad/rover/render_steps.py draw
+Step 1 (FreeCAD's Python) tessellates out/rover_base.FCStd and cuts small pieces of the sheets around two joints,
+using out/parts_map.json (stage, kind, joint of every part) from build_rover.py. Writes out/steps_mesh.json
+(not committed). Step 2 (any Python with matplotlib) draws product/rover/manual/img/*.png:
+    one picture per assembly stage: parts added in that stage in colour, earlier parts faded, later parts hidden
+    two exploded joints: bracket foot and deck column
+The drawing is a plain orthographic painter's render: flat shading, triangles sorted far to near.
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "out"
+MESH = OUT / "steps_mesh.json"
+IMG = HERE.parents[1] / "product" / "rover" / "manual" / "img"
+
+DETAILS = {"foot_FL_a": ["bottom_plate", "bracket_FL"], "column_0": ["bottom_plate", "top_deck"]}
+CLIP_HALF_MM = 9.0
+
+COLOURS = {"Bottom plate": "#6b7a86", "Top deck": "#8796a1", "Motor bracket": "#4f7fa8",
+           "Geared motor with encoder": "#2c7a4b", "motor shaft": "#9a9a9a", "65 mm wheel": "#2b2b2b",
+           "2 x 18650 holder (cells bought locally)": "#c8a227", "ESP32-S3 board": "#2a4f9a",
+           "Motor driver": "#b03a2e", "5 V regulator": "#6a3d9a", "Battery protection board": "#1f6f5c",
+           "Power switch": "#222222", "M3 brass standoff": "#c99a2e", "M3": "#c4c9cf"}
+
+# (file, stage, title, view, [(part name, label)])
+STEPS = [
+    ("step1_brackets.png", 1, "Step 1: four L-brackets on the bottom plate", "iso",
+     [("bracket_RL", "L-bracket (4): foot on the plate, upright at the outer edge"),
+      ("foot_FR_a_top_nut", "nut + washers on top of the foot"),
+      ("bottom_plate", "bottom plate, flanges at front and rear")]),
+    ("step1_under.png", 1, "Step 1 from below: bolt heads under the plate", "under",
+     [("foot_FL_a_bolt", "M3 x 10 bolt from below (8)"), ("foot_RR_b_bolt", "flat + spring washer under each head")]),
+    ("step2_motors.png", 2, "Step 2: motors on the brackets", "iso",
+     [("motor_FL", "motor, encoder end inward"), ("motorscrew_FL_a_bolt", "M3 x 8 through the slot (8)"),
+      ("motor_RR", "check: nothing rubs the plate")]),
+    ("step3_wheels.png", 3, "Step 3: wheels", "iso",
+     [("wheel_FL", "wheel on its hex coupler"), ("wheel_RR", "coupler set screw on the shaft flat")]),
+    ("step4_boards.png", 4, "Step 4: power parts and motor drivers on the bottom plate", "top_iso",
+     [("driver_L", "motor driver #1 (left motors)"), ("driver_R", "motor driver #2 (right motors)"),
+      ("battery_holder", "2 x 18650 holder"), ("bms", "battery protection board (foam tape)"),
+      ("regulator_5v", "5 V regulator"), ("switch", "power switch in the rear flange"),
+      ("driver_L_s0_standoff", "6 mm standoff (4 per board)")]),
+    ("step5_deck.png", 5, "Step 5: six 40 mm columns and the top deck", "iso",
+     [("column_2_standoff", "40 mm brass column (6)"), ("top_deck", "top deck, 20 mm hole grid"),
+      ("column_5_upper_bolt", "M3 x 8 + washers on top")]),
+    ("step6_controller.png", 6, "Step 6: controller on the deck", "iso",
+     [("esp32_s3", "ESP32-S3 board, USB ports to the rear"), ("esp_s0_standoff", "6 mm standoff (2)")]),
+]
+JOINT_PICS = [
+    ("joint_foot.png", "foot_FL_a", "Bracket foot joint (8 of these), pulled apart"),
+    ("joint_column.png", "column_0", "Deck column joint (6 of these), pulled apart"),
+]
+VIEWS = {"iso": (35.0, 28.0), "under": (35.0, -38.0), "top_iso": (20.0, 55.0), "detail": (-60.0, 12.0)}
+
+
+# ---------------------------------------------------------------- step 1: FreeCAD
+def dump():
+    sys.path.append(r"D:/Program Files/FreeCAD 1.1/bin")
+    import FreeCAD as App
+    import Part
+
+    parts = json.loads((OUT / "parts_map.json").read_text(encoding="utf-8"))
+    doc = App.openDocument(str(OUT / "rover_base.FCStd"))
+    shapes = {o.Name: o.Shape for o in doc.Objects if hasattr(o, "Shape") and not o.Shape.isNull()}
+
+    def mesh(shape, tol=0.25):
+        pts, tris = shape.tessellate(tol)
+        return {"pts": [[round(p.x, 2), round(p.y, 2), round(p.z, 2)] for p in pts], "tris": [list(t) for t in tris]}
+
+    out = {"parts": {}, "details": {}}
+    for name, info in parts.items():
+        out["parts"][name] = dict(info, **mesh(shapes[name]))
+    for joint, sheets in DETAILS.items():
+        items = [n for n, i in parts.items() if i["joint"] == joint]
+        bb = App.BoundBox()
+        for n in items:
+            bb.add(shapes[n].BoundBox)
+        cx, cy = bb.Center.x, bb.Center.y
+        d = {n: dict(parts[n], **mesh(shapes[n], 0.05)) for n in items}
+        for s in sheets:
+            box = Part.makeBox(2 * CLIP_HALF_MM, 2 * CLIP_HALF_MM, 400, App.Vector(cx - CLIP_HALF_MM, cy - CLIP_HALF_MM, -200))
+            piece = shapes[s].common(box)
+            if s.startswith("bracket"):  # keep the foot only, not the upright
+                zb = shapes[s].BoundBox.ZMin
+                piece = piece.common(Part.makeBox(400, 400, 4.0, App.Vector(-200, -200, zb - 0.01)))
+            d["clip_" + s] = dict(parts[s], **mesh(piece, 0.1))
+        out["details"][joint] = d
+    MESH.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+    print("wrote", MESH, round(MESH.stat().st_size / 1e6, 1), "MB")
+
+
+# ---------------------------------------------------------------- step 2: matplotlib
+def colour_of(kind):
+    if kind in COLOURS:
+        return COLOURS[kind]
+    if kind and kind.startswith("M3 brass standoff"):
+        return COLOURS["M3 brass standoff"]
+    return COLOURS["M3"]
+
+
+def camera(view):
+    az, el = (math.radians(a) for a in VIEWS[view])
+    f = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))  # towards the camera
+    r = (-math.sin(az), math.cos(az), 0.0)
+    u = (f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0])
+    return f, r, u
+
+
+def render(ax, pieces, view):
+    """pieces: list of (pts Nx3 array, tris Mx3 array, rgb, fade). Returns a projector for 3D points."""
+    import numpy as np
+    from matplotlib.collections import PolyCollection
+    from matplotlib.colors import to_rgb
+
+    f, r, u = (np.array(v) for v in camera(view))
+    light = f * 0.55 + np.array([0.3, -0.2, 0.75])
+    light /= np.linalg.norm(light)
+    polys, cols, depth = [], [], []
+    for pts, tris, rgb, fade in pieces:
+        if len(tris) == 0:
+            continue
+        tri = pts[tris]                                        # (M, 3, 3)
+        n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+        shade = 0.42 + 0.58 * np.abs(n @ light)
+        base = np.array(to_rgb(rgb))
+        c = np.clip(base[None, :] * shade[:, None], 0, 1)
+        if fade:
+            c = c * 0.35 + 0.65 * np.array([0.93, 0.94, 0.95])
+        polys.append(np.stack([tri @ r, tri @ u], axis=-1))
+        cols.append(c)
+        depth.append((tri @ f).mean(axis=1))
+    polys, cols, depth = np.concatenate(polys), np.concatenate(cols), np.concatenate(depth)
+    order = np.argsort(depth)
+    ax.add_collection(PolyCollection(polys[order], facecolors=cols[order], edgecolors=cols[order], linewidths=0.25))
+    allxy = polys.reshape(-1, 2)
+    lo, hi = allxy.min(axis=0), allxy.max(axis=0)
+    return (lambda p: (float(np.dot(p, r)), float(np.dot(p, u)))), lo, hi
+
+
+def place_labels(ax, labels, lo, hi):
+    """labels: list of ((x, y) anchor, text). Text goes in the left or right margin, spread so lines never cross."""
+    w = hi[0] - lo[0]
+    margin = 0.55 * w
+    ax.set_xlim(lo[0] - margin, hi[0] + margin)
+    span = hi[1] - lo[1]
+    ax.set_ylim(lo[1] - 0.12 * span, hi[1] + 0.12 * span)
+    mid = (lo[0] + hi[0]) / 2
+    gap = 0.11 * span
+    for side in ("L", "R"):
+        group = sorted([lb for lb in labels if (lb[0][0] < mid) == (side == "L")], key=lambda lb: -lb[0][1])
+        ys, prev = [], None
+        for (x, y), _ in group:
+            yy = y if prev is None else min(y, prev - gap)
+            ys.append(yy)
+            prev = yy
+        low = lo[1] - 0.05 * span
+        if ys and ys[-1] < low:  # pushed off the bottom: shift the column up
+            ys = [v + (low - ys[-1]) for v in ys]
+        tx = lo[0] - 0.08 * w if side == "L" else hi[0] + 0.08 * w
+        for ((x, y), text), yy in zip(group, ys):
+            ax.annotate(text, xy=(x, y), xytext=(tx, yy), ha="right" if side == "L" else "left", va="center",
+                        fontsize=10, color="#1d2327",
+                        arrowprops=dict(arrowstyle="-", color="#1d2327", lw=0.8, shrinkA=2, shrinkB=0),
+                        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#c3c9cf", lw=0.6))
+            ax.plot([x], [y], "o", ms=3.5, color="#d35400", zorder=5)
+
+
+def new_fig(title, sub="Drawn from the CAD (cad/rover). Coloured = this step; grey = already fitted. Wires not drawn."):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(11, 6.6), dpi=130)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.text(0.02, 0.96, title, fontsize=14, weight="bold", color="#1d2327", va="top")
+    fig.text(0.02, 0.915, sub, fontsize=9, color="#5f6b73", va="top")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.88, bottom=0.01)
+    return plt, fig, ax
+
+
+def draw():
+    import numpy as np
+
+    data = json.loads(MESH.read_text(encoding="utf-8"))
+    parts = data["parts"]
+    arr = {n: (np.array(p["pts"], dtype=float), np.array(p["tris"], dtype=int)) for n, p in parts.items()}
+    IMG.mkdir(parents=True, exist_ok=True)
+    written = []
+    for fname, stage, title, view, labels in STEPS:
+        plt, fig, ax = new_fig(title)
+        pieces = [(arr[n][0], arr[n][1], colour_of(p["kind"]), p["stage"] < stage)
+                  for n, p in parts.items() if p["stage"] <= stage]
+        proj, lo, hi = render(ax, pieces, view)
+        anchors = [(proj(arr[n][0].mean(axis=0)), text) for n, text in labels]
+        place_labels(ax, anchors, lo, hi)
+        front = parts["bottom_plate"]
+        fx = np.array(front["pts"])[:, 0].max()
+        a, b = proj(np.array([fx + 8, 0, 0])), proj(np.array([fx + 48, 0, 0]))
+        ax.annotate("FRONT", xy=b, xytext=a, fontsize=9, color="#d35400", weight="bold", ha="center", va="center",
+                    arrowprops=dict(arrowstyle="-|>", color="#d35400", lw=1.4))
+        fig.savefig(IMG / fname, bbox_inches="tight", pad_inches=0.25)
+        plt.close(fig)
+        written.append(fname)
+    for fname, joint, title in JOINT_PICS:
+        plt, fig, ax = new_fig(title, "Drawn from the CAD (cad/rover). Pieces in the order they go on, bottom to top.")
+        d = data["details"][joint]
+        items = []
+        for n, p in d.items():
+            pts = np.array(p["pts"], dtype=float)
+            z = pts[:, 2]
+            key = z.mean()
+            if p["kind"].startswith("M3 hex bolt"):  # rank a bolt by its head, the wide end
+                r = np.hypot(pts[:, 0] - pts[:, 0].mean(), pts[:, 1] - pts[:, 1].mean())
+                low_wide = r[z < z.min() + 0.6].max() > 2.2
+                key = z.min() if low_wide else z.max()
+            items.append((key, n, p, pts))
+        items.sort(key=lambda it: it[0])
+        pieces, anchors = [], []
+        gap, cursor = 5.0, 0.0
+        for k, (key, n, p, pts) in enumerate(items):  # stack along z: each piece starts above the last one
+            moved = pts + np.array([0.0, 0.0, cursor - pts[:, 2].min()])
+            cursor = moved[:, 2].max() + gap
+            items[k] = (key, n, p, moved)
+            pieces.append((moved, np.array(p["tris"], dtype=int), colour_of(p["kind"]), False))
+        proj, lo, hi = render(ax, pieces, "detail")
+        for key, n, p, pts in items:
+            anchors.append((proj(pts.mean(axis=0)), detail_label(n, p["kind"])))
+        place_labels(ax, anchors, lo, hi)
+        fig.savefig(IMG / fname, bbox_inches="tight", pad_inches=0.25)
+        plt.close(fig)
+        written.append(fname)
+    print("wrote", ", ".join(written), "in", IMG)
+
+
+def detail_label(name, kind):
+    if name.startswith("clip_"):
+        return {"Bottom plate": "bottom plate (2 mm)", "Top deck": "top deck (2 mm)",
+                "Motor bracket": "bracket foot (2 mm)"}.get(kind, kind)
+    return (kind.replace("M3 hex bolt x ", "M3 x ").replace(" mm", " mm bolt", 1) if kind.startswith("M3 hex bolt")
+            else kind.replace("M3 brass standoff", "brass standoff").replace("M3 ", ""))
+
+
+if __name__ == "__main__":
+    dump() if sys.argv[1:] == ["dump"] else draw()

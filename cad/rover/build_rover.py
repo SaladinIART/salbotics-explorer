@@ -6,6 +6,7 @@ Reads cad/rover/rover.json and features.py. Writes cad/rover/out/:
     rover_base.FCStd / .step    the base assembly
     rover_checks.json           overlaps, bend and edge rules, bolt engagement, spanner clearance, grid, mass, CoM
     rover_viewer.json           meshes with an assembled pose and a laid-out ("in the box") pose for the 3D viewer
+    parts_map.json              assembly stage, kind and joint of every part (render_steps.py draws the manual steps)
     quote/plate.step, deck.step, bracket.step   the steel parts on their own (CP-R2 unfolds them)
 
 Frame: x forward, y left, z up, origin at the body centre on the ground.
@@ -414,6 +415,8 @@ def main():
             j = joints.setdefault(kit.joint[n], {"joint": kit.joint[n], "stage": kit.stage[n], "items": {}})
             j["items"][kit.kind[n]] = j["items"].get(kit.kind[n], 0) + 1
     (OUT / "hardware_joints.json").write_text(json.dumps(list(joints.values()), indent=1), encoding="utf-8")
+    parts_map = {n: {"stage": kit.stage[n], "kind": kit.kind[n], "joint": kit.joint[n]} for n in sh}
+    (OUT / "parts_map.json").write_text(json.dumps(parts_map, indent=0), encoding="utf-8")  # manual pictures (CP-8)
     c["all_pass"] = (not c["overlaps_mm3"] and c["bends_ok"] and c["holes_ok"] and c["bolt_engagement_ok"]
                      and c["spanner_ok"] and c["grid_ok"] and c["wheels_on_ground"] and c["geometry_matches_spec"]
                      and c["mass_within_10pct"] and c["com_within_10pct"]
