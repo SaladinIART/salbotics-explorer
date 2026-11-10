@@ -140,4 +140,4 @@ lawn mower's handle to a factory robot's enable switch.
 | Beeps every 5 s; console shows `Battery: low: charge soon` | battery low (under 6.8 V) | finish the test and charge the cells |
 | Much shorter distance than predicted | wheels slipping, battery low, or a stiff wheel | check `status` volts; run `test` |
 
-Chapter 4 (line follower pack) comes with CP-10.
+Next: [Chapter 4: Line follower pack](04_line_follower.md).

@@ -10,12 +10,14 @@
 // All logic lives in lib/rover_core (host-tested: pio test -e native). This file only connects it to the pins.
 #include <Arduino.h>
 #include <Preferences.h>
+#include <Wire.h>
 
 #include "driver/pulse_cnt.h"
 #include "rover_battery.h"
 #include "rover_config.h"
 #include "rover_console.h"
 #include "rover_drive.h"
+#include "rover_line.h"
 #include "rover_selftest.h"
 
 namespace {
@@ -47,6 +49,23 @@ int g_results_printed = 0;
 int g_prompted = -1;
 BattState g_last_state = BattState::kAbsent;
 bool g_batt_reported = false;
+
+// --- Line follower pack (CP-10): ADS1115 on the pack I2C bus, 4 IR modules on AIN0-3 ---
+constexpr uint8_t kAdsAddr = 0x48;      // ADDR pin to GND
+constexpr uint8_t kPackSda = 39, kPackScl = 40;
+constexpr uint32_t kAdsConvUs = 1300;   // one conversion at 860 samples/s takes 1.17 ms
+constexpr uint32_t kLineHoldMs = 200;   // line modes refresh the motion hold every scan
+enum class LineMode : uint8_t { kOff, kCal, kFollow };
+bool g_line_present = false, g_line_cal_ok = false, g_line_show = false;
+LineMode g_line_mode = LineMode::kOff;
+uint32_t g_line_since = 0, g_last_line_show = 0;
+int32_t g_line_raw[kLineSensors] = {};
+int g_ads_ch = 0;
+bool g_ads_busy = false;
+uint32_t g_ads_started_us = 0;
+LineSensorCal g_line_cal[kLineSensors];
+LineCalibrator g_calib;
+LineFollower g_follow;
 
 // --- Buzzer: n beeps of on_ms, without blocking the scan ---
 int g_beeps_left = 0;
@@ -154,6 +173,132 @@ void print_new_results() {
   }
 }
 
+// --- Line pack I/O ---
+bool ads_write(uint8_t reg, uint16_t v) {
+  Wire.beginTransmission(kAdsAddr);
+  Wire.write(reg);
+  Wire.write((uint8_t)(v >> 8));
+  Wire.write((uint8_t)(v & 0xFF));
+  return Wire.endTransmission() == 0;
+}
+
+bool ads_read(uint8_t reg, int16_t* v) {
+  Wire.beginTransmission(kAdsAddr);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((int)kAdsAddr, 2) != 2) return false;
+  const int hi = Wire.read(), lo = Wire.read();
+  *v = (int16_t)((hi << 8) | lo);
+  return true;
+}
+
+// Called on every loop pass, never waits: start a conversion, come back 1.3 ms later for the result, next channel.
+// A full set of 4 sensors takes about 5.2 ms, so every 20 ms scan sees fresh readings.
+void line_poll() {
+  if (!g_line_present) return;
+  const uint32_t now = micros();
+  if (!g_ads_busy) {
+    if (ads_write(1, ads1115_config(g_ads_ch))) {
+      g_ads_busy = true;
+      g_ads_started_us = now;
+    }
+    return;
+  }
+  if (now - g_ads_started_us < kAdsConvUs) return;
+  int16_t v;
+  if (ads_read(0, &v)) g_line_raw[g_ads_ch] = v;
+  g_ads_busy = false;
+  g_ads_ch = (g_ads_ch + 1) % kLineSensors;
+}
+
+void line_setup() {
+  Wire.begin(kPackSda, kPackScl, 400000);
+  Wire.beginTransmission(kAdsAddr);
+  g_line_present = Wire.endTransmission() == 0;
+  if (!g_line_present) return;
+  g_line_cal_ok = g_prefs.getBytes("lcal", g_line_cal, sizeof g_line_cal) == sizeof g_line_cal;
+  for (const LineSensorCal& c : g_line_cal) g_line_cal_ok = g_line_cal_ok && c.ok;
+  LineGains g;
+  if (g_prefs.getBytes("lpid", &g, sizeof g) == sizeof g) g_follow.set_gains(g);
+  Serial.printf("Line pack found (ADS1115 at 0x%02X), %s.\n", kAdsAddr,
+                g_line_cal_ok ? "calibration loaded" : "not calibrated: put it on the track and type lcal");
+}
+
+void print_line() {
+  float n[kLineSensors];
+  for (int i = 0; i < kLineSensors; ++i) n[i] = g_line_cal[i].normalise(g_line_raw[i]);
+  LineEstimator e;
+  const LineEstimator::Reading r = e.update(n);
+  Serial.printf("line raw %6ld %6ld %6ld %6ld | 0-1 %.2f %.2f %.2f %.2f | ", (long)g_line_raw[0],
+                (long)g_line_raw[1], (long)g_line_raw[2], (long)g_line_raw[3], n[0], n[1], n[2], n[3]);
+  if (!g_line_cal_ok) Serial.println("not calibrated");
+  else if (!r.found) Serial.println("no line");
+  else Serial.printf("line at %+.1f mm%s\n", r.position_mm, r.crossing ? " (crossing)" : "");
+}
+
+void line_stop(const char* why) {
+  g_line_mode = LineMode::kOff;
+  g_follow.stop();
+  all_stop(why);
+}
+
+// Line modes set the wheel targets every scan and keep the motion hold alive; anything else stops them.
+void line_scan(uint32_t now, float dt_s) {
+  if (!g_batt.motors_allowed()) {
+    g_line_mode = LineMode::kOff;  // the battery gate has already stopped the motors
+    return;
+  }
+  float speed = 0.0f, turn = 0.0f;
+  if (g_line_mode == LineMode::kCal) {
+    g_calib.add(g_line_raw);
+    turn = kLineCalTurnPct;
+    if (now - g_line_since >= kLineCalMs) {
+      LineSensorCal cal[kLineSensors];
+      const int good = g_calib.finish(cal);
+      line_stop(nullptr);
+      for (int i = 0; i < kLineSensors; ++i)
+        Serial.printf("  sensor %d: %ld to %ld, line reads %s: %s\n", i, (long)cal[i].lo, (long)cal[i].hi,
+                      cal[i].line_is_high ? "high" : "low", cal[i].ok ? "ok" : "FAIL (too little difference)");
+      if (good == kLineSensors) {
+        for (int i = 0; i < kLineSensors; ++i) g_line_cal[i] = cal[i];
+        g_line_cal_ok = true;
+        g_prefs.putBytes("lcal", g_line_cal, sizeof g_line_cal);
+        Serial.println("Line calibration saved.");
+      } else {
+        Serial.println("Line calibration NOT saved: check the failed sensor's height, wiring and the track.");
+      }
+      return;
+    }
+  } else {
+    float n[kLineSensors];
+    for (int i = 0; i < kLineSensors; ++i) n[i] = g_line_cal[i].normalise(g_line_raw[i]);
+    const LineFollower::Output o = g_follow.step(n, dt_s, now);
+    if (o.state == LineFollower::State::kLost) {
+      line_stop("line lost (not seen for 0.5 s)");
+      return;
+    }
+    speed = o.speed_pct;
+    turn = o.turn_pct;
+  }
+  float l, r;
+  mix(speed, turn, &l, &r);
+  for (int w = 0; w < kWheels; ++w) g_target_v[w] = pct_to_volts(is_left(w) ? l : r);
+  g_remote = false;
+  g_guard.command(now, kLineHoldMs);
+}
+
+bool line_ready_to_move() {
+  if (!g_line_present) {
+    Serial.println("Line pack not found: check its 4 wires (3.3 V, GND, SDA 39, SCL 40) and restart.");
+    return false;
+  }
+  if (!g_batt.motors_allowed()) {
+    Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
+    return false;
+  }
+  return true;
+}
+
 void start_motion(const float volts[kWheels], uint32_t hold_ms, bool remote) {
   if (!g_batt.motors_allowed()) {
     Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
@@ -169,6 +314,10 @@ void handle_line(const char* line) {
     g_test.abort();
     g_test_at = 0;
     all_stop("self-test cancelled");
+    return;
+  }
+  if (g_line_mode != LineMode::kOff) {  // any key stops line following or calibration
+    line_stop("line mode stopped");
     return;
   }
   const Command c = parse_command(line);
@@ -221,6 +370,39 @@ void handle_line(const char* line) {
         g_prefs.putFloat("cpr", g_cpr);
         Serial.printf("Saved: %.1f counts per wheel turn (%ld counts / %.1f turns).\n", g_cpr, (long)n, c.a);
       }
+      break;
+    }
+    case Cmd::kLineCal:
+      if (!line_ready_to_move()) break;
+      Serial.println("LINE CALIBRATION: robot on the track, line under the sensor bar. Spinning for 4 s; "
+                     "Enter stops.");
+      g_calib.reset();
+      g_line_mode = LineMode::kCal;
+      g_line_since = millis();
+      break;
+    case Cmd::kLineShow:
+      if (!g_line_present) Serial.println("Line pack not found.");
+      else g_line_show = !g_line_show;
+      break;
+    case Cmd::kLineGo:
+      if (!line_ready_to_move()) break;
+      if (!g_line_cal_ok) {
+        Serial.println("Not calibrated: type lcal first.");
+        break;
+      }
+      Serial.printf("LINE FOLLOW at %.0f %%, kp %.2f ki %.2f kd %.2f. Enter stops.\n", c.a, g_follow.gains().kp,
+                    g_follow.gains().ki, g_follow.gains().kd);
+      g_follow.start(c.a, millis());
+      g_line_mode = LineMode::kFollow;
+      break;
+    case Cmd::kLinePid: {
+      LineGains g;
+      g.kp = c.a;
+      g.ki = c.b;
+      g.kd = c.c;
+      g_follow.set_gains(g);
+      g_prefs.putBytes("lpid", &g, sizeof g);
+      Serial.printf("Line gains saved: kp %.2f ki %.2f kd %.2f\n", g.kp, g.ki, g.kd);
       break;
     }
     case Cmd::kBadArgs:
@@ -282,6 +464,7 @@ void scan(uint32_t now, float dt_s) {
       beep(f ? 3 : 1, f ? 150 : 600);
     }
   } else {
+    if (g_line_mode != LineMode::kOff) line_scan(now, dt_s);
     const bool moving = g_guard.allowed(now);
     if (g_guard.take_timeout()) {
       if (g_remote) {
@@ -304,6 +487,10 @@ void scan(uint32_t now, float dt_s) {
     g_last_watch = now;
     print_status();
   }
+  if (g_line_show && now - g_last_line_show >= kWatchMs) {
+    g_last_line_show = now;
+    print_line();
+  }
   beeper_update(now);
 }
 
@@ -324,6 +511,7 @@ void setup() {
   g_cpr = g_prefs.getFloat("cpr", kDefaultCountsPerRev);
   delay(300);
   Serial.println("\nSalbotics rover base, firmware CP-7. Type help.");
+  line_setup();
   g_last_tick = millis();
   beep(1, 80);
 }
@@ -331,6 +519,7 @@ void setup() {
 void loop() {
   while (Serial.available() > 0)
     if (g_reader.feed((char)Serial.read())) handle_line(g_reader.line());
+  line_poll();
 
   const uint32_t now = millis();
   if (now - g_last_tick >= kTickMs) {

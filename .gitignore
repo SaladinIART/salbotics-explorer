@@ -26,3 +26,4 @@ sim/out/testbed_b.xml
 *.FCBak
 cad/views/freecad_views.log
 cad/rover/out/steps_mesh.json
+cad/rover/out/*_mesh.json

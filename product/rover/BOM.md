@@ -11,11 +11,13 @@ Requirement from `sim/rover_sizing.py`: each motor at least **5.1 kg·cm stall**
 | Controller, drivers, power parts, switch, fuse | 129.66 |
 | Brass standoffs, M3 bolt/nut/washer set, wire, connectors, small parts | 114.19 |
 | Cells and charger (prototype only) | 48.50 |
+| Line follower pack: 4 IR modules + ADS1115 (CP-10) | 27.10 |
 | Shipping (about 7 sellers) | 35.00 |
-| Steel plate + deck + 4 L-brackets, 1 set (placeholder until the CP-R2 quotes) | 250.00 |
-| **Total** | **762.23** |
+| Steel plate + deck + 4 L-brackets (+ sensor bracket, CP-10), 1 set (placeholder until the quotes) | 250.00 |
+| **Total** | **789.33** |
 
-Headroom [removed]: the steel set can cost up to about [removed] and the prototype still fits the cap.
+Headroom [removed]: the steel set (with the sensor bracket) can cost up to about [removed] and the prototype still
+fits the cap.
 [removed] of the total is Assumption-priced (no live per-item price seen): mostly the steel placeholder, the
 standoffs (budgeted at the listing's top price), wire and shipping.
 

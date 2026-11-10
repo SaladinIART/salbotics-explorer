@@ -87,6 +87,23 @@ void test_help_lists_every_command() {
   for (const char* n : names) TEST_ASSERT_NOT_NULL_MESSAGE(strstr(h, n), n);
 }
 
+void test_line_pack_commands() {
+  TEST_ASSERT_TRUE(parse_command("lcal").cmd == Cmd::kLineCal);
+  TEST_ASSERT_TRUE(parse_command("lshow").cmd == Cmd::kLineShow);
+  Command c = parse_command("lgo 40");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kLineGo);
+  TEST_ASSERT_EQUAL_FLOAT(40, c.a);
+  TEST_ASSERT_TRUE(parse_command("lgo 5").cmd == Cmd::kBadArgs);   // too slow to steer
+  TEST_ASSERT_TRUE(parse_command("lgo").cmd == Cmd::kBadArgs);
+  c = parse_command("lpid 1.6 0 0.1");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kLinePid);
+  TEST_ASSERT_EQUAL_FLOAT(1.6f, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(0.1f, c.c);
+  TEST_ASSERT_TRUE(parse_command("lpid 1 -1 0").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("lpid 1 0").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_NOT_NULL(strstr(help_text(), "lgo <speed>"));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_empty_line_is_stop);
@@ -97,5 +114,6 @@ int main(int, char**) {
   RUN_TEST(test_cal_and_simple_commands);
   RUN_TEST(test_line_reader_handles_cr_lf_without_extra_stop);
   RUN_TEST(test_help_lists_every_command);
+  RUN_TEST(test_line_pack_commands);
   return UNITY_END();
 }

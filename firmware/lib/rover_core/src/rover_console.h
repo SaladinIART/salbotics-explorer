@@ -21,6 +21,10 @@ enum class Cmd : uint8_t {
   kRemote,   // rc <speed%> <turn%>  for a program or remote; must repeat within 300 ms
   kZero,     // zero           encoder totals to 0
   kCal,      // cal <wheel> <turns>   counts per wheel turn from a hand-turn
+  kLineCal,  // lcal           line pack: spin over the line to calibrate the 4 sensors
+  kLineShow, // lshow          line pack: sensor readings 5 times a second (again to turn off)
+  kLineGo,   // lgo <speed%>   line pack: follow the line until Enter, stop, or the line is lost
+  kLinePid,  // lpid <kp> <ki> <kd>   line pack: steering gains (saved)
   kUnknown,
   kBadArgs,
 };
@@ -30,6 +34,7 @@ struct Command {
   int wheel = -1;
   float a = 0.0f;  // speed % or motor %, or turns for cal
   float b = 0.0f;  // turn %
+  float c = 0.0f;  // third number (lpid kd)
   uint32_t ms = 0;
 };
 
@@ -43,7 +48,12 @@ inline const char* help_text() {
          "  rc <speed> <turn>         remote drive: stops if not repeated within 300 ms\n"
          "  zero                      encoder totals to 0\n"
          "  cal <fl|rl|fr|rr> <turns> after zero, turn that wheel by hand, then save counts per turn\n"
-         "  stop\n";
+         "  stop\n"
+         "Line follower pack:\n"
+         "  lcal                      robot on the track: spins 4 s over the line to calibrate\n"
+         "  lshow                     sensor readings and line position (again to turn off)\n"
+         "  lgo <speed>               follow the line, 10..100 %; Enter stops\n"
+         "  lpid <kp> <ki> <kd>       steering gains, 0..20 (saved)\n";
 }
 
 namespace detail {
@@ -121,6 +131,19 @@ inline Command parse_command(const char* line) {
     c.cmd = Cmd::kCal;
     c.wheel = detail::parse_wheel(tok[1]);
     if (nt != 3 || c.wheel < 0 || !detail::parse_float(tok[2], &c.a) || c.a < 1.0f || c.a > 100.0f) return bad();
+  } else if (!strcmp(w, "lcal")) {
+    c.cmd = Cmd::kLineCal;
+  } else if (!strcmp(w, "lshow")) {
+    c.cmd = Cmd::kLineShow;
+  } else if (!strcmp(w, "lgo")) {
+    c.cmd = Cmd::kLineGo;
+    if (nt != 2 || !detail::parse_float(tok[1], &c.a) || c.a < 10.0f || c.a > 100.0f) return bad();
+  } else if (!strcmp(w, "lpid")) {
+    c.cmd = Cmd::kLinePid;
+    if (nt != 4 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) ||
+        !detail::parse_float(tok[3], &c.c))
+      return bad();
+    if (c.a < 0 || c.a > 20 || c.b < 0 || c.b > 20 || c.c < 0 || c.c > 20) return bad();
   } else {
     c.cmd = Cmd::kUnknown;
   }

@@ -168,7 +168,7 @@ def forklift_tipping(total_g_without_load: float, spec=SPEC) -> dict:
     tipping = fk["max_load_g"] / 1000.0 * fk["load_centre_ahead_of_front_axle_mm"] / 1000.0
     return {"restoring_kg_m": round(restoring, 4), "tipping_kg_m": round(tipping, 4),
             "static_margin": round(restoring / tipping, 2),
-            "_note": "Static only, CoG at mid wheelbase (Assumption). Lift height and braking are checked in CP-11."}
+            "_note": "Rough CP-1 estimate (CoG at mid wheelbase). Superseded by sim/forklift_check.py, which uses the CAD centres of mass: static margin 1.95, braking tip 4.3 m/s2 with the load raised."}
 
 
 def material_compare(spec=SPEC) -> dict:

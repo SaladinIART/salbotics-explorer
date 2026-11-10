@@ -180,8 +180,10 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   Evidence level becomes Bench-tested.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 40k (approximate)
-- Status: todo
-- Model used: —
+- Status: blocked (2026-11-10): needs the parts (CP-6 orders) and the steel. Ready for it: [`BUILD_LOG.md`](BUILD_LOG.md),
+  a fill-in sheet with every expected reading from manual chapters 1-3, the Assumptions to check, self-test paste
+  area, drive tests against CP-1 and the manual-fix list.
+- Model used: opus-5-5 (log sheet only)
 
 ### CP-10: Line follower pack
 - Goal: IR sensor bar bracket, firmware and lesson.
@@ -189,16 +191,37 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   fault cards; tested on a printed track.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-10) except the real track test, which needs the built prototype (CP-9). Tested on a
+  simulated printed track instead.
+- Model used: opus-5-5
+- Results ([`manual/04_line_follower.md`](manual/04_line_follower.md)):
+  - Finding: the pack header has no analogue input (the ESP32-S3's ADC pins are GPIO 1-20, all used), so the 4 IR
+    modules (Cytron RM 1.90 each, analogue out) are read by an ADS1115 (Cytron RM 19.50, backorder) on the I2C bus.
+  - CAD `cad/rover/build_line_pack.py`: one-bend 2 mm steel bracket on the front flange grid, sensors 20 mm apart,
+    6.4 mm above the floor, 72 mm ahead of the front axle; all checks pass; DXF + STEP for the steel quote; pack
+    138 g fed back into the sizing (motor need 4.26 kg·cm).
+  - Firmware `rover_line.h`: per-sensor calibration while spinning (finds polarity), weighted position, PID
+    steering with slow-down in curves, stop when the line is lost for 0.5 s; non-blocking ADS1115 reads; console
+    `lcal`, `lshow`, `lgo`, `lpid` (gains saved).
+  - 11 host tests incl. a simulated robot on the printed oval (600 mm straights, R 250 mm, 19 mm tape): 2 laps
+    both ways at 40 % (13.6 s per lap, bar within 14 mm of the line); a too-soft controller loses the line and stops.
+  - Printable track `manual/track_oval_a4.pdf` (plan + 13 A4 tiles at 1:1); lesson with predict-then-measure lap
+    table, tuning table and fault cards; `test_rover_manual.py` checks it against the CAD, firmware and track.
+  - Parts added to `bom.csv` ([removed] total) and the bracket to `QUOTE_REQUEST.md`.
 
 ### CP-11: Forklift pack concept
 - Goal: mast, lift drive and forks for the same body.
 - Acceptance criteria: CAD; tipping limit and lift torque calculated; parts cost; lesson outline.
 - Recommended model: sonnet-4-6 high
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-10), concept only
+- Model used: opus-5-5
+- Results ([`FORKLIFT.md`](FORKLIFT.md)): bent steel mast on the front flange grid, 8 mm rods, SC8UU blocks, T8 2 mm
+  lead screw on a Cytron N20 6 V 320 rpm motor, 80 mm lift; CAD passes at both fork positions; pack 715 g.
+  Static margin 1.95 with 300 g (tips at rest only above 998 g). **Finding:** with the load raised, a hard stop over
+  4.3 m/s² lifts the rear wheels, so the forklift firmware must ramp stops (at least 0.11 s) while the forks are
+  up. Lift torque margin 43x, self-locking, 7.7 s for 80 mm; bought parts RM 95 (RM 70 Assumption). Drive motor need
+  with the loaded forklift is now 5.80 kg·cm (sizing re-run). 8 tests.
 
 ### CP-12: Leg pack check
 - Goal: decide whether the steel body can walk on test-bed-style legs.
@@ -206,8 +229,12 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   8 servos; lighter leg-mode top plate if needed. Waits for the earlier test bed Gate A.
 - Recommended model: opus-4-7 medium
 - Token estimate: about 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: desk check done (2026-11-10); servo choice blocked on the earlier test bed Gate A (measured torque)
+- Model used: opus-5-5
+- Results ([`LEG_PACK.md`](LEG_PACK.md)): leg-mode mass about 2.17 kg with the steel deck. the earlier test bed's MG946R
+  fails 2x with any deck. The 7.4 V STS3215 class passes only with a 3 mm acrylic leg-mode deck (1.74 kg, 2.12x on
+  its lower listed torque). The 12 V ST3215 passes easily but needs a 3S battery. 8 servos about [removed] about half
+  of [removed]'s [removed] test price. 6 tests reuse the earlier test bed's torque screen.
 
 ## Model and token table
 

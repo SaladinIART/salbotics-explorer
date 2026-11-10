@@ -26,7 +26,11 @@ COLOURS = {"Bottom plate": "#6b7a86", "Top deck": "#8796a1", "Motor bracket": "#
            "Geared motor with encoder": "#2c7a4b", "motor shaft": "#9a9a9a", "65 mm wheel": "#2b2b2b",
            "2 x 18650 holder (cells bought locally)": "#c8a227", "ESP32-S3 board": "#2a4f9a",
            "Motor driver": "#b03a2e", "5 V regulator": "#6a3d9a", "Battery protection board": "#1f6f5c",
-           "Power switch": "#222222", "M3 brass standoff": "#c99a2e", "M3": "#c4c9cf"}
+           "Power switch": "#222222", "Sensor bracket": "#4f7fa8", "IR line module": "#2e7d32",
+           "ADS1115 converter": "#6a3d9a",
+           "Mast": "#4f7fa8", "Fork carriage": "#d35400", "Nut bracket": "#7d8b96", "8 mm guide rod": "#b8bec6",
+           "SC8UU bearing block": "#9aa3ad", "T8 lead screw, 2 mm lead": "#8d6e63", "T8 lead nut": "#c99a2e",
+           "3-8 mm flexible coupler": "#607d8b", "N20 lift motor": "#2c7a4b", "M3 brass standoff": "#c99a2e", "M3": "#c4c9cf"}
 
 # (file, stage, title, view, [(part name, label)])
 STEPS = [
@@ -56,6 +60,21 @@ JOINT_PICS = [
     ("joint_foot.png", "foot_FL_a", "Bracket foot joint (8 of these), pulled apart"),
     ("joint_column.png", "column_0", "Deck column joint (6 of these), pulled apart"),
 ]
+# Add-on packs: (FreeCAD file, parts map, pictures). Pack parts are stage 7.
+PACKS = {
+    "line": ("line_pack.FCStd", "line_parts_map.json", [
+        ("line_pack.png", 7, "Line follower pack on the front flange", "iso",
+         [("line_bracket", "sensor bracket: 4 bolts into the front flange grid"),
+          ("ir_0", "IR module (4), 20 mm apart, facing down"), ("ads1115", "ADS1115 converter on foam tape")]),
+    ]),
+    "forklift": ("forklift.FCStd", "forklift_parts_map.json", [
+        ("forklift_pack.png", 7, "Forklift pack concept (CP-11), forks down", "iso",
+         [("mast", "steel mast: 4 bolts into the front flange grid"), ("lift_motor", "N20 lift motor"),
+          ("coupler", "flexible coupler"), ("rod_L", "8 mm guide rod (2)"),
+          ("bearing_R", "SC8UU bearing block (2)"), ("carriage", "fork carriage, 80 mm forks"),
+          ("lead_nut", "T8 lead nut on the nut bracket")]),
+    ]),
+}
 VIEWS = {"iso": (35.0, 28.0), "under": (35.0, -38.0), "top_iso": (20.0, 55.0), "detail": (-60.0, 12.0)}
 
 
@@ -186,15 +205,11 @@ def new_fig(title, sub="Drawn from the CAD (cad/rover). Coloured = this step; gr
     return plt, fig, ax
 
 
-def draw():
+def draw_stage_pics(parts, arr, steps):
     import numpy as np
 
-    data = json.loads(MESH.read_text(encoding="utf-8"))
-    parts = data["parts"]
-    arr = {n: (np.array(p["pts"], dtype=float), np.array(p["tris"], dtype=int)) for n, p in parts.items()}
-    IMG.mkdir(parents=True, exist_ok=True)
     written = []
-    for fname, stage, title, view, labels in STEPS:
+    for fname, stage, title, view, labels in steps:
         plt, fig, ax = new_fig(title)
         pieces = [(arr[n][0], arr[n][1], colour_of(p["kind"]), p["stage"] < stage)
                   for n, p in parts.items() if p["stage"] <= stage]
@@ -209,6 +224,17 @@ def draw():
         fig.savefig(IMG / fname, bbox_inches="tight", pad_inches=0.25)
         plt.close(fig)
         written.append(fname)
+    return written
+
+
+def draw():
+    import numpy as np
+
+    data = json.loads(MESH.read_text(encoding="utf-8"))
+    parts = data["parts"]
+    arr = {n: (np.array(p["pts"], dtype=float), np.array(p["tris"], dtype=int)) for n, p in parts.items()}
+    IMG.mkdir(parents=True, exist_ok=True)
+    written = draw_stage_pics(parts, arr, STEPS)
     for fname, joint, title in JOINT_PICS:
         plt, fig, ax = new_fig(title, "Drawn from the CAD (cad/rover). Pieces in the order they go on, bottom to top.")
         d = data["details"][joint]
@@ -248,5 +274,38 @@ def detail_label(name, kind):
             else kind.replace("M3 brass standoff", "brass standoff").replace("M3 ", ""))
 
 
+def dump_pack(name):
+    sys.path.append(r"D:/Program Files/FreeCAD 1.1/bin")
+    import FreeCAD as App
+
+    fcstd, pmap, _ = PACKS[name]
+    parts = json.loads((OUT / pmap).read_text(encoding="utf-8"))
+    doc = App.openDocument(str(OUT / fcstd))
+    out = {"parts": {}}
+    for o in doc.Objects:
+        if hasattr(o, "Shape") and not o.Shape.isNull() and o.Name in parts:
+            pts, tris = o.Shape.tessellate(0.25)
+            out["parts"][o.Name] = dict(parts[o.Name], pts=[[round(p.x, 2), round(p.y, 2), round(p.z, 2)] for p in pts],
+                                        tris=[list(t) for t in tris])
+    path = OUT / f"{name}_mesh.json"
+    path.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+    print("wrote", path)
+
+
+def draw_pack(name):
+    import numpy as np
+
+    parts = json.loads((OUT / f"{name}_mesh.json").read_text(encoding="utf-8"))["parts"]
+    arr = {n: (np.array(p["pts"], dtype=float), np.array(p["tris"], dtype=int)) for n, p in parts.items()}
+    IMG.mkdir(parents=True, exist_ok=True)
+    print("wrote", ", ".join(draw_stage_pics(parts, arr, PACKS[name][2])), "in", IMG)
+
+
 if __name__ == "__main__":
-    dump() if sys.argv[1:] == ["dump"] else draw()
+    args = sys.argv[1:]
+    if args[:1] == ["dump"]:
+        dump_pack(args[1]) if len(args) > 1 else dump()
+    elif len(args) > 1:
+        draw_pack(args[1])
+    else:
+        draw()

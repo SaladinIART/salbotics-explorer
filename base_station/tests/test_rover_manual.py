@@ -10,13 +10,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 MAN = ROOT / "product" / "rover" / "manual"
 CH = {n: (MAN / f).read_text(encoding="utf-8") for n, f in
-      ((1, "01_build_the_body.md"), (2, "02_power_up.md"), (3, "03_motor_encoder_test.md"))}
+      ((1, "01_build_the_body.md"), (2, "02_power_up.md"), (3, "03_motor_encoder_test.md"),
+       (4, "04_line_follower.md"))}
 FW = ROOT / "firmware"
 CONFIG = (FW / "lib" / "rover_core" / "src" / "rover_config.h").read_text(encoding="utf-8")
 SELFTEST = (FW / "lib" / "rover_core" / "src" / "rover_selftest.h").read_text(encoding="utf-8")
 CONSOLE = (FW / "lib" / "rover_core" / "src" / "rover_console.h").read_text(encoding="utf-8")
 BATTERY = (FW / "lib" / "rover_core" / "src" / "rover_battery.h").read_text(encoding="utf-8")
 MAIN = (FW / "src" / "rover" / "main.cpp").read_text(encoding="utf-8")
+LINE = (FW / "lib" / "rover_core" / "src" / "rover_line.h").read_text(encoding="utf-8")
 CHECKS = json.loads((ROOT / "cad" / "rover" / "out" / "rover_checks.json").read_text(encoding="utf-8"))
 SPEC = json.loads((ROOT / "cad" / "rover" / "rover.json").read_text(encoding="utf-8"))
 sys.path.insert(0, str(ROOT / "cad" / "rover"))
@@ -79,13 +81,14 @@ def test_test_ranges_match_the_self_test():
 def test_console_commands_exist():
     commands = set(re.findall(r'"  ([a-z]+)', CONSOLE[CONSOLE.index("help_text"):])) | {"help"}  # help prints it
     used = set()
-    for span in re.findall(r"`([^`\n]+)`", CH[2] + CH[3]):
+    for span in re.findall(r"`([^`\n]+)`", CH[2] + CH[3] + CH[4]):
         # a console command: one word, then only numbers or wheel codes (PC commands and messages do not match)
         m = re.fullmatch(r"([a-z]+)((?: (?:-?\d+(?:\.\d+)?|fl|rl|fr|rr))*)", span)
-        if m and m.group(1) not in ("fl", "rl", "fr", "rr", "fix"):
+        # a lone word (`kp`, `ok`) is only a command if it is one; a word with numbers after it must be a command
+        if m and m.group(1) not in ("fl", "rl", "fr", "rr", "fix") and (m.group(2) or m.group(1) in commands):
             used.add(m.group(1))
     assert used and used <= commands, used - commands
-    assert {"zero", "watch", "cal", "test", "drive", "rc", "status", "help"} <= used
+    assert {"zero", "watch", "cal", "test", "drive", "rc", "status", "help", "lcal", "lshow", "lgo", "lpid"} <= used
 
 
 @pytest.mark.parametrize("message", [
@@ -127,6 +130,8 @@ def test_divider_example_matches_the_resistors():
 
 def test_every_picture_exists_and_is_used():
     refs = set(re.findall(r"\]\(img/([\w.]+)\)", ALL))
+    forklift = (ROOT / "product" / "rover" / "FORKLIFT.md").read_text(encoding="utf-8")  # concept doc, CP-11
+    refs |= set(re.findall(r"\]\(manual/img/([\w.]+)\)", forklift))
     files = {p.name for p in (MAN / "img").glob("*.png")}
     assert refs == files
 
@@ -136,3 +141,48 @@ def test_every_chapter_has_why_test_and_fault_cards():
         assert re.search(r"^## \d\.1 Why", text, re.M), n
         assert re.search(r"^## \d\.\d+ Test", text, re.M) or "predict, then measure" in text, n
         assert re.search(r"^## \d\.\d+ Fault cards", text, re.M), n
+
+
+LINE_CHECKS = json.loads((ROOT / "cad" / "rover" / "out" / "line_pack_checks.json").read_text(encoding="utf-8"))
+
+
+def test_line_pack_numbers_match_cad_and_sizing():
+    c = LINE_CHECKS
+    assert c["all_pass"]
+    assert f"**{c['sensor_face_height_mm']:.1f} mm** (CAD)" in CH[4]
+    assert f"about **{c['mass_g']['pack']:.0f} g** (CAD: bracket {c['mass_g']['bracket']:.0f} g" in CH[4]
+    assert f"flat {c['flat']['flat_mm'][0]:.1f} x {c['flat']['flat_mm'][1]:.0f} mm, {c['flat']['holes']} holes" in CH[4]
+    assert SPEC["packs"]["line_follower"]["mass_g"] == c["mass_g"]["pack"]
+    sizing = json.loads((ROOT / "sim" / "out" / "rover_sizing.json").read_text(encoding="utf-8"))
+    need = sizing["configs"]["base_line_follower"]["requirement"]["required_stall_torque_kgcm"]
+    assert f"needs {need:.2f} kg·cm" in CH[4]
+    assert c["sensor_pitch_mm"] == 20.0 and "20 mm apart" in CH[4]
+
+
+def test_line_firmware_defaults_in_the_lesson():
+    kp, ki, kd = (re.search(rf"float {k} = ([\d.]+)f;", LINE).group(1) for k in ("kp", "ki", "kd"))
+    assert f"lpid {float(kp):g} {float(ki):g} {float(kd):g}" in CH[4]
+    assert const(LINE, "kLineLostMs") == 500 and "not seen for 0.5 s" in CH[4]
+    assert const(LINE, "kLineCalMs") == 4000 and "spins on the spot for 4 s" in CH[4]
+    body = re.search(r"kLineY\[kLineSensors\] = \{([^}]*)\}", LINE).group(1)
+    assert [float(v) for v in body.replace("f", "").split(",")] == LINE_CHECKS["sensor_y_mm"]
+    assert "n0 x 30 + n1 x 10 + n2 x (-10) + n3 x (-30)" in CH[4]
+
+
+@pytest.mark.parametrize("message", [
+    "Line pack found (ADS1115 at 0x%02X), %s.", "not calibrated: put it on the track and type lcal",
+    "line lost (not seen for 0.5 s)", "line mode stopped", "Line calibration saved.", "FAIL (too little difference)",
+    "Line pack not found"])
+def test_line_messages_exist(message):
+    assert message in MAIN
+
+
+def test_track_matches_the_simulation():
+    import math
+    track = (ROOT / "product" / "rover" / "track.py").read_text(encoding="utf-8")
+    sim = (FW / "test" / "test_rover_line" / "test_rover_line.cpp").read_text(encoding="utf-8")
+    st, r, tape = (float(v) for v in re.search(r"STRAIGHT, RADIUS, TAPE = ([\d.]+), ([\d.]+), ([\d.]+)", track).groups())
+    assert f"kStraight = {st / 1000:.2f}f, kRadius = {r / 1000:.2f}f, kTape = {tape / 1000:.3f}f" in sim
+    assert f"two {st:.0f} mm straights joined" in CH[4] and f"{r:.0f} mm radius" in CH[4]
+    assert f"Lap length {2 * st + 2 * math.pi * r:,.0f} mm" in CH[4]
+    assert (MAN / "track_oval_a4.pdf").exists()

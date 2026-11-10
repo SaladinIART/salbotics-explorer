@@ -80,3 +80,19 @@ matplotlib:
 
     "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump   # -> out/steps_mesh.json (not committed)
     python cad/rover/render_steps.py draw                                          # -> product/rover/manual/img/*.png
+
+## Line follower pack (CP-10)
+
+`build_line_pack.py` (FreeCAD) builds the sensor bracket on the front flange's pack grid with 4 IR modules and the
+ADS1115, checks it against the base (`out/line_pack_checks.json`: grid holes, no overlap, 45 mm from the wheels,
+sensor heads 6.4 mm above the floor and 72 mm ahead of the front axle, hole rules, flat mass within 0.5 %), and
+writes `out/quote/line_bracket_flat.dxf` and `line_bracket.step` for the steel shop. Picture:
+`render_steps.py dump line` then `draw line`.
+
+## Forklift pack concept (CP-11)
+
+`build_forklift.py` (FreeCAD) builds the mast, guide rods, carriage, bearing blocks, lead screw, nut bracket,
+coupler and lift motor on the front flange's pack grid, checks them against the base and each other at the lowest
+and highest fork position, and writes masses and centres of mass to `out/forklift_checks.json` plus flat patterns
+(`out/quote/mast_flat.dxf`, `carriage_flat.dxf`, `nut_bracket_flat.dxf`). `sim/forklift_check.py` turns them into
+tipping and lift numbers; summary in `product/rover/FORKLIFT.md`.

@@ -148,17 +148,19 @@
   "packs": {
     "_evidence": "Assumption masses until each pack's CP",
     "line_follower": {
-      "mass_g": 50.0,
-      "avg_current_ma_5v": 120.0
+      "mass_g": 137.6,
+      "avg_current_ma_5v": 90.0,
+      "_note": "CP-10 CAD (out/line_pack_checks.json): steel bracket 103 g + 4 IR modules + ADS1115 + hardware + wires. Current: 4 modules x about 20 mA + ADS1115 at 3.3 V (Assumption)"
     },
     "remote_control": {
       "mass_g": 10.0,
       "avg_current_ma_5v": 30.0
     },
     "forklift": {
-      "mass_g": 300.0,
+      "mass_g": 714.8,
       "max_load_g": 300.0,
-      "load_centre_ahead_of_front_axle_mm": 100.0
+      "load_centre_ahead_of_front_axle_mm": 120.0,
+      "_note": "CP-11 CAD (cad/rover/out/forklift_checks.json): mast, rods, carriage, bearing blocks, lead screw, motor + 25 g wiring. Tipping and lift: sim/forklift_check.py"
     }
   },
   "pack_interface": {

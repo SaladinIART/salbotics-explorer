@@ -1,0 +1,270 @@
+{
+ "lift_mm": 80.0,
+ "bolts_on_flange_grid": true,
+ "positions": {
+  "low": {
+   "overlaps_mm3": {},
+   "parts": {
+    "mast": {
+     "kind": "Mast",
+     "mass_g": 249.1,
+     "com_mm": [
+      131.5,
+      0.0,
+      103.0
+     ]
+    },
+    "rod_L": {
+     "kind": "8 mm guide rod",
+     "mass_g": 70.2,
+     "com_mm": [
+      142.0,
+      23.0,
+      103.0
+     ]
+    },
+    "rod_R": {
+     "kind": "8 mm guide rod",
+     "mass_g": 70.2,
+     "com_mm": [
+      142.0,
+      -23.0,
+      103.0
+     ]
+    },
+    "carriage": {
+     "kind": "Fork carriage",
+     "mass_g": 145.6,
+     "com_mm": [
+      194.0,
+      0.0,
+      42.5
+     ]
+    },
+    "bearing_L": {
+     "kind": "SC8UU bearing block",
+     "mass_g": 35.0,
+     "com_mm": [
+      142.0,
+      23.0,
+      35.0
+     ]
+    },
+    "bearing_R": {
+     "kind": "SC8UU bearing block",
+     "mass_g": 35.0,
+     "com_mm": [
+      142.0,
+      -23.0,
+      35.0
+     ]
+    },
+    "nut_bracket": {
+     "kind": "Nut bracket",
+     "mass_g": 20.5,
+     "com_mm": [
+      134.6,
+      0.0,
+      67.0
+     ]
+    },
+    "lead_nut": {
+     "kind": "T8 lead nut",
+     "mass_g": 8.0,
+     "com_mm": [
+      130.5,
+      0.0,
+      76.0
+     ]
+    },
+    "lead_screw": {
+     "kind": "T8 lead screw, 2 mm lead",
+     "mass_g": 38.2,
+     "com_mm": [
+      130.5,
+      -0.0,
+      120.5
+     ]
+    },
+    "coupler": {
+     "kind": "3-8 mm flexible coupler",
+     "mass_g": 8.0,
+     "com_mm": [
+      130.5,
+      -0.0,
+      177.5
+     ]
+    },
+    "lift_motor": {
+     "kind": "N20 lift motor",
+     "mass_g": 10.0,
+     "com_mm": [
+      130.5,
+      -0.0,
+      209.0
+     ]
+    }
+   },
+   "fork_top_z_mm": 7.0,
+   "fork_centre_x_mm": 195.0,
+   "nut_to_coupler_gap_mm": 81.5
+  },
+  "high": {
+   "overlaps_mm3": {},
+   "parts": {
+    "mast": {
+     "kind": "Mast",
+     "mass_g": 249.1,
+     "com_mm": [
+      131.5,
+      0.0,
+      103.0
+     ]
+    },
+    "rod_L": {
+     "kind": "8 mm guide rod",
+     "mass_g": 70.2,
+     "com_mm": [
+      142.0,
+      23.0,
+      103.0
+     ]
+    },
+    "rod_R": {
+     "kind": "8 mm guide rod",
+     "mass_g": 70.2,
+     "com_mm": [
+      142.0,
+      -23.0,
+      103.0
+     ]
+    },
+    "carriage": {
+     "kind": "Fork carriage",
+     "mass_g": 145.6,
+     "com_mm": [
+      194.0,
+      0.0,
+      122.5
+     ]
+    },
+    "bearing_L": {
+     "kind": "SC8UU bearing block",
+     "mass_g": 35.0,
+     "com_mm": [
+      142.0,
+      23.0,
+      115.0
+     ]
+    },
+    "bearing_R": {
+     "kind": "SC8UU bearing block",
+     "mass_g": 35.0,
+     "com_mm": [
+      142.0,
+      -23.0,
+      115.0
+     ]
+    },
+    "nut_bracket": {
+     "kind": "Nut bracket",
+     "mass_g": 20.5,
+     "com_mm": [
+      134.6,
+      0.0,
+      147.0
+     ]
+    },
+    "lead_nut": {
+     "kind": "T8 lead nut",
+     "mass_g": 8.0,
+     "com_mm": [
+      130.5,
+      0.0,
+      156.0
+     ]
+    },
+    "lead_screw": {
+     "kind": "T8 lead screw, 2 mm lead",
+     "mass_g": 38.2,
+     "com_mm": [
+      130.5,
+      -0.0,
+      120.5
+     ]
+    },
+    "coupler": {
+     "kind": "3-8 mm flexible coupler",
+     "mass_g": 8.0,
+     "com_mm": [
+      130.5,
+      -0.0,
+      177.5
+     ]
+    },
+    "lift_motor": {
+     "kind": "N20 lift motor",
+     "mass_g": 10.0,
+     "com_mm": [
+      130.5,
+      -0.0,
+      209.0
+     ]
+    }
+   },
+   "fork_top_z_mm": 87.0,
+   "fork_centre_x_mm": 195.0,
+   "nut_to_coupler_gap_mm": 1.5
+  }
+ },
+ "min_gap_to_wheels_mm": 52.5,
+ "fork_floor_gap_mm": 5.0,
+ "geometry": {
+  "car_face": 153.0,
+  "car_bot": 5.0,
+  "car_top": 80.0,
+  "coupler_bot": 165.0,
+  "top_arm": 190.0,
+  "mast_top": 192.0,
+  "arm_end": 151.0,
+  "rod_len_mm": 178.0,
+  "screw_len_mm": 114.0,
+  "nut_arm_end_x": 116.24,
+  "block_centre_z": 35.0
+ },
+ "flats": {
+  "mast": {
+   "flat_mm": [
+    248.67,
+    64.0
+   ],
+   "holes": 9,
+   "min_hole_to_bend_mm": 8.4,
+   "min_hole_to_edge_mm": 4.9,
+   "ok": true
+  },
+  "carriage": {
+   "flat_mm": [
+    153.34,
+    100.0
+   ],
+   "holes": 12,
+   "min_hole_to_bend_mm": 14.85,
+   "min_hole_to_edge_mm": 10.4,
+   "ok": true
+  },
+  "nut_bracket": {
+   "flat_mm": [
+    57.09,
+    24.0
+   ],
+   "holes": 9,
+   "min_hole_to_bend_mm": 6.4,
+   "min_hole_to_edge_mm": 4.4,
+   "ok": true
+  }
+ },
+ "pack_mass_g": 714.8,
+ "lifted_mass_g": 244.1,
+ "all_pass": true
+}

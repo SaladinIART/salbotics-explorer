@@ -29,6 +29,10 @@ With the battery switch off, the board runs from USB: the console works, the mot
 | `zero` | encoder totals to 0 |
 | `cal <wheel> <turns>` | counts per wheel turn from a hand turn (below), saved in the board |
 | `stop` | stop |
+| `lcal` | line pack: spins 4 s over the line to calibrate the 4 sensors (saved) |
+| `lshow` | line pack: raw and 0-1 readings and the line position, 5 times a second |
+| `lgo <speed>` | line pack: follow the line at 10-100 %; stops on Enter or when the line is lost for 0.5 s |
+| `lpid <kp> <ki> <kd>` | line pack: steering gains, default 1.6 0 0.1 (saved) |
 
 ## Safety stops
 
@@ -95,9 +99,11 @@ Accepted range: 200 to 20,000 counts per turn; anything else is refused, with th
 
 ## Host tests
 
-`pio test -d firmware -e native -f "test_rover_*"`: 38 tests in four groups. They run in CI on every push.
+`pio test -d firmware -e native -f "test_rover_*"`: 50 tests in five groups. They run in CI on every push.
 - **drive:** skid-steer mixing, 7.2 V cap, MDD3A pins, soft start, motion hold, lost link, millis wrap,
   calibration.
 - **battery:** divider, low warning, latched cut-off, short sag, USB only, switch-on reading.
 - **self-test:** a simulated robot, healthy and with each wiring fault in the table above.
-- **console:** commands, bad numbers, CR/LF line endings.
+- **console:** commands, bad numbers, CR/LF line endings, line pack commands.
+- **line (CP-10):** calibration and polarity, weighted position, lost-line stop, ADS1115 config word, and a
+  simulated robot following the printed oval track both ways (lap 13.6 s at 40 %, Assumption).

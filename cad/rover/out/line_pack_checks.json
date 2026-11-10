@@ -1,0 +1,38 @@
+{
+  "bolts_on_flange_grid": true,
+  "overlaps_mm3": {},
+  "min_gap_to_wheels_mm": 45.2,
+  "sensor_face_height_mm": 6.4,
+  "sensor_x_mm": 147.0,
+  "sensor_ahead_of_front_axle_mm": 72.0,
+  "sensor_y_mm": [
+    30.0,
+    10.0,
+    -10.0,
+    -30.0
+  ],
+  "sensor_pitch_mm": 20.0,
+  "height_ok": true,
+  "flat": {
+    "flat_mm": [
+      78.34,
+      84.0
+    ],
+    "bend_allowance_mm": 4.335,
+    "holes": 8,
+    "min_hole_to_bend_mm": 6.4,
+    "min_hole_to_edge_mm": 6.4,
+    "flat_mass_g": 102.3
+  },
+  "holes_ok": true,
+  "mass_g": {
+    "bracket": 102.8,
+    "modules": 12.0,
+    "ads1115": 3.0,
+    "hardware": 14.8,
+    "wires": 5.0,
+    "pack": 137.6
+  },
+  "flat_mass_diff_pct": -0.48,
+  "all_pass": true
+}

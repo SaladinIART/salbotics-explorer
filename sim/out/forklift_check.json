@@ -1,0 +1,72 @@
+{
+ "evidence": "Calculated from the CAD masses and centres of mass; other inputs in 'assumptions'",
+ "assumptions": {
+  "load_g": 300.0,
+  "load_box_height_mm": 50.0,
+  "grip_mu": 0.7,
+  "screw_mu": 0.15,
+  "screw_mu_low": 0.1,
+  "thread_half_angle_deg": 15.0,
+  "screw_mean_d_mm": 7.0,
+  "lead_mm": 2.0,
+  "bearing_mu": 0.01,
+  "bearing_len_mm": 24.0,
+  "motor_stall_nm": 0.21182364,
+  "motor_no_load_rpm": 320.0,
+  "motor_stall_a": 1.6,
+  "motor_no_load_a": 0.12,
+  "driver_cont_a": 1.5,
+  "top_speed_mps": 0.49
+ },
+ "cad_all_pass": true,
+ "pack_mass_g": 714.8,
+ "tipping": {
+  "low": {
+   "total_kg": 3.302,
+   "com_x_mm": 49.6,
+   "com_z_mm": 44.5,
+   "com_behind_front_axle_mm": 25.4,
+   "static_margin": 1.95,
+   "max_static_load_g": 998,
+   "braking_tip_decel_mps2": 5.6,
+   "braking_tip_g": 0.57,
+   "grip_limited_decel_mps2": 6.87,
+   "can_tip_on_hard_stop": true,
+   "stop_ramp_needed_s": 0.087
+  },
+  "high": {
+   "total_kg": 3.302,
+   "com_x_mm": 49.6,
+   "com_z_mm": 57.6,
+   "com_behind_front_axle_mm": 25.4,
+   "static_margin": 1.95,
+   "max_static_load_g": 998,
+   "braking_tip_decel_mps2": 4.32,
+   "braking_tip_g": 0.44,
+   "grip_limited_decel_mps2": 6.87,
+   "can_tip_on_hard_stop": true,
+   "stop_ramp_needed_s": 0.113
+  }
+ },
+ "lift": {
+  "lifted_kg": 0.544,
+  "bearing_friction_n": 0.234,
+  "screw_force_n": 5.57,
+  "raise_torque_nmm": 4.87,
+  "motor_torque_margin": 43.5,
+  "screw_efficiency": 0.364,
+  "lead_angle_deg": 5.2,
+  "friction_angle_deg": 8.83,
+  "self_locking": true,
+  "self_locking_well_oiled": true,
+  "lift_speed_mm_s": 10.4,
+  "lift_time_s": 7.7,
+  "current_lifting_a": 0.15,
+  "stall_over_driver_rating": true
+ },
+ "requirements_for_firmware": [
+  "With the forks raised and loaded, a hard stop over 4.32 m/s^2 lifts the rear wheels: ramp drive stops over at least 0.113 s from top speed while the forks are up (an emergency stop may still be immediate).",
+  "Cap the lift motor's average voltage at 6 V (it is a 6 V motor on the 8.4 V battery bus).",
+  "Stop the lift motor on either limit switch (both in series, normally closed, on one pin) and after a time-out of about 11.6 s: the stall current is above the driver's rating."
+ ]
+}
