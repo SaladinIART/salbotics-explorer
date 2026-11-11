@@ -389,8 +389,16 @@ body changes are fixed.
   files for assembled boards; quote for 5 and 50 boards; 3D model for the CAD.
 - Recommended model: sonnet-4-6 high
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-12). `product/rover/pcb/layout.py` (KiCad 10 + Freerouting 1.9.0) places, routes, pours
+  and exports: 160 x 106 mm, 2 layers, 1 oz; DRC 0 errors, 0 unconnected (silkscreen warnings only). Holes at
+  deck grid (-100, +/-40), (40, +/-40); 26 mm cable hole. High-current copper drawn first: 6 mm for 8.2 A (needs
+  5.47), 3.5 mm for 5.2 A. MDD3As move onto 10 mm standoffs with a 6-wire cable (their pins point up); XT30 and
+  diode pin order fixed against KiCad. Fab pack in `pcb/fab/` (Gerber zip, JLCPCB BOM and placement, DRC
+  report), `carrier.step` for CP-P5, `LAYOUT.md`. JLCPCB quote 12 Nov: 5 boards [removed] with UPS ([removed] a
+  board), 50 boards [removed] ([removed]). Prototype [removed] of [removed]; FYP Pro rev 1 margin [removed] at 10,
+  20 % at 50 (rev 2 39 %, unchanged). 12 tests in `test_rover_layout.py`. Open: measure the LM2596 legs, DevKit
+  rows and pin order before ordering (LAYOUT.md list).
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-P5: Body CAD update for the carrier and sensors
 - Goal: fit the carrier PCB, the IMU and 3 laser sensors on the body.

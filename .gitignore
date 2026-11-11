@@ -27,3 +27,10 @@ sim/out/testbed_b.xml
 cad/views/freecad_views.log
 cad/rover/out/steps_mesh.json
 cad/rover/out/*_mesh.json
+# KiCad per-user state, routing scratch and the unzipped Gerbers (the zip is the fab file)
+*.kicad_prl
+product/rover/pcb/logs/
+product/rover/pcb/carrier.dsn
+product/rover/pcb/carrier.ses
+product/rover/pcb/fab/gerber/
+*-backups/
