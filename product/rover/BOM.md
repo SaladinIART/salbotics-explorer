@@ -69,7 +69,9 @@ flowchart LR
 
 ## Pin map (ESP32-S3-DevKitC-1 N16R8, proposed; CP-7 confirms)
 
-Avoided: strapping pins 0, 3, 45, 46; USB 19, 20; octal PSRAM 35-37; UART0 43, 44; RGB LED 38 and 48.
+Avoided: strapping pins 45, 46; USB 19, 20; octal PSRAM 35-37; UART0 43, 44; RGB LED 38 and 48. Strapping pins
+0 and 3 are used only as open-drain laser-sensor XSHUT lines with pull-ups (D-023 CP-P3 amendment; carrier PCB:
+`pcb/CARRIER.md`).
 
 | Function | GPIO |
 |---|---|
@@ -83,6 +85,7 @@ Avoided: strapping pins 0, 3, 45, 46; USB 19, 20; octal PSRAM 35-37; UART0 43, 4
 | Buzzer | 2 |
 | Pack bus I2C SDA, SCL | 39, 40 |
 | Pack spare pins | 41, 42, 47 |
+| Laser sensor XSHUT 1, 2 (FYP Pro; sensor 3 always on) | 0, 3 |
 
 The ESP32-S3 has 4 hardware pulse counters with 2 channels each, so all 4 quadrature encoders can be counted in
 hardware.

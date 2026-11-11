@@ -24,7 +24,15 @@ constexpr uint8_t kMotorPins[kWheels][2] = {{4, 5}, {6, 7}, {15, 16}, {17, 18}};
 // Encoder channels A, B per wheel (3.3 V encoders).
 constexpr uint8_t kEncoderPins[kWheels][2] = {{8, 9}, {10, 11}, {12, 13}, {14, 21}};
 constexpr uint8_t kBatteryPin = 1;  // ADC1, through the 100k / 33k divider
-constexpr uint8_t kBuzzerPin = 2;   // active buzzer (Assumption: the part is not chosen yet)
+constexpr uint8_t kBuzzerPin = 2;   // active buzzer through an NPN switch on the carrier PCB (CP-P3)
+// I2C bus: carrier PCB sensor ports and pack header. Pack header spare pins (forklift: motor 41/42, limits 47).
+constexpr uint8_t kI2cSda = 39;
+constexpr uint8_t kI2cScl = 40;
+constexpr uint8_t kPackGpio[3] = {41, 42, 47};
+// FYP Pro laser sensors (3 x VL53L0X, all start at 0x29): XSHUT of sensors 1 and 2; sensor 3 is always on.
+// GPIO 0 and 3 are boot pins: OPEN-DRAIN ONLY. Pull low = sensor off; set as input = on (10k pull-up on the
+// carrier). Never drive them high (GPIO 0 is the BOOT button). Carrier PCB: product/rover/pcb/CARRIER.md.
+constexpr uint8_t kTofXshutPins[2] = {0, 3};
 
 // The right-side motors face the other way, so "forward" is reversed for both the motor and its encoder.
 // If one wheel is still wrong after wiring, the self-test says which wires to swap.

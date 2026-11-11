@@ -1,0 +1,350 @@
+"""Carrier PCB rev 1 schematic as a scripted netlist (CP-P3, D-023). Source of truth for the board's connections.
+
+    python product/rover/pcb/carrier.py          # check the rules, write carrier.net and CARRIER.md
+KiCad is not installed, so the schematic is this file. `carrier.net` is a KiCad netlist (import it into the PCB
+editor at CP-P4); `CARRIER.md` lists every plug's pins, the nets, the parts and the current check.
+Rev 1: the ESP32-S3-DevKitC-1 and the two Cytron MDD3A boards plug in. The motor leads go to the MDD3A screw
+terminals (motor current never crosses the board); each motor's 4 encoder wires come to a keyed plug here.
+"""
+import math
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+CONFIG = ROOT / "firmware" / "lib" / "rover_core" / "src" / "rover_config.h"
+NET_FILE = HERE / "carrier.net"
+DOC_FILE = HERE / "CARRIER.md"
+
+# ESP32-S3-DevKitC-1 headers, pin 1 to 22 (Assumption: from Espressif's board pinout, check on the real board).
+DEVKIT_J1 = ["3V3", "3V3", "RST", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO15", "GPIO16", "GPIO17", "GPIO18",
+             "GPIO8", "GPIO3", "GPIO46", "GPIO9", "GPIO10", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "5V", "GND"]
+DEVKIT_J3 = ["GND", "TX", "RX", "GPIO1", "GPIO2", "GPIO42", "GPIO41", "GPIO40", "GPIO39", "GPIO38", "GPIO37",
+             "GPIO36", "GPIO35", "GPIO0", "GPIO45", "GPIO48", "GPIO47", "GPIO21", "GPIO20", "GPIO19", "GND", "GND"]
+# Pins the board must not use: octal PSRAM 35-37, UART0 43/44 (TX/RX), strapping 45/46, USB 19/20, RGB LED 38/48.
+FORBIDDEN = {"GPIO35", "GPIO36", "GPIO37", "TX", "RX", "GPIO45", "GPIO46", "GPIO19", "GPIO20", "GPIO38", "GPIO48"}
+STRAPPING_OK = {"GPIO0", "GPIO3"}  # only as open-drain XSHUT lines with a pull-up (D-023 CP-P3 amendment)
+# MDD3A input header order as listed in Cytron's datasheet table 1 (Assumption: check the real board's silkscreen).
+MDD3A = ["M1A", "M1B", "5VO", "GND", "M2A", "M2B"]
+# Wheel order as in rover_config.h (kFL, kRL, kFR, kRR): driver socket, channel, encoder plug.
+WHEELS = [("FL", "J5", "M1", "J9"), ("RL", "J5", "M2", "J10"), ("FR", "J6", "M1", "J11"), ("RR", "J6", "M2", "J12")]
+PACK = ["VBAT_PACK", "VBAT_PACK", "GND", "GND", "5V", "3V3", "SDA", "SCL", "GPIO41", "GPIO42", "GPIO47", "GND"]
+
+# ref: (value, footprint (Assumption: KiCad library names, confirmed at CP-P4), pin names in pin-number order, note)
+PARTS = {
+    "J1": ("XT30PW-M", "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal", ["BAT+", "BAT-"],
+           "Battery in, from the protection board's P+ / P-"),
+    "F1": ("10 A blade fuse", "Fuse:Fuseholder_Blade_ATO_Littelfuse_FLR_178.6165", ["1", "2"], "Main fuse"),
+    "J2": ("Screw terminal 2P 5.08", "TerminalBlock:TerminalBlock_bornier-2_P5.08mm", ["IN", "OUT"],
+           "Power switch on the rear flange (2 wires)"),
+    "J3": ("Screw terminal 2P 5.08", "TerminalBlock:TerminalBlock_bornier-2_P5.08mm", ["VB+", "VB-"],
+           "Left MDD3A power (VB+ / VB-)"),
+    "J4": ("Screw terminal 2P 5.08", "TerminalBlock:TerminalBlock_bornier-2_P5.08mm", ["VB+", "VB-"],
+           "Right MDD3A power (VB+ / VB-)"),
+    "J5": ("Socket 1x6 2.54", "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical", MDD3A,
+           "Left MDD3A plugs in here (FL = M1, RL = M2)"),
+    "J6": ("Socket 1x6 2.54", "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical", MDD3A,
+           "Right MDD3A plugs in here (FR = M1, RR = M2)"),
+    "J7": ("Socket 1x22 2.54", "Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical", DEVKIT_J1,
+           "ESP32-S3-DevKitC-1 header J1"),
+    "J8": ("Socket 1x22 2.54", "Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical", DEVKIT_J3,
+           "ESP32-S3-DevKitC-1 header J3"),
+    "U2": ("LM2596 module, set to 5.2 V", "Salbotics:LM2596_module_4pad", ["IN+", "IN-", "OUT+", "OUT-"],
+           "Plug-on buck module (4 corner pads)"),
+    "D1": ("1N5819", "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal", ["A", "K"],
+           "5 V diode: USB and the regulator cannot feed each other"),
+    "C1": ("470 uF 16 V", "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm", ["+", "-"], "Battery bus bulk capacitor"),
+    "C2": ("100 uF 10 V", "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", ["+", "-"], "5 V bulk capacitor"),
+    "C3": ("100 nF", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", ["1", "2"], "Battery sense filter"),
+    "R1": ("100k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"], "Divider top"),
+    "R2": ("33k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"], "Divider bottom"),
+    "J9": ("JST-XH 4P", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", ["GND", "3V3", "A", "B"],
+           "Front-left encoder"),
+    "J10": ("JST-XH 4P", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", ["GND", "3V3", "A", "B"],
+            "Rear-left encoder"),
+    "J11": ("JST-XH 4P", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", ["GND", "3V3", "A", "B"],
+            "Front-right encoder"),
+    "J12": ("JST-XH 4P", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", ["GND", "3V3", "A", "B"],
+            "Rear-right encoder"),
+    "J13": ("JST-XH 4P", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", ["GND", "3V3", "SDA", "SCL"],
+            "I2C port 1: MPU6050 IMU (0x68)"),
+    "J14": ("JST-XH 4P", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", ["GND", "3V3", "SDA", "SCL"],
+            "I2C port 2: spare"),
+    "J15": ("JST-XH 5P", "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
+            ["GND", "3V3", "SDA", "SCL", "XSHUT"], "Laser sensor 1 (front-left), switched by GPIO 0"),
+    "J16": ("JST-XH 5P", "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
+            ["GND", "3V3", "SDA", "SCL", "XSHUT"], "Laser sensor 2 (front-right), switched by GPIO 3"),
+    "J17": ("JST-XH 5P", "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
+            ["GND", "3V3", "SDA", "SCL", "XSHUT"], "Laser sensor 3 (front), always on, keeps address 0x29"),
+    "R3": ("10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"], "SDA pull-up"),
+    "R4": ("10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"], "SCL pull-up"),
+    "R5": ("10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"],
+           "XSHUT 1 pull-up (also holds GPIO 0 high for a normal boot)"),
+    "R6": ("10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"], "XSHUT 2 pull-up"),
+    "R7": ("10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"], "XSHUT 3 pull-up"),
+    "R8": ("330R", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"],
+           "GPIO 0 series resistor: limits current to 10 mA if firmware drives high while BOOT is pressed"),
+    "R9": ("330R", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"],
+           "GPIO 3 series resistor"),
+    "Q1": ("S8050 NPN", "Package_TO_SOT_THT:TO-92_Inline", ["E", "B", "C"], "Buzzer switch"),
+    "R10": ("1k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"], "Q1 base"),
+    "BZ1": ("Active buzzer 5 V", "Buzzer_Beeper:Buzzer_12x9.5RM7.6", ["+", "-"], "Alarm"),
+    "D2": ("1N4148", "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal", ["A", "K"], "Buzzer coil clamp"),
+    "F2": ("PTC 1.1 A hold", "Fuse:Fuse_Radial_D10.0mm_P5.00mm", ["1", "2"], "Pack header battery feed"),
+    "J18": ("Box header 2x6 2.54", "Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical", PACK,
+            "Pack header (top deck): packs bring their own regulator"),
+}
+
+GND_PINS = ["J1.BAT-", "J3.VB-", "J4.VB-", "J5.GND", "J6.GND", "U2.IN-", "U2.OUT-", "R2.2", "C1.-", "C2.-", "C3.2",
+            "Q1.E", "J7.GND", "J8.GND"] + [f"{j}.GND" for j in ("J9", "J10", "J11", "J12", "J13", "J14", "J15",
+                                                                "J16", "J17", "J18")]
+V33_PINS = ["J7.3V3"] + [f"{j}.3V3" for j in ("J9", "J10", "J11", "J12", "J13", "J14", "J15", "J16", "J17",
+                                              "J18")] + ["R3.1", "R4.1", "R5.1", "R6.1", "R7.1"]
+I2C_PORTS = ("J13", "J14", "J15", "J16", "J17", "J18")
+NETS = {
+    "BAT_IN": ["J1.BAT+", "F1.1"],
+    "BAT_FUSED": ["F1.2", "J2.IN"],
+    "VBAT": ["J2.OUT", "J3.VB+", "J4.VB+", "U2.IN+", "R1.1", "C1.+", "F2.1"],
+    "GND": GND_PINS,
+    "5V_REG": ["U2.OUT+", "D1.A"],
+    "+5V": ["D1.K", "J7.5V", "C2.+", "BZ1.+", "D2.K", "J18.5V"],
+    "+3V3": V33_PINS,
+    "VBAT_SENSE": ["R1.2", "R2.1", "C3.1", "J8.GPIO1"],
+    "BUZ": ["J8.GPIO2", "R10.1"],
+    "BUZ_BASE": ["R10.2", "Q1.B"],
+    "BUZ_LOW": ["Q1.C", "BZ1.-", "D2.A"],
+    "SDA": ["J8.GPIO39", "R3.2"] + [f"{j}.SDA" for j in I2C_PORTS],
+    "SCL": ["J8.GPIO40", "R4.2"] + [f"{j}.SCL" for j in I2C_PORTS],
+    "XSHUT1_GPIO": ["J8.GPIO0", "R8.1"],
+    "TOF1_XSHUT": ["R8.2", "R5.2", "J15.XSHUT"],
+    "XSHUT2_GPIO": ["J7.GPIO3", "R9.1"],
+    "TOF2_XSHUT": ["R9.2", "R6.2", "J16.XSHUT"],
+    "TOF3_XSHUT": ["R7.2", "J17.XSHUT"],
+    "VBAT_PACK": ["F2.2", "J18.VBAT_PACK"],
+    "PACK_IO1": ["J8.GPIO41", "J18.GPIO41"],
+    "PACK_IO2": ["J8.GPIO42", "J18.GPIO42"],
+    "PACK_IO3": ["J8.GPIO47", "J18.GPIO47"],
+}
+# Motor driver inputs and encoders, per wheel: GPIO numbers come from rover_config.h (read below).
+NO_CONNECT = {"J5.5VO", "J6.5VO", "J7.RST"}  # MDD3A 5 V outputs stay off our 5 V rail
+
+
+def esp_ref(gpio: int) -> str:
+    name = f"GPIO{gpio}"
+    if name in DEVKIT_J1:
+        return f"J7.{name}"
+    if name in DEVKIT_J3:
+        return f"J8.{name}"
+    raise ValueError(f"GPIO {gpio} is not on the DevKitC-1 headers")
+
+
+def read_config(path: Path = CONFIG) -> dict:
+    """Pins from rover_config.h, so the board and the firmware cannot drift apart."""
+    h = path.read_text(encoding="utf-8")
+
+    def arr(name):
+        m = re.search(rf"{name}[^=]*=\s*\{{(.*?)\}};", h, re.S)
+        assert m, f"{name} not found in {path.name}"
+        return [int(v) for v in re.findall(r"\d+", m.group(1))]
+
+    def one(name):
+        m = re.search(rf"constexpr uint8_t {name} = (\d+);", h)
+        assert m, f"{name} not found in {path.name}"
+        return int(m.group(1))
+
+    motors, encoders = arr("kMotorPins"), arr("kEncoderPins")
+    return {"motor": [motors[i:i + 2] for i in (0, 2, 4, 6)], "encoder": [encoders[i:i + 2] for i in (0, 2, 4, 6)],
+            "battery": one("kBatteryPin"), "buzzer": one("kBuzzerPin"), "sda": one("kI2cSda"),
+            "scl": one("kI2cScl"), "pack": arr("kPackGpio"), "xshut": arr("kTofXshutPins")}
+
+
+def nets(cfg: dict | None = None) -> dict:
+    cfg = cfg or read_config()
+    out = {k: list(v) for k, v in NETS.items()}
+    for w, (code, drv, ch, enc) in enumerate(WHEELS):
+        a, b = cfg["motor"][w]
+        out[f"{code}_A"] = [esp_ref(a), f"{drv}.{ch}A"]
+        out[f"{code}_B"] = [esp_ref(b), f"{drv}.{ch}B"]
+        ea, eb = cfg["encoder"][w]
+        out[f"ENC_{code}_A"] = [esp_ref(ea), f"{enc}.A"]
+        out[f"ENC_{code}_B"] = [esp_ref(eb), f"{enc}.B"]
+    return out
+
+
+def pin_numbers(ref: str, name: str) -> list[int]:
+    """All pin numbers of a part with this name (the DevKit has 2-3 GND pins, the pack header 2 VBAT)."""
+    nums = [i + 1 for i, n in enumerate(PARTS[ref][2]) if n == name]
+    assert nums, f"{ref} has no pin {name}"
+    return nums
+
+
+def check(n: dict, cfg: dict | None = None) -> list[str]:
+    """Design rules. Returns a list of problems (empty = pass)."""
+    cfg = cfg or read_config()
+    bad, seen = [], {}
+    for net, nodes in n.items():
+        if len(nodes) < 2:
+            bad.append(f"net {net} has one pin")
+        for node in nodes:
+            ref, name = node.split(".", 1)
+            if ref not in PARTS or name not in PARTS[ref][2]:
+                bad.append(f"{net}: {node} is not a part pin")
+                continue
+            for num in pin_numbers(ref, name):
+                key = (ref, num)
+                if key in seen and seen[key] != net:
+                    bad.append(f"{node} is on {seen[key]} and {net}")
+                seen[key] = net
+            if ref in ("J7", "J8") and name in FORBIDDEN:
+                bad.append(f"{net} uses forbidden ESP32 pin {name}")
+    used_names = {f"{r}.{PARTS[r][2][num - 1]}" for r, num in seen}
+    for ref, (_, _, pins, _) in PARTS.items():
+        for name in pins:
+            node = f"{ref}.{name}"
+            if node not in used_names and node not in NO_CONNECT and not (ref in ("J7", "J8")):
+                bad.append(f"{node} is not connected and not marked no-connect")
+    for gpio in ("GPIO0", "GPIO3"):
+        net = next(k for k, v in n.items() if any(x.endswith("." + gpio) for x in v))
+        if not net.startswith("XSHUT"):
+            bad.append(f"strapping pin {gpio} is on {net}, not an XSHUT line")
+    if [esp_ref(p).split(".")[1] for p in cfg["xshut"]] != ["GPIO0", "GPIO3"]:
+        bad.append("rover_config.h kTofXshutPins differs from the board (GPIO 0, 3)")
+    return bad
+
+
+# ---- current check (IPC-2221 outer layer, 10 C rise) ----
+def trace_width_mm(amps: float, oz: float = 1.0, rise_c: float = 10.0) -> float:
+    area_mil2 = (amps / (0.048 * rise_c ** 0.44)) ** (1 / 0.725)
+    return area_mil2 / (1.378 * oz) * 0.0254
+
+
+# (path, design current A, label, part limiting it, rating A, rating label)
+CURRENTS = [
+    ("Battery in, fuse, switch, battery bus", 8.2, "Calculated (CP-1: all 4 motors stalled)",
+     "10 A fuse; XT30 15 A; fuse holder; switch", 10.0, "fuse value; switch must be 10 A DC or more (BOM check)"),
+    ("Each MDD3A supply terminal (J3, J4)", 4.1, "Calculated (2 motors stalled)",
+     "5.08 mm screw terminal", 15.0, "Assumption (typical listing)"),
+    ("Motor leads", 2.1, "Calculated (one motor stalled)", "MDD3A screw terminals, not on this board", 3.0,
+     "Supplier-published (MDD3A 3 A continuous)"),
+    ("Regulator input", 0.4, "Calculated (0.6 A at 5 V, 85 % efficient, 8.4 V in)", "LM2596 module", 3.0,
+     "Supplier-published"),
+    ("5 V rail through D1", 0.6, "Assumption (ESP32 with Wi-Fi, buzzer, pack logic)", "1N5819", 1.0,
+     "Supplier-published (1 A)"),
+    ("3.3 V rail (from the DevKit's regulator)", 0.15,
+     "Assumption (4 encoders, IMU, 3 laser sensors, line pack sensors)", "DevKitC-1 3.3 V regulator", 0.5,
+     "Assumption: leaves room for the ESP32 itself"),
+    ("Pack header battery feed", 1.1, "Design (PTC hold current)", "2 header pins in parallel", 2.0,
+     "Assumption (1 A per 2.54 mm pin)"),
+    ("Encoder or sensor plug, per pin", 0.05, "Assumption", "JST-XH", 3.0, "Supplier-published (JST)"),
+    ("Buzzer", 0.03, "Assumption (typical 5 V active buzzer)", "S8050", 0.5, "Supplier-published"),
+]
+
+
+def current_rows():
+    rows = []
+    for path, amps, lab, part, rating, rlab in CURRENTS:
+        rows.append((path, amps, lab, part, rating, rlab, trace_width_mm(amps, 1.0), trace_width_mm(amps, 2.0),
+                     amps <= rating))
+    return rows
+
+
+# ---- outputs ----
+def kicad_netlist(n: dict) -> str:
+    q = lambda s: '"' + str(s).replace('"', "'") + '"'
+    out = ['(export (version "E")', '  (design (source "carrier.py") (tool "product/rover/pcb/carrier.py"))',
+           "  (components"]
+    for ref, (value, fp, _, note) in PARTS.items():
+        out.append(f"    (comp (ref {q(ref)}) (value {q(value)}) (footprint {q(fp)})"
+                   f" (fields (field (name \"Note\") {q(note)})))")
+    out.append("  )")
+    out.append("  (nets")
+    for code, (net, nodes) in enumerate(sorted(n.items()), start=1):
+        parts = []
+        for node in nodes:
+            ref, name = node.split(".", 1)
+            for num in pin_numbers(ref, name):
+                parts.append(f"(node (ref {q(ref)}) (pin {q(num)}) (pinfunction {q(name)}))")
+        out.append(f"    (net (code {q(code)}) (name {q(net)})")
+        out.extend("      " + p for p in parts)
+        out.append("    )")
+    out.append("  )")
+    out.append(")")
+    return "\n".join(out) + "\n"
+
+
+def markdown(n: dict) -> str:
+    net_of = {}
+    for net, nodes in n.items():
+        for node in nodes:
+            net_of[node] = net
+    L = ["# Carrier PCB rev 1: schematic (CP-P3, D-023)", "",
+         "Generated by `product/rover/pcb/carrier.py`; do not edit by hand. Concept, not built or tested.",
+         "KiCad netlist for the layout (CP-P4): `carrier.net`. Footprint names, the DevKitC-1 and MDD3A pin orders",
+         "and connector ratings are Assumptions until checked against the real parts.", "",
+         "## What plugs in where", "",
+         "| Ref | Part | Pins (1 to n) | What it is for |", "|---|---|---|---|"]
+    for ref, (value, _, pins, note) in PARTS.items():
+        if ref in ("J7", "J8"):
+            continue
+        L.append(f"| {ref} | {value} | {', '.join(pins)} | {note} |")
+    L += ["", "J7 / J8: sockets for the ESP32-S3-DevKitC-1 (USB ports to the rear). Pins used:", "",
+          "| GPIO | Net | Goes to |", "|---|---|---|"]
+    rows = []
+    for ref in ("J7", "J8"):
+        for name in PARTS[ref][2]:
+            node = f"{ref}.{name}"
+            if name.startswith("GPIO") and node in net_of:
+                net = net_of[node]
+                others = [x for x in n[net] if x != node]
+                rows.append((int(name[4:]), net, ", ".join(others)))
+    for g, net, others in sorted(rows):
+        L.append(f"| {g} | {net} | {others} |")
+    L += ["", "## Power path", "",
+          "Battery (2 x 18650) -> protection board -> **J1** -> **F1** 10 A fuse -> **J2** switch -> battery bus "
+          "VBAT -> J3 / J4 (MDD3A supplies), U2 regulator (5.2 V) -> D1 -> 5 V rail (ESP32 5 V pin, buzzer, pack "
+          "header), divider R1 / R2 -> GPIO 1, F2 -> pack header VBAT. The ESP32 board makes the 3.3 V rail for "
+          "encoders, sensors and I2C pull-ups.", "",
+          "- Motor leads go from each motor straight to the MDD3A screw terminals; motor current never crosses the "
+          "board. The 2 motor wires are split from each motor's 6-pin cable; its 4 encoder wires go to J9-J12.",
+          "- The MDD3A supply current (VBAT) does cross the board, from J1 through F1 and J2 to J3 / J4: keep that "
+          "copper wide and short, with J3 / J4 next to J1 so motor return current stays out of the logic ground.",
+          "- MDD3A 5 V outputs (5VO) are not connected.", "",
+          "## Laser sensor start-up (3 x VL53L0X, all start at 0x29)", "",
+          "1. Firmware holds GPIO 0 and GPIO 3 low (sensors 1 and 2 off). Sensor 3 is always on.",
+          "2. Sensor 3 alone answers at 0x29: change it to 0x2A.",
+          "3. Release GPIO 0 (set it as an input; R5 pulls XSHUT high): sensor 1 at 0x29, change it to 0x2B.",
+          "4. Release GPIO 3: sensor 2 stays at 0x29.",
+          "",
+          "GPIO 0 and 3 are boot pins. They are safe here because R5 / R6 hold them high at power-up (normal boot), "
+          "and the firmware only pulls them low or lets them float, never drives them high. R8 / R9 limit the "
+          "current to 10 mA if a bug drives GPIO 0 high while the BOOT button is pressed.", "",
+          "## Current check", "",
+          "Trace widths: IPC-2221 outer layer, 10 C rise (Calculated).", "",
+          "| Path | Design current (A) | Label | Limited by | Rating (A) | Rating label | Width 1 oz (mm) | "
+          "Width 2 oz (mm) | OK |", "|---|---:|---|---|---:|---|---:|---:|---|"]
+    for path, amps, lab, part, rating, rlab, w1, w2, ok in current_rows():
+        L.append(f"| {path} | {amps:g} | {lab} | {part} | {rating:g} | {rlab} | {w1:.2f} | {w2:.2f} | "
+                 f"{'yes' if ok else 'NO'} |")
+    L += ["", "Battery bus copper: about 6 mm on 1 oz, or order 2 oz copper and use 3 mm, or a pour on both layers.",
+          "", "## Nets", "", "| Net | Pins |", "|---|---|"]
+    for net in sorted(n):
+        L.append(f"| {net} | {', '.join(n[net])} |")
+    L += ["", f"No-connect: {', '.join(sorted(NO_CONNECT))}; DevKit pins not listed above are unused.", ""]
+    return "\n".join(L)
+
+
+def main():
+    n = nets()
+    problems = check(n)
+    if problems:
+        raise SystemExit("carrier.py rule check failed:\n  " + "\n  ".join(problems))
+    bad = [r[0] for r in current_rows() if not r[-1]]
+    if bad:
+        raise SystemExit(f"current over rating: {bad}")
+    NET_FILE.write_text(kicad_netlist(n), encoding="utf-8", newline="\n")
+    DOC_FILE.write_text(markdown(n), encoding="utf-8", newline="\n")
+    print(f"{len(PARTS)} parts, {len(n)} nets, rules pass; wrote {NET_FILE.name}, {DOC_FILE.name}")
+
+
+if __name__ == "__main__":
+    main()

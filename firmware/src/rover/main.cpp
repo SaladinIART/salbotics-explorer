@@ -52,7 +52,7 @@ bool g_batt_reported = false;
 
 // --- Line follower pack (CP-10): ADS1115 on the pack I2C bus, 4 IR modules on AIN0-3 ---
 constexpr uint8_t kAdsAddr = 0x48;      // ADDR pin to GND
-constexpr uint8_t kPackSda = 39, kPackScl = 40;
+constexpr uint8_t kPackSda = rover::kI2cSda, kPackScl = rover::kI2cScl;
 constexpr uint32_t kAdsConvUs = 1300;   // one conversion at 860 samples/s takes 1.17 ms
 constexpr uint32_t kLineHoldMs = 200;   // line modes refresh the motion hold every scan
 enum class LineMode : uint8_t { kOff, kCal, kFollow };

@@ -374,8 +374,14 @@ body changes are fixed.
   - Current per trace and connector rating listed (motor current stays on the MDD3A side).
 - Recommended model: opus-4-7 high
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-11). `product/rover/pcb/carrier.py` is the schematic (KiCad not installed): 38 parts,
+  38 nets, rule check (one net per pin, no forbidden ESP32 pins, boot pins only on XSHUT lines), writes
+  `carrier.net` (KiCad netlist for CP-P4) and `CARRIER.md` (plug pinouts, power path, laser start-up order,
+  current table with IPC-2221 widths: battery bus 8.2 A needs about 5.5 mm on 1 oz). 5 I2C ports (2 plain, 3
+  laser with XSHUT), 2x6 pack header. `rover_config.h` gains kI2cSda/Scl, kPackGpio, kTofXshutPins (GPIO 0, 3);
+  9 tests check the netlist against it. Owner choices logged as a D-023 amendment. Open for CP-P4: DevKitC-1 and
+  MDD3A pin order and footprints, connector ratings, rocker switch DC rating (all Assumptions).
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-P4: Carrier PCB layout and fab pack
 - Goal: a board a PCB maker can build and assemble.
