@@ -131,8 +131,18 @@
       "avg_current_ma_5v": 40.0
     },
     "wiring_and_connectors_g": 30.0,
-    "fasteners_g": 107.1,
-    "_fasteners_note": "CAD (CP-R3 fix): 6 x 40 mm and 10 x 6 mm brass standoffs, 32 M3 bolts, 24 nuts, 56 flat + 56 spring washers"
+    "fasteners_g": 124.2,
+    "_fasteners_note": "CAD (CP-P5): 6 x 40, 4 x 6, 8 x 10 and 2 x 5 mm brass standoffs, 36 M3 bolts, 28 nuts, 64 flat + 64 spring washers",
+    "carrier_pcb": {
+      "name": "Carrier PCB rev 1 with connectors (CP-P4)",
+      "mass_g": 75.0,
+      "_note": "Assumption: 160 x 106 x 1.6 mm FR-4 at 1.85 g/cm3 (about 49 g) + sockets, plugs, terminals, passives (about 26 g)"
+    },
+    "imu": {
+      "name": "GY-521 MPU6050 IMU (FYP Pro)",
+      "mass_g": 3.0,
+      "_note": "Assumption: typical GY-521"
+    }
   },
   "battery": {
     "_evidence": "Owner decision: 2S 18650, cells bought locally (D-021). Cell figures are Assumptions for a brand-name high-drain cell.",
@@ -235,7 +245,8 @@
       "foot_bolt_dx_mm": 12.0,
       "foot_bolt_w_mm": 16.0
     },
-    "board_standoff_mm": 6.0
+    "board_standoff_mm": 6.0,
+    "mdd3a_standoff_mm": 10.0
   },
   "hardware": {
     "_evidence": "D-022 parts: Shopee 800-piece stainless hex bolt/nut/washer set (M3-M6) and M3 brass male-female hex standoffs. Dimensions are typical ISO 4017 / 4032 / 7089 values for M3 (Assumption until the set arrives, CP-R3).",
@@ -301,5 +312,23 @@
     "spanner_clearance_mm": 5.0,
     "stainless_density_g_cm3": 7.9,
     "brass_density_g_cm3": 8.5
+  },
+  "imu_mount": {
+    "_evidence": "CP-P5 (D-023): GY-521 on 2 x M3 x 5 mm standoffs on the bottom plate near the centre. Board 21.2 x 16.4 mm, 2 holes 3 mm about 15.24 mm apart (Assumption: measure the board; the second plate hole is a 7 mm slot, so 13.3-17.1 mm fits)",
+    "holes_x_mm": [
+      0.0,
+      15.24
+    ],
+    "holes_y_mm": 20.0,
+    "standoff_mm": 5.0,
+    "board_mm": [
+      21.2,
+      16.4
+    ],
+    "hole_inset_mm": 2.98,
+    "slot_mm": [
+      7.0,
+      3.2
+    ]
   }
 }

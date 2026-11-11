@@ -11,8 +11,9 @@ Reads cad/rover/rover.json and features.py. Writes cad/rover/out/:
 
 Frame: x forward, y left, z up, origin at the body centre on the ground.
 Assembly order (used for the spanner check: a nut only has to be reachable when it is tightened):
-    1 brackets to bottom plate   2 motors to brackets   3 wheels   4 boards, battery, power parts
-    5 standoff columns and deck  6 controller on the deck
+    1 brackets to bottom plate   2 motors to brackets   3 wheels   4 battery, power parts, IMU
+    5 standoff columns and deck  6 MDD3A standoffs on the carrier PCB (on the bench)
+    7 carrier PCB on the deck    8 plug-in boards: ESP32, MDD3As, 5 V regulator (CP-P5, D-023)
 Board outlines, board standoff positions and hardware sizes are Assumptions (rover.json), checked at CP-R3.
 """
 import json
@@ -26,7 +27,9 @@ import MeshPart
 import Part
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "product" / "rover" / "pcb"))
 import features as FT  # noqa: E402
+import layout as PCB  # noqa: E402  (carrier PCB rev 1 placement, plain Python, CP-P4)
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
@@ -204,16 +207,19 @@ class Kit:
         return base[2] + length, bore
 
 
-def joint_column_like(kit, name, x, y, z_bottom_face, z_top_surface, length, stage, top_bolt_len):
+def joint_column_like(kit, name, x, y, z_bottom_face, z_top_surface, length, stage, top_bolt_len, thick=T,
+                      bolt_stage=None):
     """Standoff on a plate's top face, nut under that plate, a bolt from above into the female end.
-    z_bottom_face: underside of the plate the stud passes through. z_top_surface: top face of the part clamped
-    on top of the standoff."""
-    top, bore = kit.standoff(name, (x, y, z_bottom_face + T), length, stage, name)
+    z_bottom_face: underside of the plate the stud passes through (`thick` thick: steel 2 mm, PCB 1.6 mm).
+    z_top_surface: top face of the part clamped on top of the standoff. bolt_stage: when the top bolt goes in
+    (default: same stage)."""
+    top, bore = kit.standoff(name, (x, y, z_bottom_face + thick), length, stage, name)
     far = kit.nut(name + "_lower", (x, y, z_bottom_face), (0, 0, -1), stage, name)
-    stud_tip = z_bottom_face + T - HW["standoff_male_mm"]
+    stud_tip = z_bottom_face + thick - HW["standoff_male_mm"]
     kit.engagement.append({"joint": name, "type": "stud in nut",
                            "ok": far[2] >= stud_tip - 1e-6})
-    tip = kit.bolt(name + "_upper", (x, y, z_top_surface), (0, 0, 1), top_bolt_len, stage, name)
+    tip = kit.bolt(name + "_upper", (x, y, z_top_surface), (0, 0, 1), top_bolt_len,
+                   stage if bolt_stage is None else bolt_stage, name)
     engaged = top - tip[2]
     kit.engagement.append({"joint": name, "type": "bolt in standoff", "engaged_mm": round(engaged, 2),
                            "ok": 4.0 <= engaged <= bore + 1e-6})
@@ -262,37 +268,75 @@ def build():
     e, b = SPEC["electronics"], SPEC["battery"]
     so = SPEC["two_deck"]["board_standoff_mm"]
     pcb = 1.6
-    # Motor drivers on the bottom plate, each on 4 standoffs at a 20 mm grid square (board holes: Assumption)
-    for n, cxb in (("driver_L", -30.0), ("driver_R", 30.0)):
-        x0, y0 = cxb - 21.5, -10.0
-        top = ZP + so
-        board = box(x0, y0, top, 43.0, 40.0, pcb).fuse(box(cxb - 5, 5.0, top + pcb, 10.0, 10.0, 12.0))
-        holes = [(cxb + dx, dy) for dx in (-10.0, 10.0) for dy in (0.0, 20.0)]
-        board = board.cut(Part.makeCompound([cyl(1.6, pcb, (hx, hy, top), (0, 0, 1)) for hx, hy in holes]))
-        kit.add(n, board, 4, mass_g=e["motor_drivers"]["mass_g"] / 2, kind="Motor driver")
-        for i, (hx, hy) in enumerate(holes):
-            joint_column_like(kit, f"{n}_s{i}", hx, hy, Z0, top + pcb, int(so), 4, 8)
+    # Bottom plate: battery, protection board, power switch (CP-R1) and the IMU near the centre (CP-P5)
     kit.add("battery_holder", box(-38.5, -52.0, ZP, 77.0, 41.0, 21.0), 4,
             mass_g=b["series"] * b["cell_mass_g"] + b["holder_mass_g"],
             kind="2 x 18650 holder (cells bought locally)")
     kit.add("bms", box(-50.0, 38.0, ZP, 45.0, 16.0, 4.0), 4, mass_g=e["protection"]["mass_g"] * 0.5,
             kind="Battery protection board")
-    kit.add("regulator_5v", box(25.0, 38.0, ZP, 22.0, 17.0, 8.0), 4, mass_g=e["logic_regulator"]["mass_g"],
-            kind="5 V regulator")
     kit.add("switch", box(-HX + T, -40.0 - 9.5, 37.0 - 6.5, 15.0, 19.0, 13.0), 4,
             mass_g=e["protection"]["mass_g"] * 0.5, kind="Power switch")
+    imu = SPEC["imu_mount"]
+    hx0, hx1 = imu["holes_x_mm"]
+    hy = imu["holes_y_mm"]
+    z_imu = ZP + imu["standoff_mm"]
+    bw, bh = imu["board_mm"]
+    board = box(hx0 - imu["hole_inset_mm"], hy + imu["hole_inset_mm"] - bh, z_imu, bw, bh, pcb)
+    board = board.fuse(box((hx0 + hx1) / 2 - 2.0, hy - 9.0, z_imu + pcb, 4.0, 4.0, 1.0))      # MPU6050 chip
+    board = board.cut(Part.makeCompound([cyl(1.6, pcb, (x, hy, z_imu), (0, 0, 1)) for x in (hx0, hx1)]))
+    kit.add("imu", board, 4, mass_g=e["imu"]["mass_g"], kind="IMU (GY-521 MPU6050)")
+    for i, x in enumerate((hx0, hx1)):
+        joint_column_like(kit, f"imu_{i}", x, hy, Z0, z_imu + pcb, int(imu["standoff_mm"]), 4, 8)
     # Columns: bottom plate to deck
     for i, (x, y) in enumerate(SPEC["two_deck"]["columns_xy"]):
         joint_column_like(kit, f"column_{i}", float(x), float(y), Z0, ZD + T,
                           int(SPEC["two_deck"]["column_length_mm"]), 5, 8)
-    # Controller on the deck, on 2 standoffs at grid points (DevKitC-1 has no mounting holes: Assumption)
-    top = ZD + T + so
-    esp = box(-34.5, -53.0, top, 69.0, 26.0, pcb).fuse(box(-8.0, -52.0, top + pcb, 18.0, 25.5, 3.2))
-    holes = [(-20.0, -40.0), (20.0, -40.0)]
-    esp = esp.cut(Part.makeCompound([cyl(1.6, pcb, (hx, hy, top), (0, 0, 1)) for hx, hy in holes]))
-    kit.add("esp32_s3", esp, 6, mass_g=e["controller"]["mass_g"], kind="ESP32-S3 board")
-    for i, (hx, hy) in enumerate(holes):
-        joint_column_like(kit, f"esp_s{i}", hx, hy, ZD, top + pcb, int(so), 6, 8)
+    # Carrier PCB rev 1 (CP-P4) on 4 x 6 mm standoffs at deck grid holes; outline and holes from layout.py
+    zc = ZD + T + so                                        # carrier underside
+    zct = zc + pcb                                          # carrier top
+    B = PCB.BOARD
+    carrier = box(B["x0"], B["y0"], zc, B["x1"] - B["x0"], B["y1"] - B["y0"], pcb)
+    cut = [cyl(PCB.CABLE_CUT[2], pcb, (PCB.CABLE_CUT[0], PCB.CABLE_CUT[1], zc), (0, 0, 1))]
+    cut += [cyl(1.6, pcb, (x, y, zc), (0, 0, 1)) for x, y in PCB.MOUNT_HOLES]
+    md_w, md_h = PCB.MDD3A_SIZE
+    md_holes = {}
+    for ref, (mx, my, _rot, _) in PCB.MDD3A_MOUNTS.items():
+        md_holes[ref] = [(mx + sx * 43.18 / 2, my + sy * 36.58 / 2) for sx in (-1, 1) for sy in (-1, 1)]
+        cut += [cyl(1.6, pcb, (x, y, zc), (0, 0, 1)) for x, y in md_holes[ref]]
+    kit.add("carrier_pcb", carrier.cut(Part.makeCompound(cut)), 6, mass_g=e["carrier_pcb"]["mass_g"],
+            kind="Carrier PCB rev 1")
+    md_so = SPEC["two_deck"]["mdd3a_standoff_mm"]
+    for ref, holes in md_holes.items():
+        side = "L" if PCB.MDD3A_MOUNTS[ref][1] > 0 else "R"
+        for i, (x, y) in enumerate(holes):
+            joint_column_like(kit, f"mdd3a_{side}_{i}", x, y, zc, zct + md_so + pcb, int(md_so), 6, 8, thick=pcb,
+                              bolt_stage=8)
+    for i, (x, y) in enumerate(PCB.MOUNT_HOLES):
+        joint_column_like(kit, f"carrier_{i}", x, y, ZD, zct, int(so), 7, 8)
+    # Plug-in boards (stage 8). MDD3A: board on the standoffs, 6-way terminal block at its front edge (wires
+    # enter from the front), input pins at its rear edge pointing up (Cytron datasheet figure 2; heights Assumption)
+    for ref, (mx, my, _rot, _) in PCB.MDD3A_MOUNTS.items():
+        side = "L" if my > 0 else "R"
+        z = zct + md_so
+        drv = box(mx - md_w / 2, my - md_h / 2, z, md_w, md_h, pcb)
+        drv = drv.fuse(box(mx + md_w / 2 - 8.5, my - 15.25, z + pcb, 7.6, 30.5, 10.0))      # terminal block
+        drv = drv.fuse(box(mx - md_w / 2 + 2.0, my - 7.6, z + pcb, 2.5, 15.2, 8.5))         # input pin header
+        drv = drv.cut(Part.makeCompound([cyl(1.6, pcb, (x, y, z), (0, 0, 1)) for x, y in md_holes[ref]]))
+        kit.add(f"driver_{side}", drv, 8, mass_g=e["motor_drivers"]["mass_g"] / 2, kind="Motor driver (MDD3A)")
+    # ESP32-S3-DevKitC-1 in two 1x22 sockets (8.5 mm, Assumption), board on its own header plastic (2.5 mm)
+    x0, y0, x1, y1 = PCB.DEVKIT_OUTLINE
+    sock = Part.makeCompound([box(xr - 1.27, -26.67 - 1.27, zct, 2.54, 55.88, 8.5) for xr in (-44.7, -19.3)])
+    kit.add("devkit_sockets", sock, 7, mass_g=0.0, kind="ESP32 sockets (on the carrier)")   # in carrier_pcb mass
+    zb = zct + 8.5 + 2.5
+    esp = box(x0, y0, zb, x1 - x0, y1 - y0, pcb)
+    esp = esp.fuse(box((x0 + x1) / 2 - 9.0, y0, zb + pcb, 18.0, 25.5, 3.2))                # WROOM module, antenna end
+    esp = esp.fuse(box((x0 + x1) / 2 - 11.0, y1 - 7.5, zb + pcb, 22.0, 7.5, 3.3))          # 2 USB-C sockets
+    kit.add("esp32_s3", esp, 8, mass_g=e["controller"]["mass_g"], kind="ESP32-S3 board")
+    # LM2596 module on 4 pin legs (3 mm), inductor and capacitors on top (Assumption envelope)
+    ux, uy = PCB.PLACE["U2"][0], PCB.PLACE["U2"][1]
+    reg = box(ux - 21.5, uy - 10.5, zct + 3.0, 43.0, 21.0, pcb)
+    reg = reg.fuse(box(ux - 12.0, uy - 7.5, zct + 3.0 + pcb, 24.0, 15.0, 11.0))
+    kit.add("regulator_5v", reg, 8, mass_g=e["logic_regulator"]["mass_g"], kind="5 V regulator")
     return kit, bends
 
 
@@ -444,11 +488,13 @@ def main():
 COLOURS = {"Bottom plate": "#5d6b75", "Top deck": "#7f8d97", "Motor bracket": "#6f7c86",
            "Geared motor with encoder": "#2c7a4b", "65 mm wheel": "#2b2b2b",
            "2 x 18650 holder (cells bought locally)": "#c8a227", "ESP32-S3 board": "#2a4f9a",
-           "Motor driver": "#b03a2e", "5 V regulator": "#6a3d9a", "Battery protection board": "#1f6f5c",
-           "Power switch": "#222222"}
+           "Motor driver (MDD3A)": "#b03a2e", "5 V regulator": "#6a3d9a", "Battery protection board": "#1f6f5c",
+           "Power switch": "#222222", "Carrier PCB rev 1": "#1d5c3a", "ESP32 sockets (on the carrier)": "#222222",
+           "IMU (GY-521 MPU6050)": "#1f4e9a"}
 ORDER = ["Bottom plate", "Top deck", "Motor bracket", "Geared motor with encoder", "65 mm wheel",
-         "2 x 18650 holder (cells bought locally)", "ESP32-S3 board", "Motor driver", "5 V regulator",
-         "Battery protection board", "Power switch"]
+         "2 x 18650 holder (cells bought locally)", "Battery protection board", "Power switch",
+         "IMU (GY-521 MPU6050)", "Carrier PCB rev 1", "ESP32 sockets (on the carrier)", "ESP32-S3 board",
+         "Motor driver (MDD3A)", "5 V regulator"]
 
 
 def write_viewer(kit):
@@ -505,8 +551,8 @@ def write_viewer(kit):
                     "laid_quat": [round(v, 6) for v in rot.Q], "pts": pts, "tris": tris})
         seen.add(label)
     data = {"units": "mm", "up": "z", "pieces": out,
-            "note": "Concept CAD (two-deck redesign, D-022), not built or tested yet. Board and hardware sizes are "
-                    "typical values (Assumption). Wires not drawn."}
+            "note": "Concept CAD (two-deck body D-022, carrier PCB D-023), not built or tested yet. Board and "
+                    "hardware sizes are typical values (Assumption). Wires not drawn."}
     (OUT / "rover_viewer.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
 
 

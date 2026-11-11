@@ -64,7 +64,8 @@ def masses(packs: list[str], spec=SPEC, material: str | None = None) -> dict:
         "motors": 4 * d["motor_mass_g"],
         "wheels": 4 * d["wheel_mass_g"],
         "battery": b["series"] * b["cell_mass_g"] + b["holder_mass_g"],
-        "electronics": sum(e[k]["mass_g"] for k in ("controller", "motor_drivers", "logic_regulator", "protection")),
+        "electronics": sum(e[k]["mass_g"] for k in ("controller", "motor_drivers", "logic_regulator", "protection")
+                           + tuple(k for k in ("carrier_pcb", "imu") if k in e)),   # CP-P5: carrier PCB and IMU
         "wiring_fasteners": e["wiring_and_connectors_g"] + e["fasteners_g"],
     }
     for name in packs:

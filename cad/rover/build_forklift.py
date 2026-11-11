@@ -296,7 +296,7 @@ def main():
     Part.makeCompound(list(low_shapes.values())).exportStep(str(OUT / "forklift.step"))
     parts = json.loads((OUT / "parts_map.json").read_text(encoding="utf-8"))
     for n in low_shapes:
-        parts[n] = {"stage": 7, "kind": low_kinds[n], "joint": None}
+        parts[n] = {"stage": 9, "kind": low_kinds[n], "joint": None}
     (OUT / "forklift_parts_map.json").write_text(json.dumps(parts, indent=0), encoding="utf-8")
     (OUT / "forklift_checks.json").write_text(json.dumps(c, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in c.items() if k != "positions"}, indent=1))

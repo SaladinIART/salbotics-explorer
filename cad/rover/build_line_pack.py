@@ -150,7 +150,7 @@ def main():
     shapes["line_bracket"].exportStep(str(OUT / "quote" / "line_bracket.step"))
     parts = json.loads((OUT / "parts_map.json").read_text(encoding="utf-8"))
     for n in shapes:
-        parts[n] = {"stage": 7, "kind": kinds[n], "joint": None}
+        parts[n] = {"stage": 9, "kind": kinds[n], "joint": None}
     (OUT / "line_parts_map.json").write_text(json.dumps(parts, indent=0), encoding="utf-8")
     (OUT / "line_pack_checks.json").write_text(json.dumps(c, indent=2), encoding="utf-8")
     print(json.dumps(c, indent=1))

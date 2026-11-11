@@ -12,8 +12,8 @@ Follow the energy from the cells to the motors, the way a fault current would tr
 
 ```
 2 x 18650 -> protection board -> 10 A fuse -> switch -> battery bus (VBAT, 7.2 V)
-                                                         |-> motor driver #1 (left motors)
-                                                         |-> motor driver #2 (right motors)
+                                                         |-> motor driver #1 (left motors, on the carrier)
+                                                         |-> motor driver #2 (right motors, on the carrier)
                                                          |-> 5 V regulator -> diode -> ESP32-S3 "5V" pin
                                                          |-> 100k / 33k divider -> GPIO 1 (battery voltage)
 ```
@@ -38,40 +38,43 @@ Follow the energy from the cells to the motors, the way a fault current would tr
 - **Encoders on 3.3 V:** the ESP32-S3's pins are damaged by 5 V. Powered from 3.3 V, the encoder outputs can never
   go above 3.3 V.
 
-## 2.2 Step 4: power parts and motor drivers
+## 2.2 Step 4: power parts and the IMU on the bottom plate
 
 ![Step 4](img/step4_boards.png)
 
 <!-- parts stage=4 -->
 | Step 4 part | Qty |
 |---|---:|
-| Cytron MDD3A motor driver | 2 |
 | 2 x 18650 holder | 1 |
 | 2S protection board (BMS) | 1 |
-| LM2596 5 V regulator | 1 |
 | Rocker switch | 1 |
-| M3 brass standoff 6 mm | 10 |
-| M3 hex bolt x 8 mm | 12 |
-| M3 hex nut | 12 |
-| M3 flat washer | 22 |
-| M3 spring washer | 22 |
+| GY-521 IMU (FYP Pro) | 1 |
+| M3 brass standoff 5 mm | 2 |
+| M3 hex bolt x 8 mm | 4 |
+| M3 hex nut | 4 |
+| M3 flat washer | 6 |
+| M3 spring washer | 6 |
 
-1. **Motor drivers** (8 standoffs): push each standoff's stud down through the plate. Underneath: flat washer,
-   spring washer, nut. Set the board on top, then bolt it down with flat washer, spring washer, M3 x 8 mm. The
-   driver for the **left** motors is #1, the right is #2. Mark them with a pen.
-2. **5 V regulator** (2 standoffs on two diagonal holes, same way). If its holes do not land on the 20 mm grid,
-   use double-sided foam tape instead (Assumption: hole positions not checked yet).
-3. **Battery holder** (2 bolts): bolt up from under the plate, with the nut inside the holder between the cells
+1. **IMU** (2 standoffs, FYP Pro): one standoff in the grid hole 20 mm left of the centre, the other in the small
+   slot beside it. Underneath: flat washer, spring washer, nut. Set the IMU on top, chip up, and bolt it down with
+   flat washer, spring washer, M3 x 8 mm. The slot lets the second hole land wherever your board's hole is
+   (Assumption: GY-521 holes about 15 mm apart).
+2. **Battery holder** (2 bolts): bolt up from under the plate, with the nut inside the holder between the cells
    (Assumption: holder hole positions not checked yet).
-4. **Protection board:** double-sided foam tape on the plate; tie its wires to a grid hole.
-5. **Switch:** snaps into the 19 x 13 mm cut-out in the rear flange.
+3. **Protection board:** double-sided foam tape on the plate; tie its wires to a grid hole.
+4. **Switch:** snaps into the 19 x 13 mm cut-out in the rear flange.
+
+The motor drivers, the 5 V regulator and the ESP32 no longer sit on the bottom plate: they go on the carrier PCB
+in steps 6 to 8.
 
 **Do not put cells in the holder yet.**
 
 ## 2.3 Wiring
 
-Wire colours are a suggestion; the terminal names are printed on each board. Power wires 18 AWG, signal wires
-24 AWG. Every screw terminal: strip 6 mm, twist, push in fully, tighten, tug the wire.
+**Being rewritten for the carrier PCB (CP-P10).** The carrier now makes most of these joints in copper: the plug
+for each wire is in [`pcb/CARRIER.md`](../pcb/CARRIER.md). The tables below still give the signal for each ESP32
+pin, which the carrier keeps. Wire colours are a suggestion; the terminal names are printed on each board. Power
+wires 18 AWG, signal wires 24 AWG. Every screw terminal: strip 6 mm, twist, push in fully, tighten, tug the wire.
 
 ### Power (18 AWG)
 
@@ -122,9 +125,10 @@ driver's input header unconnected.
 The pins avoid the ESP32-S3's start-up pins (0, 3, 45, 46), its USB pins (19, 20), the memory pins (35-37), the
 console port (43, 44) and the RGB LED (38, 48).
 
-## 2.4 Step 5 and step 6: columns, deck and controller
+## 2.4 Steps 5 to 8: columns, deck and the carrier PCB
 
-Fit the deck **after** the wiring: once the deck is on, you can no longer reach the driver screw terminals easily.
+Fit the deck **after** the bottom-plate wiring (battery, switch, motor leads up through the cable hole): once the
+deck is on, the bottom plate is hard to reach.
 
 ![Step 5](img/step5_deck.png)
 
@@ -144,21 +148,67 @@ standoff while you tighten. The bolt goes about 4.7 mm into the column's 6 mm th
 
 ![Column joint, pulled apart](img/joint_column.png)
 
-![Step 6](img/step6_controller.png)
+**Step 6, on the bench:** the 8 standoffs that will carry the two MDD3A drivers go on the carrier PCB before the
+carrier goes on the robot (afterwards their nuts are out of reach under the board).
+
+![Step 6](img/step6_carrier_bench.png)
 
 <!-- parts stage=6 -->
 | Step 6 part | Qty |
 |---|---:|
-| ESP32-S3-DevKitC-1 board | 1 |
-| M3 brass standoff 6 mm | 2 |
-| M3 hex bolt x 8 mm | 2 |
-| M3 hex nut | 2 |
-| M3 flat washer | 4 |
-| M3 spring washer | 4 |
+| Carrier PCB rev 1 | 1 |
+| M3 brass standoff 10 mm | 8 |
+| M3 hex bolt x 8 mm | 8 |
+| M3 hex nut | 8 |
+| M3 flat washer | 16 |
+| M3 spring washer | 16 |
 
-The DevKitC-1 board has no mounting holes (Assumption from the CAD), so the 2 standoffs hold a small carrier or
-clamp the board's edge. Place it with its USB ports towards the **rear**, so the cable does not cross the pack holes
-at the front. Run the signal wires up between the columns.
+Each standoff: stud down through the carrier's hole, flat washer, spring washer and nut underneath. Keep the 8 bolts
+and their washers for step 8.
+
+**Step 7:** the carrier PCB on the deck's rear half, on 4 x 6 mm standoffs in the deck grid holes. Its USB end
+faces the robot's left; its round hole sits over the deck's cable hole.
+
+![Step 7](img/step7_carrier.png)
+
+<!-- parts stage=7 -->
+| Step 7 part | Qty |
+|---|---:|
+| M3 brass standoff 6 mm | 4 |
+| M3 hex bolt x 8 mm | 4 |
+| M3 hex nut | 4 |
+| M3 flat washer | 8 |
+| M3 spring washer | 8 |
+
+Two of the 4 carrier bolts sit under the left MDD3A: tighten them now.
+
+**Step 8:** the plug-in boards. The ESP32-S3 board pushes into its two sockets (USB to the robot's left). Each MDD3A
+sits on its 4 standoffs, terminal block towards the front, and is held by the 4 bolts kept from step 6. The 5 V
+regulator is soldered on its 4 pin legs.
+
+![Step 8](img/step6_controller.png)
+
+<!-- parts stage=8 -->
+| Step 8 part | Qty |
+|---|---:|
+| ESP32-S3-DevKitC-1 board | 1 |
+| Cytron MDD3A motor driver | 2 |
+| LM2596 5 V regulator | 1 |
+
+**FYP Pro: laser sensor bracket.** The steel bracket bolts to 3 deck grid holes at the front; the 3 laser sensors
+face front, front-left and front-right. With the forklift pack fitted, its mast blocks the front sensor.
+
+![Laser sensor bracket](img/laser_pack.png)
+
+<!-- parts stage=9 -->
+| FYP Pro part | Qty |
+|---|---:|
+| Laser sensor bracket (2 mm steel) | 1 |
+| VL53L0X laser sensor | 3 |
+| M3 hex bolt x 10 mm | 9 |
+| M3 hex nut | 9 |
+| M3 flat washer | 12 |
+| M3 spring washer | 12 |
 
 ## 2.5 First power-up: one check at a time
 
@@ -199,7 +249,7 @@ are not driving it.** The firmware never moves a motor by itself, but a wrong co
 
 | Check | Expected |
 |---|---|
-| Mass of the finished base, cells in | about 2.29 kg (CAD 2,288 g; 2.10 to 2.45 kg) |
+| Mass of the finished base, cells in | about 2.38 kg (CAD 2,382 g; 2.20 to 2.55 kg) |
 | Deck flat and level | the 6 column bolts all tight; deck does not rock |
 | Console, switch off | `Battery: no battery (USB power only)` |
 | Console, switch on | `Battery: ok`; `status` volts within 0.2 V of the multimeter |

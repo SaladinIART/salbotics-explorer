@@ -152,10 +152,10 @@
   }
  },
  {
-  "joint": "driver_L_s0",
+  "joint": "imu_0",
   "stage": 4,
   "items": {
-   "M3 brass standoff 6 mm": 1,
+   "M3 brass standoff 5 mm": 1,
    "M3 flat washer": 2,
    "M3 spring washer": 2,
    "M3 hex nut": 1,
@@ -163,76 +163,10 @@
   }
  },
  {
-  "joint": "driver_L_s1",
+  "joint": "imu_1",
   "stage": 4,
   "items": {
-   "M3 brass standoff 6 mm": 1,
-   "M3 flat washer": 2,
-   "M3 spring washer": 2,
-   "M3 hex nut": 1,
-   "M3 hex bolt x 8 mm": 1
-  }
- },
- {
-  "joint": "driver_L_s2",
-  "stage": 4,
-  "items": {
-   "M3 brass standoff 6 mm": 1,
-   "M3 flat washer": 2,
-   "M3 spring washer": 2,
-   "M3 hex nut": 1,
-   "M3 hex bolt x 8 mm": 1
-  }
- },
- {
-  "joint": "driver_L_s3",
-  "stage": 4,
-  "items": {
-   "M3 brass standoff 6 mm": 1,
-   "M3 flat washer": 2,
-   "M3 spring washer": 2,
-   "M3 hex nut": 1,
-   "M3 hex bolt x 8 mm": 1
-  }
- },
- {
-  "joint": "driver_R_s0",
-  "stage": 4,
-  "items": {
-   "M3 brass standoff 6 mm": 1,
-   "M3 flat washer": 2,
-   "M3 spring washer": 2,
-   "M3 hex nut": 1,
-   "M3 hex bolt x 8 mm": 1
-  }
- },
- {
-  "joint": "driver_R_s1",
-  "stage": 4,
-  "items": {
-   "M3 brass standoff 6 mm": 1,
-   "M3 flat washer": 2,
-   "M3 spring washer": 2,
-   "M3 hex nut": 1,
-   "M3 hex bolt x 8 mm": 1
-  }
- },
- {
-  "joint": "driver_R_s2",
-  "stage": 4,
-  "items": {
-   "M3 brass standoff 6 mm": 1,
-   "M3 flat washer": 2,
-   "M3 spring washer": 2,
-   "M3 hex nut": 1,
-   "M3 hex bolt x 8 mm": 1
-  }
- },
- {
-  "joint": "driver_R_s3",
-  "stage": 4,
-  "items": {
-   "M3 brass standoff 6 mm": 1,
+   "M3 brass standoff 5 mm": 1,
    "M3 flat washer": 2,
    "M3 spring washer": 2,
    "M3 hex nut": 1,
@@ -306,8 +240,96 @@
   }
  },
  {
-  "joint": "esp_s0",
+  "joint": "mdd3a_L_0",
   "stage": 6,
+  "items": {
+   "M3 brass standoff 10 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "mdd3a_L_1",
+  "stage": 6,
+  "items": {
+   "M3 brass standoff 10 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "mdd3a_L_2",
+  "stage": 6,
+  "items": {
+   "M3 brass standoff 10 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "mdd3a_L_3",
+  "stage": 6,
+  "items": {
+   "M3 brass standoff 10 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "mdd3a_R_0",
+  "stage": 6,
+  "items": {
+   "M3 brass standoff 10 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "mdd3a_R_1",
+  "stage": 6,
+  "items": {
+   "M3 brass standoff 10 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "mdd3a_R_2",
+  "stage": 6,
+  "items": {
+   "M3 brass standoff 10 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "mdd3a_R_3",
+  "stage": 6,
+  "items": {
+   "M3 brass standoff 10 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "carrier_0",
+  "stage": 7,
   "items": {
    "M3 brass standoff 6 mm": 1,
    "M3 flat washer": 2,
@@ -317,8 +339,30 @@
   }
  },
  {
-  "joint": "esp_s1",
-  "stage": 6,
+  "joint": "carrier_1",
+  "stage": 7,
+  "items": {
+   "M3 brass standoff 6 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "carrier_2",
+  "stage": 7,
+  "items": {
+   "M3 brass standoff 6 mm": 1,
+   "M3 flat washer": 2,
+   "M3 spring washer": 2,
+   "M3 hex nut": 1,
+   "M3 hex bolt x 8 mm": 1
+  }
+ },
+ {
+  "joint": "carrier_3",
+  "stage": 7,
   "items": {
    "M3 brass standoff 6 mm": 1,
    "M3 flat washer": 2,

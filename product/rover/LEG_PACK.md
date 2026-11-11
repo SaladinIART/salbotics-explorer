@@ -2,7 +2,7 @@
 
 **Question:** can the steel rover body walk on test-bed-style legs (4 legs, 2 servos each)?
 **Answer (desk check, label torques):** yes, but **not on the MG946R servos the earlier test bed uses**. In leg mode the steel
-body weighs about 2.17 kg, nearly twice the earlier test bed's 1.2 kg. It needs 7.4 V bus servos (STS3215 class) **and** a
+body weighs about 2.27 kg, nearly twice the earlier test bed's 1.2 kg. It needs 7.4 V bus servos (STS3215 class) **and** a
 lighter top deck. The 8 servos cost about [removed] about half of the leg pack's [removed] test price ([removed], [removed]).
 **Status:** the servo choice waits for the earlier test bed Gate A. Gate A judges servos by **measured** torque (the earlier test bed CP-4 for
 the MG946R, test X1 for the ST3215), and both are still unmeasured. Calculation: `sim/leg_pack_check.py`
@@ -13,7 +13,7 @@ the MG946R, test X1 for the ST3215), and both are still unmeasured. Calculation:
 the earlier test bed's own screen (`sim/leg_torque_screen.py`) was re-run at the rover's leg-mode mass. It uses 75/75 mm legs,
 the low-to-raised transformation, 4-leg and 3-leg support, a stress factor of 1.2 and a dynamic factor of 1.5.
 A servo passes when its label stall torque is at least **2x** the worst joint torque, the knee in every case.
-Leg-mode mass = the CAD base (2,288 g)
+Leg-mode mass = the CAD base (2,382 g, with the carrier PCB and IMU since CP-P5)
 - minus the wheel-mode parts: 4 drive motors, 4 wheels, 4 brackets, 2 motor drivers, the steel deck, 20 g of
   bolts (1,270 g in all)
 - plus 8 servos, 4 leg sets (30 g each, Assumption), the servo controller and power (35 g), and the chosen deck.
@@ -22,20 +22,20 @@ Leg-mode mass = the CAD base (2,288 g)
 
 | Servo (label stall) | Top deck | Robot | Knee worst | Needs (2x) | Label / worst | Result |
 |---|---|---:|---:|---:|---:|---|
-| MG946R (1.27 N·m) | 2 mm steel | 2,172 g | 0.95 N·m | 1.90 N·m | 1.34 | fail |
-| MG946R | 3 mm aluminium | 1,901 g | 0.83 N·m | 1.67 N·m | 1.53 | fail |
-| MG946R | 3 mm acrylic | 1,740 g | 0.76 N·m | 1.53 N·m | 1.67 | fail |
-| STS3215 7.4 V (1.62-1.91 N·m) | 2 mm steel | 2,172 g | 0.95 N·m | 1.90 N·m | 1.70 | passes only on the higher listing |
-| STS3215 7.4 V | 3 mm aluminium | 1,901 g | 0.83 N·m | 1.67 N·m | 1.94 | passes only on the higher listing |
-| STS3215 7.4 V | 3 mm acrylic | 1,740 g | 0.76 N·m | 1.53 N·m | 2.12 | **pass** |
-| ST3215 12 V (2.94 N·m) | 2 mm steel | 2,212 g | 0.97 N·m | 1.94 N·m | 3.03 | pass, but needs 12 V |
+| MG946R (1.27 N·m) | 2 mm steel | 2,267 g | 0.99 N·m | 1.99 N·m | 1.28 | fail |
+| MG946R | 3 mm aluminium | 1,996 g | 0.88 N·m | 1.75 N·m | 1.46 | fail |
+| MG946R | 3 mm acrylic | 1,834 g | 0.80 N·m | 1.61 N·m | 1.58 | fail |
+| STS3215 7.4 V (1.62-1.91 N·m) | 2 mm steel | 2,267 g | 0.99 N·m | 1.99 N·m | 1.63 | fail |
+| STS3215 7.4 V | 3 mm aluminium | 1,996 g | 0.88 N·m | 1.75 N·m | 1.85 | passes only on the higher listing |
+| STS3215 7.4 V | 3 mm acrylic | 1,834 g | 0.80 N·m | 1.61 N·m | 2.01 | **pass** |
+| ST3215 12 V (2.94 N·m) | 2 mm steel | 2,307 g | 1.01 N·m | 2.02 N·m | 2.91 | pass, but needs 12 V |
 
 the earlier test bed for comparison: 1.2 kg, knee 0.53 N·m, needs 1.05 N·m.
 
 ## What this means
 
 1. **A lighter leg-mode top plate is needed.** It is the cheapest lever: the 3 mm acrylic deck
-   (127 g instead of 560 g of steel) brings the robot to 1.74 kg. Acrylic can crack at screw holes, so use washers
+   (127 g instead of 560 g of steel) brings the robot to 1.83 kg. Acrylic can crack at screw holes, so use washers
    and do not over-tighten. A 3 mm aluminium deck (289 g) is stronger but only passes if the servo reaches its higher listed
    torque. The deck has the same holes as the steel one (cut from the same DXF).
 2. **The 12 V ST3215 has the most margin but does not fit this base.** The robot runs on 2 cells (7.2 V), and a
@@ -43,5 +43,5 @@ the earlier test bed for comparison: 1.2 kg, knee 0.53 N·m, needs 1.05 N·m.
 3. **Cost:** 8 STS3215 at about [removed] plus a bus adapter is about [removed] (Assumption), against [removed]'s [removed] test
    price. Re-check the price and the 7.4 V torque against the seller's datasheet when Gate A is decided.
 4. **Next, after Gate A:** measure one STS3215 7.4 V on the earlier test bed test axis (test X1 style) at 7.4 V; it passes if
-   the measured stall is at least 1.53 N·m with the acrylic deck. Then design the leg brackets on the bottom
+   the measured stall is at least 1.61 N·m with the acrylic deck (the 1.62 N·m low listing leaves only 2.01x: the carrier PCB and IMU added about 95 g in CP-P5). Then design the leg brackets on the bottom
    plate's motor-bracket holes, and the acrylic deck (same DXF as the steel deck).

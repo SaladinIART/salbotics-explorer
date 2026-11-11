@@ -31,23 +31,23 @@ Concept only: nothing is bought or built. CAD `cad/rover/build_forklift.py` (che
 | Quantity | Value | Meaning |
 |---|---:|---|
 | Pack mass | 715 g | mast 35 %, carriage 20 %, rods 20 %; 244 g of it moves up and down |
-| Centre of mass behind the front axle, 300 g load | 25.4 mm | the loaded robot does not tip at rest |
-| Static tipping margin, 300 g load | 1.95 | restoring moment / tipping moment about the front wheels |
-| Largest load before it tips at rest | 998 g | rated load is 300 g: 3.3x |
-| Braking that lifts the rear wheels, load raised | 4.32 m/s² (0.44 g) | grip allows about 6.9 m/s², so a hard stop **can** tip it |
-| Braking that lifts the rear wheels, load down | 5.6 m/s² | still under the grip limit |
+| Centre of mass behind the front axle, 300 g load | 29.0 mm | the loaded robot does not tip at rest |
+| Static tipping margin, 300 g load | 2.12 | restoring moment / tipping moment about the front wheels |
+| Largest load before it tips at rest | 1121 g | rated load is 300 g: 3.7x |
+| Braking that lifts the rear wheels, load raised | 4.84 m/s² (0.49 g) | grip allows about 6.9 m/s², so a hard stop **can** tip it |
+| Braking that lifts the rear wheels, load down | 6.19 m/s² | still under the grip limit |
 | Lift torque at the screw, 300 g load | 4.87 N·mm | motor stall 212 N·mm (Cytron listing): 43.5x margin |
 | Screw efficiency | 36 % | most of the motor's work goes into thread friction |
 | Self-locking | yes, also well oiled | friction angle 8.8° (5.9° oiled) is more than the 5.2° lead angle: the load stays up with the motor off |
 | Lift speed, lift time for 80 mm | 10.4 mm/s, 7.7 s | at 6 V |
 
 Drive motors: the loaded forklift is now the base's worst case. The sizing re-run with the CAD pack mass asks for
-5.80 kg·cm stall per motor (was 5.07); the chosen motor gives about 8.3 (Assumption), 1.4x.
+5.97 kg·cm stall per motor (was 5.07; 5.80 before the CP-P5 carrier PCB and IMU); the chosen motor gives about 8.3 (Assumption), 1.4x.
 
 ## What the forklift firmware must do (for the pack's firmware CP)
 
 1. **Ramp stops while the forks are raised.** The base firmware stops the motors at once. With a raised load,
-   that can lift the rear wheels. With the forks up, normal stops must ramp down over at least 0.11 s from top
+   that can lift the rear wheels. With the forks up, normal stops must ramp down over at least 0.10 s from top
    speed. Use 0.3 s for margin, and also slow the top speed. The keyboard emergency stop may stay immediate.
 2. Cap the lift motor's average voltage at 6 V, as the base does for the drive motors at 7.2 V.
 3. Stop the lift on the limit loop (GPIO 47 high) and after a 12 s time-out. The motor's stall current (about

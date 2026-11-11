@@ -71,6 +71,12 @@ def plate_features(spec=SPEC) -> list[dict]:
                     continue
                 f.append({"face": face, "kind": "circle", "y": y, "z": z, "d": M3, "what": "pack grid M3"})
     f.append({"face": "flange_R", "kind": "rect", "y": -40.0, "z": 37.0, "w": 19.0, "h": 13.0, "what": "power switch"})
+    imu = spec.get("imu_mount")
+    if imu:                                  # CP-P5: first IMU hole is a grid hole, the second a slot along x
+        x0, x1 = imu["holes_x_mm"]
+        assert (x0, imu["holes_y_mm"]) in grid, "first IMU hole must be a plate grid hole"
+        f.append({"face": "plate", "kind": "rect", "x": x1, "y": imu["holes_y_mm"], "w": imu["slot_mm"][0],
+                  "h": imu["slot_mm"][1], "what": "IMU M3 slot"})
     return f
 
 

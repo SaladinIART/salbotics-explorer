@@ -1,0 +1,66 @@
+{
+  "bolts_on_deck_grid": true,
+  "overlaps_mm3": {},
+  "inside_deck": true,
+  "beams": {
+    "front-right": {
+      "origin": [
+        100.55,
+        -26.55,
+        70.0
+      ],
+      "dir_deg": -45.0
+    },
+    "front": {
+      "origin": [
+        111.6,
+        0.0,
+        70.0
+      ],
+      "dir_deg": -0.0
+    },
+    "front-left": {
+      "origin": [
+        100.55,
+        26.55,
+        70.0
+      ],
+      "dir_deg": 45.0
+    }
+  },
+  "beam_dirs_ok": true,
+  "beam_height_above_deck_mm": 12.0,
+  "beams_clear_of_base": {},
+  "beams_blocked_by_forklift": {
+    "front": [
+      "mast",
+      "carriage",
+      "nut_bracket",
+      "lead_nut",
+      "lead_screw"
+    ]
+  },
+  "flat": {
+    "outline_points": 30,
+    "bend_allowance_mm": 4.335,
+    "slots": 6,
+    "min_slot_to_bend_mm": 6.4,
+    "min_bolt_to_bend_mm": 9.96,
+    "min_hole_to_edge_mm": 4.4,
+    "flat_mass_g": 46.4,
+    "flat_bbox_mm": [
+      52.3,
+      89.7
+    ]
+  },
+  "holes_ok": true,
+  "mass_g": {
+    "bracket": 50.5,
+    "sensors": 4.5,
+    "hardware": 15.0,
+    "wires": 3.0,
+    "total": 73.0
+  },
+  "flat_mass_diff_pct": -8.09,
+  "all_pass": true
+}

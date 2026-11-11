@@ -407,8 +407,18 @@ body changes are fixed.
   updated if any hole changes.
 - Recommended model: sonnet-4-6 high
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-12). `build_rover.py` reads the carrier from `pcb/layout.py`: carrier on 4 x 6 mm standoffs
+  (deck rear half), MDD3As on 8 x 10 mm standoffs above it, ESP32 in sockets, LM2596 on legs; the old driver,
+  regulator and ESP32 mounts are gone. IMU (GY-521) on 2 x 5 mm standoffs on the bottom plate near the centre (one
+  grid hole + one new 7 mm slot: plate now 103 cut-outs). `build_laser_bracket.py`: one 2 mm steel bracket on 3
+  deck grid holes with 3 bent tabs (front, +/-45 deg), slotted for 14-26 mm sensor holes; all beams clear of the
+  base; the forklift mast blocks the front beam when fitted. All CAD checks pass (no overlaps, spanner room, bolt
+  engagement); base 2,382 g, sizing re-run (CAD and sizing agree). Line and forklift packs rebuilt (pass; forklift
+  static margin 2.12, was 1.95). Leg pack: margin narrowed (recommended STS3215 + acrylic still passes, 2.01x).
+  HARDWARE.md, quote pack (plate DXF, QUOTE_REQUEST part 5), manual pictures (new steps 6-8 and laser), chapter 2
+  steps and costs updated; Starter still meets the [removed] rule (10 mm standoffs drop out in rev 2). 5 tests in
+  `test_rover_body_p5.py`. Open: measure the GY-521 and VL53L0X boards' hole spacing before ordering steel.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-P6: Firmware: speed control, odometry, sensors
 - Goal: real robot motion from the encoders and the new sensors.

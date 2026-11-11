@@ -1,78 +1,104 @@
 {
  "totals": {
-  "M3 flat washer": 62,
-  "M3 spring washer": 62,
+  "M3 flat washer": 78,
+  "M3 spring washer": 78,
+  "M3 hex bolt x 10 mm": 17,
+  "M3 hex nut": 39,
+  "M3 hex bolt x 8 mm": 30,
+  "M3 brass standoff 5 mm": 2,
+  "M3 brass standoff 40 mm": 6,
+  "M3 brass standoff 10 mm": 8,
+  "M3 brass standoff 6 mm": 4
+ },
+ "cad_totals": {
+  "M3 flat washer": 64,
+  "M3 spring washer": 64,
   "M3 hex bolt x 10 mm": 8,
   "M3 hex nut": 28,
   "M3 hex bolt x 8 mm": 28,
-  "M3 brass standoff 6 mm": 12,
-  "M3 brass standoff 40 mm": 6
- },
- "cad_totals": {
-  "M3 flat washer": 56,
-  "M3 spring washer": 56,
-  "M3 hex bolt x 10 mm": 8,
-  "M3 hex nut": 24,
-  "M3 hex bolt x 8 mm": 24,
-  "M3 brass standoff 6 mm": 10,
-  "M3 brass standoff 40 mm": 6
+  "M3 brass standoff 5 mm": 2,
+  "M3 brass standoff 40 mm": 6,
+  "M3 brass standoff 10 mm": 8,
+  "M3 brass standoff 6 mm": 4
  },
  "order": {
+  "M3 brass standoff 10 mm": {
+   "need": 8,
+   "spare": 2,
+   "buy": 10
+  },
   "M3 brass standoff 40 mm": {
    "need": 6,
    "spare": 2,
    "buy": 8
   },
-  "M3 brass standoff 6 mm": {
-   "need": 12,
+  "M3 brass standoff 5 mm": {
+   "need": 2,
    "spare": 2,
-   "buy": 14
+   "buy": 4
+  },
+  "M3 brass standoff 6 mm": {
+   "need": 4,
+   "spare": 2,
+   "buy": 6
   },
   "M3 flat washer": {
-   "need": 62,
-   "spare": 7,
-   "buy": 69
+   "need": 78,
+   "spare": 8,
+   "buy": 86
   },
   "M3 hex bolt x 10 mm": {
-   "need": 8,
+   "need": 17,
    "spare": 2,
-   "buy": 10
+   "buy": 19
   },
   "M3 hex bolt x 8 mm": {
-   "need": 28,
+   "need": 30,
    "spare": 3,
-   "buy": 31
+   "buy": 33
   },
   "M3 hex nut": {
-   "need": 28,
-   "spare": 3,
-   "buy": 31
+   "need": 39,
+   "spare": 4,
+   "buy": 43
   },
   "M3 spring washer": {
-   "need": 62,
-   "spare": 7,
-   "buy": 69
+   "need": 78,
+   "spare": 8,
+   "buy": 86
   }
  },
  "standoffs": {
+  "10": {
+   "need": 8,
+   "buy": 10,
+   "rm_each": 2.44,
+   "rm": 24.4
+  },
   "40": {
    "need": 6,
    "buy": 8,
    "rm_each": 2.44,
    "rm": 19.52
   },
-  "6": {
-   "need": 12,
-   "buy": 14,
+  "5": {
+   "need": 2,
+   "buy": 4,
    "rm_each": 2.44,
-   "rm": 34.16
+   "rm": 9.76
+  },
+  "6": {
+   "need": 4,
+   "buy": 6,
+   "rm_each": 2.44,
+   "rm": 14.64
   }
  },
- "standoff_rm": 53.68,
+ "standoff_rm": 68.32,
  "bolt_set_rm": 38.01,
- "pieces_from_set": 210,
+ "pieces_from_set": 267,
  "rm_per_set_piece": 0.0475,
- "kit_hardware_rm_estimate": 52.85,
+ "kit_hardware_rm_estimate": 60.3,
  "bolt_lengths_needed": [
   8,
   10

@@ -96,3 +96,17 @@ coupler and lift motor on the front flange's pack grid, checks them against the 
 and highest fork position, and writes masses and centres of mass to `out/forklift_checks.json` plus flat patterns
 (`out/quote/mast_flat.dxf`, `carriage_flat.dxf`, `nut_bracket_flat.dxf`). `sim/forklift_check.py` turns them into
 tipping and lift numbers; summary in `product/rover/FORKLIFT.md`.
+
+## Carrier PCB, IMU and laser sensors (CP-P5, D-023)
+
+`build_rover.py` now reads the carrier PCB's outline, holes and part positions from
+`product/rover/pcb/layout.py` (CP-P4). The carrier sits on the deck's rear half on 4 x 6 mm standoffs; the two
+MDD3As sit on 8 x 10 mm standoffs above it; the ESP32 board, sockets and LM2596 module are envelopes (Assumption).
+The GY-521 IMU sits on 2 x 5 mm standoffs on the bottom plate near the centre: one grid hole and one 7 mm slot
+(`features.py`, so the plate DXF has 103 cut-outs). Assembly stages are now 1-8 for the base and 9 for packs.
+
+`build_laser_bracket.py` (FreeCAD, FYP Pro) builds one 2 mm steel bracket on 3 deck grid holes at the front, with
+3 tabs bent up to hold the VL53L0X sensors facing front and +/-45 deg. It checks the bolts are on the grid, no
+overlap, every beam clear of the base for 300 mm, hole rules and flat mass (`out/laser_checks.json`), and writes
+`out/quote/laser_bracket_flat.dxf` and `laser_bracket.step`. With the forklift fitted its mast blocks the front
+beam (recorded in the checks). Picture: `render_steps.py dump laser` then `draw laser`.

@@ -10,9 +10,9 @@
         164.0
       ],
       "bends": 2,
-      "cutouts": 102,
-      "flat_mass_g": 747.2,
-      "cad_mass_g": 749.2,
+      "cutouts": 103,
+      "flat_mass_g": 746.9,
+      "cad_mass_g": 748.8,
       "mass_diff_pct": -0.26,
       "min_feature_to_outline_mm": 6.4,
       "min_feature_to_bend_zone_mm": 6.4,
@@ -65,8 +65,8 @@
       "upright": 36.0
     }
   },
-  "set_flat_mass_g": 1446.5,
-  "set_cad_mass_g": 1449.6,
+  "set_flat_mass_g": 1446.2,
+  "set_cad_mass_g": 1449.2,
   "order_qty": {
     "1_sets": {
       "plate": 1,

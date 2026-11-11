@@ -22,30 +22,30 @@
  "pack_mass_g": 714.8,
  "tipping": {
   "low": {
-   "total_kg": 3.302,
-   "com_x_mm": 49.6,
-   "com_z_mm": 44.5,
-   "com_behind_front_axle_mm": 25.4,
-   "static_margin": 1.95,
-   "max_static_load_g": 998,
-   "braking_tip_decel_mps2": 5.6,
-   "braking_tip_g": 0.57,
+   "total_kg": 3.397,
+   "com_x_mm": 46.0,
+   "com_z_mm": 46.0,
+   "com_behind_front_axle_mm": 29.0,
+   "static_margin": 2.12,
+   "max_static_load_g": 1121,
+   "braking_tip_decel_mps2": 6.19,
+   "braking_tip_g": 0.63,
    "grip_limited_decel_mps2": 6.87,
    "can_tip_on_hard_stop": true,
-   "stop_ramp_needed_s": 0.087
+   "stop_ramp_needed_s": 0.079
   },
   "high": {
-   "total_kg": 3.302,
-   "com_x_mm": 49.6,
-   "com_z_mm": 57.6,
-   "com_behind_front_axle_mm": 25.4,
-   "static_margin": 1.95,
-   "max_static_load_g": 998,
-   "braking_tip_decel_mps2": 4.32,
-   "braking_tip_g": 0.44,
+   "total_kg": 3.397,
+   "com_x_mm": 46.0,
+   "com_z_mm": 58.8,
+   "com_behind_front_axle_mm": 29.0,
+   "static_margin": 2.12,
+   "max_static_load_g": 1121,
+   "braking_tip_decel_mps2": 4.84,
+   "braking_tip_g": 0.49,
    "grip_limited_decel_mps2": 6.87,
    "can_tip_on_hard_stop": true,
-   "stop_ramp_needed_s": 0.113
+   "stop_ramp_needed_s": 0.101
   }
  },
  "lift": {
@@ -65,7 +65,7 @@
   "stall_over_driver_rating": true
  },
  "requirements_for_firmware": [
-  "With the forks raised and loaded, a hard stop over 4.32 m/s^2 lifts the rear wheels: ramp drive stops over at least 0.113 s from top speed while the forks are up (an emergency stop may still be immediate).",
+  "With the forks raised and loaded, a hard stop over 4.84 m/s^2 lifts the rear wheels: ramp drive stops over at least 0.101 s from top speed while the forks are up (an emergency stop may still be immediate).",
   "Cap the lift motor's average voltage at 6 V (it is a 6 V motor on the 8.4 V battery bus).",
   "Stop the lift motor on either limit switch (both in series, normally closed, on one pin) and after a time-out of about 11.6 s: the stall current is above the driver's rating."
  ]
