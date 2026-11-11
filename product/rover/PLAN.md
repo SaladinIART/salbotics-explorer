@@ -355,8 +355,14 @@ body changes are fixed.
   prototype passes CP-9); tests updated.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 35k (approximate)
-- Status: todo
-- Model used: —
+- Status: done 2026-11-11 (form ready; the owner builds the Google Form and runs the interviews)
+- Model used: opus-5.5 (Claude Code)
+- [removed: business detail]
+  [removed: business detail]
+  [removed: business detail]
+  [removed: business detail]
+  [removed: business detail]
+  the form quotes the TIERS.md list prices. Gate change logged as a D-023 amendment.
 
 ### CP-P3: Carrier PCB rev 1 schematic
 - Goal: one board that joins every electrical part with keyed plugs.
