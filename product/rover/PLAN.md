@@ -426,8 +426,16 @@ body changes are fixed.
   `turn_deg`; laser distance reading and obstacle stop; host tests including a simulated square drive.
 - Recommended model: sonnet-4-6 high
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-12). New in `lib/rover_core`: `rover_speed.h` (per-wheel PI on rpm with feedforward and
+  anti-windup), `rover_odom.h` (odometry; heading 98 % gyro + 2 % encoders; gyro bias learnt at rest; MPU6050
+  registers), `rover_motion.h` (go / turn with speed profiles, heading hold, finish on position, time-out),
+  `rover_tof.h` (3 x VL53L0X start-up plan on GPIO 0/3 open-drain, median filter, speed-dependent obstacle stop).
+  `main.cpp`: commands `go`, `turn`, `square`, `pose`, `home`, `laser`, `obst`, `spid`; obstacle stop also on
+  open-loop forward drive; Pololu VL53L0X library (MIT). Host tests: `test_rover_motion` (simulated square: 2 mm
+  and 0.3 deg from the start with the gyro, 250 mm and 39 deg without), `test_rover_tof`, console tests; all 158
+  host tests pass locally (Zig compiler, `firmware/tools/zigcc`), firmware builds (RAM 7.8 %, flash 6.6 %).
+  Open (CP-9): real floor skid factor, speed gains, gyro sign and the VL53L0X boards on hardware.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-P7: Firmware: Wi-Fi phone dashboard
 - Goal: drive, watch and tune from a phone browser, no app install.

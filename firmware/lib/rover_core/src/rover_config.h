@@ -62,6 +62,28 @@ constexpr float kMinCountsPerRev = 200.0f;
 constexpr float kMaxCountsPerRev = 20000.0f;
 constexpr float kWheelDiameterM = 0.065f;  // rover.json
 
+// --- Closed-loop motion (CP-P6) ---
+constexpr float kTrackM = 0.200f;              // wheel track, centre to centre (rover.json frame.track_mm)
+constexpr float kSkidTrackFactor = 1.5f;       // Assumption: skid steering turns as if the track were 1.5x wider
+                                               // (wheels scrub sideways). Measure: `turn 360` with the IMU off.
+constexpr float kMotorRpmAt6V = 170.0f;        // Supplier-published: JGA25-370 6 V 170 rpm variant (no load)
+constexpr float kRpmPerVolt = kMotorRpmAt6V / 6.0f;   // Calculated: linear motor, 28.3 rpm per volt
+constexpr float kFloorSpeedFactor = 0.85f;     // Assumption: speed on the floor vs no load
+constexpr float kMaxWheelRpm = kRpmPerVolt * kMotorMaxVolts * kFloorSpeedFactor;   // about 173 rpm
+constexpr float kStictionVolts = 0.6f;         // Assumption: below this the gearmotor does not start
+constexpr float kMoveAccel = 0.5f;             // m/s^2, speed profile for go (gentle: no wheel spin)
+constexpr float kTurnAccel = 4.0f;             // rad/s^2, speed profile for turn
+constexpr float kGyroWeight = 0.98f;           // heading: 98 % gyro, 2 % encoders (encoders slip in turns)
+
+// --- Laser distance sensors (FYP Pro, CP-P6) ---
+// Order: front-left (J15, XSHUT GPIO 0), front-right (J16, XSHUT GPIO 3), front (J17, always on).
+constexpr uint8_t kTofAddr[3] = {0x2B, 0x29, 0x2A};   // after the start-up sequence (pcb/CARRIER.md)
+constexpr uint16_t kTofFarMm = 1200;           // readings above this (or errors) count as "nothing there"
+constexpr uint16_t kStopBaseMm = 120;          // obstacle stop: always keep at least this gap...
+constexpr float kStopTimeS = 0.4f;             // ...plus the distance covered in this time at the current speed
+constexpr uint8_t kImuAddr = 0x68;             // MPU6050 (GY-521), AD0 low
+constexpr float kImuYawSign = 1.0f;            // +1: chip up (CAD). -1 if the IMU is mounted upside down
+
 // --- Control loop and safety ---
 constexpr uint32_t kTickMs = 20;           // 50 Hz scan
 constexpr float kRampVoltsPerS = 14.4f;    // 0 to full 7.2 V in 0.5 s (soft start)

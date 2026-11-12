@@ -1,16 +1,22 @@
 // Rover base (D-021) CP-7: drive, encoders, battery guard, serial test console and self-test.
+// CP-P6 (D-023): wheel speed PID, odometry with the IMU's gyro, go / turn / square moves, laser sensors and the
+// obstacle stop. The closed-loop logic is in lib/rover_core (rover_speed.h, rover_odom.h, rover_motion.h, rover_tof.h).
 // Board: ESP32-S3-DevKitC-1 N16R8, USB cable in the "COM" (UART) port, 115200 baud. Build: pio run -e rover
 //
 // Scan cycle (50 Hz, like a PLC scan):
-//   read battery -> read encoders -> read console -> self-test or manual drive -> safety gates -> motor outputs
+//   read battery -> read encoders, gyro, pose -> read console -> self-test, line, move or manual drive
+//   -> safety gates (battery, hold timer, obstacle) -> motor outputs
 // Safety gates, any one stops the motors at once (no ramp):
 //   - battery cut-off (6.4 V for 2 s) or no battery
 //   - motion hold ran out: console commands end on time; a remote (rc) that goes quiet for 300 ms = lost link
 //   - Enter on an empty line, or "stop"
+//   - a laser sensor sees an obstacle inside the stopping gap on a forward move (FYP Pro, `obst off` to disable)
 // All logic lives in lib/rover_core (host-tested: pio test -e native). This file only connects it to the pins.
 #include <Arduino.h>
 #include <Preferences.h>
 #include <Wire.h>
+
+#include <VL53L0X.h>
 
 #include "driver/pulse_cnt.h"
 #include "rover_battery.h"
@@ -18,7 +24,9 @@
 #include "rover_console.h"
 #include "rover_drive.h"
 #include "rover_line.h"
+#include "rover_motion.h"
 #include "rover_selftest.h"
+#include "rover_tof.h"
 
 namespace {
 using namespace rover;
@@ -66,6 +74,23 @@ uint32_t g_ads_started_us = 0;
 LineSensorCal g_line_cal[kLineSensors];
 LineCalibrator g_calib;
 LineFollower g_follow;
+
+// --- Closed loop (CP-P6) ---
+Odometry g_odo;
+GyroBias g_gbias;
+MotionPlanner g_plan;
+WheelSpeedPid g_pid[kWheels];
+bool g_imu_ok = false;
+float g_gyro = 0.0f;                   // bias-corrected yaw rate, rad/s
+int g_square_left = 0;                 // square: moves still to queue (go, turn, go, turn, ...)
+float g_square_cm = 0.0f;
+VL53L0X g_tof[kTofSensors];
+bool g_tof_ok[kTofSensors] = {};
+TofFilter g_tof_f[kTofSensors];
+uint16_t g_tof_mm[kTofSensors] = {kTofFarMm, kTofFarMm, kTofFarMm};
+bool g_laser_show = false, g_obstacle_on = true;
+uint32_t g_last_laser_show = 0;
+constexpr uint32_t kMoveHoldMs = 200;  // closed-loop moves refresh the motion hold every scan
 
 // --- Buzzer: n beeps of on_ms, without blocking the scan ---
 int g_beeps_left = 0;
@@ -147,6 +172,9 @@ void write_motor(int w, float duty) {
 void all_stop(const char* why) {
   g_guard.stop();
   g_remote = false;
+  g_plan.stop();
+  g_square_left = 0;
+  for (WheelSpeedPid& p : g_pid) p.reset();
   for (int w = 0; w < kWheels; ++w) {
     g_target_v[w] = 0.0f;
     g_ramp[w].reset();
@@ -172,6 +200,89 @@ void print_new_results() {
     if (!r.pass) Serial.printf("      fix: %s\n", hint_text(r.hint));
   }
 }
+
+// --- IMU (MPU6050 on the carrier's I2C port J13) ---
+bool i2c_write8(uint8_t addr, uint8_t reg, uint8_t v) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  Wire.write(v);
+  return Wire.endTransmission() == 0;
+}
+
+bool i2c_read(uint8_t addr, uint8_t reg, uint8_t* buf, int n) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((int)addr, n) != n) return false;
+  for (int i = 0; i < n; ++i) buf[i] = (uint8_t)Wire.read();
+  return true;
+}
+
+void imu_setup() {
+  uint8_t who = 0;
+  g_imu_ok = i2c_read(kImuAddr, mpu6050::kWhoAmI, &who, 1) && who == mpu6050::kWhoAmIValue &&
+             i2c_write8(kImuAddr, mpu6050::kPwrMgmt1, mpu6050::kPwrClockPllX) &&
+             i2c_write8(kImuAddr, mpu6050::kConfig, mpu6050::kDlpf44Hz) &&
+             i2c_write8(kImuAddr, mpu6050::kGyroConfig, mpu6050::kGyro500Dps);
+  Serial.println(g_imu_ok ? "IMU found (MPU6050): heading from the gyro. Keep the robot still for 1 s after start."
+                          : "No IMU: heading from the encoders only (less accurate in turns).");
+}
+
+bool imu_read(float* rate) {
+  uint8_t b[2];
+  if (!i2c_read(kImuAddr, mpu6050::kGyroZOutH, b, 2)) return false;
+  *rate = mpu6050::raw_to_rad_s((int16_t)((b[0] << 8) | b[1]));
+  return true;
+}
+
+// --- Laser sensors (FYP Pro, VL53L0X x 3). Start-up plan in rover_tof.h; GPIO 0 and 3 are only pulled low or
+// released (input), never driven high. ---
+void tof_setup() {
+  const TofStep* plan = tof_startup_plan();
+  for (int i = 0; i < kTofSteps; ++i) {
+    const TofStep& st = plan[i];
+    switch (st.kind) {
+      case TofStep::Kind::kPullLow:
+        digitalWrite(st.pin_or_sensor, LOW);   // latch low first, so the pin never goes high on the way
+        pinMode(st.pin_or_sensor, OUTPUT);
+        break;
+      case TofStep::Kind::kRelease:
+        pinMode(st.pin_or_sensor, INPUT);      // the carrier's 10k pull-up lifts XSHUT
+        break;
+      case TofStep::Kind::kWaitMs:
+        delay(st.addr);
+        break;
+      case TofStep::Kind::kInitAndAddress: {
+        VL53L0X& t = g_tof[st.pin_or_sensor];
+        t.setBus(&Wire);
+        t.setTimeout(50);
+        g_tof_ok[st.pin_or_sensor] = t.init();
+        if (g_tof_ok[st.pin_or_sensor]) {
+          t.setAddress(st.addr);
+          t.startContinuous(0);                // back-to-back readings, about 30 ms each
+        }
+        break;
+      }
+    }
+  }
+  const int n = (int)g_tof_ok[0] + g_tof_ok[1] + g_tof_ok[2];
+  if (n) Serial.printf("Laser sensors: %d of 3 found (front-left %s, front-right %s, front %s).\n", n,
+                       g_tof_ok[0] ? "ok" : "missing", g_tof_ok[1] ? "ok" : "missing", g_tof_ok[2] ? "ok" : "missing");
+}
+
+// Never waits: reads a sensor only when it has a new result.
+void tof_poll() {
+  for (int k = 0; k < kTofSensors; ++k) {
+    if (!g_tof_ok[k]) continue;
+    VL53L0X& t = g_tof[k];
+    if ((t.readReg(VL53L0X::RESULT_INTERRUPT_STATUS) & 0x07) == 0) continue;
+    const uint16_t mm = t.readReg16Bit(VL53L0X::RESULT_RANGE_STATUS + 10);
+    t.writeReg(VL53L0X::SYSTEM_INTERRUPT_CLEAR, 0x01);
+    g_tof_mm[k] = g_tof_f[k].add(mm);
+  }
+}
+
+bool any_tof() { return g_tof_ok[0] || g_tof_ok[1] || g_tof_ok[2]; }
 
 // --- Line pack I/O ---
 bool ads_write(uint8_t reg, uint16_t v) {
@@ -212,7 +323,6 @@ void line_poll() {
 }
 
 void line_setup() {
-  Wire.begin(kPackSda, kPackScl, 400000);
   Wire.beginTransmission(kAdsAddr);
   g_line_present = Wire.endTransmission() == 0;
   if (!g_line_present) return;
@@ -309,6 +419,87 @@ void start_motion(const float volts[kWheels], uint32_t hold_ms, bool remote) {
   g_guard.command(millis(), hold_ms);
 }
 
+void print_pose() {
+  const Pose& p = g_odo.pose();
+  Serial.printf("pose x %.1f cm  y %.1f cm  heading %.1f deg  (%s)\n", p.x * 100.0f, p.y * 100.0f, deg(p.th),
+                g_imu_ok ? "gyro + encoders" : "encoders only");
+}
+
+bool blocked_ahead(const char* what) {
+  if (!g_obstacle_on || !any_tof()) return false;
+  const int k = obstacle_ahead(g_tof_mm, 0.0f, true);
+  if (k < 0) return false;
+  Serial.printf("%s refused: obstacle %u mm ahead (%s sensor).\n", what, g_tof_mm[k], tof_name(k));
+  return true;
+}
+
+// Queues the next leg of a square: go, turn 90, go, turn 90, ...
+void next_square_leg() {
+  const bool go_leg = g_square_left % 2 == 0;
+  --g_square_left;
+  if (go_leg) g_plan.go(g_square_cm, 50.0f, g_odo.pose(), millis());
+  else g_plan.turn(90.0f, 40.0f, g_odo.pose(), millis());
+}
+
+void start_move(const Command& c) {
+  if (!g_batt.motors_allowed()) {
+    Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
+    return;
+  }
+  const bool forward = (c.cmd == Cmd::kGo && c.a > 0) || c.cmd == Cmd::kSquare;
+  if (forward && blocked_ahead("Move")) return;
+  for (WheelSpeedPid& p : g_pid) p.reset();
+  g_remote = false;
+  if (c.cmd == Cmd::kGo) {
+    g_plan.go(c.a, c.b, g_odo.pose(), millis());
+    Serial.printf("GO %.0f cm at %.0f %%. Enter stops.\n", c.a, c.b);
+  } else if (c.cmd == Cmd::kTurn) {
+    g_plan.turn(c.a, c.b, g_odo.pose(), millis());
+    Serial.printf("TURN %.0f deg at %.0f %%. Enter stops.\n", c.a, c.b);
+  } else {
+    g_square_cm = c.a;
+    g_square_left = 8;
+    next_square_leg();
+    Serial.printf("SQUARE %.0f cm: 4 x (go, turn 90). Enter stops.\n", c.a);
+  }
+  g_guard.command(millis(), kMoveHoldMs);
+}
+
+// Closed-loop move: planner -> wheel speeds -> speed PID per wheel -> volts. Runs inside the scan.
+void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
+  if (g_obstacle_on && any_tof() && g_plan.moving_forward()) {
+    const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true);
+    if (k >= 0) {
+      char why[64];
+      snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_tof_mm[k], tof_name(k));
+      all_stop(why);
+      beep(2, 100);
+      return;
+    }
+  }
+  const MotionPlanner::Output o = g_plan.step(g_odo.pose(), dt_s, now);
+  if (o.result == MotionPlanner::Result::kTimeout) {
+    all_stop("move timed out: a wheel stuck, or the floor too slippery");
+    return;
+  }
+  if (o.result == MotionPlanner::Result::kDone) {
+    for (WheelSpeedPid& p : g_pid) p.reset();
+    if (g_square_left > 0) {
+      next_square_leg();
+    } else {
+      g_guard.stop();
+      Serial.print("Done. ");
+      print_pose();
+      return;
+    }
+  }
+  for (int w = 0; w < kWheels; ++w) {
+    const float target = mps_to_rpm(is_left(w) ? o.left_mps : o.right_mps);
+    volts[w] = g_pid[w].step(target, g_rpm[w], dt_s);
+  }
+  g_guard.command(now, kMoveHoldMs);
+}
+
 void handle_line(const char* line) {
   if (g_test.running() || g_test_at) {  // any key cancels the self-test
     g_test.abort();
@@ -318,6 +509,10 @@ void handle_line(const char* line) {
   }
   if (g_line_mode != LineMode::kOff) {  // any key stops line following or calibration
     line_stop("line mode stopped");
+    return;
+  }
+  if (g_plan.active()) {                // any key stops a go / turn / square
+    all_stop("move stopped");
     return;
   }
   const Command c = parse_command(line);
@@ -356,8 +551,38 @@ void handle_line(const char* line) {
       break;
     case Cmd::kZero:
       for (int w = 0; w < kWheels; ++w) g_offset[w] = read_encoder_raw(w);
+      g_odo.reset(g_odo.pose());        // keep the pose; the jump in the totals is not a move
       Serial.println("Encoder totals set to 0.");
       break;
+    case Cmd::kGo:
+    case Cmd::kTurn:
+    case Cmd::kSquare:
+      start_move(c);
+      break;
+    case Cmd::kPose:
+      print_pose();
+      break;
+    case Cmd::kHome:
+      g_odo.reset();
+      Serial.println("Pose set to 0, 0, 0 here.");
+      break;
+    case Cmd::kLaser:
+      if (!any_tof()) Serial.println("No laser sensors found (FYP Pro kit, plugs J15-J17).");
+      else g_laser_show = !g_laser_show;
+      break;
+    case Cmd::kObstacle:
+      g_obstacle_on = c.a > 0.5f;
+      Serial.printf("Obstacle stop %s.\n", g_obstacle_on ? "on" : "OFF: the robot will drive into things");
+      break;
+    case Cmd::kSpeedPid: {
+      SpeedGains g;
+      g.kp = c.a;
+      g.ki = c.b;
+      for (WheelSpeedPid& p : g_pid) p.set_gains(g);
+      g_prefs.putBytes("spid", &g, sizeof g);
+      Serial.printf("Speed gains saved: kp %.3f ki %.3f\n", g.kp, g.ki);
+      break;
+    }
     case Cmd::kCal: {
       const int32_t n = g_counts[c.wheel];
       const float cpr = calibrate_counts_per_rev(n, c.a);
@@ -433,11 +658,17 @@ void scan(uint32_t now, float dt_s) {
   }
 
   // 2. Encoders
+  bool still = !g_plan.active();
   for (int w = 0; w < kWheels; ++w) {
     g_counts[w] = read_encoder_raw(w) - g_offset[w];
     g_rpm[w] = counts_to_rpm(g_counts[w] - g_prev[w], dt_s, g_cpr);
     g_prev[w] = g_counts[w];
+    if (fabsf(g_rpm[w]) > 0.5f) still = false;
   }
+  float raw = 0.0f;
+  const bool gyro_ok = g_imu_ok && imu_read(&raw);
+  g_gyro = gyro_ok ? g_gbias.update(raw, still, dt_s) : 0.0f;
+  g_odo.update(g_counts, g_cpr, g_gyro, gyro_ok, dt_s);
 
   // 3. Self-test or manual drive
   float volts[kWheels] = {};
@@ -465,6 +696,20 @@ void scan(uint32_t now, float dt_s) {
     }
   } else {
     if (g_line_mode != LineMode::kOff) line_scan(now, dt_s);
+    float move_v[kWheels] = {};
+    const bool closed = g_plan.active();
+    if (closed) move_scan(now, dt_s, move_v);
+    // Open-loop drive / rc forward: the obstacle stop applies too (FYP Pro)
+    if (!closed && g_obstacle_on && any_tof() && g_guard.allowed(now) && g_line_mode == LineMode::kOff &&
+        g_target_v[kFL] + g_target_v[kFR] > 0.5f) {
+      const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true);
+      if (k >= 0) {
+        char why[64];
+        snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_tof_mm[k], tof_name(k));
+        all_stop(why);
+        beep(2, 100);
+      }
+    }
     const bool moving = g_guard.allowed(now);
     if (g_guard.take_timeout()) {
       if (g_remote) {
@@ -474,7 +719,7 @@ void scan(uint32_t now, float dt_s) {
       }
     }
     if (moving)
-      for (int w = 0; w < kWheels; ++w) volts[w] = g_target_v[w];
+      for (int w = 0; w < kWheels; ++w) volts[w] = closed && g_plan.active() ? move_v[w] : g_target_v[w];
   }
 
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it
@@ -490,6 +735,11 @@ void scan(uint32_t now, float dt_s) {
   if (g_line_show && now - g_last_line_show >= kWatchMs) {
     g_last_line_show = now;
     print_line();
+  }
+  if (g_laser_show && now - g_last_laser_show >= kWatchMs) {
+    g_last_laser_show = now;
+    Serial.printf("laser front-left %4u  front %4u  front-right %4u mm (%u = nothing within reach)\n", g_tof_mm[0],
+                  g_tof_mm[2], g_tof_mm[1], kTofFarMm);
   }
   beeper_update(now);
 }
@@ -509,9 +759,15 @@ void setup() {
   analogSetPinAttenuation(kBatteryPin, ADC_11db);
   g_prefs.begin("rover", false);
   g_cpr = g_prefs.getFloat("cpr", kDefaultCountsPerRev);
+  SpeedGains sg;
+  if (g_prefs.getBytes("spid", &sg, sizeof sg) == sizeof sg)
+    for (WheelSpeedPid& p : g_pid) p.set_gains(sg);
   delay(300);
-  Serial.println("\nSalbotics rover base, firmware CP-7. Type help.");
+  Serial.println("\nSalbotics rover base, firmware CP-P6. Type help.");
+  Wire.begin(kPackSda, kPackScl, 400000);   // one I2C bus: carrier ports, IMU, laser sensors, pack header
   line_setup();
+  imu_setup();
+  tof_setup();
   g_last_tick = millis();
   beep(1, 80);
 }
@@ -520,6 +776,7 @@ void loop() {
   while (Serial.available() > 0)
     if (g_reader.feed((char)Serial.read())) handle_line(g_reader.line());
   line_poll();
+  tof_poll();
 
   const uint32_t now = millis();
   if (now - g_last_tick >= kTickMs) {

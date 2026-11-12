@@ -2,6 +2,7 @@
 // An empty line (just Enter) stops the motors: the student's emergency stop at the keyboard.
 #pragma once
 #include <ctype.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +26,14 @@ enum class Cmd : uint8_t {
   kLineShow, // lshow          line pack: sensor readings 5 times a second (again to turn off)
   kLineGo,   // lgo <speed%>   line pack: follow the line until Enter, stop, or the line is lost
   kLinePid,  // lpid <kp> <ki> <kd>   line pack: steering gains (saved)
+  kGo,       // go <cm> [speed%]      closed loop: drive straight this far (CP-P6)
+  kTurn,     // turn <deg> [speed%]   closed loop: turn on the spot, + = left
+  kSquare,   // square <cm>           4 x (go, turn 90): the odometry test
+  kPose,     // pose                  where the robot thinks it is
+  kHome,     // home                  pose to 0, 0, 0 here
+  kLaser,    // laser                 laser distances 5 times a second (again to turn off)
+  kObstacle, // obst <on|off>         obstacle stop for forward moves (on at start)
+  kSpeedPid, // spid <kp> <ki>        wheel speed gains (saved)
   kUnknown,
   kBadArgs,
 };
@@ -53,7 +62,16 @@ inline const char* help_text() {
          "  lcal                      robot on the track: spins 4 s over the line to calibrate\n"
          "  lshow                     sensor readings and line position (again to turn off)\n"
          "  lgo <speed>               follow the line, 10..100 %; Enter stops\n"
-         "  lpid <kp> <ki> <kd>       steering gains, 0..20 (saved)\n";
+         "  lpid <kp> <ki> <kd>       steering gains, 0..20 (saved)\n"
+         "Closed loop (encoders + IMU):\n"
+         "  go <cm> [speed]           drive straight, -300..300 cm, speed 10..100 % (default 50)\n"
+         "  turn <deg> [speed]        turn on the spot, -720..720, + = left (default speed 40)\n"
+         "  square <cm>               4 x go and turn 90: should end where it started\n"
+         "  pose                      x, y (cm) and heading (deg) since start or home\n"
+         "  home                      pose to 0 here\n"
+         "  laser                     laser distances (again to turn off)\n"
+         "  obst <on|off>             stop before obstacles on forward moves (on at start)\n"
+         "  spid <kp> <ki>            wheel speed gains, kp 0..1, ki 0..5 (saved)\n";
 }
 
 namespace detail {
@@ -144,6 +162,36 @@ inline Command parse_command(const char* line) {
         !detail::parse_float(tok[3], &c.c))
       return bad();
     if (c.a < 0 || c.a > 20 || c.b < 0 || c.b > 20 || c.c < 0 || c.c > 20) return bad();
+  } else if (!strcmp(w, "go")) {
+    c.cmd = Cmd::kGo;
+    c.b = 50.0f;
+    if (nt < 2 || nt > 3 || !detail::parse_float(tok[1], &c.a) || c.a == 0.0f || fabsf(c.a) > 300.0f ||
+        (nt == 3 && !detail::parse_float(tok[2], &c.b)) || c.b < 10.0f || c.b > 100.0f)
+      return bad();
+  } else if (!strcmp(w, "turn")) {
+    c.cmd = Cmd::kTurn;
+    c.b = 40.0f;
+    if (nt < 2 || nt > 3 || !detail::parse_float(tok[1], &c.a) || c.a == 0.0f || fabsf(c.a) > 720.0f ||
+        (nt == 3 && !detail::parse_float(tok[2], &c.b)) || c.b < 10.0f || c.b > 100.0f)
+      return bad();
+  } else if (!strcmp(w, "square")) {
+    c.cmd = Cmd::kSquare;
+    if (nt != 2 || !detail::parse_float(tok[1], &c.a) || c.a < 10.0f || c.a > 200.0f) return bad();
+  } else if (!strcmp(w, "pose")) {
+    c.cmd = Cmd::kPose;
+  } else if (!strcmp(w, "home")) {
+    c.cmd = Cmd::kHome;
+  } else if (!strcmp(w, "laser")) {
+    c.cmd = Cmd::kLaser;
+  } else if (!strcmp(w, "obst")) {
+    c.cmd = Cmd::kObstacle;
+    if (nt != 2 || (strcmp(tok[1], "on") && strcmp(tok[1], "off"))) return bad();
+    c.a = strcmp(tok[1], "on") == 0 ? 1.0f : 0.0f;
+  } else if (!strcmp(w, "spid")) {
+    c.cmd = Cmd::kSpeedPid;
+    if (nt != 3 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) || c.a < 0 ||
+        c.a > 1.0f || c.b < 0 || c.b > 5.0f)
+      return bad();
   } else {
     c.cmd = Cmd::kUnknown;
   }

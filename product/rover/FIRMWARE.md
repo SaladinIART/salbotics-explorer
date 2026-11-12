@@ -9,7 +9,7 @@ prototype and sets the ranges below from measurements.
 
 1. USB cable into the board's **COM** port (the UART port, not the one marked USB).
 2. `pio run -d firmware -e rover -t upload`, then `pio device monitor -d firmware -e rover` (115200 baud).
-3. The robot beeps once and prints `Salbotics rover base, firmware CP-7. Type help.`
+3. The robot beeps once and prints `Salbotics rover base, firmware CP-P6. Type help.`
 
 With the battery switch off, the board runs from USB: the console works, the motors stay off
 (`Battery: no battery (USB power only)`).
@@ -33,6 +33,14 @@ With the battery switch off, the board runs from USB: the console works, the mot
 | `lshow` | line pack: raw and 0-1 readings and the line position, 5 times a second |
 | `lgo <speed>` | line pack: follow the line at 10-100 %; stops on Enter or when the line is lost for 0.5 s |
 | `lpid <kp> <ki> <kd>` | line pack: steering gains, default 1.6 0 0.1 (saved) |
+| `go <cm> [speed]` | closed loop (CP-P6): drive straight -300..300 cm at 10-100 % (default 50), holding the heading; stops on the mark |
+| `turn <deg> [speed]` | closed loop: turn on the spot, + = left, -720..720 (default speed 40) |
+| `square <cm>` | 4 x (`go`, `turn 90`): it should end where it started (the odometry test) |
+| `pose` | x, y (cm) and heading (deg) since start or `home`, and whether the gyro is used |
+| `home` | pose to 0, 0, 0 here |
+| `laser` | FYP Pro: the 3 laser distances, 5 times a second |
+| `obst <on\|off>` | FYP Pro: obstacle stop on forward moves (on at start) |
+| `spid <kp> <ki>` | wheel speed gains, default 0.02 0.20 (saved) |
 
 ## Safety stops
 
@@ -45,6 +53,8 @@ Every stop is immediate: no ramp, and the MDD3A brakes the motors.
 | Lost link | no `rc` for 300 ms | `STOP: link lost (no rc command for 300 ms)` |
 | Battery cut-off | below 6.4 V (3.2 V per cell) for 2 s; stays off until the cells read above 7.0 V | `Battery: cut-off: motors off, charge the cells` + 3 beeps |
 | No battery | below 5.0 V (switch off, fuse blown) | `Battery: no battery (USB power only)` |
+| Obstacle (FYP Pro) | a laser sensor sees something closer than 120 mm + 0.4 s of travel on a forward move (side sensors: 70 % of that) | `STOP: obstacle 180 mm ahead (front sensor)` + 2 beeps |
+| Move time-out | a `go` or `turn` takes more than twice its planned time + 2 s | `STOP: move timed out: a wheel stuck, or the floor too slippery` |
 
 Below 6.8 V for 2 s the robot beeps every 5 s and keeps driving (`Battery: low: charge soon`).
 Short dips during motor starts (under 2 s) do not trip anything.
@@ -107,3 +117,25 @@ Accepted range: 200 to 20,000 counts per turn; anything else is refused, with th
 - **console:** commands, bad numbers, CR/LF line endings, line pack commands.
 - **line (CP-10):** calibration and polarity, weighted position, lost-line stop, ADS1115 config word, and a
   simulated robot following the printed oval track both ways (lap 13.6 s at 40 %, Assumption).
+
+## Closed-loop moves (CP-P6)
+
+Logic in `rover_speed.h`, `rover_odom.h`, `rover_motion.h` and `rover_tof.h`; host tests in
+`firmware/test/test_rover_motion` and `test_rover_tof`.
+
+- **Speed control:** each wheel has its own PI loop on rpm, with feedforward (volts = rpm / 28.3 plus a 0.6 V start
+  kick, Calculated from the 6 V 170 rpm motor and an Assumption for friction). The PI part covers load and battery
+  sag. Top wheel speed on the floor about 173 rpm, 0.59 m/s (Assumption: 85 % of no-load).
+- **Odometry:** left and right distance from the 4 encoders; heading 98 % from the IMU's gyro and 2 % from the
+  encoders. Skid steering scrubs the wheels sideways in a turn, so the encoders over-count turns by a floor-dependent
+  factor (1.5x assumed). The gyro's offset is re-learnt whenever the robot stands still: **keep it still for a
+  second after start-up.**
+- **Moves:** `go` ramps up at 0.5 m/s², cruises, ramps down to arrive at 0 speed, and steers to hold the start
+  heading; `turn` does the same on the heading. Both finish on position (5 mm, 1.5 deg), never on time.
+- **Simulated square (host test, 50 cm sides, 4 turns):** with the gyro the robot ends 2 mm from its start and
+  0.3 deg off; on encoders only it ends 250 mm away and 39 deg off, because the simulated floor skids 1.7x while
+  the firmware assumes 1.5x. Plant numbers are Assumptions until CP-9 on a real floor.
+- **Laser sensors:** at start the firmware holds sensors 1 and 2 off (GPIO 0 and 3 pulled low), gives each sensor
+  its own address in turn (0x2A front, 0x2B front-left, 0x29 front-right) and then only reads a sensor when it has a
+  new result, so the scan never waits. A median of 3 readings ignores single bad echoes.
+- **Host tests on Windows:** see [`firmware/tools/zigcc/README.md`](../../firmware/tools/zigcc/README.md).

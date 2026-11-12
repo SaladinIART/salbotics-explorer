@@ -104,6 +104,42 @@ void test_line_pack_commands() {
   TEST_ASSERT_NOT_NULL(strstr(help_text(), "lgo <speed>"));
 }
 
+void test_closed_loop_commands() {
+  Command c = parse_command("go 50");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kGo);
+  TEST_ASSERT_EQUAL_FLOAT(50.0f, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(50.0f, c.b);          // default speed
+  c = parse_command("GO -20 30");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kGo);
+  TEST_ASSERT_EQUAL_FLOAT(-20.0f, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(30.0f, c.b);
+  TEST_ASSERT_TRUE(parse_command("go 0").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("go 400").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("go 50 5").cmd == Cmd::kBadArgs);
+  c = parse_command("turn -90");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kTurn);
+  TEST_ASSERT_EQUAL_FLOAT(-90.0f, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(40.0f, c.b);
+  TEST_ASSERT_TRUE(parse_command("turn 800").cmd == Cmd::kBadArgs);
+  c = parse_command("square 50");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kSquare);
+  TEST_ASSERT_TRUE(parse_command("square 5").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("pose").cmd == Cmd::kPose);
+  TEST_ASSERT_TRUE(parse_command("home").cmd == Cmd::kHome);
+  TEST_ASSERT_TRUE(parse_command("laser").cmd == Cmd::kLaser);
+  c = parse_command("obst off");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kObstacle);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, parse_command("obst on").a);
+  TEST_ASSERT_TRUE(parse_command("obst maybe").cmd == Cmd::kBadArgs);
+  c = parse_command("spid 0.02 0.2");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kSpeedPid);
+  TEST_ASSERT_TRUE(parse_command("spid 2 0.2").cmd == Cmd::kBadArgs);
+  const char* const words[] = {"go <cm>", "turn <deg>", "square <cm>", "pose", "home", "laser", "obst <on|off>",
+                               "spid <kp>"};
+  for (const char* w : words) TEST_ASSERT_NOT_NULL_MESSAGE(strstr(help_text(), w), w);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_empty_line_is_stop);
@@ -115,5 +151,6 @@ int main(int, char**) {
   RUN_TEST(test_line_reader_handles_cr_lf_without_extra_stop);
   RUN_TEST(test_help_lists_every_command);
   RUN_TEST(test_line_pack_commands);
+  RUN_TEST(test_closed_loop_commands);
   return UNITY_END();
 }

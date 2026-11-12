@@ -233,7 +233,7 @@ Switch off after step 6.
    `pio device monitor -d firmware -e rover`.
 3. Expected on the screen, with the battery switch **off**:
    ```
-   Salbotics rover base, firmware CP-7. Type help.
+   Salbotics rover base, firmware CP-P6. Type help.
    Battery: no battery (USB power only) (0.xx V)
    ```
    The buzzer beeps once at start.

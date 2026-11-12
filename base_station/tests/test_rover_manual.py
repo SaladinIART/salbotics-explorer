@@ -92,7 +92,7 @@ def test_console_commands_exist():
 
 
 @pytest.mark.parametrize("message", [
-    "Salbotics rover base, firmware CP-7. Type help.", "Battery: %s", "STOP: %s", "stop command",
+    "Salbotics rover base, firmware CP-P6. Type help.", "Battery: %s", "STOP: %s", "stop command",
     "link lost (no rc command for 300 ms)", "SELF-TEST %s: %d of %d checks passed", "Motors off: battery",
     "Saved: %.1f counts per wheel turn", "Not saved"])
 def test_quoted_firmware_messages_exist(message):
