@@ -107,7 +107,9 @@ float g_sketch_v[kWheels] = {};
 int g_move_result = 0;                 // 0 none, 1 running, 2 done, 3 stopped or refused
 uint32_t g_serial_log_ms = 0, g_last_serial_log = 0;
 bool g_serial_log_header = false;
-bool g_hold = false;                   // a person pressed STOP: the sketch's moves stay refused until `resume`
+bool g_hold = false;
+bool g_vel = false;                    // `vel` (ROS 2 cmd_vel) running: closed-loop wheel speeds
+float g_vel_v = 0.0f, g_vel_w = 0.0f;                   // a person pressed STOP: the sketch's moves stay refused until `resume`
 
 // --- Phone dashboard (CP-P7) ---
 char g_ssid[17] = "", g_wifi_pass[33] = "";
@@ -206,6 +208,7 @@ void write_motor(int w, float duty) {
 void all_stop(const char* why) {
   if (g_plan.active() || g_square_left > 0) g_move_result = 3;
   g_sketch_drive = false;
+  g_vel = false;
   g_guard.stop();
   g_remote = false;
   g_plan.stop();
@@ -616,7 +619,7 @@ void handle_phone(const web::Incoming& m) {
 uint8_t mode_code() {
   if (g_test.running() || g_test_at) return 5;
   if (g_line_mode != LineMode::kOff) return 4;
-  if (g_plan.active()) return 3;
+  if (g_plan.active() || g_vel) return 3;
   if (g_guard.allowed(millis())) return g_remote ? 2 : 1;
   return 0;
 }
@@ -657,6 +660,8 @@ void telemetry(uint32_t now) {
   t.x = g_odo.pose().x;
   t.y = g_odo.pose().y;
   t.th = g_odo.pose().th;
+  t.vx = g_odo.speed_mps();
+  t.wz = g_imu_ok ? g_gyro : 0.0f;
   if (g_line_present && g_line_cal_ok) {
     float n[kLineSensors];
     for (int i = 0; i < kLineSensors; ++i) n[i] = g_line_cal[i].normalise(g_line_raw[i]);
@@ -738,6 +743,20 @@ void handle_line(const char* line) {
       Serial.println("Starting in 3 s. Press Enter to cancel at any time.");
       g_test_at = millis() + kTestDelayMs;
       if (g_test_at == 0) g_test_at = 1;
+      break;
+    case Cmd::kVelocity:
+      if (!g_batt.motors_allowed()) {
+        Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
+        break;
+      }
+      if (!g_vel)
+        for (WheelSpeedPid& p : g_pid) p.reset();
+      g_vel = c.a != 0.0f || c.b != 0.0f;
+      g_vel_v = c.a;
+      g_vel_w = c.b;
+      g_remote = true;                 // a silent link stops it like rc
+      if (g_vel) g_guard.command(millis(), c.ms);
+      else all_stop(nullptr);
       break;
     case Cmd::kDrive:
     case Cmd::kRemote: {
@@ -907,8 +926,23 @@ void scan(uint32_t now, float dt_s) {
     }
     if (g_line_mode != LineMode::kOff) line_scan(now, dt_s);
     float move_v[kWheels] = {};
-    const bool closed = g_plan.active();
-    if (closed) move_scan(now, dt_s, move_v);
+    const bool closed = g_plan.active() || g_vel;
+    if (g_plan.active()) {
+      move_scan(now, dt_s, move_v);
+    } else if (g_vel && g_guard.allowed(now)) {
+      if (g_obstacle_on && any_tof() && g_vel_v > 0.0f) {
+        const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true);
+        if (k >= 0) {
+          char why[64];
+          snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_tof_mm[k], tof_name(k));
+          all_stop(why);
+          beep(2, 100);
+        }
+      }
+      float l, r;
+      twist_to_wheels(g_vel_v, g_vel_w, &l, &r);
+      for (int w = 0; w < kWheels; ++w) move_v[w] = g_pid[w].step(mps_to_rpm(is_left(w) ? l : r), g_rpm[w], dt_s);
+    }
     // Open-loop drive / rc forward: the obstacle stop applies too (FYP Pro)
     if (!closed && g_obstacle_on && any_tof() && g_guard.allowed(now) && g_line_mode == LineMode::kOff &&
         g_target_v[kFL] + g_target_v[kFR] > 0.5f) {
@@ -929,7 +963,7 @@ void scan(uint32_t now, float dt_s) {
       }
     }
     if (moving)
-      for (int w = 0; w < kWheels; ++w) volts[w] = closed && g_plan.active() ? move_v[w] : g_target_v[w];
+      for (int w = 0; w < kWheels; ++w) volts[w] = closed && (g_plan.active() || g_vel) ? move_v[w] : g_target_v[w];
   }
 
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it

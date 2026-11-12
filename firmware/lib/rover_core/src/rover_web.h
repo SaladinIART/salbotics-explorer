@@ -80,7 +80,7 @@ inline bool web_allowed(Cmd c) {
   switch (c) {
     case Cmd::kStop: case Cmd::kRemote: case Cmd::kGo: case Cmd::kTurn: case Cmd::kSquare: case Cmd::kHome:
     case Cmd::kZero: case Cmd::kObstacle: case Cmd::kSpeedPid: case Cmd::kLinePid: case Cmd::kLineGo:
-    case Cmd::kLineCal: case Cmd::kResume:
+    case Cmd::kLineCal: case Cmd::kResume: case Cmd::kVelocity:
       return true;
     default:
       return false;
@@ -95,6 +95,7 @@ struct Telemetry {
   const char* mode = "idle";        // idle, drive, remote, move, line, test
   float rpm[kWheels] = {};
   float x = 0, y = 0, th = 0;       // m, m, rad
+  float vx = 0, wz = 0;             // forward speed m/s, yaw rate rad/s (CP-P9: ROS 2 odometry and IMU)
   bool line_ok = false;
   float line_mm = 0.0f;             // line position, valid when line_ok
   bool tof_ok = false;
@@ -128,10 +129,11 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
   else snprintf(tof, sizeof tof, "null");
   int n = snprintf(p, end - p,
                    "{\"t\":%lu,\"v\":%.2f,\"rpm\":[%.0f,%.0f,%.0f,%.0f],\"x\":%.3f,\"y\":%.3f,\"th\":%.1f,"
+                   "\"vx\":%.3f,\"wz\":%.3f,"
                    "\"line\":%s,\"tof\":%s,\"imu\":%d,\"obst\":%d,\"spid\":[%.3f,%.3f],"
                    "\"lpid\":[%.2f,%.2f,%.2f],\"you\":%d,\"taken\":%d,\"nid\":%lu,\"batt\":",
                    (unsigned long)t.t_ms, t.batt_v, t.rpm[0], t.rpm[1], t.rpm[2], t.rpm[3], t.x, t.y,
-                   t.th * 180.0f / (float)M_PI, line, tof, t.imu ? 1 : 0, t.obstacle_on ? 1 : 0, t.spid[0], t.spid[1],
+                   t.th * 180.0f / (float)M_PI, t.vx, t.wz, line, tof, t.imu ? 1 : 0, t.obstacle_on ? 1 : 0, t.spid[0], t.spid[1],
                    t.lpid[0], t.lpid[1], t.lpid[2], you_drive ? 1 : 0, someone_drives ? 1 : 0,
                    (unsigned long)t.note_id);
   if (n < 0 || n >= end - p) return 0;

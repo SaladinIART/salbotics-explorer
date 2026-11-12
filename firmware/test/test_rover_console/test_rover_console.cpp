@@ -156,6 +156,17 @@ void test_wifi_commands_keep_the_password_case() {
   TEST_ASSERT_NOT_NULL(strstr(help_text(), "resume"));
 }
 
+void test_vel_command_for_ros2() {
+  Command c = parse_command("vel 0.25 -0.5");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kVelocity);
+  TEST_ASSERT_EQUAL_FLOAT(0.25f, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(-0.5f, c.b);
+  TEST_ASSERT_EQUAL_UINT32(kRemoteHoldMs, c.ms);          // must repeat like rc, or the robot stops
+  TEST_ASSERT_TRUE(parse_command("vel 2 0").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("vel 0.2").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_NOT_NULL(strstr(help_text(), "vel <m/s> <rad/s>"));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_empty_line_is_stop);
@@ -169,5 +180,6 @@ int main(int, char**) {
   RUN_TEST(test_line_pack_commands);
   RUN_TEST(test_closed_loop_commands);
   RUN_TEST(test_wifi_commands_keep_the_password_case);
+  RUN_TEST(test_vel_command_for_ros2);
   return UNITY_END();
 }

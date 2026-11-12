@@ -36,6 +36,7 @@ enum class Cmd : uint8_t {
   kSpeedPid, // spid <kp> <ki>        wheel speed gains (saved)
   kWifi,     // wifi [on|off|pass <p>]  phone dashboard hotspot (CP-P7)
   kResume,   // resume                 let a student program move the robot again after STOP (CP-P8)
+  kVelocity, // vel <m/s> <rad/s>      ROS 2 cmd_vel: closed-loop speed, must repeat within 300 ms (CP-P9)
   kUnknown,
   kBadArgs,
 };
@@ -58,6 +59,7 @@ inline const char* help_text() {
          "  drive <speed> <turn> [ms] drive, -100..100 %, default 1000 ms, max 5000 ms\n"
          "  motor <fl|rl|fr|rr> <percent> [ms]   one motor only\n"
          "  rc <speed> <turn>         remote drive: stops if not repeated within 300 ms\n"
+         "  vel <m/s> <rad/s>         speed control (ROS 2 cmd_vel): + = forward / left; repeat within 300 ms\n"
          "  zero                      encoder totals to 0\n"
          "  cal <fl|rl|fr|rr> <turns> after zero, turn that wheel by hand, then save counts per turn\n"
          "  stop\n"
@@ -153,6 +155,12 @@ inline Command parse_command(const char* line) {
     c.ms = kRemoteHoldMs;
     if (nt != 3 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) ||
         !detail::in_pct(c.a) || !detail::in_pct(c.b))
+      return bad();
+  } else if (!strcmp(w, "vel")) {
+    c.cmd = Cmd::kVelocity;
+    c.ms = kRemoteHoldMs;
+    if (nt != 3 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) || fabsf(c.a) > 1.0f ||
+        fabsf(c.b) > 6.0f)
       return bad();
   } else if (!strcmp(w, "cal")) {
     c.cmd = Cmd::kCal;

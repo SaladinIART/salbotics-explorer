@@ -252,6 +252,19 @@ void test_stuck_wheel_times_out() {
   TEST_ASSERT_TRUE(t > 4000 && t < 7000);     // 2 x the 2.3 s plan + 2 s
 }
 
+void test_twist_to_wheels() {
+  float l, r;
+  twist_to_wheels(0.2f, 0.0f, &l, &r);
+  TEST_ASSERT_EQUAL_FLOAT(0.2f, l);
+  TEST_ASSERT_EQUAL_FLOAT(0.2f, r);
+  twist_to_wheels(0.0f, 1.0f, &l, &r);                        // turn left on the spot: right side forward
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, -0.5f * kTrackM * kSkidTrackFactor, l);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.5f * kTrackM * kSkidTrackFactor, r);
+  twist_to_wheels(1.0f, 2.0f, &l, &r);                        // too fast: scaled, same turn radius
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, max_wheel_mps(), fmaxf(fabsf(l), fabsf(r)));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, (1.0f + 0.3f) / (1.0f - 0.3f), r / l);   // half = 2 x 0.2 x 1.5 / 2 = 0.3
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_pid_reaches_and_holds_a_wheel_speed);
@@ -263,5 +276,6 @@ int main(int, char**) {
   RUN_TEST(test_square_drive_closes_with_the_gyro);
   RUN_TEST(test_square_without_gyro_turns_wrong);
   RUN_TEST(test_stuck_wheel_times_out);
+  RUN_TEST(test_twist_to_wheels);
   return UNITY_END();
 }

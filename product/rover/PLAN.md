@@ -476,8 +476,17 @@ body changes are fixed.
   (Docker agent); CI build; one test on hardware at CP-9.
 - Recommended model: opus-4-7 medium
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-13), with the owner's change of approach (grill): no micro-ROS on the ESP32 (its PlatformIO
+  build needs Linux, about 200 KB more firmware and a second network protocol). Instead a ROS 2 bridge node on
+  the laptop (`ros2/salbotics_robot_bridge`, ament_python, Jazzy) talks to the robot over the dashboard WebSocket;
+  the laptop joins the robot's hotspot. Firmware: new `vel <m/s> <rad/s>` (closed-loop wheel speeds via
+  `twist_to_wheels`, 300 ms hold, obstacle stop) and `vx` / `wz` in the telemetry. Topics: /cmd_vel (held 0.5 s
+  then one stop), /odom + TF, /imu/data, 3 x /range, /battery_state, /robot/note, static TF for the sensors from
+  the CAD. Dockerfile (ros:jazzy-ros-base + teleop), guide [`ROS2.md`](ROS2.md), CI job builds the package in the
+  ROS 2 container. Tests: 7 in `test_ros2_bridge.py` (constants vs firmware, hold logic, telemetry keys, laser
+  frames vs CAD), host tests for `vel` and twist; node smoke-tested with stand-in ROS modules. Not run with real
+  ROS 2 here (no Docker on this PC); CI not run (not pushed); hardware checklist in ROS2.md for CP-9.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-P10: Wiring and mechanical assembly manuals
 - Goal: the owner's 2026-11-11 request: complete electrical and mechanical assembly manuals for the new build.

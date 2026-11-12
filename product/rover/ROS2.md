@@ -1,0 +1,93 @@
+# ROS 2 with the Salbotics robot (CP-P9, D-023)
+
+The robot appears on your laptop as standard ROS 2 topics, so ROS tools (teleop, RViz, Nav2 experiments, your own
+nodes) work with it. A small bridge node runs on the laptop and talks to the robot over the same Wi-Fi link as the
+phone dashboard (owner's choice: no ROS code on the robot's chip, nothing to set up on the robot).
+
+Status: **concept, not run on a robot yet.** The bridge's logic is tested on the desk and its ROS 2 build runs in CI;
+the first test on hardware is part of CP-9 (checklist at the end).
+
+## What you get
+
+| Topic | Type | Direction | Notes |
+|---|---|---|---|
+| `/cmd_vel` | `geometry_msgs/Twist` | laptop -> robot | `linear.x` m/s (max about 0.59), `angular.z` rad/s (+ = left). Held 0.5 s after the last message, then stop |
+| `/odom` | `nav_msgs/Odometry` | robot -> laptop | 10 Hz; pose from encoders + gyro, speed and yaw rate |
+| TF `odom -> base_link` | | robot -> laptop | `base_link` = body centre on the floor; x forward, y left, z up |
+| `/imu/data` | `sensor_msgs/Imu` | robot -> laptop | heading and yaw rate (roll, pitch and acceleration not sent) |
+| `/range/front`, `/range/front_left`, `/range/front_right` | `sensor_msgs/Range` | robot -> laptop | FYP Pro laser sensors; `inf` = nothing within 1.2 m |
+| `/battery_state` | `sensor_msgs/BatteryState` | robot -> laptop | volts and a rough % |
+| `/robot/note` | `std_msgs/String` | robot -> laptop | stop reasons and move results |
+| Static TF `base_link -> laser_*`, `imu_link` | | | sensor positions from the CAD |
+
+## 1. Connect
+
+1. Switch the robot on. Its Serial Monitor (or the sticker) gives the Wi-Fi name `Salbotics-XXXX` and password.
+2. Join that Wi-Fi on the laptop. The laptop has no internet while it is connected (use a cable or a second Wi-Fi
+   adapter if you need both).
+3. Check: open `http://192.168.4.1` in a browser. The phone dashboard should load.
+
+## 2a. Run it with Docker (any laptop, no ROS install)
+
+Install Docker (Docker Desktop on Windows or macOS). In this repo:
+
+```bash
+docker build -t salbotics-ros2 ros2
+```
+
+Build it once while the laptop still has internet (before joining the robot's Wi-Fi).
+
+```bash
+docker run -it --rm --name salbotics salbotics-ros2
+```
+
+The bridge starts and prints `connected; asking for control`. In a second terminal, drive with the keyboard:
+
+```bash
+docker exec -it salbotics bash -ic "ros2 run teleop_twist_keyboard teleop_twist_keyboard"
+```
+
+And watch the robot:
+
+```bash
+docker exec -it salbotics bash -ic "ros2 topic echo /odom"
+```
+
+On Linux, add `--network host` to `docker run` so ROS nodes outside the container (RViz) see the topics too.
+
+## 2b. Run it on Ubuntu 24.04 with ROS 2 Jazzy installed (also WSL2)
+
+```bash
+sudo apt install python3-websocket ros-jazzy-teleop-twist-keyboard
+mkdir -p ~/salbotics_ws/src && cp -r ros2/salbotics_robot_bridge ~/salbotics_ws/src/
+cd ~/salbotics_ws && colcon build && source install/setup.bash
+ros2 launch salbotics_robot_bridge bridge.launch.py
+```
+
+RViz: fixed frame `odom`, add Odometry (`/odom`), Range (the three `/range/...`) and TF.
+
+## Safety
+
+- Every `/cmd_vel` is repeated for 0.5 s, then the bridge sends one stop. Keyboard teleop sends a message per key
+  press, so the robot stops half a second after you let go.
+- If the bridge, the laptop or the Wi-Fi link dies, the robot stops by itself within 300 ms.
+- The obstacle stop (FYP Pro) and the battery cut-off stay on. Any phone's STOP button still works.
+- One driver at a time: if a phone already has control, the bridge only listens and warns
+  `another phone has control`. Tap **Release control** on the phone.
+
+## Faults
+
+| You see | Likely cause | Fix |
+|---|---|---|
+| `link to the robot closed; retrying` again and again | laptop not on the robot's Wi-Fi, or the robot's Wi-Fi is off | join `Salbotics-XXXX`; type `wifi` in the robot's Serial Monitor |
+| Topics appear but the robot does not move | another phone has control, or the robot stopped after STOP / obstacle / battery | release control on the phone; read `/robot/note` |
+| Robot moves in jerks with teleop | key repeat slower than 0.5 s | raise `cmd_timeout` (`ros2 launch ... cmd_timeout:=1.0`) |
+| Turns are a bit wrong in `/odom` without the IMU | skid steering: the encoders over-count turns | fit the IMU (FYP Pro) |
+
+## Hardware test (CP-9)
+
+1. Bridge connects, `/odom`, `/battery_state` publish at about 10 Hz (`ros2 topic hz /odom`).
+2. Teleop forward 1 m: `/odom` x within 3 cm of a tape measure.
+3. Unplug the laptop's Wi-Fi while driving: the robot stops within 0.3 s.
+4. Hand in front of the front laser: `/range/front` drops below 0.3 m.
+5. Phone has control: bridge warns and the robot ignores `/cmd_vel`.

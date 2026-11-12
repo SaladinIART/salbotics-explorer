@@ -27,6 +27,7 @@ With the battery switch off, the board runs from USB: the console works, the mot
 | `drive <speed> <turn> [ms]` | drive, -100..100 % of 7.2 V; turn > 0 turns right; runs 1,000 ms by default, 5,000 ms at most |
 | `motor <fl\|rl\|fr\|rr> <percent> [ms]` | one motor only |
 | `rc <speed> <turn>` | for a program or remote: stops if the next `rc` does not arrive within 300 ms |
+| `vel <m/s> <rad/s>` | speed control for ROS 2 (`/cmd_vel`): forward m/s, turn rad/s (+ = left); like `rc`, stops if not repeated within 300 ms ([ROS2.md](ROS2.md)) |
 | `zero` | encoder totals to 0 |
 | `cal <wheel> <turns>` | counts per wheel turn from a hand turn (below), saved in the board |
 | `stop` | stop |

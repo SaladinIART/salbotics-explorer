@@ -73,6 +73,7 @@ void test_phones_cannot_run_bench_only_commands() {
   TEST_ASSERT_FALSE(web_allowed(parse_command("cal fl 10").cmd));
   TEST_ASSERT_FALSE(web_allowed(parse_command("wifi pass abcdefgh").cmd));
   TEST_ASSERT_FALSE(web_allowed(parse_command("go 0").cmd));      // bad numbers
+  TEST_ASSERT_TRUE(web_allowed(parse_command("vel 0.2 0.5").cmd));  // the ROS 2 bridge drives with vel
 }
 
 void test_telemetry_json() {
@@ -96,6 +97,7 @@ void test_telemetry_json() {
   TEST_ASSERT_EQUAL_CHAR('}', buf[n - 1]);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"t\":12345,\"v\":7.84,\"rpm\":[101,0,0,0]"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"th\":90.0"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"vx\":0.000,\"wz\":0.000"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"line\":null"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"tof\":[0,0,250]"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"you\":1,\"taken\":1,\"nid\":3"));

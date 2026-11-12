@@ -18,6 +18,20 @@ constexpr float kHeadingKp = 4.0f;             // go: rad/s of correction per ra
 constexpr float kMinMps = 0.04f;               // creep speed at the end of a move (the motor needs some speed)
 constexpr float kMinTurnRadS = 0.35f;
 
+// ROS 2 style velocity (forward m/s, turn rad/s, + = left) -> left and right wheel surface speeds (m/s). If a side
+// would exceed the top wheel speed, both are scaled down together so the turn radius is kept.
+inline void twist_to_wheels(float v, float w, float* left, float* right) {
+  const float half = 0.5f * w * kTrackM * kSkidTrackFactor;
+  float l = v - half, r = v + half;
+  const float m = fmaxf(fabsf(l), fabsf(r)), top = max_wheel_mps();
+  if (m > top) {
+    l *= top / m;
+    r *= top / m;
+  }
+  *left = l;
+  *right = r;
+}
+
 class MotionPlanner {
  public:
   enum class Kind : uint8_t { kNone, kGo, kTurn };
