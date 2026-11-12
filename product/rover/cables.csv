@@ -1,0 +1,71 @@
+tag,length_mm,awg,signal,colour,end_a,end_a_pin,end_b,end_b_pin
+BAT,300,18,BAT+,red,J1 battery plug (right edge),BAT+,protection board P+ / P-,P+
+BAT,300,18,BAT-,black,J1 battery plug (right edge),BAT-,protection board P+ / P-,P-
+SW,350,18,BAT_FUSED,red,J2 switch terminal,IN,rocker switch (rear flange),switch terminal 1
+SW,350,18,VBAT,"red, white tag",J2 switch terminal,OUT,rocker switch (rear flange),switch terminal 2
+PWR-L,200,18,VB+,red,J3 driver supply,VB+,left MDD3A VB+ / VB- terminals,VB+
+PWR-L,200,18,VB-,black,J3 driver supply,VB-,left MDD3A VB+ / VB- terminals,VB-
+PWR-R,200,18,VB+,red,J4 driver supply,VB+,right MDD3A VB+ / VB- terminals,VB+
+PWR-R,200,18,VB-,black,J4 driver supply,VB-,right MDD3A VB+ / VB- terminals,VB-
+SIG-L,150,26,M1A,orange (red tag),J5 JST-XH 6P,M1A,left MDD3A input pins (M1A M1B 5VO GND M2A M2B),M1A
+SIG-L,150,26,M1B,yellow,J5 JST-XH 6P,M1B,left MDD3A input pins (M1A M1B 5VO GND M2A M2B),M1B
+SIG-L,150,26,GND,black,J5 JST-XH 6P,GND,left MDD3A input pins (M1A M1B 5VO GND M2A M2B),GND
+SIG-L,150,26,M2A,green,J5 JST-XH 6P,M2A,left MDD3A input pins (M1A M1B 5VO GND M2A M2B),M2A
+SIG-L,150,26,M2B,blue,J5 JST-XH 6P,M2B,left MDD3A input pins (M1A M1B 5VO GND M2A M2B),M2B
+SIG-R,150,26,M1A,orange (red tag),J6 JST-XH 6P,M1A,right MDD3A input pins (M1A M1B 5VO GND M2A M2B),M1A
+SIG-R,150,26,M1B,yellow,J6 JST-XH 6P,M1B,right MDD3A input pins (M1A M1B 5VO GND M2A M2B),M1B
+SIG-R,150,26,GND,black,J6 JST-XH 6P,GND,right MDD3A input pins (M1A M1B 5VO GND M2A M2B),GND
+SIG-R,150,26,M2A,green,J6 JST-XH 6P,M2A,right MDD3A input pins (M1A M1B 5VO GND M2A M2B),M2A
+SIG-R,150,26,M2B,blue,J6 JST-XH 6P,M2B,right MDD3A input pins (M1A M1B 5VO GND M2A M2B),M2B
+MOT-FL,300,24,GND,black,J9 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M1A / M1B),GND,FL motor's 6-pin plug,GND
+MOT-FL,300,24,3V3,blue,J9 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M1A / M1B),3V3,FL motor's 6-pin plug,3V3 (encoder VCC)
+MOT-FL,300,24,A,yellow,J9 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M1A / M1B),A,FL motor's 6-pin plug,C1
+MOT-FL,300,24,B,green,J9 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M1A / M1B),B,FL motor's 6-pin plug,C2
+MOT-FL,300,24,M1A,red,J9 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M1A / M1B),MDD3A M1A,FL motor's 6-pin plug,M1
+MOT-FL,300,24,M1B,white,J9 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M1A / M1B),MDD3A M1B,FL motor's 6-pin plug,M2
+MOT-RL,300,24,GND,black,J10 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M2A / M2B),GND,RL motor's 6-pin plug,GND
+MOT-RL,300,24,3V3,blue,J10 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M2A / M2B),3V3,RL motor's 6-pin plug,3V3 (encoder VCC)
+MOT-RL,300,24,A,yellow,J10 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M2A / M2B),A,RL motor's 6-pin plug,C1
+MOT-RL,300,24,B,green,J10 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M2A / M2B),B,RL motor's 6-pin plug,C2
+MOT-RL,300,24,M2A,red,J10 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M2A / M2B),MDD3A M2A,RL motor's 6-pin plug,M1
+MOT-RL,300,24,M2B,white,J10 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M2A / M2B),MDD3A M2B,RL motor's 6-pin plug,M2
+MOT-FR,300,24,GND,black,J11 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M1A / M1B),GND,FR motor's 6-pin plug,GND
+MOT-FR,300,24,3V3,blue,J11 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M1A / M1B),3V3,FR motor's 6-pin plug,3V3 (encoder VCC)
+MOT-FR,300,24,A,yellow,J11 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M1A / M1B),A,FR motor's 6-pin plug,C1
+MOT-FR,300,24,B,green,J11 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M1A / M1B),B,FR motor's 6-pin plug,C2
+MOT-FR,300,24,M1A,red,J11 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M1A / M1B),MDD3A M1A,FR motor's 6-pin plug,M1
+MOT-FR,300,24,M1B,white,J11 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M1A / M1B),MDD3A M1B,FR motor's 6-pin plug,M2
+MOT-RR,300,24,GND,black,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B),GND,RR motor's 6-pin plug,GND
+MOT-RR,300,24,3V3,blue,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B),3V3,RR motor's 6-pin plug,3V3 (encoder VCC)
+MOT-RR,300,24,A,yellow,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B),A,RR motor's 6-pin plug,C1
+MOT-RR,300,24,B,green,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B),B,RR motor's 6-pin plug,C2
+MOT-RR,300,24,M2A,red,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B),MDD3A M2A,RR motor's 6-pin plug,M1
+MOT-RR,300,24,M2B,white,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B),MDD3A M2B,RR motor's 6-pin plug,M2
+IMU,200,26,GND,black,J13 JST-XH 4P,GND,GY-521 header (VCC GND SCL SDA ...),GND
+IMU,200,26,3V3,red,J13 JST-XH 4P,3V3,GY-521 header (VCC GND SCL SDA ...),VCC
+IMU,200,26,SDA,blue,J13 JST-XH 4P,SDA,GY-521 header (VCC GND SCL SDA ...),SDA
+IMU,200,26,SCL,yellow,J13 JST-XH 4P,SCL,GY-521 header (VCC GND SCL SDA ...),SCL
+LAS-FL,150,26,GND,black,J15 JST-XH 5P,GND,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",GND
+LAS-FL,150,26,3V3,red,J15 JST-XH 5P,3V3,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",VIN
+LAS-FL,150,26,SDA,blue,J15 JST-XH 5P,SDA,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",SDA
+LAS-FL,150,26,SCL,yellow,J15 JST-XH 5P,SCL,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",SCL
+LAS-FL,150,26,XSHUT,white,J15 JST-XH 5P,XSHUT,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",XSHUT
+LAS-FR,150,26,GND,black,J16 JST-XH 5P,GND,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",GND
+LAS-FR,150,26,3V3,red,J16 JST-XH 5P,3V3,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",VIN
+LAS-FR,150,26,SDA,blue,J16 JST-XH 5P,SDA,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",SDA
+LAS-FR,150,26,SCL,yellow,J16 JST-XH 5P,SCL,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",SCL
+LAS-FR,150,26,XSHUT,white,J16 JST-XH 5P,XSHUT,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",XSHUT
+LAS-F,150,26,GND,black,J17 JST-XH 5P,GND,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",GND
+LAS-F,150,26,3V3,red,J17 JST-XH 5P,3V3,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",VIN
+LAS-F,150,26,SDA,blue,J17 JST-XH 5P,SDA,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",SDA
+LAS-F,150,26,SCL,yellow,J17 JST-XH 5P,SCL,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",SCL
+LAS-F,150,26,XSHUT,white,J17 JST-XH 5P,XSHUT,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",XSHUT
+PACK,250,28,VBAT_PACK,ribbon,J18 box header 2x6,VBAT_PACK,the pack's own board,see the pack
+PACK,250,28,GND,ribbon,J18 box header 2x6,GND,the pack's own board,see the pack
+PACK,250,28,5V,ribbon,J18 box header 2x6,5V,the pack's own board,see the pack
+PACK,250,28,3V3,ribbon,J18 box header 2x6,3V3,the pack's own board,see the pack
+PACK,250,28,SDA,ribbon,J18 box header 2x6,SDA,the pack's own board,see the pack
+PACK,250,28,SCL,ribbon,J18 box header 2x6,SCL,the pack's own board,see the pack
+PACK,250,28,GPIO41,ribbon,J18 box header 2x6,GPIO41,the pack's own board,see the pack
+PACK,250,28,GPIO42,ribbon,J18 box header 2x6,GPIO42,the pack's own board,see the pack
+PACK,250,28,GPIO47,ribbon,J18 box header 2x6,GPIO47,the pack's own board,see the pack

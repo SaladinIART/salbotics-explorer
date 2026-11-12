@@ -77,18 +77,18 @@ needs 4.42 kg·cm of torque per motor (sizing re-run with the CAD mass); the mot
 4. **Check the height:** robot on a flat table, ruler from the table to the sensor heads: **6.4 mm** (CAD). The
    module works from about 5 to 10 mm; bend nothing, add a washer under the module if it is too low.
 
-### Wiring (pack header on the deck)
+### Wiring (pack header J18 on the carrier, `PACK` ribbon)
 
 | From | To |
 |---|---|
 | each module VCC | 3.3 V (never 5 V: the ADS1115 runs on 3.3 V) |
 | each module GND | GND |
 | module 0 (leftmost) AO, module 1 AO, module 2 AO, module 3 AO | ADS1115 A0, A1, A2, A3 |
-| ADS1115 VDD, GND | pack header 3.3 V, GND |
-| ADS1115 SDA, SCL | pack header SDA (GPIO 39), SCL (GPIO 40) |
+| ADS1115 VDD, GND | `PACK` ribbon pin 6 (3.3 V), pin 3 or 4 (GND) |
+| ADS1115 SDA, SCL | `PACK` ribbon pin 7 SDA (GPIO 39), pin 8 SCL (GPIO 40) |
 | ADS1115 ADDR | GND (address 0x48) |
 
-Leave each module's DO pin unconnected.
+Leave each module's DO pin unconnected. The ribbon's red stripe marks pin 1; the full pack header pin list is in [`WIRING.md`](../WIRING.md).
 
 Restart the robot with the USB cable in. Expected new line at start:
 `Line pack found (ADS1115 at 0x48), not calibrated: put it on the track and type lcal.`

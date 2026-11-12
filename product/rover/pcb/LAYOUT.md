@@ -29,7 +29,7 @@ Ground returns through the bottom-layer pour; no signal tracks may cross the pow
 
 ## Checks
 
-- KiCad 10 DRC: **0 errors, 0 unconnected**. Warnings (silkscreen only): silk_edge_clearance 1, silk_over_copper 4, silk_overlap 33.
+- KiCad 10 DRC: **0 errors, 0 unconnected**. Warnings (silkscreen only): silk_edge_clearance 1, silk_over_copper 4, silk_overlap 20.
 - Routed by Freerouting 1.9.0 (`fab/freerouting.log`), power tracks locked, then ground poured.
 - `base_station/tests/test_rover_layout.py` checks the grid holes, the deck fit, the copper widths, the DRC report and that these files are current.
 

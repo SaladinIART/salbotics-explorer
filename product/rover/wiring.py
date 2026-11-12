@@ -1,0 +1,268 @@
+"""Wiring manual and cable list for the robot with the carrier PCB (CP-P10, D-023).
+
+    python product/rover/wiring.py
+Writes product/rover/WIRING.md (the wiring manual) and product/rover/cables.csv (one row per wire, for making the
+pre-made cable set). Plugs and pin names come from pcb/carrier.py, positions from pcb/layout.py and the body CAD
+geometry, so the manual cannot drift from the board. Owner (CP-P10 grill): the cables come pre-made and labelled;
+crimping is an optional lesson.
+Cable lengths: Calculated along the route in the CAD (edges, through the deck's cable hole) + 60 mm slack, rounded
+up to 50 mm. Wire colours and the motor's and sensors' own pin orders are Assumptions: read the label on your part.
+"""
+import csv
+import io
+import json
+import math
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE / "pcb"))
+sys.path.insert(0, str(ROOT / "cad" / "rover"))
+import carrier as C  # noqa: E402
+import features as FT  # noqa: E402
+import layout as L  # noqa: E402
+
+DOC = HERE / "WIRING.md"
+CSV = HERE / "cables.csv"
+G = FT.geometry()
+SPEC = FT.SPEC
+Z_DECK_TOP = G["zd"] + G["t"]
+Z_CARRIER = Z_DECK_TOP + SPEC["two_deck"]["board_standoff_mm"] + 1.6
+Z_HOLE_TOP = Z_CARRIER + 8.0            # cables bend over the carrier's hole edge
+SLACK_MM = 60.0
+LASER = json.loads((ROOT / "cad" / "rover" / "out" / "laser_checks.json").read_text(encoding="utf-8"))["beams"]
+
+
+def plug(ref):
+    """Where a carrier plug sits (robot mm, on the carrier's top)."""
+    x, y, _rot, _ = L.PLACE[ref]
+    return (x, y, Z_CARRIER)
+
+
+def mdd3a(side, part):
+    """Left (MD1, y > 0) or right MDD3A: its screw terminals (front edge) or input pins (rear edge)."""
+    mx, my, _, _ = L.MDD3A_MOUNTS["MD1" if side == "L" else "MD2"]
+    z = Z_CARRIER + SPEC["two_deck"]["mdd3a_standoff_mm"] + 1.6
+    if part == "terminals":
+        return (mx + L.MDD3A_SIZE[0] / 2 - 4.0, my, z + 5.0)
+    return (mx - L.MDD3A_SIZE[0] / 2 + 3.3, my, z + 8.5)
+
+
+def motor_end(wheel):
+    """Cable exit of a motor: its encoder end, inside the body under the deck."""
+    sx = 1 if wheel[0] == "F" else -1
+    sy = 1 if wheel[1] == "L" else -1
+    return (sx * G["axle_x"], sy * (G["y_up_in"] - SPEC["drive"]["motor_length_with_encoder_mm"]), G["axle_z"])
+
+
+HOLE_LOW = (0.0, 0.0, G["zp"] + 20.0)    # under the deck's cable hole, between the decks
+HOLE_TOP = (0.0, 0.0, Z_HOLE_TOP)
+BMS = (-27.5, 46.0, G["zp"] + 4.0)
+SWITCH = (-G["hx"] + G["t"] + 7.5, -40.0, 37.0)
+IMU = (7.6, 14.0, G["zp"] + SPEC["imu_mount"]["standoff_mm"] + 1.6)
+
+
+def laser(name):
+    o = LASER[name]["origin"]
+    return (o[0], o[1], o[2])
+
+
+def route_mm(points):
+    """Cables run along edges: x, y and z moves add up (Manhattan)."""
+    return sum(abs(a[i] - b[i]) for a, b in zip(points, points[1:]) for i in range(3))
+
+
+def cut_length(points):
+    return int(math.ceil((route_mm(points) + SLACK_MM) / 50.0) * 50)
+
+
+# Each cable: tag (printed on both ends), what, end A (on the carrier unless noted), end B, wire gauge, and wires as
+# (signal, colour, pin name at end A, pin at end B). For carrier plugs, the pin names are carrier.py's.
+MOTOR_PINS = "M1, GND, C1, C2, 3V3, M2 (as printed on the JGA25-370 encoder board: Assumption, read yours)"
+
+
+def cables():
+    out = []
+
+    def add(tag, what, a_ref, a_desc, a_plug, b_desc, b_plug, awg, wires, route, note="", branch=None):
+        """branch: a second route (split cables): the cut length covers the longer leg."""
+        length = max(cut_length(route), cut_length(branch)) if branch else cut_length(route)
+        out.append({"tag": tag, "what": what, "a_ref": a_ref, "a_desc": a_desc, "a_plug": a_plug,
+                    "b_desc": b_desc, "b_plug": b_plug, "awg": awg, "wires": wires,
+                    "length_mm": length, "note": note})
+
+    add("BAT", "battery to the carrier", "J1", "J1 battery plug (right edge)", "XT30 female",
+        "protection board P+ / P-", "solder or screw terminal (board's own pads)", 18,
+        [("BAT+", "red", "BAT+", "P+"), ("BAT-", "black", "BAT-", "P-")],
+        [BMS, HOLE_LOW, HOLE_TOP, (plug("J1")[0], -L.BOARD["y1"] + 0.0 - 5.0, Z_CARRIER)])
+    add("SW", "power switch", "J2", "J2 switch terminal", "ferrules, 0.75 mm2", "rocker switch (rear flange)",
+        "6.3 mm female spade crimps (insulated)", 18,
+        [("BAT_FUSED", "red", "IN", "switch terminal 1"), ("VBAT", "red, white tag", "OUT", "switch terminal 2")],
+        [SWITCH, HOLE_LOW, HOLE_TOP, plug("J2")], "Switch must be rated 10 A DC or more.")
+    for side, ref in (("L", "J3"), ("R", "J4")):
+        add(f"PWR-{side}", f"{'left' if side == 'L' else 'right'} MDD3A power", ref, f"{ref} driver supply",
+            "ferrules, 0.75 mm2", f"{'left' if side == 'L' else 'right'} MDD3A VB+ / VB- terminals",
+            "ferrules, 0.75 mm2", 18, [("VB+", "red", "VB+", "VB+"), ("VB-", "black", "VB-", "VB-")],
+            [plug(ref), mdd3a(side, "terminals")])
+    for side, ref in (("L", "J5"), ("R", "J6")):
+        colours = {"M1A": "orange (red tag)", "M1B": "yellow", "5VO": "not fitted", "GND": "black", "M2A": "green",
+                   "M2B": "blue"}
+        add(f"SIG-{side}", f"{'left' if side == 'L' else 'right'} MDD3A control", ref, f"{ref} JST-XH 6P",
+            "JST-XH 6P housing", f"{'left' if side == 'L' else 'right'} MDD3A input pins (M1A M1B 5VO GND M2A M2B)",
+            "Dupont 1x6 female housing", 26,
+            [(p, colours[p], p, p) for p in C.MDD3A if p != "5VO"],
+            [plug(ref), mdd3a(side, "pins")],
+            "Position 3 (5VO) stays empty. The M1A end has a red tag: a cable turned round at the MDD3A would put "
+            "its 5 V output on ground.")
+    for code, drv, ch, enc in C.WHEELS:
+        side = "L" if drv == "J5" else "R"
+        trunk = [motor_end(code), HOLE_LOW, HOLE_TOP]
+        add(f"MOT-{code}", f"{code} motor: encoder to the carrier, power to the MDD3A", enc,
+            f"{enc} JST-XH 4P (encoder) + 2 ferrules ({'left' if side == 'L' else 'right'} MDD3A {ch}A / {ch}B)",
+            "JST-XH 4P housing + 2 ferrules 0.5 mm2", f"{code} motor's 6-pin plug", "JST-PH 2.0 6P (Assumption)",
+            24,
+            [("GND", "black", "GND", "GND"), ("3V3", "blue", "3V3", "3V3 (encoder VCC)"), ("A", "yellow", "A", "C1"),
+             ("B", "green", "B", "C2"), (f"{ch}A", "red", f"MDD3A {ch}A", "M1"),
+             (f"{ch}B", "white", f"MDD3A {ch}B", "M2")],
+            trunk + [plug(enc)],
+            f"Split cable (encoder leg {cut_length(trunk + [plug(enc)])} mm, motor power leg "
+            f"{cut_length(trunk + [mdd3a(side, 'terminals')])} mm): 4 encoder wires to {enc}, 2 motor wires to the {'left' if side == 'L' else 'right'} "
+            f"MDD3A's {ch}A / {ch}B terminals. Motor pins: {MOTOR_PINS}. Right-side motors use the same cable; the "
+            "firmware reverses them.",
+            branch=trunk + [mdd3a(side, "terminals")])
+    add("IMU", "IMU (FYP Pro)", "J13", "J13 JST-XH 4P", "JST-XH 4P housing", "GY-521 header (VCC GND SCL SDA ...)",
+        "Dupont 1x4 female housing on the first 4 pins", 26,
+        [("GND", "black", "GND", "GND"), ("3V3", "red", "3V3", "VCC"), ("SDA", "blue", "SDA", "SDA"),
+         ("SCL", "yellow", "SCL", "SCL")],
+        [IMU, HOLE_LOW, HOLE_TOP, plug("J13")], "The wire order changes between the ends (SCL and SDA swap places).")
+    for name, ref, cad in (("FL", "J15", "front-left"), ("FR", "J16", "front-right"), ("F", "J17", "front")):
+        add(f"LAS-{name}", f"laser sensor {cad} (FYP Pro)", ref, f"{ref} JST-XH 5P", "JST-XH 5P housing",
+            "VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",
+            "Dupont 1x6 female housing (GPIO1 position empty)", 26,
+            [("GND", "black", "GND", "GND"), ("3V3", "red", "3V3", "VIN"), ("SDA", "blue", "SDA", "SDA"),
+             ("SCL", "yellow", "SCL", "SCL"), ("XSHUT", "white", "XSHUT", "XSHUT")],
+            [plug(ref), laser(cad)])
+    add("PACK", "pack header to a pack (line follower, forklift)", "J18", "J18 box header 2x6", "IDC 2x6 socket",
+        "the pack's own board", "per pack (chapter 4 for the line pack)", 28,
+        [(p, "ribbon", p, "see the pack") for p in dict.fromkeys(C.PACK)],
+        [plug("J18"), (G["hx"], 0.0, Z_DECK_TOP), (G["hx"] + 10.0, 0.0, G["z0"])],
+        "12-way flat ribbon; the red stripe marks pin 1.")
+    return out
+
+
+# ---------------------------------------------------------------- outputs
+def csv_text():
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["tag", "length_mm", "awg", "signal", "colour", "end_a", "end_a_pin", "end_b", "end_b_pin"])
+    for c in cables():
+        for sig, col, pa, pb in c["wires"]:
+            w.writerow([c["tag"], c["length_mm"], c["awg"], sig, col, c["a_desc"], pa, c["b_desc"], pb])
+    return buf.getvalue()
+
+
+POWER_DIAGRAM = """```
+2 x 18650 --> protection --[BAT]--> J1 --> F1 10 A fuse --> J2 --[SW]--> rocker switch --[SW]--> J2
+ (holder)       board                     (carrier PCB)                  (rear flange)
+                                                                                    |
+               battery bus VBAT on the carrier  <-----------------------------------+
+                 |-- J3 --[PWR-L]--> left MDD3A VB+/VB-  --> FL, RL motors (MOT-FL, MOT-RL power wires)
+                 |-- J4 --[PWR-R]--> right MDD3A VB+/VB- --> FR, RR motors (MOT-FR, MOT-RR power wires)
+                 |-- U2 5 V regulator (5.2 V) --> D1 --> 5 V rail: ESP32 5V pin, buzzer, pack header
+                 |-- R1/R2 divider --> GPIO 1 (battery volts)
+                 |-- F2 1.1 A PTC --> pack header VBAT
+               ESP32 3.3 V --> encoders, IMU, laser sensors, I2C pull-ups (never 5 V on these)
+```"""
+
+
+def markdown():
+    cs = cables()
+    L_ = ["# Wiring manual: robot with the carrier PCB (CP-P10, D-023)", "",
+          "Generated by `product/rover/wiring.py` from the schematic (`pcb/carrier.py`), the board layout "
+          "(`pcb/layout.py`) and the body CAD; do not edit by hand. **Concept: nobody has wired one yet.** "
+          "CP-9 (first build) checks every length and pin order.", "",
+          "The cables come **pre-made and labelled** in the kit (owner, CP-P10): every cable carries its tag "
+          "(`MOT-FL`, `LAS-F` ...) at both ends and every carrier plug has the same name printed next to it. "
+          "Plug, screw down, done. Crimping is an optional lesson (last section).", "",
+          "**Rules:** battery switch off and the cells out while you wire. JST-XH plugs only go in one way: never "
+          "force them. Screw terminals: push the ferrule in fully, tighten, tug the wire.", "",
+          "## 1. Power path", "", POWER_DIAGRAM, "",
+          "- The **fuse** protects the wires: it melts before a short can heat them (10 A, above the 8.2 A all "
+          "4 motors draw when stalled).",
+          "- The **switch** carries the full battery current, so it is a 10 A DC part on 18 AWG wire.",
+          "- Motor current goes from the MDD3A screw terminals straight to the motors: it never crosses the PCB. "
+          "The MDD3As' supply (VB+/VB-) does, on 6 mm wide copper.",
+          "- Encoders and sensors run on 3.3 V from the ESP32 board, because its pins are damaged by 5 V.", "",
+          "## 2. Carrier plug map", "",
+          "Robot frame: x forward, y left. The carrier sits on the deck's rear half; the round hole over the deck's "
+          "cable hole is where every cable from below comes up.", "",
+          "| Plug | Type | Pins (1 to n) | Cable | Where on the carrier (x, y mm) |", "|---|---|---|---|---|"]
+    by_ref = {c["a_ref"]: c["tag"] for c in cs}
+    for ref, (value, _fp, pins, note) in C.PARTS.items():
+        if not ref.startswith("J") or ref in ("J7", "J8"):
+            continue
+        x, y, _, _ = L.PLACE[ref]
+        L_.append(f"| {ref} | {value} | {', '.join(pins)} | `{by_ref.get(ref, '-')}` | {x:.0f}, {y:.0f} |")
+    L_ += ["| J7, J8 | 1x22 sockets | ESP32-S3-DevKitC-1 | (plugs in, USB to the robot's left) | -32, 0 |",
+           "", "## 3. Cable list", "",
+           "| Tag | Cable | Carrier end | Other end | AWG | Length (mm) |", "|---|---|---|---|---:|---:|"]
+    for c in cs:
+        L_.append(f"| `{c['tag']}` | {c['what']} | {c['a_desc']}: {c['a_plug']} | {c['b_desc']}: {c['b_plug']} | "
+                  f"{c['awg']} | {c['length_mm']} |")
+    L_ += ["", f"{len(cs)} cables. Lengths: Calculated along the CAD route + {SLACK_MM:.0f} mm slack. Every wire, "
+           "with colours and pins at both ends: [`cables.csv`](cables.csv).", "", "### Wire by wire", ""]
+    for c in cs:
+        L_ += [f"**`{c['tag']}`** {c['what']} ({c['length_mm']} mm, {c['awg']} AWG)" +
+               (f". {c['note']}" if c["note"] else ""), "",
+               "| Signal | Colour | Carrier end | Other end |", "|---|---|---|---|"]
+        for sig, col, pa, pb in c["wires"]:
+            L_.append(f"| {sig} | {col} | {pa} | {pb} |")
+        L_.append("")
+    L_ += ["## 4. Order of wiring (with the assembly steps)", "",
+           "1. **Before the deck (end of step 4):** plug `MOT-FL`, `MOT-RL`, `MOT-FR`, `MOT-RR` into the motors, "
+           "`IMU` into the IMU (FYP Pro), `BAT` onto the protection board and `SW` onto the switch. Feed every free "
+           "end up through the bottom plate's centre and keep them together with a cable tie: they go up through "
+           "the deck's cable hole in step 5.",
+           "2. **Step 5:** thread the bundle through the deck's cable hole while you lower the deck.",
+           "3. **Step 7:** thread it through the carrier's round hole while you lower the carrier.",
+           "4. **Step 8, plugs:** `MOT-*` encoder plugs into J9-J12 (the tag says which), `IMU` into J13, `BAT` into "
+           "J1, `SW` ferrules into J2, `PWR-L`/`PWR-R` from J3/J4 to the MDD3As' VB+/VB-, `SIG-L`/`SIG-R` from J5/J6 "
+           "to the MDD3As' input pins (red tag on M1A), motor power ferrules into the MDD3A terminals (FL: left "
+           "M1A/M1B, RL: left M2A/M2B, FR: right M1A/M1B, RR: right M2A/M2B).",
+           "5. **FYP Pro:** `LAS-FL`, `LAS-F`, `LAS-FR` from J15, J17, J16 to the laser sensors on the bracket.",
+           "6. Tie the bundle so nothing touches a wheel or rubs on a sharp edge.", "",
+           "## 5. Checks", "",
+           "**Before the cells go in (multimeter, switch off):**", "",
+           "| # | Measure | Expected | If not |", "|---:|---|---|---|",
+           "| 1 | every cable tag against the plug name next to it | all match | swap the plugs |",
+           "| 2 | resistance J3 VB+ to VB- | climbs above 1 kΩ within a few seconds (the 470 µF capacitor charging) | "
+           "a short: find it before going on |",
+           "| 3 | continuity J1 BAT+ (cable end) to J2 IN | under 1 Ω (through the 10 A fuse) | fuse missing or blown |",
+           "| 4 | continuity MDD3A GND pin to J1 BAT- | under 1 Ω | `SIG-*` cable not seated |",
+           "| 5 | MDD3A 5VO pin to GND (cable plugged) | not 0 Ω | `SIG-*` cable turned round at the MDD3A: "
+           "turn it (red tag on M1A) |", "",
+           "**Power-up, one check at a time:** chapter 2, section 2.5. It sets the 5 V regulator to 5.2 V before the "
+           "ESP32 goes into its sockets.", "",
+           "**After power-up:** the self-test (`test`, chapter 3) checks every motor and encoder pair: a swapped "
+           "motor or encoder plug shows up as a named fault.", "",
+           "## 6. Optional lesson: crimp a JST-XH cable", "",
+           "One spare cable kit (wire, 2 housings, pins) is enough to learn it. Tools: a JST-style crimper (the "
+           "kind for 2.5 mm pitch pins) and a wire stripper.", "",
+           "1. Strip 2 mm. The bare wire must not reach past the pin's wire barrel.",
+           "2. Crimp the wire barrel and the insulation barrel in one squeeze. Tug test: the pin must not come off.",
+           "3. Push the pin into the housing until it clicks, latch side up. Tug again.",
+           "4. Check every wire end to end with the multimeter's beeper before it goes near the robot.", "",
+           "Why it matters: a crimp that only grips the insulation works on the bench and fails when the motor "
+           "shakes it. That is the most common wiring fault in student robots.", ""]
+    return "\n".join(L_)
+
+
+def main():
+    DOC.write_text(markdown(), encoding="utf-8", newline="\n")
+    CSV.write_text(csv_text(), encoding="utf-8", newline="\n")
+    print(f"wrote {DOC.name}, {CSV.name}: {len(cables())} cables")
+
+
+if __name__ == "__main__":
+    main()

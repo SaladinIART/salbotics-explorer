@@ -1,12 +1,12 @@
-# Rover base manual (draft, CP-8, D-021)
+# Salbotics robot kit manual (draft, CP-8 / CP-P10, D-021 / D-023)
 
-Working name only: the product name is not chosen yet. **Draft: nobody has built a robot from it yet.** The first
+Product name not final. **Draft: nobody has built a robot from it yet.** The first
 build (CP-9) times every step and checks every expected reading; this manual is corrected after that.
 
 | Chapter | You build or prove | Ends with |
 |---|---|---|
 | [1. Build the body](01_build_the_body.md) | brackets, motors, wheels | a rolling chassis that sits flat and weighs about 1.45 kg |
-| [2. Wiring and first power-up](02_power_up.md) | power path, boards, deck, firmware | the console reads the battery within 0.2 V of a multimeter |
+| [2. Electronics, wiring and first power-up](02_power_up.md) | bottom-plate parts, deck, carrier PCB, cables, FYP Pro sensors, firmware | the console reads the battery within 0.2 V of a multimeter |
 | [3. Motor and encoder test](03_motor_encoder_test.md) | encoders, counts per turn, self-test, first drive | `SELF-TEST PASS: 10 of 10` and a measured 2 s drive |
 | [4. Line follower pack](04_line_follower.md) | sensor bracket, I2C converter, calibration, PID tuning | 3 clean laps of the [test track](track_oval_a4.pdf) and your own gains |
 
@@ -29,9 +29,11 @@ Numbers marked **Assumption** come from seller listings or typical values and ar
   "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump
   python cad/rover/render_steps.py draw
   ```
-- Parts per step and the assembly order: [`HARDWARE.md`](../HARDWARE.md) (CP-R3, from the CAD joints).
+- Parts per step and the assembly order: [`HARDWARE.md`](../HARDWARE.md) (CP-R3 / CP-P5, from the CAD joints).
+- Wiring: [`WIRING.md`](../WIRING.md) (CP-P10): power path, carrier plug map, the pre-made cable set wire by wire,
+  checks and the optional crimping lesson; made by `product/rover/wiring.py` from the PCB and the CAD.
 - Pins, console commands, safety stops and self-test ranges: [`FIRMWARE.md`](../FIRMWARE.md) and
-  `firmware/lib/rover_core/` (CP-7).
+  `firmware/lib/rover_core/` and the `SalboticsRobot` library (CP-7 to CP-P8).
 - `base_station/tests/test_rover_manual.py` checks the chapters against those sources: parts per step against
   the CAD, the pin table against the firmware, the test ranges against the self-test, the commands against the
-  console, and that every picture exists.
+  console, and that every picture exists. `test_rover_wiring.py` checks the cables against the PCB.

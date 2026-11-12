@@ -495,8 +495,17 @@ body changes are fixed.
   manual tests updated; shareable page published.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-13). Owner (grill): pre-made labelled cable set with crimping as an optional lesson;
+  English now, Bahasa Malaysia after the first build. `product/rover/wiring.py` generates the wiring manual
+  [`WIRING.md`](WIRING.md) (power path, carrier plug map, 15 cables with tags, colours, both-end pins and lengths
+  calculated along the CAD route, wiring order, checks, crimping lesson) and `cables.csv` for kitting. The PCB
+  silkscreen now prints each cable tag by its plug (layout re-run: DRC 0 errors, 0 unconnected). Chapter 2
+  rewritten for the carrier (steps 4-9, cables, pin tables, power-up checks, fault cards); chapters 1, 3, 4 and the
+  manual README updated. Shareable page: `manual/make_page.py` (mechanical stages with CAD pictures and fastener
+  tables + wiring + checks), published privately at [removed link]. Tests:
+  `test_rover_wiring.py` (7), `test_rover_build_page.py` (3), manual tests pass. Open: the cable kit cost in
+  `kit_bom.csv` is still the CP-P1 Assumption; wire colours and motor/sensor pin orders checked at CP-9.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-P11: FYP guide
 - Goal: the reason students buy: experiments and report material.

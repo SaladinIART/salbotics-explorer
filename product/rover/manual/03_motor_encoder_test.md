@@ -53,7 +53,7 @@ Robot on its stand, USB connected, battery switch **off**.
 
 | You see | Fix |
 |---|---|
-| The count goes down | encoder A and B wires swapped: swap them at the ESP32 |
+| The count goes down | encoder A and B swapped in this motor's `MOT` cable (your motor's pin order differs): swap the yellow and green pins in the cable's JST-XH housing (lift the latch with a needle, see [`WIRING.md`](../WIRING.md) section 6) |
 | A different wheel's count moves | encoder cables of two wheels swapped |
 | Nothing counts | encoder power (3V3) or ground missing; A/B wire loose |
 | Count jumps around with the wheel still | loose A or B wire, or a signal wire running beside a motor wire |

@@ -132,4 +132,4 @@ are seller figures (Assumption).
 | A nut cannot be reached | steps done out of order | take the motor off, tighten the nut, refit the motor |
 | Nut turns but never gets tight | thread stripped | new bolt and nut from the spares |
 
-Next: [Chapter 2: Wiring and first power-up](02_power_up.md).
+Next: [Chapter 2: Electronics, wiring and first power-up](02_power_up.md).

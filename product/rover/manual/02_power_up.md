@@ -1,42 +1,45 @@
-# Chapter 2: Wiring and first power-up
+# Chapter 2: Electronics, wiring and first power-up
 
-**What you will have at the end:** a finished base with all boards fitted, the firmware loaded, and the console
-showing the battery voltage.
-**Time:** about 90 minutes (Assumption).
-**Tools:** chapter 1 tools, a multimeter, wire strippers, a small flat screwdriver (screw terminals and the
-regulator's adjuster), a soldering iron for the divider, a USB data cable.
+**What you will have at the end:** a finished robot with the carrier PCB, all cables plugged, the firmware loaded,
+and the console showing the battery voltage.
+**Time:** about 60 minutes (Assumption: the cables come pre-made).
+**Tools:** chapter 1 tools, a multimeter, a small flat screwdriver (screw terminals and the regulator's adjuster),
+a USB data cable. Full wiring reference: [`WIRING.md`](../WIRING.md) (power path, plug map, every wire).
 
 ## 2.1 Why the power path looks like this
 
 Follow the energy from the cells to the motors, the way a fault current would travel:
 
 ```
-2 x 18650 -> protection board -> 10 A fuse -> switch -> battery bus (VBAT, 7.2 V)
-                                                         |-> motor driver #1 (left motors, on the carrier)
-                                                         |-> motor driver #2 (right motors, on the carrier)
-                                                         |-> 5 V regulator -> diode -> ESP32-S3 "5V" pin
-                                                         |-> 100k / 33k divider -> GPIO 1 (battery voltage)
+2 x 18650 -> protection board -> [BAT] -> carrier: 10 A fuse -> [SW] switch -> battery bus (VBAT, 7.2 V)
+                                                     |-> J3 [PWR-L] -> MDD3A #1 (left motors)
+                                                     |-> J4 [PWR-R] -> MDD3A #2 (right motors)
+                                                     |-> 5 V regulator -> diode -> ESP32-S3 "5V" pin
+                                                     |-> 100k / 33k divider -> GPIO 1 (battery voltage)
 ```
+
+The names in brackets are the cable tags. The carrier PCB makes every other joint in copper.
 
 - **Protection board (BMS):** protects the *cells*. It cuts off if a cell is over-charged, drained below about
   2.5-3 V, or shorted. A drained lithium cell can be damaged for good.
 - **Fuse:** protects the *wires*. If something shorts after the protection board, the fuse melts before the wires
   get hot. It is sized at 10 A: above the 8.2 A that flows if all 4 motors stall at once (Calculated, sizing CP-1),
-  below what 18 AWG wire carries safely.
-- **Switch:** cuts everything after it. Put it in the rear flange, where your hand finds it without reaching over
-  the wheels.
+  below what 18 AWG wire carries safely. It sits in the holder on the carrier.
+- **Switch:** cuts everything after it. It sits in the rear flange, where your hand finds it without reaching over
+  the wheels; the `SW` cable runs it to the carrier.
 - **5 V regulator:** the cells give 6.4-8.4 V, but the ESP32-S3 board wants 5 V. The LM2596 is a switching
   regulator: it wastes little power as heat.
 - **Diode (1N5819):** when the USB cable is plugged in *and* the battery is on (you will do this for the
   self-test), two 5 V supplies meet at the board. The diode lets the regulator feed the board but stops the USB
   port from feeding back into the regulator. We have not confirmed whether the board blocks this itself
   (Assumption), so the diode makes it safe either way.
-- **One ground point:** every GND wire goes back to the protection board's P- terminal. Motor current then never
-  flows through the thin signal ground wires, which would make the encoder and battery readings jump.
+- **Wide copper for the motors:** the drivers' supply crosses the carrier on 6 mm wide copper, and the ground
+  returns through a solid copper layer. Motor current never flows through the thin signal tracks, which would make
+  the encoder and battery readings jump.
 - **Divider:** the ESP32-S3 can only measure up to about 3.1 V. 100k and 33k turn 8.4 V into
   8.4 x 33 / 133 = 2.08 V.
-- **Encoders on 3.3 V:** the ESP32-S3's pins are damaged by 5 V. Powered from 3.3 V, the encoder outputs can never
-  go above 3.3 V.
+- **Encoders and sensors on 3.3 V:** the ESP32-S3's pins are damaged by 5 V. Powered from 3.3 V, the encoder and
+  sensor outputs can never go above 3.3 V.
 
 ## 2.2 Step 4: power parts and the IMU on the bottom plate
 
@@ -64,71 +67,29 @@ Follow the energy from the cells to the motors, the way a fault current would tr
 3. **Protection board:** double-sided foam tape on the plate; tie its wires to a grid hole.
 4. **Switch:** snaps into the 19 x 13 mm cut-out in the rear flange.
 
-The motor drivers, the 5 V regulator and the ESP32 no longer sit on the bottom plate: they go on the carrier PCB
-in steps 6 to 8.
-
 **Do not put cells in the holder yet.**
 
-## 2.3 Wiring
+## 2.3 Cables from below
 
-**Being rewritten for the carrier PCB (CP-P10).** The carrier now makes most of these joints in copper: the plug
-for each wire is in [`pcb/CARRIER.md`](../pcb/CARRIER.md). The tables below still give the signal for each ESP32
-pin, which the carrier keeps. Wire colours are a suggestion; the terminal names are printed on each board. Power
-wires 18 AWG, signal wires 24 AWG. Every screw terminal: strip 6 mm, twist, push in fully, tighten, tug the wire.
+The cable set is pre-made: each cable carries its tag at both ends, and the carrier has the same name printed next
+to its plug. Every wire, colour and pin: [`WIRING.md`](../WIRING.md).
 
-### Power (18 AWG)
-
-| From | To |
-|---|---|
-| holder + and - | protection board B+ and B-; the middle tap to BM (see the protection board's label) |
-| protection board P+ | fuse holder, then the switch |
-| switch | battery bus + (VBAT) |
-| protection board P- | ground point (all GND returns here) |
-| VBAT and ground | MDD3A #1 VB+ and VB-; MDD3A #2 VB+ and VB- |
-| VBAT and ground | LM2596 IN+ and IN- |
-| LM2596 OUT+ | 1N5819 diode, striped end towards the ESP32; then the ESP32 **5V** pin. Fit it only in 2.5 step 4 |
-| LM2596 OUT- | ESP32 GND |
-
-### Motors
-
-The 6 wires from each motor: 2 motor wires (often red and white) and 4 encoder wires: power, ground, A and B.
-**Read the label on your motor's encoder board**; colours differ between sellers (Assumption).
-
-| Motor | Motor wires to | Encoder A, B to ESP32 GPIO |
+| Tag | From | To |
 |---|---|---|
-| front-left (FL) | MDD3A #1 M1A, M1B | 8, 9 |
-| rear-left (RL) | MDD3A #1 M2A, M2B | 10, 11 |
-| front-right (FR) | MDD3A #2 M1A, M1B | 12, 13 |
-| rear-right (RR) | MDD3A #2 M2A, M2B | 14, 21 |
+| `BAT` | protection board P+ / P- | carrier J1 (XT30) |
+| `SW` | rocker switch | carrier J2 (screw terminal) |
+| `MOT-FL`, `MOT-RL`, `MOT-FR`, `MOT-RR` | each motor's 6-pin plug | encoder wires to J9-J12; 2 motor wires to the MDD3A terminals |
+| `IMU` | IMU header (FYP Pro) | carrier J13 |
+| `PWR-L`, `PWR-R` | carrier J3, J4 | MDD3A #1, #2 VB+ / VB- |
+| `SIG-L`, `SIG-R` | carrier J5, J6 | MDD3A #1, #2 input pins (red tag on M1A) |
+| `LAS-FL`, `LAS-F`, `LAS-FR` | carrier J15, J17, J16 | laser sensors (FYP Pro) |
+| `PACK` | carrier J18 | a pack (chapter 4) |
 
-Every encoder's power wire goes to the ESP32 **3V3** pin, never 5V. Every encoder ground goes to ESP32 GND.
-
-### Control signals (24 AWG)
-
-<!-- pins -->
-| Signal | ESP32-S3 GPIO |
-|---|---|
-| MDD3A #1 M1A, M1B (front-left) | 4, 5 |
-| MDD3A #1 M2A, M2B (rear-left) | 6, 7 |
-| MDD3A #2 M1A, M1B (front-right) | 15, 16 |
-| MDD3A #2 M2A, M2B (rear-right) | 17, 18 |
-| Encoder front-left A, B | 8, 9 |
-| Encoder rear-left A, B | 10, 11 |
-| Encoder front-right A, B | 12, 13 |
-| Encoder rear-right A, B | 14, 21 |
-| Battery divider middle (100k to VBAT, 33k to GND) | 1 |
-| Buzzer + (buzzer - to GND) | 2 |
-
-Each MDD3A's GND input pin also goes to an ESP32 GND, so both boards agree on what 0 V is. Leave any 5V pin on the
-driver's input header unconnected.
-
-The pins avoid the ESP32-S3's start-up pins (0, 3, 45, 46), its USB pins (19, 20), the memory pins (35-37), the
-console port (43, 44) and the RGB LED (38, 48).
+Now, before the deck goes on: plug `MOT-FL`, `MOT-RL`, `MOT-FR` and `MOT-RR` into the motors, `IMU` into the IMU,
+`BAT` onto the protection board and `SW` onto the switch. Bring every free end to the centre of the bottom plate
+and hold the bundle with a cable tie: it goes up through the deck's cable hole in step 5.
 
 ## 2.4 Steps 5 to 8: columns, deck and the carrier PCB
-
-Fit the deck **after** the bottom-plate wiring (battery, switch, motor leads up through the cable hole): once the
-deck is on, the bottom plate is hard to reach.
 
 ![Step 5](img/step5_deck.png)
 
@@ -142,9 +103,10 @@ deck is on, the bottom plate is hard to reach.
 | M3 flat washer | 12 |
 | M3 spring washer | 12 |
 
-Each column: stud down through the bottom plate, flat washer, spring washer and nut underneath. The deck sits on
-the 6 columns; on top, flat washer, spring washer and an M3 x 8 mm bolt into each column. A 5 mm spanner holds the
-standoff while you tighten. The bolt goes about 4.7 mm into the column's 6 mm thread (CAD check: at least 4 mm).
+Each column: stud down through the bottom plate, flat washer, spring washer and nut underneath. Thread the cable
+bundle up through the deck's centre hole, then lower the deck onto the 6 columns; on top, flat washer, spring washer
+and an M3 x 8 mm bolt into each column. A 5 mm spanner holds the standoff while you tighten. The bolt goes
+about 4.7 mm into the column's 6 mm thread (CAD check: at least 4 mm).
 
 ![Column joint, pulled apart](img/joint_column.png)
 
@@ -166,8 +128,8 @@ carrier goes on the robot (afterwards their nuts are out of reach under the boar
 Each standoff: stud down through the carrier's hole, flat washer, spring washer and nut underneath. Keep the 8 bolts
 and their washers for step 8.
 
-**Step 7:** the carrier PCB on the deck's rear half, on 4 x 6 mm standoffs in the deck grid holes. Its USB end
-faces the robot's left; its round hole sits over the deck's cable hole.
+**Step 7:** the carrier PCB on the deck's rear half, on 4 x 6 mm standoffs in the deck grid holes. Thread the cable
+bundle through the carrier's round hole as you lower it. Its USB end faces the robot's left.
 
 ![Step 7](img/step7_carrier.png)
 
@@ -182,9 +144,9 @@ faces the robot's left; its round hole sits over the deck's cable hole.
 
 Two of the 4 carrier bolts sit under the left MDD3A: tighten them now.
 
-**Step 8:** the plug-in boards. The ESP32-S3 board pushes into its two sockets (USB to the robot's left). Each MDD3A
-sits on its 4 standoffs, terminal block towards the front, and is held by the 4 bolts kept from step 6. The 5 V
-regulator is soldered on its 4 pin legs.
+**Step 8:** the plug-in boards and the plugs. The ESP32-S3 board pushes into its two sockets (USB to the robot's
+left). Each MDD3A sits on its 4 standoffs, terminal block towards the front, and is held by the 4 bolts kept from
+step 6. The 5 V regulator comes soldered to the carrier.
 
 ![Step 8](img/step6_controller.png)
 
@@ -195,8 +157,18 @@ regulator is soldered on its 4 pin legs.
 | Cytron MDD3A motor driver | 2 |
 | LM2596 5 V regulator | 1 |
 
+Then plug, matching every tag to the name on the carrier:
+
+1. `MOT-FL`, `MOT-RL`, `MOT-FR`, `MOT-RR` encoder plugs into J9, J10, J11, J12.
+2. Their motor wires into the MDD3A terminals: FL to MDD3A #1 M1A / M1B, RL to #1 M2A / M2B, FR to MDD3A #2
+   M1A / M1B, RR to #2 M2A / M2B. If a wheel later turns the wrong way, the self-test says which pair to swap.
+3. `PWR-L` from J3 and `PWR-R` from J4 to the MDD3As' VB+ / VB- terminals. Red is +.
+4. `SIG-L` from J5 and `SIG-R` from J6 to the MDD3As' input pins, red tag on M1A.
+5. `IMU` into J13, `BAT` into J1, `SW` ferrules into J2.
+
 **FYP Pro: laser sensor bracket.** The steel bracket bolts to 3 deck grid holes at the front; the 3 laser sensors
-face front, front-left and front-right. With the forklift pack fitted, its mast blocks the front sensor.
+face front, front-left and front-right. Plug `LAS-FL` into J15, `LAS-F` into J17, `LAS-FR` into J16. With the
+forklift pack fitted, its mast blocks the front sensor.
 
 ![Laser sensor bracket](img/laser_pack.png)
 
@@ -210,33 +182,73 @@ face front, front-left and front-right. With the forklift pack fitted, its mast 
 | M3 flat washer | 12 |
 | M3 spring washer | 12 |
 
-## 2.5 First power-up: one check at a time
+Finally tie the bundle so nothing touches a wheel, and do the 5 checks in [`WIRING.md`](../WIRING.md) section 5
+(cables against plug names, no short, fuse in place, grounds, `SIG` cables the right way round).
+
+## 2.5 Which ESP32 pin does what
+
+The carrier wires all of these; you do not connect them yourself. The tables are here so you know which pin to
+read in your own code and which plug a fault points to.
+
+### Motors
+
+| Motor | Driver channel | Encoder A, B to ESP32 GPIO |
+|---|---|---|
+| front-left (FL) | MDD3A #1 M1A, M1B | 8, 9 |
+| rear-left (RL) | MDD3A #1 M2A, M2B | 10, 11 |
+| front-right (FR) | MDD3A #2 M1A, M1B | 12, 13 |
+| rear-right (RR) | MDD3A #2 M2A, M2B | 14, 21 |
+
+### Control signals
+
+<!-- pins -->
+| Signal | ESP32-S3 GPIO |
+|---|---|
+| MDD3A #1 M1A, M1B (front-left) | 4, 5 |
+| MDD3A #1 M2A, M2B (rear-left) | 6, 7 |
+| MDD3A #2 M1A, M1B (front-right) | 15, 16 |
+| MDD3A #2 M2A, M2B (rear-right) | 17, 18 |
+| Encoder front-left A, B | 8, 9 |
+| Encoder rear-left A, B | 10, 11 |
+| Encoder front-right A, B | 12, 13 |
+| Encoder rear-right A, B | 14, 21 |
+| Battery divider middle (100k to VBAT, 33k to GND) | 1 |
+| Buzzer (through a transistor on the carrier) | 2 |
+
+Also on the carrier: I2C (SDA 39, SCL 40) to every sensor plug and the pack header; pack pins 41, 42, 47; laser
+sensor switch-off lines on GPIO 0 and 3. GPIO 0 and 3 are start-up pins: the carrier's pull-up resistors hold them
+high so the board starts normally, and the firmware only ever pulls them low or lets go. The pins avoid the rest of
+the ESP32-S3's start-up pins (45, 46), its USB pins (19, 20), the memory pins (35-37), the console port (43, 44)
+and the RGB LED (38, 48).
+
+## 2.6 First power-up: one check at a time
 
 Do these in order. Each one checks something that could damage the next part if it were wrong.
 
 | # | Do | Measure | Expected | If not |
 |---:|---|---|---|---|
-| 1 | No cells in, switch off | resistance VBAT to ground | climbs above 1 kΩ within a few seconds (capacitors charging) | a short: find it before going on |
+| 1 | No cells in, switch off | resistance J3 VB+ to VB- | climbs above 1 kΩ within a few seconds (capacitors charging) | a short: find it before going on |
 | 2 | Put the charged cells in, switch **off** | each cell; then P+ to P- | 3.6-4.2 V each; 7.2-8.4 V across P+ and P- | cell backwards (check the holder marks) or flat; BMS wiring |
-| 3 | ESP32 5V wire **unplugged**, switch **on** | LM2596 OUT+ to OUT- | turn the regulator's adjuster screw until it reads **5.2 V** (5.1-5.3 V) | no output: fuse, switch or IN wiring |
-| 4 | Switch off, connect the diode and the ESP32 5V wire, switch on | ESP32 5V pin to GND | 4.8-4.9 V (5.2 V minus about 0.3-0.4 V across the diode); the board's power LED is on | diode backwards (the stripe goes towards the ESP32) |
+| 3 | ESP32 board **out** of its sockets, switch **on** | the regulator's OUT+ to OUT- pads | turn the regulator's adjuster screw until it reads **5.2 V** (5.1-5.3 V) | no output: fuse, `SW` cable, `BAT` plug |
+| 4 | Switch off, push the ESP32 board into its sockets, switch on | ESP32 5V pin to GND | 4.8-4.9 V (5.2 V minus about 0.3-0.4 V across the diode); the board's power LED is on | board in the sockets the wrong way (USB must face the robot's left) |
 | 5 | Same | ESP32 3V3 pin to GND | 3.2-3.4 V | board fault |
-| 6 | Same | GPIO 1 to GND | battery voltage x 0.248 (for example, 8.0 V reads 1.98 V) | divider resistors swapped or wrong value |
+| 6 | Same | GPIO 1 to GND | battery voltage x 0.248 (for example, 8.0 V reads 1.98 V) | divider fault on the carrier |
 
 Switch off after step 6.
 
-## 2.6 Load the firmware
+## 2.7 Load the firmware
 
 1. USB data cable into the board's port marked **COM** (or UART), not the one marked USB. Some cables only charge
    and carry no data: if the PC sees no new port, try another cable.
-2. On the PC, in this repo: `pio run -d firmware -e rover -t upload`, then
+2. Arduino IDE: install the SalboticsRobot library (its README), open File > Examples > SalboticsRobot >
+   Dashboard and upload. PlatformIO, in this repo: `pio run -d firmware -e rover -t upload`, then
    `pio device monitor -d firmware -e rover`.
-3. Expected on the screen, with the battery switch **off**:
+3. Expected on the screen (115200 baud), with the battery switch **off**:
    ```
    Salbotics robot, SalboticsRobot library 0.1.0. Type help.
    Battery: no battery (USB power only) (0.xx V)
    ```
-   The buzzer beeps once at start.
+   The buzzer beeps once at start. FYP Pro: it also reports the IMU and the 3 laser sensors.
 4. Type `help` and press Enter: the list of commands appears.
 5. Switch the battery **on**. Expected: `Battery: ok (8.xx V)`.
 6. Type `status`. Compare the battery volts with your multimeter across P+ and P-: they should agree within 0.2 V
@@ -245,7 +257,7 @@ Switch off after step 6.
 **Safety rule from now on: the robot sits on its stand (wheels off the table) whenever the battery is on and you
 are not driving it.** The firmware never moves a motor by itself, but a wrong command can.
 
-## 2.7 Test: is the base right?
+## 2.8 Test: is the base right?
 
 | Check | Expected |
 |---|---|
@@ -253,20 +265,22 @@ are not driving it.** The firmware never moves a motor by itself, but a wrong co
 | Deck flat and level | the 6 column bolts all tight; deck does not rock |
 | Console, switch off | `Battery: no battery (USB power only)` |
 | Console, switch on | `Battery: ok`; `status` volts within 0.2 V of the multimeter |
-| Encoder power | 3.2-3.4 V on each encoder's power wire at the motor |
+| Encoder power | 3.2-3.4 V between the GND and 3V3 pins of each encoder plug J9-J12 |
+| Every cable | its tag matches the name next to its plug |
 
-## 2.8 Fault cards
+## 2.9 Fault cards
 
 | You see | Likely cause | Fix |
 |---|---|---|
 | Nothing on P+ / P- with charged cells | protection board in "sleep" after first connection | some boards wake only when a charger is touched to P+ / P- once (Assumption: depends on the board); check the B- / BM / B+ wiring |
-| Fuse blows at switch-on | short on the battery bus, or a driver wired backwards (VB+ / VB-) | switch off, measure step 1 again, check every VB+ / VB- |
-| Regulator output does not change when you turn the screw | wrong adjuster turned, or input missing | it is a multi-turn trimmer: up to 20 turns; check IN+ is at battery voltage |
-| ESP32 power LED off | diode backwards, 5V and GND swapped | stripe towards the ESP32; check the pins |
+| Fuse blows at switch-on | short on the battery bus, or `PWR-L` / `PWR-R` red and black swapped at an MDD3A | switch off, measure step 1 again, check every VB+ / VB- |
+| Regulator output does not change when you turn the screw | wrong adjuster turned, or input missing | it is a multi-turn trimmer: up to 20 turns; check the fuse and the `SW` cable |
+| ESP32 power LED off | board in its sockets the wrong way round or shifted by one pin | USB to the robot's left; every pin in a socket hole |
+| MDD3A gets hot with the motors off | `SIG` cable turned round: the MDD3A's 5 V output is on ground | switch off at once; red tag on M1A |
 | PC shows no port | charge-only cable, wrong USB port on the board, missing USB-serial driver | data cable, port marked COM, install the CH343/CP210x driver for your board |
-| Console shows `no battery` with the switch on | fuse, switch, divider not connected to GPIO 1 | measure GPIO 1 (step 6) |
-| Battery reads far from the multimeter | resistor values swapped (reads far too high or too low) | 100k from VBAT to GPIO 1, 33k from GPIO 1 to GND |
-| Board resets when a motor starts | 5 V drops: thin or long ground wire, regulator set too low | ground back to P-; regulator to 5.2 V |
-| Encoder wire reads 5 V | encoder powered from 5V by mistake | move it to 3V3 now, before the ESP32 pin is damaged |
+| Console shows `no battery` with the switch on | fuse, switch, `SW` cable | measure GPIO 1 (step 6) and the regulator input |
+| Battery reads far from the multimeter | divider fault on the carrier | measure GPIO 1 against the expected x 0.248 |
+| Board resets when a motor starts | 5 V drops: regulator set too low | regulator to 5.2 V (step 3) |
+| Encoder plug reads 5 V | wrong part on the carrier (assembly fault) | do not plug the encoders in: return the carrier for a check |
 
 Next: [Chapter 3: Motor and encoder test](03_motor_encoder_test.md).

@@ -110,13 +110,16 @@ SILK = [
     ("MDD3A LEFT on standoffs", -80.4, 29.0, 1.5),
     ("MDD3A RIGHT on standoffs", -80.4, -29.0, 1.5),
     ("ESP32-S3-DevKitC-1", -32.0, 0.0, 1.5),
-    ("BATTERY", -10.0, -51.5, 1.2),
-    ("SWITCH", 30.0, -46.0, 1.0),
     ("CABLES", 0.0, 0.0, 1.5),
 ]
-LABELS = {"J3": "L DRV", "J4": "R DRV", "J5": "L MDD3A", "J6": "R MDD3A", "J9": "FL", "J10": "RL", "J11": "FR",
-          "J12": "RR", "J13": "IMU", "J14": "I2C", "J15": "LASER L", "J16": "LASER R", "J17": "LASER F",
-          "J18": "PACK"}
+LABELS = {  # cable tags (product/rover/wiring.py, CP-P10): the tag on each pre-made cable is printed by its plug
+    "J1": "BAT", "J2": "SW", "J3": "PWR-L", "J4": "PWR-R", "J5": "SIG-L", "J6": "SIG-R", "J9": "MOT-FL",
+    "J10": "MOT-RL", "J11": "MOT-FR", "J12": "MOT-RR", "J13": "IMU", "J14": "I2C", "J15": "LAS-FL",
+    "J16": "LAS-FR", "J17": "LAS-F", "J18": "PACK"}
+# Tags that would land under a neighbouring part get a fixed spot in clear space: (x, y, angle deg), robot mm
+LABEL_POS = {"J5": (-79.0, 4.5, 0), "J6": (-79.0, -3.5, 0), "J9": (14.0, 8.0, 90), "J11": (14.0, -8.0, 90),
+             "J10": (26.5, 15.8, 0), "J12": (26.5, -16.6, 0), "J3": (3.5, -19.5, 0), "J4": (26.5, -19.4, 0),
+             "J2": (32.5, -42.0, 0)}
 
 
 def on_grid(x, y, pitch=DECK_PITCH):
@@ -231,10 +234,12 @@ def build():
     board.Add(c)
     rect(P.F_SilkS, *DEVKIT_OUTLINE, 0.15)
 
-    def text(s, x, y, size, layer=None):
+    def text(s, x, y, size, layer=None, angle=0):
         t = P.PCB_TEXT(board)
         t.SetText(s)
         t.SetPosition(V(x, y))
+        if angle:
+            t.SetTextAngleDegrees(angle)
         t.SetLayer(layer if layer is not None else P.F_SilkS)
         t.SetTextSize(P.VECTOR2I(P.FromMM(size), P.FromMM(size)))
         t.SetTextThickness(P.FromMM(size * 0.15))
@@ -243,6 +248,11 @@ def build():
     for s, x, y, size in SILK:
         text(s, x, y, size)
     for ref, lab in LABELS.items():
+        board.FindFootprintByReference(ref).Reference().SetVisible(False)   # the cable tag replaces "J9" etc.
+        if ref in LABEL_POS:
+            x, y, ang = LABEL_POS[ref]
+            text(lab, x, y, 1.0, angle=ang)
+            continue
         fp = board.FindFootprintByReference(ref)
         bb = fp.GetBoundingBox(False)
         text(lab, P.ToMM(bb.Centre().x) - OX, -(P.ToMM(bb.GetTop()) - OY) + 1.2, 1.0)
