@@ -17,7 +17,7 @@ CONFIG = (FW / "lib" / "rover_core" / "src" / "rover_config.h").read_text(encodi
 SELFTEST = (FW / "lib" / "rover_core" / "src" / "rover_selftest.h").read_text(encoding="utf-8")
 CONSOLE = (FW / "lib" / "rover_core" / "src" / "rover_console.h").read_text(encoding="utf-8")
 BATTERY = (FW / "lib" / "rover_core" / "src" / "rover_battery.h").read_text(encoding="utf-8")
-MAIN = (FW / "src" / "rover" / "main.cpp").read_text(encoding="utf-8")
+MAIN = (FW / "lib" / "SalboticsRobot" / "src" / "SalboticsRobot.cpp").read_text(encoding="utf-8")   # CP-P8: the firmware lives in the library
 LINE = (FW / "lib" / "rover_core" / "src" / "rover_line.h").read_text(encoding="utf-8")
 CHECKS = json.loads((ROOT / "cad" / "rover" / "out" / "rover_checks.json").read_text(encoding="utf-8"))
 SPEC = json.loads((ROOT / "cad" / "rover" / "rover.json").read_text(encoding="utf-8"))
@@ -92,7 +92,7 @@ def test_console_commands_exist():
 
 
 @pytest.mark.parametrize("message", [
-    "Salbotics rover base, firmware CP-P6. Type help.", "Battery: %s", "STOP: %s", "stop command",
+    "Salbotics robot, SalboticsRobot library ", "Battery: %s", "STOP: %s", "stop command",
     "link lost (no rc command for 300 ms)", "SELF-TEST %s: %d of %d checks passed", "Motors off: battery",
     "Saved: %.1f counts per wheel turn", "Not saved"])
 def test_quoted_firmware_messages_exist(message):

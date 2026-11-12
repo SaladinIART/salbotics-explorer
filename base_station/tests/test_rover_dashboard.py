@@ -16,7 +16,7 @@ HTML = (WEB / "dashboard.html").read_text(encoding="utf-8")
 JS = re.search(r"<script>(.*)</script>", HTML, re.S).group(1)
 CONSOLE = (SRC / "rover_console.h").read_text(encoding="utf-8")
 WEBH = (SRC / "rover_web.h").read_text(encoding="utf-8")
-MAIN = (ROOT / "firmware" / "src" / "rover" / "main.cpp").read_text(encoding="utf-8")
+MAIN = (ROOT / "firmware" / "lib" / "SalboticsRobot" / "src" / "SalboticsRobot.cpp").read_text(encoding="utf-8")
 CONFIG = (SRC / "rover_config.h").read_text(encoding="utf-8")
 
 spec = importlib.util.spec_from_file_location("embed", WEB / "embed.py")

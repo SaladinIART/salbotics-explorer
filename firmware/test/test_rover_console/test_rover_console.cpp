@@ -152,6 +152,8 @@ void test_wifi_commands_keep_the_password_case() {
   TEST_ASSERT_TRUE(parse_command("wifi pass short").cmd == Cmd::kBadArgs);
   TEST_ASSERT_TRUE(parse_command("wifi maybe").cmd == Cmd::kBadArgs);
   TEST_ASSERT_NOT_NULL(strstr(help_text(), "wifi pass <password>"));
+  TEST_ASSERT_TRUE(parse_command("resume").cmd == Cmd::kResume);
+  TEST_ASSERT_NOT_NULL(strstr(help_text(), "resume"));
 }
 
 int main(int, char**) {

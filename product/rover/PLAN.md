@@ -459,8 +459,16 @@ body changes are fixed.
   follow, obstacle avoid, line follow, data log, dashboard); every example builds in CI.
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-12). Owner (grill): blocking moves first plus startGo/busy for advanced students; Arduino
+  IDE and PlatformIO. The firmware moved into `firmware/lib/SalboticsRobot` (object `robot`; "rover" stays internal);
+  `src/rover/main.cpp` is now its 3-line default sketch. API: begin/update/wait, go/turn (blocking), startGo/
+  startTurn/busy/lastMoveOk, drive/stop/paused, followLine/lineSeen/linePosition, pose, wheel rpm, encoder counts,
+  laser distance, obstacleStop, beep, logToSerial, lastMessage, Wi-Fi name and password. A person's STOP pauses
+  the sketch until `resume`. Examples: SquareDrive, WallFollow, ObstacleAvoid, LineFollow, DataLog, Dashboard, all
+  building locally with `firmware/tools/build_examples.py` (now a CI step); Arduino zip from
+  `firmware/tools/make_arduino_zip.py`. 7 tests in `test_robot_library.py`; 166 host tests pass. Not yet checked:
+  the zip in the real Arduino IDE, CI run (not pushed). Open: the zip shows the internal `rover_*.h` file names.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-P9: ROS 2 (micro-ROS)
 - Goal: university students drive and read the robot from ROS 2 on a laptop.

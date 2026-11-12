@@ -80,7 +80,7 @@ inline bool web_allowed(Cmd c) {
   switch (c) {
     case Cmd::kStop: case Cmd::kRemote: case Cmd::kGo: case Cmd::kTurn: case Cmd::kSquare: case Cmd::kHome:
     case Cmd::kZero: case Cmd::kObstacle: case Cmd::kSpeedPid: case Cmd::kLinePid: case Cmd::kLineGo:
-    case Cmd::kLineCal:
+    case Cmd::kLineCal: case Cmd::kResume:
       return true;
     default:
       return false;

@@ -1,14 +1,14 @@
 """Embed the phone dashboard (CP-P7) into the rover firmware.
 
     python firmware/web/embed.py
-Reads firmware/web/dashboard.html, writes firmware/src/rover/dashboard_html.h (a C++ raw string, gzipped bytes are
+Reads firmware/web/dashboard.html, writes firmware/lib/SalboticsRobot/src/dashboard_html.h (a C++ raw string, gzipped bytes are
 not needed: the page is about 13 KB). base_station/tests/test_rover_dashboard.py fails if the header is stale.
 """
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "dashboard.html"
-OUT = HERE.parent / "src" / "rover" / "dashboard_html.h"
+OUT = HERE.parent / "lib" / "SalboticsRobot" / "src" / "dashboard_html.h"
 DELIM = "PAGE"
 
 

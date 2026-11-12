@@ -34,3 +34,5 @@ product/rover/pcb/carrier.dsn
 product/rover/pcb/carrier.ses
 product/rover/pcb/fab/gerber/
 *-backups/
+# Arduino IDE zip of the student library (made by firmware/tools/make_arduino_zip.py)
+firmware/dist/

@@ -1,7 +1,8 @@
 # Rover base firmware: console and self-test (CP-7, D-021)
 
-Code: [`firmware/src/rover/main.cpp`](../../firmware/src/rover/main.cpp) (pins and hardware only) and
-[`firmware/lib/rover_core/src/`](../../firmware/lib/rover_core/src/) (all logic, host-tested). Pin map:
+Code: [`firmware/lib/SalboticsRobot/`](../../firmware/lib/SalboticsRobot/) (the student library: pins, hardware, console,
+dashboard; CP-P8), [`firmware/lib/rover_core/src/`](../../firmware/lib/rover_core/src/) (all logic, host-tested) and
+[`firmware/src/rover/main.cpp`](../../firmware/src/rover/main.cpp) (the default firmware: 3 lines that call the library). Pin map:
 [`BOM.md`](BOM.md). Evidence: **Calculated / Assumption**. Nothing has run on a real board yet; CP-9 tests it on the
 prototype and sets the ranges below from measurements.
 
@@ -9,7 +10,7 @@ prototype and sets the ranges below from measurements.
 
 1. USB cable into the board's **COM** port (the UART port, not the one marked USB).
 2. `pio run -d firmware -e rover -t upload`, then `pio device monitor -d firmware -e rover` (115200 baud).
-3. The robot beeps once and prints `Salbotics rover base, firmware CP-P6. Type help.`
+3. The robot beeps once and prints `Salbotics robot, SalboticsRobot library 0.1.0. Type help.`
 
 With the battery switch off, the board runs from USB: the console works, the motors stay off
 (`Battery: no battery (USB power only)`).
@@ -29,6 +30,7 @@ With the battery switch off, the board runs from USB: the console works, the mot
 | `zero` | encoder totals to 0 |
 | `cal <wheel> <turns>` | counts per wheel turn from a hand turn (below), saved in the board |
 | `stop` | stop |
+| `resume` | after a STOP, let a student program (SalboticsRobot sketch) move the robot again |
 | `lcal` | line pack: spins 4 s over the line to calibrate the 4 sensors (saved) |
 | `lshow` | line pack: raw and 0-1 readings and the line position, 5 times a second |
 | `lgo <speed>` | line pack: follow the line at 10-100 %; stops on Enter or when the line is lost for 0.5 s |
@@ -147,7 +149,7 @@ Logic in `rover_speed.h`, `rover_odom.h`, `rover_motion.h` and `rover_tof.h`; ho
 
 ## Phone dashboard (CP-P7)
 
-Page source `firmware/web/dashboard.html` (embedded by `firmware/web/embed.py`), server `firmware/src/rover/web_server.cpp`
+Page source `firmware/web/dashboard.html` (embedded by `firmware/web/embed.py`), server `firmware/lib/SalboticsRobot/src/web_server.cpp`
 (ESP-IDF's built-in web server, Apache-2.0: no extra library), logic `rover_web.h`.
 
 1. At start the console prints `Phone dashboard: join Wi-Fi Salbotics-AB12, password ...`. The name ends with the
@@ -162,4 +164,13 @@ robot within 300 ms), STOP, `go` / `turn` / `square` / `home` buttons, live grap
 position, laser distances), the pose and its path, gain sliders for the wheel speed and line follower (saved on the
 robot), the obstacle-stop switch, and **Download log.csv**: the last 10 minutes of the same data, 10 rows a second
 (PSRAM; 2 minutes if the board has none). Not from a phone: the self-test, single motors, `cal` and Wi-Fi settings.
+
+## Student library (CP-P8)
+
+[`SalboticsRobot`](../../firmware/lib/SalboticsRobot/README.md): `robot.go(50)`, `robot.turn(90)`, `robot.drive()`,
+`robot.distance()`, `robot.x()`, `robot.logToSerial()` and more (owner's choice: blocking moves for beginners,
+`startGo()` + `busy()` for advanced students). Works in the Arduino IDE (zip from
+`python firmware/tools/make_arduino_zip.py`) and PlatformIO. Six examples: SquareDrive, WallFollow, ObstacleAvoid,
+LineFollow, DataLog, Dashboard; CI builds every one (`firmware/tools/build_examples.py`). A person's STOP pauses
+the student program until `resume`, so a `loop()` that keeps calling `drive()` cannot restart the robot.
 

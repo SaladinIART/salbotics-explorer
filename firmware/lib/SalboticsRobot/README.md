@@ -1,0 +1,49 @@
+# SalboticsRobot library
+
+Program the Salbotics robot kit in a few lines:
+
+```cpp
+#include <SalboticsRobot.h>
+
+void setup() { robot.begin(); }
+void loop()  { robot.go(50); robot.turn(90); }   // a 50 cm square, forever
+```
+
+`robot` is ready-made, like `Serial`. While your program runs, the robot keeps its safety stops (battery, obstacle,
+lost link), the serial console (Enter on an empty line stops the motors) and the phone dashboard. Give it time:
+call `robot.update()` in `loop()` and use `robot.wait(ms)` instead of `delay(ms)`. After a person presses STOP,
+your program's moves are paused until someone types `resume` in the Serial Monitor.
+
+All functions, with units and what they return: [`src/SalboticsRobot.h`](src/SalboticsRobot.h).
+
+## Examples
+
+| Example | What it shows | Kit |
+|---|---|---|
+| SquareDrive | blocking moves, odometry error | Starter (IMU: FYP Pro) |
+| WallFollow | a P controller on a laser distance | FYP Pro |
+| ObstacleAvoid | a two-state state machine | FYP Pro |
+| LineFollow | your own PD line follower, compared with the built-in one | line follower pack |
+| DataLog | a speed step logged as CSV for a report | any |
+| Dashboard | the phone dashboard next to your own code | any |
+
+## Install
+
+**Arduino IDE (2.x):**
+1. Boards Manager: install **esp32 by Espressif**, version 3.x.
+2. Board: **ESP32S3 Dev Module**; Flash Size 16 MB; PSRAM **OPI PSRAM**; USB CDC On Boot **Disabled** (the console
+   uses the COM / UART port).
+3. Sketch > Include Library > Add .ZIP Library: `SalboticsRobot-0.1.0.zip` (made by
+   `python firmware/tools/make_arduino_zip.py`). The VL53L0X library (Pololu) installs with it.
+4. File > Examples > SalboticsRobot.
+
+**PlatformIO:** unzip the library into your project's `lib/` folder and use this environment:
+
+```ini
+[env:robot]
+platform = https://github.com/pioarduino/platform-espressif32/releases/download/55.03.37/platform-espressif32.zip
+board = esp32-s3-devkitc1-n16r8
+framework = arduino
+monitor_speed = 115200
+lib_deps = pololu/VL53L0X@^1.3.1
+```

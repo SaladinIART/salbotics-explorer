@@ -35,6 +35,7 @@ enum class Cmd : uint8_t {
   kObstacle, // obst <on|off>         obstacle stop for forward moves (on at start)
   kSpeedPid, // spid <kp> <ki>        wheel speed gains (saved)
   kWifi,     // wifi [on|off|pass <p>]  phone dashboard hotspot (CP-P7)
+  kResume,   // resume                 let a student program move the robot again after STOP (CP-P8)
   kUnknown,
   kBadArgs,
 };
@@ -60,6 +61,7 @@ inline const char* help_text() {
          "  zero                      encoder totals to 0\n"
          "  cal <fl|rl|fr|rr> <turns> after zero, turn that wheel by hand, then save counts per turn\n"
          "  stop\n"
+         "  resume                    after STOP, let your own program move the robot again\n"
          "Line follower pack:\n"
          "  lcal                      robot on the track: spins 4 s over the line to calibrate\n"
          "  lshow                     sensor readings and line position (again to turn off)\n"
@@ -134,6 +136,7 @@ inline Command parse_command(const char* line) {
   else if (!strcmp(w, "watch")) c.cmd = Cmd::kWatch;
   else if (!strcmp(w, "test")) c.cmd = Cmd::kTest;
   else if (!strcmp(w, "zero")) c.cmd = Cmd::kZero;
+  else if (!strcmp(w, "resume")) c.cmd = Cmd::kResume;
   else if (!strcmp(w, "drive")) {
     c.cmd = Cmd::kDrive;
     if (nt < 3 || nt > 4 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) ||
