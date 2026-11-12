@@ -1,0 +1,205 @@
+// Rover CP-P7: Wi-Fi phone dashboard, host-testable parts (no Arduino or ESP-IDF calls).
+// The robot is its own Wi-Fi hotspot: name Salbotics-XXXX and an 8-character password, both made from the board's
+// MAC address, so every robot in a lab is different (owner's choice). The phone opens http://192.168.4.1, which
+// serves one page; the page talks over a WebSocket: it sends the same command lines as the serial console, and the
+// robot sends a telemetry line (JSON) 10 times a second.
+// One phone drives at a time (owner's choice): the first to ask gets control; the others watch.
+#pragma once
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "rover_console.h"
+
+namespace rover {
+
+// ---------------- Wi-Fi name, password, channel ----------------
+// Password letters avoid look-alikes (no 0/O, 1/l/I), so a student can copy it from the console.
+constexpr char kPassAlphabet[] = "abcdefghjkmnpqrstuvwxyz23456789";
+constexpr int kPassLen = 8;
+
+inline uint32_t fnv1a(const uint8_t* d, int n, uint32_t h = 2166136261u) {
+  for (int i = 0; i < n; ++i) h = (h ^ d[i]) * 16777619u;
+  return h;
+}
+
+// ssid: "Salbotics-" + last 2 MAC bytes in hex (16 chars + NUL); pass: 8 letters (9 bytes).
+inline void wifi_defaults(const uint8_t mac[6], char ssid[17], char pass[kPassLen + 1]) {
+  snprintf(ssid, 17, "Salbotics-%02X%02X", mac[4], mac[5]);
+  uint32_t h = fnv1a(mac, 6);
+  const uint32_t n = sizeof(kPassAlphabet) - 1;
+  for (int i = 0; i < kPassLen; ++i) {
+    if (i == 4) h = fnv1a(mac, 6, h ^ 0x5A17B07Cu);     // fresh bits for the second half
+    pass[i] = kPassAlphabet[h % n];
+    h /= n;
+  }
+  pass[kPassLen] = '\0';
+}
+
+// Spread robots over the 3 channels that do not overlap (1, 6, 11), so a lab of robots shares the air better.
+inline uint8_t wifi_channel(const uint8_t mac[6]) {
+  static const uint8_t kCh[3] = {1, 6, 11};
+  return kCh[mac[5] % 3];
+}
+
+// A password set with `wifi pass`: 8-32 printable characters without spaces (WPA2 needs at least 8).
+inline bool wifi_pass_ok(const char* p) {
+  const size_t n = strlen(p);
+  if (n < 8 || n > 32) return false;
+  for (size_t i = 0; i < n; ++i)
+    if (p[i] <= ' ' || p[i] > '~') return false;
+  return true;
+}
+
+// ---------------- Who may drive ----------------
+// PLC view: a single-owner interlock. Socket numbers identify the phones.
+class DriverLock {
+ public:
+  bool take(int fd) {
+    if (owner_ < 0) owner_ = fd;
+    return owner_ == fd;
+  }
+  // true if this phone was driving (the caller stops the motors)
+  bool release(int fd) {
+    if (owner_ != fd) return false;
+    owner_ = -1;
+    return true;
+  }
+  bool closed(int fd) { return release(fd); }
+  bool may_drive(int fd) const { return fd >= 0 && owner_ == fd; }
+  int owner() const { return owner_; }
+
+ private:
+  int owner_ = -1;
+};
+
+// Commands a phone may send. Not from a phone: the self-test (robot must be on its stand), single motors,
+// encoder calibration, and Wi-Fi settings (a phone must not lock everyone out).
+inline bool web_allowed(Cmd c) {
+  switch (c) {
+    case Cmd::kStop: case Cmd::kRemote: case Cmd::kGo: case Cmd::kTurn: case Cmd::kSquare: case Cmd::kHome:
+    case Cmd::kZero: case Cmd::kObstacle: case Cmd::kSpeedPid: case Cmd::kLinePid: case Cmd::kLineGo:
+    case Cmd::kLineCal:
+      return true;
+    default:
+      return false;
+  }
+}
+
+// ---------------- Telemetry ----------------
+struct Telemetry {
+  uint32_t t_ms = 0;
+  float batt_v = 0.0f;
+  const char* batt = "";
+  const char* mode = "idle";        // idle, drive, remote, move, line, test
+  float rpm[kWheels] = {};
+  float x = 0, y = 0, th = 0;       // m, m, rad
+  bool line_ok = false;
+  float line_mm = 0.0f;             // line position, valid when line_ok
+  bool tof_ok = false;
+  uint16_t tof_mm[3] = {};          // front-left, front-right, front
+  bool imu = false, obstacle_on = true;
+  float spid[2] = {};               // wheel speed kp, ki
+  float lpid[3] = {};               // line kp, ki, kd
+  uint32_t note_id = 0;             // increases with every new note (STOP messages, move results)
+  const char* note = "";
+};
+
+namespace detail {
+inline void json_str(char*& p, char* end, const char* s) {  // writes "s" with quotes and backslashes escaped
+  if (p < end) *p++ = '"';
+  for (; *s && p < end - 1; ++s) {
+    if (*s == '"' || *s == '\\') *p++ = '\\';
+    if (p < end - 1) *p++ = (*s < ' ') ? ' ' : *s;
+  }
+  if (p < end) *p++ = '"';
+}
+}  // namespace detail
+
+// One JSON object per frame. `you_drive` differs per phone. Returns the length (0 if the buffer was too small).
+inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drives, char* buf, int size) {
+  char* p = buf;
+  char* end = buf + size;
+  char line[16], tof[24];
+  if (t.line_ok) snprintf(line, sizeof line, "%.1f", t.line_mm);
+  else snprintf(line, sizeof line, "null");
+  if (t.tof_ok) snprintf(tof, sizeof tof, "[%u,%u,%u]", t.tof_mm[0], t.tof_mm[1], t.tof_mm[2]);
+  else snprintf(tof, sizeof tof, "null");
+  int n = snprintf(p, end - p,
+                   "{\"t\":%lu,\"v\":%.2f,\"rpm\":[%.0f,%.0f,%.0f,%.0f],\"x\":%.3f,\"y\":%.3f,\"th\":%.1f,"
+                   "\"line\":%s,\"tof\":%s,\"imu\":%d,\"obst\":%d,\"spid\":[%.3f,%.3f],"
+                   "\"lpid\":[%.2f,%.2f,%.2f],\"you\":%d,\"taken\":%d,\"nid\":%lu,\"batt\":",
+                   (unsigned long)t.t_ms, t.batt_v, t.rpm[0], t.rpm[1], t.rpm[2], t.rpm[3], t.x, t.y,
+                   t.th * 180.0f / (float)M_PI, line, tof, t.imu ? 1 : 0, t.obstacle_on ? 1 : 0, t.spid[0], t.spid[1],
+                   t.lpid[0], t.lpid[1], t.lpid[2], you_drive ? 1 : 0, someone_drives ? 1 : 0,
+                   (unsigned long)t.note_id);
+  if (n < 0 || n >= end - p) return 0;
+  p += n;
+  detail::json_str(p, end, t.batt);
+  if (end - p < 10) return 0;
+  memcpy(p, ",\"mode\":", 8);
+  p += 8;
+  detail::json_str(p, end, t.mode);
+  if (end - p < 10) return 0;
+  memcpy(p, ",\"note\":", 8);
+  p += 8;
+  detail::json_str(p, end, t.note);
+  if (end - p < 2) return 0;
+  *p++ = '}';
+  *p = '\0';
+  return (int)(p - buf);
+}
+
+// ---------------- CSV log ----------------
+// One row per telemetry frame (10 per second), kept in a ring buffer; the phone downloads it as log.csv.
+struct LogRow {
+  uint32_t t_ms;
+  float batt_v;
+  int16_t rpm[kWheels];
+  float x, y, th;
+  float line_mm;     // NAN when no line is seen
+  uint16_t tof_mm[3];
+  uint8_t mode;
+};
+
+inline const char* csv_header() {
+  return "t_s,battery_v,rpm_fl,rpm_rl,rpm_fr,rpm_rr,x_m,y_m,heading_deg,line_mm,laser_fl_mm,laser_fr_mm,"
+         "laser_f_mm,mode\n";
+}
+inline const char* mode_name(uint8_t m) {
+  static const char* const kModes[] = {"idle", "drive", "remote", "move", "line", "test"};
+  return m < 6 ? kModes[m] : "?";
+}
+inline int csv_row(const LogRow& r, char* buf, int size) {
+  char line[24];
+  if (isnan(r.line_mm)) line[0] = '\0';
+  else snprintf(line, sizeof line, "%.1f", r.line_mm);
+  return snprintf(buf, size, "%.2f,%.2f,%d,%d,%d,%d,%.3f,%.3f,%.1f,%s,%u,%u,%u,%s\n", r.t_ms / 1000.0f, r.batt_v,
+                  r.rpm[0], r.rpm[1], r.rpm[2], r.rpm[3], r.x, r.y, r.th * 180.0f / (float)M_PI, line, r.tof_mm[0],
+                  r.tof_mm[1], r.tof_mm[2], mode_name(r.mode));
+}
+
+// Ring buffer on memory the caller owns (PSRAM on the robot). Oldest rows are overwritten.
+class LogRing {
+ public:
+  LogRing(LogRow* buf, uint32_t cap) : buf_(buf), cap_(cap) {}
+  void add(const LogRow& r) {
+    if (!buf_ || !cap_) return;
+    buf_[head_] = r;
+    head_ = (head_ + 1) % cap_;
+    if (n_ < cap_) ++n_;
+  }
+  uint32_t size() const { return n_; }
+  uint32_t capacity() const { return cap_; }
+  // i = 0 is the oldest row
+  const LogRow& at(uint32_t i) const { return buf_[(head_ + cap_ - n_ + i) % cap_]; }
+  void clear() { n_ = head_ = 0; }
+
+ private:
+  LogRow* buf_;
+  uint32_t cap_;
+  uint32_t head_ = 0, n_ = 0;
+};
+
+}  // namespace rover

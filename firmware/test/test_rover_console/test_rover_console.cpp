@@ -140,6 +140,20 @@ void test_closed_loop_commands() {
   for (const char* w : words) TEST_ASSERT_NOT_NULL_MESSAGE(strstr(help_text(), w), w);
 }
 
+void test_wifi_commands_keep_the_password_case() {
+  TEST_ASSERT_TRUE(parse_command("wifi").cmd == Cmd::kWifi);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, parse_command("wifi").a);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, parse_command("wifi on").a);
+  TEST_ASSERT_EQUAL_FLOAT(2.0f, parse_command("WIFI OFF").a);
+  const Command c = parse_command("wifi pass MyRobot42");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kWifi);
+  TEST_ASSERT_EQUAL_FLOAT(3.0f, c.a);
+  TEST_ASSERT_EQUAL_STRING("MyRobot42", c.text);
+  TEST_ASSERT_TRUE(parse_command("wifi pass short").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("wifi maybe").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_NOT_NULL(strstr(help_text(), "wifi pass <password>"));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_empty_line_is_stop);
@@ -152,5 +166,6 @@ int main(int, char**) {
   RUN_TEST(test_help_lists_every_command);
   RUN_TEST(test_line_pack_commands);
   RUN_TEST(test_closed_loop_commands);
+  RUN_TEST(test_wifi_commands_keep_the_password_case);
   return UNITY_END();
 }

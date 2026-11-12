@@ -443,8 +443,15 @@ body changes are fixed.
   position, distances), PID sliders, CSV log download; link-loss stop within 300 ms (MotionGuard); CI build passes.
 - Recommended model: sonnet-4-6 high
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-12). Owner (grill): unique hotspot name + password per robot from the MAC; first phone
+  drives, others watch. ESP-IDF esp_http_server with WebSockets (built into the core, Apache-2.0; the usual async
+  libraries are LGPL). `rover_web.h`: credentials, channel spread, driver lock, phone allowlist, telemetry JSON, CSV
+  ring; `web_server.cpp`: hotspot, page, /ws, /log.csv, queue to loop(); `firmware/web/dashboard.html` (14 KB,
+  offline): drive pad, STOP from any phone, moves, graphs, pose path, gain sliders, CSV download. Console `wifi`.
+  Tests: `test_rover_web` (7), console, `test_rover_dashboard.py` (page vs firmware, Node smoke test); all 166 host
+  tests and 239 Python tests pass; firmware builds (RAM 15 %, flash 16 %). CI build not yet run (not pushed).
+  Open (CP-9): real phone, Wi-Fi range in a lab, motor noise vs Wi-Fi.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-P8: Arduino library and examples
 - Goal: students write their own robot code in a few lines.

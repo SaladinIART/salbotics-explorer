@@ -1,6 +1,8 @@
 // Rover base (D-021) CP-7: drive, encoders, battery guard, serial test console and self-test.
 // CP-P6 (D-023): wheel speed PID, odometry with the IMU's gyro, go / turn / square moves, laser sensors and the
 // obstacle stop. The closed-loop logic is in lib/rover_core (rover_speed.h, rover_odom.h, rover_motion.h, rover_tof.h).
+// CP-P7: Wi-Fi phone dashboard (web_server.cpp, rover_web.h). Phones send console lines; one phone drives at a time,
+// any phone can STOP; a phone's drive lines are `rc` lines, so a lost link stops the robot within 300 ms.
 // Board: ESP32-S3-DevKitC-1 N16R8, USB cable in the "COM" (UART) port, 115200 baud. Build: pio run -e rover
 //
 // Scan cycle (50 Hz, like a PLC scan):
@@ -17,6 +19,7 @@
 #include <Wire.h>
 
 #include <VL53L0X.h>
+#include <esp_mac.h>
 
 #include "driver/pulse_cnt.h"
 #include "rover_battery.h"
@@ -27,6 +30,8 @@
 #include "rover_motion.h"
 #include "rover_selftest.h"
 #include "rover_tof.h"
+#include "rover_web.h"
+#include "web_server.h"
 
 namespace {
 using namespace rover;
@@ -91,6 +96,23 @@ uint16_t g_tof_mm[kTofSensors] = {kTofFarMm, kTofFarMm, kTofFarMm};
 bool g_laser_show = false, g_obstacle_on = true;
 uint32_t g_last_laser_show = 0;
 constexpr uint32_t kMoveHoldMs = 200;  // closed-loop moves refresh the motion hold every scan
+
+// --- Phone dashboard (CP-P7) ---
+char g_ssid[17] = "", g_wifi_pass[33] = "";
+uint8_t g_wifi_ch = 1;
+bool g_wifi_on = true;
+DriverLock g_driver;
+char g_note[72] = "";
+uint32_t g_note_id = 0, g_last_telemetry = 0;
+constexpr uint32_t kTelemetryMs = 100;           // 10 frames a second to the phones and into the log
+constexpr uint32_t kLogRowsPsram = 6000;         // 10 minutes at 10 rows a second (PSRAM)
+constexpr uint32_t kLogRowsRam = 1200;           // 2 minutes if there is no PSRAM
+LogRing* g_log = nullptr;
+
+void note(const char* fmt, const char* arg = "") {   // the last message, shown on every phone
+  snprintf(g_note, sizeof g_note, fmt, arg);
+  ++g_note_id;
+}
 
 // --- Buzzer: n beeps of on_ms, without blocking the scan ---
 int g_beeps_left = 0;
@@ -175,6 +197,7 @@ void all_stop(const char* why) {
   g_plan.stop();
   g_square_left = 0;
   for (WheelSpeedPid& p : g_pid) p.reset();
+  if (why) note("STOP: %s", why);
   for (int w = 0; w < kWheels; ++w) {
     g_target_v[w] = 0.0f;
     g_ramp[w].reset();
@@ -490,6 +513,10 @@ void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
       g_guard.stop();
       Serial.print("Done. ");
       print_pose();
+      char done[64];
+      snprintf(done, sizeof done, "Done: x %.1f cm, y %.1f cm, heading %.1f deg", g_odo.pose().x * 100.0f,
+               g_odo.pose().y * 100.0f, deg(g_odo.pose().th));
+      note("%s", done);
       return;
     }
   }
@@ -498,6 +525,135 @@ void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
     volts[w] = g_pid[w].step(target, g_rpm[w], dt_s);
   }
   g_guard.command(now, kMoveHoldMs);
+}
+
+// --- Phone dashboard ---
+void wifi_start() {
+  if (web::running()) return;
+  if (web::begin(g_ssid, g_wifi_pass, g_wifi_ch))
+    Serial.printf("Phone dashboard: join Wi-Fi %s, password %s, then open http://192.168.4.1\n", g_ssid, g_wifi_pass);
+  else
+    Serial.println("Wi-Fi hotspot did not start.");
+}
+
+void wifi_command(const Command& c) {
+  if (c.a == 1.0f || c.a == 2.0f) {
+    g_wifi_on = c.a == 1.0f;
+    g_prefs.putBool("wifi_on", g_wifi_on);
+    if (g_wifi_on) {
+      wifi_start();
+    } else {
+      web::end();
+      g_driver = DriverLock();
+      Serial.println("Wi-Fi off (saved). `wifi on` turns it back on.");
+    }
+  } else if (c.a == 3.0f) {
+    strncpy(g_wifi_pass, c.text, sizeof g_wifi_pass - 1);
+    g_prefs.putString("wifi_pass", g_wifi_pass);
+    Serial.println("New Wi-Fi password saved. Restarting the hotspot: phones must join again.");
+    web::end();
+    if (g_wifi_on) wifi_start();
+  } else {
+    int fds[4];
+    Serial.printf("Wi-Fi %s: name %s, password %s, channel %u, http://192.168.4.1, %d phone(s)\n",
+                  web::running() ? "on" : "off", g_ssid, g_wifi_pass, g_wifi_ch, web::clients(fds, 4));
+  }
+}
+
+void handle_line(const char* line);
+
+// A line from a phone. "take" / "release" ask for or give up control; "stop" works from every phone; everything
+// else only from the phone that drives, and only commands that are safe without the bench (web_allowed).
+void handle_phone(const web::Incoming& m) {
+  if (m.closed) {
+    if (g_driver.closed(m.fd) && (g_guard.allowed(millis()) || g_plan.active() || g_line_mode != LineMode::kOff)) {
+      g_line_mode = LineMode::kOff;
+      g_follow.stop();
+      all_stop("the driving phone disconnected");
+    }
+    return;
+  }
+  const Command c = parse_command(m.line);
+  if (!strcmp(m.line, "take")) {
+    if (g_driver.take(m.fd)) note("A phone has control.");
+    return;
+  }
+  if (!strcmp(m.line, "release")) {
+    if (g_driver.release(m.fd)) {
+      if (g_guard.allowed(millis()) || g_plan.active()) all_stop("phone released control");
+      note("Control released.");
+    }
+    return;
+  }
+  if (c.cmd == Cmd::kStop) {
+    g_line_mode = LineMode::kOff;
+    g_follow.stop();
+    g_test.abort();
+    g_test_at = 0;
+    all_stop("STOP pressed on a phone");
+    return;
+  }
+  if (!g_driver.may_drive(m.fd) || !web_allowed(c.cmd)) return;
+  handle_line(m.line);
+}
+
+uint8_t mode_code() {
+  if (g_test.running() || g_test_at) return 5;
+  if (g_line_mode != LineMode::kOff) return 4;
+  if (g_plan.active()) return 3;
+  if (g_guard.allowed(millis())) return g_remote ? 2 : 1;
+  return 0;
+}
+
+void telemetry(uint32_t now) {
+  Telemetry t;
+  t.t_ms = now;
+  t.batt_v = g_batt.volts();
+  t.batt = batt_state_name(g_batt.state());
+  const uint8_t mode = mode_code();
+  t.mode = mode_name(mode);
+  for (int w = 0; w < kWheels; ++w) t.rpm[w] = g_rpm[w];
+  t.x = g_odo.pose().x;
+  t.y = g_odo.pose().y;
+  t.th = g_odo.pose().th;
+  if (g_line_present && g_line_cal_ok) {
+    float n[kLineSensors];
+    for (int i = 0; i < kLineSensors; ++i) n[i] = g_line_cal[i].normalise(g_line_raw[i]);
+    LineEstimator e;
+    const LineEstimator::Reading r = e.update(n);
+    t.line_ok = r.found;
+    t.line_mm = r.position_mm;
+  }
+  t.tof_ok = any_tof();
+  for (int k = 0; k < kTofSensors; ++k) t.tof_mm[k] = g_tof_mm[k];
+  t.imu = g_imu_ok;
+  t.obstacle_on = g_obstacle_on;
+  t.spid[0] = g_pid[0].gains().kp;
+  t.spid[1] = g_pid[0].gains().ki;
+  t.lpid[0] = g_follow.gains().kp;
+  t.lpid[1] = g_follow.gains().ki;
+  t.lpid[2] = g_follow.gains().kd;
+  t.note_id = g_note_id;
+  t.note = g_note;
+  if (g_log && !web::log_paused()) {
+    LogRow r = {};
+    r.t_ms = now;
+    r.batt_v = t.batt_v;
+    for (int w = 0; w < kWheels; ++w) r.rpm[w] = (int16_t)lroundf(g_rpm[w]);
+    r.x = t.x;
+    r.y = t.y;
+    r.th = t.th;
+    r.line_mm = t.line_ok ? t.line_mm : NAN;
+    for (int k = 0; k < kTofSensors; ++k) r.tof_mm[k] = t.tof_ok ? g_tof_mm[k] : 0;
+    r.mode = mode;
+    g_log->add(r);
+  }
+  int fds[4];
+  const int n = web::clients(fds, 4);
+  char json[512];
+  for (int i = 0; i < n; ++i)
+    if (telemetry_json(t, g_driver.may_drive(fds[i]), g_driver.owner() >= 0, json, sizeof json))
+      web::send_text(fds[i], json);
 }
 
 void handle_line(const char* line) {
@@ -573,6 +729,9 @@ void handle_line(const char* line) {
     case Cmd::kObstacle:
       g_obstacle_on = c.a > 0.5f;
       Serial.printf("Obstacle stop %s.\n", g_obstacle_on ? "on" : "OFF: the robot will drive into things");
+      break;
+    case Cmd::kWifi:
+      wifi_command(c);
       break;
     case Cmd::kSpeedPid: {
       SpeedGains g;
@@ -736,6 +895,10 @@ void scan(uint32_t now, float dt_s) {
     g_last_line_show = now;
     print_line();
   }
+  if (now - g_last_telemetry >= kTelemetryMs) {
+    g_last_telemetry = now;
+    telemetry(now);
+  }
   if (g_laser_show && now - g_last_laser_show >= kWatchMs) {
     g_last_laser_show = now;
     Serial.printf("laser front-left %4u  front %4u  front-right %4u mm (%u = nothing within reach)\n", g_tof_mm[0],
@@ -768,6 +931,26 @@ void setup() {
   line_setup();
   imu_setup();
   tof_setup();
+  uint8_t mac[6] = {};
+  esp_efuse_mac_get_default(mac);
+  char pass[kPassLen + 1];
+  wifi_defaults(mac, g_ssid, pass);
+  g_wifi_ch = wifi_channel(mac);
+  const String saved = g_prefs.getString("wifi_pass", "");
+  strncpy(g_wifi_pass, wifi_pass_ok(saved.c_str()) ? saved.c_str() : pass, sizeof g_wifi_pass - 1);
+  g_wifi_on = g_prefs.getBool("wifi_on", true);
+  uint32_t rows = kLogRowsPsram;
+  LogRow* mem = psramFound() ? (LogRow*)ps_malloc(sizeof(LogRow) * rows) : nullptr;
+  if (!mem) {
+    rows = kLogRowsRam;
+    mem = (LogRow*)malloc(sizeof(LogRow) * rows);
+  }
+  if (mem) {
+    g_log = new LogRing(mem, rows);
+    web::set_log(g_log);
+  }
+  if (g_wifi_on) wifi_start();
+  else Serial.println("Wi-Fi off (`wifi on` to start the phone dashboard).");
   g_last_tick = millis();
   beep(1, 80);
 }
@@ -777,6 +960,8 @@ void loop() {
     if (g_reader.feed((char)Serial.read())) handle_line(g_reader.line());
   line_poll();
   tof_poll();
+  web::Incoming m;
+  while (web::pop(&m)) handle_phone(m);
 
   const uint32_t now = millis();
   if (now - g_last_tick >= kTickMs) {

@@ -34,6 +34,7 @@ enum class Cmd : uint8_t {
   kLaser,    // laser                 laser distances 5 times a second (again to turn off)
   kObstacle, // obst <on|off>         obstacle stop for forward moves (on at start)
   kSpeedPid, // spid <kp> <ki>        wheel speed gains (saved)
+  kWifi,     // wifi [on|off|pass <p>]  phone dashboard hotspot (CP-P7)
   kUnknown,
   kBadArgs,
 };
@@ -45,6 +46,7 @@ struct Command {
   float b = 0.0f;  // turn %
   float c = 0.0f;  // third number (lpid kd)
   uint32_t ms = 0;
+  char text[33] = {};  // wifi pass: the new password, case kept
 };
 
 inline const char* help_text() {
@@ -71,7 +73,11 @@ inline const char* help_text() {
          "  home                      pose to 0 here\n"
          "  laser                     laser distances (again to turn off)\n"
          "  obst <on|off>             stop before obstacles on forward moves (on at start)\n"
-         "  spid <kp> <ki>            wheel speed gains, kp 0..1, ki 0..5 (saved)\n";
+         "  spid <kp> <ki>            wheel speed gains, kp 0..1, ki 0..5 (saved)\n"
+         "Phone dashboard (Wi-Fi):\n"
+         "  wifi                      hotspot name, password and address\n"
+         "  wifi <on|off>             hotspot on or off (saved)\n"
+         "  wifi pass <password>      new password, 8-32 characters, no spaces (saved)\n";
 }
 
 namespace detail {
@@ -192,6 +198,27 @@ inline Command parse_command(const char* line) {
     if (nt != 3 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) || c.a < 0 ||
         c.a > 1.0f || c.b < 0 || c.b > 5.0f)
       return bad();
+  } else if (!strcmp(w, "wifi")) {
+    c.cmd = Cmd::kWifi;
+    if (nt == 1) {
+      c.a = 0.0f;
+    } else if (nt == 2 && !strcmp(tok[1], "on")) {
+      c.a = 1.0f;
+    } else if (nt == 2 && !strcmp(tok[1], "off")) {
+      c.a = 2.0f;
+    } else if (nt == 3 && !strcmp(tok[1], "pass")) {
+      c.a = 3.0f;
+      const size_t off = (size_t)(tok[2] - buf), len = strlen(tok[2]);   // copy from the original: keep capitals
+      if (len < 8 || len > 32) return bad();
+      for (size_t k = 0; k < len; ++k) {
+        const char ch = line[off + k];
+        if (ch <= ' ' || ch > '~') return bad();
+        c.text[k] = ch;
+      }
+      c.text[len] = '\0';
+    } else {
+      return bad();
+    }
   } else {
     c.cmd = Cmd::kUnknown;
   }

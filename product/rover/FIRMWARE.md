@@ -41,6 +41,9 @@ With the battery switch off, the board runs from USB: the console works, the mot
 | `laser` | FYP Pro: the 3 laser distances, 5 times a second |
 | `obst <on\|off>` | FYP Pro: obstacle stop on forward moves (on at start) |
 | `spid <kp> <ki>` | wheel speed gains, default 0.02 0.20 (saved) |
+| `wifi` | phone dashboard: hotspot name, password, channel and number of phones |
+| `wifi <on\|off>` | hotspot on or off (saved; on at first start) |
+| `wifi pass <password>` | new hotspot password, 8-32 characters, no spaces, capitals kept (saved) |
 
 ## Safety stops
 
@@ -54,6 +57,8 @@ Every stop is immediate: no ramp, and the MDD3A brakes the motors.
 | Battery cut-off | below 6.4 V (3.2 V per cell) for 2 s; stays off until the cells read above 7.0 V | `Battery: cut-off: motors off, charge the cells` + 3 beeps |
 | No battery | below 5.0 V (switch off, fuse blown) | `Battery: no battery (USB power only)` |
 | Obstacle (FYP Pro) | a laser sensor sees something closer than 120 mm + 0.4 s of travel on a forward move (side sensors: 70 % of that) | `STOP: obstacle 180 mm ahead (front sensor)` + 2 beeps |
+| Phone STOP | the STOP button on any connected phone | `STOP: STOP pressed on a phone` |
+| Phone gone | the driving phone disconnects while the robot moves; or its drive pad lines stop for 300 ms (lost link) | `STOP: the driving phone disconnected` / `STOP: link lost (no rc command for 300 ms)` |
 | Move time-out | a `go` or `turn` takes more than twice its planned time + 2 s | `STOP: move timed out: a wheel stuck, or the floor too slippery` |
 
 Below 6.8 V for 2 s the robot beeps every 5 s and keeps driving (`Battery: low: charge soon`).
@@ -139,3 +144,22 @@ Logic in `rover_speed.h`, `rover_odom.h`, `rover_motion.h` and `rover_tof.h`; ho
   its own address in turn (0x2A front, 0x2B front-left, 0x29 front-right) and then only reads a sensor when it has a
   new result, so the scan never waits. A median of 3 readings ignores single bad echoes.
 - **Host tests on Windows:** see [`firmware/tools/zigcc/README.md`](../../firmware/tools/zigcc/README.md).
+
+## Phone dashboard (CP-P7)
+
+Page source `firmware/web/dashboard.html` (embedded by `firmware/web/embed.py`), server `firmware/src/rover/web_server.cpp`
+(ESP-IDF's built-in web server, Apache-2.0: no extra library), logic `rover_web.h`.
+
+1. At start the console prints `Phone dashboard: join Wi-Fi Salbotics-AB12, password ...`. The name ends with the
+   board's MAC address and the 8-letter password is made from it, so every robot is different (no 0/O or 1/l/I).
+   Robots spread over Wi-Fi channels 1, 6 and 11.
+2. Join that Wi-Fi on the phone and open `http://192.168.4.1`. No app and no internet are needed.
+3. Tap **Take control**. The first phone to ask drives; other phones watch the same live data and can only press
+   **STOP**. Control passes on when the driver taps **Release control** or disconnects.
+
+The page has a drive pad (hold and drag; letting go stops; it sends `rc` 20 times a second, so a lost link stops the
+robot within 300 ms), STOP, `go` / `turn` / `square` / `home` buttons, live graphs (wheel rpm, battery, line
+position, laser distances), the pose and its path, gain sliders for the wheel speed and line follower (saved on the
+robot), the obstacle-stop switch, and **Download log.csv**: the last 10 minutes of the same data, 10 rows a second
+(PSRAM; 2 minutes if the board has none). Not from a phone: the self-test, single motors, `cal` and Wi-Fi settings.
+
