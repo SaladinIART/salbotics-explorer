@@ -102,6 +102,12 @@ void test_telemetry_json() {
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"tof\":[0,0,250]"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"you\":1,\"taken\":1,\"nid\":3"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"mode\":\"move\""));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"ma\":null,\"cv\":0.00"));             // D-025: no INA219 -> null current
+  t.motor_a = 1.25f;
+  t.control_v = 8.1f;
+  t.control = "ok";
+  telemetry_json(t, true, true, buf, sizeof buf);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"ma\":1.25,\"cv\":8.10,\"cbatt\":\"ok\""));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"note\":\"STOP: obstacle \\\"250\\\" mm\""));   // quotes escaped
   t.line_ok = true;
   t.line_mm = -12.25f;
@@ -130,8 +136,13 @@ void test_csv_log_keeps_the_newest_rows_in_order() {
   r.line_mm = NAN;
   r.tof_mm[2] = 300;
   r.mode = 3;
+  r.motor_a = 0.42f;                             // D-025: motor pack current and the control pack's volts
+  r.control_v = 8.05f;
   csv_row(r, line, sizeof line);
-  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move\n", line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05\n", line);
+  r.motor_a = NAN;                               // no INA219: the current column stays empty
+  csv_row(r, line, sizeof line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,,8.05\n", line);
   int commas = 0;
   for (const char* p = csv_header(); *p; ++p) commas += *p == ',';
   int row_commas = 0;

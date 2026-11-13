@@ -92,8 +92,8 @@ def test_console_commands_exist():
 
 
 @pytest.mark.parametrize("message", [
-    "Salbotics robot, SalboticsRobot library ", "Battery: %s", "STOP: %s", "stop command",
-    "link lost (no rc command for 300 ms)", "SELF-TEST %s: %d of %d checks passed", "Motors off: battery",
+    "Salbotics robot, SalboticsRobot library ", "Control pack: %s", "Motor pack: %s", "STOP: %s", "stop command",
+    "link lost (no rc command for 300 ms)", "SELF-TEST %s: %d of %d checks passed", "Motors off: %s", "motor pack %s (%.2f V)",
     "Saved: %.1f counts per wheel turn", "Not saved"])
 def test_quoted_firmware_messages_exist(message):
     assert message in MAIN

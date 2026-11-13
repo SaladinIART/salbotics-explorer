@@ -1,9 +1,9 @@
 // Rover base CP-7: self-test, host-testable. The manual (CP-8) prints the same expected ranges and fixes.
 //
 // Wheels off the ground (robot on its stand). Steps:
-//   1. battery voltage at rest
+//   1. motor pack voltage at rest (D-025: the INA219 reading; the control pack is shown at start-up)
 //   2. each wheel forward, then reverse, at a fixed 3.6 V: speed, direction and "did another wheel move?"
-//   3. battery sag under load
+//   3. motor pack sag under load
 // The firmware calls step() every scan with the battery voltage and the 4 encoder totals; step() returns the
 // voltage for each wheel. Results appear one at a time; the firmware prints each new one.
 #pragma once
@@ -90,7 +90,7 @@ inline TestResult judge_wheel(int w, int dir, const int32_t delta[kWheels], floa
 
 inline TestResult judge_battery(float vbat) {
   TestResult r{};
-  snprintf(r.name, sizeof r.name, "battery at rest");
+  snprintf(r.name, sizeof r.name, "motor pack at rest");
   r.unit = "V";
   r.value = vbat;
   r.lo = kBattCutoffV;
@@ -106,7 +106,7 @@ inline TestResult judge_battery(float vbat) {
 
 inline TestResult judge_sag(float v_start, float v_min) {
   TestResult r{};
-  snprintf(r.name, sizeof r.name, "battery under load");
+  snprintf(r.name, sizeof r.name, "motor pack under load");
   r.unit = "V";
   r.value = v_min;
   r.lo = v_start - kMaxSagV;
@@ -121,9 +121,9 @@ inline TestResult judge_sag(float v_start, float v_min) {
 inline const char* hint_text(Hint h) {
   switch (h) {
     case Hint::kNone: return "";
-    case Hint::kNoBattery: return "Battery not seen. Turn the switch on, check the cells and the fuse. Motor tests skipped.";
-    case Hint::kBatteryLow: return "Charge the cells (both to 4.2 V) and run the test again. Motor tests skipped.";
-    case Hint::kBatteryHigh: return "Too high for 2 cells. Check the divider resistors (100k top, 33k bottom).";
+    case Hint::kNoBattery: return "Motor pack not seen. Turn the motor switch on, check its cells and the fuse. Motor tests skipped.";
+    case Hint::kBatteryLow: return "Charge the motor pack cells (both to 4.2 V) and run the test again. Motor tests skipped.";
+    case Hint::kBatteryHigh: return "Too high for 2 cells. Check the motor pack and the INA219 monitor (U3).";
     case Hint::kNoCounts: return "If the wheel did not turn: check the motor wires, the driver and its power. "
                                  "If it turned: check the encoder cable (3.3 V, GND, A, B).";
     case Hint::kOtherWheel: return "The wrong wheel moved or counted: the motor or encoder cables of these two "
@@ -135,7 +135,7 @@ inline const char* hint_text(Hint h) {
                                 "setting is wrong (run cal).";
     case Hint::kTooFast: return "Too fast: wrong motor variant (280 rpm?) or the counts-per-turn setting is wrong "
                                 "(run cal).";
-    case Hint::kSag: return "Battery dropped too far: weak or flat cells, a loose battery wire or a bad fuse holder.";
+    case Hint::kSag: return "Motor pack dropped too far: weak or flat cells, a loose battery wire or a bad fuse holder.";
   }
   return "";
 }

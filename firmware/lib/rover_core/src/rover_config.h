@@ -48,6 +48,12 @@ constexpr float kBattCutoffV = 6.4f;             // 3.2 V per cell (rover.json c
 constexpr float kBattRecoverV = 7.0f;            // cut-off clears only above this (cells must be recharged)
 constexpr float kBattAbsentV = 5.0f;             // below this: switch off, running on USB only
 constexpr uint32_t kBattTripMs = 2000;           // voltage must stay low this long (motor start sags are short)
+// D-025 (CP-B4): the motor pack is measured by an INA219 on the carrier (socket U3) across shunt R11. The control
+// pack uses the divider on kBatteryPin and the same thresholds (both packs are identical 2S packs).
+constexpr uint8_t kInaAddr = 0x41;               // A0 bridged on the module (pcb/carrier.py I2C_ADDRS)
+constexpr float kMotorShuntOhm = 0.01f;          // R11, 1 % (Design)
+constexpr float kMotorCurrentScale = 1.0f;       // Assumption: set from a multimeter reading at CP-9
+constexpr int kInaFailScans = 5;                 // 0.1 s without an answer: the motor pack is no longer watched
 
 // --- Motor driver PWM (Cytron MDD3A accepts up to 20 kHz, Supplier-published) ---
 constexpr uint32_t kPwmHz = 20000;

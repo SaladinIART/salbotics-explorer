@@ -12,8 +12,10 @@ prototype and sets the ranges below from measurements.
 2. `pio run -d firmware -e rover -t upload`, then `pio device monitor -d firmware -e rover` (115200 baud).
 3. The robot beeps once and prints `Salbotics robot, SalboticsRobot library 0.1.0. Type help.`
 
-With the battery switch off, the board runs from USB: the console works, the motors stay off
-(`Battery: no battery (USB power only)`).
+Two packs (D-025): the control pack runs the ESP32 and the sensors, the motor pack the wheels. At start-up the
+console prints `Control pack: ok (8.xx V)`, `Motor pack monitor found (INA219 at 0x41, carrier socket U3).` and
+`Motor pack: ok (8.xx V)`. With the control switch off the board runs from USB (`Control pack: no battery (USB power
+only)`); with the motor switch off the robot stays on and refuses to move (`Motor pack: off (motor switch)`).
 
 ## Console commands
 
@@ -58,19 +60,28 @@ Every stop is immediate: no ramp, and the MDD3A brakes the motors.
 | Keyboard | Enter on an empty line, or `stop` | `STOP: stop command` |
 | Command time over | a `drive` or `motor` command reaches its time | none (normal end) |
 | Lost link | no `rc` for 300 ms | `STOP: link lost (no rc command for 300 ms)` |
-| Battery cut-off | below 6.4 V (3.2 V per cell) for 2 s; stays off until the cells read above 7.0 V | `Battery: cut-off: motors off, charge the cells` + 3 beeps |
-| No battery | below 5.0 V (switch off, fuse blown) | `Battery: no battery (USB power only)` |
+| Motor pack cut-off | below 6.4 V (3.2 V per cell) for 2 s; stays off until the cells read above 7.0 V | `Motor pack: cut-off: motors off, charge the motor cells` + 3 beeps |
+| Motor switch off | motor pack below 5.0 V (switch off, fuse blown) | `Motor pack: off (motor switch)`; moves answer `Motors off: motor pack off (motor switch) (0.00 V)` |
+| Control pack cut-off | below 6.4 V for 2 s: the ESP32 is about to lose its supply | `Control pack: cut-off: motors off, charge the cells` + 3 beeps |
+| Motor pack monitor lost | the INA219 (U3) stops answering for 0.1 s | `STOP: motor pack monitor (INA219, U3) not answering: check it, then restart` + 3 beeps; nothing moves until restart |
 | Obstacle (FYP Pro) | a laser sensor sees something closer than 120 mm + 0.4 s of travel on a forward move (side sensors: 70 % of that) | `STOP: obstacle 180 mm ahead (front sensor)` + 2 beeps |
 | Phone STOP | the STOP button on any connected phone | `STOP: STOP pressed on a phone` |
 | Phone gone | the driving phone disconnects while the robot moves; or its drive pad lines stop for 300 ms (lost link) | `STOP: the driving phone disconnected` / `STOP: link lost (no rc command for 300 ms)` |
 | Move time-out | a `go` or `turn` takes more than twice its planned time + 2 s | `STOP: move timed out: a wheel stuck, or the floor too slippery` |
 
-Below 6.8 V for 2 s the robot beeps every 5 s and keeps driving (`Battery: low: charge soon`).
+Below 6.8 V for 2 s on either pack the robot beeps every 5 s and keeps driving (`Motor pack: low: charge the
+motor cells soon` / `Control pack: low: charge soon`). Without an INA219 (an older carrier) the robot says so at
+start-up and the motors follow the control pack reading, as before D-025.
+
+**Motor pack current (D-025):** the INA219 reads the 0.01 ohm shunt R11 (1 mA per count, +-32 A range; logic in
+`rover_power.h`, host tests `test_rover_power`). `status` shows `control 8.05 V (ok) | motors 7.92 V 0.42 A (ok)`;
+the phone dashboard, the CSV log (`motor_a`, `control_v` columns) and the ROS 2 `battery_state` (voltage and current
+of the motor pack) carry it too. `kMotorCurrentScale` in `rover_config.h` is set from a multimeter at CP-9.
 Short dips during motor starts (under 2 s) do not trip anything.
 
 **Motor voltage cap:** the motors are 6 V parts on a 2S battery (8.4 V full), so the firmware never gives them more
-than 7.2 V on average: the PWM duty is at most 7.2 V divided by the measured battery voltage (86 % on a full
-battery). Starts are soft: 0 to 7.2 V takes 0.5 s.
+than 7.2 V on average: the PWM duty is at most 7.2 V divided by the measured motor pack voltage (86 % on a full
+pack). Starts are soft: 0 to 7.2 V takes 0.5 s.
 
 ## Self-test
 
@@ -80,10 +91,10 @@ It starts after 3 s; any key cancels it. Each motor runs alone at 3.6 V, forward
 
 | Check | Expected (Assumption until CP-9) | Why this range |
 |---|---|---|
-| battery at rest | 6.4 to 8.5 V | 2 cells between cut-off and full, plus 0.1 V for the divider |
+| motor pack at rest | 6.4 to 8.5 V | 2 cells between cut-off and full, plus 0.1 V for measuring error |
 | each wheel, forward | 60 to 140 rpm | 170 rpm motor x 3.6 V / 6 V = 102 rpm (Calculated), +-40 % until measured |
 | each wheel, reverse | -140 to -60 rpm | same |
-| battery under load | not more than 0.8 V below the rest voltage | one motor at 3.6 V should barely load 2 good cells |
+| motor pack under load | not more than 0.8 V below the rest voltage | one motor at 3.6 V should barely load 2 good cells |
 
 Example line: `PASS  front-left forward        101.8 rpm (expected 60.0 to 140.0 rpm)`. It ends with
 `SELF-TEST PASS: 10 of 10 checks passed` (1 long beep) or `SELF-TEST FAIL` (3 short beeps).

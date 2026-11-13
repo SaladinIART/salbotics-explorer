@@ -30,6 +30,7 @@
 
 #include "driver/pulse_cnt.h"
 #include "rover_battery.h"
+#include "rover_power.h"
 #include "rover_config.h"
 #include "rover_console.h"
 #include "rover_drive.h"
@@ -70,6 +71,13 @@ int g_results_printed = 0;
 int g_prompted = -1;
 BattState g_last_state = BattState::kAbsent;
 bool g_batt_reported = false;
+// D-025 (CP-B4): two packs. g_batt is the control pack (GPIO 1 divider); the motor pack is read by the INA219 (U3).
+BatteryMonitor g_mbatt;
+PowerGate g_power;
+CurrentFilter g_mamps;
+int g_ina_fails = 0;
+BattState g_last_mstate = BattState::kAbsent;
+bool g_mbatt_reported = false;
 
 // --- Line follower pack (CP-10): ADS1115 on the pack I2C bus, 4 IR modules on AIN0-3 ---
 constexpr uint8_t kAdsAddr = 0x48;      // ADDR pin to GND
@@ -239,7 +247,13 @@ void all_stop(const char* why) {
 }
 
 void print_status() {
-  Serial.printf("battery %.2f V (%s) | counts", g_batt.volts(), batt_state_name(g_batt.state()));
+  Serial.printf("control %.2f V (%s) | ", g_batt.volts(), batt_state_name(g_batt.state()));
+  if (g_power.ina_present) {
+    Serial.printf("motors %.2f V %.2f A (%s) | counts", g_mbatt.volts(), g_mamps.value(),
+                  g_power.ina_fault ? "monitor lost" : motor_state_name(g_mbatt.state()));
+  } else {
+    Serial.print("motors not measured | counts");
+  }
   for (int w = 0; w < kWheels; ++w) Serial.printf(" %s %ld", wheel_code(w), (long)g_counts[w]);
   Serial.print(" | rpm");
   for (int w = 0; w < kWheels; ++w) Serial.printf(" %s %.0f", wheel_code(w), g_rpm[w]);
@@ -272,6 +286,51 @@ bool i2c_read(uint8_t addr, uint8_t reg, uint8_t* buf, int n) {
   if (Wire.requestFrom((int)addr, n) != n) return false;
   for (int i = 0; i < n; ++i) buf[i] = (uint8_t)Wire.read();
   return true;
+}
+
+// --- Motor pack monitor (D-025, CP-B4): INA219 in carrier socket U3, across shunt R11 ---
+void ina_setup() {
+  Wire.beginTransmission(kInaAddr);
+  Wire.write(ina219::kRegConfig);
+  Wire.write((uint8_t)(ina219::kConfig >> 8));
+  Wire.write((uint8_t)(ina219::kConfig & 0xFF));
+  g_power.ina_present = Wire.endTransmission() == 0;
+  if (g_power.ina_present) {
+    Serial.println("Motor pack monitor found (INA219 at 0x41, carrier socket U3).");
+  } else {
+    Serial.println("Motor pack monitor not found (INA219 at 0x41, U3): the motor pack is not measured; "
+                   "the motors follow the control pack reading.");
+  }
+}
+
+// Every scan: motor pack volts (after the shunt: 0 V with the motor switch off) and current.
+void ina_poll(uint32_t now) {
+  if (!g_power.ina_present || g_power.ina_fault) return;
+  uint8_t bus[2], sh[2];
+  if (!i2c_read(kInaAddr, ina219::kRegBus, bus, 2) || !i2c_read(kInaAddr, ina219::kRegShunt, sh, 2)) {
+    if (++g_ina_fails >= kInaFailScans) g_power.ina_fault = true;
+    return;
+  }
+  g_ina_fails = 0;
+  g_mamps.update(ina219::shunt_amps(ina219::be16(sh)));
+  g_power.motor = g_mbatt.update(ina219::bus_volts(ina219::be16(bus)), now);
+}
+
+bool motors_ok() { return g_power.motors_allowed(); }
+
+// The motor PWM is scaled by the voltage of the pack that drives the motors
+float motor_volts() { return g_power.ina_present ? g_mbatt.volts() : g_batt.volts(); }
+
+const char* motors_off_why() {
+  static char why[96];
+  if (g_power.ina_fault) {
+    snprintf(why, sizeof why, "motor pack monitor (INA219, U3) not answering: check it, then restart");
+  } else if (g_power.ina_present && g_power.control != BattState::kCutoff) {
+    snprintf(why, sizeof why, "motor pack %s (%.2f V)", motor_state_name(g_mbatt.state()), g_mbatt.volts());
+  } else {
+    snprintf(why, sizeof why, "control pack %s (%.2f V)", batt_state_name(g_batt.state()), g_batt.volts());
+  }
+  return why;
 }
 
 // --- Forklift steering bogie (D-024, CP-S4): PCA9685 servo board on carrier plug J14 ---
@@ -449,7 +508,7 @@ void line_stop(const char* why) {
 
 // Line modes set the wheel targets every scan and keep the motion hold alive; anything else stops them.
 void line_scan(uint32_t now, float dt_s) {
-  if (!g_batt.motors_allowed()) {
+  if (!motors_ok()) {
     g_line_mode = LineMode::kOff;  // the battery gate has already stopped the motors
     return;
   }
@@ -497,16 +556,16 @@ bool line_ready_to_move() {
     Serial.println("Line pack not found: check its 4 wires (3.3 V, GND, SDA 39, SCL 40) and restart.");
     return false;
   }
-  if (!g_batt.motors_allowed()) {
-    Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
+  if (!motors_ok()) {
+    Serial.printf("Motors off: %s\n", motors_off_why());
     return false;
   }
   return true;
 }
 
 void start_motion(const float volts[kWheels], uint32_t hold_ms, bool remote) {
-  if (!g_batt.motors_allowed()) {
-    Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
+  if (!motors_ok()) {
+    Serial.printf("Motors off: %s\n", motors_off_why());
     return;
   }
   for (int w = 0; w < kWheels; ++w) g_target_v[w] = volts[w];
@@ -537,8 +596,8 @@ void next_square_leg() {
 }
 
 void start_move(const Command& c) {
-  if (!g_batt.motors_allowed()) {
-    Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
+  if (!motors_ok()) {
+    Serial.printf("Motors off: %s\n", motors_off_why());
     return;
   }
   const bool forward = (c.cmd == Cmd::kGo && c.a > 0) || c.cmd == Cmd::kSquare;
@@ -698,7 +757,9 @@ bool line_reading(float* mm) {
 LogRow current_row(uint32_t now) {
   LogRow r = {};
   r.t_ms = now;
-  r.batt_v = g_batt.volts();
+  r.batt_v = motor_volts();
+  r.motor_a = g_power.ina_present ? g_mamps.value() : NAN;
+  r.control_v = g_batt.volts();
   for (int w = 0; w < kWheels; ++w) r.rpm[w] = (int16_t)lroundf(g_rpm[w]);
   r.x = g_odo.pose().x;
   r.y = g_odo.pose().y;
@@ -713,8 +774,12 @@ LogRow current_row(uint32_t now) {
 void telemetry(uint32_t now) {
   Telemetry t;
   t.t_ms = now;
-  t.batt_v = g_batt.volts();
-  t.batt = batt_state_name(g_batt.state());
+  t.batt_v = motor_volts();                       // "v": the motor pack (D-025; ROS 2 battery_state)
+  t.batt = g_power.ina_present ? (g_power.ina_fault ? "monitor lost" : motor_state_name(g_mbatt.state()))
+                               : batt_state_name(g_batt.state());
+  t.motor_a = g_power.ina_present ? g_mamps.value() : NAN;
+  t.control_v = g_batt.volts();
+  t.control = batt_state_name(g_batt.state());
   const uint8_t mode = mode_code();
   t.mode = mode_name(mode);
   for (int w = 0; w < kWheels; ++w) t.rpm[w] = g_rpm[w];
@@ -746,6 +811,8 @@ void telemetry(uint32_t now) {
     LogRow r = {};
     r.t_ms = now;
     r.batt_v = t.batt_v;
+    r.motor_a = t.motor_a;
+    r.control_v = t.control_v;
     for (int w = 0; w < kWheels; ++w) r.rpm[w] = (int16_t)lroundf(g_rpm[w]);
     r.x = t.x;
     r.y = t.y;
@@ -806,8 +873,8 @@ void handle_line(const char* line) {
       if (g_test_at == 0) g_test_at = 1;
       break;
     case Cmd::kVelocity:
-      if (!g_batt.motors_allowed()) {
-        Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
+      if (!motors_ok()) {
+        Serial.printf("Motors off: %s\n", motors_off_why());
         break;
       }
       if (!g_vel)
@@ -820,8 +887,8 @@ void handle_line(const char* line) {
       else all_stop(nullptr);
       break;
     case Cmd::kWheelStep:   // FYP experiment 1: a speed step on all 4 wheels, robot on its stand
-      if (!g_batt.motors_allowed()) {
-        Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
+      if (!motors_ok()) {
+        Serial.printf("Motors off: %s\n", motors_off_why());
         break;
       }
       all_stop(nullptr);
@@ -946,17 +1013,28 @@ void handle_line(const char* line) {
 void scan(uint32_t now, float dt_s) {
   // 1. Battery
   const BattState st = g_batt.update(read_battery(), now);
+  g_power.control = st;
   if (st != g_last_state || !g_batt_reported) {  // also once at boot, so the first state is always shown
     g_batt_reported = true;
-    Serial.printf("Battery: %s (%.2f V)\n", batt_state_name(st), g_batt.volts());
+    Serial.printf("Control pack: %s (%.2f V)\n", batt_state_name(st), g_batt.volts());
     if (st == BattState::kCutoff) beep(3, 150);
     g_last_state = st;
   }
-  if (!g_batt.motors_allowed() && (g_guard.allowed(now) || g_test.running())) {
-    g_test.abort();
-    all_stop("battery");
+  ina_poll(now);                                   // D-025: the motor pack
+  const BattState mst = g_mbatt.state();
+  if (g_power.ina_present && !g_power.ina_fault && (mst != g_last_mstate || !g_mbatt_reported)) {
+    g_mbatt_reported = true;
+    Serial.printf("Motor pack: %s (%.2f V)\n", motor_state_name(mst), g_mbatt.volts());
+    if (mst == BattState::kCutoff) beep(3, 150);
+    g_last_mstate = mst;
   }
-  if (st == BattState::kLow && now - g_last_low_beep >= kLowBeepEveryMs) {
+  if (!motors_ok() && (g_guard.allowed(now) || g_test.running())) {
+    g_test.abort();
+    all_stop(motors_off_why());
+    if (g_power.ina_fault) beep(3, 150);
+  }
+  const bool low = st == BattState::kLow || (g_power.ina_present && mst == BattState::kLow);
+  if (low && now - g_last_low_beep >= kLowBeepEveryMs) {
     beep(1, 100);
     g_last_low_beep = now;
   }
@@ -983,7 +1061,7 @@ void scan(uint32_t now, float dt_s) {
     g_test.start(now, g_cpr);
   }
   if (g_test.running()) {
-    g_test.step(now, g_batt.volts(), g_counts, volts);
+    g_test.step(now, motor_volts(), g_counts, volts);
     const int w = g_test.wheel_under_test();
     const int key = w < 0 ? -1 : w * 2 + (g_test.direction() > 0 ? 0 : 1);
     if (key >= 0 && key != g_prompted) {
@@ -999,7 +1077,7 @@ void scan(uint32_t now, float dt_s) {
       beep(f ? 3 : 1, f ? 150 : 600);
     }
   } else {
-    if (g_sketch_drive && g_batt.motors_allowed() && !g_plan.active() && g_line_mode == LineMode::kOff) {
+    if (g_sketch_drive && motors_ok() && !g_plan.active() && g_line_mode == LineMode::kOff) {
       for (int w = 0; w < kWheels; ++w) g_target_v[w] = g_sketch_v[w];
       g_remote = false;
       g_guard.command(now, kMoveHoldMs);
@@ -1074,7 +1152,7 @@ void scan(uint32_t now, float dt_s) {
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it
   for (int w = 0; w < kWheels; ++w) {
     const float v = g_ramp[w].step(volts[w], dt_s);
-    write_motor(w, volts_to_duty(v, g_batt.volts()));
+    write_motor(w, volts_to_duty(v, motor_volts()));
   }
   if (g_wstep) {   // wstep: one CSV row per scan (50 Hz) until the step ends
     Serial.printf("%lu,%.0f,%.1f,%.1f,%.1f,%.1f,%.2f\n", (unsigned long)(now - g_wstep_t0), g_wstep_rpm,
@@ -1129,6 +1207,7 @@ void core_setup() {
   delay(300);
   Serial.println("\nSalbotics robot, SalboticsRobot library " SALBOTICS_ROBOT_VERSION ". Type help.");
   Wire.begin(kPackSda, kPackScl, 400000);   // one I2C bus: carrier ports, IMU, laser sensors, pack header
+  ina_setup();
   line_setup();
   imu_setup();
   tof_setup();
@@ -1268,8 +1347,11 @@ bool SalboticsRobot::followLine(float speed) {
 }
 bool SalboticsRobot::following() const { return g_line_mode == LineMode::kFollow; }
 
-float SalboticsRobot::batteryVolts() const { return g_batt.volts(); }
-bool SalboticsRobot::motorsAllowed() const { return g_batt.motors_allowed(); }
+float SalboticsRobot::batteryVolts() const { return motor_volts(); }
+bool SalboticsRobot::motorsAllowed() const { return motors_ok(); }
+float SalboticsRobot::controlVolts() const { return g_batt.volts(); }
+float SalboticsRobot::motorAmps() const { return g_power.ina_present ? g_mamps.value() : NAN; }
+bool SalboticsRobot::motorSwitchOn() const { return g_power.motor_switch_on(); }
 float SalboticsRobot::x() const { return g_odo.pose().x * 100.0f; }
 float SalboticsRobot::y() const { return g_odo.pose().y * 100.0f; }
 float SalboticsRobot::heading() const { return deg(g_odo.pose().th); }

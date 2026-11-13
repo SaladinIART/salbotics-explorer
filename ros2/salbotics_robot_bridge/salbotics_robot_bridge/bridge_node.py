@@ -151,8 +151,10 @@ class Bridge(Node):
                 pub.publish(rg)
         b = BatteryState()
         b.header.stamp = now
-        b.voltage = t.volts
+        b.voltage = t.volts                        # the motor pack (D-025); the control pack is not published
         b.percentage = P.battery_fraction(t.volts)
+        if t.amps is not None:
+            b.current = -float(t.amps)               # REP: negative while discharging
         b.present = t.volts > 5.0
         b.power_supply_technology = BatteryState.POWER_SUPPLY_TECHNOLOGY_LION
         b.power_supply_status = BatteryState.POWER_SUPPLY_STATUS_DISCHARGING

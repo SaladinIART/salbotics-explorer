@@ -248,11 +248,13 @@ Switch off after step 6.
 3. Expected on the screen (115200 baud), with the battery switch **off**:
    ```
    Salbotics robot, SalboticsRobot library 0.1.0. Type help.
-   Battery: no battery (USB power only) (0.xx V)
+   Motor pack monitor found (INA219 at 0x41, carrier socket U3).
+   Control pack: no battery (USB power only) (0.xx V)
    ```
    The buzzer beeps once at start. FYP Pro: it also reports the IMU and the 3 laser sensors.
 4. Type `help` and press Enter: the list of commands appears.
-5. Switch the battery **on**. Expected: `Battery: ok (8.xx V)`.
+5. Switch the battery **on** (both switches with two packs, D-025). Expected: `Control pack: ok (8.xx V)` and
+   `Motor pack: ok (8.xx V)`.
 6. Type `status`. Compare the battery volts with your multimeter across P+ and P-: they should agree within 0.2 V
    (Assumption: we measure the real error at CP-9).
 
@@ -265,8 +267,8 @@ are not driving it.** The firmware never moves a motor by itself, but a wrong co
 |---|---|
 | Mass of the finished base, cells in | about 2.51 kg (CAD 2,508 g with both packs; 2.30 to 2.70 kg) |
 | Deck flat and level | the 6 column bolts all tight; deck does not rock |
-| Console, switch off | `Battery: no battery (USB power only)` |
-| Console, switch on | `Battery: ok`; `status` volts within 0.2 V of the multimeter |
+| Console, switches off | `Control pack: no battery (USB power only)`, `Motor pack: off (motor switch)` |
+| Console, switches on | `Control pack: ok`, `Motor pack: ok`; `status` volts within 0.2 V of the multimeter on each pack |
 | Encoder power | 3.2-3.4 V between the GND and 3V3 pins of each encoder plug J9-J12 |
 | Every cable | its tag matches the name next to its plug |
 

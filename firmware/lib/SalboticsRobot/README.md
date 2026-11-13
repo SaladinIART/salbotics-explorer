@@ -20,6 +20,11 @@ With the forklift pack the rear wheels sit on a steered bogie: the same moves (`
 of skidding, `turn` pivots about the front axle, and `robot.hasSteering()` / `robot.steeringAngle()` tell your
 program the bogie is there and where it points.
 
+Two battery packs (D-025): `robot.batteryVolts()` is the motor pack (0 with the motor switch off),
+`robot.controlVolts()` the control pack, `robot.motorAmps()` the current the motors draw (from the INA219 on the
+carrier), and `robot.motorSwitchOn()` says whether the motors have power. `robot.motorsAllowed()` is false when either
+pack is flat or the motor switch is off.
+
 ## Examples
 
 | Example | What it shows | Kit |

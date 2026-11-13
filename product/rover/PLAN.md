@@ -800,8 +800,22 @@ not change.
   log and self-test show both; ROS 2 battery message from the motor pack; host tests; ESP32 and examples build.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). New `rover_power.h`: INA219 register maths (config 0x1E67: 16 V range, gain /8 = +-32 A
+  on R11, 16-sample averaging; bus 4 mV and shunt 1 mA per count; Supplier-published register map, check on the
+  bench), motor-pack state words ("off (motor switch)"), `PowerGate` (motors need the motor pack ok / low, a
+  working monitor and a control pack not at cut-off; without an INA219 the control pack decides, as before D-025)
+  and a current filter; `kInaAddr` 0x41, `kMotorShuntOhm`, `kMotorCurrentScale` (Assumption: set at CP-9).
+  `SalboticsRobot.cpp`: INA219 found at start-up, read every scan; 5 missed reads stop the robot until restart;
+  **the motor PWM duty now uses the motor pack's voltage** (it used the one battery before); self-test checks the
+  motor pack ("motor pack at rest / under load"); messages `Control pack: ...`, `Motor pack: ...`,
+  `Motors off: <why>`; `status` shows both packs and the motor current. Telemetry keeps `v` / `batt` as the motor
+  pack (ROS 2 `battery_state` unchanged, now with current) and adds `ma`, `cv`, `cbatt`; CSV log adds `motor_a`,
+  `control_v`; phone dashboard chip shows both packs. Library: `controlVolts()`, `motorAmps()`, `motorSwitchOn()`;
+  `batteryVolts()` is the motor pack. Docs: `FIRMWARE.md`, library README, chapter 2 and 3 messages. Host tests:
+  `test_rover_power` (9 new), web and self-test updated, all suites pass (Zig cache errors on some runs pass on
+  retry); ESP32 build RAM 15.1 %, flash 16.3 %; all 7 examples build; 303 Python tests pass. Not done here: the
+  BatteryTest experiment text for two packs (CP-B5); nothing run on a board (CP-9).
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-B5: Parts, prices and manuals for two packs
 - Goal: bring the BOMs, order list, prices and manuals up to two packs.

@@ -171,7 +171,7 @@ void test_weak_battery_fails_sag() {
   Robot r;
   r.sag_per_volt = 0.3f;  // 1.08 V drop with one motor at 3.6 V
   SelfTest t = run(r);
-  TEST_ASSERT_TRUE(find(t, "battery under load")->hint == Hint::kSag);
+  TEST_ASSERT_TRUE(find(t, "motor pack under load")->hint == Hint::kSag);
 }
 
 void test_abort_stops_at_once() {

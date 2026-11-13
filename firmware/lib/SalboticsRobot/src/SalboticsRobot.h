@@ -56,8 +56,13 @@ class SalboticsRobot {
   float linePosition() const;          // mm, + = line to the left of the robot's centre
 
   // ---- sensors ----
-  float batteryVolts() const;
-  bool motorsAllowed() const;          // false when the battery is flat or switched off
+  // Two battery packs (D-025): the motor pack drives the wheels (and a forklift's servo and lift), the control pack
+  // runs the ESP32 and the sensors.
+  float batteryVolts() const;          // motor pack volts (0 with the motor switch off)
+  float controlVolts() const;          // control pack volts (about 0 when the robot runs on USB only)
+  float motorAmps() const;             // current the motor pack delivers, A (NAN without the INA219 monitor)
+  bool motorSwitchOn() const;
+  bool motorsAllowed() const;          // false when a pack is flat or the motor switch is off
   float x() const;                     // cm
   float y() const;                     // cm
   float heading() const;               // degrees, keeps counting past 360

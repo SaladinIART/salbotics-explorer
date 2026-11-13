@@ -84,7 +84,7 @@ a{color:var(--accent)}
   <div class="legend"><span><i style="background:var(--c0)"></i>front-left</span><span><i style="background:var(--c1)"></i>rear-left</span>
   <span><i style="background:var(--c2)"></i>front-right</span><span><i style="background:var(--c3)"></i>rear-right</span></div></div>
 <div class="grid2">
-  <div class="card"><h2>Battery (V)</h2><canvas id="cbat" class="chart"></canvas></div>
+  <div class="card"><h2>Motor pack (V)</h2><canvas id="cbat" class="chart"></canvas></div>
   <div class="card"><h2>Line position (mm)</h2><canvas id="cline" class="chart"></canvas></div>
 </div>
 <div class="card"><h2>Laser distances (mm)</h2><canvas id="ctof" class="chart"></canvas>
@@ -123,7 +123,8 @@ function connect() {
 function push(a, v) { a.push(v); if (a.length > N) a.shift(); }
 function update(d) {
   you = !!d.you; taken = !!d.taken;
-  $("batt").textContent = "battery " + d.v.toFixed(2) + " V " + d.batt;
+  $("batt").textContent = "motors " + d.v.toFixed(2) + " V" + (d.ma == null ? "" : " " + d.ma.toFixed(2) + " A") +
+    " " + d.batt + (d.cv == null ? "" : " | control " + d.cv.toFixed(2) + " V " + d.cbatt);   // D-025: two packs
   $("mode").textContent = d.mode;
   $("imu").textContent = d.imu ? "IMU on" : "no IMU";
   $("take").textContent = you ? "Release control" : (taken ? "Someone else is driving" : "Take control");

@@ -90,8 +90,11 @@ inline bool web_allowed(Cmd c) {
 // ---------------- Telemetry ----------------
 struct Telemetry {
   uint32_t t_ms = 0;
-  float batt_v = 0.0f;
+  float batt_v = 0.0f;               // motor pack volts (D-025; the only pack before it)
   const char* batt = "";
+  float motor_a = NAN;               // motor pack current, A (NAN: no INA219)
+  float control_v = 0.0f;            // control pack volts
+  const char* control = "";
   const char* mode = "idle";        // idle, drive, remote, move, line, test
   float rpm[kWheels] = {};
   float x = 0, y = 0, th = 0;       // m, m, rad
@@ -139,6 +142,13 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
   if (n < 0 || n >= end - p) return 0;
   p += n;
   detail::json_str(p, end, t.batt);
+  char amps[16];
+  if (isnan(t.motor_a)) snprintf(amps, sizeof amps, "null");
+  else snprintf(amps, sizeof amps, "%.2f", t.motor_a);
+  n = snprintf(p, end - p, ",\"ma\":%s,\"cv\":%.2f,\"cbatt\":", amps, t.control_v);
+  if (n < 0 || n >= end - p) return 0;
+  p += n;
+  detail::json_str(p, end, t.control);
   if (end - p < 10) return 0;
   memcpy(p, ",\"mode\":", 8);
   p += 8;
@@ -157,7 +167,9 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
 // One row per telemetry frame (10 per second), kept in a ring buffer; the phone downloads it as log.csv.
 struct LogRow {
   uint32_t t_ms;
-  float batt_v;
+  float batt_v;      // motor pack volts
+  float motor_a;     // NAN without the INA219 (D-025)
+  float control_v;
   int16_t rpm[kWheels];
   float x, y, th;
   float line_mm;     // NAN when no line is seen
@@ -167,19 +179,21 @@ struct LogRow {
 
 inline const char* csv_header() {
   return "t_s,battery_v,rpm_fl,rpm_rl,rpm_fr,rpm_rr,x_m,y_m,heading_deg,line_mm,laser_fl_mm,laser_fr_mm,"
-         "laser_f_mm,mode\n";
+         "laser_f_mm,mode,motor_a,control_v\n";
 }
 inline const char* mode_name(uint8_t m) {
   static const char* const kModes[] = {"idle", "drive", "remote", "move", "line", "test"};
   return m < 6 ? kModes[m] : "?";
 }
 inline int csv_row(const LogRow& r, char* buf, int size) {
-  char line[24];
+  char line[24], amps[16];
   if (isnan(r.line_mm)) line[0] = '\0';
   else snprintf(line, sizeof line, "%.1f", r.line_mm);
-  return snprintf(buf, size, "%.2f,%.2f,%d,%d,%d,%d,%.3f,%.3f,%.1f,%s,%u,%u,%u,%s\n", r.t_ms / 1000.0f, r.batt_v,
-                  r.rpm[0], r.rpm[1], r.rpm[2], r.rpm[3], r.x, r.y, r.th * 180.0f / (float)M_PI, line, r.tof_mm[0],
-                  r.tof_mm[1], r.tof_mm[2], mode_name(r.mode));
+  if (isnan(r.motor_a)) amps[0] = '\0';
+  else snprintf(amps, sizeof amps, "%.2f", r.motor_a);
+  return snprintf(buf, size, "%.2f,%.2f,%d,%d,%d,%d,%.3f,%.3f,%.1f,%s,%u,%u,%u,%s,%s,%.2f\n", r.t_ms / 1000.0f,
+                  r.batt_v, r.rpm[0], r.rpm[1], r.rpm[2], r.rpm[3], r.x, r.y, r.th * 180.0f / (float)M_PI, line,
+                  r.tof_mm[0], r.tof_mm[1], r.tof_mm[2], mode_name(r.mode), amps, r.control_v);
 }
 
 // Ring buffer on memory the caller owns (PSRAM on the robot). Oldest rows are overwritten.

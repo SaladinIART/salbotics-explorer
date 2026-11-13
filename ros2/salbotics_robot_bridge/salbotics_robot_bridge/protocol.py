@@ -94,6 +94,8 @@ class Telemetry:
     taken: bool = False
     note_id: int = 0
     note: str = ""
+    amps: float = None           # motor pack current, A (D-025; None without the INA219)
+    control_volts: float = None  # control pack volts (D-025)
     extra: dict = field(default_factory=dict)
 
 
@@ -103,7 +105,8 @@ def parse_telemetry(text: str) -> Telemetry:
                      rpm=[float(r) for r in d["rpm"]], x=float(d["x"]), y=float(d["y"]),
                      yaw=math.radians(float(d["th"])), vx=float(d.get("vx", 0.0)), wz=float(d.get("wz", 0.0)),
                      imu=bool(d["imu"]), tof_mm=d["tof"], line_mm=d["line"], you_drive=bool(d["you"]),
-                     taken=bool(d["taken"]), note_id=int(d["nid"]), note=str(d["note"]))
+                     taken=bool(d["taken"]), note_id=int(d["nid"]), note=str(d["note"]),
+                     amps=d.get("ma"), control_volts=d.get("cv"))
 
 
 def yaw_quaternion(yaw: float):

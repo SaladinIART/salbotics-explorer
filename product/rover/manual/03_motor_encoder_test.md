@@ -82,10 +82,10 @@ Robot on its stand, wheels off the table. Battery switch **on**, USB connected.
 
 | Check | Expected | Why this number |
 |---|---|---|
-| battery at rest | 6.4 to 8.5 V | between the 6.4 V cut-off and a full 8.4 V, plus 0.1 V for measuring error |
+| motor pack at rest | 6.4 to 8.5 V | between the 6.4 V cut-off and a full 8.4 V, plus 0.1 V for measuring error |
 | each wheel forward | 60 to 140 rpm | the 170 rpm motor at 3.6 V of its 6 V: 170 x 3.6 / 6 = 102 rpm, +-40 % until we measure (Assumption) |
 | each wheel reverse | -140 to -60 rpm | the same, backwards |
-| battery under load | not more than 0.8 V below the rest voltage | one motor at 3.6 V draws little; good cells barely drop |
+| motor pack under load | not more than 0.8 V below the rest voltage | one motor at 3.6 V draws little; good cells barely drop |
 
 The test ends with `SELF-TEST PASS: 10 of 10 checks passed` (one long beep) or `SELF-TEST FAIL` (three short
 beeps). Every failed line prints a `fix:` line under it. The full list is in
@@ -133,11 +133,11 @@ lawn mower's handle to a factory robot's enable switch.
 
 | You see | Likely cause | Fix |
 |---|---|---|
-| `Motors off: battery ...` when you drive | battery switch off, cells below the cut-off, or the cut-off latched | switch on; charge the cells; the cut-off clears only above 7.0 V |
+| `Motors off: motor pack ...` when you drive | motor switch off, cells below the cut-off, or the cut-off latched | switch on; charge the cells; the cut-off clears only above 7.0 V |
 | Robot spins when you ask it to go straight | one side's motors wired backwards (the self-test would fail) | run `test` and follow its `fix:` lines |
 | Robot turns the wrong way for `drive 0 50` | left and right drivers swapped | MDD3A #1 drives the left wheels |
 | Robot stops after about 1 s | that is the default time | add the time in ms: `drive 50 0 3000` (5,000 ms at most) |
-| Beeps every 5 s; console shows `Battery: low: charge soon` | battery low (under 6.8 V) | finish the test and charge the cells |
+| Beeps every 5 s; console shows `Motor pack: low: charge the motor cells soon` (or `Control pack: low: charge soon`) | battery low (under 6.8 V) | finish the test and charge the cells |
 | Much shorter distance than predicted | wheels slipping, battery low, or a stiff wheel | check `status` volts; run `test` |
 
 Next: [Chapter 4: Line follower pack](04_line_follower.md).
