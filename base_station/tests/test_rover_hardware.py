@@ -55,7 +55,7 @@ def test_bom_matches_hardware_and_stays_under_cap(res):
     rows = list(csv.DictReader((ROOT / "product" / "rover" / "bom.csv").open(encoding="utf-8")))
     for r in rows:
         assert float(r["total_rm"]) == pytest.approx(float(r["qty"]) * float(r["unit_rm"]), abs=0.01), r["item"]
-    assert sum(float(r["total_rm"]) for r in rows) <= 1300.0  # D-023 cap
+    assert sum(float(r["total_rm"]) for r in rows) <= 1350.0  # D-025 cap (owner)
     so = {r["item"]: int(r["qty"]) for r in rows if "standoff" in r["item"]}
     assert so["M3 brass M-F hex standoff 40 mm (deck columns)"] == res["standoffs"][40]["buy"]
     assert so["M3 brass M-F hex standoff 6 mm (boards)"] == res["standoffs"][6]["buy"]

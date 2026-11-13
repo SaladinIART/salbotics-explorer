@@ -8,14 +8,19 @@ a USB data cable. Full wiring reference: [`WIRING.md`](../WIRING.md) (power path
 
 ## 2.1 Why the power path looks like this
 
-Follow the energy from the cells to the motors, the way a fault current would travel:
+The robot has **two identical battery packs** (D-025): the **motor pack** drives the wheels, the **control pack**
+runs the ESP32 and the sensors. Follow the energy from the cells, the way a fault current would travel:
 
 ```
-2 x 18650 -> protection board -> [BAT] -> carrier: 10 A fuse -> [SW] switch -> battery bus (VBAT, 7.2 V)
+MOTOR PACK
+2 x 18650 -> protection board -> [BAT] -> carrier: 10 A fuse -> [SW] motor switch -> shunt R11 -> motor bus (VMOT)
                                                      |-> J3 [PWR-L] -> MDD3A #1 (left motors)
                                                      |-> J4 [PWR-R] -> MDD3A #2 (right motors)
+                                   INA219 (U3) reads the shunt and the bus: motor pack volts and amps over I2C
+CONTROL PACK
+2 x 18650 -> protection board -> [CTRL] -> control switch -> [CTRL] -> carrier J20 -> 1.1 A fuse -> control bus
                                                      |-> 5 V regulator -> diode -> ESP32-S3 "5V" pin
-                                                     |-> 100k / 33k divider -> GPIO 1 (battery voltage)
+                                                     |-> 100k / 33k divider -> GPIO 1 (control pack voltage)
 ```
 
 The names in brackets are the cable tags. The carrier PCB makes every other joint in copper.
@@ -25,9 +30,15 @@ The names in brackets are the cable tags. The carrier PCB makes every other join
 - **Fuse:** protects the *wires*. If something shorts after the protection board, the fuse melts before the wires
   get hot. It is sized at 10 A: above the 8.2 A that flows if all 4 motors stall at once (Calculated, sizing CP-1),
   below what 18 AWG wire carries safely. It sits in the holder on the carrier.
-- **Switch:** cuts everything after it. It sits in the rear flange, where your hand finds it without reaching over
-  the wheels; the `SW` cable runs it to the carrier.
-- **5 V regulator:** the cells give 6.4-8.4 V, but the ESP32-S3 board wants 5 V. The LM2596 is a switching
+- **Switches:** each cuts everything after it. Both sit in the rear flange, where your hand finds them without
+  reaching over the wheels: the **motor switch** on the right (`SW` cable to J2), the **control switch** on the left
+  (in the `CTRL` cable). Control switch on and motor switch off is the safe way to program and test on the desk:
+  the robot is awake but cannot move.
+- **Why two packs:** when all 4 motors stall, they pull about 8 A, and a pack's own resistance makes its voltage dip
+  by more than 1 V. On one shared pack that dip can starve the 5 V regulator and restart the ESP32 in the last
+  fifth to third of the charge (Calculated, `sim/power_split.py`). In a machine, this is why the PLC has its own
+  24 V supply. With its own pack the controller never sees the dip.
+- **5 V regulator:** the control pack gives 6.4-8.4 V, but the ESP32-S3 board wants 5 V. The LM2596 is a switching
   regulator: it wastes little power as heat.
 - **Diode (1N5819):** when the USB cable is plugged in *and* the battery is on (you will do this for the
   self-test), two 5 V supplies meet at the board. The diode lets the regulator feed the board but stops the USB
@@ -36,8 +47,11 @@ The names in brackets are the cable tags. The carrier PCB makes every other join
 - **Wide copper for the motors:** the drivers' supply crosses the carrier on 6 mm wide copper, and the ground
   returns through a solid copper layer. Motor current never flows through the thin signal tracks, which would make
   the encoder and battery readings jump.
-- **Divider:** the ESP32-S3 can only measure up to about 3.1 V. 100k and 33k turn 8.4 V into
+- **Divider:** the ESP32-S3 can only measure up to about 3.1 V. 100k and 33k turn the control pack's 8.4 V into
   8.4 x 33 / 133 = 2.08 V.
+- **Motor pack monitor:** every amp of the motor pack flows through a 0.01 ohm resistor (the shunt); the INA219
+  measures the tiny voltage across it (8 A makes 80 mV) and the pack voltage, and sends both over I2C. The robot
+  knows when the motor switch is off, and you can log how much current the motors draw.
 - **Encoders and sensors on 3.3 V:** the ESP32-S3's pins are damaged by 5 V. Powered from 3.3 V, the encoder and
   sensor outputs can never go above 3.3 V.
 
@@ -48,9 +62,9 @@ The names in brackets are the cable tags. The carrier PCB makes every other join
 <!-- parts stage=4 -->
 | Step 4 part | Qty |
 |---|---:|
-| 2 x 18650 holder | 1 |
-| 2S protection board (BMS) | 1 |
-| Rocker switch | 1 |
+| 2 x 18650 holder | 2 |
+| 2S protection board (BMS) | 2 |
+| Rocker switch | 2 |
 | GY-521 IMU (FYP Pro) | 1 |
 | M3 brass standoff 5 mm | 2 |
 | M3 hex bolt x 8 mm | 4 |
@@ -58,14 +72,18 @@ The names in brackets are the cable tags. The carrier PCB makes every other join
 | M3 flat washer | 6 |
 | M3 spring washer | 6 |
 
-1. **IMU** (2 standoffs, FYP Pro): one standoff in the grid hole 20 mm left of the centre, the other in the small
-   slot beside it. Underneath: flat washer, spring washer, nut. Set the IMU on top, chip up, and bolt it down with
+1. **IMU** (2 standoffs, FYP Pro): one standoff in the grid hole 40 mm behind and 20 mm left of the centre (under
+   where the carrier will sit), the other in the small slot beside it. Underneath: flat washer, spring washer, nut. Set the IMU on top, chip up, and bolt it down with
    flat washer, spring washer, M3 x 8 mm. The slot lets the second hole land wherever your board's hole is
    (Assumption: GY-521 holes about 15 mm apart).
-2. **Battery holder** (2 bolts): bolt up from under the plate, with the nut inside the holder between the cells
-   (Assumption: holder hole positions not checked yet).
-3. **Protection board:** double-sided foam tape on the plate; tie its wires to a grid hole.
-4. **Switch:** snaps into the 19 x 13 mm cut-out in the rear flange.
+2. **Battery holders** (2 bolts each): bolt up from under the plate, with the nut inside the holder between the
+   cells (Assumption: holder hole positions not checked yet). The **motor pack** holder lies across the plate on the
+   right of the centre; the **control pack** holder lies lengthwise in front of it, on the left. Write MOTOR and
+   CONTROL on them with a marker.
+3. **Protection boards:** double-sided foam tape on the plate: the motor pack's beside its holder at the rear, the
+   control pack's in the rear-left corner. Tie their wires to a grid hole.
+4. **Switches:** each snaps into a 19 x 13 mm cut-out in the rear flange: the **motor switch** in the right one
+   (red rocker), the **control switch** in the left one (black rocker).
 
 **Do not put cells in the holder yet.**
 
@@ -78,7 +96,7 @@ to its plug. Every wire, colour and pin: [`WIRING.md`](../WIRING.md).
 |---|---|---|
 | `BAT` | protection board P+ / P- | carrier J1 (XT30) |
 | `SW` | rocker switch | carrier J2 (screw terminal) |
-| `CTRL` | control pack's protection board P- and its own switch (D-025: second pack; steps follow in the CP-B5 update) | carrier J20 (screw terminal) |
+| `CTRL` | control pack's protection board P+ (through the control switch) and P- | carrier J20 (screw terminal) |
 | `MOT-FL`, `MOT-RL`, `MOT-FR`, `MOT-RR` | each motor's 6-pin plug | encoder wires to J9-J12; 2 motor wires to the MDD3A terminals |
 | `IMU` | IMU header (FYP Pro) | carrier J13 |
 | `PWR-L`, `PWR-R` | carrier J3, J4 | MDD3A #1, #2 VB+ / VB- |
@@ -87,7 +105,8 @@ to its plug. Every wire, colour and pin: [`WIRING.md`](../WIRING.md).
 | `PACK` | carrier J18 | a pack (chapter 4) |
 
 Now, before the deck goes on: plug `MOT-FL`, `MOT-RL`, `MOT-FR` and `MOT-RR` into the motors, `IMU` into the IMU,
-`BAT` onto the protection board and `SW` onto the switch. Bring every free end to the centre of the bottom plate
+`BAT` onto the motor pack's protection board, `SW` onto the motor switch, and `CTRL` onto the control pack's
+protection board and the control switch. Bring every free end to the centre of the bottom plate
 and hold the bundle with a cable tie: it goes up through the deck's cable hole in step 5.
 
 ## 2.4 Steps 5 to 8: columns, deck and the carrier PCB
@@ -165,7 +184,7 @@ Then plug, matching every tag to the name on the carrier:
    M1A / M1B, RR to #2 M2A / M2B. If a wheel later turns the wrong way, the self-test says which pair to swap.
 3. `PWR-L` from J3 and `PWR-R` from J4 to the MDD3As' VB+ / VB- terminals. Red is +.
 4. `SIG-L` from J5 and `SIG-R` from J6 to the MDD3As' input pins, red tag on M1A.
-5. `IMU` into J13, `BAT` into J1, `SW` ferrules into J2.
+5. `IMU` into J13, `BAT` into J1, `SW` ferrules into J2, `CTRL` ferrules into J20 (red to VIN, black to GND).
 
 **FYP Pro: laser sensor bracket.** The steel bracket bolts to 3 deck grid holes at the front; the 3 laser sensors
 face front, front-left and front-right. Plug `LAS-FL` into J15, `LAS-F` into J17, `LAS-FR` into J16. With the
@@ -229,14 +248,15 @@ Do these in order. Each one checks something that could damage the next part if 
 
 | # | Do | Measure | Expected | If not |
 |---:|---|---|---|---|
-| 1 | No cells in, switch off | resistance J3 VB+ to VB- | climbs above 1 kΩ within a few seconds (capacitors charging) | a short: find it before going on |
-| 2 | Put the charged cells in, switch **off** | each cell; then P+ to P- | 3.6-4.2 V each; 7.2-8.4 V across P+ and P- | cell backwards (check the holder marks) or flat; BMS wiring |
-| 3 | ESP32 board **out** of its sockets, switch **on** | the regulator's OUT+ to OUT- pads | turn the regulator's adjuster screw until it reads **5.2 V** (5.1-5.3 V) | no output: fuse, `SW` cable, `BAT` plug |
-| 4 | Switch off, push the ESP32 board into its sockets, switch on | ESP32 5V pin to GND | 4.8-4.9 V (5.2 V minus about 0.3-0.4 V across the diode); the board's power LED is on | board in the sockets the wrong way (USB must face the robot's left) |
+| 1 | No cells in, both switches off | resistance J3 VB+ to VB-, then J20 VIN to GND | each climbs above 1 kΩ within a few seconds (capacitors charging) | a short: find it before going on |
+| 2 | Put the charged cells in both packs, both switches **off** | each cell; then P+ to P- on each protection board | 3.6-4.2 V each; 7.2-8.4 V across P+ and P- | cell backwards (check the holder marks) or flat; BMS wiring |
+| 3 | ESP32 board **out** of its sockets, **control** switch on, motor switch off | the regulator's OUT+ to OUT- pads | turn the regulator's adjuster screw until it reads **5.2 V** (5.1-5.3 V) | no output: F4, the `CTRL` cable, the control switch |
+| 4 | Control switch off, push the ESP32 board into its sockets, control switch on | ESP32 5V pin to GND | 4.8-4.9 V (5.2 V minus about 0.3-0.4 V across the diode); the board's power LED is on | board in the sockets the wrong way (USB must face the robot's left) |
 | 5 | Same | ESP32 3V3 pin to GND | 3.2-3.4 V | board fault |
-| 6 | Same | GPIO 1 to GND | battery voltage x 0.248 (for example, 8.0 V reads 1.98 V) | divider fault on the carrier |
+| 6 | Same | GPIO 1 to GND | control pack voltage x 0.248 (for example, 8.0 V reads 1.98 V) | divider fault on the carrier |
+| 7 | **Motor** switch on too | J3 VB+ to VB- | the motor pack's voltage, within 0.1 V of its P+ to P- | no voltage: F1, the `SW` cable, the `BAT` plug |
 
-Switch off after step 6.
+Both switches off after step 7.
 
 ## 2.7 Load the firmware
 
@@ -245,7 +265,7 @@ Switch off after step 6.
 2. Arduino IDE: install the SalboticsRobot library (its README), open File > Examples > SalboticsRobot >
    Dashboard and upload. PlatformIO, in this repo: `pio run -d firmware -e rover -t upload`, then
    `pio device monitor -d firmware -e rover`.
-3. Expected on the screen (115200 baud), with the battery switch **off**:
+3. Expected on the screen (115200 baud), with both switches **off**:
    ```
    Salbotics robot, SalboticsRobot library 0.1.0. Type help.
    Motor pack monitor found (INA219 at 0x41, carrier socket U3).
@@ -255,8 +275,9 @@ Switch off after step 6.
 4. Type `help` and press Enter: the list of commands appears.
 5. Switch the battery **on** (both switches with two packs, D-025). Expected: `Control pack: ok (8.xx V)` and
    `Motor pack: ok (8.xx V)`.
-6. Type `status`. Compare the battery volts with your multimeter across P+ and P-: they should agree within 0.2 V
-   (Assumption: we measure the real error at CP-9).
+6. Type `status`: it starts `control 8.xx V (ok) | motors 8.xx V 0.0x A (ok)`. Compare each pack's volts with your
+   multimeter across that pack's P+ and P-: they should agree within 0.2 V (Assumption: we measure the real error at
+   CP-9). With the motor switch off, `motors` reads 0 V `(off (motor switch))` and every move is refused.
 
 **Safety rule from now on: the robot sits on its stand (wheels off the table) whenever the battery is on and you
 are not driving it.** The firmware never moves a motor by itself, but a wrong command can.

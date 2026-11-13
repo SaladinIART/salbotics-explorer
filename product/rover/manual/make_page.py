@@ -72,34 +72,43 @@ def mechanical():
 
 
 def power_svg():
-    # A left-to-right chain, then the branches off the battery bus. Colours come from the page tokens.
-    boxes = [("2 x 18650", "cells"), ("BMS", "protection"), ("J1", "XT30"), ("F1", "10 A fuse"), ("J2", "switch"),
-             ("VBAT", "battery bus")]
-    tags = ["", "BAT", "", "", "SW", ""]
-    w, gap, y = 104, 26, 18
-    parts = []
-    for i, ((a, b), t) in enumerate(zip(boxes, tags)):
-        x = 8 + i * (w + gap)
-        cls = "bus" if a == "VBAT" else "box"
-        parts.append(f'<rect class="{cls}" x="{x}" y="{y}" width="{w}" height="46" rx="6"/>'
-                     f'<text class="t1" x="{x + w / 2}" y="{y + 20}">{a}</text>'
-                     f'<text class="t2" x="{x + w / 2}" y="{y + 37}">{b}</text>')
-        if i:
-            x0 = x - gap
-            parts.append(f'<line class="wire" x1="{x0}" y1="{y + 23}" x2="{x - 4}" y2="{y + 23}" marker-end="url(#ar)"/>')
-            if t:
-                parts.append(f'<text class="tag" x="{x0 + gap / 2}" y="{y + 12}">{t}</text>')
-    bx = 8 + 5 * (w + gap) + w / 2
-    branches = [("J3 → PWR-L → left MDD3A", "FL, RL motors"), ("J4 → PWR-R → right MDD3A", "FR, RR motors"),
-                ("U2 5.2 V → D1 → 5 V rail", "ESP32 5V, buzzer, pack header"),
-                ("R1 / R2 divider → GPIO 1", "battery volts"), ("F2 1.1 A → pack header", "pack VBAT")]
-    for k, (a, b) in enumerate(branches):
-        yy = 96 + k * 34
-        parts.append(f'<path class="wire" d="M{bx} {y + 46} V{yy + 13} H{bx - 220}" marker-end="url(#ar)"/>'
-                     f'<text class="b1" x="{bx - 228}" y="{yy + 10}">{E(a)}</text>'
-                     f'<text class="b2" x="{bx - 228}" y="{yy + 25}">{E(b)}</text>')
-    h = 96 + len(branches) * 34
-    return (f'<svg class="power" viewBox="0 0 {8 + 6 * (w + gap)} {h}" role="img" aria-label="Power path">'
+    # Two left-to-right chains (D-025: motor pack, control pack), each with the branches off its bus.
+    w, gap = 104, 26
+    chains = [
+        ("Motor pack", [("2 x 18650", "cells"), ("BMS", "protection"), ("J1", "XT30"), ("F1", "10 A fuse"),
+                        ("J2", "motor switch"), ("VMOT", "R11 shunt, bus")], ["", "BAT", "", "", "SW", ""],
+         [("J3 → PWR-L → left MDD3A", "FL, RL motors"), ("J4 → PWR-R → right MDD3A", "FR, RR motors"),
+          ("U3 INA219 across R11", "motor pack volts and amps (I2C)"), ("F2 / F3 1.1 A", "pack header, servo")]),
+        ("Control pack", [("2 x 18650", "cells"), ("BMS", "protection"), ("switch", "control switch"),
+                          ("J20", "terminal"), ("F4", "1.1 A PTC"), ("VCTRL", "control bus")],
+         ["", "CTRL", "CTRL", "", "", ""],
+         [("U2 5.2 V → D1 → 5 V rail", "ESP32 5V, buzzer, pack header"),
+          ("R1 / R2 divider → GPIO 1", "control pack volts")]),
+    ]
+    parts, y = [], 18
+    for title, boxes, tags, branches in chains:
+        parts.append(f'<text class="b1" x="8" y="{y - 4}">{E(title)}</text>')
+        y += 8
+        for i, ((a, b), t) in enumerate(zip(boxes, tags)):
+            x = 8 + i * (w + gap)
+            cls = "bus" if i == len(boxes) - 1 else "box"
+            parts.append(f'<rect class="{cls}" x="{x}" y="{y}" width="{w}" height="46" rx="6"/>'
+                         f'<text class="t1" x="{x + w / 2}" y="{y + 20}">{E(a)}</text>'
+                         f'<text class="t2" x="{x + w / 2}" y="{y + 37}">{E(b)}</text>')
+            if i:
+                x0 = x - gap
+                parts.append(f'<line class="wire" x1="{x0}" y1="{y + 23}" x2="{x - 4}" y2="{y + 23}" '
+                             'marker-end="url(#ar)"/>')
+                if t:
+                    parts.append(f'<text class="tag" x="{x0 + gap / 2}" y="{y + 12}">{t}</text>')
+        bx = 8 + (len(boxes) - 1) * (w + gap) + w / 2
+        for k, (a, b) in enumerate(branches):
+            yy = y + 78 + k * 34
+            parts.append(f'<path class="wire" d="M{bx} {y + 46} V{yy + 13} H{bx - 220}" marker-end="url(#ar)"/>'
+                         f'<text class="b1" x="{bx - 228}" y="{yy + 10}">{E(a)}</text>'
+                         f'<text class="b2" x="{bx - 228}" y="{yy + 25}">{E(b)}</text>')
+        y += 78 + len(branches) * 34 + 24
+    return (f'<svg class="power" viewBox="0 0 {8 + 6 * (w + gap)} {y}" role="img" aria-label="Power path">'
             '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
             'orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="arrow"/></marker></defs>'
             + "".join(parts) + "</svg>")
@@ -133,6 +142,8 @@ def wiring():
 <div class="scroll">{power_svg()}</div>
 <ul class="facts">
 <li>The <b>fuse</b> protects the wires: 10 A, above the 8.2 A all four motors draw when stalled.</li>
+<li><b>Two packs</b> (D-025): a stalled motor can no longer pull the controllers' supply down. Switch both on to drive;
+with the motor switch off the robot stays on and refuses to move.</li>
 <li>Motor current runs from the MDD3A terminals straight to the motors and never crosses the PCB.</li>
 <li>Encoders and sensors run on 3.3 V from the ESP32 board: its pins are damaged by 5 V.</li>
 </ul>

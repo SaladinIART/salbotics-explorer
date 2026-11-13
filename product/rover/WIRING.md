@@ -9,20 +9,33 @@ The cables come **pre-made and labelled** in the kit (owner, CP-P10): every cabl
 ## 1. Power path
 
 ```
-2 x 18650 --> protection --[BAT]--> J1 --> F1 10 A fuse --> J2 --[SW]--> rocker switch --[SW]--> J2
- (holder)       board                     (carrier PCB)                  (rear flange)
+Two identical packs (D-025): the motor pack drives the wheels, the control pack the brain and sensors.
+
+MOTOR PACK
+2 x 18650 --> protection --[BAT]--> J1 --> F1 10 A fuse --> J2 --[SW]--> motor switch --[SW]--> J2
+ (holder)       board                     (carrier PCB)                 (rear flange, y -40)
                                                                                     |
-               battery bus VBAT on the carrier  <-----------------------------------+
+               R11 0.01 ohm shunt (U3 INA219 reads it, I2C 0x41) <------------------+
+                 |
+               motor bus VMOT on the carrier
                  |-- J3 --[PWR-L]--> left MDD3A VB+/VB-  --> FL, RL motors (MOT-FL, MOT-RL power wires)
                  |-- J4 --[PWR-R]--> right MDD3A VB+/VB- --> FR, RR motors (MOT-FR, MOT-RR power wires)
-                 |-- U2 5 V regulator (5.2 V) --> D1 --> 5 V rail: ESP32 5V pin, buzzer, pack header
-                 |-- R1/R2 divider --> GPIO 1 (battery volts)
-                 |-- F2 1.1 A PTC --> pack header VBAT
-               ESP32 3.3 V --> encoders, IMU, laser sensors, I2C pull-ups (never 5 V on these)
+                 |-- F2 1.1 A PTC --> pack header VBAT (forklift lift)
+                 |-- F3 1.1 A PTC --> J19 (forklift servo module)
+
+CONTROL PACK
+2 x 18650 --> protection --[CTRL, +]--> control switch --[CTRL]--> J20 --> F4 1.1 A PTC --> VCTRL
+ (holder)       board  --[CTRL, -]-------------------------------> J20    (rear flange, y +40)
+                 VCTRL |-- U2 5 V regulator (5.2 V) --> D1 --> 5 V rail: ESP32 5V pin, buzzer, pack header
+                       |-- R1/R2 divider --> GPIO 1 (control pack volts)
+               ESP32 3.3 V --> encoders, IMU, laser sensors, U3, I2C pull-ups (never 5 V on these)
+
+One ground plane joins both packs' minus leads (the MDD3As join signal and motor ground inside anyway).
 ```
 
 - The **fuse** protects the wires: it melts before a short can heat them (10 A, above the 8.2 A all 4 motors draw when stalled).
-- The **switch** carries the full battery current, so it is a 10 A DC part on 18 AWG wire.
+- The **motor switch** carries the full motor current, so it is a 10 A DC part on 18 AWG wire. The **control switch** carries under 1 A (the same rocker; 18 AWG so one wire reel does both).
+- **Why two packs (D-025):** a stalled motor pulls a shared pack down far enough to reset the ESP32 in the last fifth to third of the pack (`sim/power_split.py`); with its own pack the controllers never see it. Charge all 4 cells together; the motor pack runs out first (about 5.5-8 h against 9-13 h).
 - Motor current goes from the MDD3A screw terminals straight to the motors: it never crosses the PCB. The MDD3As' supply (VB+/VB-) does, on 6 mm wide copper.
 - Encoders and sensors run on 3.3 V from the ESP32 board, because its pins are damaged by 5 V.
 

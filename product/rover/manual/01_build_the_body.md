@@ -66,7 +66,7 @@ holds (Assumption). If you are short of M3 x 10 mm, two M3 x 12 mm work for the 
 ![Step 1](img/step1_brackets.png)
 
 1. Put the bottom plate on the table with the flanges pointing **up**. The flange with the rectangular hole
-   (for the power switch) is the **rear**.
+   (for the two power switches) is the **rear**.
 2. Stand an L-bracket in each corner. The foot lies flat on the plate and the upright stands at the **outer edge**,
    with its big round hole lined up with the wheel position.
 3. Fit the 2 foot bolts of each bracket **from below**: bolt head, spring washer, flat washer, then up through the

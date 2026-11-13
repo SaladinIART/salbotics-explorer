@@ -825,8 +825,20 @@ not change.
   page; tests.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). Owner (grill): **Starter [removed]** (was 699: [removed] at 50 kits rev 2, now [removed]) and the
+  **prototype cap [removed]** (was [removed]; D-025 amendment). `bom.csv` (one robot): 2 protection boards, 2 holders,
+  2 rocker switches, 4 cells, INA219 breakout (Cytron [removed], Supplier-published 14 Nov; header order still an
+  Assumption), crimps for 2 switches; prototype [removed] ([removed] headroom for the steel); `ORDER.md` and
+  `docs/BUDGET.csv` regenerated. `kit_bom.csv`: BMS, holder and switch x 2, INA219 [removed] (rev 2:
+  the chip on the board, [removed] Assumption), cable set + [removed] for `CTRL`. `TIERS.md`: every tier with electronics
+  [removed: business detail]
+  [removed: business detail]
+  4 cells. `WIRING.md` power path drawn as two packs (and why), the build page's power diagram as two chains.
+  Manual: chapter 2 (two packs and why, INA219, step 4 with 2 holders / boards / switches and the moved IMU, cable
+  table, power-up checks 1-7 per pack, `status` with both packs), chapter 1 (two switches), chapter 5 (motor switch
+  for the servo module, both switches). FYP experiment 6: two packs, predicted motor pack 7.1 h vs control pack
+  9.8 h, analysis from the logged motor current. 303 Python tests pass.
+- Model used: opus-5.5 (Claude Code)
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|

@@ -135,7 +135,7 @@ The lift pack weighs 714 g and the steering adds 892 g (CAD). With the control p
 
 | From | To |
 |---|---|
-| H-bridge VM (motor supply), GND | `PACK` VBAT_PACK, GND (fused battery on the carrier) |
+| H-bridge VM (motor supply), GND | `PACK` VBAT_PACK, GND (the motor pack, fused on the carrier) |
 | H-bridge IN1, IN2 | `PACK` GPIO41, GPIO42 |
 | H-bridge OUT1, OUT2 | N20 lift motor |
 | Bottom switch C | `PACK` GPIO47 |
@@ -144,7 +144,7 @@ The lift pack weighs 714 g and the steering adds 892 g (CAD). With the control p
 
 The ribbon's red stripe marks pin 1; the full pin list is in [`WIRING.md`](../WIRING.md).
 
-**Check the limit loop now (no firmware needed).** Battery off, `PACK` ribbon unplugged at the carrier. Multimeter on
+**Check the limit loop now (no firmware needed).** Both switches off, `PACK` ribbon unplugged at the carrier. Multimeter on
 resistance between the GPIO47 wire and GND at the pack end:
 
 | Forks | Expected |
@@ -174,22 +174,22 @@ resistance between the GPIO47 wire and GND at the pack end:
    through the plate's access hole. A small error is trimmed in 5.6.
 9. **Boards on the arm.** PCA9685 and the 6 V module on four 6 mm standoffs each.
 10. **Set the 6 V module before anything is connected to its output.** `SRV-PWR` from J19 to the module's input,
-    battery on, multimeter on the output, turn the module's screw to **6.0 V** (the servo's highest rated voltage,
-    Assumption from MG996R class listings). Battery off.
+    **motor** switch on (J19 is fed by the motor pack), multimeter on the output, turn the module's screw to **6.0 V** (the servo's highest rated voltage,
+    Assumption from MG996R class listings). Motor switch off.
 11. **Cables** (`WIRING.md`, forklift pack cables):
     - `MOT-RL-FK` and `MOT-RR-FK` from J10 and J12 up through the bogie plate's 16 mm hole and the bearing's centre,
       along the arm, over the deck's rear edge. Leave the loop above the bearing slack: the bogie turns it +/-90 deg.
     - `SRV-6V` from the module's output to the PCA9685 V+ terminal.
     - `I2C-SRV` from J14 to the PCA9685 header. VCC is 3.3 V logic: never 6 V on this lead.
     - The servo's own lead into the PCA9685's channel 0 (brown or black wire to GND).
-12. **Swing check by hand.** Battery off. Turn the bogie slowly from one end to the other (+/-90 deg). Nothing may
+12. **Swing check by hand.** Both switches off. Turn the bogie slowly from one end to the other (+/-90 deg). Nothing may
     touch: the CAD keeps at least 4 mm between the bogie and the body or arm. Watch the motor cables follow without
     pulling.
 
 ## 5.5 First power-up and servo trim
 
 1. **Straighten the bogie by hand** before switching on: at power-on the servo centres it and drags the tyres once.
-2. Battery on, USB cable in, console open. Expected line at start:
+2. Both switches on, USB cable in, console open. Expected line at start:
    `Forklift steering found (servo board on J14): bogie straight, the rear wheels steer.`
 3. Type `status`. Expected: `| bogie 0 deg` at the end of the line.
 4. **Trim the centre.** Look down from above: the bogie plate's sides must be parallel to the body's sides. If the
@@ -227,7 +227,7 @@ weight). Write your reading and explain the difference in your report.
 | Check | Expected |
 |---|---|
 | Limit loop by multimeter (5.3) | closed halfway, open at either switch (no firmware needed) |
-| Push down on the raised forks with the battery off | they do not move: self-locking (no firmware needed) |
+| Push down on the raised forks with both switches off | they do not move: self-locking (no firmware needed) |
 | `fhome` (pending) | the forks run down until the bottom switch opens, then stop |
 | `fork 80` (pending) | the forks rise 80 mm in about 7.7 s at 6 V (Calculated: 10.4 mm/s) |
 | `fork 80` with the 300 g load (pending) | the same time within about 10 %; the robot does not lean forward |
@@ -252,7 +252,7 @@ drive slowly.
 | The bogie turns the wrong way, the robot judders on `turn` | servo direction | set `kSteerServoSign` to -1 (5.5) |
 | The robot crabs sideways driving straight | servo centre off | trim `kServoCentreUs` (5.5) |
 | The bogie judders while swinging, tyres scuff | `MOT-RL-FK` and `MOT-RR-FK` swapped left for right: the rear motors fight the servo | swap them at J10 and J12 |
-| The servo buzzes and the module gets hot | module not at 6.0 V, or `SRV-6V` wired backwards | battery off; re-set the module (5.4 step 10) |
+| The servo buzzes and the module gets hot | module not at 6.0 V, or `SRV-6V` wired backwards | motor switch off; re-set the module (5.4 step 10) |
 | `steering servo board not answering` | `I2C-SRV` loose, or the board lost its power | re-seat the lead; restart (the robot refuses to move until restarted) |
 | A rear motor cable pulls tight at full swing | cable loop above the bearing too short | re-route with more slack through the bearing's centre |
 | Every forward move stops at once with a box on the forks | the front laser sees the box as an obstacle | `obst off` before driving loaded (until CP-S7) |
