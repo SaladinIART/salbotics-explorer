@@ -83,6 +83,69 @@ def cut_length(points):
     return int(math.ceil((route_mm(points) + SLACK_MM) / 50.0) * 50)
 
 
+STEER = json.loads((ROOT / "cad" / "rover" / "out" / "steering_checks.json").read_text(encoding="utf-8"))
+# Steering bogie cable path (cad/rover/build_steering.py: CABLE_HOLE 22 mm toward the body from the kingpin, bogie
+# plate underside z 59, arm top z 71): up through the bogie plate and the bearing, along the arm, over the deck.
+BOGIE_HOLE_X = STEER["kingpin_x_mm"] + 22.0
+Z_ARM_TOP = 71.0
+SWING_LOOP_MM = 100.0                    # slack loop for the bogie's +/-90 deg twist (Assumption)
+
+
+def bogie_motor_end(side):
+    """Encoder end of a rear motor on the bogie (bogie straight): same y as on the base, at the kingpin's x."""
+    sy = 1 if side == "L" else -1
+    return (STEER["kingpin_x_mm"], sy * (G["y_up_in"] - SPEC["drive"]["motor_length_with_encoder_mm"]), G["axle_z"])
+
+
+def forklift_cables():
+    """Cables the forklift pack brings (D-024): longer rear motor cables through the bogie, the servo supply and the
+    servo board's I2C lead. Same format as cables(); lengths add the swing loop where a cable crosses the bearing."""
+    out = []
+
+    def add(tag, what, a_desc, a_plug, b_desc, b_plug, awg, wires, route, loop=0.0, note="", branch=None):
+        def cut(r):
+            return int(math.ceil((route_mm(r) + SLACK_MM + loop) / 50.0) * 50)
+        out.append({"tag": tag, "what": what, "a_ref": a_desc.split()[0], "a_desc": a_desc, "a_plug": a_plug,
+                    "b_desc": b_desc, "b_plug": b_plug, "awg": awg, "wires": wires,
+                    "length_mm": max(cut(route), cut(branch)) if branch else cut(route), "note": note,
+                    "routes": [list(route)] + ([list(branch)] if branch else [])})
+
+    over = [(BOGIE_HOLE_X, 0.0, G["axle_z"] + 20.0), (BOGIE_HOLE_X, 0.0, Z_ARM_TOP + 4.0),
+            (-G["hx"], 0.0, Z_ARM_TOP + 4.0)]
+    for code, drv, ch, enc in C.WHEELS:
+        if code[0] != "R":
+            continue
+        side = code[1]
+        trunk = [bogie_motor_end(side)] + over
+        add(f"MOT-{code}-FK", f"{code} motor on the steering bogie (forklift pack; replaces MOT-{code})",
+            f"{enc} JST-XH 4P + 2 ferrules ({'left' if side == 'L' else 'right'} MDD3A {ch}A / {ch}B)",
+            "JST-XH 4P housing + 2 ferrules 0.5 mm2", f"{code} motor's 6-pin plug", "JST-PH 2.0 6P (Assumption)", 24,
+            [("GND", "black", "GND", "GND"), ("3V3", "blue", "3V3", "3V3 (encoder VCC)"), ("A", "yellow", "A", "C1"),
+             ("B", "green", "B", "C2"), (f"{ch}A", "red", f"MDD3A {ch}A", "M1"), (f"{ch}B", "white", f"MDD3A {ch}B", "M2")],
+            trunk + [plug(enc)], SWING_LOOP_MM,
+            "Up through the bogie plate's 16 mm hole and the bearing's centre, along the arm, over the deck's rear "
+            "edge. Leave the loop above the bearing slack: the bogie turns it +/-90 deg.",
+            branch=trunk + [mdd3a(side, "terminals")])
+    module = (-160.0, -25.0, Z_ARM_TOP + 6.0)                 # 6 V module on the arm (build_steering.py BOARDS)
+    board = (-160.0, 25.0, Z_ARM_TOP + 6.0)                   # PCA9685 on the arm
+    add("SRV-PWR", "fused battery to the 6 V servo module (forklift pack)", "J19 screw terminal (SERVO)",
+        "ferrules, 0.5 mm2", "6 V module IN+ / IN-", "solder or screw terminal (module's own pads)", 20,
+        [("SRV+", "red", "SRV+", "IN+"), ("GND", "black", "GND", "IN-")],
+        [plug("J19"), (-G["hx"], 22.5, Z_CARRIER + 6.0), (-G["hx"], -25.0, Z_ARM_TOP + 6.0), module],
+        note="Set the module to 6.0 V with a meter BEFORE connecting the servo board.")
+    add("SRV-6V", "6 V module to the servo board's V+ terminal (forklift pack)", "6 V module OUT+ / OUT-",
+        "solder or screw terminal", "PCA9685 V+ / GND screw terminal", "ferrules, 0.5 mm2", 20,
+        [("6V", "red", "OUT+", "V+"), ("GND", "black", "OUT-", "GND")],
+        [module, board], note="Servo power only: the board's logic VCC comes from the I2C lead (3.3 V).")
+    add("I2C-SRV", "I2C lead to the servo board (forklift pack)", "J14 JST-XH 4P", "JST-XH 4P housing",
+        "PCA9685 header (GND OE SCL SDA VCC V+ ...: Assumption, read yours)", "Dupont 1x6 female housing", 26,
+        [("GND", "black", "GND", "GND"), ("3V3", "red", "3V3", "VCC"), ("SDA", "blue", "SDA", "SDA"),
+         ("SCL", "yellow", "SCL", "SCL")],
+        [plug("J14"), (-G["hx"], 4.0, Z_CARRIER + 6.0), (-G["hx"], 25.0, Z_ARM_TOP + 6.0), board],
+        note="OE stays unconnected (the board pulls it low: outputs on). VCC is 3.3 V logic; never 6 V here.")
+    return out
+
+
 # Plugs with no cable in the base set: the forklift pack brings its own (D-024 steering)
 PACK_PLUGS = {"J14": "forklift pack: PCA9685 servo board (I2C, 0x40)",
               "J19": "forklift pack: fused battery to its 6 V servo module"}
@@ -242,6 +305,23 @@ def markdown():
         L_ += [f"**`{c['tag']}`** {c['what']} ({c['length_mm']} mm, {c['awg']} AWG)" +
                (f". {c['note']}" if c["note"] else ""), "",
                "| Signal | Colour | Carrier end | Other end |", "|---|---|---|---|"]
+        for sig, col, pa, pb in c["wires"]:
+            L_.append(f"| {sig} | {col} | {pa} | {pb} |")
+        L_.append("")
+    fk = forklift_cables()
+    L_ += ["### Forklift pack cables (D-024 steering)", "",
+           "The forklift pack brings these. Its rear motor cables replace `MOT-RL` and `MOT-RR` (the rear motors move "
+           "onto the steering bogie); the servo's own lead goes into the servo board's channel 0. The front laser's "
+           f"longer `LAS-F` ({fork_laser_lead_mm()} mm) is listed in step 5 below.", "",
+           "| Tag | Cable | One end | Other end | AWG | Length (mm) |", "|---|---|---|---|---:|---:|"]
+    for c in fk:
+        L_.append(f"| `{c['tag']}` | {c['what']} | {c['a_desc']}: {c['a_plug']} | {c['b_desc']}: {c['b_plug']} | "
+                  f"{c['awg']} | {c['length_mm']} |")
+    L_ += ["", f"Lengths: Calculated along the CAD route + {SLACK_MM:.0f} mm slack, + {SWING_LOOP_MM:.0f} mm for the "
+           "bogie's swing where a cable crosses the bearing.", ""]
+    for c in fk:
+        L_ += [f"**`{c['tag']}`** ({c['length_mm']} mm, {c['awg']} AWG). {c['note']}", "",
+               "| Signal | Colour | One end | Other end |", "|---|---|---|---|"]
         for sig, col, pa, pb in c["wires"]:
             L_.append(f"| {sig} | {col} | {pa} | {pb} |")
         L_.append("")

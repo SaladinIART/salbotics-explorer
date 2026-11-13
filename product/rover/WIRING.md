@@ -220,6 +220,65 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | GPIO42 | ribbon | GPIO42 | see the pack |
 | GPIO47 | ribbon | GPIO47 | see the pack |
 
+### Forklift pack cables (D-024 steering)
+
+The forklift pack brings these. Its rear motor cables replace `MOT-RL` and `MOT-RR` (the rear motors move onto the steering bogie); the servo's own lead goes into the servo board's channel 0. The front laser's longer `LAS-F` (450 mm) is listed in step 5 below.
+
+| Tag | Cable | One end | Other end | AWG | Length (mm) |
+|---|---|---|---|---:|---:|
+| `MOT-RL-FK` | RL motor on the steering bogie (forklift pack; replaces MOT-RL) | J10 JST-XH 4P + 2 ferrules (left MDD3A M2A / M2B): JST-XH 4P housing + 2 ferrules 0.5 mm2 | RL motor's 6-pin plug: JST-PH 2.0 6P (Assumption) | 24 | 500 |
+| `MOT-RR-FK` | RR motor on the steering bogie (forklift pack; replaces MOT-RR) | J12 JST-XH 4P + 2 ferrules (right MDD3A M2A / M2B): JST-XH 4P housing + 2 ferrules 0.5 mm2 | RR motor's 6-pin plug: JST-PH 2.0 6P (Assumption) | 24 | 500 |
+| `SRV-PWR` | fused battery to the 6 V servo module (forklift pack) | J19 screw terminal (SERVO): ferrules, 0.5 mm2 | 6 V module IN+ / IN-: solder or screw terminal (module's own pads) | 20 | 300 |
+| `SRV-6V` | 6 V module to the servo board's V+ terminal (forklift pack) | 6 V module OUT+ / OUT-: solder or screw terminal | PCA9685 V+ / GND screw terminal: ferrules, 0.5 mm2 | 20 | 150 |
+| `I2C-SRV` | I2C lead to the servo board (forklift pack) | J14 JST-XH 4P: JST-XH 4P housing | PCA9685 header (GND OE SCL SDA VCC V+ ...: Assumption, read yours): Dupont 1x6 female housing | 26 | 300 |
+
+Lengths: Calculated along the CAD route + 60 mm slack, + 100 mm for the bogie's swing where a cable crosses the bearing.
+
+**`MOT-RL-FK`** (500 mm, 24 AWG). Up through the bogie plate's 16 mm hole and the bearing's centre, along the arm, over the deck's rear edge. Leave the loop above the bearing slack: the bogie turns it +/-90 deg.
+
+| Signal | Colour | One end | Other end |
+|---|---|---|---|
+| GND | black | GND | GND |
+| 3V3 | blue | 3V3 | 3V3 (encoder VCC) |
+| A | yellow | A | C1 |
+| B | green | B | C2 |
+| M2A | red | MDD3A M2A | M1 |
+| M2B | white | MDD3A M2B | M2 |
+
+**`MOT-RR-FK`** (500 mm, 24 AWG). Up through the bogie plate's 16 mm hole and the bearing's centre, along the arm, over the deck's rear edge. Leave the loop above the bearing slack: the bogie turns it +/-90 deg.
+
+| Signal | Colour | One end | Other end |
+|---|---|---|---|
+| GND | black | GND | GND |
+| 3V3 | blue | 3V3 | 3V3 (encoder VCC) |
+| A | yellow | A | C1 |
+| B | green | B | C2 |
+| M2A | red | MDD3A M2A | M1 |
+| M2B | white | MDD3A M2B | M2 |
+
+**`SRV-PWR`** (300 mm, 20 AWG). Set the module to 6.0 V with a meter BEFORE connecting the servo board.
+
+| Signal | Colour | One end | Other end |
+|---|---|---|---|
+| SRV+ | red | SRV+ | IN+ |
+| GND | black | GND | IN- |
+
+**`SRV-6V`** (150 mm, 20 AWG). Servo power only: the board's logic VCC comes from the I2C lead (3.3 V).
+
+| Signal | Colour | One end | Other end |
+|---|---|---|---|
+| 6V | red | OUT+ | V+ |
+| GND | black | OUT- | GND |
+
+**`I2C-SRV`** (300 mm, 26 AWG). OE stays unconnected (the board pulls it low: outputs on). VCC is 3.3 V logic; never 6 V here.
+
+| Signal | Colour | One end | Other end |
+|---|---|---|---|
+| GND | black | GND | GND |
+| 3V3 | red | 3V3 | VCC |
+| SDA | blue | SDA | SDA |
+| SCL | yellow | SCL | SCL |
+
 ## 4. Order of wiring (with the assembly steps)
 
 1. **Before the deck (end of step 4):** plug `MOT-FL`, `MOT-RL`, `MOT-FR`, `MOT-RR` into the motors, `IMU` into the IMU (FYP Pro), `BAT` onto the protection board and `SW` onto the switch. Feed every free end up through the bottom plate's centre and keep them together with a cable tie: they go up through the deck's cable hole in step 5.

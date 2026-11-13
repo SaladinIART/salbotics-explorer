@@ -65,7 +65,7 @@ SERVO = {"L": 40.7, "W": 19.7, "H": 36.9, "off": 10.0, "holes": (24.75, 5.0), "t
          "face_to_tab": 7.5, "spline_d": 6.0, "boss_d": 13.0, "mass_g": 55.0}    # MG996R class (Assumption)
 SERVO_STANDOFF = 8.0
 HORN = {"d": 25.0, "t": 2.5, "hub_d": 10.0, "holes_r": 10.0, "spacer": 3.0, "mass_g": 4.0}   # round horn (Assumption)
-CABLE_HOLE = {"arm": (22.0, 12.0), "plate": (22.0, 16.0)}                        # (offset toward the body, d)
+CABLE_HOLE = {"arm": (22.0, 16.0), "plate": (22.0, 16.0)}   # (offset toward the body, d): a JST-XH 4P (12.4 mm) passes
 BOARDS = {"pca9685": {"c": (-160.0, 25.0), "size": (62.5, 25.4), "holes": (28.0, 9.5), "h": 10.0, "mass_g": 9.0},
           "servo_6v": {"c": (-160.0, -25.0), "size": (43.0, 21.0), "holes": (15.0, 7.5), "h": 13.0, "mass_g": 12.0}}
 BOARD_STANDOFF = 6.0

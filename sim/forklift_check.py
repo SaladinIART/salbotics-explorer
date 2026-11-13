@@ -40,7 +40,8 @@ ASSUMPTIONS = {
     "rolling_resistance": 0.03,         # rover.json targets (rubber on a hard floor)
     "ramp_deg": 15.0,                   # rover.json targets
     "lateral_safety_factor": 2.0,       # turn no harder than half the sideways tipping acceleration
-    "servo_stall_nm": 11.0 * 0.0980665,  # MG996R class at 6 V: 11 kg.cm (typical listing, Assumption)
+    "servo_stall_nm": 10.2 * 0.0980665,  # Cytron 10 kg.cm metal-gear servo at 6 V (Supplier-published, 13 Nov;
+                                         # listing discontinued): the MG996R class bought instead is similar
     "servo_use_fraction": 1 / 3,        # keep a servo's steady load under a third of stall (rule of thumb)
     "tyre_patch_r_mm": 4.0,             # rubber tyre contact patch radius (Assumption): twisting friction lever
 }

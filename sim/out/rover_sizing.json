@@ -161,14 +161,14 @@
           "wiring_fasteners": 154.2,
           "forklift": 714.2,
           "forklift_load": 300.0,
-          "steering": 893.4
+          "steering": 892.0
         },
-        "total_g": 4290.4
+        "total_g": 4289.0
       },
       "steered": true,
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 3.028,
+          "ramp": 3.027,
           "accel": 1.388,
           "steer_turn": 0.316
         },
@@ -178,7 +178,7 @@
           "steer_turn": 0.0103
         },
         "worst_case": "ramp",
-        "grip_per_wheel_n": 8.418,
+        "grip_per_wheel_n": 8.415,
         "point_turn_possible": true,
         "wheelbase_over_track": 1.56,
         "design_torque_per_wheel_nm": 0.1771,
@@ -219,17 +219,17 @@
   "materials": {
     "mild_steel_2mm": {
       "body_g": 1449.6,
-      "robot_forklift_loaded_g": 4290.4,
+      "robot_forklift_loaded_g": 4289.0,
       "required_stall_torque_kgcm": 3.61
     },
     "aluminium_3mm": {
       "body_g": 747.9,
-      "robot_forklift_loaded_g": 3588.7,
+      "robot_forklift_loaded_g": 3587.3,
       "required_stall_torque_kgcm": 3.02
     },
     "acrylic_3mm": {
       "body_g": 329.6,
-      "robot_forklift_loaded_g": 3170.4,
+      "robot_forklift_loaded_g": 3169.0,
       "required_stall_torque_kgcm": 2.67
     }
   }

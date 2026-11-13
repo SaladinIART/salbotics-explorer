@@ -648,8 +648,17 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
   rear motor cables in the wiring manual, landing page 3D forklift setup with the bogie; tests.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-13). Kit BOM: 7 steering lines (PCA9685 RM 18.90 and LM2596 RM 3.00 Supplier-published,
+  Cytron 13 Nov; servo, bearing, steel, hardware, cables Assumption); forklift pack [removed]
+  [removed: business detail]
+  TIERS.md). Servo sums now use Cytron's published 10.2 kg.cm (servo alone 2.8x its steady limit, helped 0.19x).
+  Wiring manual: forklift pack cables `MOT-RL-FK`, `MOT-RR-FK` (500 mm with a 100 mm swing loop), `SRV-PWR`,
+  `SRV-6V`, `I2C-SRV`; the arm's cable hole grew 12 -> 16 mm so a JST-XH 4P passes (CAD re-run, all pass, 892 g).
+  The full chapter 5 stays with the pack's build CP (as planned in CP-11); `FORKLIFT.md` outline gains steering
+  lessons, build, tests and fault cards. Landing page: rear drive on its own layer, bogie and arm from the steering
+  mesh, bogie swinging +/-35 deg about its kingpin; detail parts exported as outline boxes; model.js 3.02 MB (test
+  cap 3.5 MB). 289 tests pass; checked in the browser (forklift and FYP Pro setups, no console errors).
+- Model used: opus-5.5 (Claude Code)
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|

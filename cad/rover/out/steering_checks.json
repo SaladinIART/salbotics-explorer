@@ -14,7 +14,7 @@
  "ground_clearance_mm": 13.0,
  "cable_path": {
   "arm": {
-   "outer_radius_mm": 28.0,
+   "outer_radius_mm": 30.0,
    "inside_opening": true
   },
   "plate": {
@@ -43,7 +43,7 @@
    "holes": 22,
    "min_hole_to_bend_mm": 6.4,
    "min_hole_to_edge_mm": 4.4,
-   "flat_mass_g": 378.9,
+   "flat_mass_g": 377.6,
    "ok": true
   },
   "bogie_plate": {
@@ -58,7 +58,7 @@
   }
  },
  "mass_g": {
-  "steer_arm": 405.6,
+  "steer_arm": 404.3,
   "bogie_plate": 269.4,
   "lazy_susan": 95.0,
   "servo": 55.0,
@@ -66,8 +66,8 @@
   "pca9685": 9.0,
   "servo_6v_module": 12.0,
   "standoffs_bolts_wires": 30.0,
-  "added_total": 880.0,
-  "net_added_cad": 893.4
+  "added_total": 878.7,
+  "net_added_cad": 892.0
  },
  "mass_points": {
   "removed_from_base": [
@@ -458,7 +458,7 @@
     32.5
    ],
    [
-    405.64,
+    404.26,
     -202.0,
     0.0,
     51.5
