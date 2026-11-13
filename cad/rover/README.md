@@ -109,4 +109,5 @@ The GY-521 IMU sits on 2 x 5 mm standoffs on the bottom plate near the centre: o
 3 tabs bent up to hold the VL53L0X sensors facing front and +/-45 deg. It checks the bolts are on the grid, no
 overlap, every beam clear of the base for 300 mm, hole rules and flat mass (`out/laser_checks.json`), and writes
 `out/quote/laser_bracket_flat.dxf` and `laser_bracket.step`. With the forklift fitted its mast blocks the front
-beam (recorded in the checks). Picture: `render_steps.py dump laser` then `draw laser`.
+beam and stands 0.4 mm from the front sensor (recorded in the checks), so that sensor moves onto the fork carriage
+(`build_forklift.py`: `fork_laser`, beam checked clear at both fork heights). Picture: `render_steps.py dump laser` then `draw laser`.

@@ -22,6 +22,13 @@ Concept only: nothing is bought or built. CAD `cad/rover/build_forklift.py` (che
   pull-up on. The pin reads low while both switches are closed; it reads high if either limit is reached **or a wire
   breaks**, so a broken wire stops the lift instead of hiding the limit (fail-safe, the same idea as a safety
   circuit in a machine).
+- **FYP Pro front laser on the forks:** the mast stands 0.4 mm in front of the deck bracket's front sensor and blocks
+  its beam, so with the forklift that sensor moves onto the carriage: upright between the forks, facing forward,
+  2 M3 bolts in two vertical slots in the carriage plate, beam 29 mm above the fork tops. It rides with the forks:
+  the reading falls as the robot drives up to a load and stays short while the forks carry it, so the firmware can
+  tell a lifted load from empty forks. Its beam is clear for 300 mm at both fork heights (CAD check). The pack brings
+  a longer `LAS-F` lead (450 mm, with a loop for the lift; `WIRING.md`). The two 45 deg sensors stay on the bracket,
+  4 mm clear of the mast.
 - Every CAD check passes at both fork positions: bolts on the flange grid, no overlaps with the base or between
   pack parts, 52.5 mm from the wheels, the nut 1.5 mm below the coupler at full lift, every hole at least 6 mm from
   a bend and 4 mm from an edge (the CP-2 rules).
@@ -30,13 +37,13 @@ Concept only: nothing is bought or built. CAD `cad/rover/build_forklift.py` (che
 
 | Quantity | Value | Meaning |
 |---|---:|---|
-| Pack mass | 715 g | mast 35 %, carriage 20 %, rods 20 %; 244 g of it moves up and down |
-| Centre of mass behind the front axle, 300 g load | 29.0 mm | the loaded robot does not tip at rest |
-| Static tipping margin, 300 g load | 2.12 | restoring moment / tipping moment about the front wheels |
-| Largest load before it tips at rest | 1121 g | rated load is 300 g: 3.7x |
-| Braking that lifts the rear wheels, load raised | 4.84 m/s² (0.49 g) | grip allows about 6.9 m/s², so a hard stop **can** tip it |
-| Braking that lifts the rear wheels, load down | 6.19 m/s² | still under the grip limit |
-| Lift torque at the screw, 300 g load | 4.87 N·mm | motor stall 212 N·mm (Cytron listing): 43.5x margin |
+| Pack mass | 714 g | mast 35 %, carriage 20 %, rods 20 %; 244 g of it moves up and down |
+| Centre of mass behind the front axle, 300 g load | 28.9 mm | the loaded robot does not tip at rest |
+| Static tipping margin, 300 g load | 2.11 | restoring moment / tipping moment about the front wheels |
+| Largest load before it tips at rest | 1118 g | rated load is 300 g: 3.7x |
+| Braking that lifts the rear wheels, load raised | 4.81 m/s² (0.49 g) | grip allows about 6.9 m/s², so a hard stop **can** tip it |
+| Braking that lifts the rear wheels, load down | 6.16 m/s² | still under the grip limit |
+| Lift torque at the screw, 300 g load | 4.86 N·mm | motor stall 212 N·mm (Cytron listing): 43.5x margin |
 | Screw efficiency | 36 % | most of the motor's work goes into thread friction |
 | Self-locking | yes, also well oiled | friction angle 8.8° (5.9° oiled) is more than the 5.2° lead angle: the load stays up with the motor off |
 | Lift speed, lift time for 80 mm | 10.4 mm/s, 7.7 s | at 6 V |

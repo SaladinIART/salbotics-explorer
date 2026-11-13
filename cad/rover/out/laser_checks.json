@@ -40,6 +40,11 @@
       "lead_screw"
     ]
   },
+  "with_forklift": {
+    "front_sensor_gap_to_mast_mm": 0.4,
+    "bracket_and_side_sensors_min_gap_mm": 4.0,
+    "front_sensor": "moves to the fork carriage (forklift_checks.json: fork_laser)"
+  },
   "flat": {
     "outline_points": 30,
     "bend_allowance_mm": 4.335,

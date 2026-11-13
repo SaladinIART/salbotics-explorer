@@ -168,7 +168,8 @@ Then plug, matching every tag to the name on the carrier:
 
 **FYP Pro: laser sensor bracket.** The steel bracket bolts to 3 deck grid holes at the front; the 3 laser sensors
 face front, front-left and front-right. Plug `LAS-FL` into J15, `LAS-F` into J17, `LAS-FR` into J16. With the
-forklift pack fitted, its mast blocks the front sensor.
+forklift pack fitted, the front sensor moves onto the fork carriage (the mast blocks it on the bracket) and uses the
+pack's longer `LAS-F` lead.
 
 ![Laser sensor bracket](img/laser_pack.png)
 

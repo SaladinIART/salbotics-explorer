@@ -12,6 +12,11 @@
     -30.0
   ],
   "sensor_pitch_mm": 20.0,
+  "ads1115_header_mm": [
+    117.0,
+    0.0,
+    44.5
+  ],
   "height_ok": true,
   "flat": {
     "flat_mm": [

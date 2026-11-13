@@ -156,16 +156,16 @@
           "battery": 109.0,
           "electronics": 150.0,
           "wiring_fasteners": 154.2,
-          "forklift": 714.8,
+          "forklift": 714.2,
           "forklift_load": 300.0
         },
-        "total_g": 3397.6
+        "total_g": 3397.0
       },
       "requirement": {
         "force_per_wheel_n": {
           "ramp": 2.398,
           "accel": 1.099,
-          "point_turn": 5.0
+          "point_turn": 4.999
         },
         "torque_per_wheel_nm": {
           "ramp": 0.0779,
@@ -173,7 +173,7 @@
           "point_turn": 0.1625
         },
         "worst_case": "point_turn",
-        "grip_per_wheel_n": 6.666,
+        "grip_per_wheel_n": 6.665,
         "point_turn_possible": true,
         "wheelbase_over_track": 0.75,
         "design_torque_per_wheel_nm": 0.2925,
@@ -214,17 +214,17 @@
   "materials": {
     "mild_steel_2mm": {
       "body_g": 1449.6,
-      "robot_forklift_loaded_g": 3397.6,
+      "robot_forklift_loaded_g": 3397.0,
       "required_stall_torque_kgcm": 5.97
     },
     "aluminium_3mm": {
       "body_g": 747.9,
-      "robot_forklift_loaded_g": 2695.9,
+      "robot_forklift_loaded_g": 2695.3,
       "required_stall_torque_kgcm": 4.73
     },
     "acrylic_3mm": {
       "body_g": 329.6,
-      "robot_forklift_loaded_g": 2277.6,
+      "robot_forklift_loaded_g": 2277.0,
       "required_stall_torque_kgcm": 4.0
     }
   }

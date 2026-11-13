@@ -128,6 +128,8 @@ def main():
     c["sensor_ahead_of_front_axle_mm"] = round(led[0][0] - G["axle_x"], 1)
     c["sensor_y_mm"] = SENSOR_Y
     c["sensor_pitch_mm"] = SENSOR_Y[0] - SENSOR_Y[1]
+    ab = shapes["ads1115"].BoundBox                   # the PACK ribbon plugs into its header, on the top edge
+    c["ads1115_header_mm"] = [round(ab.XMax, 1), round(ab.Center.y, 1), round(ab.ZMax, 1)]
     c["height_ok"] = 4.0 <= c["sensor_face_height_mm"] <= 10.0     # module works at about 5-10 mm (listing)
     flat = flat_pattern(hole_x, xc)
     c["flat"] = flat

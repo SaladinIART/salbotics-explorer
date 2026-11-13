@@ -5,7 +5,8 @@ a fork carriage on two SC8UU linear bearing blocks, lifted by a T8 lead screw (2
 Reads rover.json, features.py and out/rover_base.FCStd. Writes cad/rover/out/:
     forklift.FCStd / forklift.step       the pack on the base, forks down
     forklift_checks.json                 grid match, interference at the lowest and highest fork position, hole rules,
-                                         masses and centres of mass of every pack part (sim/forklift_check.py reads them)
+                                         masses and centres of mass of every pack part (sim/forklift_check.py reads them),
+                                         the front laser's beam from the carriage (FYP Pro)
     quote/mast_flat.dxf, carriage_flat.dxf, nut_bracket_flat.dxf   flat patterns (layers CUT and BEND)
     forklift_parts_map.json              stage/kind of every part (render_steps.py draws the picture)
 Concept CAD: bends are modelled square (flat patterns use the real bend allowance); bought parts (rods, bearing
@@ -48,6 +49,12 @@ NUT = {"flange_d": 22.0, "flange_t": 3.5, "body_d": 10.2, "len": 15.0, "pcd": 16
 COUPLER = {"d": 19.0, "len": 25.0, "mass_g": 8.0}
 NB_LEG = 26.0                      # nut bracket leg height
 MOTOR = {"w": 12.0, "h": 10.0, "len": 34.0, "mass_g": 10.0}   # N20 with gearbox, standing on the top arm
+# FYP Pro's front laser sensor moves here when the forklift is fitted: the mast stands 0.4 mm in front of it on the
+# deck bracket and blocks its beam. On the carriage it rides with the forks, between them, facing forward: it sees
+# the load coming and keeps a short reading while the forks carry it. Board upright (25 mm tall, 10.7 mm wide),
+# two M3 bolts in vertical slots (fit 14-26 mm hole spacing); board size and holes: Assumption (as the bracket).
+FL = {"w": 25.0, "h": 10.7, "pcb": 1.6, "chip": 2.0, "mass_g": 1.5, "z": 31.0, "slot_c": 10.0, "slot_len": 6.0,
+      "bolts_g": 2 * (1.0 + 0.4 + 0.6)}
 
 
 def box(x0, y0, z0, dx, dy, dz):
@@ -98,6 +105,11 @@ def carriage(g, dz):
     for hz in (g["car_top"] + dz - 19.0, g["car_top"] + dz - 12.0):    # nut bracket bolts (above the blocks)
         for hy in (-6.0, 6.0):
             holes.append(Part.makeCylinder(M3 / 2, 10, V(x0 - 4, hy, hz), V(1, 0, 0)))
+    e = (FL["slot_len"] - M3) / 2                                     # front laser: 2 vertical slots at y = 0
+    for sz in (-1, 1):
+        zs = g["car_bot"] + dz + FL["z"] + sz * FL["slot_c"]
+        holes.append(box(x0 - 4, -M3 / 2, zs - e, 10, M3, 2 * e))
+        holes += [Part.makeCylinder(M3 / 2, 10, V(x0 - 4, 0, zs + k * e), V(1, 0, 0)) for k in (-1, 1)]
     blocks = {}
     for s, tag in ((1, "L"), (-1, "R")):
         b = box(ROD_X - (BLOCK["depth"] - BLOCK["rod_to_face"]), s * ROD_Y - BLOCK["w"] / 2, zb - BLOCK["len"] / 2,
@@ -123,6 +135,24 @@ def nut_bracket(g, dz):
         cyl_z(SCREW_X, 0, g["car_top"] + dz - NUT["len"] + NUT["flange_t"], NUT["body_d"] / 2, NUT["len"] - NUT["flange_t"]))
     nut = nut.cut(cyl_z(SCREW_X, 0, g["car_top"] + dz - 20, SCREW_D / 2, 40))
     return b.cut(Part.makeCompound(holes)), nut, arm_end
+
+
+def fork_laser(g, dz):
+    """The front laser sensor on the carriage's front face (chip forward) and its 2 bolts with nuts behind the plate."""
+    x0 = g["car_face"] + T
+    zc = g["car_bot"] + dz + FL["z"]
+    board = box(x0, -FL["h"] / 2, zc - FL["w"] / 2, FL["pcb"], FL["h"], FL["w"])
+    board = board.fuse(box(x0 + FL["pcb"], -2.2, zc - 1.2, FL["chip"], 4.4, 2.4))
+    board = board.cut(Part.makeCompound([Part.makeCylinder(M3 / 2, FL["pcb"] + 0.2, V(x0 - 0.1, 0, zc + sz * FL["slot_c"]),
+                                                           V(1, 0, 0)) for sz in (-1, 1)]))
+    bolts = []
+    for sz in (-1, 1):
+        z = zc + sz * FL["slot_c"]
+        head = Part.makeCylinder(2.75, 3.0, V(x0 + FL["pcb"], 0, z), V(1, 0, 0))
+        shank = Part.makeCylinder(1.5, 10.0, V(x0 + FL["pcb"] - 10.0, 0, z), V(1, 0, 0))
+        nut = Part.makeCylinder(3.2, 2.9, V(g["car_face"] - 2.9, 0, z), V(1, 0, 0))      # washer + nut
+        bolts.append(head.fuse(shank).fuse(nut))
+    return board, bolts, (x0 + FL["pcb"] + FL["chip"], 0.0, zc)
 
 
 def build(dz):
@@ -160,6 +190,14 @@ def build(dz):
     s["lift_motor"] = box(SCREW_X - MOTOR["w"] / 2, -MOTOR["h"] / 2, g["mast_top"], MOTOR["w"], MOTOR["h"], MOTOR["len"])
     kinds["lift_motor"] = "N20 lift motor"
     mass["lift_motor"] = MOTOR["mass_g"]
+    board, bolts, _ = fork_laser(g, dz)
+    s["fork_laser"] = board
+    kinds["fork_laser"] = "VL53L0X laser sensor"                 # FYP Pro's front sensor, moved here
+    mass["fork_laser"] = FL["mass_g"]
+    for j, b in enumerate(bolts):
+        s[f"fork_laser_bolt_{j}"] = b
+        kinds[f"fork_laser_bolt_{j}"] = "M3 x 10 bolt, nut, washer"
+        mass[f"fork_laser_bolt_{j}"] = FL["bolts_g"] / 2
     for n in ("mast", "carriage", "nut_bracket"):
         mass[n] = s[n].Volume * STEEL
     return s, kinds, mass, g, {"rod_len_mm": round(rod_len, 1), "screw_len_mm": round(screw_top - screw_bot, 1),
@@ -205,6 +243,14 @@ def flats(g, extra):
     feats += [(dz, hy, M3) for dz in (19.0, 12.0) for hy in (-6.0, 6.0)]
     for u, v, dia in feats:
         d.circle((u, v), dia / 2)
+    e, r = (FL["slot_len"] - M3) / 2, M3 / 2                          # front laser slots, along u
+    for sz in (-1, 1):
+        uc = CARR_H - (FL["z"] + sz * FL["slot_c"])
+        d.line((uc - e, r), (uc + e, r))
+        d.line((uc - e, -r), (uc + e, -r))
+        d.arc((uc + e, 0.0), r, -90, 90)
+        d.arc((uc - e, 0.0), r, 90, 270)
+        feats += [(uc + k * e, 0.0, M3) for k in (-1, 1)]               # slot ends count for the hole rules
     for s in (1, -1):
         for u in (plate_flat, plate_flat + BA):
             d.line((u, s * FORK_Y - FORK_W / 2), (u, s * FORK_Y + FORK_W / 2), "BEND")
@@ -282,12 +328,30 @@ def main():
     (OUT / "quote").mkdir(exist_ok=True)
     c["flats"] = flats(low_g, low_extra)
     pm = positions["low"]["parts"]
-    c["pack_mass_g"] = round(sum(p["mass_g"] for p in pm.values()) + 25.0, 1)   # + driver, switches, wires, bolts
+    c["pack_mass_g"] = round(sum(p["mass_g"] for n, p in pm.items() if not n.startswith("fork_laser"))
+                             + 25.0, 1)                               # + driver, switches, wires, bolts
+    # FYP Pro's front laser on the carriage: its beam must be clear ahead (300 mm, 3 mm tube) at both fork heights
+    others = dict(base)
+    beam = {}
+    for label, dz in (("low", 0.0), ("high", LIFT)):
+        s_, *_ = build(dz)
+        o = fork_laser(low_g, dz)[2]
+        tube = Part.makeCylinder(1.5, 300.0, V(o[0] + 0.5, o[1], o[2]), V(1, 0, 0))
+        parts_ = {**others, **{n: sh for n, sh in s_.items() if not n.startswith("fork_laser")}}
+        beam[label] = {"origin_mm": [round(v, 1) for v in o],
+                       "blocked_by": [m for m, b in parts_.items()
+                                      if tube.BoundBox.intersect(b.BoundBox) and tube.common(b).Volume > 1e-3]}
+    c["fork_laser"] = {"beam": beam, "beam_above_fork_top_mm": round(FL["z"] - T, 1),
+                       "carriage_half_width_mm": CARR_W / 2,
+                       "mass_g": round(FL["mass_g"] + FL["bolts_g"], 1),
+                       "note": "FYP Pro part moved from the deck bracket; not in the pack or lifted mass (under 2 % "
+                               "of the 300 g load)"}
     c["lifted_mass_g"] = round(sum(pm[n]["mass_g"] for n in ("carriage", "bearing_L", "bearing_R", "nut_bracket",
                                                             "lead_nut")), 1)
     c["all_pass"] = (c["bolts_on_flange_grid"] and not positions["low"]["overlaps_mm3"]
                      and not positions["high"]["overlaps_mm3"] and positions["high"]["nut_to_coupler_gap_mm"] >= 1.0
-                     and c["min_gap_to_wheels_mm"] >= 5.0 and all(f["ok"] for f in c["flats"].values()))
+                     and c["min_gap_to_wheels_mm"] >= 5.0 and all(f["ok"] for f in c["flats"].values())
+                     and not any(b["blocked_by"] for b in beam.values()))
     out = App.newDocument("forklift")
     for n, sh in list(base.items()) + list(low_shapes.items()):
         out.addObject("Part::Feature", n).Shape = sh

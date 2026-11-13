@@ -84,7 +84,8 @@ PACKS = {
          [("mast", "steel mast: 4 bolts into the front flange grid"), ("lift_motor", "N20 lift motor"),
           ("coupler", "flexible coupler"), ("rod_L", "8 mm guide rod (2)"),
           ("bearing_R", "SC8UU bearing block (2)"), ("carriage", "fork carriage, 80 mm forks"),
-          ("lead_nut", "T8 lead nut on the nut bracket")]),
+          ("lead_nut", "T8 lead nut on the nut bracket"),
+          ("fork_laser", "FYP Pro: front laser sensor moves onto the forks")]),
     ]),
 }
 VIEWS = {"iso": (35.0, 28.0), "under": (35.0, -38.0), "top_iso": (20.0, 55.0), "detail": (-60.0, 12.0)}

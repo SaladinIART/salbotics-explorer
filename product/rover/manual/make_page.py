@@ -35,7 +35,7 @@ STAGE_NOTES = {
     7: "Thread the bundle through the carrier's round hole as you lower it. USB end faces the robot's left.",
     8: "ESP32 into its sockets, MDD3As onto their standoffs (terminal block to the front), then every plug: see "
        "Wiring, step 4.",
-    9: "FYP Pro only. The forklift's mast blocks the front sensor when the forklift is fitted.",
+    9: "FYP Pro only. With the forklift fitted, the front sensor moves onto the fork carriage.",
 }
 
 

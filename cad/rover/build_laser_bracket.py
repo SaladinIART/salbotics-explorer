@@ -12,6 +12,7 @@ cad/rover/out/:
     laser_parts_map.json                 stage/kind of every part (render_steps.py draws the manual picture)
 Base polygon and tabs: Claude's CP-P5 layout. Sensor board size and hole spacing are Assumptions (Cytron's VL53L0X
 V2 listing has no drawing): the tab holes are slots so 14-26 mm hole spacing fits; measure before ordering steel.
+With the forklift fitted, the front sensor moves to the fork carriage (the mast blocks it here); the bracket stays.
 """
 import json
 import math
@@ -210,6 +211,15 @@ def main():
             hits = [m for m, b in fparts.items() if tube.BoundBox.intersect(b.BoundBox) and tube.common(b).Volume > 1e-3]
             if hits:
                 c["beams_blocked_by_forklift"][name] = hits
+        # The front sensor stands 0.4 mm from the mast (its bolt heads would hit it) and the forklift blocks its beam,
+        # so with the forklift it moves onto the fork carriage (build_forklift.py: fork_laser). The bracket stays.
+        mast = fparts["mast"]
+        rest = [n for n in shapes if n != "laser_front"]
+        c["with_forklift"] = {
+            "front_sensor_gap_to_mast_mm": round(shapes["laser_front"].distToShape(mast)[0], 2),
+            "bracket_and_side_sensors_min_gap_mm": round(min(shapes[n].distToShape(b)[0] for n in rest
+                                                             for b in fparts.values()), 2),
+            "front_sensor": "moves to the fork carriage (forklift_checks.json: fork_laser)"}
         App.closeDocument(fdoc.Name)
     flat = flat_pattern()
     c["flat"] = flat

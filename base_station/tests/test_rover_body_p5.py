@@ -54,8 +54,9 @@ def test_laser_bracket_points_three_ways_and_bolts_to_the_grid():
     assert 8.0 <= c["beam_height_above_deck_mm"] <= 20.0
     assert c["holes_ok"] and c["flat"]["min_slot_to_bend_mm"] >= SPEC["sheet"]["min_hole_to_bend_mm"]
     assert (OUT / "quote" / "laser_bracket_flat.dxf").exists()
-    # documented limitation: the forklift mast blocks the front sensor when the forklift is fitted
+    # the forklift mast blocks the front sensor and nearly touches it, so that sensor moves onto the fork carriage
     assert list(c["beams_blocked_by_forklift"]) == ["front"]
+    assert c["with_forklift"]["front_sensor_gap_to_mast_mm"] < 3.0 <= c["with_forklift"]["bracket_and_side_sensors_min_gap_mm"]
 
 
 def test_quote_request_lists_the_new_steel():

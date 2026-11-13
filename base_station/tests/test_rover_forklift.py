@@ -29,6 +29,16 @@ def test_cad_passes_at_both_fork_positions():
     assert all(f["ok"] for f in CHECKS["flats"].values())
 
 
+def test_front_laser_rides_on_the_forks_with_a_clear_beam():
+    fl = CHECKS["fork_laser"]
+    parts = CHECKS["positions"]["low"]["parts"]
+    assert parts["fork_laser"]["kind"] == "VL53L0X laser sensor"
+    for pos in ("low", "high"):
+        assert fl["beam"][pos]["blocked_by"] == []                    # 300 mm clear ahead at both fork heights
+    assert fl["beam"]["high"]["origin_mm"][2] - fl["beam"]["low"]["origin_mm"][2] == CHECKS["lift_mm"]
+    assert 20.0 <= fl["beam_above_fork_top_mm"] <= 40.0              # above the forks, so it sees a load on them
+
+
 def test_spec_uses_the_cad_pack_mass():
     fk = SPEC["packs"]["forklift"]
     assert fk["mass_g"] == CHECKS["pack_mass_g"]

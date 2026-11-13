@@ -34,7 +34,7 @@
     },
     "carriage": {
      "kind": "Fork carriage",
-     "mass_g": 145.6,
+     "mass_g": 145.0,
      "com_mm": [
       194.0,
       0.0,
@@ -103,6 +103,33 @@
       -0.0,
       209.0
      ]
+    },
+    "fork_laser": {
+     "kind": "VL53L0X laser sensor",
+     "mass_g": 1.5,
+     "com_mm": [
+      156.8,
+      0.0,
+      36.0
+     ]
+    },
+    "fork_laser_bolt_0": {
+     "kind": "M3 x 10 bolt, nut, washer",
+     "mass_g": 2.0,
+     "com_mm": [
+      153.1,
+      0.0,
+      26.0
+     ]
+    },
+    "fork_laser_bolt_1": {
+     "kind": "M3 x 10 bolt, nut, washer",
+     "mass_g": 2.0,
+     "com_mm": [
+      153.1,
+      0.0,
+      46.0
+     ]
     }
    },
    "fork_top_z_mm": 7.0,
@@ -141,7 +168,7 @@
     },
     "carriage": {
      "kind": "Fork carriage",
-     "mass_g": 145.6,
+     "mass_g": 145.0,
      "com_mm": [
       194.0,
       0.0,
@@ -210,6 +237,33 @@
       -0.0,
       209.0
      ]
+    },
+    "fork_laser": {
+     "kind": "VL53L0X laser sensor",
+     "mass_g": 1.5,
+     "com_mm": [
+      156.8,
+      0.0,
+      116.0
+     ]
+    },
+    "fork_laser_bolt_0": {
+     "kind": "M3 x 10 bolt, nut, washer",
+     "mass_g": 2.0,
+     "com_mm": [
+      153.1,
+      0.0,
+      106.0
+     ]
+    },
+    "fork_laser_bolt_1": {
+     "kind": "M3 x 10 bolt, nut, washer",
+     "mass_g": 2.0,
+     "com_mm": [
+      153.1,
+      0.0,
+      126.0
+     ]
     }
    },
    "fork_top_z_mm": 87.0,
@@ -248,8 +302,8 @@
     153.34,
     100.0
    ],
-   "holes": 12,
-   "min_hole_to_bend_mm": 14.85,
+   "holes": 16,
+   "min_hole_to_bend_mm": 14.0,
    "min_hole_to_edge_mm": 10.4,
    "ok": true
   },
@@ -264,7 +318,31 @@
    "ok": true
   }
  },
- "pack_mass_g": 714.8,
- "lifted_mass_g": 244.1,
+ "pack_mass_g": 714.2,
+ "fork_laser": {
+  "beam": {
+   "low": {
+    "origin_mm": [
+     158.6,
+     0.0,
+     36.0
+    ],
+    "blocked_by": []
+   },
+   "high": {
+    "origin_mm": [
+     158.6,
+     0.0,
+     116.0
+    ],
+    "blocked_by": []
+   }
+  },
+  "beam_above_fork_top_mm": 29.0,
+  "carriage_half_width_mm": 50.0,
+  "mass_g": 5.5,
+  "note": "FYP Pro part moved from the deck bracket; not in the pack or lifted mass (under 2 % of the 300 g load)"
+ },
+ "lifted_mass_g": 243.5,
  "all_pass": true
 }

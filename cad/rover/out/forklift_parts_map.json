@@ -1253,5 +1253,20 @@
 "stage": 9,
 "kind": "N20 lift motor",
 "joint": null
+},
+"fork_laser": {
+"stage": 9,
+"kind": "VL53L0X laser sensor",
+"joint": null
+},
+"fork_laser_bolt_0": {
+"stage": 9,
+"kind": "M3 x 10 bolt, nut, washer",
+"joint": null
+},
+"fork_laser_bolt_1": {
+"stage": 9,
+"kind": "M3 x 10 bolt, nut, washer",
+"joint": null
 }
 }

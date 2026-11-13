@@ -167,7 +167,7 @@
       "avg_current_ma_5v": 30.0
     },
     "forklift": {
-      "mass_g": 714.8,
+      "mass_g": 714.2,
       "max_load_g": 300.0,
       "load_centre_ahead_of_front_axle_mm": 120.0,
       "_note": "CP-11 CAD (cad/rover/out/forklift_checks.json): mast, rods, carriage, bearing blocks, lead screw, motor + 25 g wiring. Tipping and lift: sim/forklift_check.py"
