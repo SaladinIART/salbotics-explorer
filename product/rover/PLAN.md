@@ -660,6 +660,39 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
   cap 3.5 MB). 289 tests pass; checked in the browser (forklift and FYP Pro setups, no console errors).
 - Model used: opus-5.5 (Claude Code)
 
+### CP-S6: Manual chapter 5, forklift pack (draft)
+- Goal: draft the forklift pack's build chapter (lift and steering bogie) before the pack is built.
+- Acceptance criteria: `manual/05_forklift.md` with why, parts, build steps, wiring, servo trim, tests with expected
+  readings and fault cards; numbers from the CAD and the sums with evidence labels; console commands that exist,
+  or marked "Lift firmware pending" for the lift; tests in `test_rover_manual.py`.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 60k (approximate)
+- Status: done (2026-11-14) as a draft. Owner (2026-11-14): the lift tests are written with the planned commands
+  (`fork <mm>`, `fhome`) and marked pending until CP-S7. Steering steps and tests use today's firmware (start-up
+  message, `status` bogie angle, servo trim by `kServoCentreUs` / `kSteerServoSign`). New no-firmware checks: the
+  limit loop by multimeter, self-locking by hand, and the rear axle load on a kitchen scale (predicted 13.04 N,
+  1.33 kg, Calculated). Found while drafting: `drive`'s turn is + = right (`turn` is + = left), so the direction
+  check says so; the servo board is only written when the angle changes, so a lost board is not noticed while
+  driving straight; with a box on the forks the front laser stops every forward move (obstacle stop), so the
+  chapter says `obst off` until CP-S7. `FORKLIFT.md`: rod length corrected to 178 mm (CAD; was 168), the stale
+  998 g tipping figure replaced (3757 g with the bogie, 1118 g without), firmware list renumbered. 3 new tests (292 Python tests pass);
+  nobody has built from the chapter yet (CP-9 and the pack build check it).
+- Model used: opus-5.5 (Claude Code)
+
+### CP-S7: Forklift firmware: lift, load sensing, servo trim
+- Goal: the lift and the forklift's own safety rules in the firmware, so chapter 5's pending tests can run.
+- Acceptance criteria: lift on GPIO 41/42 (H-bridge), limit loop on GPIO 47 (pull-up; high = stop), lift found at
+  start when the loop reads closed; `fhome` (down until the bottom limit opens) and `fork <mm>` (0..80, height by
+  time from home: no encoder) with the average voltage capped at 6 V and a 12 s time-out; normal stops ramped over
+  0.3 s while the forks are up; the obstacle stop tells a carried load (front laser short and steady while the forks
+  are up) from an obstacle; the servo board written every scan or on a heartbeat so a lost board is noticed driving
+  straight; servo centre and direction trimmed from the console and saved; `status` shows fork height and the limit
+  loop; host tests; chapter 5's "pending" marks removed (the manual test lists the planned commands).
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
 | CP-S1 | Carrier rev 1 servo supply and plan | opus-5-5 high | 90k |
@@ -667,4 +700,6 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
 | CP-S3 | Steering sums | opus-5-5 medium | 60k |
 | CP-S4 | Steering firmware | sonnet-5-5 high | 90k |
 | CP-S5 | Forklift pack documents and page | sonnet-5-5 medium | 70k |
-| | **Total** | | **about 430k** |
+| CP-S6 | Manual chapter 5, forklift pack (draft) | sonnet-5-5 medium | 60k |
+| CP-S7 | Forklift firmware: lift, load sensing, servo trim | sonnet-5-5 high | 90k |
+| | **Total** | | **about 580k** |

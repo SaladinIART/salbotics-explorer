@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MAN = ROOT / "product" / "rover" / "manual"
 CH = {n: (MAN / f).read_text(encoding="utf-8") for n, f in
       ((1, "01_build_the_body.md"), (2, "02_power_up.md"), (3, "03_motor_encoder_test.md"),
-       (4, "04_line_follower.md"))}
+       (4, "04_line_follower.md"), (5, "05_forklift.md"))}
 FW = ROOT / "firmware"
 CONFIG = (FW / "lib" / "rover_core" / "src" / "rover_config.h").read_text(encoding="utf-8")
 SELFTEST = (FW / "lib" / "rover_core" / "src" / "rover_selftest.h").read_text(encoding="utf-8")
@@ -186,3 +186,84 @@ def test_track_matches_the_simulation():
     assert f"two {st:.0f} mm straights joined" in CH[4] and f"{r:.0f} mm radius" in CH[4]
     assert f"Lap length {2 * st + 2 * math.pi * r:,.0f} mm" in CH[4]
     assert (MAN / "track_oval_a4.pdf").exists()
+
+
+# --- Chapter 5, forklift pack (CP-S6 draft, D-024). The lift commands come with the lift firmware (CP-S7). ---
+FORK_CHECKS = json.loads((ROOT / "cad" / "rover" / "out" / "forklift_checks.json").read_text(encoding="utf-8"))
+STEER_CHECKS = json.loads((ROOT / "cad" / "rover" / "out" / "steering_checks.json").read_text(encoding="utf-8"))
+FORK_SUMS = json.loads((ROOT / "sim" / "out" / "forklift_check.json").read_text(encoding="utf-8"))
+PLANNED_LIFT_COMMANDS = {"fork", "fhome"}     # CP-S7: move these into the console, then drop "pending" in chapter 5
+
+
+def _commands():
+    return set(re.findall(r'"  ([a-z]+)', CONSOLE[CONSOLE.index("help_text"):])) | {"help"}
+
+
+def test_chapter_5_commands_exist_or_are_marked_pending():
+    commands = _commands()
+    used = {}
+    for line in CH[5].splitlines():
+        for span in re.findall(r"`([^`]+)`", line):
+            m = re.fullmatch(r"([a-z]+)((?: (?:-?\d+(?:\.\d+)?|on|off))*)", span)
+            if m and (m.group(2) or m.group(1) in commands | PLANNED_LIFT_COMMANDS):
+                used.setdefault(m.group(1), []).append(line)
+    assert {"status", "drive", "go", "turn", "square", "laser", "obst", "fork", "fhome"} <= set(used)
+    for cmd, lines in used.items():
+        if cmd in PLANNED_LIFT_COMMANDS:
+            assert cmd not in commands, f"{cmd} now exists: un-mark it in chapter 5 and this test"
+            assert all("pending" in ln for ln in lines), cmd
+        else:
+            assert cmd in commands, cmd
+    assert "Lift firmware pending" in CH[5]
+
+
+def test_chapter_5_steering_matches_the_firmware():
+    steer_cpp = MAIN[MAIN.index("void steer_setup"):]
+    found = re.search(r'Serial\.println\("(Forklift steering found[^"]*)"\)', steer_cpp).group(1)
+    assert found in CH[5]
+    assert "steering servo board not answering (J14): check the cable, then restart" in MAIN
+    assert "STOP: steering servo board not answering (J14): check the cable, then restart" in CH[5]
+    assert '" | bogie %.0f deg' in MAIN and "`bogie 0 deg`" in CH[5]
+    assert const(CONFIG, "kServoCentreUs") == 1500 and "1500 us to start" in CH[5]
+    us_per_deg = const(CONFIG, "kServoUsPerDeg")
+    assert f"about {us_per_deg:.0f} us per degree" in CH[5]
+    assert const(CONFIG, "kSteerServoSign") == 1 and "set `kSteerServoSign` to -1" in CH[5]
+    rate = const(CONFIG, "kSteerRateDegS")
+    assert f"about {90 / rate:.2f} s ({rate:.0f} deg/s" in CH[5]
+    assert const(CONFIG, "kServoBoardAddr") == 0x40 and const(CONFIG, "kSteerServoChannel") == 0
+    assert "channel 0" in CH[5]
+    assert re.search(r"a positive turn is to\s+the right", CH[5])
+    assert "Turn > 0 turns right" in (FW / "lib" / "rover_core" / "src" / "rover_drive.h").read_text(encoding="utf-8")
+    assert f"L = {const(CONFIG, 'kSteerWheelbaseM') * 1000:.0f} mm" in CH[5]
+
+
+def test_chapter_5_numbers_match_cad_and_sums():
+    f, s, st = FORK_CHECKS, FORK_SUMS, STEER_CHECKS
+    assert f["all_pass"] and st["all_pass"] and s["cad_all_pass"]
+    assert f"cut to {f['geometry']['rod_len_mm']:.0f} mm" in CH[5]
+    assert f"cut to {f['geometry']['screw_len_mm']:.0f} mm" in CH[5]
+    assert f"lift pack weighs {f['pack_mass_g']:.0f} g and the steering adds {s['steering_mass_g']:.0f} g" in CH[5]
+    for part, key in (("Mast", "mast"), ("Fork carriage", "carriage"), ("Nut bracket", "nut_bracket")):
+        w, h = f["flats"][key]["flat_mm"]
+        assert re.search(rf"{part}.*flat {w:.1f} x {h:.0f} mm", CH[5]), part
+    assert f"{f['fork_laser']['beam_above_fork_top_mm']:.0f} mm above the fork tops" in CH[5]
+    t, t0 = s["tipping"]["low"], s["tipping_without_steering"]["low"]
+    assert f"| {t0['com_behind_front_axle_mm']} mm | {t['com_behind_front_axle_mm']} mm |" in CH[5]
+    assert f"| {t0['static_margin']:.2f} | {t['static_margin']:.2f} |" in CH[5]
+    assert f"| {t0['max_static_load_g']} g | {t['max_static_load_g']} g |" in CH[5]
+    hi = s["tipping"]["high"]
+    assert f"needs {hi['braking_tip_decel_mps2']:.2f} m/s²" in CH[5] and f"about {hi['grip_limited_decel_mps2']:.2f} m/s²" in CH[5]
+    lift = s["lift"]
+    assert f"{lift['raise_torque_nmm']:.2f} N·mm" in CH[5] and f"({lift['motor_torque_margin']:.1f}x" in CH[5]
+    assert f"{lift['screw_efficiency'] * 100:.0f} % efficient" in CH[5]
+    assert f"about {lift['lift_time_s']:.1f} s at 6 V (Calculated: {lift['lift_speed_mm_s']:.1f} mm/s)" in CH[5]
+    sv = s["steering_servo"]
+    assert f"{sv['servo_alone_kgcm']:.2f} kg·cm" in CH[5] and f"{sv['motors_helping_kgcm']:.2f} kg·cm" in CH[5]
+    assert f"{sv['servo_stall_kgcm']:.1f} kg·cm stall" in CH[5]
+    rear = s["axle_loads"]["low"]["flat"]
+    assert f"**{rear['rear_n']:.2f} N, a scale reading of about {rear['rear_n'] / 9.81:.2f} kg**" in CH[5]
+    assert re.search(rf"{rear['rear_share'] * 100:.0f} % of the\s+weight", CH[5])
+    assert f"{st['tab_clear_of_switch_mm']} mm clear of the power switch" in CH[5]
+    assert f"at least {st['swing_min_gap_to_body_and_arm_mm']:.0f} mm between the bogie" in CH[5]
+    assert f"{f['fork_floor_gap_mm']:.0f} mm above the floor" in CH[5] and f"opens at {f['fork_floor_gap_mm'] + f['lift_mm']:.0f} mm" in CH[5]
+    assert "3.61 kg·cm" in CH[5] and "5.97 kg·cm" in CH[5]

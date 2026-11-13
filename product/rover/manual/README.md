@@ -9,6 +9,7 @@ build (CP-9) times every step and checks every expected reading; this manual is 
 | [2. Electronics, wiring and first power-up](02_power_up.md) | bottom-plate parts, deck, carrier PCB, cables, FYP Pro sensors, firmware | the console reads the battery within 0.2 V of a multimeter |
 | [3. Motor and encoder test](03_motor_encoder_test.md) | encoders, counts per turn, self-test, first drive | `SELF-TEST PASS: 10 of 10` and a measured 2 s drive |
 | [4. Line follower pack](04_line_follower.md) | sensor bracket, I2C converter, calibration, PID tuning | 3 clean laps of the [test track](track_oval_a4.pdf) and your own gains |
+| [5. Forklift pack](05_forklift.md) (draft, lift tests wait for the lift firmware) | mast, lead-screw lift, limit loop, steering bogie, servo trim | `Forklift steering found`, a straight bogie and a measured rear axle load |
 
 Each chapter has the same parts: **why** (the idea behind the step), the parts, the steps with pictures, a
 **test** with expected readings, and **fault cards** (what you see, the likely cause, the fix).

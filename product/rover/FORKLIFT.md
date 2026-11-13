@@ -92,8 +92,10 @@ point turn: the motors must give 4.42 kg·cm; the chosen motor gives about 8.3 (
 5. No speed cap is needed for tipping at any bogie angle; keep the rear wheel speeds on the steering geometry
    (each wheel on its own circle round the turn centre on the front axle line) so they do not fight the servo.
 
-Rules 4 and 5 are in the firmware (CP-S4, `rover_steer.h`; see `FIRMWARE.md`, "Forklift steering").
-4. Home at start: lower until the bottom limit opens, then count lift time (no encoder on the N20).
+6. Home at start: lower until the bottom limit opens, then count lift time (no encoder on the N20).
+
+Rules 4 and 5 are in the firmware (CP-S4, `rover_steer.h`; see `FIRMWARE.md`, "Forklift steering"). Rules 1-3 and 6
+are CP-S7.
 
 ## Parts cost (per pack)
 
@@ -102,7 +104,7 @@ Rules 4 and 5 are in the firmware (CP-S4, `rover_steer.h`; see `FIRMWARE.md`, "F
 | 6V 320RPM HP micro metal gearmotor, 100:1 (Cytron) | 1 | 25.00 | Supplier-published, 10 Nov 2026 |
 | N20 motor mounting bracket | 1 | 2.00 | Assumption |
 | T8 lead screw 2 mm lead, 150 mm, with brass nut (cut to 114 mm) | 1 | 18.00 | Assumption (3D printer part, Shopee) |
-| 8 mm smooth rod, 2 x 200 mm (cut to 168 mm) | 2 | 12.00 | Assumption |
+| 8 mm smooth rod, 2 x 200 mm (cut to 178 mm, CAD) | 2 | 12.00 | Assumption |
 | SC8UU linear bearing block | 2 | 18.00 | Assumption |
 | 8 mm shaft collars (hold the rods in the arms) | 4 | 6.00 | Assumption |
 | 3 mm to 8 mm flexible coupler | 1 | 5.00 | Assumption |
@@ -129,11 +131,11 @@ The whole pack (forklift and steering) costs [removed] for 1 kit, [removed] at 1
 (`TIERS.md`). At [removed] that is [removed] at 50 kits, under the owner's [removed] rule, so the test price is [removed] ([removed] at 50
 [removed: business detail]
 
-## Lesson outline (chapter 5, written in the pack's own CP, when the pack is built and measured)
+## Lesson outline (drafted as [chapter 5](manual/05_forklift.md), CP-S6; corrected after the pack is built and measured)
 
 1. **Why:** the lead screw is a ramp wrapped round a rod: 2 mm of lift per turn gives a large force from a small
    motor, and it is self-locking. Centre of mass and tipping: weigh the robot, find where the load would tip it, and
-   check the 998 g prediction with coins in a cup, stopping before the rear lifts. Why braking tips a forklift
+   check the prediction (3757 g with the bogie, 1118 g without) by weighing the rear axle load instead of tipping it. Why braking tips a forklift
    (inertia acts at the centre of mass, high up). Why the limit switches are normally closed and in series.
 2. **Build:** mast to the flange (4 M3 bolts); rods and collars; bearing blocks to the carriage (8 M4 bolts); nut
    bracket and nut; screw, coupler, motor; limit switches at the bottom and top of travel; driver on the deck;
