@@ -47,6 +47,10 @@ checked against the real parts.
 | F3 | PTC 1.1 A hold (Bourns MF-R110 or equal) | 1, 2 | Servo supply feed (D-024): trips on a long servo stall |
 | J19 | Screw terminal 2P 5.08 | SRV+, GND | Fused battery out to the forklift pack's 6 V servo module (D-024); unused otherwise |
 | J18 | Box header 2x6 2.54 | VBAT_PACK, VBAT_PACK, GND, GND, 5V, 3V3, SDA, SCL, GPIO41, GPIO42, GPIO47, GND | Pack header (top deck): packs bring their own regulator |
+| J20 | Screw terminal 2P 5.08 | VIN, GND | Control pack in (D-025): + through the control switch on the rear flange, - straight from the pack |
+| F4 | PTC 1.1 A hold (Bourns MF-R110 or equal) | 1, 2 | Control pack fuse (D-025): 1.9x the controllers' peak (sim/power_split.py) |
+| R11 | 0.01 ohm 2 W shunt, 1 % | 1, 2 | Motor current shunt (D-025), standing: every amp of the motor pack passes through it |
+| U3 | INA219 module (its 0.1 ohm shunt removed; A0 bridged: 0x41) | VCC, GND, SCL, SDA, VIN-, VIN+ | Motor pack volts and current over I2C (D-025); the module stands in this socket and reads R11. Pin order Assumption (Adafruit-style header): check yours |
 
 J7 / J8: sockets for the ESP32-S3-DevKitC-1, rows 25.4 mm apart (USB ports to the left side). Pins used:
 
@@ -72,19 +76,23 @@ J7 / J8: sockets for the ESP32-S3-DevKitC-1, rows 25.4 mm apart (USB ports to th
 | 17 | RR_A | J6.M2A |
 | 18 | RR_B | J6.M2B |
 | 21 | ENC_RR_B | J12.B |
-| 39 | SDA | R3.2, J13.SDA, J14.SDA, J15.SDA, J16.SDA, J17.SDA, J18.SDA |
-| 40 | SCL | R4.2, J13.SCL, J14.SCL, J15.SCL, J16.SCL, J17.SCL, J18.SCL |
+| 39 | SDA | R3.2, J13.SDA, J14.SDA, J15.SDA, J16.SDA, J17.SDA, J18.SDA, U3.SDA |
+| 40 | SCL | R4.2, J13.SCL, J14.SCL, J15.SCL, J16.SCL, J17.SCL, J18.SCL, U3.SCL |
 | 41 | PACK_IO1 | J18.GPIO41 |
 | 42 | PACK_IO2 | J18.GPIO42 |
 | 47 | PACK_IO3 | J18.GPIO47 |
 
 ## Power path
 
-Battery (2 x 18650) -> protection board -> **J1** -> **F1** 10 A fuse -> **J2** switch -> battery bus VBAT -> J3 / J4 (MDD3A supplies), U2 regulator (5.2 V) -> D1 -> 5 V rail (ESP32 5 V pin, buzzer, pack header), divider R1 / R2 -> GPIO 1, F2 -> pack header VBAT, F3 -> J19 (the forklift pack's 6 V servo module, D-024). The ESP32 board makes the 3.3 V rail for encoders, sensors and I2C pull-ups.
+Two identical packs (2 x 18650 each, own protection board, own switch; D-025):
+
+- **Motor pack** -> **J1** -> **F1** 10 A fuse -> **J2** motor switch -> VMOT_SW -> **R11** 0.01 ohm shunt -> motor bus VMOT -> J3 / J4 (MDD3A supplies), F2 -> pack header VBAT (lift), F3 -> J19 (the forklift pack's 6 V servo module, D-024). **U3** INA219 (I2C 0x41) reads the shunt (current) and VMOT (volts); VMOT reads 0 V with the motor switch off.
+- **Control pack** -> control switch (rear flange) -> **J20** -> **F4** 1.1 A PTC -> VCTRL -> U2 regulator (5.2 V) -> D1 -> 5 V rail (ESP32 5 V pin, buzzer, pack header), divider R1 / R2 -> GPIO 1 (control pack volts). The ESP32 board makes the 3.3 V rail for encoders, sensors, U3 and I2C pull-ups.
+- **Ground:** one plane. Each MDD3A joins its signal ground to its motor ground inside the board, so the grounds meet at the drivers anyway; the layout keeps the paths apart instead: motor return current stays in the power block (J1, J3, J4), and the control pack enters at the front-left, by the regulator.
 
 - F1 sizing: all 4 motors stalled draw 8.2 A. If the lift motor and the steering servo also stall at the same time, the total (up to about 10.4 A at the PTC hold currents) can blow F1: that is its job.
 - Motor leads go from each motor straight to the MDD3A screw terminals; motor current never crosses the board. The 2 motor wires are split from each motor's 6-pin cable; its 4 encoder wires go to J9-J12.
-- The MDD3A supply current (VBAT) does cross the board, from J1 through F1 and J2 to J3 / J4: keep that copper wide and short, with J3 / J4 next to J1 so motor return current stays out of the logic ground.
+- The MDD3A supply current (VMOT) does cross the board, from J1 through F1, J2 and R11 to J3 / J4: keep that copper wide and short, with J3 / J4 next to J1 so motor return current stays out of the logic ground.
 - MDD3A 5 V outputs (5VO) are not connected.
 
 ## Laser sensor start-up (3 x VL53L0X, all start at 0x29)
@@ -102,10 +110,12 @@ Trace widths: IPC-2221 outer layer, 10 C rise (Calculated).
 
 | Path | Design current (A) | Label | Limited by | Rating (A) | Rating label | Width 1 oz (mm) | Width 2 oz (mm) | OK |
 |---|---:|---|---|---:|---|---:|---:|---|
-| Battery in, fuse, switch, battery bus | 8.2 | Calculated (CP-1: all 4 motors stalled) | 10 A fuse; XT30 15 A; fuse holder; switch | 10 | fuse value; switch must be 10 A DC or more (BOM check) | 5.47 | 2.74 | yes |
+| Motor pack in, fuse, switch, shunt, motor bus | 8.2 | Calculated (CP-1: all 4 motors stalled) | 10 A fuse; XT30 15 A; fuse holder; switch | 10 | fuse value; switch must be 10 A DC or more (BOM check) | 5.47 | 2.74 | yes |
+| Motor current shunt R11 (0.01 ohm, 2 W) | 8.2 | Calculated (all 4 motors stalled: 0.67 W in the shunt) | R11 power rating | 14.1 | Calculated: sqrt(2 W / 0.01 ohm) | 5.47 | 2.74 | yes |
+| Control pack in (J20, F4) | 0.57 | Calculated (sim/power_split.py: controllers' peak at the 6.4 V cut-off) | F4 PTC hold current | 1.1 | Supplier-published (Bourns MF-R110) | 0.14 | 0.07 | yes |
 | Each MDD3A supply terminal (J3, J4) | 4.1 | Calculated (2 motors stalled) | 5.08 mm screw terminal | 15 | Assumption (typical listing) | 2.10 | 1.05 | yes |
 | Motor leads | 2.1 | Calculated (one motor stalled) | MDD3A screw terminals, not on this board | 3 | Supplier-published (MDD3A 3 A continuous) | 0.84 | 0.42 | yes |
-| Regulator input | 0.4 | Calculated (0.6 A at 5 V, 85 % efficient, 8.4 V in) | LM2596 module | 3 | Supplier-published | 0.08 | 0.04 | yes |
+| Regulator input (control pack) | 0.4 | Calculated (0.6 A at 5 V, 85 % efficient, 8.4 V in) | LM2596 module | 3 | Supplier-published | 0.08 | 0.04 | yes |
 | 5 V rail through D1 | 0.6 | Assumption (ESP32 with Wi-Fi, buzzer, pack logic) | 1N5819 | 1 | Supplier-published (1 A) | 0.15 | 0.07 | yes |
 | 3.3 V rail (from the DevKit's regulator) | 0.15 | Assumption (4 encoders, IMU, 3 laser sensors, line pack sensors) | DevKitC-1 3.3 V regulator | 0.5 | Assumption: leaves room for the ESP32 itself | 0.02 | 0.01 | yes |
 | Pack header battery feed | 1.1 | Design (PTC hold current) | 2 header pins in parallel | 2 | Assumption (1 A per 2.54 mm pin) | 0.34 | 0.17 | yes |
@@ -119,7 +129,7 @@ Battery bus copper: about 6 mm on 1 oz, or order 2 oz copper and use 3 mm, or a 
 
 | Net | Pins |
 |---|---|
-| +3V3 | J7.3V3, J9.3V3, J10.3V3, J11.3V3, J12.3V3, J13.3V3, J14.3V3, J15.3V3, J16.3V3, J17.3V3, J18.3V3, R3.1, R4.1, R5.1, R6.1, R7.1 |
+| +3V3 | J7.3V3, J9.3V3, J10.3V3, J11.3V3, J12.3V3, J13.3V3, J14.3V3, J15.3V3, J16.3V3, J17.3V3, J18.3V3, R3.1, R4.1, R5.1, R6.1, R7.1, U3.VCC |
 | +5V | D1.K, J7.5V, C2.+, BZ1.+, D2.K, J18.5V |
 | 5V_REG | U2.OUT+, D1.A |
 | BAT_FUSED | F1.2, J2.IN |
@@ -127,6 +137,7 @@ Battery bus copper: about 6 mm on 1 oz, or order 2 oz copper and use 3 mm, or a 
 | BUZ | J8.GPIO2, R10.1 |
 | BUZ_BASE | R10.2, Q1.B |
 | BUZ_LOW | Q1.C, BZ1.-, D2.A |
+| CTRL_IN | J20.VIN, F4.1 |
 | ENC_FL_A | J7.GPIO8, J9.A |
 | ENC_FL_B | J7.GPIO9, J9.B |
 | ENC_FR_A | J7.GPIO12, J11.A |
@@ -139,7 +150,7 @@ Battery bus copper: about 6 mm on 1 oz, or order 2 oz copper and use 3 mm, or a 
 | FL_B | J7.GPIO5, J5.M1B |
 | FR_A | J7.GPIO15, J6.M1A |
 | FR_B | J7.GPIO16, J6.M1B |
-| GND | J1.BAT-, J3.VB-, J4.VB-, J5.GND, J6.GND, U2.IN-, U2.OUT-, R2.2, C1.-, C2.-, C3.2, Q1.E, J7.GND, J8.GND, J9.GND, J10.GND, J11.GND, J12.GND, J13.GND, J14.GND, J15.GND, J16.GND, J17.GND, J18.GND, J19.GND |
+| GND | J1.BAT-, J20.GND, U3.GND, J3.VB-, J4.VB-, J5.GND, J6.GND, U2.IN-, U2.OUT-, R2.2, C1.-, C2.-, C3.2, Q1.E, J7.GND, J8.GND, J9.GND, J10.GND, J11.GND, J12.GND, J13.GND, J14.GND, J15.GND, J16.GND, J17.GND, J18.GND, J19.GND |
 | PACK_IO1 | J8.GPIO41, J18.GPIO41 |
 | PACK_IO2 | J8.GPIO42, J18.GPIO42 |
 | PACK_IO3 | J8.GPIO47, J18.GPIO47 |
@@ -147,15 +158,17 @@ Battery bus copper: about 6 mm on 1 oz, or order 2 oz copper and use 3 mm, or a 
 | RL_B | J7.GPIO7, J5.M2B |
 | RR_A | J7.GPIO17, J6.M2A |
 | RR_B | J7.GPIO18, J6.M2B |
-| SCL | J8.GPIO40, R4.2, J13.SCL, J14.SCL, J15.SCL, J16.SCL, J17.SCL, J18.SCL |
-| SDA | J8.GPIO39, R3.2, J13.SDA, J14.SDA, J15.SDA, J16.SDA, J17.SDA, J18.SDA |
+| SCL | J8.GPIO40, R4.2, J13.SCL, J14.SCL, J15.SCL, J16.SCL, J17.SCL, J18.SCL, U3.SCL |
+| SDA | J8.GPIO39, R3.2, J13.SDA, J14.SDA, J15.SDA, J16.SDA, J17.SDA, J18.SDA, U3.SDA |
 | TOF1_XSHUT | R8.2, R5.2, J15.XSHUT |
 | TOF2_XSHUT | R9.2, R6.2, J16.XSHUT |
 | TOF3_XSHUT | R7.2, J17.XSHUT |
-| VBAT | J2.OUT, J3.VB+, J4.VB+, U2.IN+, R1.1, C1.+, F2.1, F3.1 |
 | VBAT_PACK | F2.2, J18.VBAT_PACK |
 | VBAT_SENSE | R1.2, R2.1, C3.1, J8.GPIO1 |
 | VBAT_SERVO | F3.2, J19.SRV+ |
+| VCTRL | F4.2, U2.IN+, R1.1 |
+| VMOT | R11.2, U3.VIN-, J3.VB+, J4.VB+, C1.+, F2.1, F3.1 |
+| VMOT_SW | J2.OUT, R11.1, U3.VIN+ |
 | XSHUT1_GPIO | J8.GPIO0, R8.1 |
 | XSHUT2_GPIO | J7.GPIO3, R9.1 |
 

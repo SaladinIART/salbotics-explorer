@@ -348,6 +348,22 @@
       {
         "netclass": "Power",
         "pattern": "VBAT_SERVO"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "CTRL_IN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VCTRL"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VMOT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VMOT_SW"
       }
     ]
   },

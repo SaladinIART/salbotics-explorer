@@ -42,7 +42,10 @@ PLACE = {
     # Power block, right front: battery plug, fuse, switch terminal, driver supply terminals, bulk capacitor
     "J1": (-13.0, -39.5, 180, "battery plug, mating face at the right-side board edge"),
     "F1": (1.0, -38.5, 0, ""),
-    "J2": (24.0, -41.0, 90, "2 wires to the rocker switch on the rear flange"),
+    "J2": (24.0, -47.2, 90, "2 wires to the motor switch on the rear flange (D-025: moved down for R11)"),
+    "R11": (26.58, -36.0, 180, "motor current shunt, standing; pad 1 (switch side) under the body (D-025)"),
+    "U3": (53.2, -51.0, 270, "INA219 module socket by the front-right corner, under J16 (its 3V3, SDA, SCL); "
+                             "the module stands in it"),
     "J4": (24.0, -27.5, 0, "right MDD3A VB+ / VB-"),
     "J3": (11.0, -21.5, 0, "left MDD3A VB+ / VB-"),
     "C1": (0.0, -30.0, 0, ""),
@@ -80,6 +83,9 @@ PLACE = {
     "J19": (17.0, 22.5, 180, "servo supply out (forklift pack)"),
     "F3": (29.0, 23.0, 180, ""),
     # Buzzer and its transistor at the DevKit's antenna end
+    # Control pack in (D-025): front-left corner, by the regulator's input end
+    "J20": (38.58, 49.5, 180, "control pack: + from its switch, - from the pack"),
+    "F4": (47.5, 44.0, 270, "control pack fuse"),
     "BZ1": (-40.0, -43.5, 0, ""),
     "Q1": (-27.0, -42.0, 0, ""),
 }
@@ -88,26 +94,50 @@ MDD3A_MOUNTS = {"MD1": (-80.4, 29.0, 0, "left MDD3A"), "MD2": (-80.4, -29.0, 0, 
 MDD3A_SIZE = (48.26, 41.66)        # Supplier-published (Cytron datasheet figure 2)
 DEVKIT_OUTLINE = (-46.0, -34.5, -18.0, 34.5)      # x0, y0, x1, y1 (Assumption: 69 x 28 mm board)
 ANTENNA_KEEPOUT = (-46.0, -36.0, -18.0, -28.6)    # no copper under the Wi-Fi antenna end
-POWER_KEEPOUT_B = (-17.0, -52.5, 30.0, -30.0)     # bottom layer stays solid ground under the power block
+POWER_KEEPOUT_B = (-17.0, -52.5, 20.0, -30.0)     # bottom layer stays solid ground under the power block
+# D-025: the same block east of x 20, minus a slot (y -34.5..-40) for R11's VIN- sense line on the bottom layer
+POWER_KEEPOUT_B_MORE = [(20.0, -34.5, 30.0, -30.0), (20.0, -52.5, 30.0, -40.0)]
 
 # High-current copper drawn before routing (top layer), locked. (net, width mm, design current A, [points]).
 # Currents (Calculated, carrier.py CURRENTS): 4 motors stalled 8.2 A, one driver 4.1 A, pack feed 1.1 A (PTC).
 POWER_TRACKS = [
     ("BAT_IN", 6.0, 8.2, [(-7.0, -39.5), (1.0, -39.5)]),          # J1 BAT+ to F1 pad 1
-    ("BAT_FUSED", 6.0, 8.2, [(12.5, -41.0), (24.0, -41.0)]),      # F1 pad 2 to J2 IN (clear of F1's locating hole)
-    ("VBAT", 6.0, 8.2, [(24.0, -34.5), (24.0, -27.0)]),           # J2 OUT to J4 VB+ (both drivers + pack)
-    ("VBAT", 3.5, 5.2, [(24.0, -27.0), (11.0, -27.0)]),           # left driver + pack feed
-    ("VBAT", 2.5, 4.1, [(11.0, -27.0), (11.0, -21.5)]),           # J3 VB+ (left driver)
-    ("VBAT", 2.5, 1.1, [(11.0, -27.0), (-7.0, -27.0), (-7.0, -29.0)]),   # C1 and F2 (pack feed)
-    ("VBAT", 2.5, 1.1, [(0.0, -27.0), (0.0, -30.0)]),
+    ("BAT_FUSED", 5.5, 8.2, [(12.5, -41.0), (18.3, -47.2), (24.0, -47.2)]),   # F1 pad 2 to J2 IN, under J2 OUT
+    ("VMOT", 3.5, 5.2, [(24.0, -27.0), (11.0, -27.0)]),           # left driver + pack feed
+    ("VMOT", 2.5, 4.1, [(11.0, -27.0), (11.0, -21.5)]),           # J3 VB+ (left driver)
+    ("VMOT", 2.5, 1.1, [(11.0, -27.0), (-7.0, -27.0), (-7.0, -29.0)]),   # C1 and F2 (pack feed)
+    ("VMOT", 2.5, 1.1, [(0.0, -27.0), (0.0, -30.0)]),
+    # Control pack (D-025), hand-drawn along the top edge so the router keeps its corridor under U2 for I2C
+    ("CTRL_IN", 0.8, 0.57, [(38.58, 49.5), (43.0, 49.5), (47.5, 45.0), (47.5, 44.0)]),            # J20 VIN -> F4.1
+    ("VCTRL", 0.8, 0.57, [(46.3, 38.9), (51.0, 40.5), (51.0, 51.8), (-11.3, 51.8), (-11.3, 47.9)]),  # F4.2 -> U2 IN+
 ]
-POWER_NETS = ["BAT_IN", "BAT_FUSED", "VBAT", "GND", "5V_REG", "+5V", "VBAT_PACK", "VBAT_SERVO"]
+# Short necks through the shunt (D-025): J2 OUT -> R11 -> J4 VB+. Under 8 mm long, so they are sized for a 20 C
+# rise (IPC-2221 is for long tracks; the wide copper either side carries the heat away). (net, width, A, pts, rise C)
+POWER_NECKS = [
+    ("VMOT_SW", 4.0, 8.2, [(24.0, -42.12), (26.58, -38.5), (26.58, -36.0)], 20.0),
+    ("VMOT", 4.0, 8.2, [(21.5, -36.0), (21.5, -30.0), (24.0, -27.5)], 20.0),
+]
+# Kelvin sense lines (D-025): straight from R11's pads to the INA219 socket, so no motor current flows in them
+# (net, width, layer, points): VIN+ on top; VIN- on the bottom, through a slot in the ground keepout under R11
+SENSE_TRACKS = [
+    ("VMOT", 0.3, "B", [(21.5, -36.0), (23.5, -38.6), (29.5, -38.6), (36.5, -47.5), (43.04, -47.5),
+                        (43.04, -51.0)]),                                                            # pad 2 -> VIN-
+    ("VMOT_SW", 0.3, "F", [(26.58, -36.0), (29.0, -39.0), (36.0, -46.0), (40.5, -50.5), (40.5, -51.0)]),  # pad 1 -> VIN+
+    # U3's own supply and I2C, hand-drawn to the front-right laser plug J16 just above it (the router then keeps
+    # the I2C bus as it was)
+    ("+3V3", 0.3, "B", [(53.2, -51.0), (53.2, -31.0), (50.5, -29.5), (49.0, -29.5)]),
+    ("SCL", 0.3, "F", [(48.12, -51.0), (51.8, -47.3), (51.8, -27.0), (49.0, -24.5)]),
+    ("SDA", 0.3, "B", [(45.58, -51.0), (45.58, -46.5), (47.0, -45.0), (47.0, -28.5), (49.0, -27.0)]),
+]
+POWER_NETS = ["BAT_IN", "BAT_FUSED", "VMOT_SW", "VMOT", "GND", "5V_REG", "+5V", "VBAT_PACK", "VBAT_SERVO",
+              "CTRL_IN", "VCTRL"]
 FULL_ZONE_PADS = ["J1", "J3", "J4", "C1", "J19"]     # solid (not thermal) ground connection: high current
+FULL_ZONE_PADS += ["J20", "U3"]                      # D-025: small parts, spokes would crowd them
 FULL_ZONE_PADS += ["J5", "J6", "J9", "J10", "J11", "J12", "J13", "J14", "J15", "J16", "J17", "J18"]  # small plugs: tracks crowd spokes
 CABLE_KEEPOUT_R = 14.2                        # no tracks within 1.2 mm of the cable cut-out
 
 SILK = [
-    ("FRONT ->", 47.0, 50.5, 1.5),
+    ("FRONT ->", -80.0, -51.2, 1.5),
     ("Salbotics carrier rev 1", -30.0, 50.5, 1.5),
     ("USB", -32.0, 40.0, 1.5),
     ("MDD3A LEFT on standoffs", -80.4, 29.0, 1.5),
@@ -118,11 +148,11 @@ SILK = [
 LABELS = {  # cable tags (product/rover/wiring.py, CP-P10): the tag on each pre-made cable is printed by its plug
     "J1": "BAT", "J2": "SW", "J3": "PWR-L", "J4": "PWR-R", "J5": "SIG-L", "J6": "SIG-R", "J9": "MOT-FL",
     "J10": "MOT-RL", "J11": "MOT-FR", "J12": "MOT-RR", "J13": "IMU", "J14": "I2C", "J15": "LAS-FL",
-    "J16": "LAS-FR", "J17": "LAS-F", "J18": "PACK", "J19": "SERVO"}
+    "J16": "LAS-FR", "J17": "LAS-F", "J18": "PACK", "J19": "SERVO", "J20": "CTRL"}
 # Tags that would land under a neighbouring part get a fixed spot in clear space: (x, y, angle deg), robot mm
 LABEL_POS = {"J5": (-79.0, 4.5, 0), "J6": (-79.0, -3.5, 0), "J9": (14.0, 8.0, 90), "J11": (14.0, -8.0, 90),
              "J10": (26.5, 15.8, 0), "J12": (26.5, -16.6, 0), "J3": (3.5, -19.5, 0), "J4": (26.5, -19.4, 0),
-             "J2": (32.5, -42.0, 0), "J19": (13.5, 15.9, 0)}
+             "J2": (16.0, -51.0, 0), "J19": (13.5, 15.9, 0), "J20": (47.5, 50.5, 0)}
 
 
 def on_grid(x, y, pitch=DECK_PITCH):
@@ -306,14 +336,18 @@ def build():
     ring.SetDoNotAllowZoneFills(False)
     board.Add(ring)
     area(*POWER_KEEPOUT_B, [P.B_Cu], keepout="tracks")
+    for r in POWER_KEEPOUT_B_MORE:
+        area(*r, [P.B_Cu], keepout="tracks")
 
-    for net, width, _amps, pts in POWER_TRACKS:
+    drawn = [(net, w, "F", pts) for net, w, _a, pts in POWER_TRACKS]
+    drawn += [(net, w, "F", pts) for net, w, _a, pts, _r in POWER_NECKS] + SENSE_TRACKS
+    for net, width, side, pts in drawn:
         for a, b in zip(pts, pts[1:]):
             t = P.PCB_TRACK(board)
             t.SetStart(V(*a))
             t.SetEnd(V(*b))
             t.SetWidth(P.FromMM(width))
-            t.SetLayer(P.F_Cu)
+            t.SetLayer(P.F_Cu if side == "F" else P.B_Cu)
             t.SetNet(netinfo[net])
             t.SetLocked(True)
             board.Add(t)
@@ -407,9 +441,10 @@ QUOTE = {"date": "2026-11-12", "maker": "JLCPCB online quote (cart.jlcpcb.com/qu
 # Parts soldered on one carrier, RM each (Assumption: typical local / AliExpress prices, Nov 2026)
 BOARD_PARTS = [
     ("Pin socket 1x22 2.54 mm (DevKit)", 2, 2.00), ("JST-XH vertical header 4P / 5P / 6P", 11, 0.30),
-    ("Screw terminal 2P 5.08 mm", 4, 0.80), ("XT30PW-M PCB plug", 1, 2.50), ("ATO blade fuse holder (PCB)", 1, 3.00),
+    ("Screw terminal 2P 5.08 mm", 5, 0.80), ("XT30PW-M PCB plug", 1, 2.50), ("ATO blade fuse holder (PCB)", 1, 3.00),
     ("Box header 2x6", 1, 0.80), ("Electrolytic 470 uF + 100 uF", 1, 1.20), ("Disc 100 nF", 1, 0.10),
-    ("Resistors (10)", 10, 0.05), ("S8050 + 1N4148", 1, 0.15), ("PTC 1.1 A", 2, 0.50),
+    ("Resistors (10)", 10, 0.05), ("S8050 + 1N4148", 1, 0.15), ("PTC 1.1 A", 3, 0.50),
+    ("Shunt 0.01 ohm 2 W, 1 % (D-025)", 1, 1.50), ("Pin socket 1x6 2.54 mm (INA219 module, D-025)", 1, 0.50),
     ("Pin header strip for the LM2596 legs", 1, 0.20),
 ]
 SOLDER_HOURS, LABOUR_RM_H = 0.5, 40.0      # Assumption: hand soldering 40 THT parts; owner's rate (TIERS.md)
@@ -435,8 +470,11 @@ def carrier_cost():
 
 
 def power_track_rows():
-    return [(net, w, a, C.trace_width_mm(a, COPPER_OZ), w >= C.trace_width_mm(a, COPPER_OZ))
+    rows = [(net, w, a, C.trace_width_mm(a, COPPER_OZ), w >= C.trace_width_mm(a, COPPER_OZ))
             for net, w, a, _ in POWER_TRACKS]
+    rows += [(net, w, a, C.trace_width_mm(a, COPPER_OZ, rise), w >= C.trace_width_mm(a, COPPER_OZ, rise))
+             for net, w, a, _, rise in POWER_NECKS]
+    return rows
 
 
 def drc_summary(path=None):
@@ -493,9 +531,13 @@ def markdown():
          "holes 43.18 x 36.58 mm, Supplier-published). Its input pins point up, so a 10 cm cable (JST-XH 6P to "
          "a 1x6 Dupont socket) joins them to J5 / J6. Mark the M1A wire: a cable turned round puts the MDD3A's "
          "5 V output on ground.",
-         "- Low parts only under the MDD3As (the 10 mm standoffs leave about 8 mm).", "",
+         "- Low parts only under the MDD3As (the 10 mm standoffs leave about 8 mm).",
+         "- Two packs (D-025): the motor pack comes in at J1 and its switch at J2; the control pack's switched + "
+         "and its - come in at J20 (front-left corner, by the regulator's input) through F4. R11 (0.01 ohm, "
+         "standing) carries all motor current; two thin Kelvin lines run from its pads to the INA219 socket U3. "
+         "The INA219 module stands in U3 at the front-right corner, under the front-right laser plug.", "",
          "## High-current copper (top layer, drawn before routing)", "",
-         "| Net | Width (mm) | Current (A) | Needs (mm, IPC-2221, 10 C rise) | OK |", "|---|---:|---:|---:|---|"]
+         "| Net | Width (mm) | Current (A) | Needs (mm, IPC-2221, 10 C rise; 20 C for the short necks through the shunt) | OK |", "|---|---:|---:|---:|---|"]
     for net, wd, a, need, ok in power_track_rows():
         L.append(f"| {net} | {wd:g} | {a:g} | {need:.2f} | {'yes' if ok else 'NO'} |")
     L += ["", "Ground returns through the bottom-layer pour; no signal tracks may cross the power block on the "
@@ -531,7 +573,10 @@ def markdown():
           "2. ESP32-S3-DevKitC-1: header rows 25.4 mm apart and the pin order (`carrier.py` DEVKIT_J1 / J3).",
           "3. XT30: the battery lead's + goes to the pad marked + (KiCad's footprint: pad 2).",
           "4. Rocker switch on J2: rated 10 A DC or more.",
-          "5. Board outline and holes against the deck in the CAD (CP-P5).", ""]
+          "5. Board outline and holes against the deck in the CAD (CP-P5).",
+          "6. INA219 module: header order VCC, GND, SCL, SDA, VIN-, VIN+ (Adafruit-style); remove its 0.1 ohm "
+          "shunt and bridge A0 (address 0x41) before it goes in U3.",
+          "7. R11: a 2 W 0.01 ohm shunt that stands on 5.08 mm pads (body 4.5 mm across, Assumption).", ""]
     return "\n".join(L)
 
 

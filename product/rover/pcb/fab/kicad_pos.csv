@@ -8,8 +8,9 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "F1","10 A blade fuse","FuseHolder_Blade_ATO_Littelfuse_FLR_178.6165",151.000000,-138.500000,0.000000,top
 "F2","PTC 1.1 A hold (Bourns MF-R110 or equal)","Fuse_Bourns_MF-RHT100",143.000000,-129.000000,180.000000,top
 "F3","PTC 1.1 A hold (Bourns MF-R110 or equal)","Fuse_Bourns_MF-RHT100",179.000000,-77.000000,180.000000,top
+"F4","PTC 1.1 A hold (Bourns MF-R110 or equal)","Fuse_Bourns_MF-RHT100",197.500000,-56.000000,-90.000000,top
 "J1","XT30PW-M","AMASS_XT30PW-M_1x02_P2.50mm_Horizontal",137.000000,-139.500000,180.000000,top
-"J2","Screw terminal 2P 5.08","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",174.000000,-141.000000,90.000000,top
+"J2","Screw terminal 2P 5.08","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",174.000000,-147.200000,90.000000,top
 "J3","Screw terminal 2P 5.08","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",161.000000,-121.500000,0.000000,top
 "J4","Screw terminal 2P 5.08","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",174.000000,-127.500000,0.000000,top
 "J5","JST-XH 6P","JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical",50.000000,-96.000000,0.000000,top
@@ -27,6 +28,7 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "J17","JST-XH 5P","JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",199.000000,-105.000000,90.000000,top
 "J18","Box header 2x6 2.54","IDC-Header_2x06_P2.54mm_Vertical",186.500000,-112.000000,0.000000,top
 "J19","Screw terminal 2P 5.08","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",167.000000,-77.500000,180.000000,top
+"J20","Screw terminal 2P 5.08","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",188.580000,-50.500000,180.000000,top
 "Q1","S8050 NPN","TO-92_Inline_Wide",123.000000,-142.000000,0.000000,top
 "R1","100k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",96.500000,-64.000000,90.000000,top
 "R2","33k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",96.500000,-78.000000,90.000000,top
@@ -38,4 +40,6 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "R8","330R","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",100.500000,-106.000000,90.000000,top
 "R9","330R","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",100.500000,-120.000000,90.000000,top
 "R10","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",96.500000,-134.000000,90.000000,top
+"R11","0.01 ohm 2 W shunt, 1 %","R_Axial_DIN0414_L11.9mm_D4.5mm_P5.08mm_Vertical",176.580000,-136.000000,180.000000,top
 "U2","LM2596 module, set to 5.2 V","LM2596_module",158.000000,-60.000000,0.000000,top
+"U3","INA219 module (its 0.1 ohm shunt removed; A0 bridged: 0x41)","PinSocket_1x06_P2.54mm_Vertical",203.200000,-151.000000,-90.000000,top

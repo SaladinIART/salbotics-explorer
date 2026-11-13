@@ -78,6 +78,7 @@ to its plug. Every wire, colour and pin: [`WIRING.md`](../WIRING.md).
 |---|---|---|
 | `BAT` | protection board P+ / P- | carrier J1 (XT30) |
 | `SW` | rocker switch | carrier J2 (screw terminal) |
+| `CTRL` | control pack's protection board P- and its own switch (D-025: second pack; steps follow in the CP-B5 update) | carrier J20 (screw terminal) |
 | `MOT-FL`, `MOT-RL`, `MOT-FR`, `MOT-RR` | each motor's 6-pin plug | encoder wires to J9-J12; 2 motor wires to the MDD3A terminals |
 | `IMU` | IMU header (FYP Pro) | carrier J13 |
 | `PWR-L`, `PWR-R` | carrier J3, J4 | MDD3A #1, #2 VB+ / VB- |

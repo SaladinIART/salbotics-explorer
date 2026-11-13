@@ -61,8 +61,14 @@ def test_xshut_lines_have_pullups_and_boot_is_safe():
 
 def test_power_path_order_and_no_motor_current_on_board():
     assert N["BAT_IN"] == ["J1.BAT+", "F1.1"] and N["BAT_FUSED"] == ["F1.2", "J2.IN"]
-    for node in ("J2.OUT", "J3.VB+", "J4.VB+", "U2.IN+", "F2.1"):
-        assert node in N["VBAT"]
+    # D-025: motor pack -> switch -> shunt R11 -> motor bus; control pack -> J20 -> F4 -> regulator and divider
+    assert N["VMOT_SW"] == ["J2.OUT", "R11.1", "U3.VIN+"]
+    for node in ("R11.2", "U3.VIN-", "J3.VB+", "J4.VB+", "F2.1", "F3.1", "C1.+"):
+        assert node in N["VMOT"]
+    assert N["CTRL_IN"] == ["J20.VIN", "F4.1"] and set(N["VCTRL"]) == {"F4.2", "U2.IN+", "R1.1"}
+    assert "J20.GND" in N["GND"] and "U2.IN+" not in N["VMOT"] and "R1.1" not in N["VMOT"]
+    assert "U3.SDA" in N["SDA"] and "U3.SCL" in N["SCL"] and "U3.VCC" in N["+3V3"]
+    assert C.check(N) == [] and len({a for v in C.I2C_ADDRS.values() for a in v}) == sum(map(len, C.I2C_ADDRS.values()))
     assert same_net("U2.OUT+", "D1.A") and same_net("D1.K", "J7.5V")
     assert "J5.5VO" in C.NO_CONNECT and "J6.5VO" in C.NO_CONNECT
     for net in N:                              # motor outputs are not on the board (only driver inputs)

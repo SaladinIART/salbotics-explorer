@@ -2,7 +2,9 @@ tag,length_mm,awg,signal,colour,end_a,end_a_pin,end_b,end_b_pin
 BAT,300,18,BAT+,red,J1 battery plug (right edge),BAT+,protection board P+ / P-,P+
 BAT,300,18,BAT-,black,J1 battery plug (right edge),BAT-,protection board P+ / P-,P-
 SW,350,18,BAT_FUSED,red,J2 switch terminal,IN,rocker switch (rear flange),switch terminal 1
-SW,350,18,VBAT,"red, white tag",J2 switch terminal,OUT,rocker switch (rear flange),switch terminal 2
+SW,350,18,VMOT_SW,"red, white tag",J2 switch terminal,OUT,rocker switch (rear flange),switch terminal 2
+CTRL,500,20,CTRL_IN,red,J20 control pack terminal,VIN,control protection board P- and the control switch (rear flange),control switch terminal 2
+CTRL,500,20,GND,black,J20 control pack terminal,GND,control protection board P- and the control switch (rear flange),control protection board P-
 PWR-L,200,18,VB+,red,J3 driver supply,VB+,left MDD3A VB+ / VB- terminals,VB+
 PWR-L,200,18,VB-,black,J3 driver supply,VB-,left MDD3A VB+ / VB- terminals,VB-
 PWR-R,200,18,VB+,red,J4 driver supply,VB+,right MDD3A VB+ / VB- terminals,VB+

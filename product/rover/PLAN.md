@@ -750,8 +750,23 @@ not change.
   re-routed, DRC 0 errors / 0 unconnected; fab pack regenerated; `CARRIER.md`.
 - Recommended model: opus-5-5 high
 - Token estimate: about 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). Owner (grill): a standard INA219 module with its 0.1 ohm shunt removed, reading a
+  carrier shunt (D-025 amendment). `carrier.py`: J20 (control pack in, 2P terminal: + from its switch, - from the
+  pack), F4 (1.1 A PTC), nets CTRL_IN / VCTRL (U2 regulator, R1 divider: GPIO 1 now reads the control pack);
+  motor path J1 - F1 - J2 (motor switch) - VMOT_SW - R11 (0.01 ohm 2 W, standing) - VMOT (J3, J4, C1, F2, F3);
+  U3 6-pin socket for the INA219 (VCC, GND, SCL, SDA, VIN-, VIN+; pin order Assumption). New rule: every I2C address
+  on the bus is unique (VL53L0X 0x29-0x2B, PCA9685 0x40 / 0x70, INA219 0x41, ADS1115 0x48, MPU6050 0x68). Current
+  table: shunt 0.67 W at 8.2 A (rated 14.1 A), control input 0.57 A on a 1.1 A PTC. `layout.py`: J2 moved 6.2 mm
+  down to make room for R11 between it and J4; 4 mm necks through the shunt (under 8 mm long, sized for a 20 C rise:
+  3.6 mm needed); Kelvin lines from R11's pads to U3 (VIN- on the bottom through a slot in the ground keepout);
+  J20 / F4 in the front-left corner with VCTRL hand-drawn along the top edge to the regulator's input; U3 at the
+  front-right corner, wired by hand to the laser plug J16 above it (3V3, SDA, SCL). Freerouting 1.9.0 then routes
+  the rest: KiCad DRC **0 errors, 0 unconnected** (silkscreen warnings only); Gerbers, JLC BOM / CPL, STEP and
+  renders regenerated. Board parts RM 23.25 (was 19.95); assembled carrier RM 75.07 / 59.76 / 47.87 at 1 / 10 / 50
+  (`kit_bom.csv`, `bom.csv`, `TIERS.md` regenerated; prices unchanged, CP-B5 re-checks them). Wiring: J2's OUT wire
+  is VMOT_SW; new cable `CTRL` (control pack and its switch to J20, length provisional until CP-B3), listed in
+  chapter 2. Not done here: the body CAD still shows the old carrier and one pack (CP-B3). 301 Python tests pass.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-B3: Body CAD: second pack and switch
 - Goal: fit the second holder, BMS and switch on the body.

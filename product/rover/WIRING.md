@@ -33,7 +33,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | Plug | Type | Pins (1 to n) | Cable | Where on the carrier (x, y mm) |
 |---|---|---|---|---|
 | J1 | XT30PW-M | BAT-, BAT+ | `BAT` | -13, -40 |
-| J2 | Screw terminal 2P 5.08 | IN, OUT | `SW` | 24, -41 |
+| J2 | Screw terminal 2P 5.08 | IN, OUT | `SW` | 24, -47 |
 | J3 | Screw terminal 2P 5.08 | VB+, VB- | `PWR-L` | 11, -22 |
 | J4 | Screw terminal 2P 5.08 | VB+, VB- | `PWR-R` | 24, -28 |
 | J5 | JST-XH 6P | M1A, M1B, 5VO, GND, M2A, M2B | `SIG-L` | -100, 4 |
@@ -49,6 +49,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | J17 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | `LAS-F` | 49, -5 |
 | J19 | Screw terminal 2P 5.08 | SRV+, GND | forklift pack: fused battery to its 6 V servo module | 17, 22 |
 | J18 | Box header 2x6 2.54 | VBAT_PACK, VBAT_PACK, GND, GND, 5V, 3V3, SDA, SCL, GPIO41, GPIO42, GPIO47, GND | `PACK` | 36, -12 |
+| J20 | Screw terminal 2P 5.08 | VIN, GND | `CTRL` | 39, 50 |
 | J7, J8 | 1x22 sockets | ESP32-S3-DevKitC-1 | (plugs in, USB to the robot's left) | -32, 0 |
 
 ## 3. Cable list
@@ -57,6 +58,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 |---|---|---|---|---:|---:|
 | `BAT` | battery to the carrier | J1 battery plug (right edge): XT30 female | protection board P+ / P-: solder or screw terminal (board's own pads) | 18 | 300 |
 | `SW` | power switch | J2 switch terminal: ferrules, 0.75 mm2 | rocker switch (rear flange): 6.3 mm female spade crimps (insulated) | 18 | 350 |
+| `CTRL` | control pack to the carrier, through the control switch | J20 control pack terminal: ferrules, 0.5 mm2 | control protection board P- and the control switch (rear flange): solder (board's own pads) / 6.3 mm female spade crimps | 20 | 500 |
 | `PWR-L` | left MDD3A power | J3 driver supply: ferrules, 0.75 mm2 | left MDD3A VB+ / VB- terminals: ferrules, 0.75 mm2 | 18 | 200 |
 | `PWR-R` | right MDD3A power | J4 driver supply: ferrules, 0.75 mm2 | right MDD3A VB+ / VB- terminals: ferrules, 0.75 mm2 | 18 | 200 |
 | `SIG-L` | left MDD3A control | J5 JST-XH 6P: JST-XH 6P housing | left MDD3A input pins (M1A M1B 5VO GND M2A M2B): Dupont 1x6 female housing | 26 | 150 |
@@ -71,7 +73,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | `LAS-F` | laser sensor front (FYP Pro) | J17 JST-XH 5P: JST-XH 5P housing | VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours): Dupont 1x6 female housing (GPIO1 position empty) | 26 | 150 |
 | `PACK` | pack header to a pack (line follower, forklift) | J18 box header 2x6: IDC 2x6 socket | the pack's own board: per pack (chapter 4 for the line pack) | 28 | 250 |
 
-15 cables. Lengths: Calculated along the CAD route + 60 mm slack. Every wire, with colours and pins at both ends: [`cables.csv`](cables.csv).
+16 cables. Lengths: Calculated along the CAD route + 60 mm slack. Every wire, with colours and pins at both ends: [`cables.csv`](cables.csv).
 
 ### Wire by wire
 
@@ -87,7 +89,14 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | Signal | Colour | Carrier end | Other end |
 |---|---|---|---|
 | BAT_FUSED | red | IN | switch terminal 1 |
-| VBAT | red, white tag | OUT | switch terminal 2 |
+| VMOT_SW | red, white tag | OUT | switch terminal 2 |
+
+**`CTRL`** control pack to the carrier, through the control switch (500 mm, 20 AWG). The switch sits in the + lead: protection board P+ to switch terminal 1 (a short red wire in the same harness), switch terminal 2 to J20 VIN. Length provisional until CP-B3 places the control pack.
+
+| Signal | Colour | Carrier end | Other end |
+|---|---|---|---|
+| CTRL_IN | red | VIN | control switch terminal 2 |
+| GND | black | GND | control protection board P- |
 
 **`PWR-L`** left MDD3A power (200 mm, 18 AWG)
 

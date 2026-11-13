@@ -100,18 +100,34 @@ PARTS = {
             ["SRV+", "GND"], "Fused battery out to the forklift pack's 6 V servo module (D-024); unused otherwise"),
     "J18": ("Box header 2x6 2.54", "Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical", PACK,
             "Pack header (top deck): packs bring their own regulator"),
+    # D-025 (CP-B2): separate control pack, and motor-pack volts and current
+    "J20": ("Screw terminal 2P 5.08", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal", ["VIN", "GND"],
+            "Control pack in (D-025): + through the control switch on the rear flange, - straight from the pack"),
+    "F4": ("PTC 1.1 A hold (Bourns MF-R110 or equal)", "Fuse:Fuse_Bourns_MF-RHT100", ["1", "2"],
+           "Control pack fuse (D-025): 1.9x the controllers' peak (sim/power_split.py)"),
+    "R11": ("0.01 ohm 2 W shunt, 1 %", "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P5.08mm_Vertical", ["1", "2"],
+            "Motor current shunt (D-025), standing: every amp of the motor pack passes through it"),
+    "U3": ("INA219 module (its 0.1 ohm shunt removed; A0 bridged: 0x41)",
+           "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical", ["VCC", "GND", "SCL", "SDA", "VIN-", "VIN+"],
+           "Motor pack volts and current over I2C (D-025); the module stands in this socket and reads R11. Pin order "
+           "Assumption (Adafruit-style header): check yours"),
 }
 
-GND_PINS = ["J1.BAT-", "J3.VB-", "J4.VB-", "J5.GND", "J6.GND", "U2.IN-", "U2.OUT-", "R2.2", "C1.-", "C2.-", "C3.2",
+GND_PINS = ["J1.BAT-", "J20.GND", "U3.GND", "J3.VB-", "J4.VB-", "J5.GND", "J6.GND", "U2.IN-", "U2.OUT-", "R2.2", "C1.-", "C2.-", "C3.2",
             "Q1.E", "J7.GND", "J8.GND"] + [f"{j}.GND" for j in ("J9", "J10", "J11", "J12", "J13", "J14", "J15",
                                                                 "J16", "J17", "J18")] + ["J19.GND"]
 V33_PINS = ["J7.3V3"] + [f"{j}.3V3" for j in ("J9", "J10", "J11", "J12", "J13", "J14", "J15", "J16", "J17",
-                                              "J18")] + ["R3.1", "R4.1", "R5.1", "R6.1", "R7.1"]
+                                              "J18")] + ["R3.1", "R4.1", "R5.1", "R6.1", "R7.1", "U3.VCC"]
 I2C_PORTS = ("J13", "J14", "J15", "J16", "J17", "J18")
 NETS = {
     "BAT_IN": ["J1.BAT+", "F1.1"],
     "BAT_FUSED": ["F1.2", "J2.IN"],
-    "VBAT": ["J2.OUT", "J3.VB+", "J4.VB+", "U2.IN+", "R1.1", "C1.+", "F2.1", "F3.1"],
+    # Motor pack (D-025): switched, then through the shunt R11 to the drivers, the servo feed and the pack header
+    "VMOT_SW": ["J2.OUT", "R11.1", "U3.VIN+"],
+    "VMOT": ["R11.2", "U3.VIN-", "J3.VB+", "J4.VB+", "C1.+", "F2.1", "F3.1"],
+    # Control pack (D-025): its own switch and fuse, then the 5.2 V regulator and the battery divider
+    "CTRL_IN": ["J20.VIN", "F4.1"],
+    "VCTRL": ["F4.2", "U2.IN+", "R1.1"],
     "VBAT_SERVO": ["F3.2", "J19.SRV+"],
     "GND": GND_PINS,
     "5V_REG": ["U2.OUT+", "D1.A"],
@@ -121,8 +137,8 @@ NETS = {
     "BUZ": ["J8.GPIO2", "R10.1"],
     "BUZ_BASE": ["R10.2", "Q1.B"],
     "BUZ_LOW": ["Q1.C", "BZ1.-", "D2.A"],
-    "SDA": ["J8.GPIO39", "R3.2"] + [f"{j}.SDA" for j in I2C_PORTS],
-    "SCL": ["J8.GPIO40", "R4.2"] + [f"{j}.SCL" for j in I2C_PORTS],
+    "SDA": ["J8.GPIO39", "R3.2"] + [f"{j}.SDA" for j in I2C_PORTS] + ["U3.SDA"],
+    "SCL": ["J8.GPIO40", "R4.2"] + [f"{j}.SCL" for j in I2C_PORTS] + ["U3.SCL"],
     "XSHUT1_GPIO": ["J8.GPIO0", "R8.1"],
     "TOF1_XSHUT": ["R8.2", "R5.2", "J15.XSHUT"],
     "XSHUT2_GPIO": ["J7.GPIO3", "R9.1"],
@@ -217,7 +233,23 @@ def check(n: dict, cfg: dict | None = None) -> list[str]:
             bad.append(f"strapping pin {gpio} is on {net}, not an XSHUT line")
     if [esp_ref(p).split(".")[1] for p in cfg["xshut"]] != ["GPIO0", "GPIO3"]:
         bad.append("rover_config.h kTofXshutPins differs from the board (GPIO 0, 3)")
+    taken = {}
+    for dev, addrs in I2C_ADDRS.items():
+        for a in addrs:
+            if a in taken:
+                bad.append(f"I2C address 0x{a:02X} used by {taken[a]} and {dev}")
+            taken[a] = dev
     return bad
+
+
+# Every device on the one I2C bus and the addresses it answers (D-025 adds the INA219; it must not clash)
+I2C_ADDRS = {
+    "VL53L0X laser sensors (after start-up)": [0x29, 0x2A, 0x2B],
+    "PCA9685 servo board (forklift; and its all-call address)": [0x40, 0x70],
+    "INA219 motor-pack monitor (A0 bridged)": [0x41],
+    "ADS1115 line pack": [0x48],
+    "MPU6050 IMU": [0x68],
+}
 
 
 # ---- current check (IPC-2221 outer layer, 10 C rise) ----
@@ -228,13 +260,17 @@ def trace_width_mm(amps: float, oz: float = 1.0, rise_c: float = 10.0) -> float:
 
 # (path, design current A, label, part limiting it, rating A, rating label)
 CURRENTS = [
-    ("Battery in, fuse, switch, battery bus", 8.2, "Calculated (CP-1: all 4 motors stalled)",
+    ("Motor pack in, fuse, switch, shunt, motor bus", 8.2, "Calculated (CP-1: all 4 motors stalled)",
      "10 A fuse; XT30 15 A; fuse holder; switch", 10.0, "fuse value; switch must be 10 A DC or more (BOM check)"),
+    ("Motor current shunt R11 (0.01 ohm, 2 W)", 8.2, "Calculated (all 4 motors stalled: 0.67 W in the shunt)",
+     "R11 power rating", 14.1, "Calculated: sqrt(2 W / 0.01 ohm)"),
+    ("Control pack in (J20, F4)", 0.57, "Calculated (sim/power_split.py: controllers' peak at the 6.4 V cut-off)",
+     "F4 PTC hold current", 1.1, "Supplier-published (Bourns MF-R110)"),
     ("Each MDD3A supply terminal (J3, J4)", 4.1, "Calculated (2 motors stalled)",
      "5.08 mm screw terminal", 15.0, "Assumption (typical listing)"),
     ("Motor leads", 2.1, "Calculated (one motor stalled)", "MDD3A screw terminals, not on this board", 3.0,
      "Supplier-published (MDD3A 3 A continuous)"),
-    ("Regulator input", 0.4, "Calculated (0.6 A at 5 V, 85 % efficient, 8.4 V in)", "LM2596 module", 3.0,
+    ("Regulator input (control pack)", 0.4, "Calculated (0.6 A at 5 V, 85 % efficient, 8.4 V in)", "LM2596 module", 3.0,
      "Supplier-published"),
     ("5 V rail through D1", 0.6, "Assumption (ESP32 with Wi-Fi, buzzer, pack logic)", "1N5819", 1.0,
      "Supplier-published (1 A)"),
@@ -311,15 +347,23 @@ def markdown(n: dict) -> str:
     for g, net, others in sorted(rows):
         L.append(f"| {g} | {net} | {others} |")
     L += ["", "## Power path", "",
-          "Battery (2 x 18650) -> protection board -> **J1** -> **F1** 10 A fuse -> **J2** switch -> battery bus "
-          "VBAT -> J3 / J4 (MDD3A supplies), U2 regulator (5.2 V) -> D1 -> 5 V rail (ESP32 5 V pin, buzzer, pack "
-          "header), divider R1 / R2 -> GPIO 1, F2 -> pack header VBAT, F3 -> J19 (the forklift pack's 6 V servo "
-          "module, D-024). The ESP32 board makes the 3.3 V rail for encoders, sensors and I2C pull-ups.", "",
+          "Two identical packs (2 x 18650 each, own protection board, own switch; D-025):", "",
+          "- **Motor pack** -> **J1** -> **F1** 10 A fuse -> **J2** motor switch -> VMOT_SW -> **R11** 0.01 ohm "
+          "shunt -> motor bus VMOT -> J3 / J4 (MDD3A supplies), F2 -> pack header VBAT (lift), F3 -> J19 (the "
+          "forklift pack's 6 V servo module, D-024). **U3** INA219 (I2C 0x41) reads the shunt (current) and VMOT "
+          "(volts); VMOT reads 0 V with the motor switch off.",
+          "- **Control pack** -> control switch (rear flange) -> **J20** -> **F4** 1.1 A PTC -> VCTRL -> U2 regulator "
+          "(5.2 V) -> D1 -> 5 V rail (ESP32 5 V pin, buzzer, pack header), divider R1 / R2 -> GPIO 1 (control pack "
+          "volts). The ESP32 board makes the 3.3 V rail for encoders, sensors, U3 and I2C pull-ups.",
+          "- **Ground:** one plane. Each MDD3A joins its signal ground to its motor ground inside the board, so the "
+          "grounds meet at the drivers anyway; the layout keeps the paths apart instead: motor return current "
+          "stays in the power block (J1, J3, J4), and the control pack enters at the front-left, by the regulator.",
+          "",
           "- F1 sizing: all 4 motors stalled draw 8.2 A. If the lift motor and the steering servo also stall at the "
           "same time, the total (up to about 10.4 A at the PTC hold currents) can blow F1: that is its job.",
           "- Motor leads go from each motor straight to the MDD3A screw terminals; motor current never crosses the "
           "board. The 2 motor wires are split from each motor's 6-pin cable; its 4 encoder wires go to J9-J12.",
-          "- The MDD3A supply current (VBAT) does cross the board, from J1 through F1 and J2 to J3 / J4: keep that "
+          "- The MDD3A supply current (VMOT) does cross the board, from J1 through F1, J2 and R11 to J3 / J4: keep that "
           "copper wide and short, with J3 / J4 next to J1 so motor return current stays out of the logic ground.",
           "- MDD3A 5 V outputs (5VO) are not connected.", "",
           "## Laser sensor start-up (3 x VL53L0X, all start at 0x29)", "",
