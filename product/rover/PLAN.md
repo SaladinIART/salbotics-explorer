@@ -690,7 +690,10 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
   loop; host tests; chapter 5's "pending" marks removed (the manual test lists the planned commands).
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 90k (approximate)
-- Status: todo
+- Status: todo (after CP-B5, owner 2026-11-14). Owner (grill, 2026-11-14): `fhome` runs down until the
+  loop opens, then up until it closes: that is 0 mm, so the forks rest just above the bottom switch and the loop
+  reads closed at power-on; an open loop at power-on locks the lift (a limit or a loose wire) until the forks are
+  wound off the switch by hand. The lift runs from the motor pack (D-025).
 - Model used: —
 
 | CP | Task | Recommended model | Token estimate (approximate) |
@@ -703,3 +706,78 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
 | CP-S6 | Manual chapter 5, forklift pack (draft) | sonnet-5-5 medium | 60k |
 | CP-S7 | Forklift firmware: lift, load sensing, servo trim | sonnet-5-5 high | 90k |
 | | **Total** | | **about 580k** |
+
+## Power split B (D-025, 2026-11-14): separate control and motor batteries
+
+Owner (grill, 2026-11-14): every robot gets two identical 2S 18650 packs. The **motor pack** (today's pack, BMS,
+10 A fuse) feeds the two MDD3As, the forklift's 6 V servo module (J19) and the pack header's VBAT (lift). The
+**control pack** feeds the 5.2 V regulator: ESP32, sensors, encoders, buzzer, servo-board logic, pack header 5 V /
+3.3 V; its own small fuse on the carrier. One common ground, joined at a single point on the carrier. **Two
+switches** on the rear flange (control, motor): with the motor switch off the robot stays on and refuses to move.
+Measuring: the GPIO 1 divider moves to the control pack; an **INA219** on the motor bus (I2C) reads motor-pack
+volts and current. Reason: motor and servo stalls sag the shared pack and can reset the ESP32 (brown-out) and put
+noise on the logic. Order: CP-B1..B5 first, then CP-S7. Until CP-B5 updates `ORDER.md`, order only parts this does
+not change.
+
+### CP-B1: Decision and power sums
+- Goal: record D-025 and size both packs before any drawing changes.
+- Acceptance criteria: D-025 in `docs/DECISIONS.md`; current budget per pack (control: ESP32 with Wi-Fi, lasers,
+  IMU, encoders, buzzer, servo-board logic, line pack; motor: 4 motors, servo, lift); run time per pack; control
+  fuse size; brown-out margin (lowest control-rail voltage at a 4-motor plus servo stall) before and after;
+  `rover.json` battery section for two packs and the sizing re-run (mass); tests.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B2: Carrier PCB rev 1: split rails
+- Goal: the carrier takes both packs and both switches, measures both, and keeps motor current out of the logic.
+- Acceptance criteria: second XT30 input and fuse, second switch terminal; nets VMOT (MDD3As, J19 via F3, pack
+  header VBAT via F2) and VCTRL (U2 regulator, divider to GPIO 1); INA219 (module or chip) on the motor bus at an
+  I2C address clear of 0x29-0x2B, 0x40, 0x48, 0x68; single ground tie; `carrier.py` checks and current table; layout
+  re-routed, DRC 0 errors / 0 unconnected; fab pack regenerated; `CARRIER.md`.
+- Recommended model: opus-5-5 high
+- Token estimate: about 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B3: Body CAD: second pack and switch
+- Goal: fit the second holder, BMS and switch on the body.
+- Acceptance criteria: second 2-cell holder and BMS on the bottom plate, second switch on the rear flange clear of
+  the steering arm's tab (today 4.5 mm from the switch) and of the bogie's swing; all CAD checks pass (overlaps,
+  hole rules, steering swing); mass points and sizing updated; render steps and the landing page's 3D model
+  re-exported; tests.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B4: Firmware: two packs
+- Goal: the firmware watches both packs and knows when the motor switch is off.
+- Acceptance criteria: control pack on GPIO 1 (warning, shut-down message), motor pack and current from the INA219
+  (warning, cut-off, "motor pack off: motor switch" state that refuses every move); `status`, phone dashboard, CSV
+  log and self-test show both; ROS 2 battery message from the motor pack; host tests; ESP32 and examples build.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B5: Parts, prices and manuals for two packs
+- Goal: bring the BOMs, order list, prices and manuals up to two packs.
+- Acceptance criteria: `bom.csv`, `kit_bom.csv`, `ORDER.md` (second BMS, holder, INA219, switch, fuse, 2 more cells
+  for the prototype), `docs/BUDGET.csv`; tier costs and each price checked against the [removed] rule (owner sets any new
+  price); `WIRING.md` power path and new cables; manual chapters 1-2 and 5; FYP guide battery experiment; landing
+  page; tests.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-B1 | Decision and power sums | opus-5-5 medium | 60k |
+| CP-B2 | Carrier PCB rev 1: split rails | opus-5-5 high | 120k |
+| CP-B3 | Body CAD: second pack and switch | sonnet-5-5 high | 100k |
+| CP-B4 | Firmware: two packs | sonnet-5-5 high | 80k |
+| CP-B5 | Parts, prices and manuals for two packs | sonnet-5-5 medium | 80k |
+| | **Total** | | **about 440k** |
