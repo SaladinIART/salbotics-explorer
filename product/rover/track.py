@@ -15,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 
-STRAIGHT, RADIUS, TAPE = 600.0, 250.0, 19.0   # mm; must match firmware/test/test_rover_line
+STRAIGHT, RADIUS, TAPE = 600.0, 250.0, 19.0   # mm; must match firmware/test/sim/line_sim.h
 OUT = Path(__file__).resolve().parent / "manual" / "track_oval_a4.pdf"
 PAGE_W, PAGE_H = 297.0, 210.0                  # A4 landscape, mm
 MARGIN = 12.0                                  # most printers cannot print the last few mm

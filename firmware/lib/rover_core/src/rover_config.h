@@ -90,5 +90,6 @@ constexpr float kRampVoltsPerS = 14.4f;    // 0 to full 7.2 V in 0.5 s (soft sta
 constexpr uint32_t kDriveDefaultMs = 1000; // console drive / motor commands run this long by default
 constexpr uint32_t kDriveMaxMs = 5000;     // and never longer
 constexpr uint32_t kRemoteHoldMs = 300;    // a remote (rc) must resend at least every 300 ms or the robot stops
+constexpr uint32_t kWheelStepMs = 2000;    // wstep: default length of the wheel speed step (FYP experiment 1)
 
 }  // namespace rover

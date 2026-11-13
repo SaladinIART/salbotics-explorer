@@ -109,6 +109,9 @@ uint32_t g_serial_log_ms = 0, g_last_serial_log = 0;
 bool g_serial_log_header = false;
 bool g_hold = false;
 bool g_vel = false;                    // `vel` (ROS 2 cmd_vel) running: closed-loop wheel speeds
+bool g_wstep = false;                  // `wstep`: the vel loop at a fixed wheel rpm, printing rpm every scan (CP-P11)
+uint32_t g_wstep_t0 = 0;
+float g_wstep_rpm = 0.0f;
 float g_vel_v = 0.0f, g_vel_w = 0.0f;                   // a person pressed STOP: the sketch's moves stay refused until `resume`
 
 // --- Phone dashboard (CP-P7) ---
@@ -209,6 +212,7 @@ void all_stop(const char* why) {
   if (g_plan.active() || g_square_left > 0) g_move_result = 3;
   g_sketch_drive = false;
   g_vel = false;
+  g_wstep = false;
   g_guard.stop();
   g_remote = false;
   g_plan.stop();
@@ -758,6 +762,25 @@ void handle_line(const char* line) {
       if (g_vel) g_guard.command(millis(), c.ms);
       else all_stop(nullptr);
       break;
+    case Cmd::kWheelStep:   // FYP experiment 1: a speed step on all 4 wheels, robot on its stand
+      if (!g_batt.motors_allowed()) {
+        Serial.printf("Motors off: battery %s (%.2f V)\n", batt_state_name(g_batt.state()), g_batt.volts());
+        break;
+      }
+      all_stop(nullptr);
+      for (WheelSpeedPid& p : g_pid) p.reset();
+      g_vel = true;
+      g_vel_v = rpm_to_mps(c.a);
+      g_vel_w = 0.0f;
+      g_remote = false;
+      g_wstep = true;
+      g_wstep_rpm = c.a;
+      g_wstep_t0 = millis();
+      g_guard.command(g_wstep_t0, c.ms);
+      Serial.printf("wstep %.0f rpm for %lu ms (gains kp %.3f ki %.3f). Columns:\n", c.a, (unsigned long)c.ms,
+                    g_pid[0].gains().kp, g_pid[0].gains().ki);
+      Serial.println("t_ms,target_rpm,fl_rpm,rl_rpm,fr_rpm,rr_rpm,fl_volts");
+      break;
     case Cmd::kDrive:
     case Cmd::kRemote: {
       float l, r;
@@ -970,6 +993,10 @@ void scan(uint32_t now, float dt_s) {
   for (int w = 0; w < kWheels; ++w) {
     const float v = g_ramp[w].step(volts[w], dt_s);
     write_motor(w, volts_to_duty(v, g_batt.volts()));
+  }
+  if (g_wstep) {   // wstep: one CSV row per scan (50 Hz) until the step ends
+    Serial.printf("%lu,%.0f,%.1f,%.1f,%.1f,%.1f,%.2f\n", (unsigned long)(now - g_wstep_t0), g_wstep_rpm,
+                  g_rpm[kFL], g_rpm[kRL], g_rpm[kFR], g_rpm[kRR], g_ramp[kFL].value());
   }
 
   if (g_watch && now - g_last_watch >= kWatchMs) {

@@ -28,6 +28,7 @@ With the battery switch off, the board runs from USB: the console works, the mot
 | `motor <fl\|rl\|fr\|rr> <percent> [ms]` | one motor only |
 | `rc <speed> <turn>` | for a program or remote: stops if the next `rc` does not arrive within 300 ms |
 | `vel <m/s> <rad/s>` | speed control for ROS 2 (`/cmd_vel`): forward m/s, turn rad/s (+ = left); like `rc`, stops if not repeated within 300 ms ([ROS2.md](ROS2.md)) |
+| `wstep <rpm> [ms]` | robot on its stand: all 4 wheels' speed loops step to this rpm (20-170, - = back) for 2 s (or `ms`, max 5000) and print `t_ms,target_rpm,fl_rpm,rl_rpm,fr_rpm,rr_rpm,fl_volts` every 20 ms (FYP guide experiment 1, [fyp/EXPERIMENTS.md](fyp/EXPERIMENTS.md)) |
 | `zero` | encoder totals to 0 |
 | `cal <wheel> <turns>` | counts per wheel turn from a hand turn (below), saved in the board |
 | `stop` | stop |

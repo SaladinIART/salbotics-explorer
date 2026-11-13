@@ -167,6 +167,20 @@ void test_vel_command_for_ros2() {
   TEST_ASSERT_NOT_NULL(strstr(help_text(), "vel <m/s> <rad/s>"));
 }
 
+void test_wstep_command_for_the_fyp_step_test() {
+  Command c = parse_command("wstep 100");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kWheelStep);
+  TEST_ASSERT_EQUAL_FLOAT(100.0f, c.a);
+  TEST_ASSERT_EQUAL_UINT32(kWheelStepMs, c.ms);
+  c = parse_command("wstep -60 3000");
+  TEST_ASSERT_EQUAL_FLOAT(-60.0f, c.a);
+  TEST_ASSERT_EQUAL_UINT32(3000u, c.ms);
+  TEST_ASSERT_TRUE(parse_command("wstep 10").cmd == Cmd::kBadArgs);     // too slow to measure
+  TEST_ASSERT_TRUE(parse_command("wstep 400").cmd == Cmd::kBadArgs);    // faster than the motors can go
+  TEST_ASSERT_TRUE(parse_command("wstep").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_NOT_NULL(strstr(help_text(), "wstep <rpm> [ms]"));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_empty_line_is_stop);
@@ -181,5 +195,6 @@ int main(int, char**) {
   RUN_TEST(test_closed_loop_commands);
   RUN_TEST(test_wifi_commands_keep_the_password_case);
   RUN_TEST(test_vel_command_for_ros2);
+  RUN_TEST(test_wstep_command_for_the_fyp_step_test);
   return UNITY_END();
 }

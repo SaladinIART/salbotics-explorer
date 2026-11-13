@@ -180,7 +180,7 @@ def test_line_messages_exist(message):
 def test_track_matches_the_simulation():
     import math
     track = (ROOT / "product" / "rover" / "track.py").read_text(encoding="utf-8")
-    sim = (FW / "test" / "test_rover_line" / "test_rover_line.cpp").read_text(encoding="utf-8")
+    sim = (FW / "test" / "sim" / "line_sim.h").read_text(encoding="utf-8")
     st, r, tape = (float(v) for v in re.search(r"STRAIGHT, RADIUS, TAPE = ([\d.]+), ([\d.]+), ([\d.]+)", track).groups())
     assert f"kStraight = {st / 1000:.2f}f, kRadius = {r / 1000:.2f}f, kTape = {tape / 1000:.3f}f" in sim
     assert f"two {st:.0f} mm straights joined" in CH[4] and f"{r:.0f} mm radius" in CH[4]

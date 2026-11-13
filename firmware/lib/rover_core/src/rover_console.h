@@ -37,6 +37,7 @@ enum class Cmd : uint8_t {
   kWifi,     // wifi [on|off|pass <p>]  phone dashboard hotspot (CP-P7)
   kResume,   // resume                 let a student program move the robot again after STOP (CP-P8)
   kVelocity, // vel <m/s> <rad/s>      ROS 2 cmd_vel: closed-loop speed, must repeat within 300 ms (CP-P9)
+  kWheelStep, // wstep <rpm> [ms]      all 4 wheels: speed step, prints rpm every scan (FYP experiment 1, CP-P11)
   kUnknown,
   kBadArgs,
 };
@@ -60,7 +61,8 @@ inline const char* help_text() {
          "  motor <fl|rl|fr|rr> <percent> [ms]   one motor only\n"
          "  rc <speed> <turn>         remote drive: stops if not repeated within 300 ms\n"
          "  vel <m/s> <rad/s>         speed control (ROS 2 cmd_vel): + = forward / left; repeat within 300 ms\n"
-         "  zero                      encoder totals to 0\n"
+         "  wstep <rpm> [ms]          wheel speed step on the stand (20..170 rpm, - = back), default 2000 ms; CSV\n"
+         "  zero                     encoder totals to 0\n"
          "  cal <fl|rl|fr|rr> <turns> after zero, turn that wheel by hand, then save counts per turn\n"
          "  stop\n"
          "  resume                    after STOP, let your own program move the robot again\n"
@@ -161,6 +163,12 @@ inline Command parse_command(const char* line) {
     c.ms = kRemoteHoldMs;
     if (nt != 3 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) || fabsf(c.a) > 1.0f ||
         fabsf(c.b) > 6.0f)
+      return bad();
+  } else if (!strcmp(w, "wstep")) {
+    c.cmd = Cmd::kWheelStep;
+    c.ms = kWheelStepMs;
+    if (nt < 2 || nt > 3 || !detail::parse_float(tok[1], &c.a) || fabsf(c.a) < 20.0f || fabsf(c.a) > kMaxWheelRpm ||
+        (nt == 3 && !detail::parse_ms(tok[2], &c.ms)))
       return bad();
   } else if (!strcmp(w, "cal")) {
     c.cmd = Cmd::kCal;

@@ -20,8 +20,10 @@ spec.loader.exec_module(MKZIP)
 API = set(re.findall(r"^\s+(?:bool|void|float|int|long|const char\*)\s+(\w+)\(", HEADER, re.M))
 
 
-def test_the_six_planned_examples_exist():
-    assert set(EXAMPLES) == {"SquareDrive", "WallFollow", "ObstacleAvoid", "LineFollow", "DataLog", "Dashboard"}
+def test_the_planned_examples_exist():
+    # CP-P8's six, plus BatteryTest for the FYP guide's experiment 6 (CP-P11)
+    assert set(EXAMPLES) == {"SquareDrive", "WallFollow", "ObstacleAvoid", "LineFollow", "DataLog", "Dashboard",
+                             "BatteryTest"}
 
 
 def test_every_public_function_is_implemented():

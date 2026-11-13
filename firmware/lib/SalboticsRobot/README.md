@@ -26,6 +26,7 @@ All functions, with units and what they return: [`src/SalboticsRobot.h`](src/Sal
 | LineFollow | your own PD line follower, compared with the built-in one | line follower pack |
 | DataLog | a speed step logged as CSV for a report | any |
 | Dashboard | the phone dashboard next to your own code | any |
+| BatteryTest | how long one charge lasts: squares until the cut-off, a voltage table for your report | FYP Pro (IMU) |
 
 ## Install
 
