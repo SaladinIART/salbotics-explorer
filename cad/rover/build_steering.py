@@ -57,7 +57,7 @@ LS = {"size": 102.0, "h": 8.0, "plate_t": 1.5, "open_d": 60.0, "holes": 43.0, "r
 Z_ARM = Z_PLATE + T + LS["h"]          # arm underside (69)
 PLATE = {"x": 52.0, "y": 84.0}         # bogie plate half sizes (around the kingpin)
 ARM_W, ARM_FL = 110.0, 12.0            # arm top width, side flange height (bent up)
-TAB_W, TAB_Z0 = 52.0, 20.0             # tab width (clear of the power switch at y -30.5), tab bottom
+TAB_W, TAB_Z0 = 52.0, 20.0             # tab width (clear of both switches at y -/+30.5, D-025), tab bottom
 TAB_BOLTS = [(y, z) for y in (-20.0, 20.0) for z in (28.0, 46.0)]                # rear flange pack grid holes
 ARM_END = KX - LS["size"] / 2 - 4.0
 FLANGE_X0 = TAB_X0 - 8.0               # side flanges start behind the tab bend (relief)
@@ -321,8 +321,8 @@ def main():
     c = {"kingpin_x_mm": KX, "rear_axle_moved_mm": DX, "swing_radius_mm": round(SWING_R, 1)}
     grid = {(f["y"], f["z"]) for f in FT.plate_features(SPEC) if f["face"] == "flange_R" and f["what"] == "pack grid M3"}
     c["tab_bolts_on_flange_grid"] = all(b in grid for b in TAB_BOLTS)
-    sw = next(f for f in FT.plate_features(SPEC) if f["what"] == "power switch")
-    c["tab_clear_of_switch_mm"] = round(abs(sw["y"]) - sw["w"] / 2 - TAB_W / 2, 1)
+    sws = [f for f in FT.plate_features(SPEC) if f["what"] in ("motor switch", "control switch")]   # D-025: two
+    c["tab_clear_of_switch_mm"] = round(min(abs(sw["y"]) - sw["w"] / 2 - TAB_W / 2 for sw in sws), 1)
     fixed = {**static, **new_static}
     allow = {("bearing_lower", "bearing_upper")}
     c["overlaps_straight_mm3"] = overlaps(moving, fixed, allow)

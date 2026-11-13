@@ -263,7 +263,7 @@ def test_chapter_5_numbers_match_cad_and_sums():
     rear = s["axle_loads"]["low"]["flat"]
     assert f"**{rear['rear_n']:.2f} N, a scale reading of about {rear['rear_n'] / 9.81:.2f} kg**" in CH[5]
     assert re.search(rf"{rear['rear_share'] * 100:.0f} % of the\s+weight", CH[5])
-    assert f"{st['tab_clear_of_switch_mm']} mm clear of the power switch" in CH[5]
+    assert f"{st['tab_clear_of_switch_mm']} mm clear of both power switches" in CH[5]
     assert f"at least {st['swing_min_gap_to_body_and_arm_mm']:.0f} mm between the bogie" in CH[5]
     assert f"{f['fork_floor_gap_mm']:.0f} mm above the floor" in CH[5] and f"opens at {f['fork_floor_gap_mm'] + f['lift_mm']:.0f} mm" in CH[5]
     sys.path.insert(0, str(ROOT / "sim"))

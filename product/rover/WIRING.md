@@ -58,7 +58,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 |---|---|---|---|---:|---:|
 | `BAT` | battery to the carrier | J1 battery plug (right edge): XT30 female | protection board P+ / P-: solder or screw terminal (board's own pads) | 18 | 300 |
 | `SW` | power switch | J2 switch terminal: ferrules, 0.75 mm2 | rocker switch (rear flange): 6.3 mm female spade crimps (insulated) | 18 | 350 |
-| `CTRL` | control pack to the carrier, through the control switch | J20 control pack terminal: ferrules, 0.5 mm2 | control protection board P- and the control switch (rear flange): solder (board's own pads) / 6.3 mm female spade crimps | 20 | 500 |
+| `CTRL` | control pack to the carrier, through the control switch | J20 control pack terminal: ferrules, 0.75 mm2 | control protection board P- and the control switch (rear flange): solder (board's own pads) / 6.3 mm female spade crimps | 18 | 500 |
 | `PWR-L` | left MDD3A power | J3 driver supply: ferrules, 0.75 mm2 | left MDD3A VB+ / VB- terminals: ferrules, 0.75 mm2 | 18 | 200 |
 | `PWR-R` | right MDD3A power | J4 driver supply: ferrules, 0.75 mm2 | right MDD3A VB+ / VB- terminals: ferrules, 0.75 mm2 | 18 | 200 |
 | `SIG-L` | left MDD3A control | J5 JST-XH 6P: JST-XH 6P housing | left MDD3A input pins (M1A M1B 5VO GND M2A M2B): Dupont 1x6 female housing | 26 | 150 |
@@ -67,7 +67,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | `MOT-RL` | RL motor: encoder to the carrier, power to the MDD3A | J10 JST-XH 4P (encoder) + 2 ferrules (left MDD3A M2A / M2B): JST-XH 4P housing + 2 ferrules 0.5 mm2 | RL motor's 6-pin plug: JST-PH 2.0 6P (Assumption) | 24 | 300 |
 | `MOT-FR` | FR motor: encoder to the carrier, power to the MDD3A | J11 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M1A / M1B): JST-XH 4P housing + 2 ferrules 0.5 mm2 | FR motor's 6-pin plug: JST-PH 2.0 6P (Assumption) | 24 | 300 |
 | `MOT-RR` | RR motor: encoder to the carrier, power to the MDD3A | J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B): JST-XH 4P housing + 2 ferrules 0.5 mm2 | RR motor's 6-pin plug: JST-PH 2.0 6P (Assumption) | 24 | 300 |
-| `IMU` | IMU (FYP Pro) | J13 JST-XH 4P: JST-XH 4P housing | GY-521 header (VCC GND SCL SDA ...): Dupont 1x4 female housing on the first 4 pins | 26 | 200 |
+| `IMU` | IMU (FYP Pro) | J13 JST-XH 4P: JST-XH 4P housing | GY-521 header (VCC GND SCL SDA ...): Dupont 1x4 female housing on the first 4 pins | 26 | 250 |
 | `LAS-FL` | laser sensor front-left (FYP Pro) | J15 JST-XH 5P: JST-XH 5P housing | VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours): Dupont 1x6 female housing (GPIO1 position empty) | 26 | 150 |
 | `LAS-FR` | laser sensor front-right (FYP Pro) | J16 JST-XH 5P: JST-XH 5P housing | VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours): Dupont 1x6 female housing (GPIO1 position empty) | 26 | 150 |
 | `LAS-F` | laser sensor front (FYP Pro) | J17 JST-XH 5P: JST-XH 5P housing | VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours): Dupont 1x6 female housing (GPIO1 position empty) | 26 | 150 |
@@ -91,7 +91,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | BAT_FUSED | red | IN | switch terminal 1 |
 | VMOT_SW | red, white tag | OUT | switch terminal 2 |
 
-**`CTRL`** control pack to the carrier, through the control switch (500 mm, 20 AWG). The switch sits in the + lead: protection board P+ to switch terminal 1 (a short red wire in the same harness), switch terminal 2 to J20 VIN. Length provisional until CP-B3 places the control pack.
+**`CTRL`** control pack to the carrier, through the control switch (500 mm, 18 AWG). The switch sits in the + lead: protection board P+ to switch terminal 1 (a short red wire in the same harness), switch terminal 2 to J20 VIN.
 
 | Signal | Colour | Carrier end | Other end |
 |---|---|---|---|
@@ -176,7 +176,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | M2A | red | MDD3A M2A | M1 |
 | M2B | white | MDD3A M2B | M2 |
 
-**`IMU`** IMU (FYP Pro) (200 mm, 26 AWG). The wire order changes between the ends (SCL and SDA swap places).
+**`IMU`** IMU (FYP Pro) (250 mm, 26 AWG). The wire order changes between the ends (SCL and SDA swap places).
 
 | Signal | Colour | Carrier end | Other end |
 |---|---|---|---|

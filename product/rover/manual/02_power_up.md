@@ -263,7 +263,7 @@ are not driving it.** The firmware never moves a motor by itself, but a wrong co
 
 | Check | Expected |
 |---|---|
-| Mass of the finished base, cells in | about 2.38 kg (CAD 2,382 g; 2.20 to 2.55 kg) |
+| Mass of the finished base, cells in | about 2.51 kg (CAD 2,508 g with both packs; 2.30 to 2.70 kg) |
 | Deck flat and level | the 6 column bolts all tight; deck does not rock |
 | Console, switch off | `Battery: no battery (USB power only)` |
 | Console, switch on | `Battery: ok`; `status` volts within 0.2 V of the multimeter |

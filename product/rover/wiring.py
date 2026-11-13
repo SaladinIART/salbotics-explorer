@@ -66,8 +66,11 @@ HOLE_LOW = (0.0, 0.0, G["zp"] + 20.0)    # under the deck's cable hole, between 
 HOLE_TOP = (0.0, 0.0, Z_HOLE_TOP)
 BMS = (-27.5, 46.0, G["zp"] + 4.0)
 SWITCH = (-G["hx"] + G["t"] + 7.5, -40.0, 37.0)
-SWITCH_C = (-G["hx"] + G["t"] + 7.5, -20.0, 37.0)   # D-025 control switch: provisional until CP-B3
-IMU = (7.6, 14.0, G["zp"] + SPEC["imu_mount"]["standoff_mm"] + 1.6)
+SWITCH_C = (-G["hx"] + G["t"] + 7.5, SPEC["control_battery"]["switch_y_mm"], 37.0)   # D-025 control switch
+BMS_C = (SPEC["control_battery"]["bms_xy_mm"][0] + 22.5, SPEC["control_battery"]["bms_xy_mm"][1] + 8.0,
+         G["zp"] + 4.0)                                                                 # control protection board
+IMU = (sum(SPEC["imu_mount"]["holes_x_mm"]) / 2, SPEC["imu_mount"]["holes_y_mm"] - 6.0,
+       G["zp"] + SPEC["imu_mount"]["standoff_mm"] + 1.6)        # board centre (moved under the carrier, D-025)
 
 
 def laser(name):
@@ -187,15 +190,14 @@ def cables():
         "6.3 mm female spade crimps (insulated)", 18,
         [("BAT_FUSED", "red", "IN", "switch terminal 1"), ("VMOT_SW", "red, white tag", "OUT", "switch terminal 2")],
         [SWITCH, HOLE_LOW, HOLE_TOP, plug("J2")], "Switch must be rated 10 A DC or more.")
-    # D-025: the control pack. Its holder, protection board and switch are placed in CP-B3; until then the route
-    # uses the motor pack's protection board and a switch 20 mm along the rear flange (length provisional).
+    # D-025: the control pack (holder and protection board placed in CP-B3, switch in the rear flange at y +40)
     add("CTRL", "control pack to the carrier, through the control switch", "J20", "J20 control pack terminal",
-        "ferrules, 0.5 mm2", "control protection board P- and the control switch (rear flange)",
-        "solder (board's own pads) / 6.3 mm female spade crimps", 20,
+        "ferrules, 0.75 mm2", "control protection board P- and the control switch (rear flange)",
+        "solder (board's own pads) / 6.3 mm female spade crimps", 18,
         [("CTRL_IN", "red", "VIN", "control switch terminal 2"), ("GND", "black", "GND", "control protection board P-")],
-        [BMS, SWITCH_C, HOLE_LOW, HOLE_TOP, plug("J20")],
+        [BMS_C, SWITCH_C, HOLE_LOW, HOLE_TOP, plug("J20")],
         "The switch sits in the + lead: protection board P+ to switch terminal 1 (a short red wire in the same "
-        "harness), switch terminal 2 to J20 VIN. Length provisional until CP-B3 places the control pack.")
+        "harness), switch terminal 2 to J20 VIN.")
     for side, ref in (("L", "J3"), ("R", "J4")):
         add(f"PWR-{side}", f"{'left' if side == 'L' else 'right'} MDD3A power", ref, f"{ref} driver supply",
             "ferrules, 0.75 mm2", f"{'left' if side == 'L' else 'right'} MDD3A VB+ / VB- terminals",

@@ -464,6 +464,21 @@
 "kind": "Power switch",
 "joint": null
 },
+"control_holder": {
+"stage": 4,
+"kind": "2 x 18650 holder (cells bought locally)",
+"joint": null
+},
+"control_bms": {
+"stage": 4,
+"kind": "Battery protection board",
+"joint": null
+},
+"control_switch": {
+"stage": 4,
+"kind": "Power switch",
+"joint": null
+},
 "imu": {
 "stage": 4,
 "kind": "IMU (GY-521 MPU6050)",

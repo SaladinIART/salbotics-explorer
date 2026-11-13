@@ -776,8 +776,22 @@ not change.
   re-exported; tests.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). No free 77 x 41 mm spot was left on the bottom plate, so the IMU moved from the centre
+  to grid hole (-40, 20) under the carrier (`rover.json` imu_mount; the gyro reads yaw rate anywhere on the rigid
+  plate) and the control pack's holder went in lengthwise in front of the motor pack's (x 13..54, y -10..67), its
+  protection board at the rear-left corner (x -54..-9, y 60..76), its switch in the rear flange at y +40 (mirror of
+  the motor switch; `features.py`: two switch cut-outs, grid holes skipped at y +/-40). CAD re-run: base, line pack,
+  laser bracket, forklift and steering all pass (no overlaps; the arm's tab 4.5 mm from both switches; bogie swing
+  clear); base CAD 2,508 g vs sizing 2,515 g. Forklift sums with the CAD masses: static margin 5.76 (2.19 without
+  the bogie), tips at rest above 3,816 g, braking tip 16.14 m/s², servo alone 9.72 / helped 0.66 kg·cm, rear axle
+  13.27 N (`FORKLIFT.md`, chapter 5, `FIRMWARE.md` updated). **Finding:** the leg pack (CP-12) loses its 7.4 V
+  pass: STS3215 with the acrylic deck now 1.88x at the low listing (needs 2x), so it passes only on the higher
+  listing; Gate A's measured torque decides (`LEG_PACK.md`, `leg_pack_check.py` handles "no 2-cell pass").
+  Step 4 render shows both packs and switches; `CTRL` cable routed from the control protection board through its
+  switch (18 AWG, 1.0 m; the prototype's 18 AWG line grows to 4 m); IMU cable longer (26 AWG 4.8 m); landing page
+  model re-exported (3.05 MB) with both holders drawn as cells, both protection boards and switches (control rocker
+  black, motor rocker red); checked in the browser, no console errors. Chapter 1 / 2 masses updated. 301 tests pass.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-B4: Firmware: two packs
 - Goal: the firmware watches both packs and knows when the motor switch is off.

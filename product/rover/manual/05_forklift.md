@@ -34,13 +34,13 @@ down; the robot's own weight behind the front axle holds it back. With the steer
 
 | | Without the bogie | With the bogie |
 |---|---:|---:|
-| Centre of mass behind the front axle, 300 g load | 28.9 mm | 96.6 mm |
-| Static tipping margin (holding moment / tipping moment) | 2.11 | 5.68 |
-| Load that would tip it at rest | 1118 g | 3757 g |
+| Centre of mass behind the front axle, 300 g load | 29.8 mm | 95.5 mm |
+| Static tipping margin (holding moment / tipping moment) | 2.19 | 5.76 |
+| Load that would tip it at rest | 1177 g | 3816 g |
 
 All Calculated from the CAD (`sim/forklift_check.py`). **Braking** pushes forward at the centre of mass, which is
 high up when the load is raised, and that is why real forklifts brake gently. This one cannot tip on a hard stop:
-lifting the rear wheels needs 16.08 m/s², and the tyres can only grip about 6.87 m/s² before they slide (Calculated).
+lifting the rear wheels needs 16.14 m/s², and the tyres can only grip about 6.87 m/s² before they slide (Calculated).
 
 **Steering instead of skidding.** The base turns like a tank: the left and right wheels run at different speeds and
 the tyres drag sideways. A forklift keeps its front wheels on a fixed axle and steers its rear wheels, so the whole
@@ -56,9 +56,9 @@ and the body pivots about the middle of its front axle. Because nothing scrubs, 
 each with the loaded forklift instead of 7.76 kg·cm as a skid-steer (Calculated).
 
 **Why the rear motors help the servo.** Turning the bogie with its wheels standing still means twisting two rubber
-tyres on the floor: the servo alone would need 9.56 kg·cm, close to its 10.2 kg·cm stall (Supplier-published). So
+tyres on the floor: the servo alone would need 9.72 kg·cm, close to its 10.2 kg·cm stall (Supplier-published). So
 whenever the bogie has to swing, the firmware runs the two rear motors in opposite directions so the wheels roll it
-round. The servo then only sets and holds the angle: 0.65 kg·cm (Calculated). That is also why a stop holds the bogie
+round. The servo then only sets and holds the angle: 0.66 kg·cm (Calculated). That is also why a stop holds the bogie
 exactly where it is: it must not swing while the wheels are braked.
 
 **The laser on the forks.** The mast stands in front of the deck bracket's front laser and blocks it, so with the
@@ -105,7 +105,7 @@ Steering (D-024; sizes of the bought parts are Assumptions from typical listings
 Cables (pre-made, `WIRING.md`): `MOT-RL-FK`, `MOT-RR-FK` (500 mm, replace `MOT-RL` and `MOT-RR`), `SRV-PWR`,
 `SRV-6V`, `I2C-SRV`, the longer `LAS-F` (450 mm, FYP Pro), and the pack's lead to the `PACK` ribbon.
 
-The lift pack weighs 714 g and the steering adds 892 g (CAD). With a 300 g load the robot weighs about 4.30 kg.
+The lift pack weighs 714 g and the steering adds 892 g (CAD). With the control pack (D-025) and a 300 g load the robot weighs about 4.42 kg.
 
 ## 5.3 Build the lift
 
@@ -165,7 +165,7 @@ resistance between the GPIO47 wire and GND at the pack end:
    tighten the coupler set screws on the shaft's flat.
 4. **Lazy-susan bearing.** Its lower plate to the bogie plate (4 M3), centred on the kingpin hole.
 5. **Arm to the rear flange.** Four M3 x 10 bolts into the rear flange's pack grid, nuts inside. The arm's tab sits
-   4.5 mm clear of the power switch (CAD): if it touches the switch, it is in the wrong row of holes.
+   4.5 mm clear of both power switches (CAD): if it touches a switch, it is in the wrong row of holes.
 6. **Bearing to the arm.** The bearing's upper plate to the arm (4 M3). The bogie now turns under the arm.
 7. **Servo on the arm.** Four 8 mm standoffs on the arm, the servo upside down on them, spline through the arm's
    16 mm hole.
@@ -219,7 +219,7 @@ resistance between the GPIO47 wire and GND at the pack end:
 
 **Weight on the rear wheels (no firmware needed, predict then measure).** Robot on a flat table, the 300 g load on
 the lowered forks. The bogie wheels on the kitchen scale, a book of the same height under the front wheels so the
-robot stands level. Predicted rear axle load: **13.04 N, a scale reading of about 1.33 kg** (Calculated, 31 % of the
+robot stands level. Predicted rear axle load: **13.27 N, a scale reading of about 1.35 kg** (Calculated, 31 % of the
 weight). Write your reading and explain the difference in your report.
 
 **Lift (Lift firmware pending: commands from CP-S7):**

@@ -190,7 +190,7 @@ Logic in `rover_steer.h` (host tests `firmware/test/test_rover_steer`, 8 tests);
   scrubs.
 - **Coordinated swing:** the servo moves at 120 deg/s (Assumption). While the bogie is more than 20 deg from where it
   must point, the body waits (front wheels still) and the rear motors roll the bogie round at the servo's rate, so
-  the servo only holds the angle (CP-S3: 0.65 kg·cm instead of 9.57). The body speeds up as the bogie lines up.
+  the servo only holds the angle (CP-S3: 0.66 kg·cm instead of 9.72, with D-025's control pack). The body speeds up as the bogie lines up.
 - **Every move steers:** `go`, `turn`, `vel` (ROS 2) and the planner keep their meaning; `drive()`, `rc` and the
   console `drive` become closed-loop on the steering geometry. `turn` pivots about the front axle, not the body
   centre. Wheel speeds stay under the top speed by slowing the body, never the bogie's roll.

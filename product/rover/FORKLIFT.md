@@ -58,17 +58,17 @@ steers instead of skidding and keeps 4-wheel drive. CAD `cad/rover/build_steerin
 | Quantity | Value | Meaning |
 |---|---:|---|
 | Pack mass | 714 g | mast 35 %, carriage 20 %, rods 20 %; 244 g of it moves up and down (steering adds 892 g) |
-| Robot with forklift, steering and 300 g load | 4.30 kg | |
-| Centre of mass behind the front axle, 300 g load | 96.6 mm | the loaded robot does not tip at rest (28.9 mm without the bogie) |
-| Static tipping margin, 300 g load | 5.68 | restoring moment / tipping moment about the front wheels (2.11 without the bogie) |
-| Largest load before it tips at rest | 3757 g | rated load is 300 g: 12.5x |
-| Braking that lifts the rear wheels, load raised | 16.08 m/s² (1.64 g) | grip allows about 6.9 m/s², so a hard stop **cannot** tip it (4.81 m/s² without the bogie) |
-| Braking that lifts the rear wheels, load down | 19.45 m/s² | also above the grip limit |
-| Axle loads on the flat, load raised | front 29.1 N, rear 13.0 N | 31 % on the bogie |
-| Grip on a 15° ramp, lightest wheel | 5.13 N | each wheel must push 3.03 N: enough |
-| Sideways tipping while turning, worst bogie angle (75°) | 11.17 m/s² | more than grip: the robot slides before it tips at any angle (centre of mass 58.9 mm high) |
-| Servo torque to turn the bogie at standstill, servo alone | 9.56 kg·cm | servo stall 10.2 kg·cm at 6 V (Supplier-published, Cytron 10 kg·cm class): 2.8x a servo's steady limit (a third of stall) |
-| Servo torque with the rear motors rolling the bogie round | 0.65 kg·cm | 0.19x the steady limit: the motors must help (D-024) |
+| Robot with forklift, steering, control pack and 300 g load | 4.42 kg | |
+| Centre of mass behind the front axle, 300 g load | 95.5 mm | the loaded robot does not tip at rest (29.8 mm without the bogie) |
+| Static tipping margin, 300 g load | 5.76 | restoring moment / tipping moment about the front wheels (2.19 without the bogie) |
+| Largest load before it tips at rest | 3816 g | rated load is 300 g: 12.7x |
+| Braking that lifts the rear wheels, load raised | 16.14 m/s² (1.65 g) | grip allows about 6.9 m/s², so a hard stop **cannot** tip it (5.07 m/s² without the bogie) |
+| Braking that lifts the rear wheels, load down | 19.48 m/s² | also above the grip limit |
+| Axle loads on the flat, load raised | front 30.1 N, rear 13.3 N | 31 % on the bogie |
+| Grip on a 15° ramp, lightest wheel | 5.21 N | each wheel must push 3.12 N: enough |
+| Sideways tipping while turning, worst bogie angle (75°) | 11.41 m/s² | more than grip: the robot slides before it tips at any angle (centre of mass 58.0 mm high) |
+| Servo torque to turn the bogie at standstill, servo alone | 9.72 kg·cm | servo stall 10.2 kg·cm at 6 V (Supplier-published, Cytron 10 kg·cm class): 2.9x a servo's steady limit (a third of stall) |
+| Servo torque with the rear motors rolling the bogie round | 0.66 kg·cm | 0.19x the steady limit: the motors must help (D-024) |
 | Lift torque at the screw, 300 g load | 4.86 N·mm | motor stall 212 N·mm (Cytron listing): 43.5x margin |
 | Screw efficiency | 36 % | most of the motor's work goes into thread friction |
 | Self-locking | yes, also well oiled | friction angle 8.8° (5.9° oiled) is more than the 5.2° lead angle: the load stays up with the motor off |
@@ -83,14 +83,14 @@ pack in CP-B3.)
 ## What the forklift firmware must do (for the pack's firmware CP)
 
 1. **Ramp stops while the forks are raised.** With the bogie a hard stop cannot tip the robot: lifting the rear
-   wheels takes 16.08 m/s², more than the tyres grip. In theory stops over at least 0.03 s are enough; ramp normal
+   wheels takes 16.14 m/s², more than the tyres grip. In theory stops over at least 0.03 s are enough; ramp normal
    stops over 0.3 s anyway so a raised load does not slide off the forks. The emergency stop may stay immediate.
 2. Cap the lift motor's average voltage at 6 V, as the base does for the drive motors at 7.2 V.
 3. Stop the lift on the limit loop (GPIO 47 high) and after a 12 s time-out. The motor's stall current (about
    1.6 A, Assumption) is above the driver's 1.5 A rating, so it must never sit stalled.
 4. **Roll the bogie round with the rear motors.** Whenever the bogie angle changes, run the 2 rear motors in
    opposite directions at the speed that turns the bogie at the servo's rate, so the servo only holds the angle
-   (0.65 kg·cm instead of 9.56 kg·cm). Never ask the servo to swing the bogie with the rear motors braked.
+   (0.66 kg·cm instead of 9.72 kg·cm). Never ask the servo to swing the bogie with the rear motors braked.
 5. No speed cap is needed for tipping at any bogie angle; keep the rear wheel speeds on the steering geometry
    (each wheel on its own circle round the turn centre on the front axle line) so they do not fight the servo.
 
@@ -137,7 +137,7 @@ The whole pack (forklift and steering) costs [removed] for 1 kit, [removed] at 1
 
 1. **Why:** the lead screw is a ramp wrapped round a rod: 2 mm of lift per turn gives a large force from a small
    motor, and it is self-locking. Centre of mass and tipping: weigh the robot, find where the load would tip it, and
-   check the prediction (3757 g with the bogie, 1118 g without) by weighing the rear axle load instead of tipping it. Why braking tips a forklift
+   check the prediction (3816 g with the bogie, 1177 g without) by weighing the rear axle load instead of tipping it. Why braking tips a forklift
    (inertia acts at the centre of mass, high up). Why the limit switches are normally closed and in series.
 2. **Build:** mast to the flange (4 M3 bolts); rods and collars; bearing blocks to the carriage (8 M4 bolts); nut
    bracket and nut; screw, coupler, motor; limit switches at the bottom and top of travel; driver on the deck;
@@ -152,8 +152,8 @@ The whole pack (forklift and steering) costs [removed] for 1 kit, [removed] at 1
    wheels and turns about a point on its front axle line, so nothing scrubs (the motors need 3.72 kg·cm
    instead of 7.76). The bogie's angle follows from where the kingpin is going (angle = atan2(-L x w, v)); each wheel
    rolls on its own circle round the turn centre. Why the rear motors roll the bogie round while it swings (servo
-   alone 9.56 kg·cm, near its stall; with help 0.65). The bogie's weight behind the body is a counterweight: compare
-   the tipping margin with and without it (5.68 vs 2.11).
+   alone 9.72 kg·cm, near its stall; with help 0.66). The bogie's weight behind the body is a counterweight: compare
+   the tipping margin with and without it (5.76 vs 2.19).
 6. **Steering build:** rear motors, brackets and wheels off the bottom plate; brackets turned over onto the bogie
    plate on 10 mm standoffs; lazy-susan bearing between bogie and arm; arm to the rear flange (4 M3 bolts, clear of
    the switch); servo on the arm, horn to the bogie on 3 mm spacers; servo board and 6 V module on the arm; set the

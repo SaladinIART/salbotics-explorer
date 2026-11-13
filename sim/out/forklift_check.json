@@ -29,27 +29,27 @@
  "steering_mass_g": 892.0,
  "tipping": {
   "low": {
-   "total_kg": 4.294,
-   "com_x_mm": -21.6,
-   "com_z_mm": 48.7,
-   "com_behind_front_axle_mm": 96.6,
-   "static_margin": 5.68,
-   "max_static_load_g": 3757,
-   "braking_tip_decel_mps2": 19.45,
-   "braking_tip_g": 1.98,
+   "total_kg": 4.42,
+   "com_x_mm": -20.5,
+   "com_z_mm": 48.1,
+   "com_behind_front_axle_mm": 95.5,
+   "static_margin": 5.76,
+   "max_static_load_g": 3816,
+   "braking_tip_decel_mps2": 19.48,
+   "braking_tip_g": 1.99,
    "grip_limited_decel_mps2": 6.87,
    "can_tip_on_hard_stop": false,
    "stop_ramp_needed_s": 0.025
   },
   "high": {
-   "total_kg": 4.294,
-   "com_x_mm": -21.6,
-   "com_z_mm": 58.9,
-   "com_behind_front_axle_mm": 96.6,
-   "static_margin": 5.68,
-   "max_static_load_g": 3757,
-   "braking_tip_decel_mps2": 16.08,
-   "braking_tip_g": 1.64,
+   "total_kg": 4.42,
+   "com_x_mm": -20.5,
+   "com_z_mm": 58.0,
+   "com_behind_front_axle_mm": 95.5,
+   "static_margin": 5.76,
+   "max_static_load_g": 3816,
+   "braking_tip_decel_mps2": 16.14,
+   "braking_tip_g": 1.65,
    "grip_limited_decel_mps2": 6.87,
    "can_tip_on_hard_stop": false,
    "stop_ramp_needed_s": 0.03
@@ -57,182 +57,182 @@
  },
  "tipping_without_steering": {
   "low": {
-   "total_kg": 3.402,
-   "com_x_mm": 46.1,
-   "com_z_mm": 46.0,
-   "com_behind_front_axle_mm": 28.9,
-   "static_margin": 2.11,
-   "max_static_load_g": 1118,
-   "braking_tip_decel_mps2": 6.16,
-   "braking_tip_g": 0.63,
+   "total_kg": 3.527,
+   "com_x_mm": 45.2,
+   "com_z_mm": 45.3,
+   "com_behind_front_axle_mm": 29.8,
+   "static_margin": 2.19,
+   "max_static_load_g": 1177,
+   "braking_tip_decel_mps2": 6.47,
+   "braking_tip_g": 0.66,
    "grip_limited_decel_mps2": 6.87,
    "can_tip_on_hard_stop": true,
-   "stop_ramp_needed_s": 0.08
+   "stop_ramp_needed_s": 0.076
   },
   "high": {
-   "total_kg": 3.402,
-   "com_x_mm": 46.1,
-   "com_z_mm": 58.9,
-   "com_behind_front_axle_mm": 28.9,
-   "static_margin": 2.11,
-   "max_static_load_g": 1118,
-   "braking_tip_decel_mps2": 4.81,
-   "braking_tip_g": 0.49,
+   "total_kg": 3.527,
+   "com_x_mm": 45.2,
+   "com_z_mm": 57.7,
+   "com_behind_front_axle_mm": 29.8,
+   "static_margin": 2.19,
+   "max_static_load_g": 1177,
+   "braking_tip_decel_mps2": 5.07,
+   "braking_tip_g": 0.52,
    "grip_limited_decel_mps2": 6.87,
    "can_tip_on_hard_stop": true,
-   "stop_ramp_needed_s": 0.102
+   "stop_ramp_needed_s": 0.097
   }
  },
  "axle_loads": {
   "low": {
    "flat": {
-    "front_n": 29.08,
-    "rear_n": 13.04,
-    "rear_share": 0.31
+    "front_n": 30.09,
+    "rear_n": 13.27,
+    "rear_share": 0.306
    },
    "ramp_up": {
-    "front_n": 26.39,
-    "rear_n": 14.3,
-    "rear_share": 0.351
+    "front_n": 27.33,
+    "rear_n": 14.54,
+    "rear_share": 0.347
    },
    "ramp_down": {
-    "front_n": 29.79,
-    "rear_n": 10.9,
-    "rear_share": 0.268
+    "front_n": 30.79,
+    "rear_n": 11.08,
+    "rear_share": 0.265
    },
-   "ramp_force_per_wheel_n": 3.03,
-   "lightest_wheel_grip_on_ramp_n": 5.0,
+   "ramp_force_per_wheel_n": 3.12,
+   "lightest_wheel_grip_on_ramp_n": 5.09,
    "ramp_grip_ok": true
   },
   "high": {
    "flat": {
-    "front_n": 29.08,
-    "rear_n": 13.04,
-    "rear_share": 0.31
+    "front_n": 30.09,
+    "rear_n": 13.27,
+    "rear_share": 0.306
    },
    "ramp_up": {
-    "front_n": 26.03,
-    "rear_n": 14.66,
-    "rear_share": 0.36
+    "front_n": 26.98,
+    "rear_n": 14.9,
+    "rear_share": 0.356
    },
    "ramp_down": {
-    "front_n": 30.15,
-    "rear_n": 10.54,
-    "rear_share": 0.259
+    "front_n": 31.15,
+    "rear_n": 10.73,
+    "rear_share": 0.256
    },
-   "ramp_force_per_wheel_n": 3.03,
-   "lightest_wheel_grip_on_ramp_n": 5.13,
+   "ramp_force_per_wheel_n": 3.12,
+   "lightest_wheel_grip_on_ramp_n": 5.21,
    "ramp_grip_ok": true
   }
  },
  "lateral": {
   "low": {
-   "com_height_mm": 48.7,
+   "com_height_mm": 48.1,
    "by_bogie_angle_deg": {
     "0": {
-     "edge_distance_mm": 96.6,
-     "tip_accel_mps2": 19.45,
+     "edge_distance_mm": 95.5,
+     "tip_accel_mps2": 19.48,
      "com_turn_radius_mm": null,
      "speed_limit_mps": 0.49
     },
     "15": {
-     "edge_distance_mm": 96.6,
-     "tip_accel_mps2": 19.45,
+     "edge_distance_mm": 95.5,
+     "tip_accel_mps2": 19.48,
      "com_turn_radius_mm": 1168.0,
      "speed_limit_mps": 0.49
     },
     "30": {
-     "edge_distance_mm": 94.9,
-     "tip_accel_mps2": 19.12,
+     "edge_distance_mm": 95.0,
+     "tip_accel_mps2": 19.38,
      "com_turn_radius_mm": 549.0,
      "speed_limit_mps": 0.49
     },
     "45": {
-     "edge_distance_mm": 87.6,
-     "tip_accel_mps2": 17.64,
-     "com_turn_radius_mm": 327.0,
+     "edge_distance_mm": 87.8,
+     "tip_accel_mps2": 17.91,
+     "com_turn_radius_mm": 326.0,
      "speed_limit_mps": 0.49
     },
     "60": {
-     "edge_distance_mm": 76.7,
-     "tip_accel_mps2": 15.44,
+     "edge_distance_mm": 77.0,
+     "tip_accel_mps2": 15.7,
      "com_turn_radius_mm": 204.0,
      "speed_limit_mps": 0.49
     },
     "75": {
-     "edge_distance_mm": 67.1,
-     "tip_accel_mps2": 13.52,
-     "com_turn_radius_mm": 128.0,
+     "edge_distance_mm": 67.5,
+     "tip_accel_mps2": 13.76,
+     "com_turn_radius_mm": 127.0,
      "speed_limit_mps": 0.49
     },
     "90": {
-     "edge_distance_mm": 74.4,
-     "tip_accel_mps2": 14.98,
-     "com_turn_radius_mm": 97.0,
+     "edge_distance_mm": 74.7,
+     "tip_accel_mps2": 15.23,
+     "com_turn_radius_mm": 95.0,
      "speed_limit_mps": 0.49
     }
    },
-   "worst_tip_accel_mps2": 13.52,
+   "worst_tip_accel_mps2": 13.76,
    "full_speed_up_to_deg": 90
   },
   "high": {
-   "com_height_mm": 58.9,
+   "com_height_mm": 58.0,
    "by_bogie_angle_deg": {
     "0": {
-     "edge_distance_mm": 96.6,
-     "tip_accel_mps2": 16.08,
+     "edge_distance_mm": 95.5,
+     "tip_accel_mps2": 16.14,
      "com_turn_radius_mm": null,
      "speed_limit_mps": 0.49
     },
     "15": {
-     "edge_distance_mm": 96.6,
-     "tip_accel_mps2": 16.08,
+     "edge_distance_mm": 95.5,
+     "tip_accel_mps2": 16.14,
      "com_turn_radius_mm": 1168.0,
      "speed_limit_mps": 0.49
     },
     "30": {
-     "edge_distance_mm": 94.9,
-     "tip_accel_mps2": 15.8,
+     "edge_distance_mm": 95.0,
+     "tip_accel_mps2": 16.06,
      "com_turn_radius_mm": 549.0,
      "speed_limit_mps": 0.49
     },
     "45": {
-     "edge_distance_mm": 87.6,
-     "tip_accel_mps2": 14.58,
-     "com_turn_radius_mm": 327.0,
+     "edge_distance_mm": 87.8,
+     "tip_accel_mps2": 14.84,
+     "com_turn_radius_mm": 326.0,
      "speed_limit_mps": 0.49
     },
     "60": {
-     "edge_distance_mm": 76.7,
-     "tip_accel_mps2": 12.77,
+     "edge_distance_mm": 77.0,
+     "tip_accel_mps2": 13.01,
      "com_turn_radius_mm": 204.0,
      "speed_limit_mps": 0.49
     },
     "75": {
-     "edge_distance_mm": 67.1,
-     "tip_accel_mps2": 11.17,
-     "com_turn_radius_mm": 128.0,
+     "edge_distance_mm": 67.5,
+     "tip_accel_mps2": 11.41,
+     "com_turn_radius_mm": 127.0,
      "speed_limit_mps": 0.49
     },
     "90": {
-     "edge_distance_mm": 74.4,
-     "tip_accel_mps2": 12.38,
-     "com_turn_radius_mm": 97.0,
+     "edge_distance_mm": 74.7,
+     "tip_accel_mps2": 12.62,
+     "com_turn_radius_mm": 95.0,
      "speed_limit_mps": 0.49
     }
    },
-   "worst_tip_accel_mps2": 11.17,
+   "worst_tip_accel_mps2": 11.41,
    "full_speed_up_to_deg": 90
   }
  },
  "steering_servo": {
-  "rear_wheel_load_n": 6.52,
-  "servo_alone_nm": 0.937,
-  "servo_alone_kgcm": 9.56,
-  "motors_helping_nm": 0.063,
-  "motors_helping_kgcm": 0.65,
+  "rear_wheel_load_n": 6.63,
+  "servo_alone_nm": 0.954,
+  "servo_alone_kgcm": 9.72,
+  "motors_helping_nm": 0.065,
+  "motors_helping_kgcm": 0.66,
   "servo_stall_kgcm": 10.2,
-  "alone_over_usable": 2.81,
+  "alone_over_usable": 2.86,
   "helped_over_usable": 0.19,
   "alone_ok": false,
   "helped_ok": true
@@ -257,7 +257,7 @@
   "Hard stops cannot tip the loaded robot (grip limits the deceleration first).",
   "Cap the lift motor's average voltage at 6 V (it is a 6 V motor on the 8.4 V battery bus).",
   "Stop the lift motor on either limit switch (both in series, normally closed, on one pin) and after a time-out of about 11.6 s: the stall current is above the driver's rating.",
-  "Steering: no speed cap is needed for tipping at any bogie angle (worst case 11.17 m/s^2 to tip, more than the 6.87 m/s^2 the tyres can grip): the robot slides before it tips.",
-  "Steering: turn the rear motors in opposite directions whenever the bogie angle changes, so the wheels roll round (servo load 0.65 kg.cm instead of 9.56 kg.cm dragging them)."
+  "Steering: no speed cap is needed for tipping at any bogie angle (worst case 11.41 m/s^2 to tip, more than the 6.87 m/s^2 the tyres can grip): the robot slides before it tips.",
+  "Steering: turn the rear motors in opposite directions whenever the bogie angle changes, so the wheels roll round (servo load 0.66 kg.cm instead of 9.72 kg.cm dragging them)."
  ]
 }

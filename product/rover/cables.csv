@@ -3,8 +3,8 @@ BAT,300,18,BAT+,red,J1 battery plug (right edge),BAT+,protection board P+ / P-,P
 BAT,300,18,BAT-,black,J1 battery plug (right edge),BAT-,protection board P+ / P-,P-
 SW,350,18,BAT_FUSED,red,J2 switch terminal,IN,rocker switch (rear flange),switch terminal 1
 SW,350,18,VMOT_SW,"red, white tag",J2 switch terminal,OUT,rocker switch (rear flange),switch terminal 2
-CTRL,500,20,CTRL_IN,red,J20 control pack terminal,VIN,control protection board P- and the control switch (rear flange),control switch terminal 2
-CTRL,500,20,GND,black,J20 control pack terminal,GND,control protection board P- and the control switch (rear flange),control protection board P-
+CTRL,500,18,CTRL_IN,red,J20 control pack terminal,VIN,control protection board P- and the control switch (rear flange),control switch terminal 2
+CTRL,500,18,GND,black,J20 control pack terminal,GND,control protection board P- and the control switch (rear flange),control protection board P-
 PWR-L,200,18,VB+,red,J3 driver supply,VB+,left MDD3A VB+ / VB- terminals,VB+
 PWR-L,200,18,VB-,black,J3 driver supply,VB-,left MDD3A VB+ / VB- terminals,VB-
 PWR-R,200,18,VB+,red,J4 driver supply,VB+,right MDD3A VB+ / VB- terminals,VB+
@@ -43,10 +43,10 @@ MOT-RR,300,24,A,yellow,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M
 MOT-RR,300,24,B,green,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B),B,RR motor's 6-pin plug,C2
 MOT-RR,300,24,M2A,red,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B),MDD3A M2A,RR motor's 6-pin plug,M1
 MOT-RR,300,24,M2B,white,J12 JST-XH 4P (encoder) + 2 ferrules (right MDD3A M2A / M2B),MDD3A M2B,RR motor's 6-pin plug,M2
-IMU,200,26,GND,black,J13 JST-XH 4P,GND,GY-521 header (VCC GND SCL SDA ...),GND
-IMU,200,26,3V3,red,J13 JST-XH 4P,3V3,GY-521 header (VCC GND SCL SDA ...),VCC
-IMU,200,26,SDA,blue,J13 JST-XH 4P,SDA,GY-521 header (VCC GND SCL SDA ...),SDA
-IMU,200,26,SCL,yellow,J13 JST-XH 4P,SCL,GY-521 header (VCC GND SCL SDA ...),SCL
+IMU,250,26,GND,black,J13 JST-XH 4P,GND,GY-521 header (VCC GND SCL SDA ...),GND
+IMU,250,26,3V3,red,J13 JST-XH 4P,3V3,GY-521 header (VCC GND SCL SDA ...),VCC
+IMU,250,26,SDA,blue,J13 JST-XH 4P,SDA,GY-521 header (VCC GND SCL SDA ...),SDA
+IMU,250,26,SCL,yellow,J13 JST-XH 4P,SCL,GY-521 header (VCC GND SCL SDA ...),SCL
 LAS-FL,150,26,GND,black,J15 JST-XH 5P,GND,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",GND
 LAS-FL,150,26,3V3,red,J15 JST-XH 5P,3V3,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",VIN
 LAS-FL,150,26,SDA,blue,J15 JST-XH 5P,SDA,"VL53L0X header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours)",SDA

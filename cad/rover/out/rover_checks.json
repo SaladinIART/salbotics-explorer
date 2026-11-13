@@ -71,20 +71,20 @@
     "bracket_RR": 1
   },
   "mass_g": {
-    "steel_parts": 1449.2,
-    "plate": 748.8,
+    "steel_parts": 1445.6,
+    "plate": 745.2,
     "deck": 560.1,
     "bracket_each": 35.1,
     "hardware": 124.2,
-    "robot_cad": 2382.4,
-    "robot_sizing": 2382.8,
-    "robot_diff_pct": -0.0
+    "robot_cad": 2507.8,
+    "robot_sizing": 2514.8,
+    "robot_diff_pct": -0.3
   },
   "mass_within_10pct": true,
   "com_mm": [
-    -3.4,
-    -1.1,
-    36.3
+    -2.3,
+    0.5,
+    35.8
   ],
   "com_within_10pct": true,
   "hardware_counts": {

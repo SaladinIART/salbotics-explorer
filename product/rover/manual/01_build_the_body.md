@@ -116,7 +116,7 @@ Do each check and write down what you see. "Expected" comes from the CAD (Calcul
 | Nothing loose | wiggle each bracket and each wheel | no movement at the feet; the wheel has no side play on the coupler |
 | Mass | kitchen scale | about 1.45 kg (1.30 to 1.60 kg) |
 
-The mass comes from the CAD: plate 749 g, 4 brackets 140 g, 4 motors 380 g, 4 wheels 140 g, about 20 g of bolts and
+The mass comes from the CAD: plate 745 g, 4 brackets 140 g, 4 motors 380 g, 4 wheels 140 g, about 20 g of bolts and
 washers, plus 4 couplers that are not in the CAD (Assumption: about 6 g each, 24 g). The motor and wheel masses
 are seller figures (Assumption).
 

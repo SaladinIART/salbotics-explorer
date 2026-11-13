@@ -268,7 +268,7 @@ def build():
     e, b = SPEC["electronics"], SPEC["battery"]
     so = SPEC["two_deck"]["board_standoff_mm"]
     pcb = 1.6
-    # Bottom plate: battery, protection board, power switch (CP-R1) and the IMU near the centre (CP-P5)
+    # Bottom plate: battery, protection board, power switch (CP-R1) and the IMU (CP-P5; under the carrier, D-025)
     kit.add("battery_holder", box(-38.5, -52.0, ZP, 77.0, 41.0, 21.0), 4,
             mass_g=b["series"] * b["cell_mass_g"] + b["holder_mass_g"],
             kind="2 x 18650 holder (cells bought locally)")
@@ -276,6 +276,17 @@ def build():
             kind="Battery protection board")
     kit.add("switch", box(-HX + T, -40.0 - 9.5, 37.0 - 6.5, 15.0, 19.0, 13.0), 4,
             mass_g=e["protection"]["mass_g"] * 0.5, kind="Power switch")
+    # D-025 (CP-B3): the control pack, the same holder and protection board, and its own switch
+    cb = SPEC["control_battery"]
+    hx_, hy_ = cb["holder_xy_mm"]
+    kit.add("control_holder", box(hx_, hy_, ZP, 41.0, 77.0, 21.0), 4,
+            mass_g=b["series"] * b["cell_mass_g"] + b["holder_mass_g"],
+            kind="2 x 18650 holder (cells bought locally)")
+    bx_, by_ = cb["bms_xy_mm"]
+    kit.add("control_bms", box(bx_, by_, ZP, 45.0, 16.0, 4.0), 4, mass_g=cb["bms_mass_g"],
+            kind="Battery protection board")
+    kit.add("control_switch", box(-HX + T, cb["switch_y_mm"] - 9.5, 37.0 - 6.5, 15.0, 19.0, 13.0), 4,
+            mass_g=cb["switch_mass_g"], kind="Power switch")
     imu = SPEC["imu_mount"]
     hx0, hx1 = imu["holes_x_mm"]
     hy = imu["holes_y_mm"]

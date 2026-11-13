@@ -32,10 +32,14 @@ def test_standoff_counts_follow_the_new_mounts():
     assert SPEC["electronics"]["fasteners_g"] == CHECKS["mass_g"]["hardware"]
 
 
-def test_imu_sits_near_the_centre_on_one_grid_hole_and_one_slot():
+def test_imu_sits_under_the_carrier_on_one_grid_hole_and_one_slot():
     imu = SPEC["imu_mount"]
     x0, x1 = imu["holes_x_mm"]
-    assert abs(x0) <= 20 and abs(imu["holes_y_mm"]) <= 20 and abs(x1) <= 20
+    # D-025 (CP-B3): moved from the centre to free the slot for the control pack; still within 45 mm of the centre
+    # line and under the carrier (x -105..55), clear of both battery holders
+    assert -45 <= x0 < x1 <= 0 and abs(imu["holes_y_mm"]) <= 20
+    cb = SPEC["control_battery"]
+    assert x1 + imu["hole_inset_mm"] < cb["holder_xy_mm"][0]
     plate = FT.plate_features(SPEC)
     assert any(f["what"] == "grid M3" and (f["x"], f["y"]) == (x0, imu["holes_y_mm"]) for f in plate)
     slot = next(f for f in plate if f["what"] == "IMU M3 slot")

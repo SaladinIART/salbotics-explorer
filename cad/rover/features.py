@@ -67,10 +67,12 @@ def plate_features(spec=SPEC) -> list[dict]:
         for k in range(-3, 4):
             y = g["pitch"] * k
             for z in (28.0, 46.0):
-                if face == "flange_R" and abs(y + 40.0) < 1:
+                if face == "flange_R" and abs(abs(y) - 40.0) < 1:     # the two switches (D-025)
                     continue
                 f.append({"face": face, "kind": "circle", "y": y, "z": z, "d": M3, "what": "pack grid M3"})
-    f.append({"face": "flange_R", "kind": "rect", "y": -40.0, "z": 37.0, "w": 19.0, "h": 13.0, "what": "power switch"})
+    f.append({"face": "flange_R", "kind": "rect", "y": -40.0, "z": 37.0, "w": 19.0, "h": 13.0, "what": "motor switch"})
+    f.append({"face": "flange_R", "kind": "rect", "y": 40.0, "z": 37.0, "w": 19.0, "h": 13.0,
+              "what": "control switch"})                                     # D-025: second pack
     imu = spec.get("imu_mount")
     if imu:                                  # CP-P5: first IMU hole is a grid hole, the second a slot along x
         x0, x1 = imu["holes_x_mm"]
