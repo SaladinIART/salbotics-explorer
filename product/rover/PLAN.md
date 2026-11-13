@@ -629,8 +629,18 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
   a safe stop; host tests.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 90k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-13). `firmware/lib/rover_core/src/rover_steer.h`: bogie angle from (v, w) (atan2 of the
+  kingpin's motion; +-90 deg = pivot about the front axle), wheel speeds on the steering geometry (rear wheels
+  carry the bogie's own turn rate, so the rear motors roll it round), SteerController (120 deg/s servo rate, body
+  waits while the bogie is over 20 deg off, top-speed scaling of the body only, hold() on stops), servo pulse and
+  PCA9685 register plan (50 Hz prescale 121). `rover_odom.h`: steered mode (front wheels, true track, centre's
+  sideways move about the front axle). `rover_config.h`: geometry from the CAD, servo figures as Assumptions.
+  `SalboticsRobot`: finds the PCA9685 on J14 at start-up; moves, `vel`, `drive()`/`rc` all run through the
+  steering; servo board lost for 0.1 s = stop and refuse; `hasSteering()`, `steeringAngle()`, `status` shows the
+  bogie. 8 host tests in `test_rover_steer` (all 179 native tests pass; `test_limits` needed a re-run after a
+  one-off build error); `pio run -e rover` builds (RAM 15.1 %, flash 16.2 %). `FIRMWARE.md` section; 288 Python
+  tests pass. Bench (CP-9): trim the servo centre and check its direction.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-S5: Forklift pack documents and page
 - Goal: bring the forklift pack's documents, costs and the landing page up to the steered design.

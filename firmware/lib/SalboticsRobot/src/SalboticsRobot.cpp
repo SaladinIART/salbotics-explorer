@@ -3,6 +3,9 @@
 // Rover base (D-021) CP-7: drive, encoders, battery guard, serial test console and self-test.
 // CP-P6 (D-023): wheel speed PID, odometry with the IMU's gyro, go / turn / square moves, laser sensors and the
 // obstacle stop. The closed-loop logic is in lib/rover_core (rover_speed.h, rover_odom.h, rover_motion.h, rover_tof.h).
+// CP-S4 (D-024): forklift steering bogie. When a PCA9685 servo board answers on J14 at start-up, every closed-loop
+// path (moves, vel, and drive()/rc turned closed-loop) goes through SteerController (rover_steer.h): 4 wheel speeds
+// on the steering geometry plus the servo angle; the rear motors roll the bogie round while it swings.
 // CP-P7: Wi-Fi phone dashboard (web_server.cpp, rover_web.h). Phones send console lines; one phone drives at a time,
 // any phone can STOP; a phone's drive lines are `rc` lines, so a lost link stops the robot within 300 ms.
 // Board: ESP32-S3-DevKitC-1 N16R8, USB cable in the "COM" (UART) port, 115200 baud. Build: pio run -e rover
@@ -33,6 +36,7 @@
 #include "rover_line.h"
 #include "rover_motion.h"
 #include "rover_selftest.h"
+#include "rover_steer.h"
 #include "rover_tof.h"
 #include "rover_web.h"
 #include "web_server.h"
@@ -89,6 +93,12 @@ Odometry g_odo;
 GyroBias g_gbias;
 MotionPlanner g_plan;
 WheelSpeedPid g_pid[kWheels];
+// Forklift steering bogie (D-024): found at start-up when a PCA9685 answers on J14
+bool g_steer_ok = false;
+bool g_steer_fault = false;            // the servo board stopped answering: no motion until restart
+int g_servo_fails = 0;
+uint16_t g_servo_counts = 0xFFFF;      // last pulse written (only changes are sent)
+SteerController g_steer;
 bool g_imu_ok = false;
 float g_gyro = 0.0f;                   // bias-corrected yaw rate, rad/s
 int g_square_left = 0;                 // square: moves still to queue (go, turn, go, turn, ...)
@@ -218,6 +228,7 @@ void all_stop(const char* why) {
   g_plan.stop();
   g_square_left = 0;
   for (WheelSpeedPid& p : g_pid) p.reset();
+  g_steer.hold();                      // the bogie stays exactly where it is
   if (why) note("STOP: %s", why);
   for (int w = 0; w < kWheels; ++w) {
     g_target_v[w] = 0.0f;
@@ -232,6 +243,7 @@ void print_status() {
   for (int w = 0; w < kWheels; ++w) Serial.printf(" %s %ld", wheel_code(w), (long)g_counts[w]);
   Serial.print(" | rpm");
   for (int w = 0; w < kWheels; ++w) Serial.printf(" %s %.0f", wheel_code(w), g_rpm[w]);
+  if (g_steer_ok) Serial.printf(" | bogie %.0f deg%s", deg(g_steer.angle()), g_steer_fault ? " (servo board lost)" : "");
   Serial.printf(" | %.0f counts/turn | %s\n", g_cpr, g_test.running() ? "self-test" : (g_guard.allowed(millis()) ? "moving" : "idle"));
 }
 
@@ -260,6 +272,45 @@ bool i2c_read(uint8_t addr, uint8_t reg, uint8_t* buf, int n) {
   if (Wire.requestFrom((int)addr, n) != n) return false;
   for (int i = 0; i < n; ++i) buf[i] = (uint8_t)Wire.read();
   return true;
+}
+
+// --- Forklift steering bogie (D-024, CP-S4): PCA9685 servo board on carrier plug J14 ---
+void servo_write(float theta) {
+  const uint16_t n = pca9685::us_to_counts(servo_us(theta), kServoHz);
+  if (n == g_servo_counts || g_steer_fault) return;
+  uint8_t b[4];
+  pca9685::channel_bytes(n, b);
+  Wire.beginTransmission(kServoBoardAddr);
+  Wire.write(pca9685::channel_reg(kSteerServoChannel));
+  Wire.write(b, 4);
+  if (Wire.endTransmission() == 0) {
+    g_servo_counts = n;
+    g_servo_fails = 0;
+  } else if (++g_servo_fails >= 5) {   // 5 scans (0.1 s) without the board: the bogie is no longer steered
+    g_steer_fault = true;
+  }
+}
+
+void steer_setup() {
+  Wire.beginTransmission(kServoBoardAddr);
+  if (Wire.endTransmission() != 0) return;   // no forklift steering: skid steering as before
+  const pca9685::RegWrite* p = pca9685::init_plan(kServoHz);
+  for (int i = 0; i < pca9685::kInitWrites; ++i) {
+    if (!i2c_write8(kServoBoardAddr, p[i].reg, p[i].val)) return;
+    if (i == pca9685::kInitWrites - 2) delay(1);   // the oscillator needs 0.5 ms before the restart
+  }
+  g_steer_ok = true;
+  g_steer.reset(0.0f);
+  g_odo.set_steered(true);
+  servo_write(0.0f);
+  Serial.println("Forklift steering found (servo board on J14): bogie straight, the rear wheels steer.");
+}
+
+// Body twist -> 4 wheel speeds on the steering geometry -> per-wheel PID volts
+void steer_volts(float v, float w, float dt_s, float volts[kWheels]) {
+  float mps[kWheels];
+  g_steer.step(v, w, dt_s, mps);
+  for (int i = 0; i < kWheels; ++i) volts[i] = g_pid[i].step(mps_to_rpm(mps[i]), g_rpm[i], dt_s);
 }
 
 void imu_setup() {
@@ -542,9 +593,15 @@ void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
       return;
     }
   }
-  for (int w = 0; w < kWheels; ++w) {
-    const float target = mps_to_rpm(is_left(w) ? o.left_mps : o.right_mps);
-    volts[w] = g_pid[w].step(target, g_rpm[w], dt_s);
+  if (g_steer_ok) {                    // forklift: the same move, driven on the steering geometry
+    float v, w;
+    wheels_to_twist(o.left_mps, o.right_mps, &v, &w);
+    steer_volts(v, w, dt_s, volts);
+  } else {
+    for (int w = 0; w < kWheels; ++w) {
+      const float target = mps_to_rpm(is_left(w) ? o.left_mps : o.right_mps);
+      volts[w] = g_pid[w].step(target, g_rpm[w], dt_s);
+    }
   }
   g_guard.command(now, kMoveHoldMs);
 }
@@ -962,9 +1019,13 @@ void scan(uint32_t now, float dt_s) {
           beep(2, 100);
         }
       }
-      float l, r;
-      twist_to_wheels(g_vel_v, g_vel_w, &l, &r);
-      for (int w = 0; w < kWheels; ++w) move_v[w] = g_pid[w].step(mps_to_rpm(is_left(w) ? l : r), g_rpm[w], dt_s);
+      if (g_steer_ok) {
+        steer_volts(g_vel_v, g_vel_w, dt_s, move_v);
+      } else {
+        float l, r;
+        twist_to_wheels(g_vel_v, g_vel_w, &l, &r);
+        for (int w = 0; w < kWheels; ++w) move_v[w] = g_pid[w].step(mps_to_rpm(is_left(w) ? l : r), g_rpm[w], dt_s);
+      }
     }
     // Open-loop drive / rc forward: the obstacle stop applies too (FYP Pro)
     if (!closed && g_obstacle_on && any_tof() && g_guard.allowed(now) && g_line_mode == LineMode::kOff &&
@@ -985,8 +1046,29 @@ void scan(uint32_t now, float dt_s) {
         all_stop(nullptr);
       }
     }
-    if (moving)
+    if (moving && g_steer_ok && !closed) {
+      // forklift: drive() / rc / console drive become closed-loop on the steering geometry (left and right
+      // percent -> wheel speeds -> body twist)
+      float v, w;
+      const float k = max_wheel_mps() / kMotorMaxVolts;
+      wheels_to_twist(g_target_v[kFL] * k, g_target_v[kFR] * k, &v, &w);
+      steer_volts(v, w, dt_s, volts);
+    } else if (moving) {
       for (int w = 0; w < kWheels; ++w) volts[w] = closed && (g_plan.active() || g_vel) ? move_v[w] : g_target_v[w];
+    }
+  }
+
+  // 3b. Steering: write the servo; if its board stops answering, nothing may move (the bogie is not steered)
+  if (g_steer_ok) {
+    servo_write(g_steer.angle());
+    if (g_steer_fault) {
+      if (g_guard.allowed(now) || g_test.running()) {
+        g_test.abort();
+        all_stop("steering servo board not answering (J14): check the cable, then restart");
+        beep(3, 150);
+      }
+      for (int w = 0; w < kWheels; ++w) volts[w] = 0.0f;
+    }
   }
 
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it
@@ -1050,6 +1132,7 @@ void core_setup() {
   line_setup();
   imu_setup();
   tof_setup();
+  steer_setup();
   uint8_t mac[6] = {};
   esp_efuse_mac_get_default(mac);
   char pass[kPassLen + 1];
@@ -1202,6 +1285,8 @@ int SalboticsRobot::distance(int laser) const {
 bool SalboticsRobot::hasLasers() const { return any_tof(); }
 bool SalboticsRobot::hasImu() const { return g_imu_ok; }
 bool SalboticsRobot::hasLinePack() const { return g_line_present; }
+bool SalboticsRobot::hasSteering() const { return g_steer_ok; }
+float SalboticsRobot::steeringAngle() const { return g_steer_ok ? deg(g_steer.angle()) : 0.0f; }
 bool SalboticsRobot::lineSeen() const {
   float mm;
   return line_reading(&mm);

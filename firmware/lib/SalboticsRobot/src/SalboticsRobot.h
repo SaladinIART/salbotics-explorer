@@ -68,6 +68,9 @@ class SalboticsRobot {
   bool hasLasers() const;
   bool hasImu() const;
   bool hasLinePack() const;
+  // ---- forklift steering (forklift pack: the rear wheels sit on a bogie that a servo turns) ----
+  bool hasSteering() const;            // the steering servo board answered at start-up
+  float steeringAngle() const;         // bogie angle in degrees, + = left; 0 = straight (0 without steering)
 
   // ---- settings and output ----
   void obstacleStop(bool on);          // the laser stop on forward moves (on at start)

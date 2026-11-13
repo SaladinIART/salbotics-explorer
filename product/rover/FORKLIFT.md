@@ -90,6 +90,8 @@ point turn: the motors must give 4.42 kg·cm; the chosen motor gives about 8.3 (
    (0.65 kg·cm instead of 9.57 kg·cm). Never ask the servo to swing the bogie with the rear motors braked.
 5. No speed cap is needed for tipping at any bogie angle; keep the rear wheel speeds on the steering geometry
    (each wheel on its own circle round the turn centre on the front axle line) so they do not fight the servo.
+
+Rules 4 and 5 are in the firmware (CP-S4, `rover_steer.h`; see `FIRMWARE.md`, "Forklift steering").
 4. Home at start: lower until the bottom limit opens, then count lift time (no encoder on the N20).
 
 ## Parts cost (per pack)

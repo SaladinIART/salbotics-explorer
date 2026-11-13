@@ -16,6 +16,10 @@ your program's moves are paused until someone types `resume` in the Serial Monit
 
 All functions, with units and what they return: [`src/SalboticsRobot.h`](src/SalboticsRobot.h).
 
+With the forklift pack the rear wheels sit on a steered bogie: the same moves (`go`, `turn`, `drive`) steer instead
+of skidding, `turn` pivots about the front axle, and `robot.hasSteering()` / `robot.steeringAngle()` tell your
+program the bogie is there and where it points.
+
 ## Examples
 
 | Example | What it shows | Kit |

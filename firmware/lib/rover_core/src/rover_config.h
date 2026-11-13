@@ -84,6 +84,22 @@ constexpr float kStopTimeS = 0.4f;             // ...plus the distance covered i
 constexpr uint8_t kImuAddr = 0x68;             // MPU6050 (GY-521), AD0 low
 constexpr float kImuYawSign = 1.0f;            // +1: chip up (CAD). -1 if the IMU is mounted upside down
 
+// --- Forklift steering bogie (D-024, CP-S4) ---
+// Geometry Calculated from the CAD (cad/rover/out/steering_checks.json); servo figures are Assumptions (typical
+// MG996R listing): trim kServoCentreUs and check kSteerServoSign on the bench (CP-9).
+constexpr float kFrontAxleXM = 0.075f;         // front axle ahead of the body centre (rover.json axle_x_mm)
+constexpr float kSteerWheelbaseM = 0.312f;     // front axle to the bogie's kingpin (CP-S2 CAD)
+constexpr float kBogieTrackM = 0.200f;         // bogie wheels, centre to centre (same as the body's track)
+constexpr float kSteerMaxDeg = 90.0f;          // bogie swing each way (CP-S2: clear of body and arm)
+constexpr float kSteerRateDegS = 120.0f;       // Assumption: well under the servo's no-load 350 deg/s
+constexpr float kSteerAlignDeg = 20.0f;        // bogie this far off its angle: the body waits for it
+constexpr uint8_t kServoBoardAddr = 0x40;      // PCA9685 on carrier plug J14 (default address)
+constexpr uint8_t kSteerServoChannel = 0;
+constexpr float kServoHz = 50.0f;
+constexpr float kServoCentreUs = 1500.0f;      // Assumption: bogie straight
+constexpr float kServoUsPerDeg = 2000.0f / 180.0f;   // Assumption: 500-2500 us for 180 deg
+constexpr float kSteerServoSign = 1.0f;        // +1: a longer pulse turns the bogie left; -1 if it turns right
+
 // --- Control loop and safety ---
 constexpr uint32_t kTickMs = 20;           // 50 Hz scan
 constexpr float kRampVoltsPerS = 14.4f;    // 0 to full 7.2 V in 0.5 s (soft start)

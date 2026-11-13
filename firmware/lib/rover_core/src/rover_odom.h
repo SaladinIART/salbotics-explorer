@@ -49,6 +49,11 @@ class GyroBias {
 
 class Odometry {
  public:
+  // Forklift steering bogie (D-024): the front axle does not skid any more, so the turn comes from the 2 front
+  // wheels over the true track, and the body centre (kFrontAxleXM behind the front axle) also slides sideways
+  // when the robot turns about its front axle.
+  void set_steered(bool on) { steered_ = on; }
+  bool steered() const { return steered_; }
   void reset(const Pose& p = Pose()) {
     pose_ = p;
     have_prev_ = false;
@@ -67,14 +72,15 @@ class Odometry {
       d[w] = (float)(counts[w] - prev_[w]) * m_per_count;
       prev_[w] = counts[w];
     }
-    const float dl = 0.5f * (d[kFL] + d[kRL]);
-    const float dr = 0.5f * (d[kFR] + d[kRR]);
+    const float dl = steered_ ? d[kFL] : 0.5f * (d[kFL] + d[kRL]);
+    const float dr = steered_ ? d[kFR] : 0.5f * (d[kFR] + d[kRR]);
     const float ds = 0.5f * (dl + dr);
-    const float dth_enc = (dr - dl) / (kTrackM * kSkidTrackFactor);
+    const float dth_enc = (dr - dl) / (steered_ ? kTrackM : kTrackM * kSkidTrackFactor);
     const float dth = gyro_ok ? kGyroWeight * gyro * dt_s + (1.0f - kGyroWeight) * dth_enc : dth_enc;
+    const float side = steered_ ? -kFrontAxleXM * dth : 0.0f;   // centre's sideways move (front-axle pivot)
     const float mid = pose_.th + 0.5f * dth;
-    pose_.x += ds * cosf(mid);
-    pose_.y += ds * sinf(mid);
+    pose_.x += ds * cosf(mid) - side * sinf(mid);
+    pose_.y += ds * sinf(mid) + side * cosf(mid);
     pose_.th += dth;
     last_v_ = dt_s > 0 ? ds / dt_s : 0.0f;
   }
@@ -85,6 +91,7 @@ class Odometry {
   Pose pose_;
   int32_t prev_[kWheels] = {};
   bool have_prev_ = false;
+  bool steered_ = false;
   float last_v_ = 0.0f;
 };
 

@@ -176,3 +176,29 @@ robot), the obstacle-stop switch, and **Download log.csv**: the last 10 minutes 
 LineFollow, DataLog, Dashboard; CI builds every one (`firmware/tools/build_examples.py`). A person's STOP pauses
 the student program until `resume`, so a `loop()` that keeps calling `drive()` cannot restart the robot.
 
+
+## Forklift steering (CP-S4, D-024)
+
+Logic in `rover_steer.h` (host tests `firmware/test/test_rover_steer`, 8 tests); wired into the library in
+`SalboticsRobot.cpp`. At start-up the robot looks for the forklift pack's PCA9685 servo board on carrier plug J14
+(I2C 0x40). If it answers, the console says "Forklift steering found" and the robot steers instead of skidding:
+
+- **Kinematics:** the front wheels are a fixed axle, so the robot turns about a point on the front axle line. For a
+  forward speed v and turn rate w the bogie points along the kingpin's motion (angle = atan2(-312 mm x w, v));
+  v = 0 gives +-90 deg, a pivot about the front axle's centre. The 2 front wheels run at v -+ w x 100 mm, the 2
+  bogie wheels at the kingpin's speed along the bogie -+ (w + the bogie's own turn rate) x 100 mm, so no wheel
+  scrubs.
+- **Coordinated swing:** the servo moves at 120 deg/s (Assumption). While the bogie is more than 20 deg from where it
+  must point, the body waits (front wheels still) and the rear motors roll the bogie round at the servo's rate, so
+  the servo only holds the angle (CP-S3: 0.65 kg·cm instead of 9.57). The body speeds up as the bogie lines up.
+- **Every move steers:** `go`, `turn`, `vel` (ROS 2) and the planner keep their meaning; `drive()`, `rc` and the
+  console `drive` become closed-loop on the steering geometry. `turn` pivots about the front axle, not the body
+  centre. Wheel speeds stay under the top speed by slowing the body, never the bogie's roll.
+- **Odometry:** from the 2 front wheels over the real 200 mm track (no skid factor) plus the gyro; the body centre
+  also slides sideways when the robot pivots about its front axle.
+- **Safe stops:** any stop holds the bogie exactly where it is (it must not swing while the wheels are braked). If
+  the servo board stops answering for 0.1 s, the robot stops and refuses to move until it is restarted.
+- **Start-up:** the servo centres the bogie at power-on, dragging the tyres once: straighten the bogie by hand
+  before switching on. Bench checks (CP-9): trim `kServoCentreUs` for a straight bogie and check `kSteerServoSign`
+  (a longer pulse must turn the bogie left); both are Assumptions in `rover_config.h`.
+- Student library: `robot.hasSteering()`, `robot.steeringAngle()`; `status` prints the bogie angle.
