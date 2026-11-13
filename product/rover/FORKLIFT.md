@@ -33,6 +33,25 @@ Concept only: nothing is bought or built. CAD `cad/rover/build_forklift.py` (che
   pack parts, 52.5 mm from the wheels, the nut 1.5 mm below the coupler at full lift, every hole at least 6 mm from
   a bend and 4 mm from an edge (the CP-2 rules).
 
+## Steering bogie (D-024, CAD from CP-S2; sums, firmware and costs follow in CP-S3 to CP-S5)
+
+![Forklift steering bogie](manual/img/steering_bogie.png)
+
+The forklift pack moves the 2 rear motors and wheels off the bottom plate onto a bogie behind the body, so the robot
+steers instead of skidding and keeps 4-wheel drive. CAD `cad/rover/build_steering.py`, checks in
+`cad/rover/out/steering_checks.json` (Calculated from the CAD; bought-part sizes are Assumptions):
+
+- **Arm:** bent 2 mm steel, 4 bolts into the rear flange grid (4.5 mm clear of the power switch), reaching 178 mm
+  back. It carries a 4 in lazy-susan bearing, the servo, the PCA9685 servo board (on J14) and the 6 V servo module
+  (fed from J19).
+- **Bogie:** a 104 x 168 mm plate under the bearing; the 2 rear brackets hang under it turned over, on 10 mm
+  standoffs, so the axle stays at 32.5 mm. Kingpin 237 mm behind the centre; wheelbase 312 mm (was 150 mm).
+- **Swing:** +/-90 deg, checked every 5 deg: no overlaps, at least 4 mm from the body and the arm; ground
+  clearance 13 mm; motor cables pass through the bearing's centre.
+- **Size and mass:** the robot is 180 mm longer with the bogie straight (238 mm at 90 deg). The steering parts add
+  about 880 g (arm 406 g, bogie plate 269 g), most of it behind the rear axle line: CP-S3 checks drive torque and
+  tipping with it (it also counterweights the load).
+
 ## Numbers (Calculated from the CAD; inputs in `sim/forklift_check.py` ASSUMPTIONS)
 
 | Quantity | Value | Meaning |

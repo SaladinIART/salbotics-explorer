@@ -33,7 +33,10 @@ COLOURS = {"Bottom plate": "#6b7a86", "Top deck": "#8796a1", "Motor bracket": "#
            "ADS1115 converter": "#6a3d9a",
            "Mast": "#4f7fa8", "Fork carriage": "#d35400", "Nut bracket": "#7d8b96", "8 mm guide rod": "#b8bec6",
            "SC8UU bearing block": "#9aa3ad", "T8 lead screw, 2 mm lead": "#8d6e63", "T8 lead nut": "#c99a2e",
-           "3-8 mm flexible coupler": "#607d8b", "N20 lift motor": "#2c7a4b", "M3 brass standoff": "#c99a2e", "M3": "#c4c9cf"}
+           "3-8 mm flexible coupler": "#607d8b", "N20 lift motor": "#2c7a4b", "M3 brass standoff": "#c99a2e", "M3": "#c4c9cf",
+           "Steering arm": "#d35400", "Bogie plate": "#4f7fa8", "Lazy-susan bearing": "#9aa3ad",
+           "Steering servo (MG996R class)": "#222222", "Servo horn": "#eeeeee", "PCA9685 servo board": "#1f4e9a",
+           "6 V servo supply (LM2596)": "#2a4f9a"}
 
 # (file, stage, title, view, [(part name, label)])
 STEPS = [
@@ -87,8 +90,17 @@ PACKS = {
           ("lead_nut", "T8 lead nut on the nut bracket"),
           ("fork_laser", "FYP Pro: front laser sensor moves onto the forks")]),
     ]),
+    "steering": ("steering.FCStd", "steering_parts_map.json", [
+        ("steering_bogie.png", 9, "Forklift steering (D-024): rear motors on a turning bogie", "rear_iso",
+         [("steer_arm", "steel arm: 4 bolts into the rear flange grid"),
+          ("steer_servo", "servo on 4 x 8 mm standoffs, spline down"),
+          ("bearing_upper", "lazy-susan bearing between arm and bogie"),
+          ("bogie_plate", "bogie plate"), ("bogie_bracket_RL", "rear bracket, turned over, on 10 mm standoffs"),
+          ("bogie_motor_RR", "rear motors keep driving"), ("bogie_wheel_RL", "turns +/-90 deg"),
+          ("pca9685", "PCA9685 servo board (I2C, J14)"), ("servo_6v", "6 V servo supply (from J19)")]),
+    ]),
 }
-VIEWS = {"iso": (35.0, 28.0), "under": (35.0, -38.0), "top_iso": (20.0, 55.0), "detail": (-60.0, 12.0)}
+VIEWS = {"iso": (35.0, 28.0), "rear_iso": (145.0, 28.0), "under": (35.0, -38.0), "top_iso": (20.0, 55.0), "detail": (-60.0, 12.0)}
 
 
 # ---------------------------------------------------------------- step 1: FreeCAD

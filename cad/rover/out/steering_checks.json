@@ -1,0 +1,72 @@
+{
+ "kingpin_x_mm": -237,
+ "rear_axle_moved_mm": -162.0,
+ "swing_radius_mm": 117.6,
+ "tab_bolts_on_flange_grid": true,
+ "tab_clear_of_switch_mm": 4.5,
+ "overlaps_straight_mm3": {},
+ "overlaps_new_static_mm3": {},
+ "overlaps_within_bogie_mm3": {},
+ "swing_clashes": {},
+ "swing_min_gap_to_body_and_arm_mm": 4.0,
+ "swing_min_gap_angle_deg": -90,
+ "wheel_to_arm_gap_mm": 4.0,
+ "ground_clearance_mm": 13.0,
+ "cable_path": {
+  "arm": {
+   "outer_radius_mm": 28.0,
+   "inside_opening": true
+  },
+  "plate": {
+   "outer_radius_mm": 30.0,
+   "inside_opening": true
+  }
+ },
+ "servo_spline_face_z_mm": 72.0,
+ "horn_to_arm_gap_mm": 2.5,
+ "geometry": {
+  "wheelbase_mm": 312.0,
+  "front_x_mm": 235.0,
+  "rear_x_straight_mm": -292.0,
+  "rear_x_at_90deg_mm": -350.0,
+  "length_straight_mm": 527.0,
+  "longer_than_before_straight_mm": 180.0,
+  "longer_than_before_at_90deg_mm": 238.0,
+  "arm_reach_behind_flange_mm": 178.0
+ },
+ "flats": {
+  "steer_arm": {
+   "flat_mm": [
+    225.3,
+    126.7
+   ],
+   "holes": 22,
+   "min_hole_to_bend_mm": 6.4,
+   "min_hole_to_edge_mm": 4.4,
+   "flat_mass_g": 378.9,
+   "ok": true
+  },
+  "bogie_plate": {
+   "flat_mm": [
+    104.0,
+    168.0
+   ],
+   "holes": 12,
+   "min_hole_to_edge_mm": 7.4,
+   "min_web_between_holes_mm": 5.4,
+   "ok": true
+  }
+ },
+ "mass_g": {
+  "steer_arm": 405.6,
+  "bogie_plate": 269.4,
+  "lazy_susan": 95.0,
+  "servo": 55.0,
+  "horn": 4.0,
+  "pca9685": 9.0,
+  "servo_6v_module": 12.0,
+  "standoffs_bolts_wires": 30.0,
+  "added_total": 880.0
+ },
+ "all_pass": true
+}

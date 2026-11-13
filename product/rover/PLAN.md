@@ -590,8 +590,19 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
   length and wheelbase recorded; manual picture.
 - Recommended model: opus-5-5 high
 - Token estimate: about 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-13). `cad/rover/build_steering.py` on `forklift.FCStd`: arm (tab on rear flange grid
+  holes (+/-20, 28/46), 4.5 mm clear of the switch; top plate z 69-71, 110 mm wide, side flanges up, reaches 178 mm
+  back), 4 in lazy susan (z 61-69), bogie plate 104 x 168 mm (z 59-61), rear brackets turned over about the axle
+  on 10 mm standoffs, servo on 8 mm standoffs with a 16 mm spline hole, horn on 3 mm spacers, PCA9685 and 6 V
+  module on the arm. Kingpin x = -237 (wheel corners 117.6 mm out clear the tab by 5 mm); wheelbase 312 mm.
+  Checks (all pass): no overlaps straight or every 5 deg across +/-90 deg, min gap 4.0 mm to body and arm,
+  wheel-to-arm 4.0 mm, ground clearance 13 mm, cable holes inside the 60 mm bearing opening, flats pass (arm
+  225.3 x 126.7 mm, hole-to-bend 6.4 mm; plate 104 x 168 mm). Robot 180 mm longer straight, 238 mm at 90 deg
+  (D-024 guessed about 220). Added mass about 880 g (arm 406 g, plate 269 g, Assumptions for bought parts): CP-S3
+  must check drive torque and tipping with it. Picture `manual/img/steering_bogie.png` in `FORKLIFT.md`; DXFs in
+  `out/quote/` beside the forklift's (the pack is quoted with them later). 5 tests in `test_rover_steering.py`;
+  286 pass.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-S3: Steering sums
 - Goal: check tipping, drive torque and servo torque with the bogie.

@@ -111,3 +111,12 @@ overlap, every beam clear of the base for 300 mm, hole rules and flat mass (`out
 `out/quote/laser_bracket_flat.dxf` and `laser_bracket.step`. With the forklift fitted its mast blocks the front
 beam and stands 0.4 mm from the front sensor (recorded in the checks), so that sensor moves onto the fork carriage
 (`build_forklift.py`: `fork_laser`, beam checked clear at both fork heights). Picture: `render_steps.py dump laser` then `draw laser`.
+
+`build_steering.py` (FreeCAD, CP-S2, D-024) builds the forklift's steered rear bogie on `out/forklift.FCStd`: a bent
+2 mm steel arm on 4 rear flange grid holes (clear of the power switch) carries a 4 in lazy-susan bearing; under it
+the bogie plate holds the 2 rear motor brackets turned over (axle height unchanged) on 10 mm standoffs, with the
+rear motors and wheels. An MG996R-class servo on the arm turns the bogie through its horn. It checks overlaps
+straight and every 5 deg across +/-90 deg, the gap to the body and arm, the cable path through the bearing, ground
+clearance and the flat patterns (`out/steering_checks.json`, `out/quote/steer_arm_flat.dxf`,
+`bogie_plate_flat.dxf`). Bought-part sizes (servo, horn, bearing, boards) are Assumptions. Picture:
+`render_steps.py dump steering` then `draw steering`.

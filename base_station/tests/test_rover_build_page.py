@@ -22,7 +22,7 @@ def test_every_stage_and_cable_is_on_the_page():
 def test_pictures_are_embedded_and_all_step_pictures_used():
     used = {p for pics in M.STAGE_PICS.values() for p in pics}
     step_pics = {p.name for p in (ROOT / "product" / "rover" / "manual" / "img").glob("*.png")} - {
-        "line_pack.png", "forklift_pack.png"}                      # packs have their own chapters
+        "line_pack.png", "forklift_pack.png", "steering_bogie.png"}  # packs have their own chapters
     assert used == step_pics
     assert PAGE.count("data:image/png;base64,") == len([p for pics in M.STAGE_PICS.values() for p in pics])
 

@@ -1,0 +1,1312 @@
+{
+"bottom_plate": {
+"stage": 1,
+"kind": "Bottom plate",
+"joint": null
+},
+"top_deck": {
+"stage": 5,
+"kind": "Top deck",
+"joint": null
+},
+"bracket_FL": {
+"stage": 1,
+"kind": "Motor bracket",
+"joint": null
+},
+"foot_FL_a_flatwasher": {
+"stage": 1,
+"kind": "M3 flat washer",
+"joint": "foot_FL_a"
+},
+"foot_FL_a_springwasher": {
+"stage": 1,
+"kind": "M3 spring washer",
+"joint": "foot_FL_a"
+},
+"foot_FL_a_bolt": {
+"stage": 1,
+"kind": "M3 hex bolt x 10 mm",
+"joint": "foot_FL_a"
+},
+"foot_FL_a_top_flatwasher": {
+"stage": 1,
+"kind": "M3 flat washer",
+"joint": "foot_FL_a"
+},
+"foot_FL_a_top_springwasher": {
+"stage": 1,
+"kind": "M3 spring washer",
+"joint": "foot_FL_a"
+},
+"foot_FL_a_top_nut": {
+"stage": 1,
+"kind": "M3 hex nut",
+"joint": "foot_FL_a"
+},
+"foot_FL_b_flatwasher": {
+"stage": 1,
+"kind": "M3 flat washer",
+"joint": "foot_FL_b"
+},
+"foot_FL_b_springwasher": {
+"stage": 1,
+"kind": "M3 spring washer",
+"joint": "foot_FL_b"
+},
+"foot_FL_b_bolt": {
+"stage": 1,
+"kind": "M3 hex bolt x 10 mm",
+"joint": "foot_FL_b"
+},
+"foot_FL_b_top_flatwasher": {
+"stage": 1,
+"kind": "M3 flat washer",
+"joint": "foot_FL_b"
+},
+"foot_FL_b_top_springwasher": {
+"stage": 1,
+"kind": "M3 spring washer",
+"joint": "foot_FL_b"
+},
+"foot_FL_b_top_nut": {
+"stage": 1,
+"kind": "M3 hex nut",
+"joint": "foot_FL_b"
+},
+"motor_FL": {
+"stage": 2,
+"kind": "Geared motor with encoder",
+"joint": null
+},
+"motorscrew_FL_a_flatwasher": {
+"stage": 2,
+"kind": "M3 flat washer",
+"joint": "motorscrew_FL_a"
+},
+"motorscrew_FL_a_springwasher": {
+"stage": 2,
+"kind": "M3 spring washer",
+"joint": "motorscrew_FL_a"
+},
+"motorscrew_FL_a_bolt": {
+"stage": 2,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "motorscrew_FL_a"
+},
+"motorscrew_FL_b_flatwasher": {
+"stage": 2,
+"kind": "M3 flat washer",
+"joint": "motorscrew_FL_b"
+},
+"motorscrew_FL_b_springwasher": {
+"stage": 2,
+"kind": "M3 spring washer",
+"joint": "motorscrew_FL_b"
+},
+"motorscrew_FL_b_bolt": {
+"stage": 2,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "motorscrew_FL_b"
+},
+"motor_FL_shaft": {
+"stage": 2,
+"kind": "motor shaft",
+"joint": null
+},
+"wheel_FL": {
+"stage": 3,
+"kind": "65 mm wheel",
+"joint": null
+},
+"bracket_FR": {
+"stage": 1,
+"kind": "Motor bracket",
+"joint": null
+},
+"foot_FR_a_flatwasher": {
+"stage": 1,
+"kind": "M3 flat washer",
+"joint": "foot_FR_a"
+},
+"foot_FR_a_springwasher": {
+"stage": 1,
+"kind": "M3 spring washer",
+"joint": "foot_FR_a"
+},
+"foot_FR_a_bolt": {
+"stage": 1,
+"kind": "M3 hex bolt x 10 mm",
+"joint": "foot_FR_a"
+},
+"foot_FR_a_top_flatwasher": {
+"stage": 1,
+"kind": "M3 flat washer",
+"joint": "foot_FR_a"
+},
+"foot_FR_a_top_springwasher": {
+"stage": 1,
+"kind": "M3 spring washer",
+"joint": "foot_FR_a"
+},
+"foot_FR_a_top_nut": {
+"stage": 1,
+"kind": "M3 hex nut",
+"joint": "foot_FR_a"
+},
+"foot_FR_b_flatwasher": {
+"stage": 1,
+"kind": "M3 flat washer",
+"joint": "foot_FR_b"
+},
+"foot_FR_b_springwasher": {
+"stage": 1,
+"kind": "M3 spring washer",
+"joint": "foot_FR_b"
+},
+"foot_FR_b_bolt": {
+"stage": 1,
+"kind": "M3 hex bolt x 10 mm",
+"joint": "foot_FR_b"
+},
+"foot_FR_b_top_flatwasher": {
+"stage": 1,
+"kind": "M3 flat washer",
+"joint": "foot_FR_b"
+},
+"foot_FR_b_top_springwasher": {
+"stage": 1,
+"kind": "M3 spring washer",
+"joint": "foot_FR_b"
+},
+"foot_FR_b_top_nut": {
+"stage": 1,
+"kind": "M3 hex nut",
+"joint": "foot_FR_b"
+},
+"motor_FR": {
+"stage": 2,
+"kind": "Geared motor with encoder",
+"joint": null
+},
+"motorscrew_FR_a_flatwasher": {
+"stage": 2,
+"kind": "M3 flat washer",
+"joint": "motorscrew_FR_a"
+},
+"motorscrew_FR_a_springwasher": {
+"stage": 2,
+"kind": "M3 spring washer",
+"joint": "motorscrew_FR_a"
+},
+"motorscrew_FR_a_bolt": {
+"stage": 2,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "motorscrew_FR_a"
+},
+"motorscrew_FR_b_flatwasher": {
+"stage": 2,
+"kind": "M3 flat washer",
+"joint": "motorscrew_FR_b"
+},
+"motorscrew_FR_b_springwasher": {
+"stage": 2,
+"kind": "M3 spring washer",
+"joint": "motorscrew_FR_b"
+},
+"motorscrew_FR_b_bolt": {
+"stage": 2,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "motorscrew_FR_b"
+},
+"motor_FR_shaft": {
+"stage": 2,
+"kind": "motor shaft",
+"joint": null
+},
+"wheel_FR": {
+"stage": 3,
+"kind": "65 mm wheel",
+"joint": null
+},
+"battery_holder": {
+"stage": 4,
+"kind": "2 x 18650 holder (cells bought locally)",
+"joint": null
+},
+"bms": {
+"stage": 4,
+"kind": "Battery protection board",
+"joint": null
+},
+"switch": {
+"stage": 4,
+"kind": "Power switch",
+"joint": null
+},
+"imu": {
+"stage": 4,
+"kind": "IMU (GY-521 MPU6050)",
+"joint": null
+},
+"imu_0_standoff": {
+"stage": 4,
+"kind": "M3 brass standoff 5 mm",
+"joint": "imu_0"
+},
+"imu_0_lower_flatwasher": {
+"stage": 4,
+"kind": "M3 flat washer",
+"joint": "imu_0"
+},
+"imu_0_lower_springwasher": {
+"stage": 4,
+"kind": "M3 spring washer",
+"joint": "imu_0"
+},
+"imu_0_lower_nut": {
+"stage": 4,
+"kind": "M3 hex nut",
+"joint": "imu_0"
+},
+"imu_0_upper_flatwasher": {
+"stage": 4,
+"kind": "M3 flat washer",
+"joint": "imu_0"
+},
+"imu_0_upper_springwasher": {
+"stage": 4,
+"kind": "M3 spring washer",
+"joint": "imu_0"
+},
+"imu_0_upper_bolt": {
+"stage": 4,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "imu_0"
+},
+"imu_1_standoff": {
+"stage": 4,
+"kind": "M3 brass standoff 5 mm",
+"joint": "imu_1"
+},
+"imu_1_lower_flatwasher": {
+"stage": 4,
+"kind": "M3 flat washer",
+"joint": "imu_1"
+},
+"imu_1_lower_springwasher": {
+"stage": 4,
+"kind": "M3 spring washer",
+"joint": "imu_1"
+},
+"imu_1_lower_nut": {
+"stage": 4,
+"kind": "M3 hex nut",
+"joint": "imu_1"
+},
+"imu_1_upper_flatwasher": {
+"stage": 4,
+"kind": "M3 flat washer",
+"joint": "imu_1"
+},
+"imu_1_upper_springwasher": {
+"stage": 4,
+"kind": "M3 spring washer",
+"joint": "imu_1"
+},
+"imu_1_upper_bolt": {
+"stage": 4,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "imu_1"
+},
+"column_0_standoff": {
+"stage": 5,
+"kind": "M3 brass standoff 40 mm",
+"joint": "column_0"
+},
+"column_0_lower_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_0"
+},
+"column_0_lower_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_0"
+},
+"column_0_lower_nut": {
+"stage": 5,
+"kind": "M3 hex nut",
+"joint": "column_0"
+},
+"column_0_upper_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_0"
+},
+"column_0_upper_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_0"
+},
+"column_0_upper_bolt": {
+"stage": 5,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "column_0"
+},
+"column_1_standoff": {
+"stage": 5,
+"kind": "M3 brass standoff 40 mm",
+"joint": "column_1"
+},
+"column_1_lower_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_1"
+},
+"column_1_lower_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_1"
+},
+"column_1_lower_nut": {
+"stage": 5,
+"kind": "M3 hex nut",
+"joint": "column_1"
+},
+"column_1_upper_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_1"
+},
+"column_1_upper_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_1"
+},
+"column_1_upper_bolt": {
+"stage": 5,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "column_1"
+},
+"column_2_standoff": {
+"stage": 5,
+"kind": "M3 brass standoff 40 mm",
+"joint": "column_2"
+},
+"column_2_lower_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_2"
+},
+"column_2_lower_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_2"
+},
+"column_2_lower_nut": {
+"stage": 5,
+"kind": "M3 hex nut",
+"joint": "column_2"
+},
+"column_2_upper_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_2"
+},
+"column_2_upper_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_2"
+},
+"column_2_upper_bolt": {
+"stage": 5,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "column_2"
+},
+"column_3_standoff": {
+"stage": 5,
+"kind": "M3 brass standoff 40 mm",
+"joint": "column_3"
+},
+"column_3_lower_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_3"
+},
+"column_3_lower_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_3"
+},
+"column_3_lower_nut": {
+"stage": 5,
+"kind": "M3 hex nut",
+"joint": "column_3"
+},
+"column_3_upper_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_3"
+},
+"column_3_upper_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_3"
+},
+"column_3_upper_bolt": {
+"stage": 5,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "column_3"
+},
+"column_4_standoff": {
+"stage": 5,
+"kind": "M3 brass standoff 40 mm",
+"joint": "column_4"
+},
+"column_4_lower_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_4"
+},
+"column_4_lower_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_4"
+},
+"column_4_lower_nut": {
+"stage": 5,
+"kind": "M3 hex nut",
+"joint": "column_4"
+},
+"column_4_upper_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_4"
+},
+"column_4_upper_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_4"
+},
+"column_4_upper_bolt": {
+"stage": 5,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "column_4"
+},
+"column_5_standoff": {
+"stage": 5,
+"kind": "M3 brass standoff 40 mm",
+"joint": "column_5"
+},
+"column_5_lower_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_5"
+},
+"column_5_lower_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_5"
+},
+"column_5_lower_nut": {
+"stage": 5,
+"kind": "M3 hex nut",
+"joint": "column_5"
+},
+"column_5_upper_flatwasher": {
+"stage": 5,
+"kind": "M3 flat washer",
+"joint": "column_5"
+},
+"column_5_upper_springwasher": {
+"stage": 5,
+"kind": "M3 spring washer",
+"joint": "column_5"
+},
+"column_5_upper_bolt": {
+"stage": 5,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "column_5"
+},
+"carrier_pcb": {
+"stage": 6,
+"kind": "Carrier PCB rev 1",
+"joint": null
+},
+"mdd3a_L_0_standoff": {
+"stage": 6,
+"kind": "M3 brass standoff 10 mm",
+"joint": "mdd3a_L_0"
+},
+"mdd3a_L_0_lower_flatwasher": {
+"stage": 6,
+"kind": "M3 flat washer",
+"joint": "mdd3a_L_0"
+},
+"mdd3a_L_0_lower_springwasher": {
+"stage": 6,
+"kind": "M3 spring washer",
+"joint": "mdd3a_L_0"
+},
+"mdd3a_L_0_lower_nut": {
+"stage": 6,
+"kind": "M3 hex nut",
+"joint": "mdd3a_L_0"
+},
+"mdd3a_L_0_upper_flatwasher": {
+"stage": 8,
+"kind": "M3 flat washer",
+"joint": "mdd3a_L_0"
+},
+"mdd3a_L_0_upper_springwasher": {
+"stage": 8,
+"kind": "M3 spring washer",
+"joint": "mdd3a_L_0"
+},
+"mdd3a_L_0_upper_bolt": {
+"stage": 8,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "mdd3a_L_0"
+},
+"mdd3a_L_1_standoff": {
+"stage": 6,
+"kind": "M3 brass standoff 10 mm",
+"joint": "mdd3a_L_1"
+},
+"mdd3a_L_1_lower_flatwasher": {
+"stage": 6,
+"kind": "M3 flat washer",
+"joint": "mdd3a_L_1"
+},
+"mdd3a_L_1_lower_springwasher": {
+"stage": 6,
+"kind": "M3 spring washer",
+"joint": "mdd3a_L_1"
+},
+"mdd3a_L_1_lower_nut": {
+"stage": 6,
+"kind": "M3 hex nut",
+"joint": "mdd3a_L_1"
+},
+"mdd3a_L_1_upper_flatwasher": {
+"stage": 8,
+"kind": "M3 flat washer",
+"joint": "mdd3a_L_1"
+},
+"mdd3a_L_1_upper_springwasher": {
+"stage": 8,
+"kind": "M3 spring washer",
+"joint": "mdd3a_L_1"
+},
+"mdd3a_L_1_upper_bolt": {
+"stage": 8,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "mdd3a_L_1"
+},
+"mdd3a_L_2_standoff": {
+"stage": 6,
+"kind": "M3 brass standoff 10 mm",
+"joint": "mdd3a_L_2"
+},
+"mdd3a_L_2_lower_flatwasher": {
+"stage": 6,
+"kind": "M3 flat washer",
+"joint": "mdd3a_L_2"
+},
+"mdd3a_L_2_lower_springwasher": {
+"stage": 6,
+"kind": "M3 spring washer",
+"joint": "mdd3a_L_2"
+},
+"mdd3a_L_2_lower_nut": {
+"stage": 6,
+"kind": "M3 hex nut",
+"joint": "mdd3a_L_2"
+},
+"mdd3a_L_2_upper_flatwasher": {
+"stage": 8,
+"kind": "M3 flat washer",
+"joint": "mdd3a_L_2"
+},
+"mdd3a_L_2_upper_springwasher": {
+"stage": 8,
+"kind": "M3 spring washer",
+"joint": "mdd3a_L_2"
+},
+"mdd3a_L_2_upper_bolt": {
+"stage": 8,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "mdd3a_L_2"
+},
+"mdd3a_L_3_standoff": {
+"stage": 6,
+"kind": "M3 brass standoff 10 mm",
+"joint": "mdd3a_L_3"
+},
+"mdd3a_L_3_lower_flatwasher": {
+"stage": 6,
+"kind": "M3 flat washer",
+"joint": "mdd3a_L_3"
+},
+"mdd3a_L_3_lower_springwasher": {
+"stage": 6,
+"kind": "M3 spring washer",
+"joint": "mdd3a_L_3"
+},
+"mdd3a_L_3_lower_nut": {
+"stage": 6,
+"kind": "M3 hex nut",
+"joint": "mdd3a_L_3"
+},
+"mdd3a_L_3_upper_flatwasher": {
+"stage": 8,
+"kind": "M3 flat washer",
+"joint": "mdd3a_L_3"
+},
+"mdd3a_L_3_upper_springwasher": {
+"stage": 8,
+"kind": "M3 spring washer",
+"joint": "mdd3a_L_3"
+},
+"mdd3a_L_3_upper_bolt": {
+"stage": 8,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "mdd3a_L_3"
+},
+"mdd3a_R_0_standoff": {
+"stage": 6,
+"kind": "M3 brass standoff 10 mm",
+"joint": "mdd3a_R_0"
+},
+"mdd3a_R_0_lower_flatwasher": {
+"stage": 6,
+"kind": "M3 flat washer",
+"joint": "mdd3a_R_0"
+},
+"mdd3a_R_0_lower_springwasher": {
+"stage": 6,
+"kind": "M3 spring washer",
+"joint": "mdd3a_R_0"
+},
+"mdd3a_R_0_lower_nut": {
+"stage": 6,
+"kind": "M3 hex nut",
+"joint": "mdd3a_R_0"
+},
+"mdd3a_R_0_upper_flatwasher": {
+"stage": 8,
+"kind": "M3 flat washer",
+"joint": "mdd3a_R_0"
+},
+"mdd3a_R_0_upper_springwasher": {
+"stage": 8,
+"kind": "M3 spring washer",
+"joint": "mdd3a_R_0"
+},
+"mdd3a_R_0_upper_bolt": {
+"stage": 8,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "mdd3a_R_0"
+},
+"mdd3a_R_1_standoff": {
+"stage": 6,
+"kind": "M3 brass standoff 10 mm",
+"joint": "mdd3a_R_1"
+},
+"mdd3a_R_1_lower_flatwasher": {
+"stage": 6,
+"kind": "M3 flat washer",
+"joint": "mdd3a_R_1"
+},
+"mdd3a_R_1_lower_springwasher": {
+"stage": 6,
+"kind": "M3 spring washer",
+"joint": "mdd3a_R_1"
+},
+"mdd3a_R_1_lower_nut": {
+"stage": 6,
+"kind": "M3 hex nut",
+"joint": "mdd3a_R_1"
+},
+"mdd3a_R_1_upper_flatwasher": {
+"stage": 8,
+"kind": "M3 flat washer",
+"joint": "mdd3a_R_1"
+},
+"mdd3a_R_1_upper_springwasher": {
+"stage": 8,
+"kind": "M3 spring washer",
+"joint": "mdd3a_R_1"
+},
+"mdd3a_R_1_upper_bolt": {
+"stage": 8,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "mdd3a_R_1"
+},
+"mdd3a_R_2_standoff": {
+"stage": 6,
+"kind": "M3 brass standoff 10 mm",
+"joint": "mdd3a_R_2"
+},
+"mdd3a_R_2_lower_flatwasher": {
+"stage": 6,
+"kind": "M3 flat washer",
+"joint": "mdd3a_R_2"
+},
+"mdd3a_R_2_lower_springwasher": {
+"stage": 6,
+"kind": "M3 spring washer",
+"joint": "mdd3a_R_2"
+},
+"mdd3a_R_2_lower_nut": {
+"stage": 6,
+"kind": "M3 hex nut",
+"joint": "mdd3a_R_2"
+},
+"mdd3a_R_2_upper_flatwasher": {
+"stage": 8,
+"kind": "M3 flat washer",
+"joint": "mdd3a_R_2"
+},
+"mdd3a_R_2_upper_springwasher": {
+"stage": 8,
+"kind": "M3 spring washer",
+"joint": "mdd3a_R_2"
+},
+"mdd3a_R_2_upper_bolt": {
+"stage": 8,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "mdd3a_R_2"
+},
+"mdd3a_R_3_standoff": {
+"stage": 6,
+"kind": "M3 brass standoff 10 mm",
+"joint": "mdd3a_R_3"
+},
+"mdd3a_R_3_lower_flatwasher": {
+"stage": 6,
+"kind": "M3 flat washer",
+"joint": "mdd3a_R_3"
+},
+"mdd3a_R_3_lower_springwasher": {
+"stage": 6,
+"kind": "M3 spring washer",
+"joint": "mdd3a_R_3"
+},
+"mdd3a_R_3_lower_nut": {
+"stage": 6,
+"kind": "M3 hex nut",
+"joint": "mdd3a_R_3"
+},
+"mdd3a_R_3_upper_flatwasher": {
+"stage": 8,
+"kind": "M3 flat washer",
+"joint": "mdd3a_R_3"
+},
+"mdd3a_R_3_upper_springwasher": {
+"stage": 8,
+"kind": "M3 spring washer",
+"joint": "mdd3a_R_3"
+},
+"mdd3a_R_3_upper_bolt": {
+"stage": 8,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "mdd3a_R_3"
+},
+"carrier_0_standoff": {
+"stage": 7,
+"kind": "M3 brass standoff 6 mm",
+"joint": "carrier_0"
+},
+"carrier_0_lower_flatwasher": {
+"stage": 7,
+"kind": "M3 flat washer",
+"joint": "carrier_0"
+},
+"carrier_0_lower_springwasher": {
+"stage": 7,
+"kind": "M3 spring washer",
+"joint": "carrier_0"
+},
+"carrier_0_lower_nut": {
+"stage": 7,
+"kind": "M3 hex nut",
+"joint": "carrier_0"
+},
+"carrier_0_upper_flatwasher": {
+"stage": 7,
+"kind": "M3 flat washer",
+"joint": "carrier_0"
+},
+"carrier_0_upper_springwasher": {
+"stage": 7,
+"kind": "M3 spring washer",
+"joint": "carrier_0"
+},
+"carrier_0_upper_bolt": {
+"stage": 7,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "carrier_0"
+},
+"carrier_1_standoff": {
+"stage": 7,
+"kind": "M3 brass standoff 6 mm",
+"joint": "carrier_1"
+},
+"carrier_1_lower_flatwasher": {
+"stage": 7,
+"kind": "M3 flat washer",
+"joint": "carrier_1"
+},
+"carrier_1_lower_springwasher": {
+"stage": 7,
+"kind": "M3 spring washer",
+"joint": "carrier_1"
+},
+"carrier_1_lower_nut": {
+"stage": 7,
+"kind": "M3 hex nut",
+"joint": "carrier_1"
+},
+"carrier_1_upper_flatwasher": {
+"stage": 7,
+"kind": "M3 flat washer",
+"joint": "carrier_1"
+},
+"carrier_1_upper_springwasher": {
+"stage": 7,
+"kind": "M3 spring washer",
+"joint": "carrier_1"
+},
+"carrier_1_upper_bolt": {
+"stage": 7,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "carrier_1"
+},
+"carrier_2_standoff": {
+"stage": 7,
+"kind": "M3 brass standoff 6 mm",
+"joint": "carrier_2"
+},
+"carrier_2_lower_flatwasher": {
+"stage": 7,
+"kind": "M3 flat washer",
+"joint": "carrier_2"
+},
+"carrier_2_lower_springwasher": {
+"stage": 7,
+"kind": "M3 spring washer",
+"joint": "carrier_2"
+},
+"carrier_2_lower_nut": {
+"stage": 7,
+"kind": "M3 hex nut",
+"joint": "carrier_2"
+},
+"carrier_2_upper_flatwasher": {
+"stage": 7,
+"kind": "M3 flat washer",
+"joint": "carrier_2"
+},
+"carrier_2_upper_springwasher": {
+"stage": 7,
+"kind": "M3 spring washer",
+"joint": "carrier_2"
+},
+"carrier_2_upper_bolt": {
+"stage": 7,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "carrier_2"
+},
+"carrier_3_standoff": {
+"stage": 7,
+"kind": "M3 brass standoff 6 mm",
+"joint": "carrier_3"
+},
+"carrier_3_lower_flatwasher": {
+"stage": 7,
+"kind": "M3 flat washer",
+"joint": "carrier_3"
+},
+"carrier_3_lower_springwasher": {
+"stage": 7,
+"kind": "M3 spring washer",
+"joint": "carrier_3"
+},
+"carrier_3_lower_nut": {
+"stage": 7,
+"kind": "M3 hex nut",
+"joint": "carrier_3"
+},
+"carrier_3_upper_flatwasher": {
+"stage": 7,
+"kind": "M3 flat washer",
+"joint": "carrier_3"
+},
+"carrier_3_upper_springwasher": {
+"stage": 7,
+"kind": "M3 spring washer",
+"joint": "carrier_3"
+},
+"carrier_3_upper_bolt": {
+"stage": 7,
+"kind": "M3 hex bolt x 8 mm",
+"joint": "carrier_3"
+},
+"driver_L": {
+"stage": 8,
+"kind": "Motor driver (MDD3A)",
+"joint": null
+},
+"driver_R": {
+"stage": 8,
+"kind": "Motor driver (MDD3A)",
+"joint": null
+},
+"devkit_sockets": {
+"stage": 7,
+"kind": "ESP32 sockets (on the carrier)",
+"joint": null
+},
+"esp32_s3": {
+"stage": 8,
+"kind": "ESP32-S3 board",
+"joint": null
+},
+"regulator_5v": {
+"stage": 8,
+"kind": "5 V regulator",
+"joint": null
+},
+"mast": {
+"stage": 9,
+"kind": "Mast",
+"joint": null
+},
+"rod_L": {
+"stage": 9,
+"kind": "8 mm guide rod",
+"joint": null
+},
+"rod_R": {
+"stage": 9,
+"kind": "8 mm guide rod",
+"joint": null
+},
+"carriage": {
+"stage": 9,
+"kind": "Fork carriage",
+"joint": null
+},
+"bearing_L": {
+"stage": 9,
+"kind": "SC8UU bearing block",
+"joint": null
+},
+"bearing_R": {
+"stage": 9,
+"kind": "SC8UU bearing block",
+"joint": null
+},
+"nut_bracket": {
+"stage": 9,
+"kind": "Nut bracket",
+"joint": null
+},
+"lead_nut": {
+"stage": 9,
+"kind": "T8 lead nut",
+"joint": null
+},
+"lead_screw": {
+"stage": 9,
+"kind": "T8 lead screw, 2 mm lead",
+"joint": null
+},
+"coupler": {
+"stage": 9,
+"kind": "3-8 mm flexible coupler",
+"joint": null
+},
+"lift_motor": {
+"stage": 9,
+"kind": "N20 lift motor",
+"joint": null
+},
+"fork_laser": {
+"stage": 9,
+"kind": "VL53L0X laser sensor",
+"joint": null
+},
+"fork_laser_bolt_0": {
+"stage": 9,
+"kind": "M3 x 10 bolt, nut, washer",
+"joint": null
+},
+"fork_laser_bolt_1": {
+"stage": 9,
+"kind": "M3 x 10 bolt, nut, washer",
+"joint": null
+},
+"steer_arm": {
+"stage": 9,
+"kind": "Steering arm",
+"joint": null
+},
+"bearing_upper": {
+"stage": 9,
+"kind": "Lazy-susan bearing",
+"joint": null
+},
+"steer_servo": {
+"stage": 9,
+"kind": "Steering servo (MG996R class)",
+"joint": null
+},
+"servo_standoff_0": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"servo_standoff_1": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"servo_standoff_2": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"servo_standoff_3": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"pca9685": {
+"stage": 9,
+"kind": "PCA9685 servo board",
+"joint": null
+},
+"pca9685_standoffs": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"servo_6v": {
+"stage": 9,
+"kind": "6 V servo supply (LM2596)",
+"joint": null
+},
+"servo_6v_standoffs": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"arm_bolt_0": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"arm_bolt_1": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"arm_bolt_2": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"arm_bolt_3": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"bogie_bracket_RL": {
+"stage": 9,
+"kind": "Motor bracket",
+"joint": null
+},
+"bogie_motor_RL": {
+"stage": 9,
+"kind": "Geared motor with encoder",
+"joint": null
+},
+"bogie_motorscrew_RL_a_flatwasher": {
+"stage": 9,
+"kind": "M3 flat washer",
+"joint": null
+},
+"bogie_motorscrew_RL_a_springwasher": {
+"stage": 9,
+"kind": "M3 spring washer",
+"joint": null
+},
+"bogie_motorscrew_RL_a_bolt": {
+"stage": 9,
+"kind": "M3 hex bolt x 8 mm",
+"joint": null
+},
+"bogie_motorscrew_RL_b_flatwasher": {
+"stage": 9,
+"kind": "M3 flat washer",
+"joint": null
+},
+"bogie_motorscrew_RL_b_springwasher": {
+"stage": 9,
+"kind": "M3 spring washer",
+"joint": null
+},
+"bogie_motorscrew_RL_b_bolt": {
+"stage": 9,
+"kind": "M3 hex bolt x 8 mm",
+"joint": null
+},
+"bogie_motor_RL_shaft": {
+"stage": 9,
+"kind": "motor shaft",
+"joint": null
+},
+"bogie_wheel_RL": {
+"stage": 9,
+"kind": "65 mm wheel",
+"joint": null
+},
+"bogie_bracket_RR": {
+"stage": 9,
+"kind": "Motor bracket",
+"joint": null
+},
+"bogie_motor_RR": {
+"stage": 9,
+"kind": "Geared motor with encoder",
+"joint": null
+},
+"bogie_motorscrew_RR_a_flatwasher": {
+"stage": 9,
+"kind": "M3 flat washer",
+"joint": null
+},
+"bogie_motorscrew_RR_a_springwasher": {
+"stage": 9,
+"kind": "M3 spring washer",
+"joint": null
+},
+"bogie_motorscrew_RR_a_bolt": {
+"stage": 9,
+"kind": "M3 hex bolt x 8 mm",
+"joint": null
+},
+"bogie_motorscrew_RR_b_flatwasher": {
+"stage": 9,
+"kind": "M3 flat washer",
+"joint": null
+},
+"bogie_motorscrew_RR_b_springwasher": {
+"stage": 9,
+"kind": "M3 spring washer",
+"joint": null
+},
+"bogie_motorscrew_RR_b_bolt": {
+"stage": 9,
+"kind": "M3 hex bolt x 8 mm",
+"joint": null
+},
+"bogie_motor_RR_shaft": {
+"stage": 9,
+"kind": "motor shaft",
+"joint": null
+},
+"bogie_wheel_RR": {
+"stage": 9,
+"kind": "65 mm wheel",
+"joint": null
+},
+"bogie_standoff_La": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"bogie_footbolt_La": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"bogie_platebolt_La": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"bogie_standoff_Lb": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"bogie_footbolt_Lb": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"bogie_platebolt_Lb": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"bogie_standoff_Ra": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"bogie_footbolt_Ra": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"bogie_platebolt_Ra": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"bogie_standoff_Rb": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"bogie_footbolt_Rb": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"bogie_platebolt_Rb": {
+"stage": 9,
+"kind": "M3 hex bolt x 10 mm",
+"joint": null
+},
+"bogie_plate": {
+"stage": 9,
+"kind": "Bogie plate",
+"joint": null
+},
+"bearing_lower": {
+"stage": 9,
+"kind": "Lazy-susan bearing",
+"joint": null
+},
+"servo_horn": {
+"stage": 9,
+"kind": "Servo horn",
+"joint": null
+},
+"horn_spacer_0": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+},
+"horn_spacer_1": {
+"stage": 9,
+"kind": "M3 brass standoff",
+"joint": null
+}
+}
