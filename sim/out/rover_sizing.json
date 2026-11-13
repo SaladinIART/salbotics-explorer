@@ -8,44 +8,47 @@
           "motors": 380.0,
           "wheels": 140.0,
           "battery": 109.0,
+          "control_battery": 132.0,
           "electronics": 150.0,
           "wiring_fasteners": 154.2
         },
-        "total_g": 2382.8
+        "total_g": 2514.8
       },
       "steered": false,
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 1.682,
-          "accel": 0.771,
-          "point_turn": 3.506
+          "ramp": 1.775,
+          "accel": 0.814,
+          "point_turn": 3.701
         },
         "torque_per_wheel_nm": {
-          "ramp": 0.0547,
-          "accel": 0.0251,
-          "point_turn": 0.114
+          "ramp": 0.0577,
+          "accel": 0.0264,
+          "point_turn": 0.1203
         },
         "worst_case": "point_turn",
-        "grip_per_wheel_n": 4.675,
+        "grip_per_wheel_n": 4.934,
         "point_turn_possible": true,
         "wheelbase_over_track": 0.75,
-        "design_torque_per_wheel_nm": 0.2052,
-        "required_stall_torque_nm": 0.4104,
-        "required_stall_torque_kgcm": 4.18,
+        "design_torque_per_wheel_nm": 0.2165,
+        "required_stall_torque_nm": 0.4331,
+        "required_stall_torque_kgcm": 4.42,
         "required_no_load_rpm_at_battery_nominal": 209.9,
         "battery_nominal_v": 7.2,
-        "required_peak_mech_power_w": 2.25,
+        "required_peak_mech_power_w": 2.38,
         "_peak_power_note": "Linear DC motor: peak output = stall torque x no-load speed / 4. A motor must reach this at the battery voltage."
       },
       "electrical": {
-        "avg_motor_power_w": 2.37,
+        "runtime_motor_pack_h": 5.8,
+        "runtime_control_pack_h": 12.9,
+        "avg_motor_power_w": 2.5,
         "avg_logic_power_w": 1.12,
         "logic_current_5v_a": 0.19,
         "battery_usable_wh": 14.4,
-        "runtime_h": 4.1,
-        "peak_battery_current_a_all_stalled": 8.2,
+        "runtime_h": 5.8,
+        "peak_battery_current_a_all_stalled": 8.0,
         "fuse_a": 10,
-        "cell_min_continuous_a": 8.2,
+        "cell_min_continuous_a": 8.0,
         "logic_regulator_load_fraction": 0.06,
         "_note": "Stall current is an Assumption (rover.json drive); measure at CP-9 and re-run."
       }
@@ -57,45 +60,48 @@
           "motors": 380.0,
           "wheels": 140.0,
           "battery": 109.0,
+          "control_battery": 132.0,
           "electronics": 150.0,
           "wiring_fasteners": 154.2,
           "line_follower": 137.6
         },
-        "total_g": 2520.4
+        "total_g": 2652.4
       },
       "steered": false,
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 1.779,
-          "accel": 0.816,
-          "point_turn": 3.709
+          "ramp": 1.872,
+          "accel": 0.858,
+          "point_turn": 3.903
         },
         "torque_per_wheel_nm": {
-          "ramp": 0.0578,
-          "accel": 0.0265,
-          "point_turn": 0.1205
+          "ramp": 0.0608,
+          "accel": 0.0279,
+          "point_turn": 0.1268
         },
         "worst_case": "point_turn",
-        "grip_per_wheel_n": 4.945,
+        "grip_per_wheel_n": 5.204,
         "point_turn_possible": true,
         "wheelbase_over_track": 0.75,
-        "design_torque_per_wheel_nm": 0.2169,
-        "required_stall_torque_nm": 0.4338,
-        "required_stall_torque_kgcm": 4.42,
+        "design_torque_per_wheel_nm": 0.2282,
+        "required_stall_torque_nm": 0.4565,
+        "required_stall_torque_kgcm": 4.65,
         "required_no_load_rpm_at_battery_nominal": 209.9,
         "battery_nominal_v": 7.2,
-        "required_peak_mech_power_w": 2.38,
+        "required_peak_mech_power_w": 2.51,
         "_peak_power_note": "Linear DC motor: peak output = stall torque x no-load speed / 4. A motor must reach this at the battery voltage."
       },
       "electrical": {
-        "avg_motor_power_w": 2.5,
+        "runtime_motor_pack_h": 5.5,
+        "runtime_control_pack_h": 8.7,
+        "avg_motor_power_w": 2.63,
         "avg_logic_power_w": 1.65,
         "logic_current_5v_a": 0.28,
         "battery_usable_wh": 14.4,
-        "runtime_h": 3.5,
-        "peak_battery_current_a_all_stalled": 8.2,
+        "runtime_h": 5.5,
+        "peak_battery_current_a_all_stalled": 8.0,
         "fuse_a": 10,
-        "cell_min_continuous_a": 8.2,
+        "cell_min_continuous_a": 8.0,
         "logic_regulator_load_fraction": 0.09,
         "_note": "Stall current is an Assumption (rover.json drive); measure at CP-9 and re-run."
       }
@@ -107,45 +113,48 @@
           "motors": 380.0,
           "wheels": 140.0,
           "battery": 109.0,
+          "control_battery": 132.0,
           "electronics": 150.0,
           "wiring_fasteners": 154.2,
           "remote_control": 10.0
         },
-        "total_g": 2392.8
+        "total_g": 2524.8
       },
       "steered": false,
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 1.689,
-          "accel": 0.774,
-          "point_turn": 3.521
+          "ramp": 1.782,
+          "accel": 0.817,
+          "point_turn": 3.715
         },
         "torque_per_wheel_nm": {
-          "ramp": 0.0549,
-          "accel": 0.0252,
-          "point_turn": 0.1144
+          "ramp": 0.0579,
+          "accel": 0.0266,
+          "point_turn": 0.1207
         },
         "worst_case": "point_turn",
-        "grip_per_wheel_n": 4.695,
+        "grip_per_wheel_n": 4.954,
         "point_turn_possible": true,
         "wheelbase_over_track": 0.75,
-        "design_torque_per_wheel_nm": 0.2059,
-        "required_stall_torque_nm": 0.4118,
-        "required_stall_torque_kgcm": 4.2,
+        "design_torque_per_wheel_nm": 0.2173,
+        "required_stall_torque_nm": 0.4345,
+        "required_stall_torque_kgcm": 4.43,
         "required_no_load_rpm_at_battery_nominal": 209.9,
         "battery_nominal_v": 7.2,
-        "required_peak_mech_power_w": 2.26,
+        "required_peak_mech_power_w": 2.39,
         "_peak_power_note": "Linear DC motor: peak output = stall torque x no-load speed / 4. A motor must reach this at the battery voltage."
       },
       "electrical": {
-        "avg_motor_power_w": 2.38,
+        "runtime_motor_pack_h": 5.7,
+        "runtime_control_pack_h": 11.1,
+        "avg_motor_power_w": 2.51,
         "avg_logic_power_w": 1.29,
         "logic_current_5v_a": 0.22,
         "battery_usable_wh": 14.4,
-        "runtime_h": 3.9,
-        "peak_battery_current_a_all_stalled": 8.2,
+        "runtime_h": 5.7,
+        "peak_battery_current_a_all_stalled": 8.0,
         "fuse_a": 10,
-        "cell_min_continuous_a": 8.2,
+        "cell_min_continuous_a": 8.0,
         "logic_regulator_load_fraction": 0.07,
         "_note": "Stall current is an Assumption (rover.json drive); measure at CP-9 and re-run."
       }
@@ -157,47 +166,50 @@
           "motors": 380.0,
           "wheels": 140.0,
           "battery": 109.0,
+          "control_battery": 132.0,
           "electronics": 150.0,
           "wiring_fasteners": 154.2,
           "forklift": 714.2,
           "forklift_load": 300.0,
           "steering": 892.0
         },
-        "total_g": 4289.0
+        "total_g": 4421.0
       },
       "steered": true,
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 3.027,
-          "accel": 1.388,
-          "steer_turn": 0.316
+          "ramp": 3.12,
+          "accel": 1.431,
+          "steer_turn": 0.325
         },
         "torque_per_wheel_nm": {
-          "ramp": 0.0984,
-          "accel": 0.0451,
-          "steer_turn": 0.0103
+          "ramp": 0.1014,
+          "accel": 0.0465,
+          "steer_turn": 0.0106
         },
         "worst_case": "ramp",
-        "grip_per_wheel_n": 8.415,
+        "grip_per_wheel_n": 8.674,
         "point_turn_possible": true,
         "wheelbase_over_track": 1.56,
-        "design_torque_per_wheel_nm": 0.1771,
-        "required_stall_torque_nm": 0.3542,
-        "required_stall_torque_kgcm": 3.61,
+        "design_torque_per_wheel_nm": 0.1825,
+        "required_stall_torque_nm": 0.365,
+        "required_stall_torque_kgcm": 3.72,
         "required_no_load_rpm_at_battery_nominal": 209.9,
         "battery_nominal_v": 7.2,
-        "required_peak_mech_power_w": 1.95,
+        "required_peak_mech_power_w": 2.01,
         "_peak_power_note": "Linear DC motor: peak output = stall torque x no-load speed / 4. A motor must reach this at the battery voltage."
       },
       "electrical": {
-        "avg_motor_power_w": 0.66,
+        "runtime_motor_pack_h": 21.1,
+        "runtime_control_pack_h": 12.9,
+        "avg_motor_power_w": 0.68,
         "avg_logic_power_w": 1.12,
         "logic_current_5v_a": 0.19,
         "battery_usable_wh": 14.4,
-        "runtime_h": 8.1,
-        "peak_battery_current_a_all_stalled": 8.2,
+        "runtime_h": 12.9,
+        "peak_battery_current_a_all_stalled": 8.0,
         "fuse_a": 10,
-        "cell_min_continuous_a": 8.2,
+        "cell_min_continuous_a": 8.0,
         "logic_regulator_load_fraction": 0.06,
         "_note": "Stall current is an Assumption (rover.json drive); measure at CP-9 and re-run."
       }
@@ -205,32 +217,32 @@
   },
   "sizing_config": "base_line_follower",
   "motor_spec_to_buy": {
-    "min_stall_torque_kgcm_at_battery_nominal": 4.42,
+    "min_stall_torque_kgcm_at_battery_nominal": 4.65,
     "min_no_load_rpm_at_battery_nominal": 209.9,
     "battery_nominal_v": 7.2,
-    "min_peak_mech_power_w": 2.38
+    "min_peak_mech_power_w": 2.51
   },
   "forklift_tipping": {
-    "restoring_kg_m": 0.2323,
+    "restoring_kg_m": 0.2422,
     "tipping_kg_m": 0.036,
-    "static_margin": 6.45,
+    "static_margin": 6.73,
     "_note": "Rough CP-1 estimate (CoG at mid wheelbase). Superseded by sim/forklift_check.py, which uses the CAD centres of mass: static margin 1.95, braking tip 4.3 m/s2 with the load raised."
   },
   "materials": {
     "mild_steel_2mm": {
       "body_g": 1449.6,
-      "robot_forklift_loaded_g": 4289.0,
-      "required_stall_torque_kgcm": 3.61
+      "robot_forklift_loaded_g": 4421.0,
+      "required_stall_torque_kgcm": 3.72
     },
     "aluminium_3mm": {
       "body_g": 747.9,
-      "robot_forklift_loaded_g": 3587.3,
-      "required_stall_torque_kgcm": 3.02
+      "robot_forklift_loaded_g": 3719.3,
+      "required_stall_torque_kgcm": 3.13
     },
     "acrylic_3mm": {
       "body_g": 329.6,
-      "robot_forklift_loaded_g": 3169.0,
-      "required_stall_torque_kgcm": 2.67
+      "robot_forklift_loaded_g": 3301.0,
+      "required_stall_torque_kgcm": 2.78
     }
   }
 }

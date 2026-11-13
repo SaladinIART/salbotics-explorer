@@ -52,8 +52,8 @@ bogie angle = atan2(-L x w, v)        L = 312 mm (front axle to kingpin), v = fo
 ```
 
 Driving straight (w = 0) gives 0 deg. Turning on the spot (v = 0) gives +/-90 deg: the bogie stands across the robot
-and the body pivots about the middle of its front axle. Because nothing scrubs, the drive motors need 3.61 kg·cm
-each with the loaded forklift instead of 5.97 kg·cm as a skid-steer (Calculated).
+and the body pivots about the middle of its front axle. Because nothing scrubs, the drive motors need 3.72 kg·cm
+each with the loaded forklift instead of 7.76 kg·cm as a skid-steer (Calculated).
 
 **Why the rear motors help the servo.** Turning the bogie with its wheels standing still means twisting two rubber
 tyres on the floor: the servo alone would need 9.56 kg·cm, close to its 10.2 kg·cm stall (Supplier-published). So

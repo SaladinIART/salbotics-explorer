@@ -60,6 +60,13 @@ def cad_body_mass_g(spec=SPEC, material: str | None = None) -> float:
     return cad * (mat["thickness_mm"] * mat["density_g_cm3"]) / (base["thickness_mm"] * base["density_g_cm3"])
 
 
+def control_pack_mass_g(spec=SPEC) -> float:
+    """D-025: second 2S pack (same cells and holder as the motor pack) with its BMS, switch and the INA219."""
+    b, c = spec["battery"], spec["control_battery"]
+    return (b["series"] * b["cell_mass_g"] + b["holder_mass_g"] + c["bms_mass_g"] + c["switch_mass_g"]
+            + c["ina219_mass_g"])
+
+
 def masses(packs: list[str], spec=SPEC, material: str | None = None) -> dict:
     d, e, b, pk = spec["drive"], spec["electronics"], spec["battery"], spec["packs"]
     parts = {
@@ -67,6 +74,7 @@ def masses(packs: list[str], spec=SPEC, material: str | None = None) -> dict:
         "motors": 4 * d["motor_mass_g"],
         "wheels": 4 * d["wheel_mass_g"],
         "battery": b["series"] * b["cell_mass_g"] + b["holder_mass_g"],
+        **({"control_battery": control_pack_mass_g(spec)} if "control_battery" in spec else {}),   # D-025
         "electronics": sum(e[k]["mass_g"] for k in ("controller", "motor_drivers", "logic_regulator", "protection")
                            + tuple(k for k in ("carrier_pcb", "imu") if k in e)),   # CP-P5: carrier PCB and IMU
         "wiring_fasteners": e["wiring_and_connectors_g"] + e["fasteners_g"],
@@ -148,10 +156,19 @@ def electrical(total_g: float, spec=SPEC, packs: list[str] = (), steered: bool =
         logic_ma += spec["packs"].get(name, {}).get("avg_current_ma_5v", 0.0)
     p_logic = 5.0 * logic_ma / 1000.0 / e["logic_regulator"]["efficiency"]
     energy_wh = v_nom * b["cell_capacity_mah"] / 1000.0 * b["usable_fraction"]
-    runtime_h = energy_wh / (p_motor_avg + p_logic)
     stall_a = d["stall_current_a_at_battery_nominal"]
-    peak_a = 4 * stall_a + logic_ma / 1000.0 * 5.0 / v_nom / e["logic_regulator"]["efficiency"]
+    split = "control_battery" in spec                 # D-025: the logic has its own identical pack
+    if split:
+        runtime_motor_h, runtime_ctrl_h = energy_wh / p_motor_avg, energy_wh / p_logic
+        runtime_h = min(runtime_motor_h, runtime_ctrl_h)
+        peak_a = 4 * stall_a                          # the motor pack carries no logic current
+    else:
+        runtime_h = energy_wh / (p_motor_avg + p_logic)
+        peak_a = 4 * stall_a + logic_ma / 1000.0 * 5.0 / v_nom / e["logic_regulator"]["efficiency"]
+    extra = ({"runtime_motor_pack_h": round(runtime_motor_h, 1), "runtime_control_pack_h": round(runtime_ctrl_h, 1)}
+             if split else {})
     return {
+        **extra,
         "avg_motor_power_w": round(p_motor_avg, 2),
         "avg_logic_power_w": round(p_logic, 2),
         "logic_current_5v_a": round(logic_ma / 1000.0, 3),

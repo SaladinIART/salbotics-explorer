@@ -1,0 +1,164 @@
+{
+  "evidence": "Calculated from cad/rover/rover.json and the labelled ASSUMPTIONS below",
+  "assumptions": {
+    "control_peak_5v_a": {
+      "value": 0.6,
+      "label": "Assumption (carrier.py: ESP32 with Wi-Fi transmitting, buzzer, pack logic)"
+    },
+    "servo_stall_a": {
+      "value": 2.0,
+      "label": "Supplier-published (Cytron 10 kg.cm servo listing, 2.0 A stall)"
+    },
+    "lift_stall_a": {
+      "value": 1.6,
+      "label": "Assumption (sim/forklift_check.py motor_stall_a)"
+    },
+    "ptc_hold_a": {
+      "value": 1.1,
+      "label": "Design (F2 and F3, Bourns MF-R110: the servo and the lift feeds are limited to this)"
+    },
+    "servo_hold_avg_a": {
+      "value": 0.15,
+      "label": "Assumption: servo holding the bogie, rolled round by the rear motors (D-024)"
+    },
+    "cell_resistance_ohm": {
+      "value": 0.05,
+      "label": "Assumption: a new 18650 of the 2500-3350 mAh class, at room temperature"
+    },
+    "bms_resistance_ohm": {
+      "value": 0.01,
+      "label": "Assumption: 2S 15 A protection board (two MOSFETs in the negative lead)"
+    },
+    "fuse_resistance_ohm": {
+      "value": 0.008,
+      "label": "Assumption: 10 A blade fuse"
+    },
+    "switch_wire_resistance_ohm": {
+      "value": 0.02,
+      "label": "Assumption: rocker switch, XT30, 18 AWG leads and the carrier copper"
+    },
+    "regulator_dropout_v": {
+      "value": 1.2,
+      "label": "Assumption: LM2596 module at about 0.6 A (TI quotes about 1.2 V typical at 3 A)"
+    },
+    "regulator_out_v": {
+      "value": 5.2,
+      "label": "Design (U2 set to 5.2 V, carrier.py)"
+    },
+    "diode_drop_v": {
+      "value": 0.45,
+      "label": "Assumption: 1N5819 Schottky at 0.6 A"
+    },
+    "ldo_dropout_v": {
+      "value": 1.0,
+      "label": "Assumption: the DevKit's 3.3 V regulator, conservative (AMS1117 class)"
+    },
+    "esp32_min_v": {
+      "value": 3.0,
+      "label": "Assumption: ESP32-S3 lowest supply for normal running (Espressif datasheet range 3.0-3.6 V)"
+    },
+    "control_fuse_hold_a": {
+      "value": 1.1,
+      "label": "Design: the same PTC as F2 / F3 (Bourns MF-R110), on the control input"
+    }
+  },
+  "pack": {
+    "series": 2,
+    "nominal_v": 7.2,
+    "cutoff_v": 6.4,
+    "usable_wh": 14.4,
+    "control_pack_mass_g": 132.0
+  },
+  "configs": {
+    "base": {
+      "control_avg_5v_a": 0.19,
+      "control_pack_avg_a": 0.155,
+      "control_pack_runtime_h": 12.9,
+      "motor_pack_avg_w": 2.5,
+      "motor_pack_avg_a": 0.35,
+      "motor_pack_runtime_h": 5.8,
+      "first_to_run_out": "motor",
+      "shared_pack_runtime_h": 4.0
+    },
+    "base_line_follower": {
+      "control_avg_5v_a": 0.28,
+      "control_pack_avg_a": 0.229,
+      "control_pack_runtime_h": 8.7,
+      "motor_pack_avg_w": 2.63,
+      "motor_pack_avg_a": 0.37,
+      "motor_pack_runtime_h": 5.5,
+      "first_to_run_out": "motor",
+      "shared_pack_runtime_h": 3.4
+    },
+    "base_remote_control": {
+      "control_avg_5v_a": 0.22,
+      "control_pack_avg_a": 0.18,
+      "control_pack_runtime_h": 11.1,
+      "motor_pack_avg_w": 2.51,
+      "motor_pack_avg_a": 0.35,
+      "motor_pack_runtime_h": 5.7,
+      "first_to_run_out": "motor",
+      "shared_pack_runtime_h": 3.8
+    },
+    "base_forklift_loaded": {
+      "control_avg_5v_a": 0.19,
+      "control_pack_avg_a": 0.155,
+      "control_pack_runtime_h": 12.9,
+      "motor_pack_avg_w": 1.76,
+      "motor_pack_avg_a": 0.24,
+      "motor_pack_runtime_h": 8.2,
+      "first_to_run_out": "motor",
+      "shared_pack_runtime_h": 5.0,
+      "_note": "motor pack includes the servo holding the bogie (rover_sizing.py leaves it out)"
+    }
+  },
+  "control_fuse": {
+    "peak_control_pack_current_a_at_cutoff": 0.57,
+    "fuse_hold_a": 1.1,
+    "hold_over_peak": 1.9,
+    "ok": true,
+    "_note": "PTC on the control input: holds the controllers' peak with room to spare, trips on a short"
+  },
+  "motor_pack_peak_a": {
+    "base": 8.0,
+    "forklift": 10.2
+  },
+  "brownout_shared_pack": {
+    "base": {
+      "pack_resistance_ohm": 0.138,
+      "stall_current_a": 8.0,
+      "sag_v": 1.18,
+      "regulator_input_needed_v": 5.65,
+      "resets_when_resting_pack_below_v": 6.83,
+      "pack_cutoff_v": 6.4,
+      "pack_warning_v": 6.8,
+      "margin_above_cutoff_v": -0.43,
+      "share_of_voltage_range_that_resets": 0.22,
+      "safe": false
+    },
+    "forklift": {
+      "pack_resistance_ohm": 0.138,
+      "stall_current_a": 10.2,
+      "sag_v": 1.49,
+      "regulator_input_needed_v": 5.65,
+      "resets_when_resting_pack_below_v": 7.14,
+      "pack_cutoff_v": 6.4,
+      "pack_warning_v": 6.8,
+      "margin_above_cutoff_v": -0.74,
+      "share_of_voltage_range_that_resets": 0.37,
+      "safe": false
+    }
+  },
+  "brownout_split": {
+    "pack_resistance_ohm": 0.138,
+    "stall_current_a": 0.0,
+    "sag_v": 0.08,
+    "regulator_input_needed_v": 5.65,
+    "resets_when_resting_pack_below_v": 5.73,
+    "pack_cutoff_v": 6.4,
+    "pack_warning_v": 6.8,
+    "margin_above_cutoff_v": 0.67,
+    "share_of_voltage_range_that_resets": 0.0,
+    "safe": true
+  }
+}

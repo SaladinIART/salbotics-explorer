@@ -59,7 +59,7 @@ turns towards the side where it last saw the line, which usually finds it again 
 | 19 mm black electrical tape (if you tape the track) | 1 roll | about 3.00 | Assumption |
 
 The pack weighs about **138 g** (CAD: bracket 103 g, modules, converter, bolts, wires). With it fitted the robot
-needs 4.42 kg·cm of torque per motor (sizing re-run with the CAD mass); the motors give about 8.3 (Assumption).
+needs 4.65 kg·cm of torque per motor (sizing re-run with the CAD mass and the control pack); the motors give about 8.3 (Assumption).
 
 ## 4.3 Build
 

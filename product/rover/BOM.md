@@ -5,6 +5,8 @@ Requirement from `sim/rover_sizing.py`: each motor at least **5.1 kg·cm stall**
 Update 2026-11-13 (CP-S3, D-024): the forklift now steers with a rear bogie and no longer scrubs in turns, so the
 hardest case is the line follower's skid point turn: **4.42 kg·cm** (it was 5.97 for the skid-steer forklift). The
 6 V 170 rpm motor below gives about 8.3 kg·cm, 1.9x.
+Update 2026-11-14 (CP-B1, D-025): the second (control) pack adds 132 g, so the line follower's point turn now
+needs **4.65 kg·cm**: the motor gives 1.8x.
 
 ## Budget (D-021 cap [removed] cash)
 

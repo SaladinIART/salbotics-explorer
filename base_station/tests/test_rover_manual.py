@@ -266,4 +266,8 @@ def test_chapter_5_numbers_match_cad_and_sums():
     assert f"{st['tab_clear_of_switch_mm']} mm clear of the power switch" in CH[5]
     assert f"at least {st['swing_min_gap_to_body_and_arm_mm']:.0f} mm between the bogie" in CH[5]
     assert f"{f['fork_floor_gap_mm']:.0f} mm above the floor" in CH[5] and f"opens at {f['fork_floor_gap_mm'] + f['lift_mm']:.0f} mm" in CH[5]
-    assert "3.61 kg·cm" in CH[5] and "5.97 kg·cm" in CH[5]
+    sys.path.insert(0, str(ROOT / "sim"))
+    import rover_sizing as RS
+    total = RS.run()["configs"]["base_forklift_loaded"]["mass"]["total_g"]
+    steered, skid = (RS.requirement(total, RS.SPEC, st)["required_stall_torque_kgcm"] for st in (True, False))
+    assert f"need {steered:.2f} kg·cm" in CH[5] and f"instead of {skid:.2f} kg·cm as a skid-steer" in CH[5]

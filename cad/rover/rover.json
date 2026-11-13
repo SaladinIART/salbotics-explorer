@@ -155,6 +155,14 @@
     "holder_mass_g": 15.0,
     "usable_fraction": 0.8
   },
+  "control_battery": {
+    "_evidence": "Owner decision D-025 (2026-11-14): a second 2S 18650 pack identical to the motor pack (cells, holder, BMS), its own switch; the motor pack keeps the 'battery' entry. Masses Assumption.",
+    "identical_to": "battery",
+    "bms_mass_g": 10.0,
+    "switch_mass_g": 10.0,
+    "ina219_mass_g": 3.0,
+    "_ina219_note": "INA219 module on the motor bus (D-025), counted here with the rest of the power split"
+  },
   "packs": {
     "_evidence": "Assumption masses until each pack's CP",
     "line_follower": {

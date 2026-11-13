@@ -727,8 +727,20 @@ not change.
   `rover.json` battery section for two packs and the sizing re-run (mass); tests.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). D-025 in `docs/DECISIONS.md`. `sim/power_split.py` (`sim/out/power_split.json`, every
+  input labelled): pack path 0.138 ohm (Assumption: cells, BMS, fuse, switch, wires); the ESP32 needs 5.65 V at the
+  regulator input (3.0 V chip, 1.0 V DevKit regulator, 0.45 V diode, 1.2 V LM2596 dropout: Assumptions). One shared
+  pack resets the ESP32 below 6.83 V on a 4-motor stall (8 A) and below 7.14 V with the forklift's servo and lift
+  (10.2 A, limited by the PTCs), against a 6.4 V cut-off; the split control pack sags 0.08 V and resets only below
+  5.73 V (0.67 V under the cut-off). Control fuse: 1.1 A PTC (same part as F2 / F3), 1.9x the controllers' 0.57 A
+  peak at the cut-off. Run times (lesson duty): motor pack 5.8 h base, 5.5 h line follower, 8.2 h forklift (with the
+  servo holding); control pack 8.7-12.9 h; one shared pack 3.4-5.0 h. `rover.json` `control_battery` (identical pack,
+  BMS, switch, INA219: 132 g, Assumption); `rover_sizing.py` counts it and reports both run times; worst motor case
+  now the line follower's point turn, 4.65 kg·cm (motor about 8.3, 1.8x); forklift 3.72 (7.76 if skid-steered).
+  Updated: `BOM.md`, `FORKLIFT.md`, chapters 4 and 5, FYP guide predictions (`guide.py`; the battery experiment's
+  text is CP-B5's). The forklift tipping numbers still use CAD masses without the second pack (CP-B3). 9 new tests
+  (`test_rover_power_split.py`); 301 Python tests pass.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-B2: Carrier PCB rev 1: split rails
 - Goal: the carrier takes both packs and both switches, measures both, and keeps motor current out of the logic.

@@ -74,9 +74,11 @@ steers instead of skidding and keeps 4-wheel drive. CAD `cad/rover/build_steerin
 | Self-locking | yes, also well oiled | friction angle 8.8° (5.9° oiled) is more than the 5.2° lead angle: the load stays up with the motor off |
 | Lift speed, lift time for 80 mm | 10.4 mm/s, 7.7 s | at 6 V |
 
-Drive motors: with steering, nothing scrubs in a turn, so the loaded forklift (4.29 kg) needs only 3.61 kg·cm stall
-per motor, set by the 15° ramp (5.97 kg·cm as a skid-steer forklift). The worst case is now the line follower's skid
-point turn: the motors must give 4.42 kg·cm; the chosen motor gives about 8.3 (Assumption), 1.9x.
+Drive motors: with steering, nothing scrubs in a turn, so the loaded forklift (4.42 kg with the control pack, D-025)
+needs only 3.72 kg·cm stall per motor, set by the 15° ramp (7.76 kg·cm if it skid-steered at the same mass). The
+worst case is the line follower's skid point turn: the motors must give 4.65 kg·cm; the chosen motor gives about 8.3
+(Assumption), 1.8x. (`sim/rover_sizing.py`; the tipping numbers above use the CAD masses, which gain the control
+pack in CP-B3.)
 
 ## What the forklift firmware must do (for the pack's firmware CP)
 
@@ -147,8 +149,8 @@ The whole pack (forklift and steering) costs [removed] for 1 kit, [removed] at 1
    wire loose: that is the fail-safe working); motor hums but nothing moves (coupler grub screw on the flat);
    forks drop when the motor stops (screw too well oiled or worn nut).
 5. **Steering (D-024) why:** a skid-steered robot turns by dragging its tyres sideways; a forklift steers its rear
-   wheels and turns about a point on its front axle line, so nothing scrubs (CP-S3: the motors need 3.61 kg·cm
-   instead of 5.97). The bogie's angle follows from where the kingpin is going (angle = atan2(-L x w, v)); each wheel
+   wheels and turns about a point on its front axle line, so nothing scrubs (the motors need 3.72 kg·cm
+   instead of 7.76). The bogie's angle follows from where the kingpin is going (angle = atan2(-L x w, v)); each wheel
    rolls on its own circle round the turn centre. Why the rear motors roll the bogie round while it swings (servo
    alone 9.56 kg·cm, near its stall; with help 0.65). The bogie's weight behind the body is a counterweight: compare
    the tipping margin with and without it (5.68 vs 2.11).
