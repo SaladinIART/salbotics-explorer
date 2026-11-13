@@ -124,7 +124,16 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
 - Status: in progress (2026-11-09). Order list ready: `product/rover/ORDER.md` from `order_list.py` (links,
   checks, one section per seller; [removed] to order now, [removed] after CP-8 added the 5 V diode; steel after the quotes); 21 planned lines in
   `docs/BUDGET.csv`. Waiting for the owner to order and mark lines `ordered <date>`.
-- Model used: opus-5-5 (list)
+  Final order pack (2026-11-13): the after-PCB stage merged into order now (the carrier design is done), so one
+  Cytron and one VIRAL DIY order; the carrier PCB alone waits "after measuring" (the LM2596 legs, DevKit rows and
+  XT30 polarity must be checked on real parts first) with JLCPCB ordering steps in `ORDER.md`. The two vague cable
+  lines are replaced by the parts to make the cables in `cables.csv` (JST-XH set, Dupont housings, JST-PH motor
+  plugs, XT30 lead, IDC socket, spades, 18/24/26 AWG wire, pin and ferrule crimpers). The inline fuse holder is
+  removed from `bom.csv` and `kit_bom.csv` (the fuse holder is on the carrier, F1), so each kit costs RM 2.80 less.
+  Cytron prices rechecked unchanged (ADS1115: new link, backorder until 1 Dec); Shopee needs a login, so its 9 Nov
+  prices stay. Prototype [removed] of [removed]: order now [removed], PCB [removed], shipping [removed] (15 online
+  sellers), steel may cost up to RM 322.61. 2 new tests in `test_rover_order_list.py`; 273 Python tests pass.
+- Model used: opus-5-5 (list); opus-5.5 (final order pack)
 
 ### CP-7: Base firmware and self-test
 - Goal: ESP32-S3 firmware for driving, encoders and a self-test the manual can use.
