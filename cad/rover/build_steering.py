@@ -377,6 +377,42 @@ def main():
                    "pca9685": BOARDS["pca9685"]["mass_g"], "servo_6v_module": BOARDS["servo_6v"]["mass_g"],
                    "standoffs_bolts_wires": 30.0}
     c["mass_g"]["added_total"] = round(sum(c["mass_g"].values()), 1)
+    # Mass points for sim/forklift_check.py (CP-S3): the rear drive parts move from the base to the bogie, the
+    # steering parts are added. (mass g, x, y, z mm); bought parts use their spec or Assumption masses.
+    brass = SPEC["hardware"]["brass_density_g_cm3"] / 1000.0
+    d = SPEC["drive"]
+
+    def mass_of(n, shape):
+        if "motor_R" in n and "screw" not in n and "shaft" not in n:
+            return d["motor_mass_g"]
+        if "wheel_R" in n:
+            return d["wheel_mass_g"]
+        if "standoff" in n or "spacer" in n:
+            return shape.Volume * brass
+        return shape.Volume * STEEL
+
+    def com(shape):
+        if shape.ShapeType == "Compound" or len(shape.Solids) != 1:
+            return shape.BoundBox.Center
+        return shape.Solids[0].CenterOfMass
+
+    def point(m, v):
+        return [round(m, 2), round(v.x, 1), round(v.y, 1), round(v.z, 1)]
+    removed = [point(mass_of(n, sh), com(sh)) for n, sh in allp.items() if n.startswith(REAR)]
+    moved_names = [n for n in moving if n.startswith("bogie_") and not n.startswith(("bogie_standoff", "bogie_footbolt",
+                                                                                      "bogie_platebolt", "bogie_plate"))]
+    added = [point(mass_of(n[len("bogie_"):], moving[n]), com(moving[n])) for n in moved_names]
+    fixed_mass = {"bearing_upper": LS["mass_g"] / 2, "bearing_lower": LS["mass_g"] / 2, "steer_servo": SERVO["mass_g"],
+                  "servo_horn": HORN["mass_g"], "pca9685": BOARDS["pca9685"]["mass_g"],
+                  "servo_6v": BOARDS["servo_6v"]["mass_g"]}
+    new = {**{n: s for n, s in new_static.items()}, **{n: s for n, s in moving.items() if n not in moved_names}}
+    for n, sh in new.items():
+        added.append(point(fixed_mass.get(n, mass_of(n, sh)), com(sh)))
+    added.append([15.0, round((TAB_X0 + KX) / 2, 1), 0.0, round(Z_ARM + 10, 1)])    # servo and motor leads (Assumption)
+    c["mass_points"] = {"removed_from_base": removed, "added": added,
+                        "_note": "(g, x, y, z mm). Rear drive parts leave the base and come back on the bogie; "
+                                 "bought parts: spec or Assumption masses"}
+    c["mass_g"]["net_added_cad"] = round(sum(p[0] for p in added) - sum(p[0] for p in removed), 1)
     c["all_pass"] = (c["tab_bolts_on_flange_grid"] and c["tab_clear_of_switch_mm"] >= 1.0
                      and not c["overlaps_straight_mm3"] and not c["overlaps_new_static_mm3"]
                      and not c["overlaps_within_bogie_mm3"] and not swing

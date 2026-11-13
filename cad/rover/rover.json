@@ -166,6 +166,11 @@
       "mass_g": 10.0,
       "avg_current_ma_5v": 30.0
     },
+    "steering": {
+      "mass_g": 893.4,
+      "wheelbase_mm": 312.0,
+      "_note": "D-024 forklift steering bogie, CP-S2 CAD (cad/rover/out/steering_checks.json): net mass added (arm, bogie plate, bearing, servo, boards, standoffs; the rear motors, brackets and wheels only move). The forklift always steers, so the forklift sizing uses rolling turns (no scrub) and this wheelbase."
+    },
     "forklift": {
       "mass_g": 714.2,
       "max_load_g": 300.0,

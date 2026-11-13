@@ -95,3 +95,20 @@ def test_parts_cost_adds_up():
     prices = [float(r[3]) for r in rows if r[3].strip().replace(".", "").isdigit()]
     total = float(DOC.split("**Bought parts** | | **")[1].split("**")[0])
     assert sum(prices) == pytest.approx(total)
+
+
+def test_steering_bogie_counterweights_and_steers(res):
+    """CP-S3 (D-024): with the bogie the loaded forklift cannot tip on a hard stop, slides before it tips sideways at
+    any bogie angle, keeps grip on the ramp, and the servo only works when the rear motors roll the bogie round."""
+    hi, before = res["tipping"]["high"], res["tipping_without_steering"]["high"]
+    assert hi["static_margin"] > before["static_margin"] and not hi["can_tip_on_hard_stop"]
+    lat = res["lateral"]["high"]
+    assert lat["worst_tip_accel_mps2"] > hi["grip_limited_decel_mps2"] and lat["full_speed_up_to_deg"] == 90
+    assert res["axle_loads"]["high"]["ramp_grip_ok"] and res["axle_loads"]["low"]["ramp_grip_ok"]
+    sv = res["steering_servo"]
+    assert sv["helped_ok"] and not sv["alone_ok"]                       # D-024: the motors must help
+    for text in (f"| {hi['static_margin']} |", f"| {hi['max_static_load_g']} g |",
+                 f"| {lat['worst_tip_accel_mps2']} m/s² |", f"| {sv['servo_alone_kgcm']} kg·cm |",
+                 f"| {sv['motors_helping_kgcm']} kg·cm |", f"| {res['axle_loads']['high']['lightest_wheel_grip_on_ramp_n']} N |"):
+        assert text in DOC, text
+    assert any("opposite directions" in r for r in res["requirements_for_firmware"])

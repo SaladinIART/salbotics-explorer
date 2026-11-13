@@ -13,6 +13,7 @@
         },
         "total_g": 2382.8
       },
+      "steered": false,
       "requirement": {
         "force_per_wheel_n": {
           "ramp": 1.682,
@@ -62,6 +63,7 @@
         },
         "total_g": 2520.4
       },
+      "steered": false,
       "requirement": {
         "force_per_wheel_n": {
           "ramp": 1.779,
@@ -111,6 +113,7 @@
         },
         "total_g": 2392.8
       },
+      "steered": false,
       "requirement": {
         "force_per_wheel_n": {
           "ramp": 1.689,
@@ -157,39 +160,41 @@
           "electronics": 150.0,
           "wiring_fasteners": 154.2,
           "forklift": 714.2,
-          "forklift_load": 300.0
+          "forklift_load": 300.0,
+          "steering": 893.4
         },
-        "total_g": 3397.0
+        "total_g": 4290.4
       },
+      "steered": true,
       "requirement": {
         "force_per_wheel_n": {
-          "ramp": 2.398,
-          "accel": 1.099,
-          "point_turn": 4.999
+          "ramp": 3.028,
+          "accel": 1.388,
+          "steer_turn": 0.316
         },
         "torque_per_wheel_nm": {
-          "ramp": 0.0779,
-          "accel": 0.0357,
-          "point_turn": 0.1625
+          "ramp": 0.0984,
+          "accel": 0.0451,
+          "steer_turn": 0.0103
         },
-        "worst_case": "point_turn",
-        "grip_per_wheel_n": 6.665,
+        "worst_case": "ramp",
+        "grip_per_wheel_n": 8.418,
         "point_turn_possible": true,
-        "wheelbase_over_track": 0.75,
-        "design_torque_per_wheel_nm": 0.2925,
-        "required_stall_torque_nm": 0.585,
-        "required_stall_torque_kgcm": 5.97,
+        "wheelbase_over_track": 1.56,
+        "design_torque_per_wheel_nm": 0.1771,
+        "required_stall_torque_nm": 0.3542,
+        "required_stall_torque_kgcm": 3.61,
         "required_no_load_rpm_at_battery_nominal": 209.9,
         "battery_nominal_v": 7.2,
-        "required_peak_mech_power_w": 3.21,
+        "required_peak_mech_power_w": 1.95,
         "_peak_power_note": "Linear DC motor: peak output = stall torque x no-load speed / 4. A motor must reach this at the battery voltage."
       },
       "electrical": {
-        "avg_motor_power_w": 3.37,
+        "avg_motor_power_w": 0.66,
         "avg_logic_power_w": 1.12,
         "logic_current_5v_a": 0.19,
         "battery_usable_wh": 14.4,
-        "runtime_h": 3.2,
+        "runtime_h": 8.1,
         "peak_battery_current_a_all_stalled": 8.2,
         "fuse_a": 10,
         "cell_min_continuous_a": 8.2,
@@ -198,12 +203,12 @@
       }
     }
   },
-  "sizing_config": "base_forklift_loaded",
+  "sizing_config": "base_line_follower",
   "motor_spec_to_buy": {
-    "min_stall_torque_kgcm_at_battery_nominal": 5.97,
+    "min_stall_torque_kgcm_at_battery_nominal": 4.42,
     "min_no_load_rpm_at_battery_nominal": 209.9,
     "battery_nominal_v": 7.2,
-    "min_peak_mech_power_w": 3.21
+    "min_peak_mech_power_w": 2.38
   },
   "forklift_tipping": {
     "restoring_kg_m": 0.2323,
@@ -214,18 +219,18 @@
   "materials": {
     "mild_steel_2mm": {
       "body_g": 1449.6,
-      "robot_forklift_loaded_g": 3397.0,
-      "required_stall_torque_kgcm": 5.97
+      "robot_forklift_loaded_g": 4290.4,
+      "required_stall_torque_kgcm": 3.61
     },
     "aluminium_3mm": {
       "body_g": 747.9,
-      "robot_forklift_loaded_g": 2695.3,
-      "required_stall_torque_kgcm": 4.73
+      "robot_forklift_loaded_g": 3588.7,
+      "required_stall_torque_kgcm": 3.02
     },
     "acrylic_3mm": {
       "body_g": 329.6,
-      "robot_forklift_loaded_g": 2277.0,
-      "required_stall_torque_kgcm": 4.0
+      "robot_forklift_loaded_g": 3170.4,
+      "required_stall_torque_kgcm": 2.67
     }
   }
 }

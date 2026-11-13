@@ -58,13 +58,26 @@ def test_speed_requirement():
 
 def test_run_sizes_on_the_heaviest_config_and_fuse_covers_peak():
     res = rs.run()
-    assert res["sizing_config"] == "base_forklift_loaded"
+    # D-024: the forklift steers (no scrub), so the line follower's skid point turn is now the hardest case
+    assert res["sizing_config"] == "base_line_follower"
     for c in res["configs"].values():
         e = c["electrical"]
         assert e["fuse_a"] >= e["peak_battery_current_a_all_stalled"]
         assert e["runtime_h"] > 0
         assert e["logic_regulator_load_fraction"] < 1.0
     assert res["forklift_tipping"]["static_margin"] > 1.0
+
+
+def test_steered_forklift_rolls_instead_of_scrubbing():
+    res = rs.run()
+    fk = res["configs"]["base_forklift_loaded"]
+    assert fk["steered"] and "steering" in fk["mass"]["parts_g"]
+    f = fk["requirement"]["force_per_wheel_n"]
+    assert "point_turn" not in f and f["steer_turn"] < f["ramp"]          # rolling resistance only
+    m = fk["mass"]["total_g"] / 1000
+    assert f["steer_turn"] == pytest.approx(0.03 * m * 9.81 / 4, abs=1e-3)      # rounded to 3 places
+    skid = rs.requirement(fk["mass"]["total_g"])                          # the same robot skid-steering
+    assert fk["requirement"]["required_stall_torque_kgcm"] < skid["required_stall_torque_kgcm"]
 
 
 def test_cad_body_mass_used_and_scaled_by_material():

@@ -2,6 +2,9 @@
 
 Parts list with sellers and prices: [`bom.csv`](bom.csv) (prices seen 9 Nov 2026 on Cytron, Shopee and Lazada).
 Requirement from `sim/rover_sizing.py`: each motor at least **5.1 kg·cm stall** and **210 rpm no-load at 7.2 V**.
+Update 2026-11-13 (CP-S3, D-024): the forklift now steers with a rear bogie and no longer scrubs in turns, so the
+hardest case is the line follower's skid point turn: **4.42 kg·cm** (it was 5.97 for the skid-steer forklift). The
+6 V 170 rpm motor below gives about 8.3 kg·cm, 1.9x.
 
 ## Budget (D-021 cap [removed] cash)
 

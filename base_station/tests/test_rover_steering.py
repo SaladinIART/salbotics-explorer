@@ -45,5 +45,10 @@ def test_cable_path_and_flat_patterns():
 
 def test_added_mass_is_recorded_for_the_sums():
     m = C["mass_g"]
-    assert m["added_total"] == round(sum(v for k, v in m.items() if k != "added_total"), 1)
+    assert m["added_total"] == round(sum(v for k, v in m.items() if k not in ("added_total", "net_added_cad")), 1)
+    mp = C["mass_points"]
+    net = sum(p[0] for p in mp["added"]) - sum(p[0] for p in mp["removed_from_base"])
+    assert m["net_added_cad"] == round(net, 1) and abs(net - m["added_total"]) / net < 0.05
+    assert SPEC["packs"]["steering"]["mass_g"] == m["net_added_cad"]            # the sizing uses the CAD mass
+    assert SPEC["packs"]["steering"]["wheelbase_mm"] == C["geometry"]["wheelbase_mm"]
     assert (ROOT / "product" / "rover" / "manual" / "img" / "steering_bogie.png").exists()

@@ -13,6 +13,8 @@ Load cases per wheel (4 wheels, all driven, skid steering):
   (a = half wheelbase); the wheels push with lever arm b (half track), so each wheel needs
   F = mu * m * g * a / (4 * b). It cannot push more than its own grip mu * m * g / 4, so a point turn only works
   when a <= b (wheelbase <= track).
+- Steered turn (forklift setup, D-024): the rear bogie steers, so every wheel rolls on its own circle and nothing
+  scrubs: each wheel only pushes against rolling resistance, F = crr * m * g / 4.
 Design torque = worst case x mass_stress x dynamic. Required stall torque = design torque x gate_margin
 (same factors as the earlier test bed Gate A).
 """
@@ -32,8 +34,9 @@ CONFIGS = {
     "base": [],
     "base_line_follower": ["line_follower"],
     "base_remote_control": ["remote_control"],
-    "base_forklift_loaded": ["forklift", "forklift_load"],
+    "base_forklift_loaded": ["forklift", "forklift_load", "steering"],
 }
+STEERED = {"base_forklift_loaded"}         # D-024: the forklift pack always steers with the rear bogie
 
 
 def body_mass_g(spec=SPEC, material: str | None = None) -> float:
@@ -77,19 +80,19 @@ def masses(packs: list[str], spec=SPEC, material: str | None = None) -> dict:
     return {"parts_g": parts, "total_g": round(sum(parts.values()), 1)}
 
 
-def wheel_cases(total_g: float, spec=SPEC) -> dict:
+def wheel_cases(total_g: float, spec=SPEC, steered: bool = False) -> dict:
     t = spec["targets"]
     m = total_g / 1000.0
     r = spec["drive"]["wheel_diameter_mm"] / 2000.0
-    a = spec["frame"]["wheelbase_mm"] / 2000.0
+    a = (spec["packs"]["steering"]["wheelbase_mm"] if steered else spec["frame"]["wheelbase_mm"]) / 2000.0
     b = spec["frame"]["track_mm"] / 2000.0
     mu, crr = t["tyre_mu"], t["rolling_resistance"]
     th = math.radians(t["ramp_deg"])
     ramp_f = m * G * (math.sin(th) + crr * math.cos(th)) / 4
     accel_f = m * (t["accel_m_s2"] + crr * G) / 4
-    turn_f = mu * m * G * a / (4 * b)
+    turn_f = crr * m * G / 4 if steered else mu * m * G * a / (4 * b)
     grip_f = mu * m * G / 4
-    forces = {"ramp": ramp_f, "accel": accel_f, "point_turn": turn_f}
+    forces = {"ramp": ramp_f, "accel": accel_f, ("steer_turn" if steered else "point_turn"): turn_f}
     worst = max(forces, key=forces.get)
     return {
         "force_per_wheel_n": {k: round(v, 3) for k, v in forces.items()},
@@ -101,9 +104,9 @@ def wheel_cases(total_g: float, spec=SPEC) -> dict:
     }
 
 
-def requirement(total_g: float, spec=SPEC) -> dict:
+def requirement(total_g: float, spec=SPEC, steered: bool = False) -> dict:
     f, t, b = spec["factors"], spec["targets"], spec["battery"]
-    cases = wheel_cases(total_g, spec)
+    cases = wheel_cases(total_g, spec, steered)
     worst_nm = cases["torque_per_wheel_nm"][cases["worst_case"]]
     design_nm = worst_nm * f["mass_stress"] * f["dynamic"]
     stall_nm = design_nm * f["gate_margin"]
@@ -124,7 +127,7 @@ def requirement(total_g: float, spec=SPEC) -> dict:
     }
 
 
-def electrical(total_g: float, spec=SPEC, packs: list[str] = ()) -> dict:
+def electrical(total_g: float, spec=SPEC, packs: list[str] = (), steered: bool = False) -> dict:
     """Run time and current estimates. Motor current at the design point uses the efficiency Assumption."""
     f, b, e, d, du, t = (spec["factors"], spec["battery"], spec["electronics"], spec["drive"],
                          spec["duty_for_runtime"], spec["targets"])
@@ -135,7 +138,8 @@ def electrical(total_g: float, spec=SPEC, packs: list[str] = ()) -> dict:
     # Average mechanical power: rolling while driving, scrub while turning, nothing while idle
     drive_frac = 1 - du["turn_fraction"] - du["idle_fraction"]
     p_roll = m * G * t["rolling_resistance"] * du["avg_speed_m_s"]
-    turn_force_total = t["tyre_mu"] * m * G * a / bb          # all 4 wheels
+    turn_force_total = (t["rolling_resistance"] * m * G if steered     # steered: rolling only
+                        else t["tyre_mu"] * m * G * a / bb)            # skid: all 4 wheels scrub
     p_turn = turn_force_total * du["avg_speed_m_s"]
     p_mech_avg = drive_frac * p_roll + du["turn_fraction"] * p_turn
     p_motor_avg = p_mech_avg / f["motor_efficiency"]
@@ -176,9 +180,9 @@ def material_compare(spec=SPEC) -> dict:
     out = {}
     for mat in (k for k in spec["materials"] if not k.startswith("_")):
         body = cad_body_mass_g(spec, mat)
-        tot = masses(["forklift", "forklift_load"], spec, mat)["total_g"]
+        tot = masses(CONFIGS["base_forklift_loaded"], spec, mat)["total_g"]
         out[mat] = {"body_g": round(body, 1), "robot_forklift_loaded_g": tot,
-                    "required_stall_torque_kgcm": requirement(tot, spec)["required_stall_torque_kgcm"]}
+                    "required_stall_torque_kgcm": requirement(tot, spec, True)["required_stall_torque_kgcm"]}
     return out
 
 
@@ -186,8 +190,9 @@ def run(spec=SPEC) -> dict:
     res = {"evidence": "Calculated from cad/rover/rover.json; inputs mostly Assumption (see that file)", "configs": {}}
     for name, packs in CONFIGS.items():
         ms = masses(packs, spec)
-        res["configs"][name] = {"mass": ms, "requirement": requirement(ms["total_g"], spec),
-                                "electrical": electrical(ms["total_g"], spec, packs)}
+        st = name in STEERED
+        res["configs"][name] = {"mass": ms, "steered": st, "requirement": requirement(ms["total_g"], spec, st),
+                                "electrical": electrical(ms["total_g"], spec, packs, st)}
     worst = max(res["configs"], key=lambda k: res["configs"][k]["requirement"]["required_stall_torque_nm"])
     res["sizing_config"] = worst
     res["motor_spec_to_buy"] = {
@@ -196,7 +201,8 @@ def run(spec=SPEC) -> dict:
         "battery_nominal_v": res["configs"][worst]["requirement"]["battery_nominal_v"],
         "min_peak_mech_power_w": res["configs"][worst]["requirement"]["required_peak_mech_power_w"],
     }
-    no_load = res["configs"]["base_forklift_loaded"]["mass"]["total_g"] - spec["packs"]["forklift"]["max_load_g"]
+    no_load = (res["configs"]["base_forklift_loaded"]["mass"]["total_g"] - spec["packs"]["forklift"]["max_load_g"]
+               - spec["packs"]["steering"]["mass_g"])                # the CP-1 rough case had no steering
     res["forklift_tipping"] = forklift_tipping(no_load, spec)
     res["materials"] = material_compare(spec)
     return res

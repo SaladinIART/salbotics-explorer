@@ -610,8 +610,17 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
   forklift setup; servo torque with and without motor help; `FORKLIFT.md` numbers from the sums; tests.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-13). `build_steering.py` now writes CAD mass points (rear drive parts leave the base and
+  come back on the bogie; net added 893 g, into `rover.json` packs.steering with the 312 mm wheelbase).
+  `sim/forklift_check.py` (steered setup, forks raised, 300 g): robot 4.30 kg; centre of mass 96.7 mm behind the
+  front axle; static tipping margin 5.69 (2.11 without the bogie); hard stops cannot tip it (16.09 m/s^2 needed,
+  grip 6.87); axle loads front 29.1 N / rear 13.1 N, ramp grip OK (lightest wheel 5.13 N vs 3.03 N needed);
+  sideways tipping worst 11.17 m/s^2 at 75 deg, above grip, so no speed cap by angle; servo alone 9.57 kg.cm
+  (2.6x its steady limit, 11 kg.cm stall Assumption), with the rear motors rolling the bogie 0.65 kg.cm (0.18x).
+  `sim/rover_sizing.py`: the forklift is steered (rolling turns): 3.61 kg.cm per motor (5.97 as skid steer); the
+  hardest case is now the line follower's point turn, 4.42 kg.cm (motor about 8.3, 1.9x). `FORKLIFT.md` numbers,
+  firmware requirements 4-5, `BOM.md` note; tests in test_rover_forklift / sizing / steering; 288 pass.
+- Model used: opus-5.5 (Claude Code)
 
 ### CP-S4: Steering firmware
 - Goal: drive the steered 4-wheel robot from speed and turn-rate commands.
