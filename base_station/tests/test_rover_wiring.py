@@ -19,7 +19,7 @@ def test_every_carrier_plug_has_exactly_one_cable():
     plugs = {r for r in C.PARTS if r.startswith("J") and r not in ("J7", "J8")}   # J7/J8: the ESP32 sockets
     used = [c["a_ref"] for c in CABLES]
     assert len(used) == len(set(used))
-    assert set(used) == plugs - {"J14"}               # J14 is the spare I2C port: no cable in the kit
+    assert set(used) == plugs - set(W.PACK_PLUGS)      # J14, J19: the forklift pack brings their cables (D-024)
     assert len({c["tag"] for c in CABLES}) == len(CABLES)
 
 

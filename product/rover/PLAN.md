@@ -421,7 +421,8 @@ body changes are fixed.
   regulator and ESP32 mounts are gone. IMU (GY-521) on 2 x 5 mm standoffs on the bottom plate near the centre (one
   grid hole + one new 7 mm slot: plate now 103 cut-outs). `build_laser_bracket.py`: one 2 mm steel bracket on 3
   deck grid holes with 3 bent tabs (front, +/-45 deg), slotted for 14-26 mm sensor holes; all beams clear of the
-  base; the forklift mast blocks the front beam when fitted. All CAD checks pass (no overlaps, spanner room, bolt
+  base; the forklift mast blocks the front beam when fitted (2026-11-13: with the forklift that sensor moves onto the
+  fork carriage, FORKLIFT.md). All CAD checks pass (no overlaps, spanner room, bolt
   engagement); base 2,382 g, sizing re-run (CAD and sizing agree). Line and forklift packs rebuilt (pass; forklift
   static margin 2.12, was 1.95). Leg pack: margin narrowed (recommended STS3215 + acrylic still passes, 2.01x).
   HARDWARE.md, quote pack (plate DXF, QUOTE_REQUEST part 5), manual pictures (new steps 6-8 and laser), chapter 2
@@ -554,3 +555,77 @@ body changes are fixed.
 | CP-P10 | Wiring and mechanical assembly manuals | sonnet-4-6 medium | 70k |
 | CP-P11 | FYP guide | sonnet-4-6 medium | 60k |
 | | **Total** | | **about 735k** |
+
+## Steering S (D-024, 2026-11-13): twin-motor steered bogie for the forklift
+
+The forklift pack moves both rear motors and wheels onto a servo-steered bogie on a lazy-susan bearing behind the
+body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rear motors roll the bogie round.
+
+### CP-S1: Carrier rev 1 servo supply and plan
+- Goal: put the servo's fused battery output on carrier rev 1 before it is ordered, and record D-024.
+- Acceptance criteria:
+  - D-024 in `docs/DECISIONS.md`; CP-S1..S5 here.
+  - `carrier.py`: F3 (1.1 A hold PTC) from VBAT to J19 (2-pin screw terminal, net VBAT_SERVO); J14 named for the
+    PCA9685; rules and current check pass.
+  - `layout.py`: F3 and J19 placed, routed; KiCad DRC 0 errors, 0 unconnected; fab pack, BOM/CPL, renders and
+    `LAYOUT.md` regenerated; board parts cost updated.
+  - Wiring manual plug table lists J19; tests pass.
+- Recommended model: opus-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: done (2026-11-13). Owner (grill): the 6 V module goes in the forklift pack, not on the carrier (43.5 x
+  21.5 mm needed, about 16 x 17 mm free). `carrier.py`: F3 (1.1 A hold PTC, same part as F2) from VBAT to J19
+  (2-pin 5.08 mm terminal, net VBAT_SERVO, label SERVO), J14 named for the PCA9685; 40 parts, 39 nets, rules pass;
+  F1 note: all motors, lift and servo stalled together (about 10.4 A) can blow F1, by design. `layout.py`: J19 at
+  (17, 22.5), F3 at (29, 23) beside the IMU plug; Freerouting + KiCad DRC 0 errors, 0 unconnected (25 silkscreen
+  warnings, unchanged); fab pack, BOM/CPL, renders, STEP regenerated. Carrier parts RM 18.65 -> 19.95; kit carrier
+  [removed] (1 / 10 / 50); prototype total [removed] of [removed]. Wiring manual plug map lists
+  J14 and J19 as forklift-pack plugs; landing page carrier model and print re-exported. 281 tests pass.
+- Model used: opus-5.5 (Claude Code)
+
+### CP-S2: Bogie CAD
+- Goal: model the steering arm, lazy-susan bearing, bogie plate with the 2 moved motor brackets, servo mount and
+  link, in the forklift setup.
+- Acceptance criteria: arm bolts on the rear flange grid clear of the switch; +/-90 deg swing clear of body, deck
+  and wheels at every 5 deg; motor cables through the bearing; bend and hole rules; flat DXFs for the steel quote;
+  length and wheelbase recorded; manual picture.
+- Recommended model: opus-5-5 high
+- Token estimate: about 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-S3: Steering sums
+- Goal: check tipping, drive torque and servo torque with the bogie.
+- Acceptance criteria: static and turning tip margins with the rated load raised; drive sizing re-run for the
+  forklift setup; servo torque with and without motor help; `FORKLIFT.md` numbers from the sums; tests.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-S4: Steering firmware
+- Goal: drive the steered 4-wheel robot from speed and turn-rate commands.
+- Acceptance criteria: kinematics to front wheel speeds, rear wheel speeds and bogie angle; coordinated bogie turn
+  (rear motors roll it, servo holds); PCA9685 driver on J14; odometry from encoders and angle; servo limits and
+  a safe stop; host tests.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-S5: Forklift pack documents and page
+- Goal: bring the forklift pack's documents, costs and the landing page up to the steered design.
+- Acceptance criteria: `FORKLIFT.md`, manual chapter, kit BOM and price against the [removed] rule, servo and longer
+  rear motor cables in the wiring manual, landing page 3D forklift setup with the bogie; tests.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-S1 | Carrier rev 1 servo supply and plan | opus-5-5 high | 90k |
+| CP-S2 | Bogie CAD | opus-5-5 high | 120k |
+| CP-S3 | Steering sums | opus-5-5 medium | 60k |
+| CP-S4 | Steering firmware | sonnet-5-5 high | 90k |
+| CP-S5 | Forklift pack documents and page | sonnet-5-5 medium | 70k |
+| | **Total** | | **about 430k** |

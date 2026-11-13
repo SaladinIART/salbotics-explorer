@@ -64,7 +64,7 @@ PLACE = {
     "J12": (26.0, -12.0, 90, "RR encoder"),
     # I2C ports and pack header, column A
     "J13": (36.0, 20.0, 90, "IMU"),
-    "J14": (36.0, 4.0, 90, "spare I2C"),
+    "J14": (36.0, 4.0, 90, "spare I2C; forklift: PCA9685 steering servo board"),
     "J18": (36.5, -12.0, 0, "pack header"),
     # Laser sensor ports, front edge (column B)
     "J15": (49.0, 22.0, 90, "laser front-left"),
@@ -76,6 +76,9 @@ PLACE = {
     "D2": (-53.5, -48.0, 90, ""),
     "R5": (-49.5, 36.0, 90, ""), "R6": (-49.5, 22.0, 90, ""), "R7": (-49.5, 8.0, 90, ""),
     "R8": (-49.5, -6.0, 90, ""), "R9": (-49.5, -20.0, 90, ""),
+    # Servo supply (D-024): fused battery out to the forklift pack's 6 V module, in the clear space by the IMU plug
+    "J19": (17.0, 22.5, 180, "servo supply out (forklift pack)"),
+    "F3": (29.0, 23.0, 180, ""),
     # Buzzer and its transistor at the DevKit's antenna end
     "BZ1": (-40.0, -43.5, 0, ""),
     "Q1": (-27.0, -42.0, 0, ""),
@@ -98,8 +101,8 @@ POWER_TRACKS = [
     ("VBAT", 2.5, 1.1, [(11.0, -27.0), (-7.0, -27.0), (-7.0, -29.0)]),   # C1 and F2 (pack feed)
     ("VBAT", 2.5, 1.1, [(0.0, -27.0), (0.0, -30.0)]),
 ]
-POWER_NETS = ["BAT_IN", "BAT_FUSED", "VBAT", "GND", "5V_REG", "+5V", "VBAT_PACK"]
-FULL_ZONE_PADS = ["J1", "J3", "J4", "C1"]     # solid (not thermal) ground connection: high current
+POWER_NETS = ["BAT_IN", "BAT_FUSED", "VBAT", "GND", "5V_REG", "+5V", "VBAT_PACK", "VBAT_SERVO"]
+FULL_ZONE_PADS = ["J1", "J3", "J4", "C1", "J19"]     # solid (not thermal) ground connection: high current
 FULL_ZONE_PADS += ["J5", "J6", "J9", "J10", "J11", "J12", "J13", "J14", "J15", "J16", "J17", "J18"]  # small plugs: tracks crowd spokes
 CABLE_KEEPOUT_R = 14.2                        # no tracks within 1.2 mm of the cable cut-out
 
@@ -115,11 +118,11 @@ SILK = [
 LABELS = {  # cable tags (product/rover/wiring.py, CP-P10): the tag on each pre-made cable is printed by its plug
     "J1": "BAT", "J2": "SW", "J3": "PWR-L", "J4": "PWR-R", "J5": "SIG-L", "J6": "SIG-R", "J9": "MOT-FL",
     "J10": "MOT-RL", "J11": "MOT-FR", "J12": "MOT-RR", "J13": "IMU", "J14": "I2C", "J15": "LAS-FL",
-    "J16": "LAS-FR", "J17": "LAS-F", "J18": "PACK"}
+    "J16": "LAS-FR", "J17": "LAS-F", "J18": "PACK", "J19": "SERVO"}
 # Tags that would land under a neighbouring part get a fixed spot in clear space: (x, y, angle deg), robot mm
 LABEL_POS = {"J5": (-79.0, 4.5, 0), "J6": (-79.0, -3.5, 0), "J9": (14.0, 8.0, 90), "J11": (14.0, -8.0, 90),
              "J10": (26.5, 15.8, 0), "J12": (26.5, -16.6, 0), "J3": (3.5, -19.5, 0), "J4": (26.5, -19.4, 0),
-             "J2": (32.5, -42.0, 0)}
+             "J2": (32.5, -42.0, 0), "J19": (13.5, 15.9, 0)}
 
 
 def on_grid(x, y, pitch=DECK_PITCH):
@@ -404,12 +407,12 @@ QUOTE = {"date": "2026-11-12", "maker": "JLCPCB online quote (cart.jlcpcb.com/qu
 # Parts soldered on one carrier, RM each (Assumption: typical local / AliExpress prices, Nov 2026)
 BOARD_PARTS = [
     ("Pin socket 1x22 2.54 mm (DevKit)", 2, 2.00), ("JST-XH vertical header 4P / 5P / 6P", 11, 0.30),
-    ("Screw terminal 2P 5.08 mm", 3, 0.80), ("XT30PW-M PCB plug", 1, 2.50), ("ATO blade fuse holder (PCB)", 1, 3.00),
+    ("Screw terminal 2P 5.08 mm", 4, 0.80), ("XT30PW-M PCB plug", 1, 2.50), ("ATO blade fuse holder (PCB)", 1, 3.00),
     ("Box header 2x6", 1, 0.80), ("Electrolytic 470 uF + 100 uF", 1, 1.20), ("Disc 100 nF", 1, 0.10),
-    ("Resistors (10)", 10, 0.05), ("S8050 + 1N4148", 1, 0.15), ("PTC 1.1 A", 1, 0.50),
+    ("Resistors (10)", 10, 0.05), ("S8050 + 1N4148", 1, 0.15), ("PTC 1.1 A", 2, 0.50),
     ("Pin header strip for the LM2596 legs", 1, 0.20),
 ]
-SOLDER_HOURS, LABOUR_RM_H = 0.5, 40.0      # Assumption: hand soldering 38 THT parts; owner's rate (TIERS.md)
+SOLDER_HOURS, LABOUR_RM_H = 0.5, 40.0      # Assumption: hand soldering 40 THT parts; owner's rate (TIERS.md)
 
 
 def quote_rows():

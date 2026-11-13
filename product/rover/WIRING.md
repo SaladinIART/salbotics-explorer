@@ -43,10 +43,11 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | J11 | JST-XH 4P | GND, 3V3, A, B | `MOT-FR` | 18, -12 |
 | J12 | JST-XH 4P | GND, 3V3, A, B | `MOT-RR` | 26, -12 |
 | J13 | JST-XH 4P | GND, 3V3, SDA, SCL | `IMU` | 36, 20 |
-| J14 | JST-XH 4P | GND, 3V3, SDA, SCL | `-` | 36, 4 |
+| J14 | JST-XH 4P | GND, 3V3, SDA, SCL | forklift pack: PCA9685 servo board (I2C, 0x40) | 36, 4 |
 | J15 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | `LAS-FL` | 49, 22 |
 | J16 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | `LAS-FR` | 49, -32 |
 | J17 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | `LAS-F` | 49, -5 |
+| J19 | Screw terminal 2P 5.08 | SRV+, GND | forklift pack: fused battery to its 6 V servo module | 17, 22 |
 | J18 | Box header 2x6 2.54 | VBAT_PACK, VBAT_PACK, GND, GND, 5V, 3V3, SDA, SCL, GPIO41, GPIO42, GPIO47, GND | `PACK` | 36, -12 |
 | J7, J8 | 1x22 sockets | ESP32-S3-DevKitC-1 | (plugs in, USB to the robot's left) | -32, 0 |
 
@@ -205,7 +206,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 | SCL | yellow | SCL | SCL |
 | XSHUT | white | XSHUT | XSHUT |
 
-**`PACK`** pack header to a pack (line follower, forklift) (250 mm, 28 AWG). 12-way flat ribbon; the red stripe marks pin 1.
+**`PACK`** pack header to a pack (line follower, forklift) (250 mm, 28 AWG). 12-way flat ribbon; the red stripe marks pin 1. It runs over the deck's right side and down the right side of the front flange, beside the laser bracket and the forklift mast (never under or behind them).
 
 | Signal | Colour | Carrier end | Other end |
 |---|---|---|---|
@@ -225,7 +226,7 @@ Robot frame: x forward, y left. The carrier sits on the deck's rear half; the ro
 2. **Step 5:** thread the bundle through the deck's cable hole while you lower the deck.
 3. **Step 7:** thread it through the carrier's round hole while you lower the carrier.
 4. **Step 8, plugs:** `MOT-*` encoder plugs into J9-J12 (the tag says which), `IMU` into J13, `BAT` into J1, `SW` ferrules into J2, `PWR-L`/`PWR-R` from J3/J4 to the MDD3As' VB+/VB-, `SIG-L`/`SIG-R` from J5/J6 to the MDD3As' input pins (red tag on M1A), motor power ferrules into the MDD3A terminals (FL: left M1A/M1B, RL: left M2A/M2B, FR: right M1A/M1B, RR: right M2A/M2B).
-5. **FYP Pro:** `LAS-FL`, `LAS-F`, `LAS-FR` from J15, J17, J16 to the laser sensors on the bracket.
+5. **FYP Pro:** `LAS-FL`, `LAS-F`, `LAS-FR` from J15, J17, J16 to the laser sensors on the bracket. With the forklift pack, the front sensor moves onto the fork carriage (the mast blocks it on the bracket): use the pack's longer `LAS-F` (450 mm, beside the mast, with a loop for the lift) and tie it so the forks cannot pinch it.
 6. Tie the bundle so nothing touches a wheel or rubs on a sharp edge.
 
 ## 5. Checks

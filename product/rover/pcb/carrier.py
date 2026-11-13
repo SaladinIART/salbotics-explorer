@@ -72,7 +72,7 @@ PARTS = {
     "J13": ("JST-XH 4P", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", ["GND", "3V3", "SDA", "SCL"],
             "I2C port 1: MPU6050 IMU (0x68)"),
     "J14": ("JST-XH 4P", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", ["GND", "3V3", "SDA", "SCL"],
-            "I2C port 2: spare"),
+            "I2C port 2: spare; with the forklift pack, the PCA9685 steering servo board (0x40, D-024)"),
     "J15": ("JST-XH 5P", "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
             ["GND", "3V3", "SDA", "SCL", "XSHUT"], "Laser sensor 1 (front-left), switched by GPIO 0"),
     "J16": ("JST-XH 5P", "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
@@ -94,20 +94,25 @@ PARTS = {
     "BZ1": ("Active buzzer 5 V", "Buzzer_Beeper:Buzzer_12x9.5RM7.6", ["+", "-"], "Alarm"),
     "D2": ("1N4148", "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal", ["K", "A"], "Buzzer coil clamp"),
     "F2": ("PTC 1.1 A hold (Bourns MF-R110 or equal)", "Fuse:Fuse_Bourns_MF-RHT100", ["1", "2"], "Pack header battery feed"),
+    "F3": ("PTC 1.1 A hold (Bourns MF-R110 or equal)", "Fuse:Fuse_Bourns_MF-RHT100", ["1", "2"],
+           "Servo supply feed (D-024): trips on a long servo stall"),
+    "J19": ("Screw terminal 2P 5.08", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+            ["SRV+", "GND"], "Fused battery out to the forklift pack's 6 V servo module (D-024); unused otherwise"),
     "J18": ("Box header 2x6 2.54", "Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical", PACK,
             "Pack header (top deck): packs bring their own regulator"),
 }
 
 GND_PINS = ["J1.BAT-", "J3.VB-", "J4.VB-", "J5.GND", "J6.GND", "U2.IN-", "U2.OUT-", "R2.2", "C1.-", "C2.-", "C3.2",
             "Q1.E", "J7.GND", "J8.GND"] + [f"{j}.GND" for j in ("J9", "J10", "J11", "J12", "J13", "J14", "J15",
-                                                                "J16", "J17", "J18")]
+                                                                "J16", "J17", "J18")] + ["J19.GND"]
 V33_PINS = ["J7.3V3"] + [f"{j}.3V3" for j in ("J9", "J10", "J11", "J12", "J13", "J14", "J15", "J16", "J17",
                                               "J18")] + ["R3.1", "R4.1", "R5.1", "R6.1", "R7.1"]
 I2C_PORTS = ("J13", "J14", "J15", "J16", "J17", "J18")
 NETS = {
     "BAT_IN": ["J1.BAT+", "F1.1"],
     "BAT_FUSED": ["F1.2", "J2.IN"],
-    "VBAT": ["J2.OUT", "J3.VB+", "J4.VB+", "U2.IN+", "R1.1", "C1.+", "F2.1"],
+    "VBAT": ["J2.OUT", "J3.VB+", "J4.VB+", "U2.IN+", "R1.1", "C1.+", "F2.1", "F3.1"],
+    "VBAT_SERVO": ["F3.2", "J19.SRV+"],
     "GND": GND_PINS,
     "5V_REG": ["U2.OUT+", "D1.A"],
     "+5V": ["D1.K", "J7.5V", "C2.+", "BZ1.+", "D2.K", "J18.5V"],
@@ -238,6 +243,8 @@ CURRENTS = [
      "Assumption: leaves room for the ESP32 itself"),
     ("Pack header battery feed", 1.1, "Design (PTC hold current)", "2 header pins in parallel", 2.0,
      "Assumption (1 A per 2.54 mm pin)"),
+    ("Servo supply out (F3, J19)", 1.1, "Design (PTC hold current; servo stall about 2.1 A from the battery trips it)",
+     "5.08 mm screw terminal", 15.0, "Assumption (typical listing)"),
     ("Encoder or sensor plug, per pin", 0.05, "Assumption", "JST-XH", 3.0, "Supplier-published (JST)"),
     ("Buzzer", 0.03, "Assumption (typical 5 V active buzzer)", "S8050", 0.5, "Supplier-published"),
 ]
@@ -306,8 +313,10 @@ def markdown(n: dict) -> str:
     L += ["", "## Power path", "",
           "Battery (2 x 18650) -> protection board -> **J1** -> **F1** 10 A fuse -> **J2** switch -> battery bus "
           "VBAT -> J3 / J4 (MDD3A supplies), U2 regulator (5.2 V) -> D1 -> 5 V rail (ESP32 5 V pin, buzzer, pack "
-          "header), divider R1 / R2 -> GPIO 1, F2 -> pack header VBAT. The ESP32 board makes the 3.3 V rail for "
-          "encoders, sensors and I2C pull-ups.", "",
+          "header), divider R1 / R2 -> GPIO 1, F2 -> pack header VBAT, F3 -> J19 (the forklift pack's 6 V servo "
+          "module, D-024). The ESP32 board makes the 3.3 V rail for encoders, sensors and I2C pull-ups.", "",
+          "- F1 sizing: all 4 motors stalled draw 8.2 A. If the lift motor and the steering servo also stall at the "
+          "same time, the total (up to about 10.4 A at the PTC hold currents) can blow F1: that is its job.",
           "- Motor leads go from each motor straight to the MDD3A screw terminals; motor current never crosses the "
           "board. The 2 motor wires are split from each motor's 6-pin cable; its 4 encoder wires go to J9-J12.",
           "- The MDD3A supply current (VBAT) does cross the board, from J1 through F1 and J2 to J3 / J4: keep that "

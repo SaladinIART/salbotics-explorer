@@ -28,7 +28,7 @@ checked against the real parts.
 | J11 | JST-XH 4P | GND, 3V3, A, B | Front-right encoder |
 | J12 | JST-XH 4P | GND, 3V3, A, B | Rear-right encoder |
 | J13 | JST-XH 4P | GND, 3V3, SDA, SCL | I2C port 1: MPU6050 IMU (0x68) |
-| J14 | JST-XH 4P | GND, 3V3, SDA, SCL | I2C port 2: spare |
+| J14 | JST-XH 4P | GND, 3V3, SDA, SCL | I2C port 2: spare; with the forklift pack, the PCA9685 steering servo board (0x40, D-024) |
 | J15 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | Laser sensor 1 (front-left), switched by GPIO 0 |
 | J16 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | Laser sensor 2 (front-right), switched by GPIO 3 |
 | J17 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | Laser sensor 3 (front), always on, keeps address 0x29 |
@@ -44,6 +44,8 @@ checked against the real parts.
 | BZ1 | Active buzzer 5 V | +, - | Alarm |
 | D2 | 1N4148 | K, A | Buzzer coil clamp |
 | F2 | PTC 1.1 A hold (Bourns MF-R110 or equal) | 1, 2 | Pack header battery feed |
+| F3 | PTC 1.1 A hold (Bourns MF-R110 or equal) | 1, 2 | Servo supply feed (D-024): trips on a long servo stall |
+| J19 | Screw terminal 2P 5.08 | SRV+, GND | Fused battery out to the forklift pack's 6 V servo module (D-024); unused otherwise |
 | J18 | Box header 2x6 2.54 | VBAT_PACK, VBAT_PACK, GND, GND, 5V, 3V3, SDA, SCL, GPIO41, GPIO42, GPIO47, GND | Pack header (top deck): packs bring their own regulator |
 
 J7 / J8: sockets for the ESP32-S3-DevKitC-1, rows 25.4 mm apart (USB ports to the left side). Pins used:
@@ -78,8 +80,9 @@ J7 / J8: sockets for the ESP32-S3-DevKitC-1, rows 25.4 mm apart (USB ports to th
 
 ## Power path
 
-Battery (2 x 18650) -> protection board -> **J1** -> **F1** 10 A fuse -> **J2** switch -> battery bus VBAT -> J3 / J4 (MDD3A supplies), U2 regulator (5.2 V) -> D1 -> 5 V rail (ESP32 5 V pin, buzzer, pack header), divider R1 / R2 -> GPIO 1, F2 -> pack header VBAT. The ESP32 board makes the 3.3 V rail for encoders, sensors and I2C pull-ups.
+Battery (2 x 18650) -> protection board -> **J1** -> **F1** 10 A fuse -> **J2** switch -> battery bus VBAT -> J3 / J4 (MDD3A supplies), U2 regulator (5.2 V) -> D1 -> 5 V rail (ESP32 5 V pin, buzzer, pack header), divider R1 / R2 -> GPIO 1, F2 -> pack header VBAT, F3 -> J19 (the forklift pack's 6 V servo module, D-024). The ESP32 board makes the 3.3 V rail for encoders, sensors and I2C pull-ups.
 
+- F1 sizing: all 4 motors stalled draw 8.2 A. If the lift motor and the steering servo also stall at the same time, the total (up to about 10.4 A at the PTC hold currents) can blow F1: that is its job.
 - Motor leads go from each motor straight to the MDD3A screw terminals; motor current never crosses the board. The 2 motor wires are split from each motor's 6-pin cable; its 4 encoder wires go to J9-J12.
 - The MDD3A supply current (VBAT) does cross the board, from J1 through F1 and J2 to J3 / J4: keep that copper wide and short, with J3 / J4 next to J1 so motor return current stays out of the logic ground.
 - MDD3A 5 V outputs (5VO) are not connected.
@@ -106,6 +109,7 @@ Trace widths: IPC-2221 outer layer, 10 C rise (Calculated).
 | 5 V rail through D1 | 0.6 | Assumption (ESP32 with Wi-Fi, buzzer, pack logic) | 1N5819 | 1 | Supplier-published (1 A) | 0.15 | 0.07 | yes |
 | 3.3 V rail (from the DevKit's regulator) | 0.15 | Assumption (4 encoders, IMU, 3 laser sensors, line pack sensors) | DevKitC-1 3.3 V regulator | 0.5 | Assumption: leaves room for the ESP32 itself | 0.02 | 0.01 | yes |
 | Pack header battery feed | 1.1 | Design (PTC hold current) | 2 header pins in parallel | 2 | Assumption (1 A per 2.54 mm pin) | 0.34 | 0.17 | yes |
+| Servo supply out (F3, J19) | 1.1 | Design (PTC hold current; servo stall about 2.1 A from the battery trips it) | 5.08 mm screw terminal | 15 | Assumption (typical listing) | 0.34 | 0.17 | yes |
 | Encoder or sensor plug, per pin | 0.05 | Assumption | JST-XH | 3 | Supplier-published (JST) | 0.00 | 0.00 | yes |
 | Buzzer | 0.03 | Assumption (typical 5 V active buzzer) | S8050 | 0.5 | Supplier-published | 0.00 | 0.00 | yes |
 
@@ -135,7 +139,7 @@ Battery bus copper: about 6 mm on 1 oz, or order 2 oz copper and use 3 mm, or a 
 | FL_B | J7.GPIO5, J5.M1B |
 | FR_A | J7.GPIO15, J6.M1A |
 | FR_B | J7.GPIO16, J6.M1B |
-| GND | J1.BAT-, J3.VB-, J4.VB-, J5.GND, J6.GND, U2.IN-, U2.OUT-, R2.2, C1.-, C2.-, C3.2, Q1.E, J7.GND, J8.GND, J9.GND, J10.GND, J11.GND, J12.GND, J13.GND, J14.GND, J15.GND, J16.GND, J17.GND, J18.GND |
+| GND | J1.BAT-, J3.VB-, J4.VB-, J5.GND, J6.GND, U2.IN-, U2.OUT-, R2.2, C1.-, C2.-, C3.2, Q1.E, J7.GND, J8.GND, J9.GND, J10.GND, J11.GND, J12.GND, J13.GND, J14.GND, J15.GND, J16.GND, J17.GND, J18.GND, J19.GND |
 | PACK_IO1 | J8.GPIO41, J18.GPIO41 |
 | PACK_IO2 | J8.GPIO42, J18.GPIO42 |
 | PACK_IO3 | J8.GPIO47, J18.GPIO47 |
@@ -148,9 +152,10 @@ Battery bus copper: about 6 mm on 1 oz, or order 2 oz copper and use 3 mm, or a 
 | TOF1_XSHUT | R8.2, R5.2, J15.XSHUT |
 | TOF2_XSHUT | R9.2, R6.2, J16.XSHUT |
 | TOF3_XSHUT | R7.2, J17.XSHUT |
-| VBAT | J2.OUT, J3.VB+, J4.VB+, U2.IN+, R1.1, C1.+, F2.1 |
+| VBAT | J2.OUT, J3.VB+, J4.VB+, U2.IN+, R1.1, C1.+, F2.1, F3.1 |
 | VBAT_PACK | F2.2, J18.VBAT_PACK |
 | VBAT_SENSE | R1.2, R2.1, C3.1, J8.GPIO1 |
+| VBAT_SERVO | F3.2, J19.SRV+ |
 | XSHUT1_GPIO | J8.GPIO0, R8.1 |
 | XSHUT2_GPIO | J7.GPIO3, R9.1 |
 

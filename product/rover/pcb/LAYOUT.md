@@ -60,7 +60,7 @@ Supplier-published prices; RM at 4.10 per USD (Assumption: USD/MYR was about 4.0
 |---|---:|---:|
 | Pin socket 1x22 2.54 mm (DevKit) | 2 | 2.00 |
 | JST-XH vertical header 4P / 5P / 6P | 11 | 0.30 |
-| Screw terminal 2P 5.08 mm | 3 | 0.80 |
+| Screw terminal 2P 5.08 mm | 4 | 0.80 |
 | XT30PW-M PCB plug | 1 | 2.50 |
 | ATO blade fuse holder (PCB) | 1 | 3.00 |
 | Box header 2x6 | 1 | 0.80 |
@@ -68,10 +68,10 @@ Supplier-published prices; RM at 4.10 per USD (Assumption: USD/MYR was about 4.0
 | Disc 100 nF | 1 | 0.10 |
 | Resistors (10) | 10 | 0.05 |
 | S8050 + 1N4148 | 1 | 0.15 |
-| PTC 1.1 A | 1 | 0.50 |
+| PTC 1.1 A | 2 | 0.50 |
 | Pin header strip for the LM2596 legs | 1 | 0.20 |
 
-Board parts RM 18.65; soldering 0.5 h at RM 40/h. Assembled and tested carrier: RM 70.47 (1 kit; buys 5 boards), RM 55.85 (10), RM 44.42 (50). `kit_bom.csv` uses these.
+Board parts RM 19.95; soldering 0.5 h at RM 40/h. Assembled and tested carrier: RM 71.77 (1 kit; buys 5 boards), RM 56.96 (10), RM 45.39 (50). `kit_bom.csv` uses these.
 
 ## Measure before ordering (Assumptions)
 

@@ -32,6 +32,12 @@ Z_CARRIER = Z_DECK_TOP + SPEC["two_deck"]["board_standoff_mm"] + 1.6
 Z_HOLE_TOP = Z_CARRIER + 8.0            # cables bend over the carrier's hole edge
 SLACK_MM = 60.0
 LASER = json.loads((ROOT / "cad" / "rover" / "out" / "laser_checks.json").read_text(encoding="utf-8"))["beams"]
+FORK = json.loads((ROOT / "cad" / "rover" / "out" / "forklift_checks.json").read_text(encoding="utf-8"))
+LINE_HEADER = json.loads((ROOT / "cad" / "rover" / "out" / "line_pack_checks.json").read_text(encoding="utf-8"))[
+    "ads1115_header_mm"]
+# The PACK ribbon goes down the right side of the front flange: the FYP Pro laser bracket covers the deck front at
+# y +/-34 and the forklift mast the flange face at y +/-32 (the line bracket reaches y +/-42), so it runs at y -46.
+PACK_SIDE_Y = -46.0
 
 
 def plug(ref):
@@ -77,6 +83,22 @@ def cut_length(points):
     return int(math.ceil((route_mm(points) + SLACK_MM) / 50.0) * 50)
 
 
+# Plugs with no cable in the base set: the forklift pack brings its own (D-024 steering)
+PACK_PLUGS = {"J14": "forklift pack: PCA9685 servo board (I2C, 0x40)",
+              "J19": "forklift pack: fused battery to its 6 V servo module"}
+
+
+def fork_laser_lead_mm():
+    """FYP Pro + forklift: the front laser sits on the fork carriage, so the forklift pack brings a longer LAS-F.
+    Route at full lift: over the deck's front edge beside the mast, down beside the carriage's edge, across its front
+    face to the sensor, plus a loop as long as the lift travel."""
+    fl = FORK["fork_laser"]
+    o = fl["beam"]["high"]["origin_mm"]
+    y = -(fl["carriage_half_width_mm"] + 3.0)
+    route = [plug("J17"), (G["hx"], y, Z_DECK_TOP), (FORK["geometry"]["car_face"] + G["t"], y, o[2]), tuple(o)]
+    return int(math.ceil((route_mm(route) + FORK["lift_mm"] + SLACK_MM) / 50.0) * 50)
+
+
 # Each cable: tag (printed on both ends), what, end A (on the carrier unless noted), end B, wire gauge, and wires as
 # (signal, colour, pin name at end A, pin at end B). For carrier plugs, the pin names are carrier.py's.
 MOTOR_PINS = "M1, GND, C1, C2, 3V3, M2 (as printed on the JGA25-370 encoder board: Assumption, read yours)"
@@ -90,7 +112,8 @@ def cables():
         length = max(cut_length(route), cut_length(branch)) if branch else cut_length(route)
         out.append({"tag": tag, "what": what, "a_ref": a_ref, "a_desc": a_desc, "a_plug": a_plug,
                     "b_desc": b_desc, "b_plug": b_plug, "awg": awg, "wires": wires,
-                    "length_mm": length, "note": note})
+                    "length_mm": length, "note": note,
+                    "routes": [list(route)] + ([list(branch)] if branch else [])})   # drawn by the landing page
 
     add("BAT", "battery to the carrier", "J1", "J1 battery plug (right edge)", "XT30 female",
         "protection board P+ / P-", "solder or screw terminal (board's own pads)", 18,
@@ -146,8 +169,10 @@ def cables():
     add("PACK", "pack header to a pack (line follower, forklift)", "J18", "J18 box header 2x6", "IDC 2x6 socket",
         "the pack's own board", "per pack (chapter 4 for the line pack)", 28,
         [(p, "ribbon", p, "see the pack") for p in dict.fromkeys(C.PACK)],
-        [plug("J18"), (G["hx"], 0.0, Z_DECK_TOP), (G["hx"] + 10.0, 0.0, G["z0"])],
-        "12-way flat ribbon; the red stripe marks pin 1.")
+        [plug("J18"), (G["hx"], PACK_SIDE_Y, Z_DECK_TOP), (G["hx"] + 3.0, PACK_SIDE_Y, LINE_HEADER[2] + 6.0),
+         (LINE_HEADER[0] + 1.0, LINE_HEADER[1], LINE_HEADER[2] + 6.0), tuple(LINE_HEADER)],
+        "12-way flat ribbon; the red stripe marks pin 1. It runs over the deck's right side and down the right side "
+        "of the front flange, beside the laser bracket and the forklift mast (never under or behind them).")
     return out
 
 
@@ -203,7 +228,8 @@ def markdown():
         if not ref.startswith("J") or ref in ("J7", "J8"):
             continue
         x, y, _, _ = L.PLACE[ref]
-        L_.append(f"| {ref} | {value} | {', '.join(pins)} | `{by_ref.get(ref, '-')}` | {x:.0f}, {y:.0f} |")
+        cable = f"`{by_ref[ref]}`" if ref in by_ref else PACK_PLUGS.get(ref, "-")
+        L_.append(f"| {ref} | {value} | {', '.join(pins)} | {cable} | {x:.0f}, {y:.0f} |")
     L_ += ["| J7, J8 | 1x22 sockets | ESP32-S3-DevKitC-1 | (plugs in, USB to the robot's left) | -32, 0 |",
            "", "## 3. Cable list", "",
            "| Tag | Cable | Carrier end | Other end | AWG | Length (mm) |", "|---|---|---|---|---:|---:|"]
@@ -230,7 +256,10 @@ def markdown():
            "J1, `SW` ferrules into J2, `PWR-L`/`PWR-R` from J3/J4 to the MDD3As' VB+/VB-, `SIG-L`/`SIG-R` from J5/J6 "
            "to the MDD3As' input pins (red tag on M1A), motor power ferrules into the MDD3A terminals (FL: left "
            "M1A/M1B, RL: left M2A/M2B, FR: right M1A/M1B, RR: right M2A/M2B).",
-           "5. **FYP Pro:** `LAS-FL`, `LAS-F`, `LAS-FR` from J15, J17, J16 to the laser sensors on the bracket.",
+           "5. **FYP Pro:** `LAS-FL`, `LAS-F`, `LAS-FR` from J15, J17, J16 to the laser sensors on the bracket. "
+           "With the forklift pack, the front sensor moves onto the fork carriage (the mast blocks it on the "
+           f"bracket): use the pack's longer `LAS-F` ({fork_laser_lead_mm()} mm, beside the mast, with a loop for the "
+           "lift) and tie it so the forks cannot pinch it.",
            "6. Tie the bundle so nothing touches a wheel or rubs on a sharp edge.", "",
            "## 5. Checks", "",
            "**Before the cells go in (multimeter, switch off):**", "",
