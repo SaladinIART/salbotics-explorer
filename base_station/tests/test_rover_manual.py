@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MAN = ROOT / "product" / "rover" / "manual"
 CH = {n: (MAN / f).read_text(encoding="utf-8") for n, f in
       ((1, "01_build_the_body.md"), (2, "02_power_up.md"), (3, "03_motor_encoder_test.md"),
-       (4, "04_line_follower.md"), (5, "05_forklift.md"), (6, "06_forklift_modes.md"))}
+       (4, "04_line_follower.md"), (5, "05_forklift.md"), (6, "06_forklift_modes.md"), (7, "07_offroad.md"))}
 FW = ROOT / "firmware"
 CONFIG = (FW / "lib" / "rover_core" / "src" / "rover_config.h").read_text(encoding="utf-8")
 SELFTEST = (FW / "lib" / "rover_core" / "src" / "rover_selftest.h").read_text(encoding="utf-8")
@@ -288,7 +288,7 @@ LOG = (ROOT / "product" / "rover" / "BUILD_LOG.md").read_text(encoding="utf-8")
     (1, 'unless it says Assumption.', 2), (2, "could damage the next part if it were wrong.", 3),
     (2, "## 2.8 Test: is the base right?", 1), (3, "The board keeps it after power-off.", 1),
     (3, "so expect a bit less.", 1), (5, "**Steering:**", 1), (5, "**Lift:**", 1),
-    (6, "## 6.7 Test: are the modes right?", 1)])
+    (6, "## 6.7 Test: are the modes right?", 1), (7, "## 7.6 Test: is the pack right?", 1)])
 def test_build_log_expected_matches_the_manual(chapter, marker, col):
     rows = table_after(CH[chapter], marker)
     assert rows
@@ -400,3 +400,44 @@ def test_chapter_6_messages_are_the_firmwares():
     for n in ("kCarryMm", "kCreepZoneMm"):
         assert f"{const(CONFIG, n):.0f}" in CH[6], n
     assert f"about {const(CONFIG, 'kCreepMps'):.2f} m/s" in CH[6]
+
+
+
+OFFROAD = json.loads((ROOT / "sim" / "out" / "offroad_check.json").read_text(encoding="utf-8"))
+OFFROAD_CAD = json.loads((ROOT / "cad" / "rover" / "out" / "offroad_checks.json").read_text(encoding="utf-8"))
+
+
+def test_chapter_7_commands_and_messages_are_the_firmwares():
+    """CP-O5: chapter 7's commands exist; its quoted messages are the firmware's own."""
+    commands = _commands()
+    used = set()
+    for span in re.findall(r"`([^`\n]+)`", CH[7]):
+        m = re.fullmatch(r"([a-z]+)((?: (?:-?\d+(?:\.\d+)?|fl|rl|fr|rr|on|off|std|offroad))*)", span)
+        if m and m.group(1) not in ("fl", "rl", "fr", "rr") and (m.group(2) or m.group(1) in commands):
+            used.add(m.group(1))
+    assert {"service", "chassis", "zero", "cal", "test", "status", "drive", "go"} <= used
+    assert used <= commands, used - commands
+    assert '"Chassis: %s (%.0f mm wheels, %.0f rpm gearbox at 6 V, %.0f counts per wheel turn, top speed "' in MAIN
+    assert ("`Chassis: offroad (100 mm wheels, 77 rpm gearbox at 6 V, 3432 counts per wheel turn, top speed "
+            f"{OFFROAD['gearbox']['choice']['top_speed_mps']:.2f} m/s). Saved; run cal and test for the new wheels.`") in CH[7]
+    assert 'Serial.printf("Tilt warning: %s.\\n", w);' in MAIN and "`Tilt warning: 20 deg, warning at 20.`" in CH[7]
+    assert '"tilted %.0f deg: rollover guard (stop at %.0f deg)"' in MAIN and "rollover guard (stop at 30 deg)" in CH[7]
+    assert 'Serial.printf("Wheel slip: %s.\\n", w);' in MAIN and "`Wheel slip: rear-left.`" in CH[7]
+    assert "Refused: type service first (robot on its stand)." in CH[7]
+
+
+def test_chapter_7_numbers_match_the_sums_and_the_cad():
+    """CP-O5: every number chapter 7 takes from the sums or the CAD is the current one."""
+    ms = OFFROAD["max_step_mm"]
+    assert f"about **{ms['kerb_mu_0.8']['robot']:.0f} mm straight on**" in CH[7]
+    assert f"({ms['soft_tread_mu_1.0']['robot']:.0f} mm with soft tread, {ms['grass_mu_0.6']['robot']:.0f} mm" in CH[7]
+    assert f"{OFFROAD['loads']['required_stall_kgcm']} kg·cm" in CH[7]
+    assert f"about {OFFROAD['tipping']['lowest_deg']:.1f} deg at the earliest" in CH[7]
+    assert f"{OFFROAD_CAD['ground_clearance_mm']['lowest_body_part']} mm" in CH[7]
+    assert f"+/-{OFFROAD_CAD['swing']['stop_deg']} deg on stop bolts" in CH[7]
+    assert f"**{OFFROAD_CAD['stop_bolts']['below_deck_mm']:.0f} mm below the deck's underside**" in CH[7]
+    assert f"about {OFFROAD_CAD['mass_g']['total'] / 1000:.2f} kg" in CH[7]
+    assert f"{OFFROAD_CAD['pivot_above_axle_mm']:.0f} mm above the axle" in CH[7]
+    lo, hi = (round(c * const(CONFIG, "kOffroadMotorRpmAt6V") / const(CONFIG, "kMotorRpmAt6V")) for c in (60, 140))
+    assert f"about {lo}-{hi} rpm instead of 60-140" in CH[7]
+    assert "measured, not promised" in CH[7]                          # D-026: the 40 mm kerb at an angle

@@ -442,7 +442,21 @@ def main():
              "spacer_rear": "M6 spacer", "spacer_front": "M6 spacer", "stop_bolt_L": "M3 stop bolt",
              "stop_bolt_R": "M3 stop bolt", "tyre_FL": "100 mm tyre", "tyre_FR": "100 mm tyre",
              "tyre_RL": "100 mm tyre", "tyre_RR": "100 mm tyre"}
-    pmap = {n: {"stage": 10, "kind": k, "joint": None} for n, k in kinds.items() if n in parts}
+    # Every part, for render_steps.py: the base's parts keep their stage (drawn faded); the pack's parts are stage 9;
+    # the raised deck and everything on it stage 10 (hidden in the axle picture); the cover stage 11.
+    base_map = json.loads((OUT / "parts_map.json").read_text(encoding="utf-8"))
+    pmap = {}
+    for n in parts:
+        if n == "deck_cover":
+            pmap[n] = {"stage": 11, "kind": kinds[n], "joint": None}
+        elif n in kinds:
+            pmap[n] = {"stage": 9, "kind": kinds[n], "joint": None}
+        elif n in raised:
+            pmap[n] = {**base_map.get(n, {"kind": "M3", "joint": None}), "stage": 10}
+        elif n.startswith("column_") and n.endswith("_standoff"):
+            pmap[n] = {"stage": 9, "kind": "M3 brass standoff 70 mm", "joint": None}
+        else:
+            pmap[n] = base_map.get(n, {"stage": 8, "kind": "M3", "joint": None})
     (OUT / "offroad_parts_map.json").write_text(json.dumps(pmap, indent=0), encoding="utf-8")
     (OUT / "offroad_checks.json").write_text(json.dumps(c, indent=1), encoding="utf-8")
     print(json.dumps(c, indent=1))

@@ -36,7 +36,10 @@ COLOURS = {"Bottom plate": "#6b7a86", "Top deck": "#8796a1", "Motor bracket": "#
            "3-8 mm flexible coupler": "#607d8b", "N20 lift motor": "#2c7a4b", "M3 brass standoff": "#c99a2e", "M3": "#c4c9cf",
            "Steering arm": "#d35400", "Bogie plate": "#4f7fa8", "Lazy-susan bearing": "#9aa3ad",
            "Steering servo (MG996R class)": "#222222", "Servo horn": "#eeeeee", "PCA9685 servo board": "#1f4e9a",
-           "6 V servo supply (LM2596)": "#2a4f9a"}
+           "6 V servo supply (LM2596)": "#2a4f9a",
+           "Off-road bottom plate": "#6b7a86", "Axle cradle": "#d35400", "Pivot hanger": "#4f7fa8",
+           "M6 pivot bolt": "#c4c9cf", "Flanged bushing 6 x 8 x 6": "#c99a2e", "M6 spacer": "#9aa3ad",
+           "M3 stop bolt": "#222222", "100 mm tyre": "#2b2b2b", "Deck cover": "#8796a1"}
 
 # (file, stage, title, view, [(part name, label)])
 STEPS = [
@@ -90,6 +93,16 @@ PACKS = {
           ("bearing_R", "SC8UU bearing block (2)"), ("carriage", "fork carriage, 80 mm forks"),
           ("lead_nut", "T8 lead nut on the nut bracket"),
           ("fork_laser", "FYP Pro: front laser sensor moves onto the forks")]),
+    ]),
+    "offroad": ("offroad.FCStd", "offroad_parts_map.json", [
+        ("offroad_axle.png", 9, "Off-road pack (D-026): the front axle rocks on one bolt (deck lifted off)", "iso",
+         [("axle_cradle", "axle cradle: both front motors bolt into it"),
+          ("hanger_front", "pivot hanger (2), bolted under the deck"),
+          ("pivot_bolt", "M6 pivot bolt with 2 bushings"), ("stop_bolt_L", "stop bolt (2): sets the +/-10 deg swing"),
+          ("offroad_plate", "off-road plate: windows under the front motors"),
+          ("tyre_FL", "100 mm tyre (4)"), ("column_0_standoff", "70 mm deck column (6)")]),
+        ("offroad_robot.png", 11, "Off-road pack fitted: 100 mm tyres, taller deck, deck cover", "iso",
+         [("deck_cover", "deck cover (dry weather only)"), ("tyre_FR", "100 mm tyres; the front axle rocks +/-10 deg")]),
     ]),
     "steering": ("steering.FCStd", "steering_parts_map.json", [
         ("steering_bogie.png", 9, "Forklift steering (D-024): rear motors on a turning bogie", "rear_iso",
@@ -157,8 +170,27 @@ def camera(view):
     return f, r, u
 
 
-def render(ax, pieces, view):
-    """pieces: list of (pts Nx3 array, tris Mx3 array, rgb, fade). Returns a projector for 3D points."""
+def subdivide(tri, max_edge):
+    """Split triangles longer than max_edge into 4 until none is: the painter's sort (one depth per triangle) then
+    stays right for big flat faces such as the off-road deck cover."""
+    import numpy as np
+
+    for _ in range(6):
+        e = np.max(np.linalg.norm(tri - np.roll(tri, 1, axis=1), axis=2), axis=1)
+        big = e > max_edge
+        if not big.any():
+            break
+        t = tri[big]
+        a, b, c = t[:, 0], t[:, 1], t[:, 2]
+        ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+        new = np.concatenate([np.stack(q, axis=1) for q in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))])
+        tri = np.concatenate([tri[~big], new])
+    return tri
+
+
+def render(ax, pieces, view, max_edge=None):
+    """pieces: list of (pts Nx3 array, tris Mx3 array, rgb, fade). Returns a projector for 3D points.
+    max_edge (mm): split bigger triangles first (used for the off-road pack's large cover)."""
     import numpy as np
     from matplotlib.collections import PolyCollection
     from matplotlib.colors import to_rgb
@@ -171,6 +203,8 @@ def render(ax, pieces, view):
         if len(tris) == 0:
             continue
         tri = pts[tris]                                        # (M, 3, 3)
+        if max_edge:
+            tri = subdivide(tri, max_edge)
         n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
         n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
         shade = 0.42 + 0.58 * np.abs(n @ light)
@@ -231,7 +265,7 @@ def new_fig(title, sub="Drawn from the CAD (cad/rover). Coloured = this step; gr
     return plt, fig, ax
 
 
-def draw_stage_pics(parts, arr, steps):
+def draw_stage_pics(parts, arr, steps, max_edge=None):
     import numpy as np
 
     written = []
@@ -239,10 +273,10 @@ def draw_stage_pics(parts, arr, steps):
         plt, fig, ax = new_fig(title)
         pieces = [(arr[n][0], arr[n][1], colour_of(p["kind"]), p["stage"] < stage)
                   for n, p in parts.items() if p["stage"] <= stage]
-        proj, lo, hi = render(ax, pieces, view)
+        proj, lo, hi = render(ax, pieces, view, max_edge)
         anchors = [(proj(arr[n][0].mean(axis=0)), text) for n, text in labels]
         place_labels(ax, anchors, lo, hi)
-        front = parts["bottom_plate"]
+        front = parts.get("bottom_plate") or parts["offroad_plate"]
         fx = np.array(front["pts"])[:, 0].max()
         a, b = proj(np.array([fx + 8, 0, 0])), proj(np.array([fx + 48, 0, 0]))
         ax.annotate("FRONT", xy=b, xytext=a, fontsize=9, color="#d35400", weight="bold", ha="center", va="center",
@@ -324,7 +358,7 @@ def draw_pack(name):
     parts = json.loads((OUT / f"{name}_mesh.json").read_text(encoding="utf-8"))["parts"]
     arr = {n: (np.array(p["pts"], dtype=float), np.array(p["tris"], dtype=int)) for n, p in parts.items()}
     IMG.mkdir(parents=True, exist_ok=True)
-    print("wrote", ", ".join(draw_stage_pics(parts, arr, PACKS[name][2])), "in", IMG)
+    print("wrote", ", ".join(draw_stage_pics(parts, arr, PACKS[name][2], 8.0 if name == "offroad" else None)), "in", IMG)
 
 
 if __name__ == "__main__":

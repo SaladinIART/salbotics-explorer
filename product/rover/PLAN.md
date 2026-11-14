@@ -1207,8 +1207,18 @@ switches, USB and laser beams.
   - BUILD_LOG rows; `test_rover_manual.py` checks commands, messages and numbers.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). [`manual/07_offroad.md`](manual/07_offroad.md): 7.1 why (pivoting axle, the
+  table against today's body, why the slower gearbox and the high pivot, steps 22 mm straight on, tipping 45.5
+  deg), 7.2 parts, 7.3 build (10 steps: strip, move the plate's parts, motors into the cradle, 70 mm columns,
+  hangers, pivot, stop bolts 27 mm below the deck, tyres, cable slack, cover), 7.4 `chassis offroad` + `cal` +
+  `test`, 7.5 tilt and slip, 7.6 test (14 rows incl. the 40 mm kerb at an angle, measured not promised), 7.7
+  fault cards (10); manual README row. Pictures from the CAD: `offroad_axle.png` (deck lifted off) and
+  `offroad_robot.png` (cover on); `build_offroad.py` now writes the full parts map and `render_steps.py` splits
+  big triangles for the off-road pictures (the cover drew with painter's-sort spikes). `BUILD_LOG.md` section 7c
+  and an off-road counts-per-turn row in section 8. Tests: chapter 7 commands and quoted messages against the
+  firmware, numbers against the sums and the CAD, 7.6 rows in BUILD_LOG; 335 Python pass. Open for CP-9: the cover
+  has no fixing in the CAD yet (the chapter says so).
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-O6: FYP experiments 9 and 10
 - Goal: two off-road experiments with predictions.

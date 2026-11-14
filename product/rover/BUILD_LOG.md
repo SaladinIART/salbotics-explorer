@@ -205,6 +205,30 @@ Manual 6.7 (the Auto job with the default settings, the pallet 30 cm in front of
 Auto job timing (stopwatch, from Start job to `job finished`): ______ s. Where `load` turned to 1 in `log.csv`
 (x, mm): ______. FYP experiments 7 and 8 measure the box slide and the drop accuracy.
 
+## 7c. Chapter 7: off-road pack (if built)
+
+Manual 7.6 (D-026: the 40 mm kerb at an angle is measured, not promised):
+
+| Check | Expected | Measured | Pass? |
+|---|---|---|---|
+| Rock the front axle by hand, switches off | it swings about 10 deg each way and stops on the stop bolts; nothing rubs, no cable pulls | | |
+| Ground clearance | about 27 mm under the lowest bolt heads (Calculated, CAD) | | |
+| Mass, finished, cells in | about 3.18 kg (Calculated, CAD; 3.0-3.4 kg) | | |
+| One front wheel on a 15 mm block, paper under each rear wheel | all four wheels touch: both rear wheels grip the paper | | |
+| `status` | the line ends with `chassis offroad` | | |
+| `cal fl 10` | about 3,432 counts per wheel turn (Calculated) | | |
+| `drive 100 0 2000` on a smooth floor | about 0.75 m (Calculated: 0.41 m/s for 2 s less the soft start) | | |
+| `go 100` | drives 100 cm and stops on the mark (odometry with the 100 mm wheels) | | |
+| A 20 mm board, straight on, `go 50 30` | climbs it with all four wheels (Calculated limit about 22 mm) | | |
+| A 25 mm board, straight on | write it down: may not climb with normal grip (Calculated 22 mm; 27 mm with soft tread) | | |
+| A 40 mm kerb at 30-45 deg, `go 50 30` | write it down: measured, not promised (D-026) | | |
+| A 20 deg ramp, `go 80 40` up it (FYP Pro) | climbs; `tilt` chip about 20 deg, `Tilt warning: ...` | | |
+| Tilt the robot by hand past 30 deg during `drive 20 0 3000` (on its stand) | `STOP: tilted ... rollover guard (stop at 30 deg)`, 3 beeps | | |
+| Gravel or sand, `drive 60 0 3000` | `Wheel slip: ...` may appear: write which wheels | | |
+
+How the deck cover was held on (the CAD has no fixing yet): ______. Highest board climbed straight on: ______ mm;
+the 40 mm kerb at an angle: yes / no, at ______ deg. Stop-bolt tips below the deck: ______ mm.
+
 ## 8. Firmware numbers to send back
 
 Each of these is a guess in the firmware until this build measures it. Write your value; CP-9 puts it into
@@ -217,6 +241,7 @@ Each of these is a guess in the firmware until this build measures it. Write you
 | Motor pack resistance (sums only) | 0.138 ohm (Assumption) | section 4 | |
 | `kLiftUpSign` | +1 (Assumption) | stays +1 if the forks went down during `fhome`, or after swapping the lift motor wires | |
 | `kLiftMmPerS` | 10.4 mm/s (Calculated at 6 V) | 10.4 x (ruler height at `fork 78` / 78) (section 7) | |
+| Off-road counts per wheel turn | 3,432 (Calculated, 1:78) | `cal` with `chassis offroad` (chapter 7) | |
 | `kForkLoadMm` | 90 mm (Assumption) | halfway between the empty and the box `laser` front readings (section 7) | |
 | `kServoCentreUs` | 1500 us (Assumption) | `strim` saves it; write the centre you used | |
 | `kSteerServoSign` | +1 (Assumption) | `strim <centre> -1` if the bogie swung the wrong way | |

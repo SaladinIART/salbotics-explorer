@@ -11,6 +11,7 @@ build (CP-9) times every step and checks every expected reading; this manual is 
 | [4. Line follower pack](04_line_follower.md) | sensor bracket, I2C converter, calibration, PID tuning | 3 clean laps of the [test track](track_oval_a4.pdf) and your own gains |
 | [5. Forklift pack](05_forklift.md) (draft) | mast, lead-screw lift, limit loop, steering bogie, servo trim, the phone's Forklift card | `Forklift steering found`, a straight bogie and a measured rear axle load |
 | [6. Forklift modes](06_forklift_modes.md) (draft) | the operator's rules, your own step chain, the Auto job and taking it over, service mode | `Job: job finished: box set down` and a box moved by itself |
+| [7. Off-road pack](07_offroad.md) (draft) | off-road plate, pivoting axle cradle, 100 mm tyres, 70 mm deck, cover, the chassis setting, tilt and slip | all four wheels on the ground over a 15 mm block, and a 20 deg ramp climbed |
 
 Each chapter has the same parts: **why** (the idea behind the step), the parts, the steps with pictures, a
 **test** with expected readings, and **fault cards** (what you see, the likely cause, the fix).
