@@ -1227,8 +1227,15 @@ switches, USB and laser beams.
   - Predictions from the CP-O1 sums; `test_fyp_guide.py` updated.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). `fyp/guide.py` (EXPERIMENTS.md regenerated): **experiment 9**, steps and slopes with
+  the axle free and locked (straight-on limits per axle from `sim/offroad_check.py`: 22 / 27 / 16 mm; at an angle
+  the model does not apply, the students' result; grip-limited slopes 38 / 27 / 14 deg on paving / grass / gravel,
+  Assumptions; tilt warn 20 / stop 30; locking the axle = stop bolts 38 mm below the deck, worked out from the CAD;
+  paper test for wheel contact); **experiment 10**, wheel slip on grass and gravel (acceleration and slope before
+  slip per surface, the firmware's 0.5 m/s² moves far below them, the slip warning's thresholds, odometry error
+  against a tape, the `slip` column of `log.csv`). Head table and intro updated; `test_offroad_experiments_use_the
+  _sums_and_the_cad`; 336 Python tests pass.
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-O7: Product page and 3D viewer
 - Goal: customers see the off-road pack.
