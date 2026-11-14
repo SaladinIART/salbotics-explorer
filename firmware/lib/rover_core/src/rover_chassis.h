@@ -1,0 +1,164 @@
+// Chassis setting, tilt guard and wheel-slip detector (CP-O3, D-026), host-testable.
+//
+// Chassis: the off-road pack changes the wheels (65 -> 100 mm) and the gearbox (JGA25-370 1:34, 170 rpm -> 1:78,
+// 77 rpm at 6 V, sim/offroad_check.py). Wheel size, speed per volt and counts per wheel turn come from the active
+// chassis, set with the console's `chassis std|offroad` in service mode and saved; everything that turns rpm into
+// m/s (speed loop, odometry, moves, telemetry) reads it here.
+// Tilt: the IMU's accelerometer. The gravity direction at rest after start-up is "level"; the tilt is the angle
+// from it, so the IMU may sit in any orientation. Warning at kTiltWarnDeg, stop at kTiltStopDeg (offroad_check.py:
+// the off-road robot tips at 45.5 deg at the earliest; 30 keeps 15.5 deg for bumps).
+// Slip: on loose ground a wheel spins faster than the ground moves. Two cross-checks, both warnings only:
+// a wheel against its partner on the same side (they are driven together), and the encoders' turn rate against the
+// gyro's (FYP Pro). PLC view: a discrepancy alarm between two measurements of the same thing.
+#pragma once
+#include <math.h>
+#include <stdint.h>
+
+#include "rover_config.h"
+
+namespace rover {
+
+enum class ChassisType : uint8_t { kStandard, kOffroad };
+
+struct Chassis {
+  ChassisType type;
+  const char* name;
+  float wheel_d_m;
+  float motor_rpm_6v;     // no-load at 6 V
+  float gear_ratio;       // counts per wheel turn = 11 pulses x 4 edges x ratio
+};
+
+inline const Chassis& chassis_spec(ChassisType t) {
+  static const Chassis kStd = {ChassisType::kStandard, "std", kWheelDiameterM, kMotorRpmAt6V, 34.0f};
+  static const Chassis kOff = {ChassisType::kOffroad, "offroad", kOffroadWheelDiameterM, kOffroadMotorRpmAt6V,
+                               kOffroadGearRatio};
+  return t == ChassisType::kOffroad ? kOff : kStd;
+}
+
+namespace detail {
+inline const Chassis*& active_chassis() {
+  static const Chassis* c = &chassis_spec(ChassisType::kStandard);
+  return c;
+}
+}  // namespace detail
+
+inline const Chassis& chassis() { return *detail::active_chassis(); }
+inline void set_chassis(ChassisType t) { detail::active_chassis() = &chassis_spec(t); }
+inline bool parse_chassis(const char* s, ChassisType* t) {
+  const ChassisType all[] = {ChassisType::kStandard, ChassisType::kOffroad};
+  for (ChassisType c : all) {
+    const char* n = chassis_spec(c).name;
+    int i = 0;
+    while (n[i] && s[i] == n[i]) ++i;
+    if (!n[i] && !s[i]) {
+      *t = c;
+      return true;
+    }
+  }
+  return false;
+}
+
+inline float wheel_d_m() { return chassis().wheel_d_m; }
+inline float rpm_per_volt() { return chassis().motor_rpm_6v / 6.0f; }
+inline float max_wheel_rpm() { return rpm_per_volt() * kMotorMaxVolts * kFloorSpeedFactor; }
+inline float default_counts_per_rev() { return 11.0f * 4.0f * chassis().gear_ratio; }
+// The self-test's rpm window scales with the motor: unchanged for the standard chassis.
+inline float test_rpm_scale() { return rpm_per_volt() / kRpmPerVolt; }
+
+// ---------------------------------------------------------------- tilt guard
+class TiltGuard {
+ public:
+  enum class State : uint8_t { kUnknown, kOk, kWarn, kStop };
+
+  // Called while the robot stands still after start-up: averages the gravity direction ("level").
+  void learn_level(float ax, float ay, float az) {
+    const float n = sqrtf(ax * ax + ay * ay + az * az);
+    if (n < 0.5f) return;                       // no reading
+    ref_[0] += ax / n;
+    ref_[1] += ay / n;
+    ref_[2] += az / n;
+    ++samples_;
+  }
+  bool level_known() const { return samples_ >= kTiltLevelSamples; }
+
+  // Each scan with a fresh accelerometer reading (any unit). Returns the state after this reading.
+  State update(float ax, float ay, float az, float dt_s) {
+    if (!level_known()) return state_ = State::kUnknown;
+    const float n = sqrtf(ax * ax + ay * ay + az * az);
+    if (n < 0.5f) return state_;
+    const float rn = sqrtf(ref_[0] * ref_[0] + ref_[1] * ref_[1] + ref_[2] * ref_[2]);
+    float c = (ax * ref_[0] + ay * ref_[1] + az * ref_[2]) / (n * rn);
+    c = c > 1.0f ? 1.0f : (c < -1.0f ? -1.0f : c);
+    const float raw = acosf(c) * 180.0f / (float)M_PI;
+    const float k = dt_s / (kTiltFilterS + dt_s); // low-pass: bumps and vibration do not trip it
+    deg_ = have_ ? deg_ + k * (raw - deg_) : raw;
+    have_ = true;
+    if (deg_ >= kTiltStopDeg) state_ = State::kStop;
+    else if (deg_ >= kTiltWarnDeg) state_ = State::kWarn;
+    else if (deg_ < kTiltWarnDeg - kTiltHysteresisDeg) state_ = State::kOk;
+    else if (state_ == State::kUnknown || state_ == State::kStop) state_ = State::kWarn;
+    return state_;
+  }
+  float angle_deg() const { return deg_; }
+  State state() const { return state_; }
+
+ private:
+  float ref_[3] = {};
+  int samples_ = 0;
+  float deg_ = 0.0f;
+  bool have_ = false;
+  State state_ = State::kUnknown;
+};
+
+inline const char* tilt_state_name(TiltGuard::State s) {
+  switch (s) {
+    case TiltGuard::State::kOk: return "ok";
+    case TiltGuard::State::kWarn: return "warning";
+    case TiltGuard::State::kStop: return "stop";
+    default: return "unknown";
+  }
+}
+
+// ---------------------------------------------------------------- slip detector
+class SlipDetector {
+ public:
+  // rpm: measured wheel speeds (kFL, kRL, kFR, kRR, forward positive); gyro: yaw rate rad/s (+ = left), used when
+  // gyro_ok. Returns a bit mask: bit w = wheel w spins against its partner, bit 4 = the turn does not match the gyro.
+  uint8_t update(const float rpm[kWheels], float gyro, bool gyro_ok, float dt_s) {
+    uint8_t now = 0;
+    const int pairs[2][2] = {{kFL, kRL}, {kFR, kRR}};
+    for (const auto& p : pairs) {
+      const float a = rpm[p[0]], b = rpm[p[1]];
+      const float diff = fabsf(a - b);
+      if (diff > kSlipMinRpm && diff > kSlipPairFraction * fmaxf(fabsf(a), fabsf(b)))
+        now |= (uint8_t)(1u << (fabsf(a) > fabsf(b) ? p[0] : p[1]));   // the faster one spins
+    }
+    if (gyro_ok) {
+      const float k = (float)M_PI * wheel_d_m() / 60.0f;              // rpm -> m/s
+      const float vl = 0.5f * (rpm[kFL] + rpm[kRL]) * k, vr = 0.5f * (rpm[kFR] + rpm[kRR]) * k;
+      const float w_enc = (vr - vl) / (kTrackM * kSkidTrackFactor);
+      if (fabsf(w_enc - gyro) > fmaxf(kSlipYawMinRadS, kSlipYawFraction * fabsf(w_enc))) now |= kYawBit;
+    }
+    // a slip must last kSlipHoldS before it is reported, and clear for as long before it goes
+    if (now) {
+      clear_s_ = 0.0f;
+      seen_s_ += dt_s;
+      pending_ |= now;
+      if (seen_s_ >= kSlipHoldS) mask_ = pending_;
+    } else {
+      seen_s_ = 0.0f;
+      pending_ = 0;
+      clear_s_ += dt_s;
+      if (clear_s_ >= kSlipHoldS) mask_ = 0;
+    }
+    return mask_;
+  }
+  uint8_t mask() const { return mask_; }
+  static constexpr uint8_t kYawBit = 1u << 4;
+
+ private:
+  float seen_s_ = 0.0f, clear_s_ = 0.0f;
+  uint8_t pending_ = 0, mask_ = 0;
+};
+
+}  // namespace rover

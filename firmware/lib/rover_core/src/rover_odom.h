@@ -7,6 +7,7 @@
 #include <math.h>
 #include <stdint.h>
 
+#include "rover_chassis.h"
 #include "rover_config.h"
 
 namespace rover {
@@ -66,7 +67,7 @@ class Odometry {
       have_prev_ = true;
       return;
     }
-    const float m_per_count = (float)M_PI * kWheelDiameterM / counts_per_rev;
+    const float m_per_count = (float)M_PI * wheel_d_m() / counts_per_rev;   // CP-O3: active chassis
     float d[kWheels];
     for (int w = 0; w < kWheels; ++w) {
       d[w] = (float)(counts[w] - prev_[w]) * m_per_count;
@@ -102,6 +103,7 @@ constexpr uint8_t kPwrMgmt1 = 0x6B, kPwrClockPllX = 0x01;   // clock from the X 
 constexpr uint8_t kConfig = 0x1A, kDlpf44Hz = 0x03;
 constexpr uint8_t kGyroConfig = 0x1B, kGyro500Dps = 0x08;
 constexpr uint8_t kGyroZOutH = 0x47;                        // then 0x48 (low byte)
+constexpr uint8_t kAccelXOutH = 0x3B;                       // CP-O3: X, Y, Z high/low bytes (default +-2 g)
 constexpr float kLsbPerDps = 65.5f;                          // Supplier-published (MPU-6000/6050 datasheet) at 500 dps
 inline float raw_to_rad_s(int16_t raw) { return kImuYawSign * (float)raw / kLsbPerDps * (float)M_PI / 180.0f; }
 }  // namespace mpu6050

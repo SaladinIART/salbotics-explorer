@@ -16,8 +16,8 @@ struct SpeedGains {
   float ki = 0.20f;   // volts per rpm·s
 };
 
-inline float mps_to_rpm(float mps) { return mps * 60.0f / ((float)M_PI * kWheelDiameterM); }
-inline float max_wheel_mps() { return rpm_to_mps(kMaxWheelRpm); }
+inline float mps_to_rpm(float mps) { return mps * 60.0f / ((float)M_PI * wheel_d_m()); }   // CP-O3: active chassis
+inline float max_wheel_mps() { return rpm_to_mps(max_wheel_rpm()); }
 
 class WheelSpeedPid {
  public:
@@ -37,7 +37,7 @@ class WheelSpeedPid {
       return 0.0f;
     }
     const float sgn = target_rpm > 0 ? 1.0f : -1.0f;
-    const float ff = target_rpm / kRpmPerVolt + sgn * kStictionVolts;
+    const float ff = target_rpm / rpm_per_volt() + sgn * kStictionVolts;
     const float err = target_rpm - filt_;
     const float u_try = ff + g_.kp * err + g_.ki * (integ_ + err * dt_s);
     // Anti-windup: only integrate while the output is not pinned at the cap (or when the error pulls it back).

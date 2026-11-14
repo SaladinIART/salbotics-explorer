@@ -29,6 +29,9 @@ Forklift lift (forklift pack): `robot.homeLift()` first (it finds the bottom swi
 78 mm); `robot.forkHeight()` and, with the FYP Pro lasers, `robot.hasLoad()` (a box on the forks). With the
 forklift, the front laser senses the load and only the side lasers stop the robot for obstacles.
 
+Off-road pack: `robot.tiltDegrees()` (FYP Pro IMU; the robot stops itself at 30 deg) and `robot.wheelSlip()`. Set the
+chassis once with `chassis offroad` in service mode on the console.
+
 ## Examples
 
 | Example | What it shows | Kit |

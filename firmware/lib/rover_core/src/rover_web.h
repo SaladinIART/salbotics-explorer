@@ -125,6 +125,11 @@ struct Telemetry {
   const char* job_step = "-";       // job_step_name
   const char* job_state = "idle";   // job_state_name
   float job_a = 0.0f, job_t = 0.0f, job_d = 0.0f;   // the saved settings: approach cm, turn deg, drop cm
+  // CP-O3: chassis, tilt (FYP Pro IMU) and wheel slip
+  const char* chassis = "std";
+  float tilt_deg = NAN;             // NAN: no IMU, or not levelled yet ("tilt":null)
+  const char* tilt_state = "unknown";
+  uint8_t slip = 0;                 // bit per wheel (kFL..kRR), bit 4: the turn does not match the gyro
 };
 
 namespace detail {
@@ -216,6 +221,19 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
     if (n < 0 || n >= end - p) return 0;
     p += n;
   }
+  {                                                       // CP-O3
+    char tilt[16];
+    if (isnan(t.tilt_deg)) snprintf(tilt, sizeof tilt, "null");
+    else snprintf(tilt, sizeof tilt, "%.1f", t.tilt_deg);
+    n = snprintf(p, end - p, ",\"tilt\":%s,\"slip\":%u,\"chas\":", tilt, (unsigned)t.slip);
+    if (n < 0 || n >= end - p) return 0;
+    p += n;
+    detail::json_str(p, end, t.chassis);
+    if (end - p < 8) return 0;
+    memcpy(p, ",\"tst\":", 7);
+    p += 7;
+    detail::json_str(p, end, t.tilt_state);
+  }
   if (end - p < 2) return 0;
   *p++ = '}';
   *p = '\0';
@@ -236,13 +254,15 @@ struct LogRow {
   uint8_t mode;
   int8_t load;       // -1: unknown (no lift or no laser) (CP-F1; next to mode, so the row stays 56 bytes)
   uint8_t opm;       // CP-F6: OpMode (rover_modes.h); the row is now 60 bytes (6,000 rows = 360 KB of PSRAM)
+  uint8_t slip;      // CP-O3: slip bits (SlipDetector)
+  float tilt_deg;    // CP-O3: NAN without the IMU; the row is now 64 bytes
   float fork_mm;     // NAN without a homed lift
   float bogie_deg;   // NAN without the steering board
 };
 
 inline const char* csv_header() {
   return "t_s,battery_v,rpm_fl,rpm_rl,rpm_fr,rpm_rr,x_m,y_m,heading_deg,line_mm,laser_fl_mm,laser_fr_mm,"
-         "laser_f_mm,mode,motor_a,control_v,fork_mm,load,bogie_deg,op_mode\n";
+         "laser_f_mm,mode,motor_a,control_v,fork_mm,load,bogie_deg,op_mode,tilt_deg,slip\n";
 }
 inline const char* mode_name(uint8_t m) {
   static const char* const kModes[] = {"idle", "drive", "remote", "move", "line", "test"};
@@ -261,10 +281,13 @@ inline int csv_row(const LogRow& r, char* buf, int size) {
   if (isnan(r.bogie_deg)) bogie[0] = '\0';
   else snprintf(bogie, sizeof bogie, "%.1f", r.bogie_deg);
   static const char* const kOpModes[] = {"start-up", "manual", "auto job", "taken over", "service"};
-  return snprintf(buf, size, "%.2f,%.2f,%d,%d,%d,%d,%.3f,%.3f,%.1f,%s,%u,%u,%u,%s,%s,%.2f,%s,%s,%s,%s\n",
+  char tilt[16];
+  if (isnan(r.tilt_deg)) tilt[0] = '\0';
+  else snprintf(tilt, sizeof tilt, "%.1f", r.tilt_deg);
+  return snprintf(buf, size, "%.2f,%.2f,%d,%d,%d,%d,%.3f,%.3f,%.1f,%s,%u,%u,%u,%s,%s,%.2f,%s,%s,%s,%s,%s,%u\n",
                   r.t_ms / 1000.0f, r.batt_v, r.rpm[0], r.rpm[1], r.rpm[2], r.rpm[3], r.x, r.y,
                   r.th * 180.0f / (float)M_PI, line, r.tof_mm[0], r.tof_mm[1], r.tof_mm[2], mode_name(r.mode), amps,
-                  r.control_v, fork, load, bogie, r.opm < 5 ? kOpModes[r.opm] : "?");
+                  r.control_v, fork, load, bogie, r.opm < 5 ? kOpModes[r.opm] : "?", tilt, (unsigned)r.slip);
 }
 
 // Ring buffer on memory the caller owns (PSRAM on the robot). Oldest rows are overwritten.

@@ -47,14 +47,14 @@ input[type=number]{width:5.5em;font:inherit;padding:8px;border:1px solid var(--l
 a{color:var(--accent)}
 .bar{height:12px;border-radius:6px;background:var(--line);margin:10px 0;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
-.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--stop);border-color:var(--stop)}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--stop);border-color:var(--stop)}.chip.warn{color:var(--warn);border-color:var(--warn)}
 [hidden]{display:none!important}
 .jf{white-space:nowrap}.jf input{width:4.5em}
 </style>
 </head>
 <body>
 <header><span class="dot" id="dot"></span><b id="name">Salbotics robot</b>
-<div class="chips"><span class="chip num" id="batt">battery -</span><span class="chip" id="mode">-</span><span class="chip" id="imu">IMU -</span></div></header>
+<div class="chips"><span class="chip num" id="batt">battery -</span><span class="chip" id="mode">-</span><span class="chip" id="imu">IMU -</span><span class="chip" id="tilt" hidden></span><span class="chip bad" id="slip" hidden>slip</span></div></header>
 <main>
 <div class="card">
   <div class="row"><button id="take" class="primary">Take control</button><button id="stop">STOP</button></div>
@@ -149,6 +149,8 @@ function update(d) {
     " " + d.batt + (d.cv == null ? "" : " | control " + d.cv.toFixed(2) + " V " + d.cbatt);   // D-025: two packs
   $("mode").textContent = d.mode;
   $("imu").textContent = d.imu ? "IMU on" : "no IMU";
+  $("tilt").hidden = d.tilt == null; $("slip").hidden = !d.slip;              // off-road: tilt guard, wheel slip
+  if (d.tilt != null) { $("tilt").textContent = "tilt " + d.tilt.toFixed(0) + "°"; $("tilt").className = "chip" + (d.tst === "stop" ? " bad" : d.tst === "warning" ? " warn" : ""); }
   $("take").textContent = you ? "Release control" : (taken ? "Someone else is driving" : "Take control");
   $("take").disabled = !you && taken;
   $("pad").classList.toggle("off", !you);

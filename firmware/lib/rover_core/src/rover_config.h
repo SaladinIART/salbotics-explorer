@@ -76,6 +76,23 @@ constexpr float kMotorRpmAt6V = 170.0f;        // Supplier-published: JGA25-370 
 constexpr float kRpmPerVolt = kMotorRpmAt6V / 6.0f;   // Calculated: linear motor, 28.3 rpm per volt
 constexpr float kFloorSpeedFactor = 0.85f;     // Assumption: speed on the floor vs no load
 constexpr float kMaxWheelRpm = kRpmPerVolt * kMotorMaxVolts * kFloorSpeedFactor;   // about 173 rpm
+// The values above are the standard chassis. The off-road pack (CP-O3, D-026) changes the wheels and the gearbox:
+// rover_chassis.h reads the active one (console `chassis std|offroad`, service mode, saved).
+constexpr float kOffroadWheelDiameterM = 0.100f;   // owner: 100 mm off-road tyres
+constexpr float kOffroadMotorRpmAt6V = 77.0f;       // Supplier-published: JGA25-370 1:78 (one seller's 6 V table)
+constexpr float kOffroadGearRatio = 78.0f;          // the same table: 3,432 counts per wheel turn
+// Tilt guard (CP-O3, IMU accelerometer): sim/offroad_check.py, the off-road robot tips at 45.5 deg at the earliest.
+constexpr float kTiltWarnDeg = 20.0f;              // owner's slope target: warn at it
+constexpr float kTiltStopDeg = 30.0f;              // stop: 15.5 deg before it would tip
+constexpr float kTiltHysteresisDeg = 3.0f;         // the warning clears 3 deg below it
+constexpr float kTiltFilterS = 0.2f;               // low-pass on the tilt: a bump does not trip the stop
+constexpr int kTiltLevelSamples = 25;              // 0.5 s standing still after start-up = "level"
+// Wheel slip (CP-O3): warnings only
+constexpr float kSlipMinRpm = 20.0f;               // Assumption: smaller differences are normal
+constexpr float kSlipPairFraction = 0.3f;          // Assumption: a wheel 30 % faster than its partner spins
+constexpr float kSlipYawMinRadS = 0.5f;            // Assumption: encoders' turn rate against the gyro's
+constexpr float kSlipYawFraction = 0.5f;
+constexpr float kSlipHoldS = 0.5f;                 // it must last this long to be reported (and to clear)
 constexpr float kStictionVolts = 0.6f;         // Assumption: below this the gearmotor does not start
 constexpr float kMoveAccel = 0.5f;             // m/s^2, speed profile for go (gentle: no wheel spin)
 constexpr float kTurnAccel = 4.0f;             // rad/s^2, speed profile for turn

@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "rover_chassis.h"
 #include "rover_config.h"
 
 namespace rover {
@@ -43,6 +44,7 @@ enum class Cmd : uint8_t {
   kServoTrim, // strim [us] [sign]     forklift steering: show or set the servo centre and direction (saved)
   kService,   // service [off]         service mode on the stand: self-test, cal, motor, strim (CP-F6)
   kJob,       // job [cm deg cm] | job pause|resume|stop|take   forklift Auto job (CP-F7)
+  kChassis,   // chassis [std|offroad]  wheels and gearbox (CP-O3; setting it: service mode, saved)
   kUnknown,
   kBadArgs,
 };
@@ -77,6 +79,7 @@ inline const char* help_text() {
          "  watch                     status 5 times a second (again to turn off)\n"
          "  service                   service mode, robot on its stand: test, cal, motor, strim work\n"
          "  service off               back to manual: phones and programs may drive again\n"
+         "  chassis [std|offroad]     show or set the wheels and gearbox (setting: service mode)\n"
          "Forklift Auto job:\n"
          "  job                       start the pick-and-drop job with the saved settings\n"
          "  job <cm> <deg> <cm>       approach 10..100 cm, turn -180..180 deg, drop 0..100 cm: save and start\n"
@@ -197,7 +200,7 @@ inline Command parse_command(const char* line) {
   } else if (!strcmp(w, "wstep")) {
     c.cmd = Cmd::kWheelStep;
     c.ms = kWheelStepMs;
-    if (nt < 2 || nt > 3 || !detail::parse_float(tok[1], &c.a) || fabsf(c.a) < 20.0f || fabsf(c.a) > kMaxWheelRpm ||
+    if (nt < 2 || nt > 3 || !detail::parse_float(tok[1], &c.a) || fabsf(c.a) < 20.0f || fabsf(c.a) > max_wheel_rpm() ||
         (nt == 3 && !detail::parse_ms(tok[2], &c.ms)))
       return bad();
   } else if (!strcmp(w, "cal")) {
@@ -260,6 +263,11 @@ inline Command parse_command(const char* line) {
       return bad();
     if (nt == 3 && (!detail::parse_float(tok[2], &c.b) || (c.b != 1.0f && c.b != -1.0f))) return bad();
     if (nt == 1) c.a = 0.0f;                               // show only
+  } else if (!strcmp(w, "chassis")) {
+    c.cmd = Cmd::kChassis;                                 // a: 0 show, 1 std, 2 offroad
+    ChassisType t;
+    if (nt > 2 || (nt == 2 && !parse_chassis(tok[1], &t))) return bad();
+    c.a = nt == 1 ? 0.0f : (t == ChassisType::kOffroad ? 2.0f : 1.0f);
   } else if (!strcmp(w, "job")) {
     c.cmd = Cmd::kJob;                                     // a: 0 start, 1 pause, 2 resume, 3 stop, 4 take over
     if (nt == 2) {

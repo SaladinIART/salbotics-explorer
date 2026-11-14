@@ -35,6 +35,7 @@
 #include "rover_console.h"
 #include "rover_drive.h"
 #include "rover_line.h"
+#include "rover_chassis.h"
 #include "rover_job.h"
 #include "rover_modes.h"
 #include "rover_motion.h"
@@ -128,6 +129,9 @@ TravelCaps g_caps;                      // CP-F5: this scan's speed caps (forks 
 const char* g_lift_note = "";
 bool g_imu_ok = false;
 float g_gyro = 0.0f;                   // bias-corrected yaw rate, rad/s
+TiltGuard g_tilt;                       // CP-O3: accelerometer tilt against "level" learnt after start-up
+SlipDetector g_slip;                    // CP-O3: wheel slip warnings
+uint8_t g_slip_shown = 0;
 int g_square_left = 0;                 // square: moves still to queue (go, turn, go, turn, ...)
 float g_square_cm = 0.0f;
 VL53L0X g_tof[kTofSensors];
@@ -305,6 +309,9 @@ void print_status() {
   }
   if (g_job.active())
     Serial.printf(" | job %s (%s)", job_step_name(g_job.step()), job_state_name(g_job.state()));
+  if (g_tilt.level_known()) Serial.printf(" | tilt %.0f deg (%s)", g_tilt.angle_deg(), tilt_state_name(g_tilt.state()));
+  if (g_slip.mask()) Serial.printf(" | slip 0x%02X", g_slip.mask());
+  if (chassis().type != ChassisType::kStandard) Serial.printf(" | chassis %s", chassis().name);
   Serial.printf(" | %.0f counts/turn | %s | mode %s\n", g_cpr,
                 g_test.running() ? "self-test" : (g_guard.allowed(millis()) ? "moving" : "idle"),
                 op_mode_name(g_modes.mode()));
@@ -468,6 +475,16 @@ void imu_setup() {
   Serial.println(g_imu_ok ? "IMU found (MPU6050): heading from the gyro. Keep the robot still for 1 s after start."
                           : "No IMU: heading from the encoders only (less accurate in turns).");
 }
+
+// CP-O3: the accelerometer (raw counts; the tilt guard only needs the direction)
+bool imu_accel(float a[3]) {
+  uint8_t b[6];
+  if (!i2c_read(kImuAddr, mpu6050::kAccelXOutH, b, 6)) return false;
+  for (int i = 0; i < 3; ++i) a[i] = (float)(int16_t)((b[2 * i] << 8) | b[2 * i + 1]);
+  return true;
+}
+
+const char* cpr_key() { return chassis().type == ChassisType::kOffroad ? "cpr_o" : "cpr"; }   // one cal per chassis
 
 bool imu_read(float* rate) {
   uint8_t b[2];
@@ -796,6 +813,43 @@ void wifi_command(const Command& c) {
 }
 
 void handle_line(const char* line);
+// ---------------- Tilt guard and wheel slip (CP-O3) ----------------
+void tilt_and_slip(uint32_t now, bool still, bool gyro_ok, float dt_s) {
+  (void)now;
+  float a[3];
+  if (g_imu_ok && imu_accel(a)) {
+    if (!g_tilt.level_known()) {
+      if (still) g_tilt.learn_level(a[0], a[1], a[2]);  // "level" = gravity while standing after start-up
+    } else {
+      const TiltGuard::State before = g_tilt.state();
+      const TiltGuard::State s = g_tilt.update(a[0], a[1], a[2], dt_s);
+      if (s != before && s == TiltGuard::State::kStop) {
+        char why[64];
+        snprintf(why, sizeof why, "tilted %.0f deg: rollover guard (stop at %.0f deg)", g_tilt.angle_deg(), kTiltStopDeg);
+        if (wheels_moving(now) || g_lift.busy()) all_stop(why);
+        else note("Tilt: %s", why);
+        beep(3, 150);
+      } else if (s != before && s == TiltGuard::State::kWarn && before == TiltGuard::State::kOk) {
+        char w[48];
+        snprintf(w, sizeof w, "%.0f deg, warning at %.0f", g_tilt.angle_deg(), kTiltWarnDeg);
+        Serial.printf("Tilt warning: %s.\n", w);
+        note("Tilt warning: %s.", w);
+        beep(1, 80);
+      }
+    }
+  }
+  const uint8_t m = g_slip.update(g_rpm, g_gyro, gyro_ok, dt_s);
+  if (m && m != g_slip_shown) {
+    char w[64] = "";
+    for (int k = 0; k < kWheels; ++k)
+      if (m & (1u << k)) snprintf(w + strlen(w), sizeof w - strlen(w), "%s%s", *w ? ", " : "", wheel_name(k));
+    if (m & SlipDetector::kYawBit) snprintf(w + strlen(w), sizeof w - strlen(w), "%sthe turn", *w ? ", " : "");
+    Serial.printf("Wheel slip: %s.\n", w);
+    note("Wheel slip: %s.", w);
+  }
+  g_slip_shown = m;
+}
+
 
 // ---------------- Forklift Auto job (CP-F7) ----------------
 // Stop the wheels and the lift without ending anything (a pause, a takeover, a job's own stop).
@@ -1034,6 +1088,8 @@ LogRow current_row(uint32_t now) {
   r.load = g_lift.present() && any_tof() ? (g_load.load() ? 1 : 0) : -1;
   r.bogie_deg = g_steer_ok ? deg(g_steer.angle()) : NAN;
   r.opm = (uint8_t)g_modes.mode();
+  r.slip = g_slip.mask();
+  r.tilt_deg = g_tilt.level_known() ? g_tilt.angle_deg() : NAN;
   return r;
 }
 
@@ -1082,6 +1138,10 @@ void telemetry(uint32_t now) {
     t.load = any_tof() ? (g_load.load() ? 1 : 0) : -1;
   }
   t.op_mode = op_mode_name(g_modes.mode());       // CP-F6
+  t.chassis = chassis().name;                     // CP-O3
+  t.tilt_deg = g_tilt.level_known() ? g_tilt.angle_deg() : NAN;
+  t.tilt_state = tilt_state_name(g_tilt.state());
+  t.slip = g_slip.mask();
   t.job = g_lift.present();                       // CP-F8: the Auto job on the phone
   t.job_step = job_step_name(g_job.step());
   t.job_state = job_state_name(g_job.state());
@@ -1097,7 +1157,7 @@ void telemetry(uint32_t now) {
   }
   int fds[4];
   const int n = web::clients(fds, 4);
-  char json[768];
+  char json[896];                        // CP-O3: room for tilt, slip and chassis
   for (int i = 0; i < n; ++i)
     if (telemetry_json(t, g_driver.may_drive(fds[i]), g_driver.owner() >= 0, json, sizeof json))
       web::send_text(fds[i], json);
@@ -1261,6 +1321,18 @@ void handle_line(const char* line) {
     case Cmd::kJob:
       job_command(c);
       break;
+    case Cmd::kChassis:                  // CP-O3
+      if (c.a > 0.0f) {
+        const ChassisType t = c.a > 1.5f ? ChassisType::kOffroad : ChassisType::kStandard;
+        set_chassis(t);
+        g_prefs.putUChar("chassis", t == ChassisType::kOffroad ? 2 : 1);
+        g_cpr = g_prefs.getFloat(cpr_key(), default_counts_per_rev());
+        g_odo.reset(g_odo.pose());
+      }
+      Serial.printf("Chassis: %s (%.0f mm wheels, %.0f rpm gearbox at 6 V, %.0f counts per wheel turn, top speed "
+                    "%.2f m/s).%s\n", chassis().name, wheel_d_m() * 1000, chassis().motor_rpm_6v, g_cpr,
+                    max_wheel_mps(), c.a > 0.0f ? " Saved; run cal and test for the new wheels." : "");
+      break;
     case Cmd::kService:
       if (c.a > 0.0f) {
         if (g_modes.mode() != OpMode::kService) {
@@ -1316,7 +1388,7 @@ void handle_line(const char* line) {
                       (long)n, c.a, wheel_name(c.wheel), kMinCountsPerRev, kMaxCountsPerRev);
       } else {
         g_cpr = cpr;
-        g_prefs.putFloat("cpr", g_cpr);
+        g_prefs.putFloat(cpr_key(), g_cpr);
         Serial.printf("Saved: %.1f counts per wheel turn (%ld counts / %.1f turns).\n", g_cpr, (long)n, c.a);
       }
       break;
@@ -1404,6 +1476,7 @@ void scan(uint32_t now, float dt_s) {
   const bool gyro_ok = g_imu_ok && imu_read(&raw);
   g_gyro = gyro_ok ? g_gbias.update(raw, still, dt_s) : 0.0f;
   g_odo.update(g_counts, g_cpr, g_gyro, gyro_ok, dt_s);
+  tilt_and_slip(now, still, gyro_ok, dt_s);              // CP-O3
 
   // 3. Self-test or manual drive
   float volts[kWheels] = {};
@@ -1590,7 +1663,11 @@ void core_setup() {
   }
   analogSetPinAttenuation(kBatteryPin, ADC_11db);
   g_prefs.begin("rover", false);
-  g_cpr = g_prefs.getFloat("cpr", kDefaultCountsPerRev);
+  set_chassis(g_prefs.getUChar("chassis", 0) == 2 ? ChassisType::kOffroad : ChassisType::kStandard);   // CP-O3
+  g_cpr = g_prefs.getFloat(cpr_key(), default_counts_per_rev());
+  if (chassis().type != ChassisType::kStandard)
+    Serial.printf("Chassis: %s (%.0f mm wheels, %.0f rpm gearbox, %.0f counts per wheel turn).\n", chassis().name,
+                  wheel_d_m() * 1000, chassis().motor_rpm_6v, g_cpr);
   g_job_p.approach_cm = g_prefs.getFloat("job_a", kJobApproachCm);   // CP-F7: the Auto job's saved settings
   g_job_p.turn_deg = g_prefs.getFloat("job_t", kJobTurnDeg);
   g_job_p.drop_cm = g_prefs.getFloat("job_d", kJobDropCm);
@@ -1780,6 +1857,8 @@ bool SalboticsRobot::hasImu() const { return g_imu_ok; }
 bool SalboticsRobot::hasLinePack() const { return g_line_present; }
 bool SalboticsRobot::hasSteering() const { return g_steer_ok; }
 bool SalboticsRobot::hasLift() const { return g_lift.present(); }
+float SalboticsRobot::tiltDegrees() const { return g_tilt.level_known() ? g_tilt.angle_deg() : NAN; }   // CP-O3
+bool SalboticsRobot::wheelSlip() const { return g_slip.mask() != 0; }
 bool SalboticsRobot::hasLoad() const { return g_lift.present() && any_tof() && g_load.load(); }
 float SalboticsRobot::forkHeight() const { return g_lift.homed() ? g_lift.height_mm() : NAN; }
 // CP-F5: a sketch's lift waits up to kLiftWaitStopMs for the wheels to stand still (stop() first).

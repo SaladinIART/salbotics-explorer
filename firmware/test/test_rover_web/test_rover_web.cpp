@@ -121,7 +121,7 @@ void test_telemetry_json() {
   telemetry_json(t, false, true, buf, sizeof buf);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"line\":-12.2"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"you\":0,\"taken\":1"));
-  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":null,\"bog\":null,\"opm\":\"manual\",\"job\":null}"));   // CP-F1, CP-F6
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":null,\"bog\":null,\"opm\":\"manual\",\"job\":null,\"tilt\":null,\"slip\":0,\"chas\":\"std\",\"tst\":\"unknown\"}"));   // CP-F1, CP-F6
   TEST_ASSERT_EQUAL_INT(0, telemetry_json(t, false, false, buf, 40));   // too small: refuses, no overflow
 }
 
@@ -133,7 +133,7 @@ void test_telemetry_json_forklift() {
   t.lift_state = "not homed";
   t.fork_mm = 0.0f;
   t.loop_closed = true;
-  char buf[768];
+  char buf[896];
   TEST_ASSERT_GREATER_THAN_INT(0, telemetry_json(t, true, true, buf, sizeof buf));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":{\"h\":null,\"homed\":0,\"loop\":1,\"load\":null,\"st\":\"not homed\"}"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"bog\":null,"));
@@ -145,10 +145,10 @@ void test_telemetry_json_forklift() {
   t.bogie_deg = -90.0f;
   telemetry_json(t, true, true, buf, sizeof buf);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":{\"h\":42.0,\"homed\":1,\"loop\":1,\"load\":1,\"st\":\"moving\"}"));
-  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"bog\":-90.0,\"opm\":\"manual\",\"job\":null}"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"bog\":-90.0,\"opm\":\"manual\",\"job\":null,\"tilt\":null,\"slip\":0,\"chas\":\"std\",\"tst\":\"unknown\"}"));
   t.op_mode = "taken over";                     // CP-F6: who is in charge
   telemetry_json(t, true, true, buf, sizeof buf);
-  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"opm\":\"taken over\",\"job\":null}"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"opm\":\"taken over\",\"job\":null,\"tilt\":null,\"slip\":0,\"chas\":\"std\",\"tst\":\"unknown\"}"));
   t.job = true;                                  // CP-F8: the Auto job and its saved settings
   t.job_step = "carry";
   t.job_state = "paused";
@@ -156,8 +156,8 @@ void test_telemetry_json_forklift() {
   t.job_t = -90.0f;
   t.job_d = 40.0f;
   telemetry_json(t, true, true, buf, sizeof buf);
-  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"job\":{\"a\":45,\"t\":-90,\"d\":40,\"step\":\"carry\",\"st\":\"paused\"}}"));
-  // The longest frame the robot sends must fit its 768-byte buffer: a 159-character note (g_note) with quotes,
+  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"job\":{\"a\":45,\"t\":-90,\"d\":40,\"step\":\"carry\",\"st\":\"paused\"},\"tilt\""));
+  // The longest frame the robot sends must fit its 896-byte buffer: a 159-character note (g_note) with quotes,
   // the forklift's longest state word, and every number at its widest.
   char note[160];
   for (int i = 0; i < 159; ++i) note[i] = (i % 10 == 0) ? '"' : 'x';
@@ -184,9 +184,18 @@ void test_telemetry_json_forklift() {
   t.job_a = 100.0f;
   t.job_t = -180.0f;
   t.job_d = 100.0f;
+  t.chassis = "offroad";                        // CP-O3: the longest chassis and tilt words, a 3-digit tilt
+  t.tilt_deg = -179.9f;
+  t.tilt_state = "warning";
+  t.slip = 255;
   const int n = telemetry_json(t, true, true, buf, sizeof buf);
   TEST_ASSERT_GREATER_THAN_INT(0, n);
-  TEST_ASSERT_LESS_THAN_INT(740, n);             // fits the robot's 768-byte buffer
+  TEST_ASSERT_LESS_THAN_INT(860, n);             // fits the robot's 896-byte buffer
+  t.tilt_deg = 12.34f;                           // CP-O3: tilt, slip and chassis as the phone reads them
+  t.slip = 2;
+  t.tilt_state = "ok";
+  telemetry_json(t, true, true, buf, sizeof buf);
+  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"tilt\":12.3,\"slip\":2,\"chas\":\"offroad\",\"tst\":\"ok\"}"));
 }
 
 void test_lift_state_words() {
@@ -224,22 +233,27 @@ void test_csv_log_keeps_the_newest_rows_in_order() {
   r.motor_a = 0.42f;                             // D-025: motor pack current and the control pack's volts
   r.control_v = 8.05f;
   r.opm = 1;                                     // CP-F6: manual
+  r.tilt_deg = kNone;                            // CP-O3: no IMU: empty tilt, no slip
   r.fork_mm = kNone;                             // CP-F1: no forklift pack: the 3 forklift columns stay empty
   r.load = -1;
   r.bogie_deg = kNone;
   csv_row(r, line, sizeof line);
-  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,,,,manual\n", line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,,,,manual,,0\n", line);
   r.fork_mm = 78.0f;                             // forklift with the lasers: height, a box on the forks, bogie
   r.load = 1;
   r.bogie_deg = -90.0f;
+  r.tilt_deg = 12.5f;
+  r.slip = 3;
   csv_row(r, line, sizeof line);
-  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,78.0,1,-90.0,manual\n", line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,78.0,1,-90.0,manual,12.5,3\n", line);
   r.fork_mm = kNone;
   r.load = -1;
   r.bogie_deg = kNone;
+  r.tilt_deg = kNone;
+  r.slip = 0;
   r.motor_a = NAN;                               // no INA219: the current column stays empty
   csv_row(r, line, sizeof line);
-  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,,8.05,,,,manual\n", line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,,8.05,,,,manual,,0\n", line);
   int commas = 0;
   for (const char* p = csv_header(); *p; ++p) commas += *p == ',';
   int row_commas = 0;
@@ -258,12 +272,14 @@ void test_csv_log_keeps_the_newest_rows_in_order() {
   w.fork_mm = -999.9f;
   w.load = 1;
   w.bogie_deg = -180.0f;
+  w.tilt_deg = -179.9f;
+  w.slip = 255;
   w.opm = 3;                                     // "taken over": the longest mode word
   char wide[224];
   const int k = csv_row(w, wide, sizeof wide);
   TEST_ASSERT_GREATER_THAN_INT(0, k);
-  TEST_ASSERT_LESS_THAN_INT(180, k);
-  TEST_ASSERT_EQUAL_UINT(60, sizeof(LogRow));     // CP-F6: 6,000 rows = 360 KB in PSRAM, 1,200 = 72 KB in RAM
+  TEST_ASSERT_LESS_THAN_INT(200, k);
+  TEST_ASSERT_EQUAL_UINT(64, sizeof(LogRow));     // CP-O3: 6,000 rows = 384 KB in PSRAM, 1,200 = 77 KB in RAM
 }
 
 int main(int, char**) {

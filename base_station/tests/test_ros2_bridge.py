@@ -89,6 +89,8 @@ def test_forklift_telemetry():
     assert t.bogie_deg == -90.0
     t = P.parse_telemetry(base + ',"lift":null,"bog":12.5,"opm":"service"}')   # steering without the lift
     assert t.op_mode == "service"                                                # CP-F6
+    t3 = P.parse_telemetry(base + ',"lift":null,"bog":null,"tilt":21.5,"slip":17,"chas":"offroad","tst":"warning"}')
+    assert t3.tilt_deg == 21.5 and t3.slip == 17 and t3.chassis == "offroad"      # CP-O3
     assert t.lift_state is None and t.lift_loop_closed is None and t.bogie_deg == 12.5
 
 

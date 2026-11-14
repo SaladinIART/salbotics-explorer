@@ -57,5 +57,11 @@ if (sent[sent.length - 1] !== "job 30 -90 20") throw new Error("start job sent "
 __update(jf("running", "auto job"));
 if (!els.jstart.disabled || !els.fmm.disabled || els.fjst.textContent !== "job carry (running)" ||
     els.fopm.textContent !== "mode auto job") throw new Error("running job shown wrong");
+// CP-O3: tilt and slip chips (off-road pack, FYP Pro IMU)
+__update(Object.assign(jf("idle", "manual"), { tilt: 23.4, tst: "warning", slip: 4, chas: "offroad" }));
+if (els.tilt.hidden || els.tilt.textContent !== "tilt 23°" || els.tilt.className !== "chip warn" || els.slip.hidden)
+  throw new Error("tilt/slip chips shown wrong");
+__update(Object.assign(jf("idle", "manual"), { tilt: null, tst: "unknown", slip: 0 }));
+if (!els.tilt.hidden || !els.slip.hidden) throw new Error("tilt/slip chips should hide without the IMU / slip");
 els.stop.onclick();
 console.log("dashboard smoke OK, sent:", JSON.stringify(sent));

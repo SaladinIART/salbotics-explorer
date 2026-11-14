@@ -56,8 +56,9 @@ inline TestResult judge_wheel(int w, int dir, const int32_t delta[kWheels], floa
   TestResult r{};
   snprintf(r.name, sizeof r.name, "%s %s", wheel_name(w), dir > 0 ? "forward" : "reverse");
   r.unit = "rpm";
-  r.lo = dir > 0 ? kTestRpmLo : -kTestRpmHi;
-  r.hi = dir > 0 ? kTestRpmHi : -kTestRpmLo;
+  const float lo = kTestRpmLo * test_rpm_scale(), hi = kTestRpmHi * test_rpm_scale();   // CP-O3: the chassis' motor
+  r.lo = dir > 0 ? lo : -hi;
+  r.hi = dir > 0 ? hi : -lo;
   r.other = -1;
   float rpm[kWheels];
   int worst = -1;
@@ -77,9 +78,9 @@ inline TestResult judge_wheel(int w, int dir, const int32_t delta[kWheels], floa
   } else if (other > kCrossFraction * own) {
     r.hint = Hint::kCrossed;
     r.other = (int8_t)worst;
-  } else if (signed_speed < kTestRpmLo) {
+  } else if (signed_speed < lo) {
     r.hint = Hint::kTooSlow;
-  } else if (signed_speed > kTestRpmHi) {
+  } else if (signed_speed > hi) {
     r.hint = Hint::kTooFast;
   } else {
     r.hint = Hint::kNone;

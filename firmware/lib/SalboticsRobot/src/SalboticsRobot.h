@@ -81,7 +81,9 @@ class SalboticsRobot {
   bool homeLift();                     // lower to the bottom switch, then home just above it; true when homed
   bool liftTo(float mm);               // forks to this height, 0..78 mm (after homeLift); true when there
   float forkHeight() const;            // mm above home (NAN before homeLift)
-  bool hasLoad() const;                // the front laser on the forks sees a box on them (FYP Pro)
+  bool hasLoad() const;
+  float tiltDegrees() const;           // tilt from level (IMU, FYP Pro); NAN without it (off-road pack: stop at 30)
+  bool wheelSlip() const;              // a wheel spins on loose ground (warning only)                // the front laser on the forks sees a box on them (FYP Pro)
 
   // ---- settings and output ----
   void obstacleStop(bool on);          // the laser stop on forward moves (on at start)

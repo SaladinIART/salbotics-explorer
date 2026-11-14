@@ -250,6 +250,28 @@ Logic in `rover_modes.h` (host tests `firmware/test/test_rover_modes`). Five mod
 phones as the note (any key still stops a move). The mode is in `status` (`| mode manual`), the telemetry
 (`"opm"`), `log.csv` (`op_mode`) and the ROS 2 bridge (`Telemetry.op_mode`).
 
+## Off-road pack: chassis, tilt and slip (CP-O3, D-026)
+
+Logic in `rover_chassis.h` (host tests `firmware/test/test_rover_chassis`).
+
+- **Chassis:** `chassis` shows the active one; `chassis offroad` / `chassis std` (service mode, saved) switch the wheel
+  size (65 / 100 mm), the speed per volt (170 / 77 rpm gearbox at 6 V) and the default counts per wheel turn
+  (1,496 / 3,432). Everything that turns rpm into m/s (speed loop, odometry, moves, `wstep`'s limit, the self-test's
+  rpm window) uses it; each chassis keeps its own `cal` value. Off-road top speed about 0.41 m/s. After switching:
+  `cal` and `test` again.
+- **Tilt guard (FYP Pro IMU):** the accelerometer's gravity direction while standing after start-up is "level"; the
+  tilt is the angle from it (filtered over 0.2 s, so the IMU may be mounted any way and a bump does not trip it).
+  `Tilt warning: ...` and one beep at 20 deg (the off-road slope target); at 30 deg a move stops with
+  `STOP: tilted 31 deg: rollover guard (stop at 30 deg)` and 3 beeps (the off-road robot tips at 45.5 deg at the
+  earliest, `sim/offroad_check.py`). It works on every robot with the IMU. The stop is edge-triggered: you may drive
+  away (downhill) again.
+- **Wheel slip (warning only):** a wheel 30 % and 20 rpm faster than its partner on the same side, or (with the IMU)
+  the encoders' turn rate 0.5 rad/s away from the gyro's, for 0.5 s: `Wheel slip: rear-left.` / `... the turn.`
+- `status` adds `| tilt 4 deg (ok)`, `| slip 0x02`, `| chassis offroad`; telemetry `"tilt"` (null without the IMU),
+  `"tst"`, `"slip"` (bits fl, rl, fr, rr, turn), `"chas"`; `log.csv` `tilt_deg`, `slip`; the phone shows a tilt chip
+  (amber at the warning, red at the stop) and a slip chip; the ROS 2 bridge reads them; sketches
+  `robot.tiltDegrees()`, `robot.wheelSlip()`.
+
 ## Forklift Auto job (CP-F7)
 
 Logic in `rover_job.h` (host tests `firmware/test/test_rover_job`: a simulated robot runs whole jobs). A step chain

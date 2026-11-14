@@ -33,6 +33,8 @@ inline bool is_bench_cmd(const Command& c) {
       return true;
     case Cmd::kServoTrim:
       return c.a > 0.0f;                 // setting the centre or direction
+    case Cmd::kChassis:
+      return c.a > 0.0f;                 // CP-O3: changing the wheels and gearbox is bench work
     default:
       return false;
   }

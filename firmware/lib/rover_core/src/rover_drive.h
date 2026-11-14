@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdint.h>
 
+#include "rover_chassis.h"
 #include "rover_config.h"
 
 namespace rover {
@@ -100,7 +101,7 @@ inline float counts_to_rpm(int32_t counts, float dt_s, float counts_per_rev) {
   if (dt_s <= 0.0f || counts_per_rev <= 0.0f) return 0.0f;
   return (float)counts / counts_per_rev * 60.0f / dt_s;
 }
-inline float rpm_to_mps(float rpm) { return rpm / 60.0f * (float)M_PI * kWheelDiameterM; }
+inline float rpm_to_mps(float rpm) { return rpm / 60.0f * (float)M_PI * wheel_d_m(); }   // CP-O3: active chassis
 
 // Counts per wheel turn from a hand-turn calibration (turn one wheel `turns` times). Returns 0 if the result is
 // outside the sensible range (wrong wheel, encoder not counting, typo).

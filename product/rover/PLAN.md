@@ -1166,8 +1166,19 @@ switches, USB and laser beams.
   - Telemetry, `log.csv` and the phone show them; host tests; ESP32 build.
 - Recommended model: opus-5-5 high
 - Token estimate: about 90k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). `rover_chassis.h`: chassis table (std 65 mm / 170 rpm 1:34; offroad 100 mm / 77 rpm
+  1:78, 3,432 counts per turn, top 0.41 m/s); `rpm_to_mps`, `mps_to_rpm`, `max_wheel_mps`, the speed loop's
+  feed-forward, odometry, `wstep`'s limit and the self-test's rpm window read the active chassis (standard values
+  unchanged: all old host tests pass as they were). `TiltGuard`: gravity at rest = level, any IMU orientation,
+  0.2 s filter, warn 20 / stop 30 deg with 3 deg hysteresis, edge-triggered stop (`STOP: tilted ... rollover
+  guard`). `SlipDetector`: wheel against its same-side partner (30 % and 20 rpm) and encoder turn rate against the
+  gyro, 0.5 s to report and to clear; warning only. Console `chassis [std|offroad]` (setting: service mode, saved;
+  a `cal` value per chassis). Status, telemetry (`tilt`, `tst`, `slip`, `chas`; JSON buffer 896), `log.csv`
+  (`tilt_deg`, `slip`; row 64 bytes), phone tilt and slip chips (page 19.6 kB of 20), ROS 2 bridge fields, library
+  `tiltDegrees()` / `wheelSlip()`. Host tests: `test_rover_chassis` (6), web updated; all pass; ESP32 build ok
+  (an Arduino `degrees()` macro clash fixed). FIRMWARE.md section, library README. 331 Python pass. The library
+  examples were not rebuilt (no example changed).
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-O4: Parts, costing and price proposal
 - Goal: the pack's parts list and a price the owner approves.

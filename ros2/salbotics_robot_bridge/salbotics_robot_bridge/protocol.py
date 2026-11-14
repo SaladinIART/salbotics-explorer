@@ -104,6 +104,9 @@ class Telemetry:
     load: bool = None            # a box on the forks; None without the lasers
     bogie_deg: float = None      # steered bogie angle, + = left
     op_mode: str = None          # CP-F6: start-up, manual, auto job, taken over, service (who is in charge)
+    chassis: str = None          # CP-O3: std or offroad
+    tilt_deg: float = None       # CP-O3: tilt from level (IMU); None without it
+    slip: int = 0                # CP-O3: bit per wheel (fl, rl, fr, rr), bit 4 = the turn does not match the gyro
     extra: dict = field(default_factory=dict)
 
 
@@ -123,7 +126,8 @@ def parse_telemetry(text: str) -> Telemetry:
                      fork_mm=None if fork is None else float(fork),
                      lift_loop_closed=None if not lift else bool(lift.get("loop")),
                      load=None if load is None else bool(load), bogie_deg=None if bog is None else float(bog),
-                     op_mode=d.get("opm"))
+                     op_mode=d.get("opm"), chassis=d.get("chas"),
+                     tilt_deg=None if d.get("tilt") is None else float(d.get("tilt")), slip=int(d.get("slip", 0)))
 
 
 def yaw_quaternion(yaw: float):
