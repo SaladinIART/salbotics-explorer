@@ -947,8 +947,15 @@ trim (`strim`) stays console-only, like `cal`.
     firmware; student tutorials for phone, console and sketch).
 - Recommended model: opus-5-5 high
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). [`study/FORKLIFT_MODES.md`](study/FORKLIFT_MODES.md): today's robot (manual only;
+  the lift may move while driving; no speed cap with the forks raised; the robot slides before it tips, so its
+  interlocks protect the load and teach the habit); OSHA operator rules and fork-height speed limits; ISO 3691-4
+  automatic / manual / maintenance modes and zones; VDA 5050 modes (AUTOMATIC ... TEACH_IN) and action states
+  (PAUSED, FAILED, RETRIABLE); manual takeover (Crown dual mode); the AGV pick sequence with load checks; teaching
+  kits (LEGO, VEX) teach none of this. Recommends 5 modes (Start-up, Manual, Auto job, Taken over, Service), 7
+  interlocks, a pick-and-drop job and 6 tutorials (T1-T6); scale 1:5 gives a muted-laser speed of about 0.14 m/s
+  and a 20 mm lift-to-clear (Calculated from Assumptions). 9 open decisions to grill before CP-F5.
+- Model used: opus-5-5 (Claude Code)
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
