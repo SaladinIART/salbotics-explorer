@@ -1,0 +1,193 @@
+{
+  "evidence": "Calculated from cad/rover/rover.json, cad/rover/out/rover_checks.json and the labelled ASSUMPTIONS",
+  "assumptions": {
+    "wheel_diameter_mm": {
+      "value": 100.0,
+      "label": "Owner: 100 mm off-road tyres"
+    },
+    "step_mm": {
+      "value": 40.0,
+      "label": "Owner: kerbs up to about 40 mm"
+    },
+    "slope_deg": {
+      "value": 20.0,
+      "label": "Owner: slopes to 20 deg"
+    },
+    "swing_deg": {
+      "value": 15.0,
+      "label": "Design default: axle swing +/-15 deg on stops"
+    },
+    "tilt_warn_deg": {
+      "value": 20.0,
+      "label": "Design default: tilt warning"
+    },
+    "tilt_stop_deg": {
+      "value": 30.0,
+      "label": "Design default: tilt stop"
+    },
+    "pivot_height_mm": {
+      "value": 40.0,
+      "label": "Assumption: pivot bolt about 10 mm below the axle line (CP-O2 CAD sets it)"
+    },
+    "tyre_mass_g": {
+      "value": 75.0,
+      "label": "Assumption: 100 mm rubber off-road tyre with hub (hobby listings 60-90 g)"
+    },
+    "beam_mass_g": {
+      "value": 180.0,
+      "label": "Assumption until CP-O2: 2 mm steel pivot beam, 2 brackets, bolt and bushing"
+    },
+    "cover_mass_g": {
+      "value": 300.0,
+      "label": "Assumption until CP-O2: 1 mm steel deck cover"
+    },
+    "cover_z_mm": {
+      "value": 95.0,
+      "label": "Assumption: the cover's centre of mass above the ground (body raised 17.5 mm)"
+    },
+    "mu_kerb": {
+      "value": 0.8,
+      "label": "Assumption: rubber on concrete (the kit's tyre_mu)"
+    },
+    "mu_grass": {
+      "value": 0.6,
+      "label": "Assumption: rubber tread on dry short grass"
+    },
+    "mu_soft_tread": {
+      "value": 1.0,
+      "label": "Assumption: soft off-road tread on a dry concrete edge (best case)"
+    },
+    "crr_grass": {
+      "value": 0.1,
+      "label": "Assumption: small tyres on short grass (paving 0.03, rover.json)"
+    },
+    "gearboxes": {
+      "value": [
+        {
+          "rpm_6v": 176,
+          "ratio": 35,
+          "stall_kgcm_6v": 5.0
+        },
+        {
+          "rpm_6v": 77,
+          "ratio": 78,
+          "stall_kgcm_6v": 10.0
+        }
+      ],
+      "label": "Supplier-published: one seller's 6 V performance table (search result, 14 Nov 2026; columns read as no-load rpm, ..., stall torque kg.cm, stall current, ratio); the kit's 170 rpm motor is the 1:35 row. Confirm with the seller before ordering"
+    },
+    "floor_speed_factor": {
+      "value": 0.85,
+      "label": "Assumption: the kit's kFloorSpeedFactor"
+    }
+  },
+  "mass": {
+    "total_g": 3147.8,
+    "com_x_mm": 2.5,
+    "com_z_mm": 56.3,
+    "body_raised_mm": 17.5,
+    "base_robot_g": 2507.8
+  },
+  "max_step_mm": {
+    "kerb_mu_0.8": {
+      "front": 49.9,
+      "rear": 23.7,
+      "robot": 23.7
+    },
+    "soft_tread_mu_1.0": {
+      "front": 49.9,
+      "rear": 29.8,
+      "robot": 29.8
+    },
+    "grass_mu_0.6": {
+      "front": 47.7,
+      "rear": 16.9,
+      "robot": 16.9
+    },
+    "wheel_sizes_mu_0.8": {
+      "85": 22.0,
+      "100": 23.7,
+      "120": 25.3,
+      "130": 25.9
+    },
+    "target_straight_ok": false,
+    "_note": "Driving straight at the step, all four wheels driving, quasi-static. The rear axle limits: once the front wheels are up, only their grip pulls the rear wheels over the edge. Bigger wheels hardly help it. Approaching at an angle (one wheel at a time, three pushing, the pivoting axle keeping them down) is not modelled: CP-9 measures it."
+  },
+  "loads": {
+    "torque_per_wheel_nm": {
+      "slope_grass": 0.1683,
+      "point_turn_paving": 0.2316,
+      "point_turn_grass": 0.2123,
+      "kerb_front": 0.2146
+    },
+    "worst_case": "point_turn_paving",
+    "kerb_front": {
+      "ok": true,
+      "edge_normal_n": 10.47,
+      "edge_traction_n": 8.38,
+      "ground_normal_n": 20.58,
+      "ground_traction_n": 8.58,
+      "torque_per_wheel_nm": 0.2146
+    },
+    "kerb_rear": {
+      "ok": false
+    },
+    "required_stall_nm": 0.8338,
+    "required_stall_kgcm": 8.5
+  },
+  "gearbox": {
+    "voltage_cap_v": 7.2,
+    "options": [
+      {
+        "rpm_6v": 176,
+        "ratio": 35,
+        "stall_kgcm_6v": 5.0,
+        "stall_kgcm_at_cap": 6.0,
+        "top_speed_mps": 0.94,
+        "margin": 0.71,
+        "ok": false,
+        "counts_per_wheel_turn": 1540
+      },
+      {
+        "rpm_6v": 77,
+        "ratio": 78,
+        "stall_kgcm_6v": 10.0,
+        "stall_kgcm_at_cap": 12.0,
+        "top_speed_mps": 0.41,
+        "margin": 1.41,
+        "ok": true,
+        "counts_per_wheel_turn": 3432
+      }
+    ],
+    "choice": {
+      "rpm_6v": 77,
+      "ratio": 78,
+      "stall_kgcm_6v": 10.0,
+      "stall_kgcm_at_cap": 12.0,
+      "top_speed_mps": 0.41,
+      "margin": 1.41,
+      "ok": true,
+      "counts_per_wheel_turn": 3432
+    },
+    "kit_motor_enough": false
+  },
+  "tipping": {
+    "side_pivoting_axle_deg": 53.6,
+    "side_rigid_axle_deg": 60.6,
+    "nose_down_deg": 52.2,
+    "nose_up_deg": 54.0,
+    "lowest_deg": 52.2,
+    "warn_deg": 20.0,
+    "stop_deg": 30.0,
+    "stop_margin_deg": 22.2,
+    "ok": true,
+    "_note": "Static tipping on a smooth slope. The stop keeps at least 10 deg to the lowest tipping angle for bumps; the warning sits at the owner's slope target."
+  },
+  "geometry": {
+    "plate_clearance_mm": 31.5,
+    "bolt_head_clearance_mm": 27.5,
+    "front_wheel_travel_mm": 25.9,
+    "diagonal_articulation_mm": 51.8,
+    "_note": "Axle height in the body unchanged (the beam's pivot sits where the brackets were; CP-O2 checks). Bolt heads 4 mm below the plate, as today."
+  }
+}

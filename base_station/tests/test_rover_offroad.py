@@ -1,0 +1,73 @@
+"""CP-O1 (D-026): the off-road pack's sums: mass, step climbing, motor torque, gearbox, tipping, clearance."""
+import importlib.util
+import json
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("offroad_check", ROOT / "sim" / "offroad_check.py")
+O = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(O)
+OUTPUT = json.loads((ROOT / "sim" / "out" / "offroad_check.json").read_text(encoding="utf-8"))
+RES = O.run()
+DECISIONS = (ROOT / "docs" / "DECISIONS.md").read_text(encoding="utf-8")
+
+
+def test_output_is_current():
+    assert OUTPUT == json.loads(json.dumps(RES))           # re-run sim/offroad_check.py after any change
+
+
+def test_every_input_is_labelled():
+    for key, (_, label) in O.ASSUMPTIONS.items():
+        assert label.split(":")[0].split(" until")[0].split(",")[0] in (
+            "Owner", "Design default", "Assumption", "Supplier-published"), key
+
+
+def test_mass_and_centre_of_mass_rise_with_the_pack():
+    m = RES["mass"]
+    assert m["total_g"] > m["base_robot_g"] + 500
+    assert m["body_raised_mm"] == (100 - 65) / 2
+    assert 45 < m["com_z_mm"] < 70
+
+
+def test_step_model_behaves():
+    mc = RES["mass"]
+    assert O.step_case(5, 0.8, True, mc)["ok"] and O.step_case(5, 0.8, False, mc)["ok"]   # a small step always
+    assert not O.step_case(60, 0.8, True, mc)["ok"]                                          # higher than the radius
+    s08, s10 = RES["max_step_mm"]["kerb_mu_0.8"], RES["max_step_mm"]["soft_tread_mu_1.0"]
+    assert s08["front"] > s08["rear"] and s08["robot"] == s08["rear"]   # the rear axle limits
+    assert s10["robot"] > s08["robot"] > RES["max_step_mm"]["grass_mu_0.6"]["robot"]         # more grip, higher step
+    sweep = RES["max_step_mm"]["wheel_sizes_mu_0.8"]
+    assert sweep["130"] - sweep["100"] < 5                                                   # bigger wheels hardly help
+    assert RES["max_step_mm"]["target_straight_ok"] is False                                 # D-026 says so
+
+
+def test_gearbox_choice():
+    gb = RES["gearbox"]
+    need = RES["loads"]["required_stall_kgcm"]
+    assert RES["loads"]["worst_case"] == "point_turn_paving"
+    kit = next(o for o in gb["options"] if o["ratio"] == 35)
+    assert not kit["ok"] and not gb["kit_motor_enough"]
+    assert gb["choice"]["ratio"] == 78 and gb["choice"]["stall_kgcm_at_cap"] >= need
+    assert gb["choice"]["counts_per_wheel_turn"] == 11 * 4 * 78
+    assert math.isclose(gb["choice"]["stall_kgcm_at_cap"], 10.0 * 7.2 / 6.0)
+
+
+def test_tilt_limits_keep_their_margin():
+    tp = RES["tipping"]
+    assert tp["side_pivoting_axle_deg"] < tp["side_rigid_axle_deg"]        # the triangle is less stable
+    assert tp["warn_deg"] == O.a("slope_deg") and tp["ok"] and tp["stop_margin_deg"] >= 10
+
+
+def test_clearance_and_swing():
+    g = RES["geometry"]
+    assert g["plate_clearance_mm"] > 2 * 14                                  # about twice today's 14 mm
+    assert math.isclose(g["front_wheel_travel_mm"], round(100 * math.sin(math.radians(15)), 1))
+
+
+def test_decision_records_the_results():
+    d = DECISIONS.split("## D-026")[1]
+    assert "pivoting front axle" in d and "77 rpm 1:78" in d
+    assert "**Kerb (owner, 2026-11-14, after CP-O1):**" in d and "about 25 mm straight on" in d   # the open point closed
+    assert f"about {RES['max_step_mm']['kerb_mu_0.8']['robot']:.0f} mm" in d
+    assert f"{RES['loads']['required_stall_kgcm']} kg·cm" in d

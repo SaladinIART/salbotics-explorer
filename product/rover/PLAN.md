@@ -1122,8 +1122,17 @@ switches, USB and laser beams.
   - Tests in `base_station/tests/`.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). D-026 in `docs/DECISIONS.md`. `sim/offroad_check.py`:
+  mass 3.15 kg, centre of mass 56 mm up; 2D 4WD step statics (front and rear axle in turn); worst load a point
+  turn on paving, 8.5 kg·cm stall per motor at 7.2 V: the kit's 1:35 (170 rpm) gearbox gives 6.0 (one seller's 6 V
+  table, Supplier-published), too weak; the **77 rpm 1:78** gives 12.0 (x1.41), 0.41 m/s, 3,432 counts per turn.
+  **Steps straight on: about 24 mm** (rear axle limits; 30 mm with soft tread, 17 mm on grass; 130 mm wheels only
+  26 mm): **the 40 mm target is not met straight on**. Owner (after CP-O1): keep the design; claim about 25 mm
+  straight on and 40 mm only at an angle once CP-9 measures it (CP-O5 adds the angled-kerb check to BUILD_LOG). Tipping on the pivot triangle: 54 deg sideways
+  (rigid 61), 52 nose down; warn 20 / stop 30 deg keep 22 deg margin. Clearance 31 mm, front wheel travel +/-26 mm.
+  `test_rover_offroad.py` (8). Found too: the same seller table puts the base motor at 6.0 kg·cm, not BOM.md's 8.3
+  estimate (base needs 4.42: still x1.36); BOM.md not changed until the seller confirms.
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-O2: CAD: pivot axle, wheels and cover
 - Goal: buildable steel parts for the off-road pack.
@@ -1161,8 +1170,8 @@ switches, USB and laser beams.
 ### CP-O5: Manual chapter 7 "Off-road pack"
 - Goal: students build and test the pack.
 - Acceptance criteria:
-  - Why (the pivoting axle), parts, build steps with CAD pictures, the chassis setting, tests on a 40 mm step and a
-    20 deg slope, fault cards.
+  - Why (the pivoting axle), parts, build steps with CAD pictures, the chassis setting, tests on a 25 mm step
+    straight on, a 40 mm kerb at an angle (D-026: measured, not promised) and a 20 deg slope, fault cards.
   - BUILD_LOG rows; `test_rover_manual.py` checks commands, messages and numbers.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 70k (approximate)
