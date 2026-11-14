@@ -96,8 +96,10 @@ pack in CP-B3.)
 
 6. Home at start: lower until the bottom limit opens, then count lift time (no encoder on the N20).
 
-Rules 4 and 5 are in the firmware (CP-S4, `rover_steer.h`; see `FIRMWARE.md`, "Forklift steering"). Rules 1-3 and 6
-are CP-S7.
+Rules 4 and 5 are in the firmware (CP-S4, `rover_steer.h`; see `FIRMWARE.md`, "Forklift steering"); rules 1-3 and 6
+since CP-S7 (`rover_lift.h`; `FIRMWARE.md`, "Forklift lift and load"): normal stops ramp down over at most 0.5 s
+with the forks above 10 mm, the lift's average voltage is capped at 6 V, the limit loop and a 12 s time-out stop
+it, and `fhome` homes just above the bottom switch (owner, 2026-11-14).
 
 ## Parts cost (per pack)
 

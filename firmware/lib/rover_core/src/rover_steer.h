@@ -88,10 +88,10 @@ class SteerController {
   float theta_ = 0.0f, target_ = 0.0f, rate_ = 0.0f, scale_ = 1.0f, body_k_ = 1.0f;
 };
 
-// Bogie angle -> servo pulse (us). Clamped to +-kSteerMaxDeg.
-inline float servo_us(float theta_rad) {
+// Bogie angle -> servo pulse (us). Clamped to +-kSteerMaxDeg. centre / sign: the bench trim (`strim`, CP-S7).
+inline float servo_us(float theta_rad, float centre_us = kServoCentreUs, float sign = kSteerServoSign) {
   const float d = clampf(deg(theta_rad), -kSteerMaxDeg, kSteerMaxDeg);
-  return kServoCentreUs + kSteerServoSign * d * kServoUsPerDeg;
+  return centre_us + sign * d * kServoUsPerDeg;
 }
 
 // PCA9685 16-channel PWM board (forklift pack, on carrier I2C plug J14). Register map and the prescaler formula

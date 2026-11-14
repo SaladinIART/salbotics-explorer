@@ -213,3 +213,38 @@ Logic in `rover_steer.h` (host tests `firmware/test/test_rover_steer`, 8 tests);
   before switching on. Bench checks (CP-9): trim `kServoCentreUs` for a straight bogie and check `kSteerServoSign`
   (a longer pulse must turn the bogie left); both are Assumptions in `rover_config.h`.
 - Student library: `robot.hasSteering()`, `robot.steeringAngle()`; `status` prints the bogie angle.
+- **Servo trim (CP-S7):** `strim` shows the centre pulse and direction; `strim 1520` moves the centre (1300-1700 us),
+  `strim 1520 -1` also flips the direction. Saved in flash, so no re-upload; the `rover_config.h` values are only the
+  first defaults.
+- **Heartbeat (CP-S7):** the servo board is written on every change and at least every 0.2 s, so a lost board stops
+  the robot within about 0.3 s even when it drives straight.
+
+## Forklift lift and load (CP-S7)
+
+Logic in `rover_lift.h` (host tests `firmware/test/test_rover_lift`, 15 tests). The H-bridge (MX1508 / DRV8833
+class) is on pack header GPIO 41 / 42; the four drive motors use all 8 LEDC PWM channels, so the lift uses the
+ESP32-S3's sigma-delta outputs (20 kHz), capped at an average 6 V from the motor pack's voltage. The two limit
+switches, normally closed and in series, are on GPIO 47 with the pull-up on.
+
+- **Found at start:** the loop reads closed: `Forklift lift found (limit loop closed): type fhome before fork.` If it
+  reads open while the steering board answered (the forklift is fitted), the lift **locks** (owner): the forks were
+  left on a switch or a wire is loose; wind them off by hand and restart. Open with no steering board: no forklift.
+- **`fhome`:** lowers until the loop opens (bottom switch), then lifts until it closes again: that is 0 mm, the rest
+  position just above the switch, so the loop reads closed at the next power-on.
+- **`fork <mm>`:** 0-78 mm (2 mm short of the top switch), after `fhome`. No encoder: the height is counted from the
+  run time at 10.4 mm/s (Calculated at 6 V; `kLiftMmPerS`, measure at CP-9). If the top switch opens first, the lift
+  backs off until it closes and calls that the top (80 mm); if the bottom one opens on the way down, it homes again.
+- **Stops:** the loop opening while standing, or not closing again within 2 s of backing off, is a loose wire:
+  `Lift: the limit loop stays open: a switch wire is loose` + 3 beeps. Any run over 12 s stops (the N20's stall
+  current is over the driver's rating). Every stop with a reason (Enter, STOP, battery, obstacle) stops the lift; the
+  self-locking screw holds the load.
+- **Soft stops with the forks raised:** above 10 mm, the normal end of a `drive` or `rc` ramps the wheels down
+  (at most 0.5 s) instead of braking at once, so a load does not slide off (FORKLIFT.md rule 1). Safety stops are
+  still immediate.
+- **Load and obstacles (owner):** with the forklift, the front laser rides on the fork carriage and only senses the
+  load: `load yes` once it reads under 90 mm for 0.5 s. The forward obstacle stop then uses the two 45 deg side
+  lasers only, so the robot can drive up to a box (a thin post dead ahead between their beams is not seen).
+- `status` adds `| fork 42 mm, loop closed, load no`. Student library: `robot.hasLift()`, `robot.homeLift()`,
+  `robot.liftTo(mm)`, `robot.forkHeight()`, `robot.hasLoad()`.
+- Bench checks (CP-9): `kLiftUpSign` (the forks must go down during `fhome`), `kLiftMmPerS` (time 78 mm), the
+  H-bridge at 20 kHz pulses, `kForkLoadMm` with a real box.

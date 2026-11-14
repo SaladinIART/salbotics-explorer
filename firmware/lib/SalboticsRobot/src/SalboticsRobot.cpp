@@ -38,6 +38,7 @@
 #include "rover_motion.h"
 #include "rover_selftest.h"
 #include "rover_steer.h"
+#include "rover_lift.h"
 #include "rover_tof.h"
 #include "rover_web.h"
 #include "web_server.h"
@@ -107,6 +108,17 @@ bool g_steer_fault = false;            // the servo board stopped answering: no 
 int g_servo_fails = 0;
 uint16_t g_servo_counts = 0xFFFF;      // last pulse written (only changes are sent)
 SteerController g_steer;
+void lift_write(int dir);
+bool any_tof();
+float motor_volts();
+float g_servo_centre = kServoCentreUs;   // CP-S7: bench trim from the console (`strim`, saved)
+float g_servo_sign = kSteerServoSign;
+uint32_t g_servo_last_ms = 0;            // heartbeat: the board is written at least every kServoRefreshMs
+
+// Forklift lift (CP-S7): H-bridge on pack header GPIO 41 / 42 (sigma-delta outputs), limit loop on GPIO 47
+Lift g_lift;
+LoadSensor g_load;
+const char* g_lift_note = "";
 bool g_imu_ok = false;
 float g_gyro = 0.0f;                   // bias-corrected yaw rate, rad/s
 int g_square_left = 0;                 // square: moves still to queue (go, turn, go, turn, ...)
@@ -237,6 +249,10 @@ void all_stop(const char* why) {
   g_square_left = 0;
   for (WheelSpeedPid& p : g_pid) p.reset();
   g_steer.hold();                      // the bogie stays exactly where it is
+  if (why) {                           // a stop with a reason (Enter, STOP, battery, obstacle...) stops the lift
+    g_lift.stop();
+    lift_write(0);
+  }
   if (why) note("STOP: %s", why);
   for (int w = 0; w < kWheels; ++w) {
     g_target_v[w] = 0.0f;
@@ -244,6 +260,18 @@ void all_stop(const char* why) {
     write_motor(w, 0.0f);
   }
   if (why) Serial.printf("STOP: %s\n", why);
+}
+
+// A normal stop with the forks raised: the targets go to 0 but the soft-start ramp brings the wheels down to 0
+// over at most 0.5 s instead of braking at once (FORKLIFT.md firmware rule 1). Safety stops still use all_stop().
+void soft_stop() {
+  g_sketch_drive = false;
+  g_vel = false;
+  g_guard.stop();
+  g_remote = false;
+  for (WheelSpeedPid& p : g_pid) p.reset();
+  g_steer.hold();
+  for (int w = 0; w < kWheels; ++w) g_target_v[w] = 0.0f;
 }
 
 void print_status() {
@@ -258,6 +286,11 @@ void print_status() {
   Serial.print(" | rpm");
   for (int w = 0; w < kWheels; ++w) Serial.printf(" %s %.0f", wheel_code(w), g_rpm[w]);
   if (g_steer_ok) Serial.printf(" | bogie %.0f deg%s", deg(g_steer.angle()), g_steer_fault ? " (servo board lost)" : "");
+  if (g_lift.present()) {
+    Serial.printf(" | fork %.0f mm%s, loop %s", g_lift.height_mm(), g_lift.homed() ? "" : " (not homed)",
+                  digitalRead(kLiftLimitPin) == HIGH ? "OPEN" : "closed");
+    if (any_tof()) Serial.printf(", load %s", g_load.load() ? "yes" : "no");
+  }
   Serial.printf(" | %.0f counts/turn | %s\n", g_cpr, g_test.running() ? "self-test" : (g_guard.allowed(millis()) ? "moving" : "idle"));
 }
 
@@ -335,8 +368,11 @@ const char* motors_off_why() {
 
 // --- Forklift steering bogie (D-024, CP-S4): PCA9685 servo board on carrier plug J14 ---
 void servo_write(float theta) {
-  const uint16_t n = pca9685::us_to_counts(servo_us(theta), kServoHz);
-  if (n == g_servo_counts || g_steer_fault) return;
+  const uint16_t n = pca9685::us_to_counts(servo_us(theta, g_servo_centre, g_servo_sign), kServoHz);
+  const uint32_t now = millis();
+  // written on every change, and at least every 0.2 s: a lost board is then noticed even when driving straight
+  if (g_steer_fault || (n == g_servo_counts && now - g_servo_last_ms < kServoRefreshMs)) return;
+  g_servo_last_ms = now;
   uint8_t b[4];
   pca9685::channel_bytes(n, b);
   Wire.beginTransmission(kServoBoardAddr);
@@ -348,6 +384,30 @@ void servo_write(float theta) {
   } else if (++g_servo_fails >= 5) {   // 5 scans (0.1 s) without the board: the bogie is no longer steered
     g_steer_fault = true;
   }
+}
+
+// --- Forklift lift (CP-S7) ---
+void lift_setup() {
+  pinMode(kLiftLimitPin, INPUT_PULLUP);
+  delay(2);
+  const bool closed = digitalRead(kLiftLimitPin) == LOW;
+  g_lift.begin(closed, g_steer_ok);
+  if (!g_lift.present()) return;
+  for (int i = 0; i < 2; ++i) {
+    sigmaDeltaAttach(kLiftPins[i], kLiftSdmHz);
+    sigmaDeltaWrite(kLiftPins[i], 0);
+  }
+  if (closed) Serial.println("Forklift lift found (limit loop closed): type fhome before fork.");
+  else Serial.printf("Forklift lift: %s.\n", g_lift.note());
+}
+
+// dir: +1 up, -1 down, 0 off (both inputs low: the motor coasts; the screw holds the load)
+void lift_write(int dir) {
+  if (!g_lift.present()) return;
+  const uint8_t d = lift_density(motor_volts());          // average voltage capped at 6 V
+  const int s = (int)(dir * kLiftUpSign);
+  sigmaDeltaWrite(kLiftPins[0], s > 0 ? d : 0);
+  sigmaDeltaWrite(kLiftPins[1], s < 0 ? d : 0);
 }
 
 void steer_setup() {
@@ -581,7 +641,7 @@ void print_pose() {
 
 bool blocked_ahead(const char* what) {
   if (!g_obstacle_on || !any_tof()) return false;
-  const int k = obstacle_ahead(g_tof_mm, 0.0f, true);
+  const int k = obstacle_ahead(g_tof_mm, 0.0f, true, g_lift.present());
   if (k < 0) return false;
   Serial.printf("%s refused: obstacle %u mm ahead (%s sensor).\n", what, g_tof_mm[k], tof_name(k));
   return true;
@@ -622,7 +682,7 @@ void start_move(const Command& c) {
 // Closed-loop move: planner -> wheel speeds -> speed PID per wheel -> volts. Runs inside the scan.
 void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
   if (g_obstacle_on && any_tof() && g_plan.moving_forward()) {
-    const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true);
+    const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, g_lift.present());
     if (k >= 0) {
       char why[64];
       snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_tof_mm[k], tof_name(k));
@@ -938,6 +998,29 @@ void handle_line(const char* line) {
       if (!any_tof()) Serial.println("No laser sensors found (FYP Pro kit, plugs J15-J17).");
       else g_laser_show = !g_laser_show;
       break;
+    case Cmd::kForkHome:
+    case Cmd::kFork:
+      if (!motors_ok()) {
+        Serial.printf("Motors off: %s\n", motors_off_why());
+        break;
+      }
+      if (c.cmd == Cmd::kForkHome ? !g_lift.home(millis()) : !g_lift.move_to(c.a, millis())) {
+        Serial.printf("Lift refused: %s\n", *g_lift.note() ? g_lift.note() : "no forklift lift found");
+      } else if (c.cmd == Cmd::kFork) {
+        Serial.printf("Lift: forks to %.0f mm (about %.1f s)\n", c.a,
+                      fabsf(c.a - g_lift.height_mm()) / kLiftMmPerS);
+      }
+      break;
+    case Cmd::kServoTrim:
+      if (c.a > 0.0f) {
+        g_servo_centre = c.a;
+        if (c.b != 0.0f) g_servo_sign = c.b;
+        const float trim[2] = {g_servo_centre, g_servo_sign};
+        g_prefs.putBytes("strim", trim, sizeof trim);
+      }
+      Serial.printf("Steering servo: centre %.0f us, direction %+.0f%s\n", g_servo_centre, g_servo_sign,
+                    c.a > 0.0f ? " (saved)" : "");
+      break;
     case Cmd::kObstacle:
       g_obstacle_on = c.a > 0.5f;
       Serial.printf("Obstacle stop %s.\n", g_obstacle_on ? "on" : "OFF: the robot will drive into things");
@@ -1089,7 +1172,7 @@ void scan(uint32_t now, float dt_s) {
       move_scan(now, dt_s, move_v);
     } else if (g_vel && g_guard.allowed(now)) {
       if (g_obstacle_on && any_tof() && g_vel_v > 0.0f) {
-        const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true);
+        const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, g_lift.present());
         if (k >= 0) {
           char why[64];
           snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_tof_mm[k], tof_name(k));
@@ -1108,7 +1191,7 @@ void scan(uint32_t now, float dt_s) {
     // Open-loop drive / rc forward: the obstacle stop applies too (FYP Pro)
     if (!closed && g_obstacle_on && any_tof() && g_guard.allowed(now) && g_line_mode == LineMode::kOff &&
         g_target_v[kFL] + g_target_v[kFR] > 0.5f) {
-      const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true);
+      const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, g_lift.present());
       if (k >= 0) {
         char why[64];
         snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_tof_mm[k], tof_name(k));
@@ -1120,6 +1203,8 @@ void scan(uint32_t now, float dt_s) {
     if (g_guard.take_timeout()) {
       if (g_remote) {
         all_stop("link lost (no rc command for 300 ms)");
+      } else if (g_lift.raised()) {
+        soft_stop();                   // forks raised: ramp down over 0.5 s so the load does not slide (CP-S7)
       } else {
         all_stop(nullptr);
       }
@@ -1147,6 +1232,22 @@ void scan(uint32_t now, float dt_s) {
       }
       for (int w = 0; w < kWheels; ++w) volts[w] = 0.0f;
     }
+  }
+
+  // 3c. Forklift lift and the load on the forks (CP-S7)
+  if (g_lift.present()) {
+    int dir = g_lift.step(digitalRead(kLiftLimitPin) == HIGH, now, dt_s);
+    if (dir && !motors_ok()) {
+      g_lift.stop();
+      dir = 0;
+    }
+    lift_write(dir);
+    if (g_lift.note() != g_lift_note) {
+      g_lift_note = g_lift.note();
+      if (*g_lift_note) Serial.printf("Lift: %s (%.0f mm)\n", g_lift_note, g_lift.height_mm());
+      if (g_lift.state() == Lift::State::kFault) beep(3, 150);
+    }
+    if (any_tof()) g_load.update(g_tof_mm[2], now);
   }
 
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it
@@ -1212,6 +1313,14 @@ void core_setup() {
   imu_setup();
   tof_setup();
   steer_setup();
+  lift_setup();
+  {
+    float trim[2];
+    if (g_prefs.getBytes("strim", trim, sizeof trim) == sizeof trim) {
+      g_servo_centre = trim[0];
+      g_servo_sign = trim[1];
+    }
+  }
   uint8_t mac[6] = {};
   esp_efuse_mac_get_default(mac);
   char pass[kPassLen + 1];
@@ -1368,6 +1477,19 @@ bool SalboticsRobot::hasLasers() const { return any_tof(); }
 bool SalboticsRobot::hasImu() const { return g_imu_ok; }
 bool SalboticsRobot::hasLinePack() const { return g_line_present; }
 bool SalboticsRobot::hasSteering() const { return g_steer_ok; }
+bool SalboticsRobot::hasLift() const { return g_lift.present(); }
+bool SalboticsRobot::hasLoad() const { return g_lift.present() && any_tof() && g_load.load(); }
+float SalboticsRobot::forkHeight() const { return g_lift.homed() ? g_lift.height_mm() : NAN; }
+bool SalboticsRobot::homeLift() {
+  if (held() || !motors_ok() || !g_lift.home(millis())) return false;
+  while (g_lift.busy()) wait(1);
+  return g_lift.homed();
+}
+bool SalboticsRobot::liftTo(float mm) {
+  if (held() || !motors_ok() || !g_lift.move_to(mm, millis())) return false;
+  while (g_lift.busy()) wait(1);
+  return g_lift.state() == Lift::State::kIdle;
+}
 float SalboticsRobot::steeringAngle() const { return g_steer_ok ? deg(g_steer.angle()) : 0.0f; }
 bool SalboticsRobot::lineSeen() const {
   float mm;

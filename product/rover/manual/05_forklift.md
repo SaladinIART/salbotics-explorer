@@ -1,8 +1,7 @@
 # Chapter 5: Forklift pack
 
-**Draft (CP-S6): nobody has built the forklift yet.** The steering steps and tests run on today's firmware. The lift
-tests marked **Lift firmware pending** use console commands that come with the forklift firmware (CP-S7); until
-then, do the checks marked "no firmware needed" and leave the rest.
+**Draft (CP-S6, firmware CP-S7): nobody has built the forklift yet.** Every step and test below runs on today's
+firmware; the expected readings are Calculated or Assumptions until the first build measures them.
 
 **What you will have at the end:** a forklift that lifts a 300 g box 80 mm, steers its rear wheels like a real
 forklift and senses the load with the laser on its forks.
@@ -193,18 +192,23 @@ resistance between the GPIO47 wire and GND at the pack end:
    `Forklift steering found (servo board on J14): bogie straight, the rear wheels steer.`
 3. Type `status`. Expected: `| bogie 0 deg` at the end of the line.
 4. **Trim the centre.** Look down from above: the bogie plate's sides must be parallel to the body's sides. If the
-   bogie points a few degrees off, change `kServoCentreUs` in `rover_config.h` (1500 us to start, Assumption) by
-   about 11 us per degree (2000 us for 180 deg, Assumption), upload again and repeat. A longer pulse turns the bogie
-   left (when `kSteerServoSign` is +1).
+   bogie points a few degrees off, move the servo's centre with the console: `strim 1500` is the start (Assumption),
+   about 11 us per degree (2000 us for 180 deg, Assumption), for example `strim 1520`. Repeat until it is straight.
+   `strim` alone shows the setting; it is saved and kept after power-off. A longer pulse turns the bogie left.
 5. **Check the direction**, on the floor, hand on Enter: type `drive 0 30 1000` (in `drive`, a positive turn is to
    the right). The bogie must swing **anticlockwise seen from above** until its wheels point to the robot's left
    (`status`: about `bogie 90 deg`), and the body then pivots right about the middle of its front axle. If the bogie
-   swings the other way, the servo fights the motors and it judders: stop, set `kSteerServoSign` to -1 and upload
-   again.
+   swings the other way, the servo fights the motors and it judders: stop, and flip the direction with
+   `strim 1520 -1` (your centre, then -1).
+6. **Home the lift.** Expected line at start: `Forklift lift found (limit loop closed): type fhome before fork.`
+   Type `fhome`: the forks run down until the bottom switch opens, then up until it closes again; the console says
+   `Lift: forks homed (0 mm, just above the bottom switch)`. That is the forks' rest position: the loop reads closed
+   at the next power-on. If the start-up line says `lift locked`, the forks were left on a switch (or a wire is
+   loose): switch off, turn the coupler by hand until the forks are off the switch, switch on again.
 
 ## 5.6 Test: is the pack right?
 
-**Steering (today's firmware):**
+**Steering:**
 
 | Check | Expected |
 |---|---|
@@ -214,7 +218,8 @@ resistance between the GPIO47 wire and GND at the pack end:
 | `turn 90` | the bogie swings to -90 deg in about 0.75 s (120 deg/s, Assumption), then the robot pivots 90 deg left about the middle of its front axle |
 | `square 50` | ends near where it started (odometry from the front wheels and the gyro) |
 | A figure of eight from the phone dashboard | no rubber marks and no scuffing sound while the bogie swings |
-| Unplug `I2C-SRV`, then `turn 30` | stops within 0.1 s of the bogie starting to move: `STOP: steering servo board not answering (J14): check the cable, then restart` (driving straight does not notice yet: the board is only written when the angle changes; CP-S7) |
+| Unplug `I2C-SRV`, then `turn 30` | stops within 0.1 s of the bogie starting to move: `STOP: steering servo board not answering (J14): check the cable, then restart` |
+| Unplug `I2C-SRV` while driving straight (`go 100`) | stops within about 0.3 s: the board is written at least every 0.2 s |
 | Any stop | the bogie stays at its angle |
 
 **Weight on the rear wheels (no firmware needed, predict then measure).** Robot on a flat table, the 300 g load on
@@ -222,22 +227,21 @@ the lowered forks. The bogie wheels on the kitchen scale, a book of the same hei
 robot stands level. Predicted rear axle load: **13.27 N, a scale reading of about 1.35 kg** (Calculated, 31 % of the
 weight). Write your reading and explain the difference in your report.
 
-**Lift (Lift firmware pending: commands from CP-S7):**
+**Lift:**
 
 | Check | Expected |
 |---|---|
 | Limit loop by multimeter (5.3) | closed halfway, open at either switch (no firmware needed) |
 | Push down on the raised forks with both switches off | they do not move: self-locking (no firmware needed) |
-| `fhome` (pending) | the forks run down until the bottom switch opens, then stop |
-| `fork 80` (pending) | the forks rise 80 mm in about 7.7 s at 6 V (Calculated: 10.4 mm/s) |
-| `fork 80` with the 300 g load (pending) | the same time within about 10 %; the robot does not lean forward |
-| Pull the GPIO47 wire off during `fork 80` (pending) | the lift stops at once: the fail-safe loop |
-| Motor running against a jammed carriage (pending) | the lift stops after its time-out (12 s) |
-| `laser`, forks empty, then the box on the forks | the front reading drops to the box and stays short while it is carried |
-
-With the box on the forks, the front laser sees the box all the time, so the forward obstacle stop would stop every
-move: until CP-S7 teaches the firmware to tell a load from an obstacle, type `obst off` before driving loaded, and
-drive slowly.
+| `fhome` | the forks run down until the bottom switch opens, then just above it: `forks homed (0 mm ...)` |
+| `fork 78` | the forks rise 78 mm in about 7.5 s at 6 V (Calculated: 10.4 mm/s); `status`: `fork 78 mm, loop closed` |
+| `fork 78` with the 300 g load | the same time within about 10 %; the robot does not lean forward |
+| `fork 0` | back down to home in about 7.5 s |
+| Pull the GPIO47 wire off during `fork 78` | the lift stops, backs off for 2 s, then `Lift: the limit loop stays open: a switch wire is loose` and 3 beeps |
+| Motor running against a jammed carriage | the lift stops after its time-out: `Lift: the lift ran 12 s without arriving ...` |
+| `drive 40 0 1000` with the forks at 60 mm | the robot slows to a stop over about half a second at the end, not at once |
+| `laser`, forks empty, then the box on the forks | the front reading drops to the box and stays short; after 0.5 s `status` says `load yes` |
+| Drive up to the box with the forks down | the robot does not stop for it: with the forklift the front laser senses the load, and only the two 45 deg side lasers stop the robot (a thin post dead ahead between their beams is not seen) |
 
 ## 5.7 Fault cards
 
@@ -249,10 +253,12 @@ drive slowly.
 | Forks creep down with the motor off | screw over-oiled or the nut worn | wipe the screw; replace the nut if it rattles |
 | Limit loop reads open with the forks halfway | a switch wired C to NO instead of C to NC | move the wire to the NC tab |
 | No `Forklift steering found` at start | `I2C-SRV` not plugged into J14, or SDA and SCL swapped | check the lead; restart |
-| The bogie turns the wrong way, the robot judders on `turn` | servo direction | set `kSteerServoSign` to -1 (5.5) |
-| The robot crabs sideways driving straight | servo centre off | trim `kServoCentreUs` (5.5) |
+| The bogie turns the wrong way, the robot judders on `turn` | servo direction | `strim <your centre> -1` (5.5) |
+| The robot crabs sideways driving straight | servo centre off | trim it with `strim` (5.5) |
 | The bogie judders while swinging, tyres scuff | `MOT-RL-FK` and `MOT-RR-FK` swapped left for right: the rear motors fight the servo | swap them at J10 and J12 |
 | The servo buzzes and the module gets hot | module not at 6.0 V, or `SRV-6V` wired backwards | motor switch off; re-set the module (5.4 step 10) |
 | `steering servo board not answering` | `I2C-SRV` loose, or the board lost its power | re-seat the lead; restart (the robot refuses to move until restarted) |
 | A rear motor cable pulls tight at full swing | cable loop above the bearing too short | re-route with more slack through the bearing's centre |
-| Every forward move stops at once with a box on the forks | the front laser sees the box as an obstacle | `obst off` before driving loaded (until CP-S7) |
+| `lift locked` at start | the forks were left on a switch, or a switch wire is loose | wind the forks off the switch by hand, check the loop (5.3), restart |
+| `fhome` ends with `the bottom switch was not reached` | the lift motor runs the wrong way (the forks went up), the switch is not wired, or the coupler slips | watch the forks during `fhome`; if they rise, swap the two lift motor wires at the H-bridge |
+| `Lift refused: lift not homed` | `fork` before `fhome`, or the lift was stopped while homing | type `fhome` |

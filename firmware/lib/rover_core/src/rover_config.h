@@ -105,6 +105,27 @@ constexpr float kServoHz = 50.0f;
 constexpr float kServoCentreUs = 1500.0f;      // Assumption: bogie straight
 constexpr float kServoUsPerDeg = 2000.0f / 180.0f;   // Assumption: 500-2500 us for 180 deg
 constexpr float kSteerServoSign = 1.0f;        // +1: a longer pulse turns the bogie left; -1 if it turns right
+constexpr float kServoTrimMinUs = 1300.0f;     // console `strim` range: the centre may move about +-18 deg
+constexpr float kServoTrimMaxUs = 1700.0f;
+constexpr uint32_t kServoRefreshMs = 200;      // CP-S7: the servo board is written at least this often (heartbeat)
+
+// --- Forklift lift (CP-11 concept, CP-S7 firmware) ---
+// H-bridge (MX1508 / DRV8833 class) on pack header GPIO 41 / 42; the two limit switches, normally closed and in
+// series, on GPIO 47 with the pull-up on: low = both closed, high = a limit reached or a wire loose.
+// The 8 LEDC channels all drive the wheels, so the lift's inputs use the ESP32-S3's sigma-delta outputs.
+constexpr uint8_t kLiftPins[2] = {41, 42};       // H-bridge IN1, IN2
+constexpr uint8_t kLiftLimitPin = 47;
+constexpr float kLiftUpSign = 1.0f;              // Assumption: +1 = IN1 driven lifts; -1 if the forks go down
+constexpr uint32_t kLiftSdmHz = 20000;           // sigma-delta clock (the H-bridge sees pulses at up to 20 kHz)
+constexpr float kLiftMaxVolts = 6.0f;            // the N20 is a 6 V motor (FORKLIFT.md firmware rule 2)
+constexpr float kLiftMmPerS = 10.4f;             // Calculated at 6 V (sim/forklift_check.py); measure at CP-9
+constexpr float kLiftTopMm = 80.0f;              // travel from home (just above the bottom switch) to the top one
+constexpr float kLiftMaxTargetMm = 78.0f;        // `fork` targets stop 2 mm short of the top switch
+constexpr uint32_t kLiftTimeoutMs = 12000;       // stall guard: the motor's stall current is over the driver's rating
+constexpr uint32_t kLiftBackOffMs = 2000;        // backing off a switch must close the loop within this
+constexpr float kForkRaisedMm = 10.0f;           // above this, normal stops ramp down instead of braking at once
+constexpr uint16_t kForkLoadMm = 90;             // front laser on the carriage: a box on the 80 mm forks reads closer
+constexpr uint32_t kForkLoadSteadyMs = 500;      // the reading must stay on one side this long to change the state
 
 // --- Control loop and safety ---
 constexpr uint32_t kTickMs = 20;           // 50 Hz scan

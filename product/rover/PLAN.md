@@ -690,11 +690,22 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
   loop; host tests; chapter 5's "pending" marks removed (the manual test lists the planned commands).
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 90k (approximate)
-- Status: todo (after CP-B5, owner 2026-11-14). Owner (grill, 2026-11-14): `fhome` runs down until the
-  loop opens, then up until it closes: that is 0 mm, so the forks rest just above the bottom switch and the loop
-  reads closed at power-on; an open loop at power-on locks the lift (a limit or a loose wire) until the forks are
-  wound off the switch by hand. The lift runs from the motor pack (D-025).
-- Model used: —
+- Status: done (2026-11-14). Owner (grill): forks home just above the bottom switch (open loop at power-on locks
+  the lift); with the forklift the front laser is a load sensor only and the obstacle stop uses the side lasers.
+  New `rover_lift.h`: `Lift` state machine (absent / locked / unhomed / homing down, up / idle / moving / backing off
+  the top switch / fault), height from run time at 10.4 mm/s (Calculated), targets 0-78 mm, loose-wire and 12 s
+  stall faults; `LoadSensor` (front laser under 90 mm for 0.5 s); `lift_density` (6 V average cap). The 4 drive
+  motors use all 8 LEDC channels, so the lift's H-bridge inputs (GPIO 41 / 42) use sigma-delta outputs at 20 kHz.
+  Library: lift found at start (loop closed) or locked (open with the steering board present); lift stepped every
+  scan, stopped by any stop with a reason and by the power gate; normal ends of `drive` / `rc` ramp down when the
+  forks are above 10 mm (`soft_stop`); obstacle stop ignores the front laser with the forklift; servo board written
+  at least every 0.2 s (heartbeat) and its centre / direction set by `strim` (saved). Console `fhome`, `fork <mm>`,
+  `strim [us] [sign]`; `status` shows fork height, loop and load; API `hasLift`, `homeLift`, `liftTo`,
+  `forkHeight`, `hasLoad`. Chapter 5: no pending marks (homing step, `strim` trim, lift and load tests, new fault
+  cards); FIRMWARE.md "Forklift lift and load"; FORKLIFT.md rules 1-3, 6 done. Host tests 206 pass (15 new lift
+  tests); ESP32 build RAM 15.2 %, flash 16.4 %; 304 Python tests pass. Bench checks left for CP-9: `kLiftUpSign`,
+  `kLiftMmPerS`, the H-bridge on 20 kHz sigma-delta pulses, `kForkLoadMm` with a real box.
+- Model used: opus-5.5 (Claude Code)
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|

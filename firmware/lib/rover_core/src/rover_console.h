@@ -38,6 +38,9 @@ enum class Cmd : uint8_t {
   kResume,   // resume                 let a student program move the robot again after STOP (CP-P8)
   kVelocity, // vel <m/s> <rad/s>      ROS 2 cmd_vel: closed-loop speed, must repeat within 300 ms (CP-P9)
   kWheelStep, // wstep <rpm> [ms]      all 4 wheels: speed step, prints rpm every scan (FYP experiment 1, CP-P11)
+  kFork,      // fork <mm>             forklift: forks to this height above home, 0..78 (CP-S7)
+  kForkHome,  // fhome                 forklift: find the bottom switch, then home just above it
+  kServoTrim, // strim [us] [sign]     forklift steering: show or set the servo centre and direction (saved)
   kUnknown,
   kBadArgs,
 };
@@ -71,6 +74,10 @@ inline const char* help_text() {
          "  lshow                     sensor readings and line position (again to turn off)\n"
          "  lgo <speed>               follow the line, 10..100 %; Enter stops\n"
          "  lpid <kp> <ki> <kd>       steering gains, 0..20 (saved)\n"
+         "Forklift pack:\n"
+         "  fhome                     find the bottom switch and home the forks just above it\n"
+         "  fork <mm>                 forks to this height, 0..78 mm (after fhome)\n"
+         "  strim [us] [1|-1]         steering servo centre 1300..1700 us and direction (saved)\n"
          "Closed loop (encoders + IMU):\n"
          "  go <cm> [speed]           drive straight, -300..300 cm, speed 10..100 % (default 50)\n"
          "  turn <deg> [speed]        turn on the spot, -720..720, + = left (default speed 40)\n"
@@ -217,6 +224,19 @@ inline Command parse_command(const char* line) {
     if (nt != 3 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) || c.a < 0 ||
         c.a > 1.0f || c.b < 0 || c.b > 5.0f)
       return bad();
+  } else if (!strcmp(w, "fork")) {
+    c.cmd = Cmd::kFork;
+    if (nt != 2 || !detail::parse_float(tok[1], &c.a) || c.a < 0.0f || c.a > kLiftMaxTargetMm) return bad();
+  } else if (!strcmp(w, "fhome")) {
+    c.cmd = Cmd::kForkHome;
+  } else if (!strcmp(w, "strim")) {
+    c.cmd = Cmd::kServoTrim;
+    c.b = 0.0f;                                            // 0 = keep the direction
+    if (nt > 3 || (nt >= 2 && (!detail::parse_float(tok[1], &c.a) || c.a < kServoTrimMinUs ||
+                                c.a > kServoTrimMaxUs)))
+      return bad();
+    if (nt == 3 && (!detail::parse_float(tok[2], &c.b) || (c.b != 1.0f && c.b != -1.0f))) return bad();
+    if (nt == 1) c.a = 0.0f;                               // show only
   } else if (!strcmp(w, "wifi")) {
     c.cmd = Cmd::kWifi;
     if (nt == 1) {

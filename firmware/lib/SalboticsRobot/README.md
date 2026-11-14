@@ -25,6 +25,10 @@ Two battery packs (D-025): `robot.batteryVolts()` is the motor pack (0 with the 
 carrier), and `robot.motorSwitchOn()` says whether the motors have power. `robot.motorsAllowed()` is false when either
 pack is flat or the motor switch is off.
 
+Forklift lift (forklift pack): `robot.homeLift()` first (it finds the bottom switch), then `robot.liftTo(mm)` (0 to
+78 mm); `robot.forkHeight()` and, with the FYP Pro lasers, `robot.hasLoad()` (a box on the forks). With the
+forklift, the front laser senses the load and only the side lasers stop the robot for obstacles.
+
 ## Examples
 
 | Example | What it shows | Kit |
