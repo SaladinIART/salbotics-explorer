@@ -1187,8 +1187,17 @@ switches, USB and laser beams.
   - Cost at 1, 10 and 50 kits; a proposed price meeting the [removed] rule, put to the owner before it is used.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). Owner approved **[removed]** (15 Nov). `kit_bom.csv` tier `offroad` (6 rows): steel (plate,
+  cradle, hangers, cover; Assumption until the steel quote), 4 x JGA25-370 77 rpm 1:78 (same seller and price as
+  the 170 rpm, Assumption: Shopee needs a login), 4 x 100 mm tyres (Assumption: no local listing with size, hub
+  and price; must take the kit's 4 mm hex coupler, Cytron RM 4.50-5.50, 15 Nov), pivot hardware, 6 x 70 mm
+  standoffs, packaging. Parts per pack [removed] (1 / 10 / 50 / rev 2). Floor for the
+  [removed] rule [removed]. **[removed]** (proposed, owner approved): [removed] (rule), [removed] at 50 kits with today's board (the pack's parts hardly
+  change with rev 2), 17 % in a 10-kit batch; [removed] would make 34 % / 26 % / 9 %. `kit_cost.py` tier "Off-road
+  pack", TIERS.md regenerated; `test_offroad_pack_parts_and_price`. The pack's parts are **not** in
+  the prototype order (`bom.csv`): it is at [removed] of the [removed] cap; they become their own order after
+  CP-9. 332 Python tests pass.
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-O5: Manual chapter 7 "Off-road pack"
 - Goal: students build and test the pack.
