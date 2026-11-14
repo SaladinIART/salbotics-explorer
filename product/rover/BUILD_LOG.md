@@ -186,6 +186,25 @@ Things only the forklift build can tell (write what you found):
 | Servo centre that made the bogie straight (`strim`), and whether the direction had to be flipped | |
 | Coupler grub screw hex size (1.5 mm?) and the M3 x 8 screw count for the bearing and servo | |
 
+## 7b. Chapter 6: forklift modes (if built)
+
+Manual 6.7 (the Auto job with the default settings, the pallet 30 cm in front of the fork tips):
+
+| Check | Expected | Measured | Pass? |
+|---|---|---|---|
+| `status` after start-up | the line ends with `mode manual` | | |
+| `fork 60` typed during `drive 30 0 3000` | `Lift waits: the robot is still moving ...`; the forks rise once the robot stops | | |
+| Auto job, the defaults | `Job: job finished: box set down (step done, finished)`; the box about 40 cm to the left of where it was picked up | | |
+| Auto job, obstacle during the carry | paused; carries on 3 s after it clears; the box still lands in the same place (within about 2 cm) | | |
+| Auto job, obstacle left for 30 s | `Job: still blocked after 30 s: clear the way, then job resume ...`; it waits for **Resume** | | |
+| Auto job, take the box away during the approach | `Job: no box found on the forks ...`, 3 beeps (FYP Pro) | | |
+| Auto job, the driving phone's Wi-Fi switched off | a few seconds later `Job: the driving phone left: job resume carries on ...`; the robot stops and waits | | |
+| `test` outside service mode | `Refused: type service first (robot on its stand).` | | |
+| Phone during service mode | `Refused: service mode: phones may only watch and STOP.` | | |
+
+Auto job timing (stopwatch, from Start job to `job finished`): ______ s. Where `load` turned to 1 in `log.csv`
+(x, mm): ______. FYP experiments 7 and 8 measure the box slide and the drop accuracy.
+
 ## 8. Firmware numbers to send back
 
 Each of these is a guess in the firmware until this build measures it. Write your value; CP-9 puts it into

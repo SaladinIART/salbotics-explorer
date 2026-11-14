@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MAN = ROOT / "product" / "rover" / "manual"
 CH = {n: (MAN / f).read_text(encoding="utf-8") for n, f in
       ((1, "01_build_the_body.md"), (2, "02_power_up.md"), (3, "03_motor_encoder_test.md"),
-       (4, "04_line_follower.md"), (5, "05_forklift.md"))}
+       (4, "04_line_follower.md"), (5, "05_forklift.md"), (6, "06_forklift_modes.md"))}
 FW = ROOT / "firmware"
 CONFIG = (FW / "lib" / "rover_core" / "src" / "rover_config.h").read_text(encoding="utf-8")
 SELFTEST = (FW / "lib" / "rover_core" / "src" / "rover_selftest.h").read_text(encoding="utf-8")
@@ -287,7 +287,8 @@ LOG = (ROOT / "product" / "rover" / "BUILD_LOG.md").read_text(encoding="utf-8")
 @pytest.mark.parametrize("chapter,marker,col", [
     (1, 'unless it says Assumption.', 2), (2, "could damage the next part if it were wrong.", 3),
     (2, "## 2.8 Test: is the base right?", 1), (3, "The board keeps it after power-off.", 1),
-    (3, "so expect a bit less.", 1), (5, "**Steering:**", 1), (5, "**Lift:**", 1)])
+    (3, "so expect a bit less.", 1), (5, "**Steering:**", 1), (5, "**Lift:**", 1),
+    (6, "## 6.7 Test: are the modes right?", 1)])
 def test_build_log_expected_matches_the_manual(chapter, marker, col):
     rows = table_after(CH[chapter], marker)
     assert rows
@@ -353,3 +354,49 @@ def test_service_mode_steps_match_the_firmware():
         assert "`service`" in CH[ch] and "`service off`" in CH[ch], ch
     ch3 = CH[3]
     assert ch3.index("`service`") < ch3.index("`cal fl 10`") < ch3.index("`service off`")   # service around cal/test
+
+
+
+JOB_H = (FW / "lib" / "rover_core" / "src" / "rover_job.h").read_text(encoding="utf-8")
+MODES_H = (FW / "lib" / "rover_core" / "src" / "rover_modes.h").read_text(encoding="utf-8")
+FORKLIFT_INO = (FW / "lib" / "SalboticsRobot" / "examples" / "Forklift" / "Forklift.ino").read_text(encoding="utf-8")
+
+
+def test_chapter_6_commands_exist():
+    """CP-F9: every console command chapter 6 names is one the firmware knows."""
+    commands = _commands()
+    used = set()
+    for span in re.findall(r"`([^`\n]+)`", CH[6]):
+        m = re.fullmatch(r"([a-z]+)((?: (?:-?\d+(?:\.\d+)?|on|off|pause|resume|take|stop))*)", span)
+        if m and (m.group(2) or m.group(1) in commands):
+            used.add(m.group(1))
+    assert {"job", "service", "strim", "test", "fork", "drive", "status"} <= used
+    assert used <= commands, used - commands
+
+
+def test_chapter_6_messages_are_the_firmwares():
+    """CP-F9: what chapter 6 says the robot prints is what the firmware prints."""
+    for note in ("job finished: box set down", "paused: obstacle ahead (side laser); carries on 3 s after it clears",
+                 "still blocked after 30 s: clear the way, then job resume", "no box found on the forks",
+                 "the box slipped off while lifting"):
+        assert f'"{note}"' in JOB_H and note in CH[6], note
+    assert '"the driving phone left: job resume carries on"' in MAIN and         "the driving phone left: job resume carries on" in CH[6]
+    assert '"stopped by a person"' in MAIN and "`Job: stopped by a person ...`" in CH[6]
+    assert 'Serial.printf("Job: %s (step %s, %s)\\n"' in MAIN
+    assert "`Job: job finished: box set down (step done, finished)`" in CH[6]
+    assert '"JOB: approach up to %.0f cm, turn %.0f deg, drop %.0f cm. Enter stops; job pause / job take.\\n"' in MAIN
+    jd = (const(CONFIG, "kJobApproachCm"), const(CONFIG, "kJobTurnDeg"), const(CONFIG, "kJobDropCm"))
+    assert f"`JOB: approach up to {jd[0]:.0f} cm, turn {jd[1]:.0f} deg, drop {jd[2]:.0f} cm." in CH[6]
+    assert f"`job {jd[0]:.0f} {jd[1]:.0f} {jd[2]:.0f}`" in CH[6]
+    for msg in ("Job refused: the job needs the forklift pack (lift not found).",
+                "Job refused: the robot is still moving: stop it first.", "Service mode: robot on its stand.",
+                "Manual mode: phones and programs may drive again.", "STOP pressed on a phone"):
+        assert msg in MAIN and msg in CH[6], msg
+    assert '"service mode: phones may only watch and STOP"' in MODES_H
+    assert "`Refused: service mode: phones may only watch and STOP.`" in CH[6]
+    for line in ("1 HOME: finding the bottom switch", "Done: box moved, robot at x = ", "Forklift job stopped: "):
+        assert line in FORKLIFT_INO, line
+    assert "ends with `mode manual`" in CH[6] and '" | %.0f counts/turn | %s | mode %s\\n"' in MAIN
+    for n in ("kCarryMm", "kCreepZoneMm"):
+        assert f"{const(CONFIG, n):.0f}" in CH[6], n
+    assert f"about {const(CONFIG, 'kCreepMps'):.2f} m/s" in CH[6]

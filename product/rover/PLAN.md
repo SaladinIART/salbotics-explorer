@@ -1076,8 +1076,17 @@ Resume job hands it back.
   - BUILD_LOG rows; `test_rover_manual.py` checks commands and messages against the firmware.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). [`manual/06_forklift_modes.md`](manual/06_forklift_modes.md): 6.1 why (the 5 modes and
+  the 4 operator rules built in; the robot cannot tip, the rules protect the load), 6.2 the pallet (two 15 mm
+  blocks), 6.3 T1 by hand on the phone, 6.4 T3 the `Forklift` sketch (add a RETURN step, make a step fail), 6.5 T4
+  Auto job (obstacle pause, take over, stop), 6.6 T6 service mode, 6.7 test (9 rows), 6.8 fault cards (9); manual
+  README row. FYP guide: experiment 7 (T2, box slide: soft stop 0 mm, hard stop 19-34 mm at full speed, 5-9 mm
+  with the cap, 1-2 mm creeping; Calculated from friction 0.3-0.4, Assumption) and experiment 8 (T5, drop accuracy:
+  the approach stops about 70 mm after the box first reads under 90 mm; error budget about ±14 mm across the carry,
+  ±5 mm along; Calculated). `BUILD_LOG.md` section 7b. Tests: chapter 6 commands and every quoted message against
+  the firmware, the 6.7 rows in BUILD_LOG, experiments 7 and 8 against the constants; 322 Python pass. No firmware
+  change. Plan M (CP-F5..F9) complete.
+- Model used: opus-5-5 (Claude Code)
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
