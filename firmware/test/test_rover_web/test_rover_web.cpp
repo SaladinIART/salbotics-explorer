@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unity.h>
 
+#include "rover_lift.h"
 #include "rover_web.h"
 
 using namespace rover;
@@ -74,6 +75,9 @@ void test_phones_cannot_run_bench_only_commands() {
   TEST_ASSERT_FALSE(web_allowed(parse_command("wifi pass abcdefgh").cmd));
   TEST_ASSERT_FALSE(web_allowed(parse_command("go 0").cmd));      // bad numbers
   TEST_ASSERT_TRUE(web_allowed(parse_command("vel 0.2 0.5").cmd));  // the ROS 2 bridge drives with vel
+  TEST_ASSERT_TRUE(web_allowed(parse_command("fork 20").cmd));    // CP-F1: the Forklift card lifts
+  TEST_ASSERT_TRUE(web_allowed(parse_command("fhome").cmd));
+  TEST_ASSERT_FALSE(web_allowed(parse_command("strim 1520").cmd));  // servo trim is a bench setting, like cal
 }
 
 void test_telemetry_json() {
@@ -114,7 +118,67 @@ void test_telemetry_json() {
   telemetry_json(t, false, true, buf, sizeof buf);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"line\":-12.2"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"you\":0,\"taken\":1"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":null,\"bog\":null}"));   // CP-F1: no forklift pack
   TEST_ASSERT_EQUAL_INT(0, telemetry_json(t, false, false, buf, 40));   // too small: refuses, no overflow
+}
+
+void test_telemetry_json_forklift() {
+  Telemetry t;
+  t.batt = "ok";
+  t.control = "ok";
+  t.lift = true;
+  t.lift_state = "not homed";
+  t.fork_mm = 0.0f;
+  t.loop_closed = true;
+  char buf[768];
+  TEST_ASSERT_GREATER_THAN_INT(0, telemetry_json(t, true, true, buf, sizeof buf));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":{\"h\":null,\"homed\":0,\"loop\":1,\"load\":null,\"st\":\"not homed\"}"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"bog\":null}"));
+  t.homed = true;
+  t.fork_mm = 42.04f;
+  t.lift_state = lift_state_name(Lift::State::kMoving);
+  t.load = 1;
+  t.bogie = true;
+  t.bogie_deg = -90.0f;
+  telemetry_json(t, true, true, buf, sizeof buf);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":{\"h\":42.0,\"homed\":1,\"loop\":1,\"load\":1,\"st\":\"moving\"}"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"bog\":-90.0}"));
+  // The longest frame the robot sends must fit its 768-byte buffer: a 159-character note (g_note) with quotes,
+  // the forklift's longest state word, and every number at its widest.
+  char note[160];
+  for (int i = 0; i < 159; ++i) note[i] = (i % 10 == 0) ? '"' : 'x';
+  note[159] = '\0';
+  t.note = note;
+  t.lift_state = lift_state_name(Lift::State::kBackingOff);
+  t.t_ms = 4294967295u;
+  t.note_id = 4294967295u;
+  t.batt = "monitor lost";
+  t.control = "low: charge soon";
+  for (int w = 0; w < kWheels; ++w) t.rpm[w] = -999.0f;
+  t.x = t.y = -999.999f;
+  t.th = -3.14f;
+  t.tof_ok = true;
+  for (int k = 0; k < 3; ++k) t.tof_mm[k] = 65535;
+  t.line_ok = true;
+  t.line_mm = -999.9f;
+  t.motor_a = -99.99f;
+  t.fork_mm = -999.9f;
+  t.bogie_deg = -180.0f;
+  const int n = telemetry_json(t, true, true, buf, sizeof buf);
+  TEST_ASSERT_GREATER_THAN_INT(0, n);
+  TEST_ASSERT_LESS_THAN_INT(700, n);             // room to spare
+}
+
+void test_lift_state_words() {
+  TEST_ASSERT_EQUAL_STRING("absent", lift_state_name(Lift::State::kAbsent));
+  TEST_ASSERT_EQUAL_STRING("locked", lift_state_name(Lift::State::kLocked));
+  TEST_ASSERT_EQUAL_STRING("not homed", lift_state_name(Lift::State::kUnhomed));
+  TEST_ASSERT_EQUAL_STRING("homing down", lift_state_name(Lift::State::kHomingDown));
+  TEST_ASSERT_EQUAL_STRING("homing up", lift_state_name(Lift::State::kHomingUp));
+  TEST_ASSERT_EQUAL_STRING("idle", lift_state_name(Lift::State::kIdle));
+  TEST_ASSERT_EQUAL_STRING("moving", lift_state_name(Lift::State::kMoving));
+  TEST_ASSERT_EQUAL_STRING("backing off", lift_state_name(Lift::State::kBackingOff));
+  TEST_ASSERT_EQUAL_STRING("fault", lift_state_name(Lift::State::kFault));
 }
 
 void test_csv_log_keeps_the_newest_rows_in_order() {
@@ -126,6 +190,7 @@ void test_csv_log_keeps_the_newest_rows_in_order() {
     r.line_mm = NAN;
     ring.add(r);
   }
+  const float kNone = NAN;
   TEST_ASSERT_EQUAL_UINT32(5, ring.size());
   for (uint32_t i = 0; i < 5; ++i) TEST_ASSERT_EQUAL_UINT32((i + 3) * 100, ring.at(i).t_ms);   // oldest first
   char line[160];
@@ -138,16 +203,45 @@ void test_csv_log_keeps_the_newest_rows_in_order() {
   r.mode = 3;
   r.motor_a = 0.42f;                             // D-025: motor pack current and the control pack's volts
   r.control_v = 8.05f;
+  r.fork_mm = kNone;                             // CP-F1: no forklift pack: the last 3 columns stay empty
+  r.load = -1;
+  r.bogie_deg = kNone;
   csv_row(r, line, sizeof line);
-  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05\n", line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,,,\n", line);
+  r.fork_mm = 78.0f;                             // forklift with the lasers: height, a box on the forks, bogie
+  r.load = 1;
+  r.bogie_deg = -90.0f;
+  csv_row(r, line, sizeof line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,78.0,1,-90.0\n", line);
+  r.fork_mm = kNone;
+  r.load = -1;
+  r.bogie_deg = kNone;
   r.motor_a = NAN;                               // no INA219: the current column stays empty
   csv_row(r, line, sizeof line);
-  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,,8.05\n", line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,,8.05,,,\n", line);
   int commas = 0;
   for (const char* p = csv_header(); *p; ++p) commas += *p == ',';
   int row_commas = 0;
   for (const char* p = line; *p; ++p) row_commas += *p == ',';
   TEST_ASSERT_EQUAL_INT(commas, row_commas);     // same number of columns as the header
+  // CP-F1: the widest row must fit the 224-character buffers in the firmware and the web server.
+  LogRow w = {};
+  w.t_ms = 4294967295u;
+  w.batt_v = w.control_v = w.motor_a = -99.99f;
+  for (int k = 0; k < kWheels; ++k) w.rpm[k] = -32768;
+  w.x = w.y = -9999.999f;
+  w.th = -3.14f;
+  w.line_mm = -999.9f;
+  for (int k = 0; k < 3; ++k) w.tof_mm[k] = 65535;
+  w.mode = 0;
+  w.fork_mm = -999.9f;
+  w.load = 1;
+  w.bogie_deg = -180.0f;
+  char wide[224];
+  const int k = csv_row(w, wide, sizeof wide);
+  TEST_ASSERT_GREATER_THAN_INT(0, k);
+  TEST_ASSERT_LESS_THAN_INT(180, k);
+  TEST_ASSERT_EQUAL_UINT(56, sizeof(LogRow));     // 6,000 rows in PSRAM, 1,200 in RAM without it
 }
 
 int main(int, char**) {
@@ -158,6 +252,8 @@ int main(int, char**) {
   RUN_TEST(test_first_phone_drives_others_watch);
   RUN_TEST(test_phones_cannot_run_bench_only_commands);
   RUN_TEST(test_telemetry_json);
+  RUN_TEST(test_telemetry_json_forklift);
+  RUN_TEST(test_lift_state_words);
   RUN_TEST(test_csv_log_keeps_the_newest_rows_in_order);
   return UNITY_END();
 }

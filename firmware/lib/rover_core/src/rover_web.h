@@ -75,12 +75,13 @@ class DriverLock {
 };
 
 // Commands a phone may send. Not from a phone: the self-test (robot must be on its stand), single motors,
-// encoder calibration, and Wi-Fi settings (a phone must not lock everyone out).
+// encoder calibration, servo trim, and Wi-Fi settings (a phone must not lock everyone out). The forklift's lift
+// (CP-F1) may: like every move, only from the phone that has control, and STOP on any phone stops it.
 inline bool web_allowed(Cmd c) {
   switch (c) {
     case Cmd::kStop: case Cmd::kRemote: case Cmd::kGo: case Cmd::kTurn: case Cmd::kSquare: case Cmd::kHome:
     case Cmd::kZero: case Cmd::kObstacle: case Cmd::kSpeedPid: case Cmd::kLinePid: case Cmd::kLineGo:
-    case Cmd::kLineCal: case Cmd::kResume: case Cmd::kVelocity:
+    case Cmd::kLineCal: case Cmd::kResume: case Cmd::kVelocity: case Cmd::kFork: case Cmd::kForkHome:
       return true;
     default:
       return false;
@@ -108,6 +109,15 @@ struct Telemetry {
   float lpid[3] = {};               // line kp, ki, kd
   uint32_t note_id = 0;             // increases with every new note (STOP messages, move results)
   const char* note = "";
+  // Forklift pack (CP-F1). JSON "lift": null without a lift; "bog": null without the steering board.
+  bool lift = false;
+  const char* lift_state = "";      // lift_state_name()
+  bool homed = false;               // fork_mm is only known once homed (else "h":null)
+  float fork_mm = 0.0f;
+  bool loop_closed = false;         // the limit loop: closed = between the switches
+  int8_t load = -1;                 // -1: no laser to tell; 0 / 1: a box on the forks
+  bool bogie = false;
+  float bogie_deg = 0.0f;
 };
 
 namespace detail {
@@ -157,6 +167,28 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
   memcpy(p, ",\"note\":", 8);
   p += 8;
   detail::json_str(p, end, t.note);
+  if (t.lift) {
+    char h[16], load[8];
+    if (t.homed) snprintf(h, sizeof h, "%.1f", t.fork_mm);
+    else snprintf(h, sizeof h, "null");
+    if (t.load < 0) snprintf(load, sizeof load, "null");
+    else snprintf(load, sizeof load, "%d", t.load ? 1 : 0);
+    n = snprintf(p, end - p, ",\"lift\":{\"h\":%s,\"homed\":%d,\"loop\":%d,\"load\":%s,\"st\":", h,
+                 t.homed ? 1 : 0, t.loop_closed ? 1 : 0, load);
+    if (n < 0 || n >= end - p) return 0;
+    p += n;
+    detail::json_str(p, end, t.lift_state);
+    if (end - p < 2) return 0;
+    *p++ = '}';
+  } else {
+    n = snprintf(p, end - p, ",\"lift\":null");
+    if (n < 0 || n >= end - p) return 0;
+    p += n;
+  }
+  if (t.bogie) n = snprintf(p, end - p, ",\"bog\":%.1f", t.bogie_deg);
+  else n = snprintf(p, end - p, ",\"bog\":null");
+  if (n < 0 || n >= end - p) return 0;
+  p += n;
   if (end - p < 2) return 0;
   *p++ = '}';
   *p = '\0';
@@ -175,25 +207,35 @@ struct LogRow {
   float line_mm;     // NAN when no line is seen
   uint16_t tof_mm[3];
   uint8_t mode;
+  int8_t load;       // -1: unknown (no lift or no laser) (CP-F1; next to mode, so the row stays 56 bytes)
+  float fork_mm;     // NAN without a homed lift
+  float bogie_deg;   // NAN without the steering board
 };
 
 inline const char* csv_header() {
   return "t_s,battery_v,rpm_fl,rpm_rl,rpm_fr,rpm_rr,x_m,y_m,heading_deg,line_mm,laser_fl_mm,laser_fr_mm,"
-         "laser_f_mm,mode,motor_a,control_v\n";
+         "laser_f_mm,mode,motor_a,control_v,fork_mm,load,bogie_deg\n";
 }
 inline const char* mode_name(uint8_t m) {
   static const char* const kModes[] = {"idle", "drive", "remote", "move", "line", "test"};
   return m < 6 ? kModes[m] : "?";
 }
 inline int csv_row(const LogRow& r, char* buf, int size) {
-  char line[24], amps[16];
+  char line[24], amps[16], fork[16], load[4], bogie[16];
   if (isnan(r.line_mm)) line[0] = '\0';
   else snprintf(line, sizeof line, "%.1f", r.line_mm);
   if (isnan(r.motor_a)) amps[0] = '\0';
   else snprintf(amps, sizeof amps, "%.2f", r.motor_a);
-  return snprintf(buf, size, "%.2f,%.2f,%d,%d,%d,%d,%.3f,%.3f,%.1f,%s,%u,%u,%u,%s,%s,%.2f\n", r.t_ms / 1000.0f,
-                  r.batt_v, r.rpm[0], r.rpm[1], r.rpm[2], r.rpm[3], r.x, r.y, r.th * 180.0f / (float)M_PI, line,
-                  r.tof_mm[0], r.tof_mm[1], r.tof_mm[2], mode_name(r.mode), amps, r.control_v);
+  if (isnan(r.fork_mm)) fork[0] = '\0';                  // empty cell: no forklift, or not homed yet
+  else snprintf(fork, sizeof fork, "%.1f", r.fork_mm);
+  if (r.load < 0) load[0] = '\0';
+  else snprintf(load, sizeof load, "%d", r.load ? 1 : 0);
+  if (isnan(r.bogie_deg)) bogie[0] = '\0';
+  else snprintf(bogie, sizeof bogie, "%.1f", r.bogie_deg);
+  return snprintf(buf, size, "%.2f,%.2f,%d,%d,%d,%d,%.3f,%.3f,%.1f,%s,%u,%u,%u,%s,%s,%.2f,%s,%s,%s\n",
+                  r.t_ms / 1000.0f, r.batt_v, r.rpm[0], r.rpm[1], r.rpm[2], r.rpm[3], r.x, r.y,
+                  r.th * 180.0f / (float)M_PI, line, r.tof_mm[0], r.tof_mm[1], r.tof_mm[2], mode_name(r.mode), amps,
+                  r.control_v, fork, load, bogie);
 }
 
 // Ring buffer on memory the caller owns (PSRAM on the robot). Oldest rows are overwritten.

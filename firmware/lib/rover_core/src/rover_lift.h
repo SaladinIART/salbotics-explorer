@@ -204,6 +204,22 @@ class LoadSensor {
   uint32_t since_ms_ = 0;
 };
 
+// Short state words for the phone and the ROS 2 bridge (CP-F1).
+inline const char* lift_state_name(Lift::State s) {
+  switch (s) {
+    case Lift::State::kAbsent: return "absent";
+    case Lift::State::kLocked: return "locked";
+    case Lift::State::kUnhomed: return "not homed";
+    case Lift::State::kHomingDown: return "homing down";
+    case Lift::State::kHomingUp: return "homing up";
+    case Lift::State::kIdle: return "idle";
+    case Lift::State::kMoving: return "moving";
+    case Lift::State::kBackingOff: return "backing off";
+    case Lift::State::kFault: return "fault";
+  }
+  return "?";
+}
+
 // Average voltage cap for the lift motor: sigma-delta density 0..255 from the motor pack's voltage.
 inline uint8_t lift_density(float pack_v) {
   if (pack_v <= kLiftMaxVolts) return 255;

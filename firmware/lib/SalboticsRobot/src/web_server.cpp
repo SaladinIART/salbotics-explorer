@@ -80,9 +80,9 @@ esp_err_t log_get(httpd_req_t* r) {
   int used = 0;
   const uint32_t n = s_log ? s_log->size() : 0;
   for (uint32_t i = 0; i < n && e == ESP_OK; ++i) {
-    char line[160];
+    char line[224];                                  // CP-F1: 19 columns; the widest row is about 150 characters
     const int k = rover::csv_row(s_log->at(i), line, sizeof line);
-    if (k <= 0) continue;
+    if (k <= 0 || k >= (int)sizeof line) continue;   // never copy past a cut-off row
     if (used + k >= (int)sizeof chunk) {
       e = httpd_resp_send_chunk(r, chunk, used);
       used = 0;

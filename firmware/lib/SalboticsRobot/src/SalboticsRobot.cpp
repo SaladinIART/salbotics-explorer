@@ -149,7 +149,7 @@ char g_ssid[17] = "", g_wifi_pass[33] = "";
 uint8_t g_wifi_ch = 1;
 bool g_wifi_on = true;
 DriverLock g_driver;
-char g_note[72] = "";
+char g_note[160] = "";                         // CP-F1: long enough for the lift's notes
 uint32_t g_note_id = 0, g_last_telemetry = 0;
 constexpr uint32_t kTelemetryMs = 100;           // 10 frames a second to the phones and into the log
 constexpr uint32_t kLogRowsPsram = 6000;         // 10 minutes at 10 rows a second (PSRAM)
@@ -764,7 +764,8 @@ void handle_line(const char* line);
 // else only from the phone that drives, and only commands that are safe without the bench (web_allowed).
 void handle_phone(const web::Incoming& m) {
   if (m.closed) {
-    if (g_driver.closed(m.fd) && (g_guard.allowed(millis()) || g_plan.active() || g_line_mode != LineMode::kOff)) {
+    if (g_driver.closed(m.fd) &&
+        (g_guard.allowed(millis()) || g_plan.active() || g_line_mode != LineMode::kOff || g_lift.busy())) {
       g_line_mode = LineMode::kOff;
       g_follow.stop();
       all_stop("the driving phone disconnected");
@@ -778,7 +779,7 @@ void handle_phone(const web::Incoming& m) {
   }
   if (!strcmp(m.line, "release")) {
     if (g_driver.release(m.fd)) {
-      if (g_guard.allowed(millis()) || g_plan.active()) all_stop("phone released control");
+      if (g_guard.allowed(millis()) || g_plan.active() || g_lift.busy()) all_stop("phone released control");
       note("Control released.");
     }
     return;
@@ -828,6 +829,9 @@ LogRow current_row(uint32_t now) {
   r.line_mm = line_reading(&mm) ? mm : NAN;
   for (int k = 0; k < kTofSensors; ++k) r.tof_mm[k] = any_tof() ? g_tof_mm[k] : 0;
   r.mode = mode_code();
+  r.fork_mm = g_lift.present() && g_lift.homed() ? g_lift.height_mm() : NAN;
+  r.load = g_lift.present() && any_tof() ? (g_load.load() ? 1 : 0) : -1;
+  r.bogie_deg = g_steer_ok ? deg(g_steer.angle()) : NAN;
   return r;
 }
 
@@ -867,24 +871,24 @@ void telemetry(uint32_t now) {
   t.lpid[2] = g_follow.gains().kd;
   t.note_id = g_note_id;
   t.note = g_note;
+  t.lift = g_lift.present();                      // CP-F1: the phone's Forklift card
+  if (t.lift) {
+    t.lift_state = lift_state_name(g_lift.state());
+    t.homed = g_lift.homed();
+    t.fork_mm = g_lift.height_mm();
+    t.loop_closed = digitalRead(kLiftLimitPin) == LOW;
+    t.load = any_tof() ? (g_load.load() ? 1 : 0) : -1;
+  }
+  t.bogie = g_steer_ok;
+  t.bogie_deg = g_steer_ok ? deg(g_steer.angle()) : 0.0f;
   if (g_log && !web::log_paused()) {
-    LogRow r = {};
-    r.t_ms = now;
-    r.batt_v = t.batt_v;
-    r.motor_a = t.motor_a;
-    r.control_v = t.control_v;
-    for (int w = 0; w < kWheels; ++w) r.rpm[w] = (int16_t)lroundf(g_rpm[w]);
-    r.x = t.x;
-    r.y = t.y;
-    r.th = t.th;
-    r.line_mm = t.line_ok ? t.line_mm : NAN;
-    for (int k = 0; k < kTofSensors; ++k) r.tof_mm[k] = t.tof_ok ? g_tof_mm[k] : 0;
+    LogRow r = current_row(now);
     r.mode = mode;
     g_log->add(r);
   }
   int fds[4];
   const int n = web::clients(fds, 4);
-  char json[512];
+  char json[768];
   for (int i = 0; i < n; ++i)
     if (telemetry_json(t, g_driver.may_drive(fds[i]), g_driver.owner() >= 0, json, sizeof json))
       web::send_text(fds[i], json);
@@ -1002,10 +1006,12 @@ void handle_line(const char* line) {
     case Cmd::kFork:
       if (!motors_ok()) {
         Serial.printf("Motors off: %s\n", motors_off_why());
+        note("Motors off: %s", motors_off_why());       // CP-F1: the phone sees why too
         break;
       }
       if (c.cmd == Cmd::kForkHome ? !g_lift.home(millis()) : !g_lift.move_to(c.a, millis())) {
         Serial.printf("Lift refused: %s\n", *g_lift.note() ? g_lift.note() : "no forklift lift found");
+        note("Lift refused: %s", *g_lift.note() ? g_lift.note() : "no forklift lift found");
       } else if (c.cmd == Cmd::kFork) {
         Serial.printf("Lift: forks to %.0f mm (about %.1f s)\n", c.a,
                       fabsf(c.a - g_lift.height_mm()) / kLiftMmPerS);
@@ -1244,7 +1250,10 @@ void scan(uint32_t now, float dt_s) {
     lift_write(dir);
     if (g_lift.note() != g_lift_note) {
       g_lift_note = g_lift.note();
-      if (*g_lift_note) Serial.printf("Lift: %s (%.0f mm)\n", g_lift_note, g_lift.height_mm());
+      if (*g_lift_note) {
+        Serial.printf("Lift: %s (%.0f mm)\n", g_lift_note, g_lift.height_mm());
+        note("Lift: %s", g_lift_note);              // CP-F1: shown on every phone
+      }
       if (g_lift.state() == Lift::State::kFault) beep(3, 150);
     }
     if (any_tof()) g_load.update(g_tof_mm[2], now);
@@ -1278,8 +1287,9 @@ void scan(uint32_t now, float dt_s) {
       Serial.print(csv_header());
       g_serial_log_header = true;
     }
-    char row[160];
-    if (csv_row(current_row(now), row, sizeof row) > 0) Serial.print(row);
+    char row[224];
+    const int k = csv_row(current_row(now), row, sizeof row);
+    if (k > 0 && k < (int)sizeof row) Serial.print(row);
   }
   if (g_laser_show && now - g_last_laser_show >= kWatchMs) {
     g_last_laser_show = now;

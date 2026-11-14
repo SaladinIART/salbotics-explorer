@@ -176,7 +176,16 @@ The page has a drive pad (hold and drag; letting go stops; it sends `rc` 20 time
 robot within 300 ms), STOP, `go` / `turn` / `square` / `home` buttons, live graphs (wheel rpm, battery, line
 position, laser distances), the pose and its path, gain sliders for the wheel speed and line follower (saved on the
 robot), the obstacle-stop switch, and **Download log.csv**: the last 10 minutes of the same data, 10 rows a second
-(PSRAM; 2 minutes if the board has none). Not from a phone: the self-test, single motors, `cal` and Wi-Fi settings.
+(PSRAM; 2 minutes if the board has none). Not from a phone: the self-test, single motors, `cal`, servo trim
+(`strim`) and Wi-Fi settings.
+
+**Forklift from the phone (CP-F1, firmware side; the card itself is CP-F2):** `fhome` and `fork <mm>` are allowed
+from the phone that has control. STOP on any phone stops the lift, and so does the driving phone disconnecting or
+releasing control while the lift moves. Lift messages (`Lift: forks homed ...`, `Lift refused: ...`, faults) also
+reach every phone as the note. Telemetry adds `"lift"`: `null` without a forklift, else
+`{"h": mm or null until homed, "homed", "loop": 1 closed, "load": 0 / 1 or null without the lasers, "st": state}`
+(states: absent, locked, not homed, homing down, homing up, idle, moving, backing off, fault), and `"bog"`: the
+bogie angle in deg or `null`. `log.csv` adds `fork_mm`, `load`, `bogie_deg`, empty when that part is missing.
 
 ## Student library (CP-P8)
 

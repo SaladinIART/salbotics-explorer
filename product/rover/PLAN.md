@@ -885,8 +885,14 @@ trim (`strim`) stays console-only, like `cal`.
   - Host tests (web, lift) for the allow-list, the JSON and the CSV; ESP32 build passes.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 45k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). `web_allowed` adds `fork`, `fhome` (`strim` stays out). `lift_state_name()` in
+  `rover_lift.h`. Telemetry `"lift"` / `"bog"` keys (h is null until homed, load null without the lasers);
+  `log.csv` adds `fork_mm`, `load`, `bogie_deg` (row packed to 56 bytes; widest row under 180 characters, both CSV
+  buffers 224 and refuse a cut-off row instead of copying past it). Lift notes and refusals now reach the phones
+  (`g_note` 160 characters, JSON buffer 768; the longest frame is tested under 700). Driving phone disconnecting
+  or releasing control while the lift moves stops it. Host tests: web 9 (2 new, plus allow-list, no-forklift JSON and widest-row checks), all suites pass; ESP32 build ok.
+  FIRMWARE.md "Forklift from the phone".
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-F2: Dashboard Forklift card
 - Goal: students home, raise and lower the forks from the phone and see height, load and bogie angle.
