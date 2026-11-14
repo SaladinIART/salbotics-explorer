@@ -964,3 +964,93 @@ trim (`strim`) stays console-only, like `cal`.
 | CP-F3 | ROS 2 bridge fields and Forklift example sketch | sonnet-5-5 medium | 40k |
 | CP-F4 | Study: forklift control modes | opus-5-5 high | 80k |
 | | **Total** | | **about 205k** |
+
+## Forklift modes M (2026-11-14): safety locks, modes, Auto job, phone controls, tutorials (CP-F5..F9)
+
+Owner (grill on [`study/FORKLIFT_MODES.md`](study/FORKLIFT_MODES.md), 2026-11-14): **five modes** Start-up, Manual,
+Auto job, Taken over, Service (VDA 5050 / ISO 3691-4). **Auto job set up by phone parameters** (approach limit cm,
+drop turn deg, drop distance cm; saved on the robot; console `job` takes the same). **Lift while driving: waits**
+until the wheels stop, and drive commands wait while the lift moves. **Speed cap 50 % above Carry (20 mm), every
+mode.** **Creep 0.14 m/s** (Calculated from Assumptions, checked at CP-9). **Obstacles in Auto: pause, resume by
+itself** after 3 s clear, retriable (waits for a person) after 30 s blocked. **Service is a real mode**, console
+only: bench commands (`test`, `cal`, `motor`, `strim`) only in it; phones cannot drive or lift in it. **Tutorials:**
+manual chapter 6 (T1, T3, T4, T6) + FYP experiments (T2, T5). **Order:** locks, modes, job, phone, docs. Claude's
+defaults from the study (owner confirmed): the creep cap applies when the front laser sees something within 300 mm
+(a warning field); 2 s start warning beep before a job's first move and on resume; with the lasers the job checks
+the load after the lift, during the carry and after the drop (without them it runs open-loop and says so); the
+driving phone leaving pauses a job; touching the drive pad (or Take over) during a job hands control to the person,
+Resume job hands it back.
+
+### CP-F5: Forklift safety locks
+- Goal: the forklift obeys the real lift and travel rules: lift only when stopped, slow with the forks raised,
+  creep near a load.
+- Acceptance criteria:
+  - `fork` / `fhome` while the wheels turn wait until they stand still; drive commands wait while the lift moves;
+    the console and phones show `waiting for the robot to stop` / `waiting for the lift`.
+  - Above 20 mm (`kCarryMm`) the top speed is 50 % (`kRaisedSpeedFactor`), in every mode.
+  - With the forklift, forward speed is capped at 0.14 m/s (`kCreepMps`, Assumption) while the front laser reads
+    under 300 mm (`kCreepZoneMm`).
+  - Host tests for each lock; ESP32 build; FIRMWARE.md, FORKLIFT.md rules, manual chapter 5 and BUILD_LOG checks.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 50k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-F6: Mode machine and Service mode
+- Goal: the robot always knows who is in charge: Start-up, Manual, Auto job, Taken over or Service.
+- Acceptance criteria:
+  - Host-testable mode machine (`rover_modes.h`): the transitions in the study, refusals with a reason.
+  - Console `service` / `service off`; `test`, `cal`, `motor`, `strim` refused outside Service with
+    `type service first (robot on its stand)`; phones may not drive or lift in Service.
+  - Mode in telemetry (`"opm"`), `status`, `log.csv`; the ROS 2 bridge reads it.
+  - Manual chapters 2, 3 and 5 updated for `service`; `test_rover_manual.py` and the dashboard tests pass.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-F7: Auto job firmware
+- Goal: the robot runs a pick-and-drop job by itself, pauses safely, and hands over to a person and back.
+- Acceptance criteria:
+  - `rover_job.h`: steps HOME, APPROACH, LIFT, CARRY, DROP, WITHDRAW, DONE; states running, paused, failed,
+    retriable, finished (VDA 5050).
+  - Obstacle pause and resume after 3 s clear, retriable after 30 s; 2 s start warning on start and resume; load
+    checks with the lasers; takeover (drive pad or `take over`) and `job resume`; the driving phone leaving pauses.
+  - Console `job [approach_cm turn_deg drop_cm]`, `job pause`, `job resume`, `job stop`; settings saved in flash.
+  - Host tests with a simulated robot: a full job, an obstacle pause, a lost load, a takeover and resume.
+- Recommended model: opus-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-F8: Phone job controls
+- Goal: students start, pause, take over and resume an Auto job from the phone.
+- Acceptance criteria:
+  - Forklift card: mode chip; Start job with its three settings; Pause, Resume, Take over; the job step and state.
+  - `web_allowed` and the dashboard tests updated; checked at phone width with the mock robot.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 50k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-F9: Forklift modes tutorials
+- Goal: students learn the modes and the real rules with the robot.
+- Acceptance criteria:
+  - Manual chapter 6 "Forklift modes": T1 drive by hand, T3 your own step chain, T4 Auto job and takeover, T6
+    Service mode; why, steps, expected readings, fault cards.
+  - FYP guide experiments: T2 box slide with and without the speed cap, T5 drop accuracy over 10 jobs; predictions
+    from the sums.
+  - BUILD_LOG rows; `test_rover_manual.py` checks commands and messages against the firmware.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-F5 | Forklift safety locks | sonnet-5-5 medium | 50k |
+| CP-F6 | Mode machine and Service mode | sonnet-5-5 high | 70k |
+| CP-F7 | Auto job firmware | opus-5-5 high | 90k |
+| CP-F8 | Phone job controls | sonnet-5-5 medium | 50k |
+| CP-F9 | Forklift modes tutorials | sonnet-5-5 medium | 70k |
+| | **Total** | | **about 330k** |
