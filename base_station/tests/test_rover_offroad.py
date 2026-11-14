@@ -86,3 +86,22 @@ def test_decision_records_the_results():
     assert f"about {RES['max_step_mm']['kerb_mu_0.8']['robot']:.0f} mm" in cp2
     assert f"{RES['loads']['required_stall_kgcm']} kg·cm" in cp2
     assert f"+/-{O.CADC['swing']['stop_deg']} deg" in cp2
+
+
+def test_quote_request_lists_every_pack_part():
+    """The steel quote request names every add-on pack's flat pattern, with the CAD's own flat sizes (so one round
+    of quotes replaces the steel Assumptions in kit_bom.csv for the base, the forklift and the off-road pack)."""
+    q = (ROOT / "product" / "rover" / "QUOTE_REQUEST.md").read_text(encoding="utf-8")
+    out = ROOT / "cad" / "rover" / "out"
+    flats = {**json.loads((out / "forklift_checks.json").read_text(encoding="utf-8"))["flats"],
+             **json.loads((out / "steering_checks.json").read_text(encoding="utf-8"))["flats"],
+             **O.CADC["flats"]}
+    for name in ("mast", "carriage", "nut_bracket", "steer_arm", "bogie_plate", "offroad_plate", "axle_cradle",
+                 "pivot_hanger", "deck_cover"):
+        dxf = f"{name}_flat.dxf"
+        assert f"`{dxf}`" in q, dxf
+        assert (out / "quote" / dxf).exists(), dxf
+    for name in ("mast", "carriage", "nut_bracket", "steer_arm", "axle_cradle", "pivot_hanger", "deck_cover"):
+        a, b = flats[name]["flat_mm"]
+        assert q.count(f"{a:.1f} × {b:.1f} mm") >= 2, name            # English and Malay
+    assert O.CADC["flats"]["deck_cover"]["ok"] and "**1.0 mm**" in q and "Off-road (parts 11-14)" in q

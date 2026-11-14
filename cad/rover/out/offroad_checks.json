@@ -77,6 +77,22 @@
    "min_hole_to_window_mm": 6.4,
    "flat_mass_g": 651.9,
    "ok": true
+  },
+  "deck_cover": {
+   "thickness_mm": 1.0,
+   "bends": 3,
+   "flat_mm": [
+    258.4,
+    210.7
+   ],
+   "bent_outside_mm": [
+    225.0,
+    144.0,
+    35.2
+   ],
+   "holes": 0,
+   "flat_mass_g": 407.8,
+   "ok": true
   }
  },
  "mass_g": {

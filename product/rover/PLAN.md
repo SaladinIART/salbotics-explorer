@@ -65,7 +65,7 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
   least 3 shops (Lasertec, Toyomi, Oh Tung Sang, Sunlink, Kitsumetal).
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 50k (approximate)
-- Status: files done 2026-11-09; waiting for the owner to send them to 3 shops
+- Status: files done 2026-11-09; waiting for the owner to send them to 3 shops (2026-11-15: QUOTE_REQUEST.md now also asks for the forklift pack's 5 steel parts and the off-road pack's 4, as two optional packs at 1 / 10 / 50, in English and Malay; the off-road deck cover got its own flat pattern, `deck_cover_flat.dxf`; `test_quote_request_lists_every_pack_part`)
 - Model used: opus-5.5 (Claude Code)
 - Results (`cad/rover/quote_pack.py`, `cad/rover/features.py`, `cad/rover/out/quote/`, `product/rover/QUOTE_REQUEST.md`):
   - `tray_flat.dxf` (flat 292.7 x 275.3 mm, 88 cut-outs, 6 bend lines on layer BEND) and `deck_flat.dxf`

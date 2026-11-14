@@ -244,6 +244,35 @@ def flat_hanger():
             "ok": min(to_bend) >= MIN_BEND - 1e-6 and min(to_edge) >= 2 * T}
 
 
+def flat_cover(top_z):
+    """Deck cover, 1 mm steel: the top panel with the two sides and the front folded down (the rear stays open).
+    Inner radius 1 mm (Assumption: the shop's usual for 1 mm), K as the 2 mm parts; square corner reliefs. No holes:
+    how it is held on is decided at the first build (manual chapter 7)."""
+    t, ri = COVER["t"], 1.0
+    ro = ri + t
+    ba = math.pi / 2 * (ri + SPEC["sheet"]["k_factor"] * t)
+    hw = COVER["hw"]
+    z0 = G["zd"] + DZ_DECK + T
+    height = top_z + t - z0                                        # outside height of the sides and the front
+    top_u = (COVER["front_x"] - COVER["rear_x"]) - ro                # top panel: rear edge to the front bend tangent
+    top_v = hw - ro
+    side = height - ro
+    pts = [(0, -top_v - ba - side), (top_u, -top_v - ba - side), (top_u, -top_v), (top_u + ba + side, -top_v),
+           (top_u + ba + side, top_v), (top_u, top_v), (top_u, top_v + ba + side), (0, top_v + ba + side)]
+    d = QP.Dxf()
+    d.polygon(pts)
+    for sgn in (1, -1):
+        for v in (top_v, top_v + ba):
+            d.line((0, sgn * v), (top_u, sgn * v), "BEND")
+    for u in (top_u, top_u + ba):
+        d.line((u, -top_v), (u, top_v), "BEND")
+    d.write(OUT / "quote" / "deck_cover_flat.dxf")
+    area = QP.polygon_area(pts)
+    return {"thickness_mm": t, "bends": 3, "flat_mm": [round(top_u + ba + side, 1), round(2 * (top_v + ba + side), 1)],
+            "bent_outside_mm": [round(COVER["front_x"] - COVER["rear_x"], 1), 2 * hw, round(height, 1)],
+            "holes": 0, "flat_mass_g": round(area * t * STEEL, 1), "ok": side >= 4 * t}
+
+
 def flat_plate():
     """The base plate's flat pattern with the two windows (open to the side edges); holes inside them dropped."""
     lay = QP.plate_layout(SPEC)
@@ -369,7 +398,8 @@ def main():
     c["length_mm"] = round(max(AXX + TYRE["d"] / 2, HX + 1) - min(-AXX - TYRE["d"] / 2, -HX), 1)
     c["windows_clear_holder_mm"] = round(WIN["x0"] - base["control_holder"].BoundBox.XMax, 1)
     c["hanger_above_holder_mm"] = round((Z_PIV - 12.0) - base["control_holder"].BoundBox.ZMax, 1)
-    c["flats"] = {"axle_cradle": flat_cradle(), "pivot_hanger": flat_hanger(), "offroad_plate": flat_plate()}
+    c["flats"] = {"axle_cradle": flat_cradle(), "pivot_hanger": flat_hanger(), "offroad_plate": flat_plate(),
+                  "deck_cover": flat_cover(cover_top)}
     # 6. masses and the centre of mass (robot frame)
     rho = {"steel": STEEL, "brass": BRASS}
     cad_checks = json.loads((OUT / "rover_checks.json").read_text(encoding="utf-8"))
