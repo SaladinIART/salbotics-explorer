@@ -67,9 +67,27 @@ def test_telemetry_parses_and_uses_only_keys_the_firmware_sends():
     sent = set(re.findall(r'\\"(\w+)\\":', WEBH))
     proto = (PKG / "salbotics_robot_bridge" / "protocol.py").read_text(encoding="utf-8")
     used = {k for pair in re.findall(r'd\["(\w+)"\]|d\.get\("(\w+)"', proto) for k in pair if k}
-    assert {"t", "v", "th", "vx", "wz", "tof"} <= used
+    assert {"t", "v", "th", "vx", "wz", "tof", "lift", "bog"} <= used
     assert used <= sent, used - sent
     assert set(json.loads(sample)) <= sent
+    assert t.lift_state is None and t.fork_mm is None and t.load is None and t.bogie_deg is None   # no forklift
+    lift_keys = set(re.findall(r'lift\.get\("(\w+)"', proto))
+    assert lift_keys == {"h", "st", "homed", "loop", "load"} and lift_keys <= sent
+
+
+def test_forklift_telemetry():
+    """CP-F3: the "lift" and "bog" keys of CP-F1 (rover_web.h), as the robot writes them."""
+    base = ('{"t":1,"v":7.9,"rpm":[0,0,0,0],"x":0,"y":0,"th":0,"vx":0,"wz":0,"line":null,"tof":[900,900,60],'
+            '"imu":1,"obst":1,"spid":[0.02,0.2],"lpid":[1.6,0,0.1],"you":0,"taken":0,"nid":1,"batt":"ok",'
+            '"ma":0.41,"cv":8.05,"cbatt":"ok","mode":"idle","note":""')
+    t = P.parse_telemetry(base + ',"lift":{"h":null,"homed":0,"loop":1,"load":null,"st":"not homed"},"bog":null}')
+    assert t.lift_state == "not homed" and not t.lift_homed and t.fork_mm is None and t.lift_loop_closed
+    assert t.load is None and t.bogie_deg is None
+    t = P.parse_telemetry(base + ',"lift":{"h":42.0,"homed":1,"loop":1,"load":1,"st":"moving"},"bog":-90.0}')
+    assert t.lift_homed and t.fork_mm == 42.0 and t.load is True and t.lift_state == "moving"
+    assert t.bogie_deg == -90.0
+    t = P.parse_telemetry(base + ',"lift":null,"bog":12.5}')                 # steering without the lift
+    assert t.lift_state is None and t.lift_loop_closed is None and t.bogie_deg == 12.5
 
 
 def test_units_for_ros():

@@ -40,6 +40,7 @@ forklift, the front laser senses the load and only the side lasers stop the robo
 | DataLog | a speed step logged as CSV for a report | any |
 | Dashboard | the phone dashboard next to your own code | any |
 | BatteryTest | how long one charge lasts: squares until the cut-off, a voltage table for your report | FYP Pro (IMU) |
+| Forklift | a step chain: home, pick up a box, carry it, set it down; any failed step stops all | forklift pack (lasers: load sensing) |
 
 ## Install
 

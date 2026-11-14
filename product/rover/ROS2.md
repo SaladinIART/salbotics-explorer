@@ -66,6 +66,10 @@ ros2 launch salbotics_robot_bridge bridge.launch.py
 
 RViz: fixed frame `odom`, add Odometry (`/odom`), Range (the three `/range/...`) and TF.
 
+Forklift pack (CP-F3): the bridge's `protocol.py` also reads the fork height, lift state, limit loop, load and
+bogie angle from the telemetry (`Telemetry.fork_mm`, `lift_state`, `lift_loop_closed`, `load`, `bogie_deg`; `None`
+without that part). No ROS topics for them yet: lifting stays on the phone, the console or a sketch.
+
 ## Safety
 
 - Every `/cmd_vel` is repeated for 0.5 s, then the bridge sends one stop. Keyboard teleop sends a message per key

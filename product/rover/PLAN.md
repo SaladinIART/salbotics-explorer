@@ -927,8 +927,14 @@ trim (`strim`) stays console-only, like `cal`.
   - `build_examples.py` compiles it; library README updated.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 40k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). Only the ROS 2 bridge's `protocol.py` reads the robot's telemetry (the base station's
+  is the earlier test bed's binary packet), so one copy changed: `Telemetry.lift_state`, `lift_homed`, `fork_mm`,
+  `lift_loop_closed`, `load`, `bogie_deg` (`None` without that part); tests for no forklift, not homed, homed with a
+  load, steering without the lift, and every key read is one the firmware sends. ROS2.md: the fields, no topics yet.
+  `examples/Forklift/Forklift.ino`: a step chain HOME, APPROACH (lasers: until `hasLoad()`, else 30 cm), LIFT
+  (20 mm), CARRY, SET DOWN; any failed step stops all with 3 beeps; the box on two 15 mm blocks as a pallet.
+  All 8 examples build (Forklift 94 s); library README row; 315 Python tests pass.
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-F4: Study: forklift control modes (manual and automatic)
 - Goal: a research note on how real forklifts and warehouse AGVs split control into modes, ending in a recommended

@@ -96,17 +96,32 @@ class Telemetry:
     note: str = ""
     amps: float = None           # motor pack current, A (D-025; None without the INA219)
     control_volts: float = None  # control pack volts (D-025)
+    # Forklift pack (CP-F3; firmware "lift" and "bog" keys, CP-F1). None when that part is not fitted.
+    lift_state: str = None       # absent, locked, not homed, homing down, homing up, idle, moving, backing off, fault
+    lift_homed: bool = False
+    fork_mm: float = None        # mm above home; None until the lift is homed
+    lift_loop_closed: bool = None
+    load: bool = None            # a box on the forks; None without the lasers
+    bogie_deg: float = None      # steered bogie angle, + = left
     extra: dict = field(default_factory=dict)
 
 
 def parse_telemetry(text: str) -> Telemetry:
     d = json.loads(text)
+    lift = d.get("lift") or {}
+    fork = lift.get("h")
+    load = lift.get("load")
+    bog = d.get("bog")
     return Telemetry(t_ms=int(d["t"]), volts=float(d["v"]), batt=str(d["batt"]), mode=str(d["mode"]),
                      rpm=[float(r) for r in d["rpm"]], x=float(d["x"]), y=float(d["y"]),
                      yaw=math.radians(float(d["th"])), vx=float(d.get("vx", 0.0)), wz=float(d.get("wz", 0.0)),
                      imu=bool(d["imu"]), tof_mm=d["tof"], line_mm=d["line"], you_drive=bool(d["you"]),
                      taken=bool(d["taken"]), note_id=int(d["nid"]), note=str(d["note"]),
-                     amps=d.get("ma"), control_volts=d.get("cv"))
+                     amps=d.get("ma"), control_volts=d.get("cv"),
+                     lift_state=lift.get("st"), lift_homed=bool(lift.get("homed", 0)),
+                     fork_mm=None if fork is None else float(fork),
+                     lift_loop_closed=None if not lift else bool(lift.get("loop")),
+                     load=None if load is None else bool(load), bogie_deg=None if bog is None else float(bog))
 
 
 def yaw_quaternion(yaw: float):
