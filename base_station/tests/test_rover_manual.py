@@ -278,3 +278,56 @@ def test_chapter_5_numbers_match_cad_and_sums():
     total = RS.run()["configs"]["base_forklift_loaded"]["mass"]["total_g"]
     steered, skid = (RS.requirement(total, RS.SPEC, st)["required_stall_torque_kgcm"] for st in (True, False))
     assert f"need {steered:.2f} kg·cm" in CH[5] and f"instead of {skid:.2f} kg·cm as a skid-steer" in CH[5]
+
+
+# --- CP-9 bench log (BUILD_LOG.md): every "Expected" copied from the manual must still match it. ---
+LOG = (ROOT / "product" / "rover" / "BUILD_LOG.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("chapter,marker,col", [
+    (1, 'unless it says Assumption.', 2), (2, "could damage the next part if it were wrong.", 3),
+    (2, "## 2.8 Test: is the base right?", 1), (3, "The board keeps it after power-off.", 1),
+    (3, "so expect a bit less.", 1), (5, "**Steering:**", 1), (5, "**Lift:**", 1)])
+def test_build_log_expected_matches_the_manual(chapter, marker, col):
+    rows = table_after(CH[chapter], marker)
+    assert rows
+    for row in rows:
+        assert row[col] in LOG, (chapter, row[0])
+
+
+def test_build_log_times_commands_and_messages():
+    for n in (1, 2, 3, 4, 5):
+        minutes = re.search(r"\*\*Time:\*\* about (\d+) minutes", CH[n]).group(1)
+        assert re.search(rf"\| Ch\. {n} [^|]*\| {minutes} min \|", LOG), n
+    commands = _commands()
+    used = set()
+    for span in re.findall(r"`([^`\n]+)`", LOG):
+        m = re.fullmatch(r"([a-z]+)((?: (?:-?\d+(?:\.\d+)?|fl|rl|fr|rr|<centre>))*)", span)
+        if m and m.group(1) not in ("fl", "rl", "fr", "rr") and (m.group(2) or m.group(1) in commands):
+            used.add(m.group(1))
+    assert {"status", "drive", "cal", "test", "rc", "fhome", "fork", "laser", "strim", "go", "turn"} <= used
+    assert used <= commands, used - commands
+    assert "Motor pack monitor found (INA219 at 0x41, carrier socket U3)." in MAIN
+    assert "Motor pack monitor found (INA219 at 0x41, carrier socket U3)." in CH[2]
+    assert "motor pack at rest" in SELFTEST and "motor pack under load" in SELFTEST
+
+
+def test_build_log_firmware_defaults_and_sums():
+    defaults = {"kMotorCurrentScale": "1.0 (Assumption)", "kLiftMmPerS": "10.4 mm/s (Calculated at 6 V)",
+                "kForkLoadMm": "90 mm (Assumption)", "kServoCentreUs": "1500 us (Assumption)"}
+    for name, shown in defaults.items():
+        assert f"| `{name}` | {shown} |" in LOG, name
+        assert f"{const(CONFIG, name):g}" in shown, name
+    for name in ("kLiftUpSign", "kSteerServoSign"):
+        assert const(CONFIG, name) == 1 and f"| `{name}` | +1 (Assumption) |" in LOG, name
+    assert f"{const(CONFIG, 'kDefaultCountsPerRev'):,.0f} (Assumption)" in LOG
+    assert const(CONFIG, "kMotorShuntOhm") == 0.01 and "R11 (0.01 ohm, Design)" in LOG
+    split = json.loads((ROOT / "sim" / "out" / "power_split.json").read_text(encoding="utf-8"))
+    base = split["configs"]["base"]
+    assert f"Assumption: {split['brownout_split']['pack_resistance_ohm']} ohm" in LOG
+    assert f"Calculated {base['control_pack_avg_a']} A average" in LOG
+    assert f"under {split['control_fuse']['peak_control_pack_current_a_at_cutoff']} A" in LOG
+    assert f"F4's {split['control_fuse']['fuse_hold_a']} A" in LOG
+    assert f"Calculated: {split['brownout_split']['sag_v']} V" in LOG
+    assert f"about {base['motor_pack_avg_a']} A (Calculated, base robot)" in LOG
+    assert f"{base['motor_pack_runtime_h']} h motor pack run time" in LOG

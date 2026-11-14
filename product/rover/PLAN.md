@@ -190,8 +190,12 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 40k (approximate)
 - Status: blocked (2026-11-10): needs the parts (CP-6 orders) and the steel. Ready for it: [`BUILD_LOG.md`](BUILD_LOG.md),
-  a fill-in sheet with every expected reading from manual chapters 1-3, the Assumptions to check, self-test paste
-  area, drive tests against CP-1 and the manual-fix list.
+  a fill-in sheet with every expected reading from manual chapters 1-3 and 5, the Assumptions to check, self-test
+  paste area, drive tests against CP-1 and the manual-fix list. Updated 2026-11-14 for D-025 and CP-S7: both packs'
+  power-up checks, INA219 current check across R11 by multimeter, pack resistance, control pack current, brown-out
+  and run-time checks from the phone log, the forklift's steering, lift and load tests, and a table of the firmware
+  numbers to send back (`kMotorCurrentScale`, `kLiftMmPerS`, `kForkLoadMm`, servo trim). Kept in step with the
+  manual and firmware by `test_rover_manual.py` (build-log tests).
 - Model used: opus-5-5 (log sheet only)
 
 ### CP-10: Line follower pack

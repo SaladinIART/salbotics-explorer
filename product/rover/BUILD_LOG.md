@@ -2,44 +2,61 @@
 
 Fill this in while you build from the [manual](manual/README.md), then send it to Claude to record (CP-9).
 Write what you **measured**, even when it is wrong: a wrong reading is how the manual gets fixed. Every
-"Expected" is copied from the manual; CP-9 turns the Assumptions into Bench-tested numbers.
+"Expected" is copied from the manual (or, in sections 4 and 8, from the sums named there) with its evidence label;
+CP-9 turns the Assumptions into Bench-tested numbers. `base_station/tests/test_rover_manual.py` checks that this
+sheet still matches the manual and the firmware.
 
-Builder: ______  Date: ______  Firmware commit: ______  Counts per wheel turn saved by `cal`: ______
+Builder: ______  Date: ______  Firmware commit: ______  Forklift pack built: yes / no
 
 ## 1. Time per step
 
 | Step | Manual's guess | Start | End | Minutes | What slowed you down |
 |---|---|---|---|---:|---|
 | Ch. 1 steps 1-3 (body) | 60 min | | | | |
-| Ch. 2 steps 4-6 + wiring | 90 min | | | | |
-| Ch. 2 power-up and firmware | (in the 90) | | | | |
+| Ch. 2 steps 4-8 + cables (both packs, carrier) | 60 min | | | | |
+| Ch. 2 power-up checks and firmware | (in the 60) | | | | |
 | Ch. 3 tests and first drive | 45 min | | | | |
+| Ch. 4 line follower pack (if built) | 90 min | | | | |
+| Ch. 5 forklift pack (if built) | 150 min | | | | |
 
 ## 2. Chapter 1: chassis
 
 | Check | Expected | Measured | Pass? |
 |---|---|---|---|
-| Sits flat (paper under each wheel) | all 4 grip | | |
-| Ground clearance, plate underside | 14 mm | | |
-| Lowest point (bolt heads) | 10 mm | | |
+| Sits flat (paper under each wheel) | all 4 wheels grip the paper | | |
+| Ground clearance, plate underside | 14 mm (lowest point: the bolt heads, 10 mm) | | |
 | Track | 200 mm | | |
 | Wheelbase | 150 mm | | |
-| Wheels turn freely, same stiffness | yes | | |
-| Mass, rolling chassis | 1.45 kg (1.30-1.60) | | |
+| Wheels turn freely, same stiffness | smooth, the same stiffness on all 4 (gearbox drag), no clicks, no rubbing | | |
+| Nothing loose (wiggle each bracket and wheel) | no movement at the feet; the wheel has no side play on the coupler | | |
+| Mass, rolling chassis | about 1.45 kg (1.30 to 1.60 kg) | | |
 
-## 3. Chapter 2: power-up
+## 3. Chapter 2: power-up (both packs, D-025)
+
+Manual 2.6, in order. Both switches off after check 7.
 
 | # | Measure | Expected | Measured | Pass? |
 |---:|---|---|---|---|
-| 1 | VBAT to ground, no cells | rises above 1 kΩ | | |
-| 2 | Cells; P+ to P- | 3.6-4.2 V each; 7.2-8.4 V | | |
-| 3 | LM2596 output, ESP32 unplugged | set to 5.2 V | | |
-| 4 | ESP32 5V pin | 4.8-4.9 V | | |
+| 1 | J3 VB+ to VB-, then J20 VIN to GND, no cells | each climbs above 1 kΩ within a few seconds (capacitors charging) | J3: ____ J20: ____ | |
+| 2 | Each cell; P+ to P- on each protection board | 3.6-4.2 V each; 7.2-8.4 V across P+ and P- | motor: ____ ____ / ____; control: ____ ____ / ____ | |
+| 3 | Regulator OUT+ to OUT-, ESP32 out, control switch only | turn the regulator's adjuster screw until it reads **5.2 V** (5.1-5.3 V) | | |
+| 4 | ESP32 5V pin | 4.8-4.9 V (5.2 V minus about 0.3-0.4 V across the diode); the board's power LED is on | | |
 | 5 | ESP32 3V3 pin | 3.2-3.4 V | | |
-| 6 | GPIO 1 | battery x 0.248 | | |
-| | Console boot lines | `Salbotics rover base...`, `Battery: no battery (USB power only)` | | |
-| | `status` volts vs multimeter | within 0.2 V | | |
-| | Mass, finished base with cells | 2.29 kg (2.10-2.45) | | |
+| 6 | GPIO 1 | control pack voltage x 0.248 (for example, 8.0 V reads 1.98 V) | pack ____ V, GPIO 1 ____ V | |
+| 7 | J3 VB+ to VB-, motor switch on too | the motor pack's voltage, within 0.1 V of its P+ to P- | | |
+
+Manual 2.7 and 2.8:
+
+| Check | Expected | Measured | Pass? |
+|---|---|---|---|
+| Console start: the motor pack monitor | `Motor pack monitor found (INA219 at 0x41, carrier socket U3).` | | |
+| Console, switches off | `Control pack: no battery (USB power only)`, `Motor pack: off (motor switch)` | | |
+| Console, switches on | `Control pack: ok`, `Motor pack: ok`; `status` volts within 0.2 V of the multimeter on each pack | control: ____ / ____; motor: ____ / ____ | |
+| `status` with the motor switch off | `motors` reads 0 V `(off (motor switch))`; every move is refused | | |
+| Encoder power | 3.2-3.4 V between the GND and 3V3 pins of each encoder plug J9-J12 | | |
+| Mass of the finished base, cells in | about 2.51 kg (CAD 2,508 g with both packs; 2.30 to 2.70 kg) | | |
+| Deck flat and level | the 6 column bolts all tight; deck does not rock | | |
+| Every cable | its tag matches the name next to its plug | | |
 
 Things the CAD could not know (write what you found):
 
@@ -47,41 +64,141 @@ Things the CAD could not know (write what you found):
 |---|---|
 | Encoder wire colours and labels | |
 | Motor face thread depth (did M3 x 8 bottom out?) | |
-| Battery holder hole positions | |
-| LM2596 hole positions (standoffs or foam tape?) | |
-| ESP32 board fixing (carrier, clamp?) | |
-| Protection board needed a wake-up? | |
+| Battery holder hole positions (both holders) | |
+| Control switch in the left rear flange cut-out: fits, reachable? | |
+| INA219 module header order (U3 expects VCC, GND, SCL, SDA, VIN-, VIN+; Assumption) | |
+| INA219: 0.1 ohm shunt removed and A0 bridged before it went in U3? | |
+| Regulator module U2 on its 4 pin legs: did the corner pads line up? | |
+| Protection boards needed a wake-up (which one)? | |
 | Bolt lengths in the 800-piece set (count of M3 x 8, x 10) | |
 | USB and battery on together: any heat, resets, PC warnings? | |
 
-## 4. Chapter 3: encoders and self-test
+## 4. Two packs and the motor pack monitor (D-025, new bench checks)
+
+Do these after chapter 3's self-test passes, robot **on its stand** (wheels free). They set the one firmware number
+the INA219 needs (`kMotorCurrentScale`, section 8) and check the sums behind D-025 (`sim/power_split.py`).
+
+**Current by multimeter, without breaking a wire:** every motor amp flows through R11 (0.01 ohm, Design). Put the
+multimeter on its 200 mV range across R11's two legs: amps = millivolts / 10 (for example 3.5 mV = 0.35 A). Type
+`status` while the wheels are turning and compare its `A` figure.
+
+| Check | Expected | Measured | Pass? |
+|---|---|---|---|
+| Motors stopped: R11 mV and `status` amps | about 0 A (the drivers' idle draw) | mV ____, status ____ A | |
+| `drive 60 0 5000` on the stand: R11 mV and `status` amps | the two agree within 5 % once the scale is set (Assumption: the module's gain error) | mV ____, status ____ A | |
+| `drive 100 0 5000` on the stand: R11 mV and `status` amps | same | mV ____, status ____ A | |
+| `drive -60 0 5000`: `status` amps | positive, about the same as forward (the pack only gives current) | | |
+| Motor pack resistance: rest volts minus volts during `drive 100 0 5000`, divided by the amps | about 0.14 ohm (Assumption: 0.138 ohm, two cells, protection board, fuse, switch and leads summed in `sim/power_split.py`) | rest ____ V, driving ____ V, ____ A, R = ____ | |
+
+**Control pack current:** loosen the J20 VIN screw, put the multimeter (A range) in series between the `CTRL` red
+wire and J20, robot idle with the phone dashboard connected.
+
+| Check | Expected | Measured | Pass? |
+|---|---|---|---|
+| Control pack current, idle, Wi-Fi connected | about 0.16 A (Calculated 0.155 A average from the Assumption of 0.19 A at 5 V) | | |
+| Highest reading seen (Wi-Fi sending, buzzer) | under 0.57 A (Calculated peak at the cut-off), well under F4's 1.1 A | | |
+
+**Brown-out (why D-025 exists):** during the 15° ramp climb (section 6) and any wheel stall, download `log.csv`
+from the phone dashboard (Data log card) and look at the `battery_v` (motor pack) and `control_v` columns.
+
+| Check | Expected | Measured | Pass? |
+|---|---|---|---|
+| Console during every hard start, stall and climb | no new start-up line (`Salbotics robot, SalboticsRobot library ...`): the ESP32 never restarts | | |
+| Largest `control_v` dip while the motors start or stall | under 0.1 V (Calculated: 0.08 V at the controllers' peak; the motors no longer share the pack) | | |
+| Largest `battery_v` dip at the same moment | about the motor pack resistance x the amps (write both) | | |
+| Average `motor_a` over 10 min of normal driving (log.csv) | about 0.35 A (Calculated, base robot), which gives the 5.8 h motor pack run time | | |
+
+## 5. Chapter 3: encoders and self-test
 
 | Check | Expected | Measured | Pass? |
 |---|---|---|---|
 | Hand turn, each wheel forward counts up, others stay 0 | fl / rl / fr / rr all up | | |
-| `cal fl 10` result | about 1,496 per turn | | |
-| `rr` after 10 hand turns | 10 x cal value, within 2 % | | |
+| `cal fl 10` saved value | about 1,496 counts per turn (Assumption). Any value from 200 to 20,000 is accepted; write down yours | | |
+| `rr` after `zero` and 10 hand turns | `rr` count = 10 x your saved value, within 2 % | | |
 
-Self-test: paste the full console output here (all 10 lines and the summary).
+Self-test (`test`): paste the full console output here (all 10 lines and the summary). The two battery lines are
+now `motor pack at rest` and `motor pack under load`.
 
 ```
 (paste)
 ```
 
-## 5. First drive (compare with the CP-1 sizing)
+## 6. First drive (compare with the CP-1 sizing)
 
 | Command | Expected | Measured (3 tries) | Notes |
 |---|---|---|---|
-| `drive 50 0 2000` | 0.45-0.75 m (predicted 0.65 m) | | sideways drift: |
-| `drive -50 0 2000` | about the same back | | |
+| `drive 50 0 2000` | moves forwards 0.45 to 0.75 m (Assumption until CP-9) | | sideways drift: |
+| `drive -50 0 2000` | comes back about the same distance | | |
 | `drive 100 0 2000` | CP-1: top speed about 0.49 m/s at 7.2 V, so about 0.9 m | | |
-| `drive 0 50 2000` | clockwise on the spot | | turns: |
-| Enter during `drive 30 0 5000` | stops at once | | |
-| `rc 40 0` once | stops after 0.3 s, `link lost` | | |
+| `drive 0 50 2000` | turns on the spot, clockwise seen from above | | turns: |
+| `drive 0 -50 2000` | turns on the spot, anticlockwise | | |
+| Press Enter during a `drive 30 0 5000` | stops at once: `STOP: stop command` | | |
+| `rc 40 0`, typed once | moves for 0.3 s, then `STOP: link lost (no rc command for 300 ms)` | | |
 | 15° ramp, `drive 60 0 3000` (CP-1 worst case after the point turn) | climbs without stalling | | |
-| Battery after 10 min of driving (`status`) | stays above 6.8 V | | |
+| Both packs after 10 min of driving (`status`) | each stays above 6.8 V (no `low` warning) | control ____ V, motor ____ V | |
 
-## 6. Manual fixes
+## 7. Chapter 5: forklift pack (if built)
+
+Steering (manual 5.6):
+
+| Check | Expected | Measured | Pass? |
+|---|---|---|---|
+| Start-up | `Forklift steering found` | | |
+| `status`, robot standing | `bogie 0 deg` | | |
+| `go 100` | drives 100 cm straight; the bogie stays at 0 deg; no crabbing sideways | | |
+| `turn 90` | the bogie swings to -90 deg in about 0.75 s (120 deg/s, Assumption), then the robot pivots 90 deg left about the middle of its front axle | | |
+| `square 50` | ends near where it started (odometry from the front wheels and the gyro) | | |
+| A figure of eight from the phone dashboard | no rubber marks and no scuffing sound while the bogie swings | | |
+| Unplug `I2C-SRV`, then `turn 30` | stops within 0.1 s of the bogie starting to move: `STOP: steering servo board not answering (J14): check the cable, then restart` | | |
+| Unplug `I2C-SRV` while driving straight (`go 100`) | stops within about 0.3 s: the board is written at least every 0.2 s | | |
+| Any stop | the bogie stays at its angle | | |
+
+Weight on the rear wheels (manual 5.6, 300 g load on the lowered forks, bogie wheels on the scale): predicted
+**about 1.35 kg** (Calculated, 13.27 N). Measured: ______ kg.
+
+Lift and load (manual 5.6):
+
+| Check | Expected | Measured | Pass? |
+|---|---|---|---|
+| Limit loop by multimeter (5.3) | closed halfway, open at either switch (no firmware needed) | | |
+| Push down on the raised forks with both switches off | they do not move: self-locking (no firmware needed) | | |
+| `fhome` | the forks run down until the bottom switch opens, then just above it: `forks homed (0 mm ...)` | | |
+| `fork 78` | the forks rise 78 mm in about 7.5 s at 6 V (Calculated: 10.4 mm/s); `status`: `fork 78 mm, loop closed` | stopwatch ____ s; ruler ____ mm | |
+| `fork 78` with the 300 g load | the same time within about 10 %; the robot does not lean forward | ____ s | |
+| `fork 0` | back down to home in about 7.5 s | ____ s | |
+| Pull the GPIO47 wire off during `fork 78` | the lift stops, backs off for 2 s, then `Lift: the limit loop stays open: a switch wire is loose` and 3 beeps | | |
+| Motor running against a jammed carriage | the lift stops after its time-out: `Lift: the lift ran 12 s without arriving ...` | | |
+| `drive 40 0 1000` with the forks at 60 mm | the robot slows to a stop over about half a second at the end, not at once | | |
+| `laser`, forks empty, then the box on the forks | the front reading drops to the box and stays short; after 0.5 s `status` says `load yes` | empty ____ mm, box ____ mm | |
+| Drive up to the box with the forks down | the robot does not stop for it: with the forklift the front laser senses the load, and only the two 45 deg side lasers stop the robot (a thin post dead ahead between their beams is not seen) | | |
+
+Things only the forklift build can tell (write what you found):
+
+| Assumption | What you found |
+|---|---|
+| Lift direction: during `fhome` the forks went **down** first? (if they rose: lift motor wires swapped at the H-bridge, fault card 5.7) | |
+| H-bridge on the ESP32's 20 kHz sigma-delta pulses: smooth, quiet, chip cool after 5 lifts? | |
+| Motor pack amps while the lift moves (`status` during `fork 78`) minus amps standing; F2 (1.1 A) never tripped? | |
+| Servo centre that made the bogie straight (`strim`), and whether the direction had to be flipped | |
+| Coupler grub screw hex size (1.5 mm?) and the M3 x 8 screw count for the bearing and servo | |
+
+## 8. Firmware numbers to send back
+
+Each of these is a guess in the firmware until this build measures it. Write your value; CP-9 puts it into
+`firmware/lib/rover_core/src/rover_config.h` (or tells you which console command already saved it).
+
+| Number | Firmware default | How to get yours | Your value |
+|---|---|---|---|
+| Counts per wheel turn | 1,496 (Assumption) | `cal` saves it (section 5) | |
+| `kMotorCurrentScale` | 1.0 (Assumption) | R11 amps / `status` amps at `drive 100 0 5000` (section 4) | |
+| Motor pack resistance (sums only) | 0.138 ohm (Assumption) | section 4 | |
+| `kLiftUpSign` | +1 (Assumption) | stays +1 if the forks went down during `fhome`, or after swapping the lift motor wires | |
+| `kLiftMmPerS` | 10.4 mm/s (Calculated at 6 V) | 10.4 x (ruler height at `fork 78` / 78) (section 7) | |
+| `kForkLoadMm` | 90 mm (Assumption) | halfway between the empty and the box `laser` front readings (section 7) | |
+| `kServoCentreUs` | 1500 us (Assumption) | `strim` saves it; write the centre you used | |
+| `kSteerServoSign` | +1 (Assumption) | `strim <centre> -1` if the bogie swung the wrong way | |
+
+## 9. Manual fixes
 
 Every place the manual was wrong, unclear or missing a step:
 
@@ -89,7 +206,8 @@ Every place the manual was wrong, unclear or missing a step:
 |---|---|---|
 | | | |
 
-## 7. Photos
+## 10. Photos
 
-Take one photo per step from the same angle as the manual's picture, plus the wiring before the deck goes on.
-They replace the CAD pictures in the manual later.
+Take one photo per step from the same angle as the manual's picture, plus the wiring before the deck goes on, the
+carrier with both pack cables plugged, and (forklift) the lift wiring and the bogie from above. They replace the CAD
+pictures in the manual later.
