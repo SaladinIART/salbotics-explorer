@@ -906,8 +906,17 @@ trim (`strim`) stays console-only, like `cal`.
     `kSteerServoSign` now `strim`).
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 40k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). Forklift card under the drive pad, hidden until `"lift"` or `"bog"` arrives: height
+  and bar (80 mm travel), state, loop and load chips, bogie angle; Home, Down 0 / Carry 20 / Top 78, slider 0-78
+  sends one `fork` on release (a preset moves the slider too); height controls off until homed and without control.
+  Page 17.1 kB (limit 20 kB), embedded; ESP32 build ok. Checked in the browser at 375 px with a mock robot (fake
+  WebSocket): Home then Top / Carry sent `fhome`, `fork 78` / `fork 20`, live height and load followed, no
+  sideways scroll. Tests: dashboard smoke test feeds forklift frames (hidden without, unhomed, homed, commands),
+  `test_forklift_card_matches_the_lift` (presets vs `kLiftMaxTargetMm` / `kForkRaisedMm`, bar vs `kLiftTopMm`, no
+  `strim`), phone commands vs `web_allowed`. Manual chapter 5 step 7 "From the phone" (how to join the hotspot,
+  the card) and a test row, copied into `BUILD_LOG.md`; FIRMWARE.md; FORKLIFT.md outline fixed (78 mm in 7.5 s,
+  `strim`). 314 Python tests pass.
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-F3: ROS 2 bridge fields and Forklift example sketch
 - Goal: the bridge and the Arduino examples keep up with the forklift.

@@ -45,6 +45,10 @@ input[type=number]{width:5.5em;font:inherit;padding:8px;border:1px solid var(--l
 .num{font-variant-numeric:tabular-nums}
 .big{font-size:22px;font-weight:700}
 a{color:var(--accent)}
+.bar{height:12px;border-radius:6px;background:var(--line);margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--stop);border-color:var(--stop)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -61,6 +65,15 @@ a{color:var(--accent)}
   <div class="pad off" id="pad"><div class="knob" id="knob"></div></div>
   <div class="padinfo">Hold and drag: up = forward, sideways = turn. Let go = stop.</div>
   <label class="sl">Top speed<input type="range" id="vmax" min="20" max="100" value="60"><span class="num" id="vmaxv">60 %</span></label>
+</div>
+
+<div class="card" id="fk" hidden><h2>Forklift</h2>
+  <div class="row num"><span id="flift">forks <b class="big" id="fh">-</b> mm</span><span class="chip" id="fst">-</span>
+    <span class="chip" id="floop">loop -</span><span class="chip" id="fload" hidden>load -</span><span class="chip" id="fbog" hidden>bogie -</span></div>
+  <div id="fctl"><div class="bar"><i id="fbar"></i></div>
+    <div class="row"><button id="fhome">Home</button><button data-fork="0">Down</button><button data-fork="20">Carry</button><button data-fork="78">Top</button></div>
+    <label class="sl">Height<input type="range" id="fmm" min="0" max="78" step="1" value="0"><span class="num" id="fmmv">0 mm</span></label>
+    <div class="padinfo">Home first. Let go of the slider to send the height. STOP stops the lift too.</div></div>
 </div>
 
 <div class="card">
@@ -140,8 +153,31 @@ function update(d) {
   const last = trail[trail.length - 1];
   if (!last || Math.hypot(last[0] - d.x, last[1] - d.y) > 0.005) { trail.push([d.x, d.y]); if (trail.length > 2000) trail.shift(); }
   if (d.tof) { $("dl").textContent = d.tof[0]; $("dr").textContent = d.tof[1]; $("df").textContent = d.tof[2]; }
+  forklift(d);
   if (!gainsSet) { gainsSet = true; setRange("skp", d.spid[0]); setRange("ski", d.spid[1]); setRange("lkp", d.lpid[0]); setRange("lki", d.lpid[1]); setRange("lkd", d.lpid[2]); }
   draw();
+}
+// Forklift card (CP-F2): shown only with the forklift pack. The lift goes to a height ("fork mm"); no encoder,
+// so the robot counts the height from the run time after "fhome".
+function forklift(d) {
+  const L = d.lift, b = d.bog;
+  $("fk").hidden = !L && b == null;
+  $("flift").hidden = $("fctl").hidden = $("fst").hidden = $("floop").hidden = !L;
+  $("fbog").hidden = b == null;
+  if (b != null) $("fbog").textContent = "bogie " + b.toFixed(0) + "°";
+  if (!L) return;
+  $("fh").textContent = L.h == null ? "?" : L.h.toFixed(0);
+  $("fbar").style.width = (L.h == null ? 0 : Math.max(0, Math.min(100, L.h / 80 * 100))) + "%";
+  $("fst").textContent = L.st;
+  $("fst").className = "chip" + (L.st === "fault" || L.st === "locked" ? " bad" : "");
+  $("floop").textContent = L.loop ? "loop closed" : "loop OPEN";
+  $("floop").className = "chip" + (L.loop ? "" : " bad");
+  $("fload").hidden = L.load == null;
+  $("fload").textContent = L.load ? "load yes" : "load no";
+  $("fload").className = "chip" + (L.load ? " ok" : "");
+  $("fhome").disabled = !you;
+  document.querySelectorAll("[data-fork]").forEach(x => x.disabled = !you || !L.homed);
+  $("fmm").disabled = !you || !L.homed;
 }
 function setRange(id, v) { $(id).value = v; $(id + "v").textContent = (+v).toFixed(3); }
 ["skp", "ski", "lkp", "lki", "lkd"].forEach(id => $(id).oninput = () => $(id + "v").textContent = (+$(id).value).toFixed(3));
@@ -212,6 +248,11 @@ document.querySelectorAll("[data-save]").forEach(b => b.onclick = () => {
   if (b.dataset.save === "spid") send("spid " + $("skp").value + " " + $("ski").value);
   else send("lpid " + $("lkp").value + " " + $("lki").value + " " + $("lkd").value);
 });
+$("fhome").onclick = () => send("fhome");
+document.querySelectorAll("[data-fork]").forEach(b => b.onclick = () => {
+  $("fmm").value = b.dataset.fork; $("fmmv").textContent = b.dataset.fork + " mm"; send("fork " + b.dataset.fork); });
+$("fmm").oninput = () => $("fmmv").textContent = $("fmm").value + " mm";
+$("fmm").onchange = () => send("fork " + $("fmm").value);   // on release: one target, not a stream
 window.onresize = draw;
 fetch("/name").then(r => r.text()).then(t => { $("name").textContent = t; document.title = t; }).catch(() => {});
 connect();

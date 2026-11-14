@@ -179,7 +179,10 @@ robot), the obstacle-stop switch, and **Download log.csv**: the last 10 minutes 
 (PSRAM; 2 minutes if the board has none). Not from a phone: the self-test, single motors, `cal`, servo trim
 (`strim`) and Wi-Fi settings.
 
-**Forklift from the phone (CP-F1, firmware side; the card itself is CP-F2):** `fhome` and `fork <mm>` are allowed
+**Forklift from the phone (CP-F1 firmware, CP-F2 card):** a **Forklift** card, hidden until the telemetry shows
+a lift or a bogie: fork height and bar, lift state, loop, load (with the lasers) and bogie angle; **Home**, presets
+**Down** 0 mm, **Carry** 20 mm (above the 10 mm soft-stop height), **Top** 78 mm, and a 0-78 mm slider that sends
+one `fork <mm>` when let go. Height controls stay off until homed and on phones without control. `fhome` and `fork <mm>` are allowed
 from the phone that has control. STOP on any phone stops the lift, and so does the driving phone disconnecting or
 releasing control while the lift moves. Lift messages (`Lift: forks homed ...`, `Lift refused: ...`, faults) also
 reach every phone as the note. Telemetry adds `"lift"`: `null` without a forklift, else

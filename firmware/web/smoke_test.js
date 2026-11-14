@@ -32,5 +32,19 @@ if (els.skp.value !== 0.02) throw new Error("gains not loaded");
 els.pad.onpointerdown({ pointerId: 1, clientX: 150, clientY: 0 });
 els.pad.onpointerup();
 if (sent[sent.length - 1] !== "stop") throw new Error("pad release must send stop, sent " + sent);
+// CP-F2: the Forklift card. No forklift: hidden. Lift not homed: height unknown, slider locked. Homed: live height.
+if (els.fk.hidden !== true) throw new Error("forklift card shown without a forklift");
+const lf = (h, homed, st, load) => ({ t: 0, v: 7.9, rpm: [0, 0, 0, 0], x: 0, y: 0, th: 0, line: null, tof: [900, 900, 60],
+  imu: 1, obst: 1, spid: [0.02, 0.2], lpid: [1.6, 0, 0.1], you: 1, taken: 1, nid: 2, batt: "ok", mode: "idle", note: "",
+  lift: { h, homed, loop: 1, load, st }, bog: -12.5 });
+__update(lf(null, 0, "not homed", null));
+if (els.fk.hidden || els.fh.textContent !== "?" || !els.fmm.disabled || els.fhome.disabled || !els.fload.hidden)
+  throw new Error("unhomed lift shown wrong");
+if (els.fbog.textContent !== "bogie -13°" && els.fbog.textContent !== "bogie -12°") throw new Error("bogie: " + els.fbog.textContent);
+__update(lf(42.4, 1, "idle", 1));
+if (els.fh.textContent !== "42" || els.fmm.disabled || els.fload.textContent !== "load yes") throw new Error("homed lift shown wrong");
+els.fhome.onclick();
+els.fmm.value = "35"; els.fmm.onchange();
+if (sent.slice(-2).join("|") !== "fhome|fork 35") throw new Error("lift commands: " + sent.slice(-2));
 els.stop.onclick();
 console.log("dashboard smoke OK, sent:", JSON.stringify(sent));

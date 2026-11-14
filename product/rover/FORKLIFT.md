@@ -144,7 +144,7 @@ The whole pack (forklift and steering) costs [removed] for 1 kit, [removed] at 1
 2. **Build:** mast to the flange (4 M3 bolts); rods and collars; bearing blocks to the carriage (8 M4 bolts); nut
    bracket and nut; screw, coupler, motor; limit switches at the bottom and top of travel; driver on the deck;
    wiring to the pack header.
-3. **Tests with expected readings:** lift time for 80 mm (7.7 s); motor off with 300 g raised, the forks do not
+3. **Tests with expected readings:** lift time for 78 mm (7.5 s at 10.4 mm/s); motor off with 300 g raised, the forks do not
    drop; cut either limit-switch wire and the lift stops; the robot does not tip on a ramped stop at full speed with
    the load raised.
 4. **Fault cards:** carriage sticks (rods not parallel: loosen the collars and re-align); lift stops halfway (limit
@@ -161,10 +161,10 @@ The whole pack (forklift and steering) costs [removed] for 1 kit, [removed] at 1
    the switch); servo on the arm, horn to the bogie on 3 mm spacers; servo board and 6 V module on the arm; set the
    module to 6.0 V before connecting; cables `MOT-RL-FK`, `MOT-RR-FK`, `SRV-PWR`, `SRV-6V`, `I2C-SRV` (`WIRING.md`).
 7. **Steering tests:** the console says "Forklift steering found"; `status` shows the bogie at 0 deg; trim the
-   servo centre until the bogie is straight; `turn 90` swings the bogie to -90 deg, then pivots about the front
+   servo centre with `strim` until the bogie is straight; `turn 90` swings the bogie to -90 deg, then pivots about the front
    axle's centre; a figure of eight leaves no rubber marks; front-wheel odometry closes a 1 m square within the gyro's
    error.
-8. **Steering fault cards:** the bogie turns the wrong way (servo direction: flip `kSteerServoSign`); robot crabs
+8. **Steering fault cards:** the bogie turns the wrong way (servo direction: `strim <centre> -1`); robot crabs
    sideways when driving straight (servo centre trim); bogie judders while swinging (rear motor cables swapped left
    for right: the motors fight the servo); "steering servo board not answering" (I2C lead or 6 V module); the tyres
    scuff while the bogie swings (rear motors not rolling it: check `MOT-RL-FK` / `MOT-RR-FK`).

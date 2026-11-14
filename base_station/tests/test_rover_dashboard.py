@@ -44,10 +44,12 @@ def sent_words():
 
 def test_page_sends_only_commands_a_phone_may_use():
     words = sent_words()
-    assert {"rc", "stop", "take", "release", "go", "turn", "square", "home", "obst", "spid", "lpid", "lgo"} <= words
+    assert {"rc", "stop", "take", "release", "go", "turn", "square", "home", "obst", "spid", "lpid", "lgo",
+            "fork", "fhome"} <= words
     allowed_cmds = set(re.findall(r"case Cmd::(k\w+):", WEBH.split("inline bool web_allowed")[1].split("default:")[0]))
     word_to_cmd = {"rc": "kRemote", "stop": "kStop", "go": "kGo", "turn": "kTurn", "square": "kSquare",
-                   "home": "kHome", "obst": "kObstacle", "spid": "kSpeedPid", "lpid": "kLinePid", "lgo": "kLineGo"}
+                   "home": "kHome", "obst": "kObstacle", "spid": "kSpeedPid", "lpid": "kLinePid", "lgo": "kLineGo",
+                   "fork": "kFork", "fhome": "kForkHome"}
     for w in words - {"take", "release"}:
         assert f'!strcmp(w, "{w}")' in CONSOLE, w                    # the console parser knows it
         assert word_to_cmd[w] in allowed_cmds, w                       # and a phone may send it
@@ -78,3 +80,21 @@ def test_page_script_runs_on_telemetry():
     r = subprocess.run(["node", str(WEB / "smoke_test.js")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr
     assert "dashboard smoke OK" in r.stdout
+
+
+def const(name):
+    return float(re.search(r"\b" + name + r"\s*=\s*([\d.]+)f?;", CONFIG).group(1))
+
+
+
+def test_forklift_card_matches_the_lift():
+    """CP-F2: presets and slider inside the lift's range; Carry is high enough to ramp stops; card only with a forklift."""
+    top, raised, travel = const("kLiftMaxTargetMm"), const("kForkRaisedMm"), const("kLiftTopMm")
+    presets = {b: float(mm) for mm, b in re.findall(r'data-fork="(\d+)">(\w+)<', HTML)}
+    assert presets == {"Down": 0.0, "Carry": 20.0, "Top": top}
+    assert presets["Carry"] > raised                     # carrying with a load: stops ramp down (FORKLIFT.md rule 1)
+    assert re.search(rf'id="fmm" min="0" max="{top:.0f}"', HTML)
+    assert f"L.h / {travel:.0f} * 100" in JS               # the bar is the full travel
+    assert '$("fmm").onchange = () => send("fork "' in JS  # one target on release, not a stream of commands
+    assert '<div class="card" id="fk" hidden>' in HTML       # hidden until telemetry shows a lift or a bogie
+    assert '"strim' not in JS                               # servo trim stays on the console

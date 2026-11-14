@@ -205,6 +205,13 @@ resistance between the GPIO47 wire and GND at the pack end:
    `Lift: forks homed (0 mm, just above the bottom switch)`. That is the forks' rest position: the loop reads closed
    at the next power-on. If the start-up line says `lift locked`, the forks were left on a switch (or a wire is
    loose): switch off, turn the coupler by hand until the forks are off the switch, switch on again.
+7. **From the phone.** At start the console prints `Phone dashboard: join Wi-Fi Salbotics-..., password ...`: join
+   that Wi-Fi on the phone and open `http://192.168.4.1` (no app, no internet). With the forklift fitted, a
+   **Forklift** card appears under the drive pad: the fork height, the lift's state (`not homed`, `idle`,
+   `moving` ...), the limit loop, `load yes` / `load no` (FYP Pro lasers) and the bogie angle. Tap **Take control**,
+   then **Home**; once homed, **Down** (0 mm), **Carry** (20 mm: just raised, so stops ramp down) and **Top**
+   (78 mm), or drag the **Height** slider and let go. Lift messages and refusals show at the top of the page. STOP
+   on any phone stops the lift; so does the driving phone leaving. Servo trim stays on the console.
 
 ## 5.6 Test: is the pack right?
 
@@ -239,6 +246,7 @@ weight). Write your reading and explain the difference in your report.
 | `fork 0` | back down to home in about 7.5 s |
 | Pull the GPIO47 wire off during `fork 78` | the lift stops, backs off for 2 s, then `Lift: the limit loop stays open: a switch wire is loose` and 3 beeps |
 | Motor running against a jammed carriage | the lift stops after its time-out: `Lift: the lift ran 12 s without arriving ...` |
+| Phone: **Take control**, **Home**, then **Carry** | the card shows `forks 20 mm`, `idle`, `loop closed`; the slider reads 20 mm |
 | `drive 40 0 1000` with the forks at 60 mm | the robot slows to a stop over about half a second at the end, not at once |
 | `laser`, forks empty, then the box on the forks | the front reading drops to the box and stays short; after 0.5 s `status` says `load yes` |
 | Drive up to the box with the forks down | the robot does not stop for it: with the forklift the front laser senses the load, and only the two 45 deg side lasers stop the robot (a thin post dead ahead between their beams is not seen) |
