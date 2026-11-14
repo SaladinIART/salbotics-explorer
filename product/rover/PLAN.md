@@ -1244,8 +1244,16 @@ switches, USB and laser beams.
   - Site tests pass; checked in the browser.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- [removed: business detail]
+  "Packs that bolt on" line, FYP guide list items 9 and 10; configurator: preset "Pro + Off-road", pack toggle
+  "Off-road" (takes the line follower and the forklift off, and they take it off), price [removed] with FYP Pro,
+  its own note; preset tabs 4 across (2 x 2 on phones). Viewer: a simplified off-road model `offroad.js`
+  (`model_export.py --offroad`, 58 parts, 1.61 MB, no cables or detail, M3 hardware out) loaded only when picked
+  and shown in place of the robot. Checked in the browser: loads with no console errors, framed on first load and
+  after switching, price and toggles right, phone width fine. Tests: off-road price in the configurator,
+  `test_offroad_pack_on_the_page` (card, preset, lazy load, parts, materials, size, no internal names, experiments);
+  internal plan ids kept out of the page; 337 Python pass. Site README. **Plan O (CP-O1..O7) complete.**
+- Model used: opus-5-5 (Claude Code)
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
