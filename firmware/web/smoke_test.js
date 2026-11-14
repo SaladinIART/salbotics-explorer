@@ -46,5 +46,16 @@ if (els.fh.textContent !== "42" || els.fmm.disabled || els.fload.textContent !==
 els.fhome.onclick();
 els.fmm.value = "35"; els.fmm.onchange();
 if (sent.slice(-2).join("|") !== "fhome|fork 35") throw new Error("lift commands: " + sent.slice(-2));
+// CP-F8: the Auto job. Idle: Start job on, the rest off; running: Start off, Pause/Take over/Stop on.
+const jf = (st, opm) => Object.assign(lf(10, 1, "idle", 0), { opm, job: { a: 45, t: 90, d: 40, step: "carry", st } });
+__update(jf("idle", "manual"));
+if (els.fjob.hidden || els.jstart.disabled || els.ja.value !== 45 || els.fjst.textContent !== "no job")
+  throw new Error("idle job shown wrong");
+els.ja.value = "30"; els.jt.value = "-90"; els.jd.value = "20";
+els.jstart.onclick();
+if (sent[sent.length - 1] !== "job 30 -90 20") throw new Error("start job sent " + sent[sent.length - 1]);
+__update(jf("running", "auto job"));
+if (!els.jstart.disabled || !els.fmm.disabled || els.fjst.textContent !== "job carry (running)" ||
+    els.fopm.textContent !== "mode auto job") throw new Error("running job shown wrong");
 els.stop.onclick();
 console.log("dashboard smoke OK, sent:", JSON.stringify(sent));

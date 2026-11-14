@@ -271,6 +271,11 @@ box; stops when `load yes`) -> `lift` (to Carry, 20 mm; the box must still read 
 - **Checks with the lasers:** no box by the end of the approach, the box gone after the lift or during the carry,
   or still on the forks after the withdraw: **failed** + 3 beeps. Without the lasers the job runs open-loop (the
   approach drives the whole distance) and says so at the start.
+- **Phone (CP-F8):** the Forklift card's **Auto job** part shows the mode and the job's step and state, the three
+  settings (filled from the robot's saved ones), **Start job** (sends `job <a> <t> <d>`; manual mode, no job
+  running), **Pause**, **Resume**, **Take over**, **Stop job**, each enabled only when the job's state allows it;
+  the lift buttons are off during a job. Telemetry `"job"`: `null` without a lift, else
+  `{"a", "t", "d", "step", "st"}`. Phones may send `job` (driver lock, as every move); `service` stays console-only.
 - While the job runs, `job ...`, `status`, `help`, `laser`, `watch` and `pose` do not count as "any key stops";
   `status` adds `| job carry (running)`. Every change prints `Job: <note> (step ..., state)` and reaches the phones.
 

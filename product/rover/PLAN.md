@@ -1056,8 +1056,15 @@ Resume job hands it back.
   - `web_allowed` and the dashboard tests updated; checked at phone width with the mock robot.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). `web_allowed` adds `job` (`service` stays out). Telemetry `"job"` (`null` without a
+  lift, else the saved settings, step and state; worst-case frame tested under 740 of 768 bytes). Forklift card
+  "Auto job": mode and job chips, approach / turn / drop fields (limits and defaults as the firmware), Start job,
+  Pause, Resume, Take over, Stop job enabled by the job's state; lift buttons off during a job. Page 19.2 kB (limit
+  20 kB), embedded; ESP32 build ok. Checked at 375 px with the mock robot: Start job sent `job 45 90 40`, Take over
+  `job take`, chips and buttons followed; the settings row was re-laid so each field stays on one line. Tests: web
+  host tests (job JSON, allow-list), smoke test (idle and running job, start command),
+  `test_job_controls_match_the_firmware`; 318 Python pass. FIRMWARE.md.
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-F9: Forklift modes tutorials
 - Goal: students learn the modes and the real rules with the robot.

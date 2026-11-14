@@ -77,6 +77,9 @@ void test_phones_cannot_run_bench_only_commands() {
   TEST_ASSERT_TRUE(web_allowed(parse_command("vel 0.2 0.5").cmd));  // the ROS 2 bridge drives with vel
   TEST_ASSERT_TRUE(web_allowed(parse_command("fork 20").cmd));    // CP-F1: the Forklift card lifts
   TEST_ASSERT_TRUE(web_allowed(parse_command("fhome").cmd));
+  TEST_ASSERT_TRUE(web_allowed(parse_command("job 45 90 40").cmd));   // CP-F8: the Forklift card runs the job
+  TEST_ASSERT_TRUE(web_allowed(parse_command("job take").cmd));
+  TEST_ASSERT_FALSE(web_allowed(parse_command("service").cmd));      // service mode: console only
   TEST_ASSERT_FALSE(web_allowed(parse_command("strim 1520").cmd));  // servo trim is a bench setting, like cal
 }
 
@@ -118,7 +121,7 @@ void test_telemetry_json() {
   telemetry_json(t, false, true, buf, sizeof buf);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"line\":-12.2"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"you\":0,\"taken\":1"));
-  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":null,\"bog\":null,\"opm\":\"manual\"}"));   // CP-F1, CP-F6
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":null,\"bog\":null,\"opm\":\"manual\",\"job\":null}"));   // CP-F1, CP-F6
   TEST_ASSERT_EQUAL_INT(0, telemetry_json(t, false, false, buf, 40));   // too small: refuses, no overflow
 }
 
@@ -142,10 +145,18 @@ void test_telemetry_json_forklift() {
   t.bogie_deg = -90.0f;
   telemetry_json(t, true, true, buf, sizeof buf);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":{\"h\":42.0,\"homed\":1,\"loop\":1,\"load\":1,\"st\":\"moving\"}"));
-  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"bog\":-90.0,\"opm\":\"manual\"}"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"bog\":-90.0,\"opm\":\"manual\",\"job\":null}"));
   t.op_mode = "taken over";                     // CP-F6: who is in charge
   telemetry_json(t, true, true, buf, sizeof buf);
-  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"opm\":\"taken over\"}"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"opm\":\"taken over\",\"job\":null}"));
+  t.job = true;                                  // CP-F8: the Auto job and its saved settings
+  t.job_step = "carry";
+  t.job_state = "paused";
+  t.job_a = 45.0f;
+  t.job_t = -90.0f;
+  t.job_d = 40.0f;
+  telemetry_json(t, true, true, buf, sizeof buf);
+  TEST_ASSERT_NOT_NULL(strstr(buf, ",\"job\":{\"a\":45,\"t\":-90,\"d\":40,\"step\":\"carry\",\"st\":\"paused\"}}"));
   // The longest frame the robot sends must fit its 768-byte buffer: a 159-character note (g_note) with quotes,
   // the forklift's longest state word, and every number at its widest.
   char note[160];
@@ -168,9 +179,14 @@ void test_telemetry_json_forklift() {
   t.fork_mm = -999.9f;
   t.bogie_deg = -180.0f;
   t.op_mode = "taken over";                     // the longest mode word
+  t.job_step = "withdraw";                      // and the longest job words, with 3-digit settings
+  t.job_state = "taken over";
+  t.job_a = 100.0f;
+  t.job_t = -180.0f;
+  t.job_d = 100.0f;
   const int n = telemetry_json(t, true, true, buf, sizeof buf);
   TEST_ASSERT_GREATER_THAN_INT(0, n);
-  TEST_ASSERT_LESS_THAN_INT(700, n);             // room to spare
+  TEST_ASSERT_LESS_THAN_INT(740, n);             // fits the robot's 768-byte buffer
 }
 
 void test_lift_state_words() {

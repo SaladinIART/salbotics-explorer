@@ -1082,6 +1082,12 @@ void telemetry(uint32_t now) {
     t.load = any_tof() ? (g_load.load() ? 1 : 0) : -1;
   }
   t.op_mode = op_mode_name(g_modes.mode());       // CP-F6
+  t.job = g_lift.present();                       // CP-F8: the Auto job on the phone
+  t.job_step = job_step_name(g_job.step());
+  t.job_state = job_state_name(g_job.state());
+  t.job_a = g_job_p.approach_cm;
+  t.job_t = g_job_p.turn_deg;
+  t.job_d = g_job_p.drop_cm;
   t.bogie = g_steer_ok;
   t.bogie_deg = g_steer_ok ? deg(g_steer.angle()) : 0.0f;
   if (g_log && !web::log_paused()) {

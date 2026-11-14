@@ -45,11 +45,11 @@ def sent_words():
 def test_page_sends_only_commands_a_phone_may_use():
     words = sent_words()
     assert {"rc", "stop", "take", "release", "go", "turn", "square", "home", "obst", "spid", "lpid", "lgo",
-            "fork", "fhome"} <= words
+            "fork", "fhome", "job"} <= words
     allowed_cmds = set(re.findall(r"case Cmd::(k\w+):", WEBH.split("inline bool web_allowed")[1].split("default:")[0]))
     word_to_cmd = {"rc": "kRemote", "stop": "kStop", "go": "kGo", "turn": "kTurn", "square": "kSquare",
                    "home": "kHome", "obst": "kObstacle", "spid": "kSpeedPid", "lpid": "kLinePid", "lgo": "kLineGo",
-                   "fork": "kFork", "fhome": "kForkHome"}
+                   "fork": "kFork", "fhome": "kForkHome", "job": "kJob"}
     for w in words - {"take", "release"}:
         assert f'!strcmp(w, "{w}")' in CONSOLE, w                    # the console parser knows it
         assert word_to_cmd[w] in allowed_cmds, w                       # and a phone may send it
@@ -99,3 +99,19 @@ def test_forklift_card_matches_the_lift():
     assert '$("fmm").onchange = () => send("fork "' in JS  # one target on release, not a stream of commands
     assert '<div class="card" id="fk" hidden>' in HTML       # hidden until telemetry shows a lift or a bogie
     assert '"strim' not in JS                               # servo trim stays on the console
+    assert '"service' not in JS                             # service mode stays on the console (CP-F6)
+
+
+def test_job_controls_match_the_firmware():
+    """CP-F8: the Auto job's buttons send the console's job words, its fields use the job's limits."""
+    console = (SRC / "rover_console.h").read_text(encoding="utf-8")
+    subs = set(re.findall(r'data-job="(\w+)"', HTML))
+    assert subs == {"pause", "resume", "take", "stop"}
+    assert '{"pause", "resume", "stop", "take"}' in console
+    for name, lo, hi in (("ja", 10, 100), ("jt", -180, 180), ("jd", 0, 100)):
+        assert re.search(rf'id="{name}" min="{lo}" max="{hi}"', HTML), name
+    for name, default in (("ja", "kJobApproachCm"), ("jt", "kJobTurnDeg"), ("jd", "kJobDropCm")):
+        assert re.search(rf'id="{name}" [^>]*value="{const(default):.0f}"', HTML), name
+    job_h = (SRC / "rover_job.h").read_text(encoding="utf-8")
+    for st in ("warning", "running", "paused", "retriable", "taken over"):    # the page's active states are the job's
+        assert f'"{st}"' in job_h and f'"{st}"' in JS, st

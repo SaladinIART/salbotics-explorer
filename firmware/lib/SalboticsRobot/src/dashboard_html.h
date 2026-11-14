@@ -49,6 +49,7 @@ a{color:var(--accent)}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
 .chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--stop);border-color:var(--stop)}
 [hidden]{display:none!important}
+.jf{white-space:nowrap}.jf input{width:4.5em}
 </style>
 </head>
 <body>
@@ -74,6 +75,14 @@ a{color:var(--accent)}
     <div class="row"><button id="fhome">Home</button><button data-fork="0">Down</button><button data-fork="20">Carry</button><button data-fork="78">Top</button></div>
     <label class="sl">Height<input type="range" id="fmm" min="0" max="78" step="1" value="0"><span class="num" id="fmmv">0 mm</span></label>
     <div class="padinfo">Home first. Let go of the slider to send the height. STOP stops the lift too.</div></div>
+  <div id="fjob" hidden><h2 style="margin-top:12px">Auto job</h2>
+    <div class="row"><span class="chip" id="fopm">mode -</span><span class="chip" id="fjst">job -</span></div>
+    <div class="row num" style="margin:8px 0"><label class="jf">approach <input type="number" id="ja" min="10" max="100" value="45"> cm</label>
+      <label class="jf">turn <input type="number" id="jt" min="-180" max="180" value="90"> &deg;</label>
+      <label class="jf">drop <input type="number" id="jd" min="0" max="100" value="40"> cm</label></div>
+    <div class="row"><button id="jstart" class="primary">Start job</button><button data-job="pause">Pause</button>
+      <button data-job="resume">Resume</button><button data-job="take">Take over</button><button data-job="stop">Stop job</button></div>
+    <div class="padinfo">Pick up, carry, set down. It beeps, waits 2 s, pauses for obstacles. Touch the drive pad to take over.</div></div>
 </div>
 
 <div class="card">
@@ -122,7 +131,7 @@ a{color:var(--accent)}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-let ws = null, you = false, taken = false, lastNid = -1, gainsSet = false, drive = null, sendTimer = null;
+let ws = null, you = false, taken = false, lastNid = -1, gainsSet = false, jobSet = false, drive = null, sendTimer = null;
 const N = 200, hist = {rpm: [[], [], [], []], bat: [], line: [], tof: [[], [], []]}, trail = [];
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
@@ -162,7 +171,7 @@ function update(d) {
 function forklift(d) {
   const L = d.lift, b = d.bog;
   $("fk").hidden = !L && b == null;
-  $("flift").hidden = $("fctl").hidden = $("fst").hidden = $("floop").hidden = !L;
+  $("flift").hidden = $("fctl").hidden = $("fst").hidden = $("floop").hidden = $("fjob").hidden = !L;
   $("fbog").hidden = b == null;
   if (b != null) $("fbog").textContent = "bogie " + b.toFixed(0) + "°";
   if (!L) return;
@@ -176,8 +185,26 @@ function forklift(d) {
   $("fload").textContent = L.load ? "load yes" : "load no";
   $("fload").className = "chip" + (L.load ? " ok" : "");
   $("fhome").disabled = !you;
-  document.querySelectorAll("[data-fork]").forEach(x => x.disabled = !you || !L.homed);
-  $("fmm").disabled = !you || !L.homed;
+  const auto = d.opm === "auto job";
+  document.querySelectorAll("[data-fork]").forEach(x => x.disabled = !you || !L.homed || auto);
+  $("fmm").disabled = !you || !L.homed || auto;
+  $("fhome").disabled = !you || auto;
+  job(d.job, d.opm);
+}
+// Auto job (CP-F8): start with the three settings; pause, resume, take over, stop as the job's state allows.
+const ACTIVE = ["warning", "running", "paused", "retriable", "taken over"];
+function job(J, opm) {
+  $("fjob").hidden = !J;
+  if (!J) return;
+  $("fopm").textContent = "mode " + opm;
+  $("fjst").textContent = J.st === "idle" ? "no job" : "job " + J.step + " (" + J.st + ")";
+  $("fjst").className = "chip" + (J.st === "failed" ? " bad" : J.st === "finished" ? " ok" : "");
+  if (!jobSet) { jobSet = true; $("ja").value = J.a; $("jt").value = J.t; $("jd").value = J.d; }
+  const act = ACTIVE.includes(J.st), can = {
+    pause: ["warning", "running", "paused"].includes(J.st), resume: ["paused", "retriable", "taken over"].includes(J.st),
+    take: ["warning", "running", "paused", "retriable"].includes(J.st), stop: act };
+  $("jstart").disabled = !you || act || opm !== "manual";
+  document.querySelectorAll("[data-job]").forEach(b => b.disabled = !you || !can[b.dataset.job]);
 }
 function setRange(id, v) { $(id).value = v; $(id + "v").textContent = (+v).toFixed(3); }
 ["skp", "ski", "lkp", "lki", "lkd"].forEach(id => $(id).oninput = () => $(id + "v").textContent = (+$(id).value).toFixed(3));
@@ -253,6 +280,8 @@ document.querySelectorAll("[data-fork]").forEach(b => b.onclick = () => {
   $("fmm").value = b.dataset.fork; $("fmmv").textContent = b.dataset.fork + " mm"; send("fork " + b.dataset.fork); });
 $("fmm").oninput = () => $("fmmv").textContent = $("fmm").value + " mm";
 $("fmm").onchange = () => send("fork " + $("fmm").value);   // on release: one target, not a stream
+$("jstart").onclick = () => send("job " + $("ja").value + " " + $("jt").value + " " + $("jd").value);
+document.querySelectorAll("[data-job]").forEach(b => b.onclick = () => send("job " + b.dataset.job));
 window.onresize = draw;
 fetch("/name").then(r => r.text()).then(t => { $("name").textContent = t; document.title = t; }).catch(() => {});
 connect();

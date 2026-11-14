@@ -82,6 +82,7 @@ inline bool web_allowed(Cmd c) {
     case Cmd::kStop: case Cmd::kRemote: case Cmd::kGo: case Cmd::kTurn: case Cmd::kSquare: case Cmd::kHome:
     case Cmd::kZero: case Cmd::kObstacle: case Cmd::kSpeedPid: case Cmd::kLinePid: case Cmd::kLineGo:
     case Cmd::kLineCal: case Cmd::kResume: case Cmd::kVelocity: case Cmd::kFork: case Cmd::kForkHome:
+    case Cmd::kJob:                     // CP-F8: start, pause, resume, stop, take over the Auto job
       return true;
     default:
       return false;
@@ -119,6 +120,11 @@ struct Telemetry {
   bool bogie = false;
   float bogie_deg = 0.0f;
   const char* op_mode = "manual";   // CP-F6: who is in charge (op_mode_name)
+  // CP-F8: the Auto job for the phone's Forklift card. JSON "job": null without a lift.
+  bool job = false;
+  const char* job_step = "-";       // job_step_name
+  const char* job_state = "idle";   // job_state_name
+  float job_a = 0.0f, job_t = 0.0f, job_d = 0.0f;   // the saved settings: approach cm, turn deg, drop cm
 };
 
 namespace detail {
@@ -194,6 +200,22 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
   memcpy(p, ",\"opm\":", 7);
   p += 7;
   detail::json_str(p, end, t.op_mode);
+  if (t.job) {
+    n = snprintf(p, end - p, ",\"job\":{\"a\":%.0f,\"t\":%.0f,\"d\":%.0f,\"step\":", t.job_a, t.job_t, t.job_d);
+    if (n < 0 || n >= end - p) return 0;
+    p += n;
+    detail::json_str(p, end, t.job_step);
+    if (end - p < 8) return 0;
+    memcpy(p, ",\"st\":", 6);
+    p += 6;
+    detail::json_str(p, end, t.job_state);
+    if (end - p < 2) return 0;
+    *p++ = '}';
+  } else {
+    n = snprintf(p, end - p, ",\"job\":null");
+    if (n < 0 || n >= end - p) return 0;
+    p += n;
+  }
   if (end - p < 2) return 0;
   *p++ = '}';
   *p = '\0';
