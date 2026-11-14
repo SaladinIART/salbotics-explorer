@@ -1096,3 +1096,106 @@ Resume job hands it back.
 | CP-F8 | Phone job controls | sonnet-5-5 medium | 50k |
 | CP-F9 | Forklift modes tutorials | sonnet-5-5 medium | 70k |
 | | **Total** | | **about 330k** |
+
+## Off-road pack O (2026-11-14): pivoting front axle for uneven ground (CP-O1..O7)
+
+Owner (grill, 2026-11-14): **terrain** campus outdoors: short grass, paving, gravel, kerbs up to about 40 mm, slopes
+to 20 deg. **Mechanism:** a pivoting front axle (tractor / beam-axle style): the two front motors on a steel beam that
+rocks about one long bolt, so all four wheels keep the ground; no springs. **Product:** an **off-road pack** for the
+Starter / FYP Pro body (not combined with the line follower or the forklift). **Wheels:** 100 mm off-road tyres
+(about 32 mm clearance). **Motors:** if the sums show the 170 rpm JGA25-370 too weak, the pack swaps to a lower-rpm
+gearbox variant (same body, mount, encoder; firmware motor-type setting). **Protection:** a dry-weather deck cover,
+no IP rating, "dry ground only". **Firmware:** saved chassis setting (wheel size, motor type), IMU tilt warning and
+stop, and wheel-slip warnings. **Price:** costed first, Claude proposes a price that meets the [removed] rule, the owner
+approves before it is used anywhere. **Teaching:** manual chapter 7, FYP experiments 9 and 10, BUILD_LOG rows, the
+product page and 3D viewer. Claude's defaults (CP-O1 sums confirm or change them): axle swing about +/-15 deg on
+stops; tilt warning 20 deg, stop 30 deg; cover of 1 mm steel on the existing deck columns with slots for the
+switches, USB and laser beams.
+
+### CP-O1: Decision and off-road sums
+- Goal: D-026 recorded and the numbers that size the pack: torque, motor, swing, clearance and tilt limits.
+- Acceptance criteria:
+  - D-026 in `docs/DECISIONS.md`.
+  - `sim/offroad_check.py` + `sim/out/offroad_check.json`: step climbing (40 mm, 4WD) and 20 deg slope torque on grass
+    (rolling resistance labelled Assumption); 170 rpm motor enough or the gearbox variant (Supplier-published);
+    swing angle, ground clearance, tilt warning and stop angles from the centre of mass.
+  - Tests in `base_station/tests/`.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-O2: CAD: pivot axle, wheels and cover
+- Goal: buildable steel parts for the off-road pack.
+- Acceptance criteria:
+  - FreeCAD: pivot beam, front motor brackets on the beam, pivot bolt with a bushing, swing stops, 100 mm wheels and
+    hubs, deck cover; parts map for the manual.
+  - Clearances checked at full swing (wheels against the body, cables); DXF + STEP for the steel quote.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-O3: Firmware: chassis setting, tilt and slip
+- Goal: the robot drives correctly on 100 mm wheels and warns before it rolls or slips.
+- Acceptance criteria:
+  - Console `chassis std|offroad` (saved): wheel diameter, counts per turn and speed per volt by motor type.
+  - IMU accelerometer tilt: warning and stop at the CP-O1 angles (FYP Pro).
+  - Slip detection: wheel speeds against the gyro turn rate and against each other.
+  - Telemetry, `log.csv` and the phone show them; host tests; ESP32 build.
+- Recommended model: opus-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-O4: Parts, costing and price proposal
+- Goal: the pack's parts list and a price the owner approves.
+- Acceptance criteria:
+  - `bom.csv`, `kit_bom.csv`, order list rows (links, Supplier-published prices with dates).
+  - Cost at 1, 10 and 50 kits; a proposed price meeting the [removed] rule, put to the owner before it is used.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 50k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-O5: Manual chapter 7 "Off-road pack"
+- Goal: students build and test the pack.
+- Acceptance criteria:
+  - Why (the pivoting axle), parts, build steps with CAD pictures, the chassis setting, tests on a 40 mm step and a
+    20 deg slope, fault cards.
+  - BUILD_LOG rows; `test_rover_manual.py` checks commands, messages and numbers.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-O6: FYP experiments 9 and 10
+- Goal: two off-road experiments with predictions.
+- Acceptance criteria:
+  - Experiment 9: step height and slope, axle free against locked; experiment 10: wheel slip on grass and gravel.
+  - Predictions from the CP-O1 sums; `test_fyp_guide.py` updated.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 50k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-O7: Product page and 3D viewer
+- Goal: customers see the off-road pack.
+- Acceptance criteria:
+  - [removed: business detail]
+  - Site tests pass; checked in the browser.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-O1 | Decision and off-road sums | opus-5-5 medium | 60k |
+| CP-O2 | CAD: pivot axle, wheels and cover | sonnet-5-5 high | 100k |
+| CP-O3 | Firmware: chassis setting, tilt and slip | opus-5-5 high | 90k |
+| CP-O4 | Parts, costing and price proposal | sonnet-5-5 medium | 50k |
+| CP-O5 | Manual chapter 7 "Off-road pack" | sonnet-5-5 medium | 70k |
+| CP-O6 | FYP experiments 9 and 10 | sonnet-5-5 medium | 50k |
+| CP-O7 | Product page and 3D viewer | sonnet-5-5 high | 80k |
+| | **Total** | | **about 500k** |
