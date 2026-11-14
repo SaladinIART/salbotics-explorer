@@ -250,6 +250,30 @@ Logic in `rover_modes.h` (host tests `firmware/test/test_rover_modes`). Five mod
 phones as the note (any key still stops a move). The mode is in `status` (`| mode manual`), the telemetry
 (`"opm"`), `log.csv` (`op_mode`) and the ROS 2 bridge (`Telemetry.op_mode`).
 
+## Forklift Auto job (CP-F7)
+
+Logic in `rover_job.h` (host tests `firmware/test/test_rover_job`: a simulated robot runs whole jobs). A step chain
+with the VDA 5050 job states (study `study/FORKLIFT_MODES.md`, owner 2026-11-14):
+
+`home` (if not homed) -> `lower` (forks 0) -> `approach` (up to the approach distance at 25 %, creeping near the
+box; stops when `load yes`) -> `lift` (to Carry, 20 mm; the box must still read `load yes`) -> `back out` (15 cm)
+-> `turn` -> `carry` (drop distance) -> `drop` (forks 0) -> `withdraw` (20 cm back; `load no`) -> done.
+
+- **Start:** `job` (saved settings) or `job <approach cm> <turn deg> <drop cm>` (10-100, -180..180, 0-100; saved).
+  Needs the forklift, the motors on and the robot standing; the mode goes to **auto job** (phones, ROS 2,
+  sketches and the console's moves are refused). A beep and 2 s before the first move (start warning).
+- **Obstacle** (a side laser, forward steps): **paused**, wheels stopped; it carries on (beep, 2 s) once the way has
+  been clear for 3 s, from where it stopped. Still blocked after 30 s: **retriable**, waits for `job resume`.
+- **Person:** `job pause` (retriable: waits for `job resume`); `job take` or touching the phone's drive pad:
+  **taken over** (mode taken over, the person drives); `job resume` (robot standing) restarts the current step from
+  where the robot now is. `job stop`, Enter, STOP on a phone, or any stop with a reason (battery, servo board) ends
+  it (**stopped**). The driving phone disconnecting pauses it (retriable).
+- **Checks with the lasers:** no box by the end of the approach, the box gone after the lift or during the carry,
+  or still on the forks after the withdraw: **failed** + 3 beeps. Without the lasers the job runs open-loop (the
+  approach drives the whole distance) and says so at the start.
+- While the job runs, `job ...`, `status`, `help`, `laser`, `watch` and `pose` do not count as "any key stops";
+  `status` adds `| job carry (running)`. Every change prints `Job: <note> (step ..., state)` and reaches the phones.
+
 ## Forklift lift and load (CP-S7)
 
 Logic in `rover_lift.h` (host tests `firmware/test/test_rover_lift`, 15 tests). The H-bridge (MX1508 / DRV8833

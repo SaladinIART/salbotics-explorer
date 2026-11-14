@@ -102,6 +102,8 @@ with the forks above 10 mm, the lift's average voltage is capped at 6 V, the lim
 it, and `fhome` homes just above the bottom switch (owner, 2026-11-14).
 Safety locks since CP-F5 (owner, 2026-11-14): lift only when stopped (moves wait for the lift), 50 % top speed
 above the 20 mm Carry height, and a 0.14 m/s creep while the front laser reads under 300 mm (`FIRMWARE.md`).
+Modes (CP-F6: start-up, manual, auto job, taken over, service) and the Auto job (CP-F7: `job`, a pick-and-drop step
+chain that pauses for obstacles and can be taken over) are in `FIRMWARE.md`.
 Control modes (manual, automatic job, takeover, service) and the interlocks real forklifts and AGVs use: study
 [`study/FORKLIFT_MODES.md`](study/FORKLIFT_MODES.md) (CP-F4), to be decided before CP-F5.
 

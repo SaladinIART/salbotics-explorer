@@ -130,6 +130,17 @@ constexpr float kRaisedSpeedFactor = 0.5f;      // owner: 50 % of top speed abov
 constexpr float kCreepMps = 0.14f;              // Calculated from Assumptions (1:5 scale of 0.3 m/s); check at CP-9
 constexpr uint16_t kCreepZoneMm = 300;          // owner default: creep while the front laser reads under this
 constexpr uint32_t kLiftWaitStopMs = 3000;      // a sketch's liftTo() waits this long for the wheels to stop
+// Auto job (CP-F7, owner 2026-11-14): settings from the phone or `job <approach> <turn> <drop>`, saved on the robot.
+constexpr float kJobApproachCm = 45.0f;         // default: furthest it drives looking for the box
+constexpr float kJobTurnDeg = 90.0f;            // default: turn after backing out, + = left
+constexpr float kJobDropCm = 40.0f;             // default: drive this far to the drop-off
+constexpr float kJobBackOutCm = 15.0f;          // back out with the box before turning
+constexpr float kJobWithdrawCm = 20.0f;         // back away from the set-down box
+constexpr float kJobApproachPct = 25.0f;        // approach speed (the creep cap slows it further near the box)
+constexpr float kJobSpeedPct = 30.0f;           // other job moves
+constexpr uint32_t kJobWarnMs = 2000;           // start warning: beep, then 2 s before the first move (AGV practice)
+constexpr uint32_t kJobClearMs = 3000;          // paused for an obstacle: carry on once clear this long
+constexpr uint32_t kJobRetriableMs = 30000;     // still blocked after this: wait for a person (job resume)
 constexpr float kForkRaisedMm = 10.0f;           // above this, normal stops ramp down instead of braking at once
 constexpr uint16_t kForkLoadMm = 90;             // front laser on the carriage: a box on the 80 mm forks reads closer
 constexpr uint32_t kForkLoadSteadyMs = 500;      // the reading must stay on one side this long to change the state

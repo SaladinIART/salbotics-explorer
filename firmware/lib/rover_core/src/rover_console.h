@@ -42,6 +42,7 @@ enum class Cmd : uint8_t {
   kForkHome,  // fhome                 forklift: find the bottom switch, then home just above it
   kServoTrim, // strim [us] [sign]     forklift steering: show or set the servo centre and direction (saved)
   kService,   // service [off]         service mode on the stand: self-test, cal, motor, strim (CP-F6)
+  kJob,       // job [cm deg cm] | job pause|resume|stop|take   forklift Auto job (CP-F7)
   kUnknown,
   kBadArgs,
 };
@@ -65,6 +66,7 @@ struct Command {
   float a = 0.0f;  // speed % or motor %, or turns for cal
   float b = 0.0f;  // turn %
   float c = 0.0f;  // third number (lpid kd)
+  float d = 0.0f;  // fourth number (job drop cm)
   uint32_t ms = 0;
   char text[33] = {};  // wifi pass: the new password, case kept
 };
@@ -75,6 +77,11 @@ inline const char* help_text() {
          "  watch                     status 5 times a second (again to turn off)\n"
          "  service                   service mode, robot on its stand: test, cal, motor, strim work\n"
          "  service off               back to manual: phones and programs may drive again\n"
+         "Forklift Auto job:\n"
+         "  job                       start the pick-and-drop job with the saved settings\n"
+         "  job <cm> <deg> <cm>       approach 10..100 cm, turn -180..180 deg, drop 0..100 cm: save and start\n"
+         "  job pause|resume|stop     pause (waits for resume), carry on, end the job\n"
+         "  job take                  take over: you drive, the job waits for job resume\n"
          "  test                      self-test (service mode): wheels off the ground\n"
          "  drive <speed> <turn> [ms] drive, -100..100 %, default 1000 ms, max 5000 ms\n"
          "  motor <fl|rl|fr|rr> <percent> [ms]   one motor only\n"
@@ -253,6 +260,23 @@ inline Command parse_command(const char* line) {
       return bad();
     if (nt == 3 && (!detail::parse_float(tok[2], &c.b) || (c.b != 1.0f && c.b != -1.0f))) return bad();
     if (nt == 1) c.a = 0.0f;                               // show only
+  } else if (!strcmp(w, "job")) {
+    c.cmd = Cmd::kJob;                                     // a: 0 start, 1 pause, 2 resume, 3 stop, 4 take over
+    if (nt == 2) {
+      const char* const subs[] = {"pause", "resume", "stop", "take"};
+      c.a = -1.0f;
+      for (int i = 0; i < 4; ++i)
+        if (!strcmp(tok[1], subs[i])) c.a = (float)(i + 1);
+      if (c.a < 0.0f) return bad();
+    } else if (nt == 4) {                                  // job <approach cm> <turn deg> <drop cm>: save and start
+      if (!detail::parse_float(tok[1], &c.b) || !detail::parse_float(tok[2], &c.c) ||
+          !detail::parse_float(tok[3], &c.d) || c.b < 10.0f || c.b > 100.0f || fabsf(c.c) > 180.0f ||
+          c.d < 0.0f || c.d > 100.0f)
+        return bad();
+      c.ms = 1;                                            // new settings given
+    } else if (nt != 1) {
+      return bad();
+    }
   } else if (!strcmp(w, "service")) {
     c.cmd = Cmd::kService;
     if (nt > 2 || (nt == 2 && strcmp(tok[1], "off"))) return bad();

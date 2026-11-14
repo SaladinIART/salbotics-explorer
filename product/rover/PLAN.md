@@ -1036,8 +1036,18 @@ Resume job hands it back.
   - Host tests with a simulated robot: a full job, an obstacle pause, a lost load, a takeover and resume.
 - Recommended model: opus-5-5 high
 - Token estimate: about 90k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). `rover_job.h`: `Job` step chain HOME, LOWER, APPROACH, LIFT, BACK OUT, TURN, CARRY,
+  DROP, WITHDRAW; states warning, running, paused, retriable, taken over, finished, failed, stopped; one action per
+  scan (beep, home, lift, go, turn, stop) so the firmware stays in charge of the hardware; an obstacle pause
+  resumes the remaining distance, a takeover restarts the step. Console `job [cm deg cm]` (saved: `job_a`,
+  `job_t`, `job_d`), `job pause|resume|stop|take`. Firmware: `job_scan()` each scan, the move obstacle stop is left
+  to the job in auto mode, any stop with a reason ends the job, the driving phone leaving pauses it, the phone's
+  drive pad takes over; job commands and read-outs do not count as "any key stops". Host tests: `test_rover_job`
+  9 (full job with the exact action sequence, no box, obstacle pause and resume with the carry still 40 cm,
+  blocked 30 s, box falls off, takeover restarts the step, no lasers, settings and a person's pause, console); all
+  suites pass; ESP32 build ok. FIRMWARE.md "Forklift Auto job"; FORKLIFT.md. Phone controls are CP-F8, tutorials
+  CP-F9.
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-F8: Phone job controls
 - Goal: students start, pause, take over and resume an Auto job from the phone.

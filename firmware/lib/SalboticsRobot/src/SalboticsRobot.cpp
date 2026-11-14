@@ -35,6 +35,7 @@
 #include "rover_console.h"
 #include "rover_drive.h"
 #include "rover_line.h"
+#include "rover_job.h"
 #include "rover_modes.h"
 #include "rover_motion.h"
 #include "rover_selftest.h"
@@ -119,6 +120,8 @@ uint32_t g_servo_last_ms = 0;            // heartbeat: the board is written at l
 // Forklift lift (CP-S7): H-bridge on pack header GPIO 41 / 42 (sigma-delta outputs), limit loop on GPIO 47
 Lift g_lift;
 LoadSensor g_load;
+Job g_job;                              // CP-F7: the forklift Auto job (step chain)
+JobParams g_job_p;                      // its settings (saved: job_a, job_t, job_d)
 ModeMachine g_modes;                    // CP-F6: who is in charge (start-up, manual, auto job, taken over, service)
 LiftTravelInterlock g_ilock;            // CP-F5: lift only when stopped, moves wait for the lift
 TravelCaps g_caps;                      // CP-F5: this scan's speed caps (forks raised, creep near a load)
@@ -244,6 +247,10 @@ void write_motor(int w, float duty) {
 // Safe stop: outputs to 0 at once (MDD3A brakes), no ramp.
 void all_stop(const char* why) {
   if (why) g_ilock.clear();            // CP-F5: a stop with a reason also drops a waiting lift or move
+  if (why && g_job.active()) {         // CP-F7: STOP, battery, a lost servo board... end the job
+    g_job.stop(why);
+    g_modes.job_ended();
+  }
   if (g_plan.active() || g_square_left > 0) g_move_result = 3;
   g_sketch_drive = false;
   g_vel = false;
@@ -296,6 +303,8 @@ void print_status() {
                   digitalRead(kLiftLimitPin) == HIGH ? "OPEN" : "closed");
     if (any_tof()) Serial.printf(", load %s", g_load.load() ? "yes" : "no");
   }
+  if (g_job.active())
+    Serial.printf(" | job %s (%s)", job_step_name(g_job.step()), job_state_name(g_job.state()));
   Serial.printf(" | %.0f counts/turn | %s | mode %s\n", g_cpr,
                 g_test.running() ? "self-test" : (g_guard.allowed(millis()) ? "moving" : "idle"),
                 op_mode_name(g_modes.mode()));
@@ -699,7 +708,8 @@ void start_move(const Command& c) {
 
 // Closed-loop move: planner -> wheel speeds -> speed PID per wheel -> volts. Runs inside the scan.
 void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
-  if (g_obstacle_on && any_tof() && g_plan.moving_forward()) {
+  // In an Auto job the job pauses for obstacles itself (it sees the same lasers every scan)
+  if (g_obstacle_on && any_tof() && g_plan.moving_forward() && g_modes.mode() != OpMode::kAuto) {
     const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, g_lift.present());
     if (k >= 0) {
       char why[64];
@@ -787,11 +797,165 @@ void wifi_command(const Command& c) {
 
 void handle_line(const char* line);
 
+// ---------------- Forklift Auto job (CP-F7) ----------------
+// Stop the wheels and the lift without ending anything (a pause, a takeover, a job's own stop).
+void job_halt() {
+  all_stop(nullptr);
+  g_lift.stop();
+  lift_write(0);
+}
+
+JobInputs job_inputs(uint32_t now) {
+  JobInputs in;
+  in.now_ms = now;
+  in.x = g_odo.pose().x;
+  in.y = g_odo.pose().y;
+  in.th = g_odo.pose().th;
+  in.wheels_moving = wheels_moving(now);
+  in.move_active = g_plan.active();
+  in.move_result = g_move_result;
+  in.lift_homed = g_lift.homed();
+  in.lift_busy = g_lift.busy();
+  in.lift_fault = g_lift.state() == Lift::State::kFault;
+  in.lasers = any_tof();
+  in.load = any_tof() && g_load.load();
+  in.obstacle = g_obstacle_on && any_tof() && obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, true) >= 0;
+  in.motors_ok = motors_ok();
+  return in;
+}
+
+// Print and show the job's note once each time it changes.
+void job_report() {
+  static char last[96] = "";
+  if (!strcmp(last, g_job.note())) return;
+  snprintf(last, sizeof last, "%s", g_job.note());
+  Serial.printf("Job: %s (step %s, %s)\n", g_job.note(), job_step_name(g_job.step()), job_state_name(g_job.state()));
+  note("Job: %s", g_job.note());
+}
+
+void job_start_move(Cmd kind, float amount, float speed) {
+  Command c;
+  c.cmd = kind;
+  c.a = amount;
+  c.b = speed;
+  g_move_result = 1;
+  start_move(c);
+  if (!g_plan.active()) g_move_result = 3;
+}
+
+void job_scan(uint32_t now) {
+  if (!g_job.active() || g_job.state() == JobState::kTakenOver) return;
+  const JobAction a = g_job.step(job_inputs(now));
+  switch (a.kind) {
+    case JobAction::Kind::kBeep: beep(2, 100); break;
+    case JobAction::Kind::kHome: g_lift.home(now); break;
+    case JobAction::Kind::kLift: g_lift.move_to(a.amount, now); break;
+    case JobAction::Kind::kGo: job_start_move(Cmd::kGo, a.amount, a.speed); break;
+    case JobAction::Kind::kTurn: job_start_move(Cmd::kTurn, a.amount, a.speed); break;
+    case JobAction::Kind::kStop: job_halt(); break;
+    default: break;
+  }
+  job_report();
+  if (!g_job.active()) {               // finished, failed or stopped: back to manual
+    g_modes.job_ended();
+    if (g_job.state() == JobState::kFailed) beep(3, 150);
+  }
+}
+
+void job_command(const Command& c) {
+  const uint32_t now = millis();
+  switch ((int)c.a) {
+    case 0: {                          // start
+      if (!g_lift.present()) {
+        Serial.println("Job refused: the job needs the forklift pack (lift not found).");
+        note("Job refused: no forklift lift found.");
+        return;
+      }
+      if (!motors_ok()) {
+        Serial.printf("Job refused: motors off: %s\n", motors_off_why());
+        return;
+      }
+      JobParams p = g_job_p;
+      if (c.ms) {
+        p.approach_cm = c.b;
+        p.turn_deg = c.c;
+        p.drop_cm = c.d;
+      }
+      if (wheels_moving(now) || g_lift.busy()) {
+        Serial.println("Job refused: the robot is still moving: stop it first.");
+        note("Job refused: the robot is still moving.");
+        return;
+      }
+      if (!g_modes.start_job()) {
+        Serial.printf("Job refused: %s.\n", g_modes.why());
+        note("Job refused: %s.", g_modes.why());
+        return;
+      }
+      if (!g_job.start(p, job_inputs(now))) {
+        g_modes.job_ended();
+        Serial.printf("Job refused: %s.\n", g_job.note());
+        return;
+      }
+      if (c.ms) {
+        g_job_p = p;
+        g_prefs.putFloat("job_a", p.approach_cm);
+        g_prefs.putFloat("job_t", p.turn_deg);
+        g_prefs.putFloat("job_d", p.drop_cm);
+      }
+      Serial.printf("JOB: approach up to %.0f cm, turn %.0f deg, drop %.0f cm. Enter stops; job pause / job take.\n",
+                    p.approach_cm, p.turn_deg, p.drop_cm);
+      job_report();
+      break;
+    }
+    case 1:                            // pause by a person
+      if (g_job.pause("paused by a person: job resume carries on")) job_halt();
+      else Serial.println("No job to pause.");
+      job_report();
+      break;
+    case 2:                            // resume (also after a takeover)
+      if (g_modes.mode() == OpMode::kTakenOver) {
+        if (wheels_moving(now)) {
+          Serial.println("Job resume refused: stop driving first.");
+          return;
+        }
+        g_modes.resume_job();
+      }
+      if (!g_job.resume(job_inputs(now))) Serial.println("No paused job to resume.");
+      job_report();
+      break;
+    case 3:                            // stop
+      if (g_job.active()) {
+        g_job.stop("stopped by a person");
+        job_halt();
+        g_modes.job_ended();
+        job_report();
+      } else {
+        Serial.println("No job running.");
+      }
+      break;
+    case 4:                            // take over
+      if (g_modes.take_over() && g_job.take_over()) {
+        job_halt();
+        job_report();
+      } else {
+        Serial.println("No job to take over.");
+      }
+      break;
+  }
+}
+
+
 // A line from a phone. "take" / "release" ask for or give up control; "stop" works from every phone; everything
 // else only from the phone that drives, and only commands that are safe without the bench (web_allowed).
 void handle_phone(const web::Incoming& m) {
   if (m.closed) {
-    if (g_driver.closed(m.fd) &&
+    const bool was_driver = g_driver.closed(m.fd);
+    if (was_driver && g_job.active()) {  // CP-F7: the driving phone left: the job waits for a person
+      g_job.pause("the driving phone left: job resume carries on");
+      job_halt();
+      return;
+    }
+    if (was_driver &&
         (g_guard.allowed(millis()) || g_plan.active() || g_line_mode != LineMode::kOff || g_lift.busy())) {
       g_line_mode = LineMode::kOff;
       g_follow.stop();
@@ -822,6 +986,11 @@ void handle_phone(const web::Incoming& m) {
     return;
   }
   if (!g_driver.may_drive(m.fd) || !web_allowed(c.cmd)) return;
+  if (c.cmd == Cmd::kRemote && g_modes.mode() == OpMode::kAuto && g_modes.take_over()) {   // CP-F7: the pad
+    g_job.take_over();                 // touched during a job: the person drives, the job waits
+    job_halt();
+    note("Job taken over: you drive. Resume job hands it back.");
+  }
   if ((is_motion_cmd(c.cmd) || is_lift_cmd(c.cmd)) && !g_modes.remote_may_move()) {   // CP-F6
     note("Refused: %s.", g_modes.why());
     return;
@@ -956,17 +1125,22 @@ void handle_line(const char* line) {
       return;
     }
   }
-  if (g_test.running() || g_test_at) {  // any key cancels the self-test
+  // CP-F7: during a job, the job commands and the read-outs do not count as "any key stops"
+  const Cmd jc = parse_command(line).cmd;
+  const bool keep = (g_modes.mode() == OpMode::kAuto || g_modes.mode() == OpMode::kTakenOver) &&
+                    (jc == Cmd::kJob || jc == Cmd::kStatus || jc == Cmd::kHelp || jc == Cmd::kLaser ||
+                     jc == Cmd::kWatch || jc == Cmd::kPose);
+  if (!keep && (g_test.running() || g_test_at)) {  // any key cancels the self-test
     g_test.abort();
     g_test_at = 0;
     all_stop("self-test cancelled");
     return;
   }
-  if (g_line_mode != LineMode::kOff) {  // any key stops line following or calibration
+  if (!keep && g_line_mode != LineMode::kOff) {  // any key stops line following or calibration
     line_stop("line mode stopped");
     return;
   }
-  if (g_plan.active()) {                // any key stops a go / turn / square
+  if (!keep && g_plan.active()) {                // any key stops a go / turn / square
     all_stop("move stopped");
     return;
   }
@@ -1077,6 +1251,9 @@ void handle_line(const char* line) {
         Serial.printf("Lift: forks to %.0f mm (about %.1f s)\n", c.a,
                       fabsf(c.a - g_lift.height_mm()) / kLiftMmPerS);
       }
+      break;
+    case Cmd::kJob:
+      job_command(c);
       break;
     case Cmd::kService:
       if (c.a > 0.0f) {
@@ -1351,6 +1528,7 @@ void scan(uint32_t now, float dt_s) {
       for (int w = 0; w < kWheels; ++w) volts[w] = 0.0f;
     if (const char* line = g_ilock.release(wheels_moving(now), g_lift.busy())) handle_line(line);
   }
+  job_scan(now);                       // CP-F7: the Auto job's step chain
   g_caps = travel_caps(g_lift.present(), g_lift.homed(), g_lift.height_mm(), any_tof(), g_tof_mm[2],
                        max_wheel_mps(), 2.0f * max_wheel_mps() / (kTrackM * kSkidTrackFactor));
 
@@ -1407,6 +1585,10 @@ void core_setup() {
   analogSetPinAttenuation(kBatteryPin, ADC_11db);
   g_prefs.begin("rover", false);
   g_cpr = g_prefs.getFloat("cpr", kDefaultCountsPerRev);
+  g_job_p.approach_cm = g_prefs.getFloat("job_a", kJobApproachCm);   // CP-F7: the Auto job's saved settings
+  g_job_p.turn_deg = g_prefs.getFloat("job_t", kJobTurnDeg);
+  g_job_p.drop_cm = g_prefs.getFloat("job_d", kJobDropCm);
+  if (!job_params_ok(g_job_p)) g_job_p = JobParams();
   SpeedGains sg;
   if (g_prefs.getBytes("spid", &sg, sizeof sg) == sizeof sg)
     for (WheelSpeedPid& p : g_pid) p.set_gains(sg);
