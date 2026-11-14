@@ -256,6 +256,14 @@ switches, normally closed and in series, are on GPIO 47 with the pull-up on.
 - **Load and obstacles (owner):** with the forklift, the front laser rides on the fork carriage and only senses the
   load: `load yes` once it reads under 90 mm for 0.5 s. The forward obstacle stop then uses the two 45 deg side
   lasers only, so the robot can drive up to a box (a thin post dead ahead between their beams is not seen).
+- **Safety locks (CP-F5, owner, from `study/FORKLIFT_MODES.md`):** lift only when stopped: a `fork` / `fhome`
+  while the wheels turn waits (`Lift waits: the robot is still moving ...`) and runs once every wheel is under
+  5 rpm; a move while the forks run waits (`Waiting for the lift: ...`; one of each is kept, the newest wins; a
+  stop with a reason drops both; a sketch's `liftTo()` waits up to 3 s for the wheels, then refuses). Above
+  20 mm (`kCarryMm`) top speed and turn rate are 50 % in every move (`go`, `turn`, `drive`, the phone pad, `vel`).
+  With the lift fitted and the front laser under 300 mm (a load ahead or on the forks: the front obstacle check is
+  blind) forward speed creeps at 0.14 m/s (`kCreepMps`, Calculated from Assumptions, check at CP-9). A capped `go`
+  does not time out (the planner counts progress-equivalent time).
 - `status` adds `| fork 42 mm, loop closed, load no`. Student library: `robot.hasLift()`, `robot.homeLift()`,
   `robot.liftTo(mm)`, `robot.forkHeight()`, `robot.hasLoad()`.
 - Bench checks (CP-9): `kLiftUpSign` (the forks must go down during `fhome`), `kLiftMmPerS` (time 78 mm), the

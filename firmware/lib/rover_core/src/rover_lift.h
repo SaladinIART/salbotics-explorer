@@ -9,6 +9,7 @@
 #pragma once
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "rover_config.h"
 
@@ -203,6 +204,78 @@ class LoadSensor {
   bool load_ = false, timing_ = false;
   uint32_t since_ms_ = 0;
 };
+
+// ---------------- Forklift safety locks (CP-F5) ----------------
+// OSHA: lift or lower only with the truck stopped. A lift command that arrives while the wheels turn waits until
+// they stand still; a move command that arrives while the lift runs waits until the forks stop. One of each is
+// kept (the newest wins, so a phone's 20-a-second rc lines do not pile up). A stop with a reason clears both.
+// PLC view: two one-deep request latches with permissives.
+class LiftTravelInterlock {
+ public:
+  static constexpr int kLineLen = 48;
+  // true when this request is new (the caller says "waiting" once, not 20 times a second)
+  bool queue_lift(const char* line) { return latch(lift_, &lift_pending_, line); }
+  bool queue_move(const char* line) { return latch(move_, &move_pending_, line); }
+  bool lift_pending() const { return lift_pending_; }
+  bool move_pending() const { return move_pending_; }
+  void clear() { lift_pending_ = move_pending_ = false; }
+  // Each scan: the queued line that may run now, or nullptr. The lift goes first once the wheels stand still;
+  // a move waits for the lift (queued or running) to finish.
+  const char* release(bool wheels_moving, bool lift_busy) {
+    if (lift_pending_ && !wheels_moving) {
+      lift_pending_ = false;
+      return copy(lift_);
+    }
+    if (move_pending_ && !lift_busy && !lift_pending_) {
+      move_pending_ = false;
+      return copy(move_);
+    }
+    return nullptr;
+  }
+
+ private:
+  static bool latch(char* buf, bool* pending, const char* line) {
+    const bool fresh = !*pending;
+    strncpy(buf, line, kLineLen - 1);
+    buf[kLineLen - 1] = '\0';
+    *pending = true;
+    return fresh;
+  }
+  const char* copy(const char* src) {
+    memcpy(out_, src, kLineLen);
+    return out_;
+  }
+  char lift_[kLineLen] = {}, move_[kLineLen] = {}, out_[kLineLen] = {};
+  bool lift_pending_ = false, move_pending_ = false;
+};
+
+// Travel caps (INFINITY = none). Above kCarryMm: half the top speed and turn rate, every direction (a raised load
+// stays on). With the forklift's front laser on the carriage reading under kCreepZoneMm (a load ahead or on the
+// forks: the front obstacle check is muted), forward speed creeps at kCreepMps.
+struct TravelCaps {
+  float v_mps = INFINITY;
+  float w_rads = INFINITY;
+  float fwd_mps = INFINITY;
+};
+inline TravelCaps travel_caps(bool lift_present, bool homed, float fork_mm, bool front_ok, uint16_t front_mm,
+                              float top_mps, float top_rads) {
+  TravelCaps c;
+  if (!lift_present) return c;
+  if (homed && fork_mm > kCarryMm) {
+    c.v_mps = kRaisedSpeedFactor * top_mps;
+    c.w_rads = kRaisedSpeedFactor * top_rads;
+  }
+  if (front_ok && front_mm < kCreepZoneMm) c.fwd_mps = kCreepMps;
+  return c;
+}
+// One factor for both v and w, so a curve keeps its radius while it slows down.
+inline float twist_cap_factor(float v, float w, const TravelCaps& c) {
+  float f = 1.0f;
+  if (fabsf(v) > c.v_mps) f = fminf(f, c.v_mps / fabsf(v));
+  if (fabsf(w) > c.w_rads) f = fminf(f, c.w_rads / fabsf(w));
+  if (v > c.fwd_mps) f = fminf(f, c.fwd_mps / v);
+  return f;
+}
 
 // Short state words for the phone and the ROS 2 bridge (CP-F1).
 inline const char* lift_state_name(Lift::State s) {

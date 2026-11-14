@@ -247,6 +247,9 @@ weight). Write your reading and explain the difference in your report.
 | Pull the GPIO47 wire off during `fork 78` | the lift stops, backs off for 2 s, then `Lift: the limit loop stays open: a switch wire is loose` and 3 beeps |
 | Motor running against a jammed carriage | the lift stops after its time-out: `Lift: the lift ran 12 s without arriving ...` |
 | Phone: **Take control**, **Home**, then **Carry** | the card shows `forks 20 mm`, `idle`, `loop closed`; the slider reads 20 mm |
+| `fork 60` typed during `drive 30 0 3000` | `Lift waits: the robot is still moving ...`; the forks rise only once the robot has stopped |
+| `go 50` with the forks at 60 mm | drives at half its usual speed: above 20 mm the top speed is 50 % |
+| `go 50` towards the box, forks down | within 300 mm of the box the robot creeps at about 0.14 m/s (Assumption: check it) |
 | `drive 40 0 1000` with the forks at 60 mm | the robot slows to a stop over about half a second at the end, not at once |
 | `laser`, forks empty, then the box on the forks | the front reading drops to the box and stays short; after 0.5 s `status` says `load yes` |
 | Drive up to the box with the forks down | the robot does not stop for it: with the forklift the front laser senses the load, and only the two 45 deg side lasers stop the robot (a thin post dead ahead between their beams is not seen) |
@@ -270,3 +273,6 @@ weight). Write your reading and explain the difference in your report.
 | `lift locked` at start | the forks were left on a switch, or a switch wire is loose | wind the forks off the switch by hand, check the loop (5.3), restart |
 | `fhome` ends with `the bottom switch was not reached` | the lift motor runs the wrong way (the forks went up), the switch is not wired, or the coupler slips | watch the forks during `fhome`; if they rise, swap the two lift motor wires at the H-bridge |
 | `Lift refused: lift not homed` | `fork` before `fhome`, or the lift was stopped while homing | type `fhome` |
+| `Lift waits: the robot is still moving` | a lift command while the wheels turn: the forklift rule is lift only when stopped | stop the robot (Enter, or let the move end); the forks then move by themselves |
+| `Waiting for the lift: ...` | a move while the forks run | wait: the move starts when the forks stop |
+| The robot crawls with a box on the forks | the front laser sees the box (under 300 mm), so the robot creeps at about 0.14 m/s: its front obstacle check is blind | expected (a real driverless truck slows down the same way); lower the box and drive away to go faster |

@@ -153,6 +153,27 @@ void test_stuck_wheel_times_out() {
   TEST_ASSERT_TRUE(t > 4000 && t < 7000);     // 2 x the 2.3 s plan + 2 s
 }
 
+void test_capped_move_does_not_time_out() {
+  // CP-F5: a forklift speed cap slows a move; the planner's time-out counts only progress-equivalent time.
+  MotionPlanner p;
+  Pose still;
+  p.go(50.0f, 50.0f, still, 0);
+  MotionPlanner::Output o;
+  uint32_t t = 0;
+  for (int i = 0; i < 300 && p.active(); ++i) {   // 6 s at a 0.25 factor: 1.5 s of progress-equivalent time
+    t += kTickMs;
+    o = p.step(still, kDt, t);
+    p.slowed(0.25f, kDt);
+  }
+  TEST_ASSERT_TRUE(p.active());                    // still waiting for the robot, not timed out at 6 s
+  p.go(50.0f, 50.0f, still, t);                    // a new move starts with no saved slow time
+  for (int i = 0; i < 1000 && p.active(); ++i) {
+    t += kTickMs;
+    o = p.step(still, kDt, t);
+  }
+  TEST_ASSERT_TRUE(o.result == MotionPlanner::Result::kTimeout);
+}
+
 void test_twist_to_wheels() {
   float l, r;
   twist_to_wheels(0.2f, 0.0f, &l, &r);
@@ -177,6 +198,7 @@ int main(int, char**) {
   RUN_TEST(test_square_drive_closes_with_the_gyro);
   RUN_TEST(test_square_without_gyro_turns_wrong);
   RUN_TEST(test_stuck_wheel_times_out);
+  RUN_TEST(test_capped_move_does_not_time_out);
   RUN_TEST(test_twist_to_wheels);
   return UNITY_END();
 }

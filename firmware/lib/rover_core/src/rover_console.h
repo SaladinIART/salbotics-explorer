@@ -45,6 +45,19 @@ enum class Cmd : uint8_t {
   kBadArgs,
 };
 
+// CP-F5: commands that move the wheels (they wait while the lift runs) and the lift commands (they wait until the
+// wheels stand still).
+inline bool is_motion_cmd(Cmd c) {
+  switch (c) {
+    case Cmd::kDrive: case Cmd::kMotor: case Cmd::kRemote: case Cmd::kLineCal: case Cmd::kLineGo: case Cmd::kGo:
+    case Cmd::kTurn: case Cmd::kSquare: case Cmd::kVelocity: case Cmd::kWheelStep: case Cmd::kTest:
+      return true;
+    default:
+      return false;
+  }
+}
+inline bool is_lift_cmd(Cmd c) { return c == Cmd::kFork || c == Cmd::kForkHome; }
+
 struct Command {
   Cmd cmd = Cmd::kUnknown;
   int wheel = -1;

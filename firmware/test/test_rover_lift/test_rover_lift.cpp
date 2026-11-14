@@ -173,6 +173,74 @@ void test_forklift_front_laser_does_not_stop_the_robot() {
   TEST_ASSERT_EQUAL_INT(0, obstacle_ahead(wall_left, 0.2f, true, true));       // side sensors still stop it
 }
 
+// --- CP-F5: forklift safety locks ---
+void test_lift_waits_until_the_wheels_stand_still() {
+  TEST_ASSERT_TRUE(is_lift_cmd(parse_command("fork 20").cmd) && is_lift_cmd(parse_command("fhome").cmd));
+  TEST_ASSERT_FALSE(is_lift_cmd(parse_command("go 50").cmd));
+  LiftTravelInterlock k;
+  TEST_ASSERT_TRUE(k.queue_lift("fork 20"));            // new: say "waiting" once
+  TEST_ASSERT_FALSE(k.queue_lift("fork 40"));           // already waiting: newest wins, no second message
+  TEST_ASSERT_NULL(k.release(true, false));             // wheels still turning: the lift waits
+  TEST_ASSERT_NULL(k.release(true, false));
+  TEST_ASSERT_EQUAL_STRING("fork 40", k.release(false, false));   // standing: the newest lift command runs
+  TEST_ASSERT_NULL(k.release(false, false));            // once
+  k.queue_lift("fhome");
+  k.clear();                                            // a stop with a reason drops it
+  TEST_ASSERT_NULL(k.release(false, false));
+  char longline[80];
+  memset(longline, 'x', sizeof longline);
+  longline[79] = '\0';
+  k.queue_lift(longline);                               // too long for the latch: cut, never overflows
+  TEST_ASSERT_EQUAL_INT(LiftTravelInterlock::kLineLen - 1, (int)strlen(k.release(false, false)));
+}
+
+void test_moves_wait_for_the_lift() {
+  const char* const moves[] = {"drive 50 0 1000", "rc 40 0", "go 50", "turn 90", "square 50", "vel 0.2 0",
+                               "lgo 40", "motor fl 50", "test", "wstep 100"};
+  for (const char* m : moves) TEST_ASSERT_TRUE_MESSAGE(is_motion_cmd(parse_command(m).cmd), m);
+  const char* const others[] = {"status", "", "laser", "fork 20", "strim", "help"};
+  for (const char* m : others) TEST_ASSERT_FALSE_MESSAGE(is_motion_cmd(parse_command(m).cmd), m);
+  LiftTravelInterlock k;
+  TEST_ASSERT_TRUE(k.queue_move("go 50"));
+  TEST_ASSERT_FALSE(k.queue_move("rc 40 0"));           // the phone's pad: 20 lines a second, one kept
+  TEST_ASSERT_NULL(k.release(false, true));             // lift still running
+  TEST_ASSERT_EQUAL_STRING("rc 40 0", k.release(false, false));
+  k.queue_lift("fork 20");                              // both waiting: the lift goes first once standing,
+  k.queue_move("go 30");                                // and the move waits for it
+  TEST_ASSERT_EQUAL_STRING("fork 20", k.release(false, false));
+  TEST_ASSERT_NULL(k.release(false, true));             // the lift now runs
+  TEST_ASSERT_EQUAL_STRING("go 30", k.release(false, false));
+}
+
+void test_speed_caps_with_raised_forks_and_near_a_load() {
+  const float top_v = 0.59f, top_w = 3.9f;
+  TravelCaps c = travel_caps(false, true, 60.0f, true, 50, top_v, top_w);   // no forklift: no caps at all
+  TEST_ASSERT_TRUE(isinf(c.v_mps) && isinf(c.w_rads) && isinf(c.fwd_mps));
+  c = travel_caps(true, true, kCarryMm, true, 900, top_v, top_w);           // at Carry: not yet capped
+  TEST_ASSERT_TRUE(isinf(c.v_mps));
+  c = travel_caps(true, false, 60.0f, true, 900, top_v, top_w);             // not homed: height unknown, no cap
+  TEST_ASSERT_TRUE(isinf(c.v_mps));
+  c = travel_caps(true, true, kCarryMm + 1.0f, true, 900, top_v, top_w);    // raised: half, every direction
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, kRaisedSpeedFactor * top_v, c.v_mps);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, kRaisedSpeedFactor * top_w, c.w_rads);
+  TEST_ASSERT_TRUE(isinf(c.fwd_mps));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.5f, twist_cap_factor(top_v, 0.0f, c));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.5f, twist_cap_factor(-top_v, 0.0f, c));   // backwards too
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.5f, twist_cap_factor(0.0f, top_w, c));    // turning on the spot too
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, twist_cap_factor(0.2f, 0.0f, c));              // slow already: unchanged
+  c = travel_caps(true, true, 0.0f, true, kCreepZoneMm - 1, top_v, top_w);     // a load ahead: creep forward
+  TEST_ASSERT_EQUAL_FLOAT(kCreepMps, c.fwd_mps);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, kCreepMps / 0.4f, twist_cap_factor(0.4f, 1.0f, c));   // w scaled too: same arc
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, twist_cap_factor(-0.4f, 0.0f, c));             // backing away: not capped
+  c = travel_caps(true, true, 0.0f, true, kCreepZoneMm, top_v, top_w);         // at the zone edge: clear
+  TEST_ASSERT_TRUE(isinf(c.fwd_mps));
+  c = travel_caps(true, true, 0.0f, false, 50, top_v, top_w);                  // no lasers: no creep cap
+  TEST_ASSERT_TRUE(isinf(c.fwd_mps));
+  c = travel_caps(true, true, 60.0f, true, 60, top_v, top_w);                  // raised with a box on the forks
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, kCreepMps / 0.5f, twist_cap_factor(0.5f, 0.0f, c));   // the tighter cap wins
+  TEST_ASSERT_TRUE(kCarryMm > kForkRaisedMm);                                  // Carry already ramps its stops
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_start_up_states);
@@ -190,5 +258,8 @@ int main(int, char**) {
   RUN_TEST(test_servo_trim_moves_the_centre_and_flips);
   RUN_TEST(test_console_parses_the_forklift_commands);
   RUN_TEST(test_forklift_front_laser_does_not_stop_the_robot);
+  RUN_TEST(test_lift_waits_until_the_wheels_stand_still);
+  RUN_TEST(test_moves_wait_for_the_lift);
+  RUN_TEST(test_speed_caps_with_raised_forks_and_near_a_load);
   return UNITY_END();
 }

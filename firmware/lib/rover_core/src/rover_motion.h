@@ -59,6 +59,11 @@ class MotionPlanner {
     plan_s_ = fabsf(rad(deg_)) / wmax_ + wmax_ / kTurnAccel;
   }
   void stop() { kind_ = Kind::kNone; }
+  // CP-F5: the caller ran this scan at `factor` of the planned speed (a forklift speed cap): the time-out only
+  // counts the progress-equivalent time, so a capped move does not time out.
+  void slowed(float factor, float dt_s) {
+    if (factor < 1.0f && factor >= 0.0f) slowed_s_ += dt_s * (1.0f - factor);
+  }
   Kind kind() const { return kind_; }
   bool active() const { return kind_ != Kind::kNone; }
   bool moving_forward() const { return kind_ == Kind::kGo && dist_ > 0.0f; }
@@ -66,7 +71,7 @@ class MotionPlanner {
   Output step(const Pose& p, float dt_s, uint32_t now_ms) {
     Output o;
     if (kind_ == Kind::kNone) return o;
-    if ((float)(now_ms - start_ms_) / 1000.0f > 2.0f * plan_s_ + 2.0f) {
+    if ((float)(now_ms - start_ms_) / 1000.0f - slowed_s_ > 2.0f * plan_s_ + 2.0f) {
       kind_ = Kind::kNone;
       o.result = Result::kTimeout;
       return o;
@@ -113,12 +118,14 @@ class MotionPlanner {
     kind_ = k;
     from_ = from;
     start_ms_ = now_ms;
+    slowed_s_ = 0.0f;
     cmd_ = 0.0f;
     last_th_ = from.th;
   }
   Kind kind_ = Kind::kNone;
   Pose from_;
   uint32_t start_ms_ = 0;
+  float slowed_s_ = 0.0f;   // CP-F5: time lost to a speed cap (see slowed())
   float dist_ = 0.0f, vmax_ = 0.0f, target_th_ = 0.0f, wmax_ = 0.0f, plan_s_ = 0.0f, cmd_ = 0.0f, last_th_ = 0.0f;
 };
 

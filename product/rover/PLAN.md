@@ -993,8 +993,17 @@ Resume job hands it back.
   - Host tests for each lock; ESP32 build; FIRMWARE.md, FORKLIFT.md rules, manual chapter 5 and BUILD_LOG checks.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). `rover_lift.h`: `LiftTravelInterlock` (one-deep lift and move latches, newest wins,
+  cleared by a stop with a reason), `travel_caps()` / `twist_cap_factor()` (one factor for v and w, so curves keep
+  their radius); `rover_console.h` `is_motion_cmd()` / `is_lift_cmd()`; `rover_motion.h` `slowed()` so a capped
+  move does not time out. Firmware: lift commands while the wheels turn wait (under 5 rpm = standing, the
+  self-test's `kStillRpm`), moves wait for the lift, the wheels hold while the forks run (a sketch's drive too),
+  `liftTo()` / `homeLift()` wait up to 3 s for the wheels then refuse; caps applied to `go` / `turn`, `vel`,
+  `drive` / `rc` (steered and skid); waiting messages reach the phones. Consequence noted for the owner: with the
+  lasers a box on the forks keeps the front laser under 300 mm, so the robot creeps while carrying (fault card
+  added). Host tests: lift 3 new, motion 1 new; all 212 pass; ESP32 build ok. Chapter 5 rows and fault cards,
+  `BUILD_LOG.md` rows, FIRMWARE.md, FORKLIFT.md; manual and dashboard tests check the numbers (315 Python pass).
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-F6: Mode machine and Service mode
 - Goal: the robot always knows who is in charge: Start-up, Manual, Auto job, Taken over or Service.

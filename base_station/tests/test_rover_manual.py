@@ -331,3 +331,11 @@ def test_build_log_firmware_defaults_and_sums():
     assert f"Calculated: {split['brownout_split']['sag_v']} V" in LOG
     assert f"about {base['motor_pack_avg_a']} A (Calculated, base robot)" in LOG
     assert f"{base['motor_pack_runtime_h']} h motor pack run time" in LOG
+
+
+def test_chapter_5_safety_locks_match_the_firmware():
+    """CP-F5: the lock messages and numbers in chapter 5 are the firmware's."""
+    for msg in ("Lift waits: the robot is still moving", "Waiting for the lift: "):
+        assert msg in MAIN and msg in CH[5], msg
+    assert f"above {const(CONFIG, 'kCarryMm'):.0f} mm the top speed is {const(CONFIG, 'kRaisedSpeedFactor') * 100:.0f} %" in CH[5]
+    assert f"within {const(CONFIG, 'kCreepZoneMm'):.0f} mm of the box the robot creeps at about {const(CONFIG, 'kCreepMps'):.2f} m/s" in CH[5]

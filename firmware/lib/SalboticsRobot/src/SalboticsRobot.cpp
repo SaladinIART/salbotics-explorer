@@ -118,6 +118,8 @@ uint32_t g_servo_last_ms = 0;            // heartbeat: the board is written at l
 // Forklift lift (CP-S7): H-bridge on pack header GPIO 41 / 42 (sigma-delta outputs), limit loop on GPIO 47
 Lift g_lift;
 LoadSensor g_load;
+LiftTravelInterlock g_ilock;            // CP-F5: lift only when stopped, moves wait for the lift
+TravelCaps g_caps;                      // CP-F5: this scan's speed caps (forks raised, creep near a load)
 const char* g_lift_note = "";
 bool g_imu_ok = false;
 float g_gyro = 0.0f;                   // bias-corrected yaw rate, rad/s
@@ -239,6 +241,7 @@ void write_motor(int w, float duty) {
 
 // Safe stop: outputs to 0 at once (MDD3A brakes), no ramp.
 void all_stop(const char* why) {
+  if (why) g_ilock.clear();            // CP-F5: a stop with a reason also drops a waiting lift or move
   if (g_plan.active() || g_square_left > 0) g_move_result = 3;
   g_sketch_drive = false;
   g_vel = false;
@@ -350,6 +353,17 @@ void ina_poll(uint32_t now) {
 }
 
 bool motors_ok() { return g_power.motors_allowed(); }
+
+// CP-F5: anything turning or about to turn the wheels (the lift waits for this to be false). A wheel under
+// kStillRpm (the self-test's "not turning", 5 rpm) counts as standing.
+bool wheels_moving(uint32_t now) {
+  if (g_guard.allowed(now) || g_plan.active() || g_vel || g_sketch_drive || g_wstep || g_test.running() || g_test_at ||
+      g_line_mode != LineMode::kOff)
+    return true;
+  for (int w = 0; w < kWheels; ++w)
+    if (fabsf(g_rpm[w]) > kStillRpm) return true;
+  return false;
+}
 
 // The motor PWM is scaled by the voltage of the pack that drives the motors
 float motor_volts() { return g_power.ina_present ? g_mbatt.volts() : g_batt.volts(); }
@@ -712,13 +726,22 @@ void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
       return;
     }
   }
+  float lm = o.left_mps, rm = o.right_mps;
+  {                                    // CP-F5: forklift speed caps; the planner's time-out allows for them
+    float v, w;
+    wheels_to_twist(lm, rm, &v, &w);
+    const float f = twist_cap_factor(v, w, g_caps);
+    lm *= f;
+    rm *= f;
+    g_plan.slowed(f, dt_s);
+  }
   if (g_steer_ok) {                    // forklift: the same move, driven on the steering geometry
     float v, w;
-    wheels_to_twist(o.left_mps, o.right_mps, &v, &w);
+    wheels_to_twist(lm, rm, &v, &w);
     steer_volts(v, w, dt_s, volts);
   } else {
     for (int w = 0; w < kWheels; ++w) {
-      const float target = mps_to_rpm(is_left(w) ? o.left_mps : o.right_mps);
+      const float target = mps_to_rpm(is_left(w) ? lm : rm);
       volts[w] = g_pid[w].step(target, g_rpm[w], dt_s);
     }
   }
@@ -779,6 +802,7 @@ void handle_phone(const web::Incoming& m) {
   }
   if (!strcmp(m.line, "release")) {
     if (g_driver.release(m.fd)) {
+      g_ilock.clear();                 // CP-F5: nothing queued by this phone runs after it let go
       if (g_guard.allowed(millis()) || g_plan.active() || g_lift.busy()) all_stop("phone released control");
       note("Control released.");
     }
@@ -895,6 +919,23 @@ void telemetry(uint32_t now) {
 }
 
 void handle_line(const char* line) {
+  if (g_lift.present()) {              // CP-F5: lift only when stopped; moves wait for the lift
+    const Cmd pre = parse_command(line).cmd;
+    if (is_lift_cmd(pre) && wheels_moving(millis())) {
+      if (g_ilock.queue_lift(line)) {
+        Serial.println("Lift waits: the robot is still moving (the forks start once the wheels stand still).");
+        note("Lift waits: the robot is still moving.");
+      }
+      return;
+    }
+    if (is_motion_cmd(pre) && (g_lift.busy() || g_ilock.lift_pending())) {
+      if (g_ilock.queue_move(line)) {
+        Serial.println("Waiting for the lift: that move starts when the forks stop.");
+        note("Waiting for the lift: the move starts when the forks stop.");
+      }
+      return;
+    }
+  }
   if (g_test.running() || g_test_at) {  // any key cancels the self-test
     g_test.abort();
     g_test_at = 0;
@@ -1186,11 +1227,12 @@ void scan(uint32_t now, float dt_s) {
           beep(2, 100);
         }
       }
+      const float f = twist_cap_factor(g_vel_v, g_vel_w, g_caps);   // CP-F5
       if (g_steer_ok) {
-        steer_volts(g_vel_v, g_vel_w, dt_s, move_v);
+        steer_volts(g_vel_v * f, g_vel_w * f, dt_s, move_v);
       } else {
         float l, r;
-        twist_to_wheels(g_vel_v, g_vel_w, &l, &r);
+        twist_to_wheels(g_vel_v * f, g_vel_w * f, &l, &r);
         for (int w = 0; w < kWheels; ++w) move_v[w] = g_pid[w].step(mps_to_rpm(is_left(w) ? l : r), g_rpm[w], dt_s);
       }
     }
@@ -1221,9 +1263,17 @@ void scan(uint32_t now, float dt_s) {
       float v, w;
       const float k = max_wheel_mps() / kMotorMaxVolts;
       wheels_to_twist(g_target_v[kFL] * k, g_target_v[kFR] * k, &v, &w);
-      steer_volts(v, w, dt_s, volts);
+      const float f = twist_cap_factor(v, w, g_caps);                // CP-F5
+      steer_volts(v * f, w * f, dt_s, volts);
     } else if (moving) {
       for (int w = 0; w < kWheels; ++w) volts[w] = closed && (g_plan.active() || g_vel) ? move_v[w] : g_target_v[w];
+      if (!closed) {                   // CP-F5: open-loop percent drive with a lift but no steering board
+        float v, tw;
+        const float k = max_wheel_mps() / kMotorMaxVolts;
+        wheels_to_twist(g_target_v[kFL] * k, g_target_v[kFR] * k, &v, &tw);
+        const float f = twist_cap_factor(v, tw, g_caps);
+        for (int w = 0; w < kWheels; ++w) volts[w] *= f;
+      }
     }
   }
 
@@ -1257,7 +1307,12 @@ void scan(uint32_t now, float dt_s) {
       if (g_lift.state() == Lift::State::kFault) beep(3, 150);
     }
     if (any_tof()) g_load.update(g_tof_mm[2], now);
+    if (g_lift.busy())                 // CP-F5: the wheels stand while the forks move (a sketch's drive() too)
+      for (int w = 0; w < kWheels; ++w) volts[w] = 0.0f;
+    if (const char* line = g_ilock.release(wheels_moving(now), g_lift.busy())) handle_line(line);
   }
+  g_caps = travel_caps(g_lift.present(), g_lift.homed(), g_lift.height_mm(), any_tof(), g_tof_mm[2],
+                       max_wheel_mps(), 2.0f * max_wheel_mps() / (kTrackM * kSkidTrackFactor));
 
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it
   for (int w = 0; w < kWheels; ++w) {
@@ -1490,13 +1545,27 @@ bool SalboticsRobot::hasSteering() const { return g_steer_ok; }
 bool SalboticsRobot::hasLift() const { return g_lift.present(); }
 bool SalboticsRobot::hasLoad() const { return g_lift.present() && any_tof() && g_load.load(); }
 float SalboticsRobot::forkHeight() const { return g_lift.homed() ? g_lift.height_mm() : NAN; }
+// CP-F5: a sketch's lift waits up to kLiftWaitStopMs for the wheels to stand still (stop() first).
+bool wait_wheels_still() {
+  const uint32_t t0 = millis();
+  while (wheels_moving(millis())) {
+    if (millis() - t0 > kLiftWaitStopMs) {
+      Serial.println("Lift refused: the robot is still moving (call robot.stop() first).");
+      note("Lift refused: the robot is still moving.");
+      return false;
+    }
+    robot.wait(1);
+  }
+  return true;
+}
+
 bool SalboticsRobot::homeLift() {
-  if (held() || !motors_ok() || !g_lift.home(millis())) return false;
+  if (held() || !motors_ok() || !wait_wheels_still() || !g_lift.home(millis())) return false;
   while (g_lift.busy()) wait(1);
   return g_lift.homed();
 }
 bool SalboticsRobot::liftTo(float mm) {
-  if (held() || !motors_ok() || !g_lift.move_to(mm, millis())) return false;
+  if (held() || !motors_ok() || !wait_wheels_still() || !g_lift.move_to(mm, millis())) return false;
   while (g_lift.busy()) wait(1);
   return g_lift.state() == Lift::State::kIdle;
 }

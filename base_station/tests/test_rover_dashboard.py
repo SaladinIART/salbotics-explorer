@@ -93,6 +93,7 @@ def test_forklift_card_matches_the_lift():
     presets = {b: float(mm) for mm, b in re.findall(r'data-fork="(\d+)">(\w+)<', HTML)}
     assert presets == {"Down": 0.0, "Carry": 20.0, "Top": top}
     assert presets["Carry"] > raised                     # carrying with a load: stops ramp down (FORKLIFT.md rule 1)
+    assert presets["Carry"] == const("kCarryMm")         # CP-F5: above Carry the speed cap starts
     assert re.search(rf'id="fmm" min="0" max="{top:.0f}"', HTML)
     assert f"L.h / {travel:.0f} * 100" in JS               # the bar is the full travel
     assert '$("fmm").onchange = () => send("fork "' in JS  # one target on release, not a stream of commands

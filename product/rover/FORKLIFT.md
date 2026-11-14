@@ -100,6 +100,8 @@ Rules 4 and 5 are in the firmware (CP-S4, `rover_steer.h`; see `FIRMWARE.md`, "F
 since CP-S7 (`rover_lift.h`; `FIRMWARE.md`, "Forklift lift and load"): normal stops ramp down over at most 0.5 s
 with the forks above 10 mm, the lift's average voltage is capped at 6 V, the limit loop and a 12 s time-out stop
 it, and `fhome` homes just above the bottom switch (owner, 2026-11-14).
+Safety locks since CP-F5 (owner, 2026-11-14): lift only when stopped (moves wait for the lift), 50 % top speed
+above the 20 mm Carry height, and a 0.14 m/s creep while the front laser reads under 300 mm (`FIRMWARE.md`).
 Control modes (manual, automatic job, takeover, service) and the interlocks real forklifts and AGVs use: study
 [`study/FORKLIFT_MODES.md`](study/FORKLIFT_MODES.md) (CP-F4), to be decided before CP-F5.
 

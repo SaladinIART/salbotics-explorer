@@ -169,6 +169,9 @@ Lift and load (manual 5.6):
 | Pull the GPIO47 wire off during `fork 78` | the lift stops, backs off for 2 s, then `Lift: the limit loop stays open: a switch wire is loose` and 3 beeps | | |
 | Motor running against a jammed carriage | the lift stops after its time-out: `Lift: the lift ran 12 s without arriving ...` | | |
 | Phone: **Take control**, **Home**, then **Carry** | the card shows `forks 20 mm`, `idle`, `loop closed`; the slider reads 20 mm | | |
+| `fork 60` typed during `drive 30 0 3000` | `Lift waits: the robot is still moving ...`; the forks rise only once the robot has stopped | | |
+| `go 50` with the forks at 60 mm | drives at half its usual speed: above 20 mm the top speed is 50 % | | |
+| `go 50` towards the box, forks down | within 300 mm of the box the robot creeps at about 0.14 m/s (Assumption: check it) | | |
 | `drive 40 0 1000` with the forks at 60 mm | the robot slows to a stop over about half a second at the end, not at once | | |
 | `laser`, forks empty, then the box on the forks | the front reading drops to the box and stays short; after 0.5 s `status` says `load yes` | empty ____ mm, box ____ mm | |
 | Drive up to the box with the forks down | the robot does not stop for it: with the forklift the front laser senses the load, and only the two 45 deg side lasers stop the robot (a thin post dead ahead between their beams is not seen) | | |

@@ -123,6 +123,13 @@ constexpr float kLiftTopMm = 80.0f;              // travel from home (just above
 constexpr float kLiftMaxTargetMm = 78.0f;        // `fork` targets stop 2 mm short of the top switch
 constexpr uint32_t kLiftTimeoutMs = 12000;       // stall guard: the motor's stall current is over the driver's rating
 constexpr uint32_t kLiftBackOffMs = 2000;        // backing off a switch must close the loop within this
+// Forklift safety locks (CP-F5, owner 2026-11-14 on study/FORKLIFT_MODES.md; OSHA: lift only when stopped, travel
+// with the load low; ISO 3691-4: slow when the front detection is muted).
+constexpr float kCarryMm = 20.0f;               // owner: the Carry height; above it travel is capped
+constexpr float kRaisedSpeedFactor = 0.5f;      // owner: 50 % of top speed above kCarryMm, every mode
+constexpr float kCreepMps = 0.14f;              // Calculated from Assumptions (1:5 scale of 0.3 m/s); check at CP-9
+constexpr uint16_t kCreepZoneMm = 300;          // owner default: creep while the front laser reads under this
+constexpr uint32_t kLiftWaitStopMs = 3000;      // a sketch's liftTo() waits this long for the wheels to stop
 constexpr float kForkRaisedMm = 10.0f;           // above this, normal stops ramp down instead of braking at once
 constexpr uint16_t kForkLoadMm = 90;             // front laser on the carriage: a box on the 80 mm forks reads closer
 constexpr uint32_t kForkLoadSteadyMs = 500;      // the reading must stay on one side this long to change the state
