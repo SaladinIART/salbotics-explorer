@@ -1,0 +1,101 @@
+{
+ "frame": "robot frame, tyres on the ground (base frame + 17.5 mm)",
+ "lift_mm": 17.5,
+ "overlaps_at_rest_mm3": {},
+ "overlaps_new_parts_mm3": {},
+ "overlaps_within_axle_mm3": {},
+ "swing": {
+  "largest_clash_free_deg": 11,
+  "first_clash": {
+   "deg": 12,
+   "clashes": {
+    "motor_FR/offroad_plate": 0.763,
+    "motor_FL/offroad_plate": 0.763
+   }
+  },
+  "stop_deg": 10,
+  "front_wheel_travel_mm": 18.6,
+  "_note": "Tested every 1 deg both ways against everything that does not rock."
+ },
+ "stop_bolts": {
+  "x_mm": 80.0,
+  "y_mm": 60.0,
+  "tip_z_base_mm": 58.6,
+  "below_deck_mm": 27.4
+ },
+ "stop_bolts_clear_at_rest": true,
+ "ground_clearance_mm": {
+  "lowest_body_part": 27.5,
+  "lowest_axle_part": 35.5,
+  "plate_underside": 31.5
+ },
+ "pivot_z_mm": 79.0,
+ "pivot_above_axle_mm": 29.0,
+ "deck_cover_top_mm": 140.7,
+ "width_mm": 254.0,
+ "length_mm": 250.0,
+ "windows_clear_holder_mm": 4.0,
+ "hanger_above_holder_mm": 12.5,
+ "flats": {
+  "axle_cradle": {
+   "flat_mm": [
+    216.7,
+    78.7
+   ],
+   "holes": 8,
+   "min_hole_to_bend_mm": 7.0,
+   "min_hole_to_edge_mm": 4.5,
+   "ok": true
+  },
+  "pivot_hanger": {
+   "flat_mm": [
+    57.8,
+    52.0
+   ],
+   "holes": 3,
+   "per_pack": 2,
+   "min_hole_to_bend_mm": 11.4,
+   "min_hole_to_edge_mm": 4.4,
+   "ok": true
+  },
+  "offroad_plate": {
+   "windows": [
+    [
+     58.0,
+     92.0
+    ],
+    [
+     16.0,
+     82.0
+    ]
+   ],
+   "narrowed_front": [
+    23.0,
+    74.0
+   ],
+   "holes_dropped": 16,
+   "min_hole_to_window_mm": 6.4,
+   "flat_mass_g": 651.9,
+   "ok": true
+  }
+ },
+ "mass_g": {
+  "offroad_plate": 653.7,
+  "axle_cradle": 110.6,
+  "hanger_rear": 47.8,
+  "hanger_front": 49.5,
+  "deck_cover": 413.3,
+  "pivot_bolt": 12.0,
+  "columns_extra": 33.1,
+  "bushings": 4.0,
+  "tyres_4": 300.0,
+  "total": 3176.4
+ },
+ "com_mm": [
+  0.9,
+  0.5,
+  72.8
+ ],
+ "_mass_note": "Base robot from rover_checks.json; the old plate, front brackets and wheels out; the deck and its electronics (spec mass, Assumption) 30 mm higher; new steel parts from the CAD volume; tyres Assumption 75 g each.",
+ "all_pass": true
+}

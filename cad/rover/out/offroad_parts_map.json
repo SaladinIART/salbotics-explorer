@@ -1,0 +1,82 @@
+{
+"offroad_plate": {
+"stage": 10,
+"kind": "Off-road bottom plate",
+"joint": null
+},
+"axle_cradle": {
+"stage": 10,
+"kind": "Axle cradle",
+"joint": null
+},
+"hanger_rear": {
+"stage": 10,
+"kind": "Pivot hanger",
+"joint": null
+},
+"hanger_front": {
+"stage": 10,
+"kind": "Pivot hanger",
+"joint": null
+},
+"pivot_bolt": {
+"stage": 10,
+"kind": "M6 pivot bolt",
+"joint": null
+},
+"deck_cover": {
+"stage": 10,
+"kind": "Deck cover",
+"joint": null
+},
+"bushing_rear": {
+"stage": 10,
+"kind": "Flanged bushing 6 x 8 x 6",
+"joint": null
+},
+"bushing_front": {
+"stage": 10,
+"kind": "Flanged bushing 6 x 8 x 6",
+"joint": null
+},
+"spacer_rear": {
+"stage": 10,
+"kind": "M6 spacer",
+"joint": null
+},
+"spacer_front": {
+"stage": 10,
+"kind": "M6 spacer",
+"joint": null
+},
+"stop_bolt_L": {
+"stage": 10,
+"kind": "M3 stop bolt",
+"joint": null
+},
+"stop_bolt_R": {
+"stage": 10,
+"kind": "M3 stop bolt",
+"joint": null
+},
+"tyre_FL": {
+"stage": 10,
+"kind": "100 mm tyre",
+"joint": null
+},
+"tyre_FR": {
+"stage": 10,
+"kind": "100 mm tyre",
+"joint": null
+},
+"tyre_RL": {
+"stage": 10,
+"kind": "100 mm tyre",
+"joint": null
+},
+"tyre_RR": {
+"stage": 10,
+"kind": "100 mm tyre",
+"joint": null
+}
+}

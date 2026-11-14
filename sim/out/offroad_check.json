@@ -14,8 +14,8 @@
       "label": "Owner: slopes to 20 deg"
     },
     "swing_deg": {
-      "value": 15.0,
-      "label": "Design default: axle swing +/-15 deg on stops"
+      "value": 10.0,
+      "label": "Calculated (CAD, cad/rover/out/offroad_checks.json): stop bolts 1 deg inside the largest clash-free swing"
     },
     "tilt_warn_deg": {
       "value": 20.0,
@@ -26,8 +26,8 @@
       "label": "Design default: tilt stop"
     },
     "pivot_height_mm": {
-      "value": 40.0,
-      "label": "Assumption: pivot bolt about 10 mm below the axle line (CP-O2 CAD sets it)"
+      "value": 79.0,
+      "label": "Calculated (CAD): pivot bolt above the ground"
     },
     "tyre_mass_g": {
       "value": 75.0,
@@ -82,58 +82,59 @@
     }
   },
   "mass": {
-    "total_g": 3147.8,
-    "com_x_mm": 2.5,
-    "com_z_mm": 56.3,
+    "total_g": 3176.4,
+    "com_x_mm": 0.9,
+    "com_z_mm": 72.8,
     "body_raised_mm": 17.5,
-    "base_robot_g": 2507.8
+    "base_robot_g": 2507.8,
+    "source": "CAD (cad/rover/out/offroad_checks.json)"
   },
   "max_step_mm": {
     "kerb_mu_0.8": {
       "front": 49.9,
-      "rear": 23.7,
-      "robot": 23.7
+      "rear": 22.0,
+      "robot": 22.0
     },
     "soft_tread_mu_1.0": {
       "front": 49.9,
-      "rear": 29.8,
-      "robot": 29.8
+      "rear": 27.4,
+      "robot": 27.4
     },
     "grass_mu_0.6": {
-      "front": 47.7,
-      "rear": 16.9,
-      "robot": 16.9
+      "front": 49.2,
+      "rear": 15.8,
+      "robot": 15.8
     },
     "wheel_sizes_mu_0.8": {
-      "85": 22.0,
-      "100": 23.7,
-      "120": 25.3,
-      "130": 25.9
+      "85": 21.8,
+      "100": 22.0,
+      "120": 25.1,
+      "130": 25.7
     },
     "target_straight_ok": false,
     "_note": "Driving straight at the step, all four wheels driving, quasi-static. The rear axle limits: once the front wheels are up, only their grip pulls the rear wheels over the edge. Bigger wheels hardly help it. Approaching at an angle (one wheel at a time, three pushing, the pivoting axle keeping them down) is not modelled: CP-9 measures it."
   },
   "loads": {
     "torque_per_wheel_nm": {
-      "slope_grass": 0.1683,
-      "point_turn_paving": 0.2316,
-      "point_turn_grass": 0.2123,
-      "kerb_front": 0.2146
+      "slope_grass": 0.1698,
+      "point_turn_paving": 0.2337,
+      "point_turn_grass": 0.2142,
+      "kerb_front": 0.2121
     },
     "worst_case": "point_turn_paving",
     "kerb_front": {
       "ok": true,
-      "edge_normal_n": 10.47,
-      "edge_traction_n": 8.38,
-      "ground_normal_n": 20.58,
-      "ground_traction_n": 8.58,
-      "torque_per_wheel_nm": 0.2146
+      "edge_normal_n": 10.35,
+      "edge_traction_n": 8.28,
+      "ground_normal_n": 20.98,
+      "ground_traction_n": 8.48,
+      "torque_per_wheel_nm": 0.2121
     },
     "kerb_rear": {
       "ok": false
     },
-    "required_stall_nm": 0.8338,
-    "required_stall_kgcm": 8.5
+    "required_stall_nm": 0.8413,
+    "required_stall_kgcm": 8.58
   },
   "gearbox": {
     "voltage_cap_v": 7.2,
@@ -144,7 +145,7 @@
         "stall_kgcm_6v": 5.0,
         "stall_kgcm_at_cap": 6.0,
         "top_speed_mps": 0.94,
-        "margin": 0.71,
+        "margin": 0.7,
         "ok": false,
         "counts_per_wheel_turn": 1540
       },
@@ -154,7 +155,7 @@
         "stall_kgcm_6v": 10.0,
         "stall_kgcm_at_cap": 12.0,
         "top_speed_mps": 0.41,
-        "margin": 1.41,
+        "margin": 1.4,
         "ok": true,
         "counts_per_wheel_turn": 3432
       }
@@ -165,29 +166,29 @@
       "stall_kgcm_6v": 10.0,
       "stall_kgcm_at_cap": 12.0,
       "top_speed_mps": 0.41,
-      "margin": 1.41,
+      "margin": 1.4,
       "ok": true,
       "counts_per_wheel_turn": 3432
     },
     "kit_motor_enough": false
   },
   "tipping": {
-    "side_pivoting_axle_deg": 53.6,
-    "side_rigid_axle_deg": 60.6,
-    "nose_down_deg": 52.2,
-    "nose_up_deg": 54.0,
-    "lowest_deg": 52.2,
+    "side_pivoting_axle_deg": 56.4,
+    "side_rigid_axle_deg": 53.9,
+    "nose_down_deg": 45.5,
+    "nose_up_deg": 46.2,
+    "lowest_deg": 45.5,
     "warn_deg": 20.0,
     "stop_deg": 30.0,
-    "stop_margin_deg": 22.2,
+    "stop_margin_deg": 15.5,
     "ok": true,
     "_note": "Static tipping on a smooth slope. The stop keeps at least 10 deg to the lowest tipping angle for bumps; the warning sits at the owner's slope target."
   },
   "geometry": {
     "plate_clearance_mm": 31.5,
     "bolt_head_clearance_mm": 27.5,
-    "front_wheel_travel_mm": 25.9,
-    "diagonal_articulation_mm": 51.8,
-    "_note": "Axle height in the body unchanged (the beam's pivot sits where the brackets were; CP-O2 checks). Bolt heads 4 mm below the plate, as today."
+    "front_wheel_travel_mm": 17.4,
+    "diagonal_articulation_mm": 34.7,
+    "_note": "Axle height in the body unchanged: the axle cradle holds the front motors where the brackets did (CP-O2). Bolt heads 4 mm below the plate, as today."
   }
 }

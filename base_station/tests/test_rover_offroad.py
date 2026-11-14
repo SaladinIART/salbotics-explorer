@@ -19,15 +19,14 @@ def test_output_is_current():
 
 def test_every_input_is_labelled():
     for key, (_, label) in O.ASSUMPTIONS.items():
-        assert label.split(":")[0].split(" until")[0].split(",")[0] in (
-            "Owner", "Design default", "Assumption", "Supplier-published"), key
+        assert label.startswith(("Owner", "Design default", "Assumption", "Supplier-published", "Calculated (CAD")), key
 
 
 def test_mass_and_centre_of_mass_rise_with_the_pack():
     m = RES["mass"]
     assert m["total_g"] > m["base_robot_g"] + 500
     assert m["body_raised_mm"] == (100 - 65) / 2
-    assert 45 < m["com_z_mm"] < 70
+    assert 45 < m["com_z_mm"] < 80                     # CP-O2: the 70 mm columns and the steel cover raise it
 
 
 def test_step_model_behaves():
@@ -55,19 +54,35 @@ def test_gearbox_choice():
 
 def test_tilt_limits_keep_their_margin():
     tp = RES["tipping"]
-    assert tp["side_pivoting_axle_deg"] < tp["side_rigid_axle_deg"]        # the triangle is less stable
+    assert tp["lowest_deg"] == min(tp["side_pivoting_axle_deg"], tp["side_rigid_axle_deg"], tp["nose_down_deg"],
+                                   tp["nose_up_deg"])                     # past the swing stop the body is rigid
     assert tp["warn_deg"] == O.a("slope_deg") and tp["ok"] and tp["stop_margin_deg"] >= 10
 
 
 def test_clearance_and_swing():
     g = RES["geometry"]
     assert g["plate_clearance_mm"] > 2 * 14                                  # about twice today's 14 mm
-    assert math.isclose(g["front_wheel_travel_mm"], round(100 * math.sin(math.radians(15)), 1))
+    assert math.isclose(g["front_wheel_travel_mm"], round(100 * math.sin(math.radians(O.a("swing_deg"))), 1))
+    assert O.a("swing_deg") == O.CADC["swing"]["stop_deg"]              # the CAD's stop, not the CP-O1 guess
+
+
+def test_cad_checks_pass_and_feed_the_sums():
+    """CP-O2: the off-road CAD (cad/rover/build_offroad.py) passes its own checks; the sums use its mass."""
+    c = O.CADC
+    assert c["all_pass"] and not c["overlaps_at_rest_mm3"] and not c["overlaps_within_axle_mm3"]
+    assert 8 <= c["swing"]["stop_deg"] < c["swing"]["largest_clash_free_deg"] <= 20
+    assert c["ground_clearance_mm"]["lowest_body_part"] >= 20 and c["windows_clear_holder_mm"] >= 2
+    assert all(f["ok"] for f in c["flats"].values())
+    assert RES["mass"]["total_g"] == c["mass_g"]["total"] and RES["mass"]["com_z_mm"] == c["com_mm"][2]
+    for dxf in ("offroad_plate_flat.dxf", "axle_cradle_flat.dxf", "pivot_hanger_flat.dxf"):
+        assert (ROOT / "cad" / "rover" / "out" / "quote" / dxf).exists(), dxf
 
 
 def test_decision_records_the_results():
     d = DECISIONS.split("## D-026")[1]
     assert "pivoting front axle" in d and "77 rpm 1:78" in d
     assert "**Kerb (owner, 2026-11-14, after CP-O1):**" in d and "about 25 mm straight on" in d   # the open point closed
-    assert f"about {RES['max_step_mm']['kerb_mu_0.8']['robot']:.0f} mm" in d
-    assert f"{RES['loads']['required_stall_kgcm']} kg·cm" in d
+    cp2 = d.split("**Amendment (2026-11-14, CP-O2")[1]                  # the CAD's numbers
+    assert f"about {RES['max_step_mm']['kerb_mu_0.8']['robot']:.0f} mm" in cp2
+    assert f"{RES['loads']['required_stall_kgcm']} kg·cm" in cp2
+    assert f"+/-{O.CADC['swing']['stop_deg']} deg" in cp2

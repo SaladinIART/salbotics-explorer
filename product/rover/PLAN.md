@@ -1142,8 +1142,20 @@ switches, USB and laser beams.
   - Clearances checked at full swing (wheels against the body, cables); DXF + STEP for the steel quote.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). Found first: the front motors sit on the plate under the deck (4 mm below, 11 mm
+  above), so the axle cannot rock in today's body. Owner: the pack brings its own plate and 70 mm deck columns
+  (D-026 amendment). `cad/rover/build_offroad.py`: off-road plate (windows under the front motors, central strip,
+  narrowed to +/-74 mm by the front tyres), one-piece axle cradle (motor holes as the brackets, ears with flanged
+  bushings), two pivot hangers from the deck grid, M6 pivot bolt and spacers, two M3 stop bolts, 100 mm tyres,
+  deck cover (1 mm steel, |y| <= 72 so the tyres can lean in). Checks: no overlaps at rest or inside the axle;
+  swing clear to 11 deg (the motors then meet the window edges), **stops at +/-10 deg** (front wheel travel
+  +/-18.6 mm); clearance 27.5 mm; windows 4 mm from the control holder, hangers 12.5 mm above it; flats pass
+  (hole-to-bend >= 6 mm, hole-to-edge >= 4 mm). Mass 3.18 kg, centre of mass 73 mm up. `sim/offroad_check.py` now
+  reads the CAD: 8.58 kg·cm per motor (77 rpm gearbox x1.4), steps 22 mm straight on, lowest tipping 45.5 deg
+  (stop 30 keeps 15.5). Outputs `offroad.FCStd/.step`, `offroad_checks.json`, `offroad_parts_map.json`, DXFs
+  `offroad_plate_flat`, `axle_cradle_flat`, `pivot_hanger_flat`. Tests: `test_cad_checks_pass_and_feed_the_sums`
+  and updated sums tests (9); 331 Python pass. Not looked at as a picture yet (CP-O5 draws the manual's pictures).
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-O3: Firmware: chassis setting, tilt and slip
 - Goal: the robot drives correctly on 100 mm wheels and warns before it rolls or slips.

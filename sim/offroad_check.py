@@ -28,6 +28,8 @@ import rover_sizing as RS  # noqa: E402
 
 SPEC = RS.SPEC
 OUT = ROOT / "sim" / "out"
+CAD = ROOT / "cad" / "rover" / "out" / "offroad_checks.json"   # CP-O2: once the CAD exists, its numbers win
+CADC = __import__("json").loads(CAD.read_text(encoding="utf-8")) if CAD.exists() else None
 G = 9.81
 KGCM = 1 / 0.0980665          # kg.cm per N.m
 
@@ -61,13 +63,26 @@ ASSUMPTIONS = {
 }
 
 
+if CADC:                                                # CP-O2 replaces the CP-O1 guesses with the CAD's own numbers
+    ASSUMPTIONS["swing_deg"] = (float(CADC["swing"]["stop_deg"]),
+                                "Calculated (CAD, cad/rover/out/offroad_checks.json): stop bolts 1 deg inside the "
+                                "largest clash-free swing")
+    ASSUMPTIONS["pivot_height_mm"] = (CADC["pivot_z_mm"], "Calculated (CAD): pivot bolt above the ground")
+
+
 def a(key: str):
     return ASSUMPTIONS[key][0]
 
 
 # ---------------------------------------------------------------- mass and centre of mass
 def mass_and_com() -> dict:
-    """The base robot from the CAD (rover_checks.json), raised by the bigger wheels, plus the pack's parts."""
+    """The base robot from the CAD (rover_checks.json), raised by the bigger wheels, plus the pack's parts. Once the
+    off-road CAD exists (CP-O2) its mass and centre of mass are used instead."""
+    if CADC and a("wheel_diameter_mm") == 100.0:
+        checks = json.loads((ROOT / "cad" / "rover" / "out" / "rover_checks.json").read_text(encoding="utf-8"))
+        return {"total_g": CADC["mass_g"]["total"], "com_x_mm": CADC["com_mm"][0], "com_z_mm": CADC["com_mm"][2],
+                "body_raised_mm": CADC["lift_mm"], "base_robot_g": checks["mass_g"]["robot_cad"],
+                "source": "CAD (cad/rover/out/offroad_checks.json)"}
     checks = json.loads((ROOT / "cad" / "rover" / "out" / "rover_checks.json").read_text(encoding="utf-8"))
     base_g = checks["mass_g"]["robot_cad"]
     x0, _, z0 = checks["com_mm"]                           # body centre frame, z from the ground (65 mm wheels)
@@ -82,7 +97,7 @@ def mass_and_com() -> dict:
     x = sum(p[0] * p[1] for p in parts) / m
     z = sum(p[0] * p[2] for p in parts) / m
     return {"total_g": round(m, 1), "com_x_mm": round(x, 1), "com_z_mm": round(z, 1), "body_raised_mm": lift,
-            "base_robot_g": base_g}
+            "base_robot_g": base_g, "source": "CP-O1 estimate (labelled Assumptions)"}
 
 
 # ---------------------------------------------------------------- climbing a step (2D statics, 4WD)
@@ -249,7 +264,7 @@ def tip_angles(mc: dict) -> dict:
     front_tip = math.degrees(math.atan((L - xc) / zc))   # facing downhill, tipping over the front wheels
     rear_tip = math.degrees(math.atan(xc / zc))          # facing uphill, tipping over the rear wheels
     del down
-    lowest = min(side_pivot, front_tip, rear_tip)
+    lowest = min(side_pivot, side_rigid, front_tip, rear_tip)   # past the swing stop the body is rigid again
     return {"side_pivoting_axle_deg": round(side_pivot, 1), "side_rigid_axle_deg": round(side_rigid, 1),
             "nose_down_deg": round(front_tip, 1), "nose_up_deg": round(rear_tip, 1), "lowest_deg": round(lowest, 1),
             "warn_deg": a("tilt_warn_deg"), "stop_deg": a("tilt_stop_deg"),
@@ -269,8 +284,8 @@ def geometry(mc: dict) -> dict:
             "bolt_head_clearance_mm": round(r - plate_below_axle - 4.0, 1),
             "front_wheel_travel_mm": round(travel, 1),
             "diagonal_articulation_mm": round(2 * travel, 1),
-            "_note": "Axle height in the body unchanged (the beam's pivot sits where the brackets were; CP-O2 checks). "
-                     "Bolt heads 4 mm below the plate, as today."}
+            "_note": "Axle height in the body unchanged: the axle cradle holds the front motors where the brackets did "
+                     "(CP-O2). Bolt heads 4 mm below the plate, as today."}
 
 
 def wheel_size_sweep(mc: dict) -> dict:
