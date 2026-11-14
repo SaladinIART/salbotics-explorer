@@ -191,15 +191,16 @@ resistance between the GPIO47 wire and GND at the pack end:
 2. Both switches on, USB cable in, console open. Expected line at start:
    `Forklift steering found (servo board on J14): bogie straight, the rear wheels steer.`
 3. Type `status`. Expected: `| bogie 0 deg` at the end of the line.
-4. **Trim the centre.** Look down from above: the bogie plate's sides must be parallel to the body's sides. If the
+4. **Trim the centre** (a service job: type `service` first, robot on its stand, then `service off` after step 5's
+   direction check is set). Look down from above: the bogie plate's sides must be parallel to the body's sides. If the
    bogie points a few degrees off, move the servo's centre with the console: `strim 1500` is the start (Assumption),
    about 11 us per degree (2000 us for 180 deg, Assumption), for example `strim 1520`. Repeat until it is straight.
    `strim` alone shows the setting; it is saved and kept after power-off. A longer pulse turns the bogie left.
 5. **Check the direction**, on the floor, hand on Enter: type `drive 0 30 1000` (in `drive`, a positive turn is to
    the right). The bogie must swing **anticlockwise seen from above** until its wheels point to the robot's left
    (`status`: about `bogie 90 deg`), and the body then pivots right about the middle of its front axle. If the bogie
-   swings the other way, the servo fights the motors and it judders: stop, and flip the direction with
-   `strim 1520 -1` (your centre, then -1).
+   swings the other way, the servo fights the motors and it judders: stop, type `service`, flip the direction
+   with `strim 1520 -1` (your centre, then -1), and `service off`.
 6. **Home the lift.** Expected line at start: `Forklift lift found (limit loop closed): type fhome before fork.`
    Type `fhome`: the forks run down until the bottom switch opens, then up until it closes again; the console says
    `Lift: forks homed (0 mm, just above the bottom switch)`. That is the forks' rest position: the loop reads closed

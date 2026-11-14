@@ -118,6 +118,7 @@ struct Telemetry {
   int8_t load = -1;                 // -1: no laser to tell; 0 / 1: a box on the forks
   bool bogie = false;
   float bogie_deg = 0.0f;
+  const char* op_mode = "manual";   // CP-F6: who is in charge (op_mode_name)
 };
 
 namespace detail {
@@ -189,6 +190,10 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
   else n = snprintf(p, end - p, ",\"bog\":null");
   if (n < 0 || n >= end - p) return 0;
   p += n;
+  if (end - p < 10) return 0;
+  memcpy(p, ",\"opm\":", 7);
+  p += 7;
+  detail::json_str(p, end, t.op_mode);
   if (end - p < 2) return 0;
   *p++ = '}';
   *p = '\0';
@@ -208,13 +213,14 @@ struct LogRow {
   uint16_t tof_mm[3];
   uint8_t mode;
   int8_t load;       // -1: unknown (no lift or no laser) (CP-F1; next to mode, so the row stays 56 bytes)
+  uint8_t opm;       // CP-F6: OpMode (rover_modes.h); the row is now 60 bytes (6,000 rows = 360 KB of PSRAM)
   float fork_mm;     // NAN without a homed lift
   float bogie_deg;   // NAN without the steering board
 };
 
 inline const char* csv_header() {
   return "t_s,battery_v,rpm_fl,rpm_rl,rpm_fr,rpm_rr,x_m,y_m,heading_deg,line_mm,laser_fl_mm,laser_fr_mm,"
-         "laser_f_mm,mode,motor_a,control_v,fork_mm,load,bogie_deg\n";
+         "laser_f_mm,mode,motor_a,control_v,fork_mm,load,bogie_deg,op_mode\n";
 }
 inline const char* mode_name(uint8_t m) {
   static const char* const kModes[] = {"idle", "drive", "remote", "move", "line", "test"};
@@ -232,10 +238,11 @@ inline int csv_row(const LogRow& r, char* buf, int size) {
   else snprintf(load, sizeof load, "%d", r.load ? 1 : 0);
   if (isnan(r.bogie_deg)) bogie[0] = '\0';
   else snprintf(bogie, sizeof bogie, "%.1f", r.bogie_deg);
-  return snprintf(buf, size, "%.2f,%.2f,%d,%d,%d,%d,%.3f,%.3f,%.1f,%s,%u,%u,%u,%s,%s,%.2f,%s,%s,%s\n",
+  static const char* const kOpModes[] = {"start-up", "manual", "auto job", "taken over", "service"};
+  return snprintf(buf, size, "%.2f,%.2f,%d,%d,%d,%d,%.3f,%.3f,%.1f,%s,%u,%u,%u,%s,%s,%.2f,%s,%s,%s,%s\n",
                   r.t_ms / 1000.0f, r.batt_v, r.rpm[0], r.rpm[1], r.rpm[2], r.rpm[3], r.x, r.y,
                   r.th * 180.0f / (float)M_PI, line, r.tof_mm[0], r.tof_mm[1], r.tof_mm[2], mode_name(r.mode), amps,
-                  r.control_v, fork, load, bogie);
+                  r.control_v, fork, load, bogie, r.opm < 5 ? kOpModes[r.opm] : "?");
 }
 
 // Ring buffer on memory the caller owns (PSRAM on the robot). Oldest rows are overwritten.

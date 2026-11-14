@@ -103,6 +103,7 @@ class Telemetry:
     lift_loop_closed: bool = None
     load: bool = None            # a box on the forks; None without the lasers
     bogie_deg: float = None      # steered bogie angle, + = left
+    op_mode: str = None          # CP-F6: start-up, manual, auto job, taken over, service (who is in charge)
     extra: dict = field(default_factory=dict)
 
 
@@ -121,7 +122,8 @@ def parse_telemetry(text: str) -> Telemetry:
                      lift_state=lift.get("st"), lift_homed=bool(lift.get("homed", 0)),
                      fork_mm=None if fork is None else float(fork),
                      lift_loop_closed=None if not lift else bool(lift.get("loop")),
-                     load=None if load is None else bool(load), bogie_deg=None if bog is None else float(bog))
+                     load=None if load is None else bool(load), bogie_deg=None if bog is None else float(bog),
+                     op_mode=d.get("opm"))
 
 
 def yaw_quaternion(yaw: float):

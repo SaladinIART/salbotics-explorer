@@ -41,6 +41,7 @@ enum class Cmd : uint8_t {
   kFork,      // fork <mm>             forklift: forks to this height above home, 0..78 (CP-S7)
   kForkHome,  // fhome                 forklift: find the bottom switch, then home just above it
   kServoTrim, // strim [us] [sign]     forklift steering: show or set the servo centre and direction (saved)
+  kService,   // service [off]         service mode on the stand: self-test, cal, motor, strim (CP-F6)
   kUnknown,
   kBadArgs,
 };
@@ -72,7 +73,9 @@ inline const char* help_text() {
   return "Commands (Enter on an empty line stops the motors):\n"
          "  status                    battery, encoders, speeds\n"
          "  watch                     status 5 times a second (again to turn off)\n"
-         "  test                      self-test: put the robot on its stand, wheels off the ground\n"
+         "  service                   service mode, robot on its stand: test, cal, motor, strim work\n"
+         "  service off               back to manual: phones and programs may drive again\n"
+         "  test                      self-test (service mode): wheels off the ground\n"
          "  drive <speed> <turn> [ms] drive, -100..100 %, default 1000 ms, max 5000 ms\n"
          "  motor <fl|rl|fr|rr> <percent> [ms]   one motor only\n"
          "  rc <speed> <turn>         remote drive: stops if not repeated within 300 ms\n"
@@ -250,6 +253,10 @@ inline Command parse_command(const char* line) {
       return bad();
     if (nt == 3 && (!detail::parse_float(tok[2], &c.b) || (c.b != 1.0f && c.b != -1.0f))) return bad();
     if (nt == 1) c.a = 0.0f;                               // show only
+  } else if (!strcmp(w, "service")) {
+    c.cmd = Cmd::kService;
+    if (nt > 2 || (nt == 2 && strcmp(tok[1], "off"))) return bad();
+    c.a = nt == 2 ? 0.0f : 1.0f;                          // 1 = enter, 0 = leave
   } else if (!strcmp(w, "wifi")) {
     c.cmd = Cmd::kWifi;
     if (nt == 1) {

@@ -35,6 +35,7 @@
 #include "rover_console.h"
 #include "rover_drive.h"
 #include "rover_line.h"
+#include "rover_modes.h"
 #include "rover_motion.h"
 #include "rover_selftest.h"
 #include "rover_steer.h"
@@ -118,6 +119,7 @@ uint32_t g_servo_last_ms = 0;            // heartbeat: the board is written at l
 // Forklift lift (CP-S7): H-bridge on pack header GPIO 41 / 42 (sigma-delta outputs), limit loop on GPIO 47
 Lift g_lift;
 LoadSensor g_load;
+ModeMachine g_modes;                    // CP-F6: who is in charge (start-up, manual, auto job, taken over, service)
 LiftTravelInterlock g_ilock;            // CP-F5: lift only when stopped, moves wait for the lift
 TravelCaps g_caps;                      // CP-F5: this scan's speed caps (forks raised, creep near a load)
 const char* g_lift_note = "";
@@ -294,7 +296,9 @@ void print_status() {
                   digitalRead(kLiftLimitPin) == HIGH ? "OPEN" : "closed");
     if (any_tof()) Serial.printf(", load %s", g_load.load() ? "yes" : "no");
   }
-  Serial.printf(" | %.0f counts/turn | %s\n", g_cpr, g_test.running() ? "self-test" : (g_guard.allowed(millis()) ? "moving" : "idle"));
+  Serial.printf(" | %.0f counts/turn | %s | mode %s\n", g_cpr,
+                g_test.running() ? "self-test" : (g_guard.allowed(millis()) ? "moving" : "idle"),
+                op_mode_name(g_modes.mode()));
 }
 
 void print_new_results() {
@@ -818,6 +822,10 @@ void handle_phone(const web::Incoming& m) {
     return;
   }
   if (!g_driver.may_drive(m.fd) || !web_allowed(c.cmd)) return;
+  if ((is_motion_cmd(c.cmd) || is_lift_cmd(c.cmd)) && !g_modes.remote_may_move()) {   // CP-F6
+    note("Refused: %s.", g_modes.why());
+    return;
+  }
   handle_line(m.line);
 }
 
@@ -856,6 +864,7 @@ LogRow current_row(uint32_t now) {
   r.fork_mm = g_lift.present() && g_lift.homed() ? g_lift.height_mm() : NAN;
   r.load = g_lift.present() && any_tof() ? (g_load.load() ? 1 : 0) : -1;
   r.bogie_deg = g_steer_ok ? deg(g_steer.angle()) : NAN;
+  r.opm = (uint8_t)g_modes.mode();
   return r;
 }
 
@@ -903,6 +912,7 @@ void telemetry(uint32_t now) {
     t.loop_closed = digitalRead(kLiftLimitPin) == LOW;
     t.load = any_tof() ? (g_load.load() ? 1 : 0) : -1;
   }
+  t.op_mode = op_mode_name(g_modes.mode());       // CP-F6
   t.bogie = g_steer_ok;
   t.bogie_deg = g_steer_ok ? deg(g_steer.angle()) : 0.0f;
   if (g_log && !web::log_paused()) {
@@ -919,6 +929,16 @@ void telemetry(uint32_t now) {
 }
 
 void handle_line(const char* line) {
+  {                                    // CP-F6: the mode decides what may run
+    const Command pc = parse_command(line);
+    if (!g_modes.console_allows(pc)) {
+      Serial.printf("Refused: %s.\n", g_modes.why());
+      note("Refused: %s.", g_modes.why());
+      if (g_plan.active() || g_line_mode != LineMode::kOff || g_test.running() || g_test_at)
+        all_stop("move stopped");      // any key still stops a move, even a refused one
+      return;
+    }
+  }
   if (g_lift.present()) {              // CP-F5: lift only when stopped; moves wait for the lift
     const Cmd pre = parse_command(line).cmd;
     if (is_lift_cmd(pre) && wheels_moving(millis())) {
@@ -1056,6 +1076,26 @@ void handle_line(const char* line) {
       } else if (c.cmd == Cmd::kFork) {
         Serial.printf("Lift: forks to %.0f mm (about %.1f s)\n", c.a,
                       fabsf(c.a - g_lift.height_mm()) / kLiftMmPerS);
+      }
+      break;
+    case Cmd::kService:
+      if (c.a > 0.0f) {
+        if (g_modes.mode() != OpMode::kService) {
+          if (!g_modes.enter_service(wheels_moving(millis()), g_lift.busy())) {
+            Serial.printf("Service mode refused: %s.\n", g_modes.why());
+            break;
+          }
+          g_ilock.clear();
+        }
+        Serial.println("Service mode: robot on its stand. test, cal, motor and strim work; phones and programs may "
+                       "only watch. Type service off to leave.");
+        note("Service mode: phones may only watch and STOP.");
+      } else if (g_modes.leave_service()) {
+        all_stop(nullptr);
+        Serial.println("Manual mode: phones and programs may drive again.");
+        note("Manual mode.");
+      } else {
+        Serial.printf("Service off refused: %s.\n", g_modes.why());
       }
       break;
     case Cmd::kServoTrim:
@@ -1407,6 +1447,7 @@ void core_setup() {
   if (g_wifi_on) wifi_start();
   else Serial.println("Wi-Fi off (`wifi on` to start the phone dashboard).");
   g_last_tick = millis();
+  g_modes.started();                   // CP-F6: start-up checks done: manual
   beep(1, 80);
 }
 
@@ -1444,6 +1485,14 @@ void SalboticsRobot::wait(uint32_t ms) {
 
 namespace {
 bool held() {
+  if (!g_modes.sketch_may_move()) {    // CP-F6: service mode or a job: the program waits
+    static uint32_t told_mode = 0;
+    if (millis() - told_mode > 3000) {
+      told_mode = millis();
+      Serial.printf("Program waits: %s mode (type service off, or let the job end).\n", op_mode_name(g_modes.mode()));
+    }
+    return true;
+  }
   if (!g_hold) return false;
   static uint32_t told = 0;
   if (millis() - told > 3000) {       // remind now and then, not every loop

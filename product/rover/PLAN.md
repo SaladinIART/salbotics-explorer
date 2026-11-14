@@ -1015,8 +1015,15 @@ Resume job hands it back.
   - Manual chapters 2, 3 and 5 updated for `service`; `test_rover_manual.py` and the dashboard tests pass.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-14). `rover_modes.h`: `OpMode`, `ModeMachine` (started, enter/leave service with the robot
+  standing, start_job / take_over / resume_job / job_ended for CP-F7) and permissives for the console, the phones
+  and ROS 2 (`remote_may_move`), and sketches (`sketch_may_move`); `is_bench_cmd` (`strim` alone still shows).
+  Console `service` / `service off`; refusals print `Refused: <why>.` and reach the phones; any key still stops a
+  move. Mode in `status` (`| mode manual`), telemetry `"opm"`, `log.csv` `op_mode` (row now 60 bytes, not 56: the
+  test says so), ROS 2 `Telemetry.op_mode`. Manual chapter 3 (service around `cal` and `test`), chapter 5 (service
+  for `strim`), FIRMWARE.md (command table, a modes section), FYP guide regenerated. Chapter 2 needed no change.
+  Host tests: `test_rover_modes` 5 new, web updated; all 217 pass; ESP32 build ok; 317 Python tests pass.
+- Model used: opus-5-5 (Claude Code)
 
 ### CP-F7: Auto job firmware
 - Goal: the robot runs a pick-and-drop job by itself, pauses safely, and hands over to a person and back.

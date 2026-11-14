@@ -25,14 +25,15 @@ only)`); with the motor switch off the robot stays on and refuses to move (`Moto
 |---|---|
 | `status` | battery volts and state, encoder totals, wheel rpm, counts per wheel turn |
 | `watch` | `status` 5 times a second; type `watch` again to turn it off |
-| `test` | self-test (below); wheels must be off the ground |
+| `service` / `service off` | service mode (CP-F6): robot on its stand; `test`, `cal`, `motor` and `strim <us>` only work in it; phones, ROS 2 and sketches may only watch and STOP; `service off` back to manual |
+| `test` | self-test (below; service mode); wheels must be off the ground |
 | `drive <speed> <turn> [ms]` | drive, -100..100 % of 7.2 V; turn > 0 turns right; runs 1,000 ms by default, 5,000 ms at most |
-| `motor <fl\|rl\|fr\|rr> <percent> [ms]` | one motor only |
+| `motor <fl\|rl\|fr\|rr> <percent> [ms]` | one motor only (service mode) |
 | `rc <speed> <turn>` | for a program or remote: stops if the next `rc` does not arrive within 300 ms |
 | `vel <m/s> <rad/s>` | speed control for ROS 2 (`/cmd_vel`): forward m/s, turn rad/s (+ = left); like `rc`, stops if not repeated within 300 ms ([ROS2.md](ROS2.md)) |
 | `wstep <rpm> [ms]` | robot on its stand: all 4 wheels' speed loops step to this rpm (20-170, - = back) for 2 s (or `ms`, max 5000) and print `t_ms,target_rpm,fl_rpm,rl_rpm,fr_rpm,rr_rpm,fl_volts` every 20 ms (FYP guide experiment 1, [fyp/EXPERIMENTS.md](fyp/EXPERIMENTS.md)) |
 | `zero` | encoder totals to 0 |
-| `cal <wheel> <turns>` | counts per wheel turn from a hand turn (below), saved in the board |
+| `cal <wheel> <turns>` | counts per wheel turn from a hand turn (below; service mode), saved in the board |
 | `stop` | stop |
 | `resume` | after a STOP, let a student program (SalboticsRobot sketch) move the robot again |
 | `lcal` | line pack: spins 4 s over the line to calibrate the 4 sensors (saved) |
@@ -85,7 +86,8 @@ pack). Starts are soft: 0 to 7.2 V takes 0.5 s.
 
 ## Self-test
 
-Put the robot on its stand (wheels off the ground), type `test`, and watch each wheel as the console names it.
+Put the robot on its stand (wheels off the ground), type `service`, then `test`, and watch each wheel as the
+console names it (`service off` afterwards).
 It starts after 3 s; any key cancels it. Each motor runs alone at 3.6 V, forward and then reverse, for 1 s
 (0.4 s to spin up, 0.6 s measured). The test takes about 11 s.
 
@@ -120,7 +122,7 @@ The encoder gives 11 pulses per motor turn (Assumption), the firmware counts 4 e
 ratio of the 170 rpm motor is assumed to be 34, so the default is 11 x 4 x 34 = 1,496 counts per wheel turn.
 Measure it once per robot:
 
-1. Mark the wheel and the bracket with a pen.
+1. Mark the wheel and the bracket with a pen; type `service` (robot on its stand).
 2. Type `zero`.
 3. Turn that wheel forward by hand exactly 10 turns.
 4. Type `cal fl 10` (use the wheel you turned). The board saves the result and keeps it after power-off.
@@ -230,6 +232,23 @@ Logic in `rover_steer.h` (host tests `firmware/test/test_rover_steer`, 8 tests);
   first defaults.
 - **Heartbeat (CP-S7):** the servo board is written on every change and at least every 0.2 s, so a lost board stops
   the robot within about 0.3 s even when it drives straight.
+
+## Who is in charge: modes (CP-F6)
+
+Logic in `rover_modes.h` (host tests `firmware/test/test_rover_modes`). Five modes, named after the real ones
+(VDA 5050 operating modes, ISO 3691-4; study `study/FORKLIFT_MODES.md`, owner 2026-11-14):
+
+| Mode | Who is in charge | What works |
+|---|---|---|
+| start-up | nobody: checks after power-on | status, STOP |
+| manual | a person: console, phone, ROS 2, a sketch | everything except the bench commands |
+| auto job | the robot runs a pick-and-drop job (CP-F7) | STOP, pause, take over; no moves from anyone else |
+| taken over | a person drives in the middle of a job; the job waits (CP-F7) | like manual; `job resume` hands back |
+| service | a person at the bench, console only | `test`, `cal`, `motor`, `strim <us>` too; phones, ROS 2 and sketches only watch and STOP |
+
+`service` needs the robot standing (wheels and forks still); refused commands print `Refused: <why>.` and reach the
+phones as the note (any key still stops a move). The mode is in `status` (`| mode manual`), the telemetry
+(`"opm"`), `log.csv` (`op_mode`) and the ROS 2 bridge (`Telemetry.op_mode`).
 
 ## Forklift lift and load (CP-S7)
 

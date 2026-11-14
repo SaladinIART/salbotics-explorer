@@ -60,21 +60,26 @@ Robot on its stand, USB connected, battery switch **off**.
 
 ## 3.3 Measure counts per wheel turn (`cal`)
 
-1. Put a pen mark on the front-left wheel and a matching mark on its bracket.
-2. Type `zero`.
-3. Turn the wheel forwards exactly **10 turns** by hand, stopping with the marks lined up.
-4. Type `cal fl 10`. Expected: `Saved: ... counts per wheel turn`. The board keeps it after power-off.
+Calibration and the self-test are **service** jobs, like on a real machine: robot on its stand, and only from
+the USB console (phones and programs can only watch meanwhile).
+
+1. Robot on its stand. Type `service`. Expected: `Service mode: robot on its stand. ...`.
+2. Put a pen mark on the front-left wheel and a matching mark on its bracket.
+3. Type `zero`.
+4. Turn the wheel forwards exactly **10 turns** by hand, stopping with the marks lined up.
+5. Type `cal fl 10`. Expected: `Saved: ... counts per wheel turn`. The board keeps it after power-off.
 
 | Check | Expected |
 |---|---|
 | Saved value | about 1,496 counts per turn (Assumption). Any value from 200 to 20,000 is accepted; write down yours |
 | Same motor type on another wheel: `zero`, turn `rr` 10 turns, `status` | `rr` count = 10 x your saved value, within 2 % |
 
-If `cal` says `Not saved`, the wheel's encoder is not counting (go back to 3.2) or you typed the wrong wheel.
+If `cal` says `Not saved`, the wheel's encoder is not counting (go back to 3.2) or you typed the wrong wheel. If
+it says `Refused: type service first (robot on its stand).`, do step 1.
 
 ## 3.4 Self-test
 
-Robot on its stand, wheels off the table. Battery switch **on**, USB connected.
+Robot on its stand, wheels off the table. Battery switch **on**, USB connected, still in **service** mode (3.3).
 
 1. Type `test`. The robot waits 3 s. Press Enter at any time to stop it.
 2. Watch each wheel when the console names it, and note whether it really turns the way the console says.
@@ -99,7 +104,8 @@ beeps). Every failed line prints a `fix:` line under it. The full list is in
 | Too slow | wheel rubbing the bracket, stiff gearbox, loose coupler; or redo `cal` |
 | Too fast | a 280 rpm motor is fitted; or redo `cal` |
 
-Run `test` until it passes 10 of 10 before you put the robot on the floor.
+Run `test` until it passes 10 of 10 before you put the robot on the floor. Then type `service off`: expected
+`Manual mode: phones and programs may drive again.`
 
 ## 3.5 First drive: predict, then measure
 

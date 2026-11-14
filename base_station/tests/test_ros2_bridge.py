@@ -71,6 +71,7 @@ def test_telemetry_parses_and_uses_only_keys_the_firmware_sends():
     assert used <= sent, used - sent
     assert set(json.loads(sample)) <= sent
     assert t.lift_state is None and t.fork_mm is None and t.load is None and t.bogie_deg is None   # no forklift
+    assert t.op_mode is None                                   # an older robot without "opm"
     lift_keys = set(re.findall(r'lift\.get\("(\w+)"', proto))
     assert lift_keys == {"h", "st", "homed", "loop", "load"} and lift_keys <= sent
 
@@ -86,7 +87,8 @@ def test_forklift_telemetry():
     t = P.parse_telemetry(base + ',"lift":{"h":42.0,"homed":1,"loop":1,"load":1,"st":"moving"},"bog":-90.0}')
     assert t.lift_homed and t.fork_mm == 42.0 and t.load is True and t.lift_state == "moving"
     assert t.bogie_deg == -90.0
-    t = P.parse_telemetry(base + ',"lift":null,"bog":12.5}')                 # steering without the lift
+    t = P.parse_telemetry(base + ',"lift":null,"bog":12.5,"opm":"service"}')   # steering without the lift
+    assert t.op_mode == "service"                                                # CP-F6
     assert t.lift_state is None and t.lift_loop_closed is None and t.bogie_deg == 12.5
 
 

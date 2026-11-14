@@ -339,3 +339,17 @@ def test_chapter_5_safety_locks_match_the_firmware():
         assert msg in MAIN and msg in CH[5], msg
     assert f"above {const(CONFIG, 'kCarryMm'):.0f} mm the top speed is {const(CONFIG, 'kRaisedSpeedFactor') * 100:.0f} %" in CH[5]
     assert f"within {const(CONFIG, 'kCreepZoneMm'):.0f} mm of the box the robot creeps at about {const(CONFIG, 'kCreepMps'):.2f} m/s" in CH[5]
+
+
+def test_service_mode_steps_match_the_firmware():
+    """CP-F6: cal, test and strim need service mode; the manual says so with the firmware's own words."""
+    modes = (FW / "lib" / "rover_core" / "src" / "rover_modes.h").read_text(encoding="utf-8")
+    assert "Service mode: robot on its stand." in MAIN and "Service mode: robot on its stand." in CH[3]
+    assert "Manual mode: phones and programs may drive again." in MAIN and \
+        "Manual mode: phones and programs may drive again." in CH[3]
+    assert '"type service first (robot on its stand)"' in modes
+    assert "Refused: type service first (robot on its stand)." in CH[3] and 'Refused: %s.' in MAIN
+    for ch in (3, 5):
+        assert "`service`" in CH[ch] and "`service off`" in CH[ch], ch
+    ch3 = CH[3]
+    assert ch3.index("`service`") < ch3.index("`cal fl 10`") < ch3.index("`service off`")   # service around cal/test
