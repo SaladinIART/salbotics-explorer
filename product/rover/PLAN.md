@@ -863,3 +863,76 @@ not change.
 | CP-B4 | Firmware: two packs | sonnet-5-5 high | 80k |
 | CP-B5 | Parts, prices and manuals for two packs | sonnet-5-5 medium | 80k |
 | | **Total** | | **about 440k** |
+
+## Forklift on the phone F (2026-11-14): dashboard card, data, sketch, then a study of forklift modes
+
+Owner (grill, 2026-11-14): one **Forklift card** on the phone dashboard for lift, load and bogie; the forks move by
+**presets and a slider** (`fork <mm>`, today's firmware; no hold-to-jog). Extras in the same run of CPs: `log.csv`
+columns, the ROS 2 bridge fields and a Forklift example sketch. Then a **study of forklift control modes** (manual
+and automatic, as real forklifts and warehouse AGVs split them), whose findings we grill before planning the
+auto-mode firmware and the student tutorials (CP-F5 onwards). Order: card first, then the study. Claude's defaults
+(owner may change): the Carry preset is 20 mm (above the 10 mm soft-stop height); lifting from the phone needs
+"Take control" like every move, STOP from any phone stops the lift; the card is hidden without a forklift; servo
+trim (`strim`) stays console-only, like `cal`.
+
+### CP-F1: Firmware: phone lift commands and lift telemetry
+- Goal: a phone can run `fhome` and `fork`, and the telemetry and log carry the forklift's state.
+- Acceptance criteria:
+  - `web_allowed` adds `kFork` and `kForkHome` (not `kServoTrim`); only the phone holding the driver lock may lift.
+  - Telemetry keys: `"lift"` is `null` without a lift, else `{"h": mm, "st": state, "homed", "loop", "load"}`;
+    `"bog"` is the bogie angle in deg or `null`. New `lift_state_name()` in `rover_lift.h`.
+  - `log.csv` gains `fork_mm`, `load`, `bogie_deg` (empty when that part is absent).
+  - Host tests (web, lift) for the allow-list, the JSON and the CSV; ESP32 build passes.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 45k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-F2: Dashboard Forklift card
+- Goal: students home, raise and lower the forks from the phone and see height, load and bogie angle.
+- Acceptance criteria:
+  - The card shows only when a lift or a bogie is found.
+  - Home button; presets Down (0 mm), Carry (20 mm), Top (78 mm); a 0-78 mm slider that sends `fork <mm>` on release.
+  - Live height bar, lift state, loop state, a load chip and the bogie angle.
+  - Height buttons disabled until homed and when this phone does not drive.
+  - `firmware/web/dashboard.html` edited, `embed.py` run; checked at phone width with mocked telemetry.
+  - Manual chapter 5 gets the phone steps; FIRMWARE.md updated; FORKLIFT.md's stale outline lines fixed (7.7 s lift,
+    `kSteerServoSign` now `strim`).
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 40k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-F3: ROS 2 bridge fields and Forklift example sketch
+- Goal: the bridge and the Arduino examples keep up with the forklift.
+- Acceptance criteria:
+  - Both `protocol.py` copies parse fork height, lift state, load and bogie angle, with tests; no new ROS topics.
+  - `firmware/lib/SalboticsRobot/examples/Forklift/Forklift.ino`: home, drive to the box, lift, carry, set down;
+    uses the laser load sense when fitted, a fixed distance otherwise.
+  - `build_examples.py` compiles it; library README updated.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 40k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-F4: Study: forklift control modes (manual and automatic)
+- Goal: a research note on how real forklifts and warehouse AGVs split control into modes, ending in a recommended
+  mode set for the robot.
+- Acceptance criteria:
+  - `product/rover/study/FORKLIFT_MODES.md` covers operator modes and interlocks, slow-down with a raised load, AGV
+    manual / auto / maintenance modes and safety zones, pick-and-place sequences, and how teaching kits handle it.
+  - Every claim has a source; every number carries its evidence label; sources are read and cited, never copied.
+  - Ends with the recommended modes and the open decisions to grill before planning CP-F5 onwards (auto-mode
+    firmware; student tutorials for phone, console and sketch).
+- Recommended model: opus-5-5 high
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-F1 | Firmware: phone lift commands and lift telemetry | sonnet-5-5 medium | 45k |
+| CP-F2 | Dashboard Forklift card | sonnet-5-5 medium | 40k |
+| CP-F3 | ROS 2 bridge fields and Forklift example sketch | sonnet-5-5 medium | 40k |
+| CP-F4 | Study: forklift control modes | opus-5-5 high | 80k |
+| | **Total** | | **about 205k** |
