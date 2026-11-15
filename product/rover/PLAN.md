@@ -1359,3 +1359,210 @@ all wheels stalled while driven; with the lasers, the front distance unchanged w
 | CP-T3 | Self-righting study | opus-5-5 medium | 70k |
 | CP-T4 | Manual section and FYP experiment 11 | sonnet-5-5 medium | 60k |
 | | **Total** | | **about 280k** |
+
+## Off-road stage 2 (2026-11-15): rover 2A and wall crawler 2B (D-027)
+
+Owner (grill, 2026-11-15): [removed] development budget (2A about [removed] 2B about [removed] [removed] reserve).
+**Rover 2A** first: six wheels on a rocker-bogie with soft dampers, the 4 corner wheels steered, a 150 mm kerb
+straight on, 0.5 m/s, steel body and aluminium linkage, a 12 V drive board under the ESP32-S3 brain, the FYP Pro
+sensors plus linkage angles, an active belly lift and an inchworm gait to get unstuck (a jump leg studied later).
+**Crawler 2B** as desk studies: placed on the wall with a tether, a swappable magnet or fan module; wheels against
+tracks and floor-to-wall are studied, then the owner decides. One CP per run; nothing is bought.
+
+### CP-R1: Rover 2A sizing sums
+- Goal: know the size, mass, motors and battery that meet the 150 mm kerb and 0.5 m/s.
+- Acceptance criteria:
+  - `sim/rover2_check.py`: mass budget, wheel size (130-150 mm), rocker-bogie link lengths for a 150 mm step, torque per wheel (kerb, 20 deg slope, steering), motor and gearbox choice (12 V class), 3S battery run time, tipping angles.
+  - Every input labelled; the [removed] split sketched (parts per robot against tooling).
+  - Python tests: output current, inputs labelled, the kerb and speed targets met or the gap stated.
+- Recommended model: opus-5-5 high
+- Token estimate: about 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R2: Rocker-bogie contact check
+- Goal: prove all six wheels keep the ground over the terrain we promise.
+- Acceptance criteria:
+  - Quasi-static linkage model: a 150 mm step, a 100 mm ditch, cross-axle (one corner up 100 mm), a 20 deg slope.
+  - The load on every wheel stays above a margin (Assumption, about 10 % of its share); the differential bar and bogie angles stay inside their stops.
+  - Damper rate and travel proposed from the bump case; tests.
+- Recommended model: opus-5-5 high
+- Token estimate: about 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R3: Parts research and costed BOM (2A)
+- Goal: a priced, sourced parts list inside [removed]; nothing bought.
+- Acceptance criteria:
+  - Motors with encoders, wheels, bearings, 4 steering servos, dampers, angle sensors, the lift actuator, 3S pack and charger, drive-board parts: each with a source, price and evidence label (MIT/Apache/BSD/CC-BY for design files).
+  - Prototype total and per-robot parts cost; the [removed] rule price estimate for the owner.
+  - Tests: every line has a label and a source.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R4: Drive board architecture and protocol
+- Goal: fix how the brain talks to the 12 V drive board.
+- Acceptance criteria:
+  - Block diagram, pinout (RP2040: 6 encoders on PIO, 6 motor PWM pairs, servo driver, current sense), power tree (3S motors, separate control supply per D-025).
+  - UART protocol (frames, rates, a watchdog: the drive board stops the motors if the brain goes quiet) with host tests of both sides' parsers.
+- Recommended model: opus-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R5: Drive board PCB
+- Goal: a drive board ready to order.
+- Acceptance criteria:
+  - KiCad generator like `pcb/carrier.py`; ERC and DRC clean; BOM and positions; fits the 2A body's holes.
+  - Tests: nets match the CP-R4 pinout.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R6: 2A CAD: body, rocker-bogie, steering
+- Goal: the rover's main CAD, clash-checked over its full travel.
+- Acceptance criteria:
+  - `cad/rover/build_rover2.py`: steel body, aluminium rockers and bogies on bearings, differential bar, 4 corner steering modules.
+  - Clash checks across the linkage range and full steering lock; masses and centre of mass; flat patterns for the steel and aluminium plates.
+- Recommended model: opus-5-5 high
+- Token estimate: about 150k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R7: 2A CAD: dampers, belly lift, angle sensors
+- Goal: the rest of the mechanism drawn and checked.
+- Acceptance criteria:
+  - Dampers on the bogie pivots within the CP-R2 travel; the active belly lift able to raise the body off a 150 mm ridge (Calculated); angle sensors on the differential bar and both bogies.
+  - Clash checks; updated mass; quote flats.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R8: Drive board firmware
+- Goal: the RP2040 runs six wheels and four servos safely.
+- Acceptance criteria:
+  - Encoder counting, a speed PI per wheel, motor and servo outputs, current limits, the CP-R4 protocol and the watchdog stop.
+  - Host tests; builds for the RP2040.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R9: Brain firmware: six wheels and corner steering
+- Goal: the brain drives 2A like the current robot.
+- Acceptance criteria:
+  - A `chassis rover2` setting; a twist to six wheel speeds and four steering angles (turning about a point, spin on the spot); odometry; traction control, the stuck signs and the tip lock on six wheels; linkage angles in `status`, the phone and the log.
+  - Host tests; ESP32 build.
+- Recommended model: opus-5-5 high
+- Token estimate: about 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R10: Active lift and inchworm gait
+- Goal: 2A frees itself where the current robot cannot.
+- Acceptance criteria:
+  - The belly lift and an inchworm gait added to the stuck recovery (CP-T2): which to try, in what order, and when to ask for help.
+  - Host tests on a simulated beached 2A; ESP32 build.
+- Recommended model: opus-5-5 high
+- Token estimate: about 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R11: 2A quote pack and order list
+- Goal: files for the steel and aluminium shops and the parts order; nothing bought.
+- Acceptance criteria:
+  - Quote request in English and Malay, flats, the order list with links; inside [removed].
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R12: 2A bench build and test (owner)
+- Goal: a working 2A, measured.
+- Acceptance criteria:
+  - Build log rows for every check: mass, the 150 mm kerb, contact on every wheel, speed, run time, lift and inchworm.
+- Recommended model: owner + sonnet-5-5 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R13: 2A manual chapter and FYP experiments
+- Goal: students can build, use and study 2A.
+- Acceptance criteria:
+  - A manual chapter (build, set up, test table, fault cards) and FYP experiments (kerb climbing against the sums, wheel loads, steering geometry); every number checked by tests.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-R14: Jump leg study
+- Goal: decide whether a jumping variant is worth it.
+- Acceptance criteria:
+  - Sums: spring energy, latch, landing loads on the linkage and electronics, finger safety; concept CAD; a recommendation for the owner.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-W1: Crawler adhesion study
+- Goal: know what the crawler needs to stay on a wall.
+- Acceptance criteria:
+  - Sums for the magnet plate (pull at a gap, on 2-5 mm steel) and the fan skirt (pressure, flow, power, noise): force against weight and peel moment with a safety factor; mass budget; the tether.
+  - Every input labelled; a recommended layout for the swappable module.
+- Recommended model: opus-5-5 high
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-W2: Crawler wheels against tracks
+- Goal: choose the crawler's drive.
+- Acceptance criteria:
+  - Grip, mass, magnet gap, seam crossing and turning for 4 wheels and for tracks; a recommendation for the owner.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-W3: Floor-to-wall transition study
+- Goal: know what driving onto a wall by itself would take.
+- Acceptance criteria:
+  - Sums and concept CAD (a longer body or a front flipper) for the inside corner; a recommendation for the owner.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-W4: Crawler decision gate (owner)
+- Goal: the owner picks the crawler's design so its build plan can be written.
+- Acceptance criteria:
+  - The owner's choices from CP-W1..W3 recorded; a 2B build plan (CPs) drafted inside [removed].
+- Recommended model: opus-5-5 medium
+- Token estimate: about 40k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-R1 | Rover 2A sizing sums | opus-5-5 high | 100k |
+| CP-R2 | Rocker-bogie contact check | opus-5-5 high | 100k |
+| CP-R3 | Parts research and costed BOM (2A) | sonnet-5-5 medium | 80k |
+| CP-R4 | Drive board architecture and protocol | opus-5-5 high | 90k |
+| CP-R5 | Drive board PCB | sonnet-5-5 high | 120k |
+| CP-R6 | 2A CAD: body, rocker-bogie, steering | opus-5-5 high | 150k |
+| CP-R7 | 2A CAD: dampers, belly lift, angle sensors | opus-5-5 medium | 100k |
+| CP-R8 | Drive board firmware | sonnet-5-5 high | 120k |
+| CP-R9 | Brain firmware: six wheels and corner steering | opus-5-5 high | 120k |
+| CP-R10 | Active lift and inchworm gait | opus-5-5 high | 100k |
+| CP-R11 | 2A quote pack and order list | sonnet-5-5 medium | 60k |
+| CP-R12 | 2A bench build and test (owner) | owner + sonnet-5-5 medium | 60k |
+| CP-R13 | 2A manual chapter and FYP experiments | sonnet-5-5 medium | 80k |
+| CP-R14 | Jump leg study | opus-5-5 medium | 70k |
+| CP-W1 | Crawler adhesion study | opus-5-5 high | 80k |
+| CP-W2 | Crawler wheels against tracks | opus-5-5 medium | 60k |
+| CP-W3 | Floor-to-wall transition study | opus-5-5 medium | 70k |
+| CP-W4 | Crawler decision gate (owner) | opus-5-5 medium | 40k |
+| | **Total** | | **about 1.60M** |
