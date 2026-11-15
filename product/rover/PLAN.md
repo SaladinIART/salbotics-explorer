@@ -1292,8 +1292,11 @@ all wheels stalled while driven; with the lasers, the front distance unchanged w
   - Host tests; ESP32 build; FIRMWARE.md.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). `traction_limit` and `TipLock` in `rover_chassis.h`, `traction [on|off]` (saved, on by
+  default), tipped over latches at 60 deg (motors and lift off, 3 beeps, moves and `job` refused, Auto job fails),
+  clears after 2 s under 30 deg. 3 new chassis tests; 235 host tests and 338 Python tests pass; ESP32 build passes;
+  FIRMWARE.md "Keep moving".
+- Model used: opus-5-5
 
 ### CP-T2: Stuck detection and self-recovery
 - Goal: the robot notices it is stuck and, while it drives itself, frees itself or asks for help.

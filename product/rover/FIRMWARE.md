@@ -272,6 +272,21 @@ Logic in `rover_chassis.h` (host tests `firmware/test/test_rover_chassis`).
   (amber at the warning, red at the stop) and a slip chip; the ROS 2 bridge reads them; sketches
   `robot.tiltDegrees()`, `robot.wheelSlip()`.
 
+## Keep moving: traction control and tipped over (CP-T1)
+
+Logic in `rover_chassis.h` (`traction_limit`, `TipLock`; host tests in `test_rover_chassis`). Every wheel has its
+own motor and speed loop, so a wheel that loses its grip or hangs in the air does not take drive from the others.
+
+- **Traction control** (`traction` shows it, `traction on|off`, saved; on at first start): each scan, a wheel
+  driven faster than its partner on the same side by more than 15 % + 10 rpm is slowed to that, so it stops digging
+  in and wasting the motor pack. Not during the self-test, and not with the forklift's steered bogie (its rear
+  wheels run off the front ones on purpose). `status` adds `| traction off` when it is off.
+- **Tipped over** (FYP Pro IMU): above 60 deg from level the robot lies on its side or roof:
+  `STOP: Tipped over: set me back on my wheels`, 3 beeps; the motors and the lift stay off, moves (console, phone,
+  sketches, `job`) are refused with `Refused: tipped over: set me back on my wheels.` until it has been under 30 deg
+  for 2 s (`Back on its wheels: moves allowed again.`); an Auto job fails (`tipped over`). `status` shows
+  `| TIPPED OVER`.
+
 ## Forklift Auto job (CP-F7)
 
 Logic in `rover_job.h` (host tests `firmware/test/test_rover_job`: a simulated robot runs whole jobs). A step chain

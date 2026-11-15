@@ -5,6 +5,7 @@
 
 #include "rover_chassis.h"
 #include "rover_console.h"
+#include "rover_job.h"
 #include "rover_odom.h"
 #include "rover_selftest.h"
 #include "rover_speed.h"
@@ -114,6 +115,53 @@ void test_slip_between_partners_and_against_the_gyro() {
   TEST_ASSERT_EQUAL_UINT8(0, s.mask());
 }
 
+// --- CP-T1: traction control and the tip lock ---
+void test_traction_holds_back_a_spinning_wheel() {
+  float rpm[kWheels] = {60, 140, 60, 62};                       // rear-left in the air, spinning
+  float v[kWheels] = {4, 4, 4, 4};
+  TEST_ASSERT_EQUAL_UINT8(1u << kRL, traction_limit(rpm, v));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 4.0f * (60 * (1 + kTractionMargin) + kTractionMinRpm) / 140.0f, v[kRL]);
+  TEST_ASSERT_EQUAL_FLOAT(4.0f, v[kFL]);                       // the gripping wheels keep their drive
+  TEST_ASSERT_EQUAL_FLOAT(4.0f, v[kFR]);
+  float same[kWheels] = {60, 70, 60, 60};                       // small differences: untouched
+  float v2[kWheels] = {4, 4, 4, 4};
+  TEST_ASSERT_EQUAL_UINT8(0, traction_limit(same, v2));
+  float back[kWheels] = {-60, -140, -60, -60};                  // backwards works the same way
+  float v3[kWheels] = {-4, -4, -4, -4};
+  TEST_ASSERT_EQUAL_UINT8(1u << kRL, traction_limit(back, v3));
+  TEST_ASSERT_TRUE(v3[kRL] > -4.0f && v3[kRL] < 0.0f);
+  float coast[kWheels] = {0, 120, 0, 0};                        // a wheel turned by hand, not driven: left alone
+  float v4[kWheels] = {0, 0, 0, 0};
+  TEST_ASSERT_EQUAL_UINT8(0, traction_limit(coast, v4));
+}
+
+void test_tip_lock_latches_until_upright() {
+  TipLock t;
+  TEST_ASSERT_FALSE(t.update(45, true, 0.02f));                 // steep, still on its wheels
+  TEST_ASSERT_TRUE(t.update(kTippedDeg + 5, true, 0.02f));      // on its side
+  TEST_ASSERT_TRUE(t.update(40, true, 1.0f));                   // between: still tipped
+  for (int i = 0; i < 90; ++i) t.update(10, true, 0.02f);       // 1.8 s upright: not yet
+  TEST_ASSERT_TRUE(t.tipped());
+  for (int i = 0; i < 15; ++i) t.update(10, true, 0.02f);       // past 2 s: moves allowed again
+  TEST_ASSERT_FALSE(t.tipped());
+  TEST_ASSERT_FALSE(t.update(90, false, 0.02f));                // no IMU reading: no change
+}
+
+void test_traction_command_and_a_job_failed_from_outside() {
+  TEST_ASSERT_TRUE(parse_command("traction").cmd == Cmd::kTraction && parse_command("traction").a == 0.0f);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, parse_command("traction on").a);
+  TEST_ASSERT_EQUAL_FLOAT(2.0f, parse_command("traction off").a);
+  TEST_ASSERT_TRUE(parse_command("traction maybe").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_NOT_NULL(strstr(help_text(), "  traction [on|off]"));
+  Job j;
+  JobInputs in;
+  in.lift_homed = true;
+  TEST_ASSERT_TRUE(j.start(JobParams(), in));
+  j.fail_from_outside("tipped over");
+  TEST_ASSERT_TRUE(j.state() == JobState::kFailed);
+  TEST_ASSERT_EQUAL_STRING("tipped over", j.note());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_standard_chassis_is_unchanged);
@@ -122,5 +170,8 @@ int main(int, char**) {
   RUN_TEST(test_tilt_guard_warns_and_stops);
   RUN_TEST(test_tilt_guard_ignores_a_bump_and_the_mounting);
   RUN_TEST(test_slip_between_partners_and_against_the_gyro);
+  RUN_TEST(test_traction_holds_back_a_spinning_wheel);
+  RUN_TEST(test_tip_lock_latches_until_upright);
+  RUN_TEST(test_traction_command_and_a_job_failed_from_outside);
   return UNITY_END();
 }

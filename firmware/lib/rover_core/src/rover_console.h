@@ -45,6 +45,7 @@ enum class Cmd : uint8_t {
   kService,   // service [off]         service mode on the stand: self-test, cal, motor, strim (CP-F6)
   kJob,       // job [cm deg cm] | job pause|resume|stop|take   forklift Auto job (CP-F7)
   kChassis,   // chassis [std|offroad]  wheels and gearbox (CP-O3; setting it: service mode, saved)
+  kTraction,  // traction [on|off]     traction control (CP-T1, saved; on at first start)
   kUnknown,
   kBadArgs,
 };
@@ -80,6 +81,7 @@ inline const char* help_text() {
          "  service                   service mode, robot on its stand: test, cal, motor, strim work\n"
          "  service off               back to manual: phones and programs may drive again\n"
          "  chassis [std|offroad]     show or set the wheels and gearbox (setting: service mode)\n"
+         "  traction [on|off]         traction control: a spinning wheel is slowed to its partner's speed (saved)\n"
          "Forklift Auto job:\n"
          "  job                       start the pick-and-drop job with the saved settings\n"
          "  job <cm> <deg> <cm>       approach 10..100 cm, turn -180..180 deg, drop 0..100 cm: save and start\n"
@@ -263,6 +265,10 @@ inline Command parse_command(const char* line) {
       return bad();
     if (nt == 3 && (!detail::parse_float(tok[2], &c.b) || (c.b != 1.0f && c.b != -1.0f))) return bad();
     if (nt == 1) c.a = 0.0f;                               // show only
+  } else if (!strcmp(w, "traction")) {
+    c.cmd = Cmd::kTraction;                                // a: 0 show, 1 on, 2 off
+    if (nt > 2 || (nt == 2 && strcmp(tok[1], "on") && strcmp(tok[1], "off"))) return bad();
+    c.a = nt == 1 ? 0.0f : (!strcmp(tok[1], "on") ? 1.0f : 2.0f);
   } else if (!strcmp(w, "chassis")) {
     c.cmd = Cmd::kChassis;                                 // a: 0 show, 1 std, 2 offroad
     ChassisType t;

@@ -132,6 +132,9 @@ float g_gyro = 0.0f;                   // bias-corrected yaw rate, rad/s
 TiltGuard g_tilt;                       // CP-O3: accelerometer tilt against "level" learnt after start-up
 SlipDetector g_slip;                    // CP-O3: wheel slip warnings
 uint8_t g_slip_shown = 0;
+bool g_traction_on = true;              // CP-T1: traction control (prefs "traction")
+uint8_t g_traction_held = 0;            // wheels held back this scan
+TipLock g_tip;                          // CP-T1: tipped over (on its side or roof)
 int g_square_left = 0;                 // square: moves still to queue (go, turn, go, turn, ...)
 float g_square_cm = 0.0f;
 VL53L0X g_tof[kTofSensors];
@@ -311,6 +314,8 @@ void print_status() {
     Serial.printf(" | job %s (%s)", job_step_name(g_job.step()), job_state_name(g_job.state()));
   if (g_tilt.level_known()) Serial.printf(" | tilt %.0f deg (%s)", g_tilt.angle_deg(), tilt_state_name(g_tilt.state()));
   if (g_slip.mask()) Serial.printf(" | slip 0x%02X", g_slip.mask());
+  if (g_tip.tipped()) Serial.print(" | TIPPED OVER");
+  if (!g_traction_on) Serial.print(" | traction off");
   if (chassis().type != ChassisType::kStandard) Serial.printf(" | chassis %s", chassis().name);
   Serial.printf(" | %.0f counts/turn | %s | mode %s\n", g_cpr,
                 g_test.running() ? "self-test" : (g_guard.allowed(millis()) ? "moving" : "idle"),
@@ -823,6 +828,18 @@ void tilt_and_slip(uint32_t now, bool still, bool gyro_ok, float dt_s) {
     } else {
       const TiltGuard::State before = g_tilt.state();
       const TiltGuard::State s = g_tilt.update(a[0], a[1], a[2], dt_s);
+      const bool was_tipped = g_tip.tipped();
+      if (g_tip.update(g_tilt.angle_deg(), true, dt_s) && !was_tipped) {   // CP-T1: on its side or roof
+        if (g_job.active()) {
+          g_job.fail_from_outside("tipped over");
+          g_modes.job_ended();
+        }
+        all_stop("Tipped over: set me back on my wheels");
+        beep(3, 150);
+      } else if (was_tipped && !g_tip.tipped()) {
+        Serial.println("Back on its wheels: moves allowed again.");
+        note("Back on its wheels.");
+      }
       if (s != before && s == TiltGuard::State::kStop) {
         char why[64];
         snprintf(why, sizeof why, "tilted %.0f deg: rollover guard (stop at %.0f deg)", g_tilt.angle_deg(), kTiltStopDeg);
@@ -1174,6 +1191,14 @@ void handle_line(const char* line) {
       return;
     }
   }
+  if (g_tip.tipped()) {                // CP-T1: no moves while it lies on its side or roof
+    const Cmd tc = parse_command(line).cmd;
+    if (is_motion_cmd(tc) || is_lift_cmd(tc) || tc == Cmd::kJob) {
+      Serial.println("Refused: tipped over: set me back on my wheels.");
+      note("Refused: tipped over: set me back on my wheels.");
+      return;
+    }
+  }
   if (g_lift.present()) {              // CP-F5: lift only when stopped; moves wait for the lift
     const Cmd pre = parse_command(line).cmd;
     if (is_lift_cmd(pre) && wheels_moving(millis())) {
@@ -1320,6 +1345,15 @@ void handle_line(const char* line) {
       break;
     case Cmd::kJob:
       job_command(c);
+      break;
+    case Cmd::kTraction:                 // CP-T1
+      if (c.a > 0.0f) {
+        g_traction_on = c.a < 1.5f;
+        g_prefs.putBool("traction", g_traction_on);
+      }
+      Serial.printf("Traction control %s%s\n", g_traction_on ? "on" : "off",
+                    g_traction_on ? ": a wheel spinning faster than its partner is slowed to the partner's speed."
+                                  : " (saved): wheels may spin freely.");
       break;
     case Cmd::kChassis:                  // CP-O3
       if (c.a > 0.0f) {
@@ -1611,6 +1645,19 @@ void scan(uint32_t now, float dt_s) {
   g_caps = travel_caps(g_lift.present(), g_lift.homed(), g_lift.height_mm(), any_tof(), g_tof_mm[2],
                        max_wheel_mps(), 2.0f * max_wheel_mps() / (kTrackM * kSkidTrackFactor));
 
+  // 3d. Keep moving (CP-T1): nothing turns while tipped; a spinning wheel is held back to its partner's speed
+  if (g_tip.tipped()) {
+    for (int w = 0; w < kWheels; ++w) volts[w] = 0.0f;
+    if (g_lift.busy()) {
+      g_lift.stop();
+      lift_write(0);
+    }
+  } else if (g_traction_on && !g_steer_ok && !g_test.running()) {
+    g_traction_held = traction_limit(g_rpm, volts);
+  } else {
+    g_traction_held = 0;
+  }
+
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it
   for (int w = 0; w < kWheels; ++w) {
     const float v = g_ramp[w].step(volts[w], dt_s);
@@ -1663,6 +1710,7 @@ void core_setup() {
   }
   analogSetPinAttenuation(kBatteryPin, ADC_11db);
   g_prefs.begin("rover", false);
+  g_traction_on = g_prefs.getBool("traction", true);       // CP-T1
   set_chassis(g_prefs.getUChar("chassis", 0) == 2 ? ChassisType::kOffroad : ChassisType::kStandard);   // CP-O3
   g_cpr = g_prefs.getFloat(cpr_key(), default_counts_per_rev());
   if (chassis().type != ChassisType::kStandard)
@@ -1750,6 +1798,14 @@ void SalboticsRobot::wait(uint32_t ms) {
 
 namespace {
 bool held() {
+  if (g_tip.tipped()) {                // CP-T1: a program waits while the robot lies tipped over
+    static uint32_t told_tip = 0;
+    if (millis() - told_tip > 3000) {
+      told_tip = millis();
+      Serial.println("Program waits: tipped over: set me back on my wheels.");
+    }
+    return true;
+  }
   if (!g_modes.sketch_may_move()) {    // CP-F6: service mode or a job: the program waits
     static uint32_t told_mode = 0;
     if (millis() - told_mode > 3000) {

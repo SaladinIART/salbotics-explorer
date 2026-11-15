@@ -93,6 +93,12 @@ constexpr float kSlipPairFraction = 0.3f;          // Assumption: a wheel 30 % f
 constexpr float kSlipYawMinRadS = 0.5f;            // Assumption: encoders' turn rate against the gyro's
 constexpr float kSlipYawFraction = 0.5f;
 constexpr float kSlipHoldS = 0.5f;                 // it must last this long to be reported (and to clear)
+// Keep moving (CP-T1, owner 2026-11-15)
+constexpr float kTractionMargin = 0.15f;           // a spinning wheel may run 15 % faster than its partner...
+constexpr float kTractionMinRpm = 10.0f;           // ...plus 10 rpm (Assumption: normal differences stay untouched)
+constexpr float kTippedDeg = 60.0f;                // on its side or roof: motors and lift off
+constexpr float kUprightDeg = 30.0f;               // moves allowed again under this...
+constexpr float kUprightHoldS = 2.0f;              // ...for this long
 constexpr float kStictionVolts = 0.6f;         // Assumption: below this the gearmotor does not start
 constexpr float kMoveAccel = 0.5f;             // m/s^2, speed profile for go (gentle: no wheel spin)
 constexpr float kTurnAccel = 4.0f;             // rad/s^2, speed profile for turn

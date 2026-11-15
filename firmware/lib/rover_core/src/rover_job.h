@@ -108,6 +108,12 @@ class Job {
     say("job resumes");
     return true;
   }
+  // Something outside the job ended it badly (the robot tipped over, CP-T1): failed, not stopped by a person.
+  void fail_from_outside(const char* why) {
+    if (!active()) return;
+    state_ = JobState::kFailed;
+    say(why);
+  }
   void stop(const char* why) {
     if (!active()) return;
     state_ = JobState::kStopped;

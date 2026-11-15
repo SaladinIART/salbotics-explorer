@@ -110,6 +110,53 @@ class TiltGuard {
   State state_ = State::kUnknown;
 };
 
+// ---------------------------------------------------------------- keep moving (CP-T1)
+// Traction control: each wheel has its own motor and speed loop, so a wheel that lost its grip (or is in the air)
+// spins up without taking drive from the others; left alone it digs in and wastes the motor pack. Each scan, a wheel
+// running faster than its same-side partner (driven the same way) by more than the margin has its voltage scaled
+// down to the partner's speed plus the margin. Returns a bit mask of the wheels it held back. Not for the forklift's
+// steered bogie (its rear wheels run off the front ones' speed on purpose).
+inline uint8_t traction_limit(const float rpm[kWheels], float volts[kWheels]) {
+  uint8_t held = 0;
+  const int pairs[2][2] = {{kFL, kRL}, {kFR, kRR}};
+  for (const auto& p : pairs) {
+    for (int k = 0; k < 2; ++k) {
+      const int w = p[k], o = p[1 - k];
+      if (volts[w] * rpm[w] <= 0.0f || rpm[w] * rpm[o] < 0.0f) continue;        // not driven forward, or opposite
+      const float fast = fabsf(rpm[w]), slow = fabsf(rpm[o]);
+      const float allowed = slow * (1.0f + kTractionMargin) + kTractionMinRpm;
+      if (fast > allowed) {
+        volts[w] *= allowed / fast;
+        held |= (uint8_t)(1u << w);
+      }
+    }
+  }
+  return held;
+}
+
+// Tipped over (FYP Pro IMU): above kTippedDeg the robot lies on its side or roof; it stays "tipped" until it has been
+// under kUprightDeg for kUprightHoldS. PLC view: a latched alarm with a reset condition.
+class TipLock {
+ public:
+  // angle_deg: tilt from level; valid: the tilt is known (IMU, levelled). Returns true while tipped.
+  bool update(float angle_deg, bool valid, float dt_s) {
+    if (!valid) return tipped_;
+    if (angle_deg >= kTippedDeg) {
+      tipped_ = true;
+      upright_s_ = 0.0f;
+    } else if (tipped_) {
+      upright_s_ = angle_deg < kUprightDeg ? upright_s_ + dt_s : 0.0f;
+      if (upright_s_ >= kUprightHoldS) tipped_ = false;
+    }
+    return tipped_;
+  }
+  bool tipped() const { return tipped_; }
+
+ private:
+  bool tipped_ = false;
+  float upright_s_ = 0.0f;
+};
+
 inline const char* tilt_state_name(TiltGuard::State s) {
   switch (s) {
     case TiltGuard::State::kOk: return "ok";
