@@ -128,6 +128,7 @@ class LineFollower {
     est_.reset();
   }
   void stop() { state_ = State::kIdle; }
+  float speed_pct() const { return speed_; }   // CP-T2: a stuck recovery restarts at it
   void set_gains(const LineGains& g) { g_ = g; }
   const LineGains& gains() const { return g_; }
   State state() const { return state_; }

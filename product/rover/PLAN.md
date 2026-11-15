@@ -1308,8 +1308,14 @@ all wheels stalled while driven; with the lasers, the front distance unchanged w
   - Host tests with a simulated robot: beached, dug in, blocked, freed on try 2, gives up after 3.
 - Recommended model: opus-5-5 high
 - Token estimate: about 90k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). `rover_stuck.h`: `StuckDetector` (stalled 1 s; front laser unchanged under 4 cm over
+  10 cm of encoder travel; gyro under a quarter of a 30 deg wheel turn; the planner's time-out) and `Recovery`
+  (back 10 cm, aim 20 deg left / right / left for a go, carry on along the planned line, turn back; turns and line
+  following skip the aim; 3 tries, then `Stuck: help me`, 3 beeps, an Auto job retriable). A person driving: the
+  wheels stop and `Stuck: ...` only. 8 tests on a simulated robot (beached, dug in, blocked, freed on try 2, gives
+  up after 3); 243 host tests and 338 Python tests pass; ESP32 build passes; FIRMWARE.md. Thresholds are
+  Assumptions until the bench (CP-9).
+- Model used: opus-5-5
 
 ### CP-T3: Self-righting study
 - Goal: know whether a rounded cover can make the robot roll back onto its wheels, and what it would take.

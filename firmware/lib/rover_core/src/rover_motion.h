@@ -45,6 +45,7 @@ class MotionPlanner {
   // Drive `cm` (negative = backwards) at `speed_pct` of the top wheel speed, holding the start heading.
   void go(float cm, float speed_pct, const Pose& from, uint32_t now_ms) {
     begin(Kind::kGo, from, now_ms);
+    speed_pct_ = fabsf(speed_pct);
     dist_ = cm / 100.0f;
     vmax_ = fmaxf(kMinMps, fabsf(speed_pct) / 100.0f * max_wheel_mps());
     const float t_ramp = vmax_ / kMoveAccel;
@@ -53,6 +54,7 @@ class MotionPlanner {
   // Turn `deg` (positive = left, counter-clockwise) on the spot at `speed_pct`.
   void turn(float deg_, float speed_pct, const Pose& from, uint32_t now_ms) {
     begin(Kind::kTurn, from, now_ms);
+    speed_pct_ = fabsf(speed_pct);
     target_th_ = from.th + rad(deg_);
     const float v = fabsf(speed_pct) / 100.0f * max_wheel_mps();
     wmax_ = fmaxf(kMinTurnRadS, 2.0f * v / (kTrackM * kSkidTrackFactor));
@@ -65,6 +67,11 @@ class MotionPlanner {
     if (factor < 1.0f && factor >= 0.0f) slowed_s_ += dt_s * (1.0f - factor);
   }
   Kind kind() const { return kind_; }
+  // CP-T2: what the running move set out to do, so a stuck recovery can carry it on
+  const Pose& from() const { return from_; }
+  float dist_m() const { return dist_; }
+  float target_th() const { return target_th_; }
+  float speed_pct() const { return speed_pct_; }
   bool active() const { return kind_ != Kind::kNone; }
   bool moving_forward() const { return kind_ == Kind::kGo && dist_ > 0.0f; }
 
@@ -126,7 +133,7 @@ class MotionPlanner {
   Pose from_;
   uint32_t start_ms_ = 0;
   float slowed_s_ = 0.0f;   // CP-F5: time lost to a speed cap (see slowed())
-  float dist_ = 0.0f, vmax_ = 0.0f, target_th_ = 0.0f, wmax_ = 0.0f, plan_s_ = 0.0f, cmd_ = 0.0f, last_th_ = 0.0f;
+  float speed_pct_ = 0.0f, dist_ = 0.0f, vmax_ = 0.0f, target_th_ = 0.0f, wmax_ = 0.0f, plan_s_ = 0.0f, cmd_ = 0.0f, last_th_ = 0.0f;
 };
 
 }  // namespace rover

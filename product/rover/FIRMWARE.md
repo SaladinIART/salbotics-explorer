@@ -287,6 +287,32 @@ own motor and speed loop, so a wheel that loses its grip or hangs in the air doe
   for 2 s (`Back on its wheels: moves allowed again.`); an Auto job fails (`tipped over`). `status` shows
   `| TIPPED OVER`.
 
+## Keep moving: stuck and freeing itself (CP-T2)
+
+Logic in `rover_stuck.h` (`StuckDetector`, `Recovery`; host tests in `test_rover_stuck`, on a simulated robot).
+The encoders alone would say a robot with spinning wheels is moving, so stuck is read from other signs:
+
+| Sign | Means | Needs |
+|---|---|---|
+| Stalled: every driven wheel gets 3 V or more but turns under 3 rpm, for 1 s | against a wall, wedged | every robot |
+| No progress: the encoders count 10 cm forward, the front laser distance changes under 4 cm | beached on a hump, or dug in | FYP Pro lasers, something within 1.2 m ahead |
+| No turn: the wheels turn the robot 30 deg, the gyro sees under a quarter of it | dug in while turning | FYP Pro IMU |
+| Timed out: a go or turn takes twice its planned time + 2 s | any of these | every robot |
+
+Thresholds are Assumptions (the 10 cm is the owner's) until the bench test. On the forklift the middle front laser
+looks at the load, so only the two outer ones count. Not checked in the self-test or service mode.
+
+- **The robot driving itself** (`go`, `turn`, `square`, a sketch's moves, line following, the Auto job) tries to
+  free itself, up to 3 times: `Stuck: <sign>. Try 1 of 3: back 10 cm, aim 20 deg left, carry on.`. Each try backs
+  off 10 cm, aims 20 deg off the planned heading (left, right, left; a `go` only: a turn has its own target and
+  the line sets the heading), carries on with the rest of the move measured along its planned line, then turns
+  back to the planned heading. Stuck again during any of it is the next try. Freed: `Free again (try 2): carrying
+  on.` (line following: after 5 s of following). After 3 tries: `Stuck: help me (<sign>; 3 tries did not free it).`,
+  3 beeps, the move ends as not done; an Auto job goes retriable (`job resume` once it is free). `status` shows
+  `| stuck: try 2 of 3` meanwhile. A key, STOP or a new move ends the recovery.
+- **A person driving** (phone pad, `drive`, `rc`, ROS 2, a sketch's `drive()`): no recovery. The wheels stop so they
+  do not dig in: `Stuck: <sign>: wheels stopped. Drive another way (back off or turn).`, 1 beep.
+
 ## Forklift Auto job (CP-F7)
 
 Logic in `rover_job.h` (host tests `firmware/test/test_rover_job`: a simulated robot runs whole jobs). A step chain

@@ -41,6 +41,7 @@
 #include "rover_motion.h"
 #include "rover_selftest.h"
 #include "rover_steer.h"
+#include "rover_stuck.h"
 #include "rover_lift.h"
 #include "rover_tof.h"
 #include "rover_web.h"
@@ -135,6 +136,11 @@ uint8_t g_slip_shown = 0;
 bool g_traction_on = true;              // CP-T1: traction control (prefs "traction")
 uint8_t g_traction_held = 0;            // wheels held back this scan
 TipLock g_tip;                          // CP-T1: tipped over (on its side or roof)
+StuckDetector g_stuck;                  // CP-T2: stuck detection...
+Recovery g_recover;                     // ...and the robot freeing itself
+StuckMove g_rec_move = StuckMove::kGo;  // the interrupted move, to carry on with
+Pose g_rec_from;
+float g_rec_dist = 0.0f, g_rec_target = 0.0f, g_rec_speed = kRecoverSpeedPct;
 int g_square_left = 0;                 // square: moves still to queue (go, turn, go, turn, ...)
 float g_square_cm = 0.0f;
 VL53L0X g_tof[kTofSensors];
@@ -253,6 +259,8 @@ void write_motor(int w, float duty) {
 
 // Safe stop: outputs to 0 at once (MDD3A brakes), no ramp.
 void all_stop(const char* why) {
+  g_recover.clear();                   // CP-T2: a stop ends a recovery too
+  g_stuck.reset();
   if (why) g_ilock.clear();            // CP-F5: a stop with a reason also drops a waiting lift or move
   if (why && g_job.active()) {         // CP-F7: STOP, battery, a lost servo board... end the job
     g_job.stop(why);
@@ -315,6 +323,7 @@ void print_status() {
   if (g_tilt.level_known()) Serial.printf(" | tilt %.0f deg (%s)", g_tilt.angle_deg(), tilt_state_name(g_tilt.state()));
   if (g_slip.mask()) Serial.printf(" | slip 0x%02X", g_slip.mask());
   if (g_tip.tipped()) Serial.print(" | TIPPED OVER");
+  if (g_recover.active()) Serial.printf(" | stuck: try %d of %d", g_recover.tries(), kRecoverTries);
   if (!g_traction_on) Serial.print(" | traction off");
   if (chassis().type != ChassisType::kStandard) Serial.printf(" | chassis %s", chassis().name);
   Serial.printf(" | %.0f counts/turn | %s | mode %s\n", g_cpr,
@@ -711,6 +720,8 @@ void start_move(const Command& c) {
   }
   const bool forward = (c.cmd == Cmd::kGo && c.a > 0) || c.cmd == Cmd::kSquare;
   if (forward && blocked_ahead("Move")) return;
+  g_recover.clear();                   // CP-T2: a new move starts with 3 fresh tries
+  g_stuck.reset();
   for (WheelSpeedPid& p : g_pid) p.reset();
   g_remote = false;
   if (c.cmd == Cmd::kGo) {
@@ -728,6 +739,117 @@ void start_move(const Command& c) {
   g_guard.command(millis(), kMoveHoldMs);
 }
 
+// ---------------- Keep moving: stuck (CP-T2) ----------------
+// The robot driving itself (go, turn, square, a sketch's move, line following, the Auto job) tries to free itself
+// 3 times; a person driving is told and the wheels stop (rover_stuck.h).
+bool recover_apply(Recovery::Step s, uint32_t now) {
+  for (WheelSpeedPid& p : g_pid) p.reset();
+  const Pose& at = g_odo.pose();
+  switch (s.kind) {
+    case Recovery::Step::Kind::kBack:
+      g_plan.go(s.amount, kRecoverSpeedPct, at, now);
+      break;
+    case Recovery::Step::Kind::kAim:
+    case Recovery::Step::Kind::kRestore: {
+      const float d = deg(wrap_pi(s.amount - at.th));
+      if (fabsf(d) < 1.0f) return recover_apply(g_recover.done(), now);
+      g_plan.turn(d, kRecoverSpeedPct, at, now);
+      break;
+    }
+    case Recovery::Step::Kind::kResume:
+      if (g_rec_move == StuckMove::kLine) {            // follow the line again; freed after 5 s without a stuck
+        g_follow.start(g_rec_speed, now);
+        g_line_mode = LineMode::kFollow;
+        return true;
+      }
+      if (g_rec_move == StuckMove::kTurn) {            // on to the turn's own target
+        const float d = deg(g_rec_target - at.th);
+        if (fabsf(d) < 1.5f) return recover_apply(g_recover.done(), now);
+        g_plan.turn(d, g_rec_speed, at, now);
+      } else {                                         // the rest of the go, measured along its planned line
+        const float c = cosf(g_rec_from.th), sn = sinf(g_rec_from.th);
+        const float left = g_rec_dist - ((at.x - g_rec_from.x) * c + (at.y - g_rec_from.y) * sn);
+        if (fabsf(left) < 0.01f || (g_rec_dist > 0.0f ? left < 0.0f : left > 0.0f))
+          return recover_apply(g_recover.done(), now);
+        g_plan.go(left * 100.0f, g_rec_speed, at, now);
+      }
+      break;
+    case Recovery::Step::Kind::kFreed:
+      Serial.printf("Free again (try %d): carrying on.\n", g_recover.freed_on());
+      char m[40];
+      snprintf(m, sizeof m, "Free again (try %d): carrying on.", g_recover.freed_on());
+      note("%s", m);
+      return false;
+    default:
+      return false;
+  }
+  g_guard.command(now, kMoveHoldMs);
+  return true;
+}
+
+void recover_give_up(StuckSign why) {
+  const bool job = g_job.active();
+  if (job) {                           // the job waits for a person: job resume once it is free
+    g_job.pause("stuck: help me (3 tries did not free it); free it, then job resume");
+    all_stop(nullptr);                 // wheels and lift stop, the job stays
+    g_lift.stop();
+    lift_write(0);
+  } else {
+    all_stop("Stuck: help me");
+  }
+  g_move_result = 3;
+  g_line_mode = LineMode::kOff;
+  g_follow.stop();
+  Serial.printf("Stuck: help me (%s; %d tries did not free it).\n", stuck_sign_text(why), kRecoverTries);
+  if (job) note("Stuck: help me");
+  beep(3, 150);
+}
+
+void recover_stuck(StuckSign why, uint32_t now) {
+  const bool line = g_line_mode == LineMode::kFollow;
+  if (!g_recover.active()) {           // the first stuck of this move: remember what to carry on with
+    if (line) {
+      g_rec_move = StuckMove::kLine;
+      g_rec_speed = g_follow.speed_pct();
+      g_rec_from = g_odo.pose();
+    } else {
+      g_rec_move = g_plan.kind() == MotionPlanner::Kind::kTurn ? StuckMove::kTurn : StuckMove::kGo;
+      g_rec_from = g_plan.from();
+      g_rec_dist = g_plan.dist_m();
+      g_rec_target = g_plan.target_th();
+      g_rec_speed = g_plan.speed_pct();
+    }
+  }
+  if (line) {
+    g_line_mode = LineMode::kOff;      // the recovery moves drive; following starts again after them
+    g_follow.stop();
+  }
+  g_plan.stop();
+  g_stuck.reset();
+  const Recovery::Step s = g_recover.stuck(g_rec_move, g_rec_move == StuckMove::kTurn ? g_rec_target : g_rec_from.th);
+  if (s.kind == Recovery::Step::Kind::kGiveUp) {
+    recover_give_up(why);
+    return;
+  }
+  char what[48] = ", then carry on";
+  if (g_rec_move == StuckMove::kGo)
+    snprintf(what, sizeof what, ", aim %.0f deg %s, carry on", kRecoverTurnDeg, g_recover.tries() % 2 ? "left" : "right");
+  Serial.printf("Stuck: %s. Try %d of %d: back %.0f cm%s.\n", stuck_sign_text(why), g_recover.tries(), kRecoverTries,
+                kRecoverBackCm, what);
+  char m[48];
+  snprintf(m, sizeof m, "Stuck: try %d of %d to free itself.", g_recover.tries(), kRecoverTries);
+  note("%s", m);
+  if (!recover_apply(s, now)) recover_give_up(why);
+}
+
+// A person drives: no recovery, the wheels stop so they do not dig in.
+void stuck_report(StuckSign why) {
+  all_stop(nullptr);
+  Serial.printf("Stuck: %s: wheels stopped. Drive another way (back off or turn).\n", stuck_sign_text(why));
+  note("Stuck: %s: wheels stopped.", stuck_sign_text(why));
+  beep(1, 300);
+}
+
 // Closed-loop move: planner -> wheel speeds -> speed PID per wheel -> volts. Runs inside the scan.
 void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
   // In an Auto job the job pauses for obstacles itself (it sees the same lasers every scan)
@@ -742,11 +864,12 @@ void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
     }
   }
   const MotionPlanner::Output o = g_plan.step(g_odo.pose(), dt_s, now);
-  if (o.result == MotionPlanner::Result::kTimeout) {
-    all_stop("move timed out: a wheel stuck, or the floor too slippery");
+  if (o.result == MotionPlanner::Result::kTimeout) {   // CP-T2: a planned move is the robot driving itself
+    recover_stuck(StuckSign::kTimedOut, now);
     return;
   }
   if (o.result == MotionPlanner::Result::kDone) {
+    if (g_recover.active() && recover_apply(g_recover.done(), now)) return;   // CP-T2: the next recovery step
     for (WheelSpeedPid& p : g_pid) p.reset();
     if (g_square_left > 0) {
       next_square_leg();
@@ -1656,6 +1779,37 @@ void scan(uint32_t now, float dt_s) {
     g_traction_held = traction_limit(g_rpm, volts);
   } else {
     g_traction_held = 0;
+  }
+
+  // 3e. Stuck (CP-T2): not while tipped, in the self-test or in service mode (wheels on the stand)
+  if (!g_tip.tipped() && !g_test.running() && g_modes.mode() != OpMode::kService) {
+    StuckInputs si;
+    si.volts = volts;
+    si.rpm = g_rpm;
+    for (int k = 0; k < kTofSensors; ++k) {       // the front lasers; the forklift's middle one looks at the load
+      if (!g_tof_ok[k] || (k == 2 && g_lift.present()) || g_tof_mm[k] >= kTofFarMm) continue;
+      const float m = g_tof_mm[k] / 1000.0f;
+      si.front_m = si.front_ok ? fminf(si.front_m, m) : m;
+      si.front_ok = true;
+    }
+    si.gyro_ok = gyro_ok;
+    si.gyro = g_gyro;
+    si.track_m = g_steer_ok ? kTrackM : kTrackM * kSkidTrackFactor;
+    si.dt_s = dt_s;
+    const StuckSign k = g_stuck.update(si);
+    if (k != StuckSign::kNone) {
+      const StuckResponse r = stuck_response(g_plan.active(), g_line_mode == LineMode::kFollow, g_guard.allowed(now));
+      if (r == StuckResponse::kRecover) recover_stuck(k, now);
+      if (r == StuckResponse::kReport) stuck_report(k);
+      if (r != StuckResponse::kNone)
+        for (int w = 0; w < kWheels; ++w) volts[w] = 0.0f;   // this scan: the next one drives the recovery move
+    }
+    if (g_line_mode == LineMode::kFollow && g_recover.line_ok(dt_s)) {
+      Serial.printf("Free again (try %d): carrying on.\n", g_recover.freed_on());
+      char m[40];
+      snprintf(m, sizeof m, "Free again (try %d): carrying on.", g_recover.freed_on());
+      note("%s", m);
+    }
   }
 
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it
