@@ -1265,3 +1265,77 @@ switches, USB and laser beams.
 | CP-O6 | FYP experiments 9 and 10 | sonnet-5-5 medium | 50k |
 | CP-O7 | Product page and 3D viewer | sonnet-5-5 high | 80k |
 | | **Total** | | **about 500k** |
+
+## Keep moving T (2026-11-15): traction control, stuck recovery, tipped over, self-righting (CP-T1..T4)
+
+Owner (grill, 2026-11-15, after the off-road pack): the design already keeps all four wheels on the ground within
+the axle's swing, and every wheel drives on its own speed loop, so a lifted wheel does not steal drive (no springs:
+they would make it bouncy). Added: **self-recovery only while the robot drives itself** (go, turn, square, line
+following, the Auto job); a person driving (phone pad, console drive, rc, ROS 2) gets a "stuck" report and the
+wheels stop spinning. **Recovery: 3 tries** (back off 10 cm, turn 20 deg left / right / left, carry on with the
+move), then stop, 3 beeps, "stuck: help me" (an Auto job goes retriable). **Traction control on by default on every
+robot** (a spinning wheel is capped to its partner's speed); console `traction off` (saved) for the slip experiment.
+**Tipped over at 60 deg** (FYP Pro IMU): motors and the lift off, 3 beeps, "Tipped over: set me back on my wheels",
+moves refused until under 30 deg for 2 s, an Auto job fails. **Self-righting:** sums and a concept "turtle shell"
+cover in CAD, then the owner decides. **Teaching:** manual chapter 7 section and FYP experiment 11 (the phone already
+shows the messages as its note). Claude's default: stuck is detected from signs the spinning wheels cannot fake:
+all wheels stalled while driven; with the lasers, the front distance unchanged while the wheels count more than
+10 cm; in a turn, the gyro not turning.
+
+### CP-T1: Traction control and tipped-over state
+- Goal: a spinning wheel stops digging, and a tipped robot switches itself off safely.
+- Acceptance criteria:
+  - Host-testable traction control: a wheel spinning faster than its same-side partner is capped to the partner's
+    speed (plus a margin); console `traction on|off`, saved; on by default.
+  - Tipped over above 60 deg: motors and the lift off, 3 beeps, `Tipped over: set me back on my wheels` (console
+    and phone), moves refused until under 30 deg for 2 s, an Auto job fails.
+  - Host tests; ESP32 build; FIRMWARE.md.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-T2: Stuck detection and self-recovery
+- Goal: the robot notices it is stuck and, while it drives itself, frees itself or asks for help.
+- Acceptance criteria:
+  - Detection from independent signs: stalled wheels; with the lasers, the front distance unchanged while the
+    encoders count more than 10 cm; in a turn, the gyro not turning.
+  - Self-driving moves: 3 tries (back 10 cm, turn 20 deg alternating, carry on), then stop, 3 beeps,
+    `stuck: help me`; an Auto job goes retriable. A person driving: the wheels stop and `stuck` is reported only.
+  - Host tests with a simulated robot: beached, dug in, blocked, freed on try 2, gives up after 3.
+- Recommended model: opus-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-T3: Self-righting study
+- Goal: know whether a rounded cover can make the robot roll back onto its wheels, and what it would take.
+- Acceptance criteria:
+  - `sim/righting_check.py`: lying on its side (and on its roof), which way it rolls with today's box cover and with a
+    rounded one; how round the shell must be; every input labelled.
+  - Concept "turtle shell" cover in CAD with mass, and how it could be made (bent segments, rolled sheet, plastic).
+  - A recommendation for the owner to decide.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-T4: Manual section and FYP experiment 11
+- Goal: students learn and measure traction control, stuck recovery and the tipped-over state.
+- Acceptance criteria:
+  - Manual chapter 7 section: what each does, tests, fault cards.
+  - FYP experiment 11 "Getting unstuck": success rate on sand, a ridge and a hole, traction control on and off, with
+    predictions.
+  - BUILD_LOG rows; manual and FYP tests check commands, messages and numbers.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-T1 | Traction control and tipped-over state | sonnet-5-5 high | 60k |
+| CP-T2 | Stuck detection and self-recovery | opus-5-5 high | 90k |
+| CP-T3 | Self-righting study | opus-5-5 medium | 70k |
+| CP-T4 | Manual section and FYP experiment 11 | sonnet-5-5 medium | 60k |
+| | **Total** | | **about 280k** |
