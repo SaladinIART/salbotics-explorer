@@ -1,0 +1,57 @@
+{
+ "_comment": "Rover 2A drive board (CP-R4, D-027): RP2040 pin map, I2C devices and power tree. Read by DRIVE_BOARD.md's checks (base_station/tests/test_drive_board.py) and by CP-R5's PCB generator. GPIO numbers are the RP2040's.",
+ "mcu": {"name": "RP2040", "gpio_count": 30, "evidence": "Supplier-published: RP2040 datasheet (30 GPIO, 2 PIO blocks of 4 state machines, 8 PWM slices of 2 channels, 2 UART, 2 I2C)"},
+ "pins": [
+  {"gpio": 0, "use": "UART0 TX to the brain", "kind": "uart0_tx"},
+  {"gpio": 1, "use": "UART0 RX from the brain", "kind": "uart0_rx"},
+  {"gpio": 2, "use": "encoder A rear-left", "kind": "encoder", "motor": 0},
+  {"gpio": 3, "use": "encoder B rear-left", "kind": "encoder", "motor": 0},
+  {"gpio": 4, "use": "encoder A middle-left", "kind": "encoder", "motor": 1},
+  {"gpio": 5, "use": "encoder B middle-left", "kind": "encoder", "motor": 1},
+  {"gpio": 6, "use": "encoder A front-left", "kind": "encoder", "motor": 2},
+  {"gpio": 7, "use": "encoder B front-left", "kind": "encoder", "motor": 2},
+  {"gpio": 8, "use": "encoder A rear-right", "kind": "encoder", "motor": 3},
+  {"gpio": 9, "use": "encoder B rear-right", "kind": "encoder", "motor": 3},
+  {"gpio": 10, "use": "encoder A middle-right", "kind": "encoder", "motor": 4},
+  {"gpio": 11, "use": "encoder B middle-right", "kind": "encoder", "motor": 4},
+  {"gpio": 12, "use": "encoder A front-right", "kind": "encoder", "motor": 5},
+  {"gpio": 13, "use": "encoder B front-right", "kind": "encoder", "motor": 5},
+  {"gpio": 14, "use": "PWM A rear-left (MDD3A 1 M1A)", "kind": "pwm", "motor": 0},
+  {"gpio": 15, "use": "PWM B rear-left (MDD3A 1 M1B)", "kind": "pwm", "motor": 0},
+  {"gpio": 16, "use": "PWM A middle-left (MDD3A 1 M2A)", "kind": "pwm", "motor": 1},
+  {"gpio": 17, "use": "PWM B middle-left (MDD3A 1 M2B)", "kind": "pwm", "motor": 1},
+  {"gpio": 18, "use": "PWM A front-left (MDD3A 2 M1A)", "kind": "pwm", "motor": 2},
+  {"gpio": 19, "use": "PWM B front-left (MDD3A 2 M1B)", "kind": "pwm", "motor": 2},
+  {"gpio": 20, "use": "PWM A rear-right (MDD3A 2 M2A)", "kind": "pwm", "motor": 3},
+  {"gpio": 21, "use": "PWM B rear-right (MDD3A 2 M2B)", "kind": "pwm", "motor": 3},
+  {"gpio": 22, "use": "PWM A middle-right (MDD3A 3 M1A)", "kind": "pwm", "motor": 4},
+  {"gpio": 23, "use": "PWM B middle-right (MDD3A 3 M1B)", "kind": "pwm", "motor": 4},
+  {"gpio": 24, "use": "PWM A front-right (MDD3A 3 M2A)", "kind": "pwm", "motor": 5},
+  {"gpio": 25, "use": "PWM B front-right (MDD3A 3 M2B)", "kind": "pwm", "motor": 5},
+  {"gpio": 26, "use": "I2C1 SDA (servo board, lift, angle mux, pack monitor)", "kind": "i2c1_sda"},
+  {"gpio": 27, "use": "I2C1 SCL", "kind": "i2c1_scl"},
+  {"gpio": 28, "use": "lift bottom switch (input, pull-up)", "kind": "input"},
+  {"gpio": 29, "use": "heartbeat LED", "kind": "output"}
+ ],
+ "pwm_hz": 20000,
+ "i2c_devices": [
+  {"addr": "0x40", "part": "PCA9685 16-channel PWM", "use": "4 steering servos (ch 0-3, 50 Hz) and the lift motor on MDD3A 4 (ch 4-5, on / off)"},
+  {"addr": "0x41", "part": "INA219", "use": "motor pack voltage and current (A0 bridged, as the kit's carrier, D-025)"},
+  {"addr": "0x70", "part": "TCA9548A I2C mux", "use": "three AS5600 angle sensors share address 0x36: one per mux channel (0, 1, 2)"},
+  {"addr": "0x36", "part": "AS5600 x 3 (behind the mux)", "use": "differential bar, left bogie, right bogie"}
+ ],
+ "motor_drivers": {"part": "Cytron MDD3A", "count": 4, "evidence": "Supplier-published: 3 A continuous, 5 A peak, 4-16 V (Cytron, 15 Nov 2026)", "use": "3 for the six wheels, 1 for the lift (one channel spare)"},
+ "power": {
+  "motor_pack": {"what": "3S2P Li-ion 18650, 9.0-12.6 V", "feeds": ["4 x MDD3A through a 15 A fuse", "6 V 5 A buck for the servos"], "evidence": "Design (CP-R1, CP-R3)"},
+  "servo_supply": {"what": "6 V 5 A buck from the motor pack", "why": "MG996R 4.8-6 V; 4 servos rarely stall together (Assumption)"},
+  "logic": {"what": "5 V from the brain's carrier over the link cable (the control pack, D-025); 3.3 V regulator on the drive board for the RP2040, mux and sensors", "why": "the brain and the drive board stay alive when the motor pack is switched off or flat (D-025)"},
+  "ground": "one common ground between the packs, at the drive board (star point)"
+ },
+ "link": {"cable": "6-pin JST-XH: 5 V, GND, TX, RX, and 2 spare (future RS-485 pair)", "baud": 460800, "rate_hz": 100, "timeout_ms": 100},
+ "safety": [
+  "Watchdog: no Drive frame for 100 ms -> wheel PWM to 0 (MDD3A brakes), lift off, servos hold; kLinkLost reported",
+  "Current limit without sensors: each motor's voltage capped at I_max R + Ke w from the Pololu table (3 A, the MDD3A's continuous rating)",
+  "Pack monitor (INA219): total current and voltage; under the cut-off -> kPackLow and the brain stops",
+  "Reset state: RP2040 GPIO are inputs at reset; 10 k pull-downs on every PWM line keep the MDD3A inputs low (braked) until the firmware runs"
+ ]
+}

@@ -1426,8 +1426,15 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - UART protocol (frames, rates, a watchdog: the drive board stops the motors if the brain goes quiet) with host tests of both sides' parsers.
 - Recommended model: opus-5-5 high
 - Token estimate: about 90k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). [`DRIVE_BOARD.md`](DRIVE_BOARD.md) and `drive_board.json`: an RP2040 with all 30 GPIO
+  used (UART0 to the brain, 6 encoders on PIO, 12 PWM lines on 6 slices at 20 kHz, I2C1 to a PCA9685 for the 4
+  servos and the lift, an INA219 at 0x41, a TCA9548A mux for the 3 AS5600 at 0x36, the lift switch, a heartbeat);
+  4 MDD3A; power: motor pack 3S2P through a 15 A fuse, a 6 V 5 A servo buck, logic from the brain's control pack
+  (D-025). `drive_link.h` (both ends): Drive / Config / Status frames at 100 Hz, 460800 baud, CRC-16, a byte parser
+  that re-scans a failed frame so a glitch costs one frame only, a 100 ms watchdog, and a **current limit without
+  sensors** from the Pololu table (R 2.18 ohm: each motor capped at 3 A, under the MDD3A's 5 A peak; CP-R3's
+  finding). 6 host tests (249 pass), 6 pin-rule tests (375 Python pass); ESP32 build passes.
+- Model used: opus-5-5
 
 ### CP-R5: Drive board PCB
 - Goal: a drive board ready to order.
