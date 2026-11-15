@@ -1326,8 +1326,14 @@ all wheels stalled while driven; with the lasers, the front distance unchanged w
   - A recommendation for the owner to decide.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). `sim/righting_check.py`: the robot's front view rolled through 360 deg, every dip in the
+  CoM height is a rest pose. Today it rests on both sides and its roof (78 mm rise to roll off the roof). Rule: the
+  arc's centre above the CoM, wrapped 20 deg down past the tyres, light. Found (robust to the CoM 5 mm off): a
+  1.5 mm polycarbonate shell R 156 (240 mm tall, 312 wide, 81 g lighter than today), PETG R 160, or two steel roll
+  hoops R 160 (+327 g); a steel shell fails the tipping margin. `cad/rover/build_shell.py`: shell and hoops on
+  struts, no clash with the off-road pack. `product/rover/study/SELF_RIGHTING.md`: recommendation (do not build
+  yet; if wanted, the roll hoops) for the owner. 7 Python tests; 345 pass.
+- Model used: opus-5-5
 
 ### CP-T4: Manual section and FYP experiment 11
 - Goal: students learn and measure traction control, stuck recovery and the tipped-over state.

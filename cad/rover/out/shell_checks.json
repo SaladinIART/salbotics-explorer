@@ -1,0 +1,33 @@
+{
+ "source": "sim/out/righting_check.json (shapes) and out/offroad.step (clash check)",
+ "shell_pc": {
+  "zc_mm": 84,
+  "r_mm": 156,
+  "beta_deg": 20,
+  "top_mm": 240,
+  "width_mm": 312,
+  "lowest_edge_mm": 30.6
+ },
+ "hoops": {
+  "zc_mm": 88,
+  "r_mm": 160,
+  "beta_deg": 20,
+  "top_mm": 248,
+  "width_mm": 320,
+  "lowest_edge_mm": 33.3
+ },
+ "mass_g": {
+  "shell_pc": 241.4,
+  "shell_struts_steel": 82.9,
+  "hoops_steel": 230.0,
+  "hoop_struts_steel": 89.0,
+  "sums_shell_pc": 242.6
+ },
+ "cover_solid": [
+  5
+ ],
+ "clashes": {},
+ "struts_ok": true,
+ "all_pass": true,
+ "_note": "Concept only. Struts not detailed (no holes, bends or fixing to the deck). The hoop version keeps the box cover; the shell replaces it (the shell is open at both ends: end caps would close it)."
+}

@@ -1,0 +1,280 @@
+{
+ "today_box_cover": {
+  "rest_poses": [
+   {
+    "phi_deg": 0.0,
+    "pose": "wheels",
+    "com_height_mm": 72.8,
+    "rise_to_wheels_mm": 0.0
+   },
+   {
+    "phi_deg": 90.0,
+    "pose": "left side",
+    "com_height_mm": 126.5,
+    "rise_to_wheels_mm": 19.5
+   },
+   {
+    "phi_deg": 180.0,
+    "pose": "roof",
+    "com_height_mm": 67.9,
+    "rise_to_wheels_mm": 78.1
+   },
+   {
+    "phi_deg": 270.0,
+    "pose": "right side",
+    "com_height_mm": 127.5,
+    "rise_to_wheels_mm": 18.5
+   }
+  ],
+  "self_rights": false
+ },
+ "steel": {
+  "zc_mm": 120,
+  "r_mm": 180,
+  "beta_deg": 30,
+  "top_mm": 300,
+  "lowest_edge_mm": 30.0,
+  "width_mm": 360,
+  "mass_g": 4184.8,
+  "added_g": 1008.4,
+  "com_z_mm": 106.2,
+  "rest_poses_nominal": [
+   {
+    "phi_deg": 0.0,
+    "pose": "wheels",
+    "com_height_mm": 106.2,
+    "rise_to_wheels_mm": 0.0
+   }
+  ],
+  "tipping": {
+   "side_pivoting_axle_deg": 45.9,
+   "nose_down_deg": 34.9,
+   "nose_up_deg": 35.6,
+   "lowest_deg": 34.9,
+   "stop_margin_deg": 4.9,
+   "margin_ok": false
+  },
+  "height_added_mm": 159.3,
+  "centre_above_com_mm": 13.8
+ },
+ "petg": {
+  "zc_mm": 88,
+  "r_mm": 160,
+  "beta_deg": 20,
+  "top_mm": 248,
+  "lowest_edge_mm": 33.3,
+  "width_mm": 320,
+  "mass_g": 3204.2,
+  "added_g": 27.8,
+  "com_z_mm": 76.1,
+  "rest_poses_nominal": [
+   {
+    "phi_deg": 0.0,
+    "pose": "wheels",
+    "com_height_mm": 76.1,
+    "rise_to_wheels_mm": 0.0
+   }
+  ],
+  "tipping": {
+   "side_pivoting_axle_deg": 55.2,
+   "nose_down_deg": 44.2,
+   "nose_up_deg": 44.9,
+   "lowest_deg": 44.2,
+   "stop_margin_deg": 14.2,
+   "margin_ok": true
+  },
+  "height_added_mm": 107.3,
+  "centre_above_com_mm": 11.9
+ },
+ "pc": {
+  "zc_mm": 84,
+  "r_mm": 156,
+  "beta_deg": 20,
+  "top_mm": 240,
+  "lowest_edge_mm": 30.6,
+  "width_mm": 312,
+  "mass_g": 3095.7,
+  "added_g": -80.7,
+  "com_z_mm": 72.5,
+  "rest_poses_nominal": [
+   {
+    "phi_deg": 0.0,
+    "pose": "wheels",
+    "com_height_mm": 72.5,
+    "rise_to_wheels_mm": 0.0
+   }
+  ],
+  "tipping": {
+   "side_pivoting_axle_deg": 56.5,
+   "nose_down_deg": 45.6,
+   "nose_up_deg": 46.3,
+   "lowest_deg": 45.6,
+   "stop_margin_deg": 15.6,
+   "margin_ok": true
+  },
+  "height_added_mm": 99.3,
+  "centre_above_com_mm": 11.5
+ },
+ "hoops": {
+  "zc_mm": 88,
+  "r_mm": 160,
+  "beta_deg": 20,
+  "top_mm": 248,
+  "lowest_edge_mm": 33.3,
+  "width_mm": 320,
+  "mass_g": 3502.9,
+  "added_g": 326.5,
+  "com_z_mm": 79.9,
+  "rest_poses_nominal": [
+   {
+    "phi_deg": 0.0,
+    "pose": "wheels",
+    "com_height_mm": 79.9,
+    "rise_to_wheels_mm": 0.0
+   }
+  ],
+  "tipping": {
+   "side_pivoting_axle_deg": 53.9,
+   "nose_down_deg": 42.8,
+   "nose_up_deg": 43.5,
+   "lowest_deg": 42.8,
+   "stop_margin_deg": 12.8,
+   "margin_ok": true
+  },
+  "height_added_mm": 107.3,
+  "centre_above_com_mm": 8.1
+ },
+ "pc_same_top_centre_30_mm_lower": [
+  {
+   "phi_deg": 0.0,
+   "pose": "wheels",
+   "com_height_mm": 82.0,
+   "rise_to_wheels_mm": 0.0
+  },
+  {
+   "phi_deg": 178.5,
+   "pose": "roof",
+   "com_height_mm": 167.6,
+   "rise_to_wheels_mm": 25.0
+  }
+ ],
+ "tipping_today": {
+  "side_pivoting_axle_deg": 56.4,
+  "nose_down_deg": 45.5,
+  "lowest_deg": 45.5
+ },
+ "assumptions": {
+  "mass_g": {
+   "value": 3176.4,
+   "source": "Calculated (CAD): the off-road robot with its box deck cover"
+  },
+  "com_y_mm": {
+   "value": 0.5,
+   "source": "Calculated (CAD)"
+  },
+  "com_z_mm": {
+   "value": 72.8,
+   "source": "Calculated (CAD)"
+  },
+  "cover_mass_g": {
+   "value": 413.3,
+   "source": "Calculated (CAD): 1 mm steel box cover"
+  },
+  "cover_top_mm": {
+   "value": 140.7,
+   "source": "Calculated (CAD)"
+  },
+  "cover_half_width_mm": {
+   "value": 72.0,
+   "source": "Design: COVER hw in build_offroad.py"
+  },
+  "cover_height_mm": {
+   "value": 35.2,
+   "source": "Calculated (CAD)"
+  },
+  "cover_length_mm": {
+   "value": 225.0,
+   "source": "Calculated (CAD)"
+  },
+  "tyre_outer_y_mm": {
+   "value": 127.0,
+   "source": "Calculated (CAD): half the robot's width"
+  },
+  "tyre_width_mm": {
+   "value": 40.0,
+   "source": "Assumption: 100 mm hobby tyre, 40 mm wide (build_offroad.py)"
+  },
+  "tyre_d_mm": {
+   "value": 100.0,
+   "source": "Owner: 100 mm tyres"
+  },
+  "body_half_width_mm": {
+   "value": 82.0,
+   "source": "Design: bottom plate half width (rover.json)"
+  },
+  "deck_top_mm": {
+   "value": 105.5,
+   "source": "Calculated (CAD): deck at 56 + 30 + 2 mm, lifted 17.5 mm"
+  },
+  "hoop_x_mm": {
+   "value": 75.0,
+   "source": "Design: one hoop over each axle (axle_x)"
+  },
+  "steel_density": {
+   "value": 7.85,
+   "source": "Supplier-published: mild steel 7.85 g/cm3 (rover.json)"
+  },
+  "petg_density": {
+   "value": 1.27,
+   "source": "Supplier-published: PETG filament datasheets, about 1.27 g/cm3"
+  },
+  "pc_density": {
+   "value": 1.2,
+   "source": "Supplier-published: polycarbonate sheet, about 1.20 g/cm3"
+  },
+  "shell_t_steel_mm": {
+   "value": 1.0,
+   "source": "Design: the same 1 mm sheet as the box cover"
+  },
+  "shell_t_petg_mm": {
+   "value": 2.0,
+   "source": "Assumption: 2 mm printed PETG, in segments that bolt together"
+  },
+  "shell_t_pc_mm": {
+   "value": 1.5,
+   "source": "Assumption: 1.5 mm polycarbonate, rolled cold or thermoformed"
+  },
+  "hoop_bar_mm": {
+   "value": [
+    12.0,
+    2.0
+   ],
+   "source": "Assumption: 12 x 2 mm steel flat bar, bent round a former"
+  },
+  "hoop_mounts_g": {
+   "value": 95.0,
+   "source": "Calculated (CAD, build_shell.py): 4 struts of 12 x 2 mm steel, 89 g, plus bolts (Assumption)"
+  },
+  "shell_mounts_g": {
+   "value": 90.0,
+   "source": "Calculated (CAD, build_shell.py): 4 struts of 12 x 2 mm steel, 83 g, plus bolts (Assumption)"
+  },
+  "shell_low_mm": {
+   "value": 30.0,
+   "source": "Design: the shell's lowest edge at least 30 mm up (the body's ground clearance is 27.5)"
+  },
+  "clear_mm": {
+   "value": 5.0,
+   "source": "Design: the shell or hoop clears the tyres and the cover by 5 mm"
+  },
+  "com_error_mm": {
+   "value": 5.0,
+   "source": "Assumption: the real CoM may sit 5 mm off the CAD's in any direction (cables, packs)"
+  },
+  "phi_step_deg": {
+   "value": 0.5,
+   "source": "Design: the outline is rolled in 0.25 deg steps"
+  }
+ },
+ "_note": "Static 2D rest-pose check (cross-section from the front). A shape 'self-rights' when the only local minimum of the CoM height is on the wheels, with the CoM moved 5 mm any way. Rolling end over end, bounce and sliding are not modelled."
+}

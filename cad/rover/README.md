@@ -120,3 +120,9 @@ straight and every 5 deg across +/-90 deg, the gap to the body and arm, the cabl
 clearance and the flat patterns (`out/steering_checks.json`, `out/quote/steer_arm_flat.dxf`,
 `bogie_plate_flat.dxf`). Bought-part sizes (servo, horn, bearing, boards) are Assumptions. Picture:
 `render_steps.py dump steering` then `draw steering`.
+
+`build_shell.py` (FreeCAD, CP-T3, concept only) draws the self-righting options for the off-road robot from the
+shapes `sim/righting_check.py` found: a 1.5 mm polycarbonate "turtle shell" and two 12 x 2 mm steel roll hoops, each
+on flat-bar struts. It checks the masses and that nothing overlaps `out/offroad.step` (`out/shell_checks.json`,
+`out/shell.step`). Not on the quote pack; the owner decides (`product/rover/study/SELF_RIGHTING.md`). Run
+`python sim/righting_check.py` first.
