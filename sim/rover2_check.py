@@ -53,6 +53,8 @@ ASSUMPTIONS = {
     "bogie_stop_deg": (55.0, "Design: the bogie turns at most 55 deg each way (stops)"),
     "wheel_gap_mm": (20.0, "Design: at least 20 mm between neighbouring tyres"),
     "belly_margin_mm": (10.0, "Design: the body clears the step edge by 10 mm while climbing"),
+    "arm_clear_mm": (25.0, "Design: arm centrelines 25 mm from the step edge (20 mm half depth + 5 mm)"),
+    "load_margin": (0.10, "Assumption (CP-R2): a wheel keeps at least 10 % of its fair share"),
     "body_len_frac": (0.75, "Design: the body is 75 % of the rear-to-front axle length, centred on the frame"),
     "body_width_mm": (200.0, "Design: body width between the rockers (electronics, two packs)"),
     "body_height_mm": (80.0, "Design: tray side height"),
@@ -126,13 +128,15 @@ def rot(v, th):
 
 
 # ---------------------------------------------------------------- the rocker-bogie in the side view
-def geometry(d_mm, a_mm, b_mm, zb_mm):
-    """Wheel diameter, rear-to-middle and middle-to-front axle spacing, bogie pivot height above the ground (at rest).
-    Frame origin: the rear wheel's contact point at rest; x forward, z up (m)."""
+def geometry(d_mm, a_mm, b_mm, e_mm, zu_mm):
+    """Wheel diameter, rear-to-middle and middle-to-front axle spacing, the bogie pivot's height above the axle line
+    (e) and the tray floor's height above the ground (zu), at rest. Frame origin: the rear wheel's contact point at
+    rest; x forward, z up (m). (CP-R2 split the bogie pivot from the body: a high pivot unloads the top wheel.)"""
     r = d_mm / 2000
-    a, b, zb = a_mm / 1000, b_mm / 1000, zb_mm / 1000
+    a, b, e, zu = a_mm / 1000, b_mm / 1000, e_mm / 1000, zu_mm / 1000
+    zb = r + e                                        # bogie pivot height
     xb = a + b / 2                                    # bogie pivot over the middle of its two axles
-    return {"r": r, "a": a, "b": b, "zb": zb, "xb": xb, "L": a + b,
+    return {"r": r, "a": a, "b": b, "e": e, "zu": zu, "zb": zb, "xb": xb, "L": a + b,
             "xc": 2 * xb / 3}                         # CoM 2/3 of the way to the bogie pivot: equal wheel loads
 
 
@@ -299,6 +303,8 @@ def max_step(g, zc, mu):
     def ok(h):
         if h / g["b"] > math.sin(math.radians(A["bogie_stop_deg"])):
             return False
+        if top_wheel_share(g, h) < A["load_margin"] or not arms_clear(g, h, zc):
+            return False
         for w in (0, 1, 2):
             if not climbable(g, h, w, zc, mu)[0]:
                 return False
@@ -313,9 +319,43 @@ def max_step(g, zc, mu):
     return lo
 
 
+def top_wheel_share(g, h):
+    """CP-R2: with the front wheel up on the step and the middle one still below, the bogie pivot swings over the
+    lower wheel: the top wheel keeps (1/2 - e/b tan phi) of the bogie's load. Returned as a fraction of its fair
+    share (1/2)."""
+    s = h / g["b"]
+    if s >= 1:
+        return -1.0
+    phi = math.asin(s)
+    return (0.5 - g["e"] / g["b"] * math.tan(phi)) / 0.5
+
+
+def _seg_dist(p, a, b):
+    ax, az = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * az) / (ax * ax + az * az)))
+    return math.hypot(p[0] - a[0] - t * ax, p[1] - a[1] - t * az)
+
+
+def arms_clear(g, h, zc):
+    """The bogie arms (axle to pivot) and the rocker (rear axle to bogie pivot) pass the step edge with room for
+    their depth: centrelines at least arm_clear_mm from the edge in the middle and rear phases."""
+    need = A["arm_clear_mm"] / 1000
+    for w in (1, 2):
+        ph = phase(g, h, w, zc)
+        if ph is None:
+            return False
+        R, M, F = ph["axles"]
+        c = ph["cons"][{1: 1, 2: 0}[w]][0]
+        edge = (c[0], h) if h >= g["r"] else c
+        segs = [(M, ph["B"]), (ph["B"], F)] + ([(R, ph["B"])] if w == 2 else [])
+        if any(_seg_dist(edge, a, b) < need for a, b in segs):
+            return False
+    return True
+
+
 def belly_clear(g, h, zc):
     """In the middle and rear phases the body passes over the step edge: its underside must clear it."""
-    zu = g["zb"] - 0.03                                # the tray floor 30 mm under the bogie pivot (Design)
+    zu = g["zu"]
     span = A["body_len_frac"] * g["L"]
     x0 = (g["L"] - span) / 2
     for w in (1, 2):
@@ -339,6 +379,7 @@ def belly_clear(g, h, zc):
 def mass_budget(g, body_t_mm):
     r_mm, L_mm = g["r"] * 1000, g["L"] * 1000
     zb_mm = g["zb"] * 1000
+    piv_mm = g["zu"] * 1000 + 30                       # rocker pivots 30 mm above the tray floor (Design)
     span = A["body_len_frac"] * L_mm
     w, hgt = A["body_width_mm"], A["body_height_mm"]
     tray_area = span * w + 2 * span * hgt + 2 * w * hgt       # mm2: floor and four sides
@@ -347,12 +388,12 @@ def mass_budget(g, body_t_mm):
     al = A["alu_density"] / 1000 * A["link_t_mm"] * A["lightening"]
     rocker_area = 2 * (g["xb"] * 1000 + 40) * 40               # two rockers, 40 mm deep
     bogie_area = 2 * (g["b"] * 1000 + 40) * 40
-    zu = zb_mm - 30
+    zu = g["zu"] * 1000
     parts = {
         "tray (steel)": (tray_area * st, zu + hgt / 3),
         "deck (steel)": (deck_area * st, zu + hgt),
-        "rockers (aluminium)": (rocker_area * al, zb_mm),
-        "bogies (aluminium)": (bogie_area * al, zb_mm - 20),
+        "rockers (aluminium)": (rocker_area * al, (piv_mm + zb_mm) / 2),
+        "bogies (aluminium)": (bogie_area * al, r_mm + g["e"] * 500),
         "motors x6": (6 * A["motor_g"], r_mm),
         "wheels x6": (6 * A["wheel_g"], r_mm),
         "steering servos x4": (4 * A["servo_g"], r_mm + 60),
@@ -360,6 +401,7 @@ def mass_budget(g, body_t_mm):
         "bearings and shafts": (A["bearings_g"], zb_mm),
         "differential bar": (A["diff_bar_g"], zu + hgt + 10),
         "dampers": (A["dampers_g"], zb_mm),
+        "_pivots": (0.0, piv_mm),
         "belly lift": (A["lift_g"], zu + 20),
         "angle sensors": (A["angle_sensors_g"], zb_mm),
         "brain and sensors": (A["brain_g"], zu + A["deck_items_z_mm"] + 20),
@@ -367,8 +409,9 @@ def mass_budget(g, body_t_mm):
         "motor pack 3S2P": (A["motor_pack_g"], zu + 25),
         "control pack 2S": (A["control_pack_g"], zu + 25),
         "wiring": (A["wiring_g"], zu + A["deck_items_z_mm"]),
-        "fasteners": (A["fasteners_g"], zb_mm),
+        "fasteners": (A["fasteners_g"], piv_mm),
     }
+    parts.pop("_pivots")
     m = sum(v[0] for v in parts.values())
     z = sum(v[0] * v[1] for v in parts.values()) / m
     return {"parts_g": {k: round(v[0], 1) for k, v in parts.items()}, "total_g": round(m, 1), "com_z_mm": round(z, 1),
@@ -382,21 +425,23 @@ def candidates():
             b = d + b_extra
             for a_extra in (40, 80, 120):
                 a = d + A["wheel_gap_mm"] + a_extra
-                for zb_extra in (30, 60, 90, 120):
-                    yield d, a, b, d / 2 + zb_extra
+                for e in (20, 40, 60, 80):
+                    for zu_extra in (40, 70, 100):
+                        yield d, a, b, e, d / 2 + zu_extra
 
 
 def search():
     rows = []
-    for d, a, b, zb in candidates():
-        g = geometry(d, a, b, zb)
+    for d, a, b, e, zu in candidates():
+        g = geometry(d, a, b, e, zu)
         mb = mass_budget(g, A["body_t_mm"])
         zc = mb["com_z_mm"] / 1000
         h = max_step(g, zc, A["mu_kerb"])
-        rows.append({"d_mm": d, "a_mm": a, "b_mm": b, "zb_mm": zb, "length_mm": round(a + b + d),
+        rows.append({"d_mm": d, "a_mm": a, "b_mm": b, "e_mm": e, "zu_mm": zu, "length_mm": round(a + b + d),
                      "max_step_mm": round(h * 1000, 1), "mass_g": mb["total_g"], "com_z_mm": mb["com_z_mm"]})
     ok = [r for r in rows if r["max_step_mm"] >= A["step_mm"]]
-    best = min(ok, key=lambda r: (r["mass_g"], r["length_mm"])) if ok else max(rows, key=lambda r: r["max_step_mm"])
+    best = (min(ok, key=lambda r: (r["mass_g"], r["length_mm"], r["com_z_mm"])) if ok
+            else max(rows, key=lambda r: r["max_step_mm"]))
     return rows, best, bool(ok)
 
 
@@ -490,14 +535,17 @@ def budget_sketch():
 
 def run():
     rows, best, met = search()
-    g = geometry(best["d_mm"], best["a_mm"], best["b_mm"], best["zb_mm"])
+    g = geometry(best["d_mm"], best["a_mm"], best["b_mm"], best["e_mm"], best["zu_mm"])
     mb = mass_budget(g, A["body_t_mm"])
     mb15 = mass_budget(g, 1.5)
     dn = drive_needs(g, mb)
     zc = mb["com_z_mm"] / 1000
     res = {
         "geometry": {"wheel_d_mm": best["d_mm"], "rear_to_middle_mm": best["a_mm"], "middle_to_front_mm": best["b_mm"],
-                     "bogie_pivot_z_mm": best["zb_mm"], "axle_length_mm": best["a_mm"] + best["b_mm"],
+                     "bogie_pivot_above_axle_mm": best["e_mm"], "tray_floor_z_mm": best["zu_mm"],
+                     "bogie_pivot_z_mm": best["d_mm"] / 2 + best["e_mm"],
+                     "axle_length_mm": best["a_mm"] + best["b_mm"],
+                     "top_wheel_share_at_step": round(top_wheel_share(g, A["step_mm"] / 1000), 3),
                      "overall_length_mm": best["length_mm"], "track_mm": A["track_mm"],
                      "overall_width_mm": A["track_mm"] + A["tyre_width_mm"],
                      "bogie_angle_at_step_deg": round(math.degrees(math.asin(min(1.0, A["step_mm"] / best["b_mm"]))), 1)},
@@ -525,7 +573,8 @@ def main():
     (OUT / "rover2_check.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     g, m, d = res["geometry"], res["mass"], res["drive"]
     print(f"Geometry: {g['wheel_d_mm']} mm wheels, axles {g['rear_to_middle_mm']} + {g['middle_to_front_mm']} mm, "
-          f"bogie pivot {g['bogie_pivot_z_mm']} mm up, {g['overall_length_mm']} x {g['overall_width_mm']} mm")
+          f"bogie pivot {g['bogie_pivot_above_axle_mm']} mm above the axles, tray floor {g['tray_floor_z_mm']} mm, "
+          f"{g['overall_length_mm']} x {g['overall_width_mm']} mm, top wheel share {g['top_wheel_share_at_step']}")
     print(f"Step: {res['max_step_mm']} (target {A['step_mm']:.0f} mm met: {res['target_met']})")
     print(f"Mass {m['total_g'] / 1000:.2f} kg (steel body {m['body_steel_g']:.0f} g; 1.5 mm saves "
           f"{res['mass_body_1_5mm']['saving_g']:.0f} g), CoM {m['com_z_mm']} mm")

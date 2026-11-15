@@ -288,27 +288,16 @@ as an Assumption and CP-R3 checks them against the set when it arrives.
   - `features.py` updated so the quote pack follows; render and 3D viewer data.
 - Recommended model: sonnet-4-6 high
 - Token estimate: about 100k (approximate)
-- Status: done 2026-11-09
-- Model used: opus-5.5 (Claude Code)
-- Results (`cad/rover/build_rover.py`, `features.py`, `rover.json`, `out/rover_checks.json`, `cad/rover/README.md`):
-  - Bottom plate 224 x 164 mm with 40 mm bumper flanges (749 g), deck (560 g), 4 L-brackets (35 g each), six 40 mm
-    standoff columns; body 14 mm longer than CP-2 so the corner columns keep 6.4 mm from the flange bends.
-  - All checks pass: no overlaps, bends, holes >= 6.4 mm from bends and edges, bolt engagement (worst 4.7 mm into a
-    standoff), spanner room around all 24 nuts in assembly order, grid, wheels, geometry, one solid per part.
-  - Hardware: 6 x 40 mm + 10 x 6 mm standoffs, 24 x M3x8 + 8 x M3x10 bolts, 24 nuts, 48 + 48 washers (105 g); CP-R3 found 8 + 8 more
-    washers under the foot bolt heads (56 + 56, 107 g).
-  - CAD mass fed back into the sizing: robot 2,286 g, motor need 5.07 kg·cm (CP-4 motor estimate 8.3).
-  - Viewer updated (same link); 5 new tests in `test_rover_features.py`; the old quote-pack tests are skipped until
-    CP-R2.
-
-### CP-R2: Quote pack v2
-- Goal: flat patterns, drawing and quote request for the three steel parts.
-- Acceptance criteria: DXF per part (bottom plate, deck, L-bracket x 4 per set); PDF drawing with bend lines and
-  outside dimensions; flat mass within 2 % of CAD; `QUOTE_REQUEST.md` updated (parts per set, 1 / 10 / 50 sets).
-- Recommended model: sonnet-4-6 medium
-- Token estimate: about 50k (approximate)
-- Status: done (2026-11-09). Flat mass within 0.71 % of CAD (plate -0.26 %, deck -0.01 %, bracket -0.71 %);
-  holes keep 6.4 mm from bends and edges; 4-page PDF; quote request v2 with 1 / 10 / 50 sets.
+- Status: done (2026-11-15; geometry updated by CP-R2). `sim/rover2_check.py` (`sim/out/rover2_check.json`): a
+  quasi-static side-view rocker-bogie model (front, middle, rear wheel at the step; climbable if some split of the
+  drive forces stays inside grip, checked exactly), plus CP-R2's rules (the top wheel keeps its share with the bogie
+  tilted; the arms clear the kerb edge). Of 432 layouts, the lightest that passes: **130 mm wheels, axles 230 + 260
+  mm, bogie pivot 80 mm above the axles, tray floor 165 mm, about 620 x 390 mm, 7.76 kg** (the 2 mm steel body
+  3.2 kg; 1.5 mm would save 0.79 kg: for the owner); climbs up to 213 mm (target 150); below about 0.6 grip it
+  cannot (the classic rocker-bogie rule). Worst wheel torque 0.57 N.m: need 11.6 kg.cm stall. **JGA37-520 1:56**
+  (Assumption table) is strong enough but on 3S reaches **0.47 m/s, not 0.5** (stated gap). Servo x5.5; about 8.3 h
+  run time on a 3S2P pack; tipping 46.9 deg at the lowest; budget plan [removed] of [removed]. CP-R3 replaces the
+  Assumption masses, motor table and prices.
 - Model used: opus-5-5
 
 ### CP-R3: Hardware list and budget
@@ -1397,8 +1386,17 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Damper rate and travel proposed from the bump case; tests.
 - Recommended model: opus-5-5 high
 - Token estimate: about 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). `sim/rover2_contact.py` (`sim/out/rover2_contact.json`): six wheels on flat patches at
+  any heights fix the pose, and six equations (force, pitch, roll, both bogies, equal torques through the
+  differential) give every wheel's load exactly. **Found a flaw in CP-R1's layout:** its bogie pivot 90 mm above the
+  axles unloaded the top wheel on the kerb (-2 % of its share); fed back into CP-R1 as two rules, giving the layout
+  above. Now every owner case keeps every wheel at 47 % of its share or more (block, kerb, ditch, cross-axle,
+  diagonal, 20 deg up / down / side, side slope plus a raised corner); the kerb climb phases at 69 % or more; a
+  corner moves +/-212 mm before a stop. **Limits stated:** a 150 mm kerb from a slope steeper than 13.7 deg lifts
+  the front wheels; the bogie dampers cannot meet both rules: 0.72 N.m.s/rad (about 790 N.s/m at a 30 mm arm,
+  49 mm stroke) lands a dropping wheel at 0.3 m/s, but a 30 mm bump at top speed then shifts 45 % of a wheel's
+  share (rule 30 %; the wheel keeps its contact). 7 tests; 365 Python tests pass.
+- Model used: opus-5-5
 
 ### CP-R3: Parts research and costed BOM (2A)
 - Goal: a priced, sourced parts list inside [removed]; nothing bought.

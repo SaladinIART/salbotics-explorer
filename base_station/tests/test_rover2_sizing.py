@@ -10,7 +10,8 @@ R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
 OUT = json.loads((ROOT / "sim" / "out" / "rover2_check.json").read_text(encoding="utf-8"))
 GEO = OUT["geometry"]
-G = R.geometry(GEO["wheel_d_mm"], GEO["rear_to_middle_mm"], GEO["middle_to_front_mm"], GEO["bogie_pivot_z_mm"])
+G = R.geometry(GEO["wheel_d_mm"], GEO["rear_to_middle_mm"], GEO["middle_to_front_mm"], GEO["bogie_pivot_above_axle_mm"],
+               GEO["tray_floor_z_mm"])
 ZC = OUT["mass"]["com_z_mm"] / 1000
 
 
@@ -43,11 +44,20 @@ def test_every_phase_balances():
     assert vertical < W                                      # the face's push is sideways: the drive lifts the rest
 
 
-def test_the_kerb_is_met_and_the_bogie_stop_limits_it():
+def test_the_kerb_is_met_inside_the_geometric_limits():
     assert OUT["target_met"]
     h = OUT["max_step_mm"]["kerb_mu_0.8"]
     assert h >= R.A["step_mm"]
-    assert abs(h - GEO["middle_to_front_mm"] * math.sin(math.radians(R.A["bogie_stop_deg"]))) < 0.5
+    assert h <= GEO["middle_to_front_mm"] * math.sin(math.radians(R.A["bogie_stop_deg"])) + 0.5
+
+
+def test_cp_r2_rules_hold_at_the_kerb():
+    """CP-R2's findings, fed back: the top wheel keeps its share with the bogie tilted, and the arms clear the edge."""
+    h = R.A["step_mm"] / 1000
+    assert R.top_wheel_share(G, h) >= R.A["load_margin"] and GEO["top_wheel_share_at_step"] >= R.A["load_margin"]
+    assert R.arms_clear(G, h, ZC)
+    high = R.geometry(GEO["wheel_d_mm"], GEO["rear_to_middle_mm"], GEO["middle_to_front_mm"], 200, GEO["tray_floor_z_mm"])
+    assert R.top_wheel_share(high, h) < R.A["load_margin"]       # a pivot 200 mm up unloads the top wheel
 
 
 def test_grip_threshold_of_a_rocker_bogie():

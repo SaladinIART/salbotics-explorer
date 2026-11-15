@@ -1,0 +1,413 @@
+{
+ "cases": {
+  "flat": {
+   "loads_n": [
+    12.68,
+    12.68,
+    12.68,
+    12.68,
+    12.68,
+    12.68
+   ],
+   "min_share": 1.0,
+   "lightest": "rear-left",
+   "bogie_deg": [
+    0.0,
+    0.0
+   ],
+   "diff_deg": 0.0,
+   "body_pitch_deg": 0.0,
+   "body_roll_deg": 0.0,
+   "inside_stops": true,
+   "ok": true
+  },
+  "front-left on a 150 mm block": {
+   "loads_n": [
+    14.11,
+    17.83,
+    7.03,
+    12.02,
+    12.56,
+    12.56
+   ],
+   "min_share": 0.554,
+   "lightest": "front-left",
+   "bogie_deg": [
+    35.2,
+    0.0
+   ],
+   "diff_deg": 4.9,
+   "body_pitch_deg": 4.9,
+   "body_roll_deg": 6.6,
+   "inside_stops": true,
+   "ok": true
+  },
+  "both front wheels on the 150 mm kerb": {
+   "loads_n": [
+    13.46,
+    17.64,
+    6.95,
+    13.46,
+    17.64,
+    6.95
+   ],
+   "min_share": 0.548,
+   "lightest": "front-right",
+   "bogie_deg": [
+    35.2,
+    35.2
+   ],
+   "diff_deg": 0.0,
+   "body_pitch_deg": 9.8,
+   "body_roll_deg": 0.0,
+   "inside_stops": true,
+   "ok": true
+  },
+  "front and middle wheels on the kerb, rear below": {
+   "loads_n": [
+    15.05,
+    11.5,
+    11.5,
+    15.05,
+    11.5,
+    11.5
+   ],
+   "min_share": 0.907,
+   "lightest": "middle-left",
+   "bogie_deg": [
+    0.0,
+    0.0
+   ],
+   "diff_deg": 0.0,
+   "body_pitch_deg": 26.1,
+   "body_roll_deg": 0.0,
+   "inside_stops": true,
+   "ok": true
+  },
+  "rear-left on a 150 mm block": {
+   "loads_n": [
+    10.54,
+    14.27,
+    14.27,
+    13.16,
+    11.94,
+    11.94
+   ],
+   "min_share": 0.831,
+   "lightest": "rear-left",
+   "bogie_deg": [
+    0.0,
+    0.0
+   ],
+   "diff_deg": -11.7,
+   "body_pitch_deg": -11.7,
+   "body_roll_deg": 7.3,
+   "inside_stops": true,
+   "ok": true
+  },
+  "middle-left over a 100 mm ditch": {
+   "loads_n": [
+    11.46,
+    16.14,
+    9.55,
+    13.25,
+    12.85,
+    12.85
+   ],
+   "min_share": 0.753,
+   "lightest": "front-left",
+   "bogie_deg": [
+    22.6,
+    0.0
+   ],
+   "diff_deg": -4.4,
+   "body_pitch_deg": -4.4,
+   "body_roll_deg": -6.4,
+   "inside_stops": true,
+   "ok": true
+  },
+  "both front wheels in a 100 mm ditch": {
+   "loads_n": [
+    12.04,
+    9.67,
+    16.34,
+    12.04,
+    9.67,
+    16.34
+   ],
+   "min_share": 0.763,
+   "lightest": "middle-right",
+   "bogie_deg": [
+    -22.6,
+    -22.6
+   ],
+   "diff_deg": 0.0,
+   "body_pitch_deg": -8.8,
+   "body_roll_deg": 0.0,
+   "inside_stops": true,
+   "ok": true
+  },
+  "cross-axle: front-left up 100 mm": {
+   "loads_n": [
+    13.7,
+    15.72,
+    9.3,
+    12.21,
+    12.58,
+    12.58
+   ],
+   "min_share": 0.733,
+   "lightest": "front-left",
+   "bogie_deg": [
+    22.6,
+    0.0
+   ],
+   "diff_deg": 3.5,
+   "body_pitch_deg": 3.5,
+   "body_roll_deg": 4.8,
+   "inside_stops": true,
+   "ok": true
+  },
+  "diagonal: front-left and rear-right up 100 mm": {
+   "loads_n": [
+    14.0,
+    15.08,
+    8.93,
+    10.84,
+    13.63,
+    13.63
+   ],
+   "min_share": 0.704,
+   "lightest": "front-left",
+   "bogie_deg": [
+    22.6,
+    0.0
+   ],
+   "diff_deg": 11.4,
+   "body_pitch_deg": -4.3,
+   "body_roll_deg": -0.3,
+   "inside_stops": true,
+   "ok": true
+  },
+  "20 deg uphill": {
+   "loads_n": [
+    14.57,
+    14.9,
+    6.29,
+    14.57,
+    14.9,
+    6.29
+   ],
+   "min_share": 0.528,
+   "lightest": "front-right",
+   "bogie_deg": [
+    0.0,
+    0.0
+   ],
+   "diff_deg": 0.0,
+   "body_pitch_deg": 0.0,
+   "body_roll_deg": 0.0,
+   "inside_stops": true,
+   "ok": true
+  },
+  "20 deg downhill": {
+   "loads_n": [
+    9.95,
+    7.67,
+    18.14,
+    9.95,
+    7.67,
+    18.14
+   ],
+   "min_share": 0.643,
+   "lightest": "middle-left",
+   "bogie_deg": [
+    0.0,
+    0.0
+   ],
+   "diff_deg": 0.0,
+   "body_pitch_deg": 0.0,
+   "body_roll_deg": 0.0,
+   "inside_stops": true,
+   "ok": true
+  },
+  "20 deg side slope": {
+   "loads_n": [
+    7.86,
+    7.86,
+    7.86,
+    15.98,
+    15.98,
+    15.98
+   ],
+   "min_share": 0.659,
+   "lightest": "rear-left",
+   "bogie_deg": [
+    0.0,
+    0.0
+   ],
+   "diff_deg": 0.0,
+   "body_pitch_deg": 0.0,
+   "body_roll_deg": 0.0,
+   "inside_stops": true,
+   "ok": true
+  },
+  "20 deg side slope, front-left up 100 mm": {
+   "loads_n": [
+    8.63,
+    9.47,
+    5.6,
+    16.02,
+    15.9,
+    15.9
+   ],
+   "min_share": 0.47,
+   "lightest": "front-left",
+   "bogie_deg": [
+    22.6,
+    0.0
+   ],
+   "diff_deg": 3.5,
+   "body_pitch_deg": 3.5,
+   "body_roll_deg": 4.8,
+   "inside_stops": true,
+   "ok": true
+  },
+  "20 deg uphill, both front wheels on the kerb": {
+   "loads_n": [
+    15.88,
+    21.73,
+    -1.85,
+    15.88,
+    21.73,
+    -1.85
+   ],
+   "min_share": -0.155,
+   "lightest": "front-left",
+   "bogie_deg": [
+    35.2,
+    35.2
+   ],
+   "diff_deg": 0.0,
+   "body_pitch_deg": 9.8,
+   "body_roll_deg": 0.0,
+   "inside_stops": true,
+   "ok": false
+  }
+ },
+ "all_cases_ok": false,
+ "climb_phases": {
+  "front at the kerb": {
+   "ok": true,
+   "min_share": 0.903
+  },
+  "middle at the kerb": {
+   "ok": true,
+   "min_share": 0.889
+  },
+  "rear at the kerb": {
+   "ok": true,
+   "min_share": 0.691
+  }
+ },
+ "kerb_on_slope_max_deg": 13.7,
+ "owner_cases_ok": true,
+ "articulation_front_left": {
+  "up": {
+   "mm": 212,
+   "limit": "a stop is hit"
+  },
+  "down": {
+   "mm": 212,
+   "limit": "a stop is hit"
+  }
+ },
+ "articulation_middle_left": {
+  "up": {
+   "mm": 212,
+   "limit": "a stop is hit"
+  },
+  "down": {
+   "mm": 212,
+   "limit": "a stop is hit"
+  }
+ },
+ "dampers": {
+  "c_min_nms_rad": 0.715,
+  "c_max_nms_rad": 0.474,
+  "window_ok": false,
+  "chosen_nms_rad": 0.715,
+  "linear_ns_m": 793.9,
+  "stroke_mm": 49.1,
+  "arm_mm": 30.0,
+  "drop_speed_with_chosen_mps": 0.3,
+  "bump_shift_with_chosen": 0.452
+ },
+ "assumptions": {
+  "mass_kg": {
+   "value": 7.7575,
+   "source": "Calculated (CP-R1, sim/rover2_check.py)"
+  },
+  "com_z_mm": {
+   "value": 159.2,
+   "source": "Calculated (CP-R1)"
+  },
+  "pivot_above_floor_mm": {
+   "value": 30.0,
+   "source": "Design: the rocker pivots 30 mm above the tray floor (CP-R1 mass budget)"
+  },
+  "load_margin": {
+   "value": 0.1,
+   "source": "Assumption: every wheel keeps at least 10 % of its fair share (W/6) for bumps"
+  },
+  "bogie_stop_deg": {
+   "value": 55.0,
+   "source": "Design (CP-R1): bogie stops at +/-55 deg"
+  },
+  "diff_stop_deg": {
+   "value": 20.0,
+   "source": "Design: the differential lets each rocker turn 20 deg each way relative to the body"
+  },
+  "step_mm": {
+   "value": 150.0,
+   "source": "Owner: 150 mm kerb"
+  },
+  "ditch_mm": {
+   "value": 100.0,
+   "source": "Owner (plan CP-R2): a 100 mm ditch"
+  },
+  "cross_mm": {
+   "value": 100.0,
+   "source": "Owner (plan CP-R2): one corner up 100 mm"
+  },
+  "slope_deg": {
+   "value": 20.0,
+   "source": "Owner: 20 deg slopes"
+  },
+  "drop_mm": {
+   "value": 50.0,
+   "source": "Assumption: the worst edge a wheel drops off at speed (one bogie wheel)"
+  },
+  "impact_mps": {
+   "value": 0.3,
+   "source": "Assumption: the dropping wheel should land at no more than 0.3 m/s"
+  },
+  "bump_speed_mps": {
+   "value": 0.47,
+   "source": "Calculated (CP-R1): top speed on 3S"
+  },
+  "bump_ramp_deg": {
+   "value": 30.0,
+   "source": "Assumption: a 30 mm root or stone met at speed rises at about 30 deg"
+  },
+  "bump_shift_max": {
+   "value": 0.3,
+   "source": "Design: a bump at top speed may shift at most 30 % of a wheel's share through the damper"
+  },
+  "damper_arm_mm": {
+   "value": 30.0,
+   "source": "Design: the damper acts 30 mm from the bogie pivot"
+  }
+ },
+ "_note": "Quasi-static, flat patches under each wheel, vertical contact normals (the kerb faces are CP-R1's climbing model). Link masses, tyre squash and dynamics left out."
+}
