@@ -1,0 +1,61 @@
+{
+ "one_robot_parts_rm": 3724.78,
+ "by_group_rm": {
+  "drive": 1868.52,
+  "steering": 100.74,
+  "suspension": 149.77,
+  "sensors": 77.49,
+  "lift": 60.0,
+  "electronics": 679.06,
+  "power": 139.2,
+  "body": 650.0
+ },
+ "plans_rm": {
+  "two rovers (owner, 2026-11-15)": {
+   "parts for the prototype": "[removed]",
+   "second rover": "[removed]",
+   "bench comparison motors": "[removed]",
+   "tools, test rigs and jigs": "[removed]",
+   "shipping and re-cuts": "[removed]",
+   "spares (servos, a driver, re-cut plates)": "[removed]",
+   "total_rm": "[removed]"
+  },
+  "one rover and spares": {
+   "parts for the prototype": "[removed]",
+   "bench comparison motors": "[removed]",
+   "tools, test rigs and jigs": "[removed]",
+   "shipping and re-cuts": "[removed]",
+   "spares (servos, a driver, re-cut plates)": "[removed]",
+   "total_rm": "[removed]"
+  }
+ },
+ "plan_rm": {
+  "parts for the prototype": "[removed]",
+  "second rover": "[removed]",
+  "bench comparison motors": "[removed]",
+  "tools, test rigs and jigs": "[removed]",
+  "shipping and re-cuts": "[removed]",
+  "spares (servos, a driver, re-cut plates)": "[removed]",
+  "total_rm": "[removed]"
+ },
+ "plan_total_rm": "[removed]",
+ "two_rovers_fit": "[removed]",
+ "one_robot_parts_with_generic_motors_rm": 2729.38,
+ "floor_price_with_generic_motors_rm": "[removed]",
+ "budget_rm": "[removed]",
+ "within_budget": "[removed]",
+ "price_seen_share": 0.62,
+ "floor_price_30pct_rule_rm": "[removed]",
+ "motors_share_of_parts": 0.502,
+ "rates": {
+  "RM per USD": {
+   "value": 4.1,
+   "source": "Assumption: the rate bom.csv uses"
+  },
+  "RM per GBP": {
+   "value": 5.5,
+   "source": "Assumption"
+  }
+ },
+ "_note": "Prototype prices (1 robot, retail, mostly single units). The floor price uses them; batch prices, cheaper motors (if the bench comparison passes) and the steel and aluminium quotes (CP-R11) will lower it."
+}

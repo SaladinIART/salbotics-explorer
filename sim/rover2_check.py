@@ -43,7 +43,7 @@ ASSUMPTIONS = {
     "slope_deg": (20.0, "Owner (D-026, kept): slopes to 20 deg"),
     "body_t_mm": (2.0, "Owner: 2 mm mild steel body (D-027)"),
     "link_t_mm": (4.0, "Owner: 3-4 mm aluminium rockers and bogies (D-027); 4 mm taken"),
-    "budget_rm": ("[removed]", "Owner: about [removed] for rover 2A (D-027)"),
+    "budget_rm": ("[removed]", "Owner: [removed] for rover 2A, raised from [removed] for two rovers (D-027, 2026-11-15)"),
     # --- ground ---
     "mu_kerb": (0.8, "Assumption: rubber on a dry concrete kerb (the kit's tyre_mu)"),
     "mu_grass": (0.6, "Assumption: rubber tread on dry short grass (offroad_check.py)"),
@@ -66,7 +66,7 @@ ASSUMPTIONS = {
     "steel_density": (7.85, "Supplier-published: mild steel 7.85 g/cm3 (rover.json)"),
     "alu_density": (2.70, "Supplier-published: aluminium 2.70 g/cm3"),
     "lightening": (0.85, "Assumption: holes and cut-outs leave 85 % of the plate"),
-    "motor_g": (190.0, "Assumption: JGA37-520 class 12 V gearmotor with encoder, 160-200 g in seller listings"),
+    "motor_g": (210.0, "Assumption: Pololu 37Dx70L gearmotor with encoder; mass not on the page read (CP-R3)"),
     "wheel_g": (130.0, "Assumption: 130-150 mm rubber off-road wheel with hub"),
     "servo_g": (55.0, "Supplier-published: MG996R-class servo, 55 g"),
     "knuckle_g": (60.0, "Assumption: steering knuckle, motor clamp, bearing and bolts, per corner"),
@@ -83,12 +83,12 @@ ASSUMPTIONS = {
     "fasteners_g": (250.0, "Assumption: bolts, nuts, standoffs (today's robot: 124 g)"),
     "deck_items_z_mm": (40.0, "Assumption: electronics and packs sit 40 mm above the tray floor"),
     # --- motors: a typical seller table, to be confirmed in CP-R3 ---
-    "gearmotors": ([{"name": "JGA37-520 12 V 1:30", "rpm_12v": 200, "stall_kgcm_12v": 10.0, "i0_a": 0.12},
-                    {"name": "JGA37-520 12 V 1:56", "rpm_12v": 107, "stall_kgcm_12v": 18.0, "i0_a": 0.12},
-                    {"name": "JGA37-520 12 V 1:90", "rpm_12v": 66, "stall_kgcm_12v": 28.0, "i0_a": 0.12},
-                    {"name": "JGA37-520 12 V 1:131", "rpm_12v": 45, "stall_kgcm_12v": 38.0, "i0_a": 0.12}],
-                   "Assumption: a typical JGA37-520 12 V seller table (no-load rpm, stall torque, no-load current); "
-                   "CP-R3 replaces it with a named seller's figures"),
+    "gearmotors": ([{"name": "Pololu 37D 12 V 50:1 with encoder", "rpm_12v": 200, "stall_kgcm_12v": 21.0, "i0_a": 0.2},
+                    {"name": "Pololu 37D 12 V 70:1 with encoder", "rpm_12v": 150, "stall_kgcm_12v": 27.0, "i0_a": 0.2},
+                    {"name": "Pololu 37D 12 V 100:1 with encoder", "rpm_12v": 100, "stall_kgcm_12v": 34.0, "i0_a": 0.2},
+                    {"name": "Pololu 37D 12 V 131:1 with encoder", "rpm_12v": 76, "stall_kgcm_12v": 45.0, "i0_a": 0.2}],
+                   "Supplier-published: Pololu 37D metal gearmotors, 12 V table (no-load rpm, stall torque, no-load "
+                   "current 0.2 A; stall figures extrapolated by Pololu), read 15 Nov 2026 (CP-R3, rover2_bom.csv)"),
     "pack_v": (11.1, "Supplier-published: 3S Li-ion nominal 3 x 3.7 V"),
     "pack_mah": (5000.0, "Assumption: 3S2P of 2500 mAh cells (rover.json cell)"),
     "usable": (0.8, "Assumption: rover.json usable_fraction"),
@@ -519,6 +519,17 @@ def tipping(g, mb):
 
 
 def budget_sketch():
+    """CP-R3's sourced parts list (product/rover/rover2_bom.json) once it exists; else CP-R1's first split."""
+    bom = ROOT / "product" / "rover" / "rover2_bom.json"
+    if bom.exists():
+        b = json.loads(bom.read_text(encoding="utf-8"))
+        return {"one_robot_parts_rm": b["one_robot_parts_rm"], "plan_total_rm": b["plan_total_rm"],
+                "within_budget": b["within_budget"], "two_rovers_fit": b["two_rovers_fit"],
+                "_label": "CP-R3: product/rover/rover2_bom.csv (sources and labels per line)"}
+    return _first_budget_sketch()
+
+
+def _first_budget_sketch():
     """A first split of the [removed] (Assumption prices; CP-R3 sources every line)."""
     lines = {"6 gearmotors with encoders (12 V)": 6 * 45, "6 wheels 140 mm": 6 * 25, "4 steering servos": 4 * 35,
              "bearings, shafts, rod ends": 120, "2 dampers": 60, "3 angle sensors": 45, "belly-lift motor and parts": 60,

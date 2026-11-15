@@ -292,12 +292,11 @@ as an Assumption and CP-R3 checks them against the set when it arrives.
   quasi-static side-view rocker-bogie model (front, middle, rear wheel at the step; climbable if some split of the
   drive forces stays inside grip, checked exactly), plus CP-R2's rules (the top wheel keeps its share with the bogie
   tilted; the arms clear the kerb edge). Of 432 layouts, the lightest that passes: **130 mm wheels, axles 230 + 260
-  mm, bogie pivot 80 mm above the axles, tray floor 165 mm, about 620 x 390 mm, 7.76 kg** (the 2 mm steel body
+  mm, bogie pivot 80 mm above the axles, tray floor 165 mm, about 620 x 390 mm, 7.88 kg** (the 2 mm steel body
   3.2 kg; 1.5 mm would save 0.79 kg: for the owner); climbs up to 213 mm (target 150); below about 0.6 grip it
-  cannot (the classic rocker-bogie rule). Worst wheel torque 0.57 N.m: need 11.6 kg.cm stall. **JGA37-520 1:56**
-  (Assumption table) is strong enough but on 3S reaches **0.47 m/s, not 0.5** (stated gap). Servo x5.5; about 8.3 h
-  run time on a 3S2P pack; tipping 46.9 deg at the lowest; budget plan [removed] of [removed]. CP-R3 replaces the
-  Assumption masses, motor table and prices.
+  cannot (the classic rocker-bogie rule). Worst wheel torque 0.58 N.m: need 11.8 kg.cm stall. With CP-R3's
+  sourced table, **Pololu 37D 12 V 70:1** meets both: x2.12 torque, 0.66 m/s top speed on 3S (the firmware can cap
+  it at 0.5). Servo x5.4; about 7.6 h run time on a 3S2P pack; tipping 47.1 deg at the lowest.
 - Model used: opus-5-5
 
 ### CP-R3: Hardware list and budget
@@ -1351,7 +1350,8 @@ all wheels stalled while driven; with the lasers, the front distance unchanged w
 
 ## Off-road stage 2 (2026-11-15): rover 2A and wall crawler 2B (D-027)
 
-Owner (grill, 2026-11-15): [removed] development budget (2A about [removed] 2B about [removed] [removed] reserve).
+Owner (grill, 2026-11-15): [removed] development budget (2A about [removed] 2B about [removed] [removed] reserve);
+**raised after CP-R3 to [removed]: 2A [removed] for two rovers** (D-027).
 **Rover 2A** first: six wheels on a rocker-bogie with soft dampers, the 4 corner wheels steered, a 150 mm kerb
 straight on, 0.5 m/s, steel body and aluminium linkage, a 12 V drive board under the ESP32-S3 brain, the FYP Pro
 sensors plus linkage angles, an active belly lift and an inchworm gait to get unstuck (a jump leg studied later).
@@ -1394,8 +1394,8 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   diagonal, 20 deg up / down / side, side slope plus a raised corner); the kerb climb phases at 69 % or more; a
   corner moves +/-212 mm before a stop. **Limits stated:** a 150 mm kerb from a slope steeper than 13.7 deg lifts
   the front wheels; the bogie dampers cannot meet both rules: 0.72 N.m.s/rad (about 790 N.s/m at a 30 mm arm,
-  49 mm stroke) lands a dropping wheel at 0.3 m/s, but a 30 mm bump at top speed then shifts 45 % of a wheel's
-  share (rule 30 %; the wheel keeps its contact). 7 tests; 365 Python tests pass.
+  49 mm stroke) lands a dropping wheel at 0.3 m/s, but a 30 mm bump at top speed then shifts 64 % of a wheel's
+  share at CP-R3's 0.66 m/s (45 % at 0.5 m/s; rule 30 %; the wheel keeps its contact). 7 tests.
 - Model used: opus-5-5
 
 ### CP-R3: Parts research and costed BOM (2A)
@@ -1406,8 +1406,18 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Tests: every line has a label and a source.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). `product/rover/rover2_bom.csv` (22 lines, each with a source, date, link and label;
+  62 % of the cost from prices seen on public pages) and `rover2_bom.py` (`rover2_bom.json`). **Motors:** generic
+  37 mm gearmotor listings disagree (3-10 kg.cm stall at 1:56) and Cytron sells none; **Pololu 37D 12 V 70:1 with
+  encoder** publishes a full table (150 rpm, 27 kg.cm at 12 V): it meets the kerb (x2.12) and 0.5 m/s, at USD 60.95
+  each; 2 generic JGB37-520 (RM 84, Fruugo MY) for a bench comparison as the cheaper production option. Its 5.5 A
+  stall exceeds the MDD3A's 5 A peak (RM 39.06, Cytron): **the drive board must limit current (CP-R4)**. Wheels
+  2.2 inch 130 mm crawler sets, MG996R (Waveshare USD 4.99), RC oil dampers, AS5600 angle sensors (RM 69 / 10),
+  3S2P of Cytron cells. **One rover's parts [removed]** (motors 50 %); two rovers did not fit in [removed] (RM
+  [removed]), so the **owner raised 2A to [removed] for two rovers** (bench motors, rigs, shipping, [removed] of spares).
+  [removed] rule floor [removed] per rover at prototype prices (about [removed] with generic motors). Fed back
+  into CP-R1 / R2 (motor table, mass 7.88 kg). 4 tests; 369 Python tests pass.
+- Model used: opus-5-5
 
 ### CP-R4: Drive board architecture and protocol
 - Goal: fix how the brain talks to the 12 V drive board.
