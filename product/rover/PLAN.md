@@ -1377,8 +1377,17 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Python tests: output current, inputs labelled, the kerb and speed targets met or the gap stated.
 - Recommended model: opus-5-5 high
 - Token estimate: about 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). `sim/rover2_check.py` (`sim/out/rover2_check.json`): a quasi-static side-view
+  rocker-bogie model (front, middle, rear wheel at the step; the climb is possible if some split of the six drive
+  forces stays inside grip, checked exactly). Of 144 layouts, the lightest that climbs 150 mm: **130 mm wheels,
+  axles 190 + 200 mm, bogie pivot 155 mm up, about 520 x 390 mm**; it climbs **164 mm** (the 55 deg bogie stop
+  limits it), on grass grip too; below about 0.6 grip it cannot (the classic rocker-bogie rule). **Mass 7.1 kg**,
+  of which the 2 mm steel body is 2.6 kg (1.5 mm would save 0.65 kg: for the owner). Worst wheel torque 0.56 N.m
+  (the middle wheel at the kerb): need 11.4 kg.cm stall. **JGA37-520 1:56** (Assumption table) is strong enough
+  (x1.47) but on 3S reaches **0.47 m/s, not 0.5** (stated gap). Servo x6; about 8.7 h run time on a 3S2P pack;
+  tipping 51.9 deg at the lowest; budget plan [removed] of [removed]. 9 tests. CP-R3 replaces the Assumption masses,
+  motor table and prices.
+- Model used: opus-5-5
 
 ### CP-R2: Rocker-bogie contact check
 - Goal: prove all six wheels keep the ground over the terrain we promise.

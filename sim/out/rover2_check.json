@@ -1,0 +1,403 @@
+{
+ "geometry": {
+  "wheel_d_mm": 130,
+  "rear_to_middle_mm": 190.0,
+  "middle_to_front_mm": 200,
+  "bogie_pivot_z_mm": 155.0,
+  "axle_length_mm": 390.0,
+  "overall_length_mm": 520,
+  "track_mm": 340.0,
+  "overall_width_mm": 390.0,
+  "bogie_angle_at_step_deg": 48.6
+ },
+ "target_met": true,
+ "max_step_mm": {
+  "kerb_mu_0.8": 163.8,
+  "grass_mu_0.6": 163.8
+ },
+ "mass": {
+  "parts_g": {
+   "tray (steel)": 1832.3,
+   "deck (steel)": 780.7,
+   "rockers (aluminium)": 242.4,
+   "bogies (aluminium)": 176.3,
+   "motors x6": 1140.0,
+   "wheels x6": 780.0,
+   "steering servos x4": 220.0,
+   "knuckles x4": 240.0,
+   "bearings and shafts": 150.0,
+   "differential bar": 110.0,
+   "dampers": 80.0,
+   "belly lift": 180.0,
+   "angle sensors": 30.0,
+   "brain and sensors": 150.0,
+   "drive board": 80.0,
+   "motor pack 3S2P": 330.0,
+   "control pack 2S": 130.0,
+   "wiring": 200.0,
+   "fasteners": 250.0
+  },
+  "total_g": 7101.6,
+  "com_z_mm": 133.2,
+  "body_steel_g": 2613.0
+ },
+ "mass_body_1_5mm": {
+  "total_g": 6448.3,
+  "body_steel_g": 1959.7,
+  "saving_g": 653.3
+ },
+ "drive": {
+  "kerb": {
+   "front": {
+    "ok": true,
+    "drive_force_n": 7.53,
+    "torque_nm": 0.489,
+    "wheel_normals_n": [
+     13.2,
+     14.1,
+     9.7
+    ]
+   },
+   "middle": {
+    "ok": true,
+    "drive_force_n": 8.57,
+    "torque_nm": 0.557,
+    "wheel_normals_n": [
+     18.1,
+     15.4,
+     9.3
+    ]
+   },
+   "rear": {
+    "ok": true,
+    "drive_force_n": 4.26,
+    "torque_nm": 0.277,
+    "wheel_normals_n": [
+     7.5,
+     21.1,
+     9.4
+    ]
+   }
+  },
+  "kerb_torque_nm": 0.557,
+  "slope_torque_nm": 0.329,
+  "required_stall_kgcm": 11.4,
+  "wheel_rpm_at_top_speed": 73.5,
+  "required_no_load_rpm": 104.9,
+  "gearmotors": [
+   {
+    "name": "JGA37-520 12 V 1:30",
+    "rpm_at_pack": 185.0,
+    "stall_kgcm_at_pack": 9.2,
+    "top_speed_mps": 0.88,
+    "torque_margin": 0.81,
+    "fast_enough": true,
+    "strong_enough": false
+   },
+   {
+    "name": "JGA37-520 12 V 1:56",
+    "rpm_at_pack": 99.0,
+    "stall_kgcm_at_pack": 16.6,
+    "top_speed_mps": 0.47,
+    "torque_margin": 1.47,
+    "fast_enough": false,
+    "strong_enough": true
+   },
+   {
+    "name": "JGA37-520 12 V 1:90",
+    "rpm_at_pack": 61.0,
+    "stall_kgcm_at_pack": 25.9,
+    "top_speed_mps": 0.29,
+    "torque_margin": 2.28,
+    "fast_enough": false,
+    "strong_enough": true
+   },
+   {
+    "name": "JGA37-520 12 V 1:131",
+    "rpm_at_pack": 41.6,
+    "stall_kgcm_at_pack": 35.1,
+    "top_speed_mps": 0.2,
+    "torque_margin": 3.09,
+    "fast_enough": false,
+    "strong_enough": true
+   }
+  ],
+  "choice": {
+   "name": "JGA37-520 12 V 1:56",
+   "rpm_at_pack": 99.0,
+   "stall_kgcm_at_pack": 16.6,
+   "top_speed_mps": 0.47,
+   "torque_margin": 1.47,
+   "fast_enough": false,
+   "strong_enough": true
+  },
+  "gap": "no gearmotor in the table does both on 3S: JGA37-520 12 V 1:56 is strong enough but reaches 0.47 m/s, not 0.5 m/s",
+  "steer_torque_kgcm": 1.58,
+  "servo_margin": 6.0
+ },
+ "battery": {
+  "avg_motor_pack_w": 5.1,
+  "pack_wh_usable": 44.4,
+  "run_time_h": 8.7
+ },
+ "tipping": {
+  "side_deg": 51.9,
+  "nose_down_deg": 55.9,
+  "nose_up_deg": 55.4,
+  "lowest_deg": 51.9
+ },
+ "budget": {
+  "one_robot_parts_rm": 2075,
+  "lines_rm": {
+   "6 gearmotors with encoders (12 V)": 270,
+   "6 wheels 140 mm": 150,
+   "4 steering servos": 140,
+   "bearings, shafts, rod ends": 120,
+   "2 dampers": 60,
+   "3 angle sensors": 45,
+   "belly-lift motor and parts": 60,
+   "3S2P pack, BMS, charger": 160,
+   "steel body (laser cut, bent, 1 robot)": 250,
+   "aluminium linkage (laser or water cut)": 250,
+   "drive board PCB and parts (5 boards made)": 450,
+   "wiring, connectors, fasteners": 120
+  },
+  "plan_rm": {
+   "parts for one prototype": "[removed]",
+   "second set of parts (spares, a second rover)": "[removed]",
+   "tools, test rigs and jigs (kerb rig, wheel-load scale)": "[removed]",
+   "shipping and re-cuts": "[removed]"
+  },
+  "plan_total_rm": "[removed]",
+  "within_budget": "[removed]",
+  "_label": "Assumption prices (Malaysian online listings, rounded); CP-R3 replaces each with a sourced price"
+ },
+ "search": {
+  "designs_tried": 144,
+  "designs_meeting_step": 59
+ },
+ "assumptions": {
+  "step_mm": {
+   "value": 150.0,
+   "source": "Owner: a 150 mm campus kerb straight on, all six wheels on the ground"
+  },
+  "top_speed_mps": {
+   "value": 0.5,
+   "source": "Owner: about 0.5 m/s on the flat"
+  },
+  "kerb_speed_mps": {
+   "value": 0.15,
+   "source": "Owner: 0.1-0.2 m/s over kerbs"
+  },
+  "slope_deg": {
+   "value": 20.0,
+   "source": "Owner (D-026, kept): slopes to 20 deg"
+  },
+  "body_t_mm": {
+   "value": 2.0,
+   "source": "Owner: 2 mm mild steel body (D-027)"
+  },
+  "link_t_mm": {
+   "value": 4.0,
+   "source": "Owner: 3-4 mm aluminium rockers and bogies (D-027); 4 mm taken"
+  },
+  "budget_rm": {
+   "value": "[removed]",
+   "source": "Owner: about [removed] for rover 2A (D-027)"
+  },
+  "mu_kerb": {
+   "value": 0.8,
+   "source": "Assumption: rubber on a dry concrete kerb (the kit's tyre_mu)"
+  },
+  "mu_grass": {
+   "value": 0.6,
+   "source": "Assumption: rubber tread on dry short grass (offroad_check.py)"
+  },
+  "crr_grass": {
+   "value": 0.1,
+   "source": "Assumption: small tyres on short grass (offroad_check.py)"
+  },
+  "crr_paving": {
+   "value": 0.03,
+   "source": "Assumption: rover.json rolling_resistance"
+  },
+  "bogie_stop_deg": {
+   "value": 55.0,
+   "source": "Design: the bogie turns at most 55 deg each way (stops)"
+  },
+  "wheel_gap_mm": {
+   "value": 20.0,
+   "source": "Design: at least 20 mm between neighbouring tyres"
+  },
+  "belly_margin_mm": {
+   "value": 10.0,
+   "source": "Design: the body clears the step edge by 10 mm while climbing"
+  },
+  "body_len_frac": {
+   "value": 0.75,
+   "source": "Design: the body is 75 % of the rear-to-front axle length, centred on the frame"
+  },
+  "body_width_mm": {
+   "value": 200.0,
+   "source": "Design: body width between the rockers (electronics, two packs)"
+  },
+  "body_height_mm": {
+   "value": 80.0,
+   "source": "Design: tray side height"
+  },
+  "track_mm": {
+   "value": 340.0,
+   "source": "Design: wheel track, centre to centre (rockers outside the body, servos outside them)"
+  },
+  "tyre_width_mm": {
+   "value": 50.0,
+   "source": "Assumption: 130-150 mm off-road tyre, about 50 mm wide"
+  },
+  "speed_fraction": {
+   "value": 0.7,
+   "source": "Assumption: the kit's rule, top speed at 70 % of the no-load speed (rover.json)"
+  },
+  "stall_factor": {
+   "value": 2.0,
+   "source": "Design: the worst case needs at most half the motor's stall torque"
+  },
+  "steel_density": {
+   "value": 7.85,
+   "source": "Supplier-published: mild steel 7.85 g/cm3 (rover.json)"
+  },
+  "alu_density": {
+   "value": 2.7,
+   "source": "Supplier-published: aluminium 2.70 g/cm3"
+  },
+  "lightening": {
+   "value": 0.85,
+   "source": "Assumption: holes and cut-outs leave 85 % of the plate"
+  },
+  "motor_g": {
+   "value": 190.0,
+   "source": "Assumption: JGA37-520 class 12 V gearmotor with encoder, 160-200 g in seller listings"
+  },
+  "wheel_g": {
+   "value": 130.0,
+   "source": "Assumption: 130-150 mm rubber off-road wheel with hub"
+  },
+  "servo_g": {
+   "value": 55.0,
+   "source": "Supplier-published: MG996R-class servo, 55 g"
+  },
+  "knuckle_g": {
+   "value": 60.0,
+   "source": "Assumption: steering knuckle, motor clamp, bearing and bolts, per corner"
+  },
+  "bearings_g": {
+   "value": 150.0,
+   "source": "Assumption: 10 flanged ball bearings, shafts and spacers at the pivots"
+  },
+  "diff_bar_g": {
+   "value": 110.0,
+   "source": "Assumption: differential bar, two links and their rod ends"
+  },
+  "dampers_g": {
+   "value": 80.0,
+   "source": "Assumption: 2 small coil-over dampers on the bogie pivots"
+  },
+  "lift_g": {
+   "value": 180.0,
+   "source": "Assumption: belly-lift motor and linkage (CP-R7 sizes it)"
+  },
+  "angle_sensors_g": {
+   "value": 30.0,
+   "source": "Assumption: 3 magnetic angle sensors and magnets"
+  },
+  "brain_g": {
+   "value": 150.0,
+   "source": "Assumption: ESP32-S3 carrier, lasers, IMU (today's FYP Pro electronics)"
+  },
+  "drive_board_g": {
+   "value": 80.0,
+   "source": "Assumption: 12 V drive board, 3 dual drivers, RP2040, servo driver"
+  },
+  "motor_pack_g": {
+   "value": 330.0,
+   "source": "Assumption: 3S2P 18650 pack: 6 cells x 47 g + holder and BMS"
+  },
+  "control_pack_g": {
+   "value": 130.0,
+   "source": "Assumption (D-025): a 2S 18650 control pack, as today"
+  },
+  "wiring_g": {
+   "value": 200.0,
+   "source": "Assumption: wiring, connectors, cable chain over the pivots"
+  },
+  "fasteners_g": {
+   "value": 250.0,
+   "source": "Assumption: bolts, nuts, standoffs (today's robot: 124 g)"
+  },
+  "deck_items_z_mm": {
+   "value": 40.0,
+   "source": "Assumption: electronics and packs sit 40 mm above the tray floor"
+  },
+  "gearmotors": {
+   "value": [
+    {
+     "name": "JGA37-520 12 V 1:30",
+     "rpm_12v": 200,
+     "stall_kgcm_12v": 10.0,
+     "i0_a": 0.12
+    },
+    {
+     "name": "JGA37-520 12 V 1:56",
+     "rpm_12v": 107,
+     "stall_kgcm_12v": 18.0,
+     "i0_a": 0.12
+    },
+    {
+     "name": "JGA37-520 12 V 1:90",
+     "rpm_12v": 66,
+     "stall_kgcm_12v": 28.0,
+     "i0_a": 0.12
+    },
+    {
+     "name": "JGA37-520 12 V 1:131",
+     "rpm_12v": 45,
+     "stall_kgcm_12v": 38.0,
+     "i0_a": 0.12
+    }
+   ],
+   "source": "Assumption: a typical JGA37-520 12 V seller table (no-load rpm, stall torque, no-load current); CP-R3 replaces it with a named seller's figures"
+  },
+  "pack_v": {
+   "value": 11.1,
+   "source": "Supplier-published: 3S Li-ion nominal 3 x 3.7 V"
+  },
+  "pack_mah": {
+   "value": 5000.0,
+   "source": "Assumption: 3S2P of 2500 mAh cells (rover.json cell)"
+  },
+  "usable": {
+   "value": 0.8,
+   "source": "Assumption: rover.json usable_fraction"
+  },
+  "motor_eff": {
+   "value": 0.45,
+   "source": "Assumption: small brushed gearmotor efficiency near its best point"
+  },
+  "servo_stall_kgcm": {
+   "value": 9.4,
+   "source": "Supplier-published: MG996R about 9.4 kg.cm at 4.8 V"
+  },
+  "servo_idle_a": {
+   "value": 0.01,
+   "source": "Assumption: per servo, holding without load"
+  },
+  "duty": {
+   "value": {
+    "drive_grass": 0.4,
+    "drive_paving": 0.2,
+    "stopped": 0.4
+   },
+   "source": "Assumption: a lab session's mix: 40 % driving on grass at 0.3 m/s, 20 % on paving at 0.5 m/s, 40 % stopped"
+  }
+ },
+ "_note": "Quasi-static side-view model, both sides climbing together (the differential bar locks the rockers to the body). Cross-axle ground and the dampers are CP-R2; real part masses and prices are CP-R3."
+}
