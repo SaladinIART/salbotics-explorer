@@ -288,7 +288,8 @@ LOG = (ROOT / "product" / "rover" / "BUILD_LOG.md").read_text(encoding="utf-8")
     (1, 'unless it says Assumption.', 2), (2, "could damage the next part if it were wrong.", 3),
     (2, "## 2.8 Test: is the base right?", 1), (3, "The board keeps it after power-off.", 1),
     (3, "so expect a bit less.", 1), (5, "**Steering:**", 1), (5, "**Lift:**", 1),
-    (6, "## 6.7 Test: are the modes right?", 1), (7, "## 7.6 Test: is the pack right?", 1)])
+    (6, "## 6.7 Test: are the modes right?", 1), (7, "## 7.6 Test: is the pack right?", 1),
+    (7, "checks and `obst on` after them.", 1)])
 def test_build_log_expected_matches_the_manual(chapter, marker, col):
     rows = table_after(CH[chapter], marker)
     assert rows
@@ -441,3 +442,39 @@ def test_chapter_7_numbers_match_the_sums_and_the_cad():
     lo, hi = (round(c * const(CONFIG, "kOffroadMotorRpmAt6V") / const(CONFIG, "kMotorRpmAt6V")) for c in (60, 140))
     assert f"about {lo}-{hi} rpm instead of 60-140" in CH[7]
     assert "measured, not promised" in CH[7]                          # D-026: the 40 mm kerb at an angle
+
+
+STUCK = (ROOT / "firmware" / "lib" / "rover_core" / "src" / "rover_stuck.h").read_text(encoding="utf-8")
+
+
+def test_chapter_7_keep_moving_messages_and_numbers_are_the_firmwares():
+    """CP-T4: section 7.8 quotes the firmware's own messages and thresholds (CP-T1, CP-T2)."""
+    sec = " ".join(CH[7].split("## 7.8 Keep moving")[1].split())
+    for fmt, shown in [
+        ('"Traction control %s%s\\n", g_traction_on ? "on" : "off"', "Traction control on: a wheel spinning faster"),
+        ("\": a wheel spinning faster than its partner is slowed to the partner's speed.\"",
+         "`Traction control on: a wheel spinning faster than its partner is slowed to the partner's speed.`"),
+        ('"Stuck: %s. Try %d of %d: back %.0f cm%s.', "`Stuck: the wheels get power but do not turn. Try 1 of 3: back 10 cm, aim 20 deg left, carry on.`"),
+        ('"Free again (try %d): carrying on.', "`Free again (try 2): carrying on.`"),
+        ('"Stuck: help me (%s; %d tries did not free it).', "`Stuck: help me (the wheels get power but do not turn; 3 tries did not free it).`"),
+        ('"Stuck: %s: wheels stopped. Drive another way (back off or turn).', "`Stuck: the wheels get power but do not turn: wheels stopped. Drive another way (back off or turn).`"),
+        ('all_stop("Tipped over: set me back on my wheels")', "`STOP: Tipped over: set me back on my wheels`"),
+        ('"Refused: tipped over: set me back on my wheels."', "`Refused: tipped over: set me back on my wheels.`"),
+        ('"Back on its wheels: moves allowed again."', "`Back on its wheels: moves allowed again.`")]:
+        assert fmt in MAIN, fmt
+        assert shown in sec, shown
+    for sign in ("the wheels get power but do not turn", "the wheels turn but the front laser shows no progress",
+                 "the wheels turn but the gyro shows no turn"):
+        assert f'"{sign}"' in STUCK and sign in sec
+    nums = {"kTractionMargin": "15 %", "kTractionMinRpm": "+ 10 rpm", "kStallVolts": "3 V or more",
+            "kStallRpm": "slower than 3 rpm", "kStallHoldS": "for 1 s", "kStuckLaserTravelM": "10 cm forward",
+            "kStuckLaserMinM": "less than 4 cm", "kStuckTurnEncDeg": "30 deg", "kRecoverTries": "up to 3 times",
+            "kRecoverBackCm": "back 10 cm", "kRecoverTurnDeg": "aim 20 deg", "kTippedDeg": "more than 60 deg",
+            "kUprightDeg": "under 30 deg for 2 s"}
+    vals = {"kTractionMargin": 0.15, "kTractionMinRpm": 10, "kStallVolts": 3, "kStallRpm": 3, "kStallHoldS": 1,
+            "kStuckLaserTravelM": 0.10, "kStuckLaserMinM": 0.04, "kStuckTurnEncDeg": 30, "kRecoverTries": 3,
+            "kRecoverBackCm": 10, "kRecoverTurnDeg": 20, "kTippedDeg": 60, "kUprightDeg": 30}
+    for name, text in nums.items():
+        assert const(CONFIG, name) == vals[name], name
+        assert text in sec, text
+    assert const(CONFIG, "kUprightHoldS") == 2

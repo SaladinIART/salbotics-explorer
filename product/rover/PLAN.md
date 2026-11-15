@@ -1344,8 +1344,13 @@ all wheels stalled while driven; with the lasers, the front distance unchanged w
   - BUILD_LOG rows; manual and FYP tests check commands, messages and numbers.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-15). Manual 7.8 "Keep moving": traction control, the stuck signs and the 3 tries (the robot
+  driving itself) against stop-and-report (a person driving), tipped over; 9 test rows and 6 fault cards, all
+  messages quoted from the firmware. FYP experiment 11 "Getting unstuck": 20 / 35 mm ridges, a 30 mm hole and sand,
+  traction on and off, predictions from the firmware rules (stall 1.0 s, laser 0.9 s, time-out 10.6 s on `go 50 30`)
+  and the CAD (27.5 mm clearance, 18.6 mm axle travel). BUILD_LOG 7d rows. 2 new tests; 348 Python tests pass.
+  Plan T is complete; the self-righting cover waits for the owner (study: do not build yet).
+- Model used: opus-5-5
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|

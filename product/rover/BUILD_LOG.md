@@ -229,6 +229,24 @@ Manual 7.6 (D-026: the 40 mm kerb at an angle is measured, not promised):
 How the deck cover was held on (the CAD has no fixing yet): ______. Highest board climbed straight on: ______ mm;
 the 40 mm kerb at an angle: yes / no, at ______ deg. Stop-bolt tips below the deck: ______ mm.
 
+## 7d. Chapter 7.8: keep moving (traction, stuck, tipped over)
+
+Manual 7.8 (the stuck thresholds are Assumptions: note every false or missed `Stuck`):
+
+| Check | Expected | Measured | Pass? |
+|---|---|---|---|
+| `traction` | `Traction control on: a wheel spinning faster than its partner is slowed to the partner's speed.` | | |
+| `traction off`, switch off and on, `traction` | still off (saved); `status` shows traction off. Then `traction on` | | |
+| On the stand, `drive 40 0 3000`, slow the rear-left wheel with a gloved hand | the front-left wheel slows down with it; with `traction off` it keeps its speed | | |
+| Robot touching a wall, `go 100` | after about 1 s `Stuck: the wheels get power but do not turn. Try 1 of 3: ...`; 3 tries, then `Stuck: help me (...)` and 3 beeps | | |
+| A brick in front of the robot's left half, `go 100` | try 1 (aims left) hits it again, try 2 (aims right) passes: `Free again (try 2): carrying on.`, ends on its planned heading | | |
+| Robot touching a wall, `drive 60 0 3000` | after about 1 s `Stuck: ...: wheels stopped. Drive another way (back off or turn).`, one beep, no backing off | | |
+| FYP Pro: a 35 mm board under the belly, a wall within 1 m ahead, `go 50 30` | `Stuck: the wheels turn but the front laser shows no progress. Try 1 of 3: ...` | | |
+| FYP Pro: robot still, lay it gently on its side | `STOP: Tipped over: set me back on my wheels`, 3 beeps; `go 20` gives `Refused: tipped over: ...` | | |
+| Set it back on its wheels | after 2 s `Back on its wheels: moves allowed again.` | | |
+
+False `Stuck` messages (where, which sign): ______. Missed (stuck, but no message for ______ s): ______.
+
 ## 8. Firmware numbers to send back
 
 Each of these is a guess in the firmware until this build measures it. Write your value; CP-9 puts it into

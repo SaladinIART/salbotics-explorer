@@ -158,4 +158,64 @@ To go back to the standard robot: rebuild it, then `service`, `chassis std`, `se
 | Stalls at a step straight on | over the straight-on limit (about 22 mm) | approach at an angle, one wheel at a time |
 | `Wheel slip: ...` all the time on a floor | a tyre loose on its coupler | tighten the coupler's grub screws on the shaft's flat |
 
-Next: the FYP guide's off-road experiments ([`fyp/EXPERIMENTS.md`](../fyp/EXPERIMENTS.md), CP-O6).
+## 7.8 Keep moving: traction control, stuck and tipped over
+
+Off the floor a robot meets three new problems: a wheel loses grip and spins, the robot gets stuck, or it falls
+over. The firmware handles each one. PLC view: three interlocks, each with a clear trip condition and a clear reset.
+
+- **Traction control** (every robot, on at first start). Every wheel has its own motor and speed loop, so a wheel
+  that spins in the air or on sand does not take drive from the others, but it digs in and wastes the motor pack.
+  Each scan, a wheel turning more than 15 % + 10 rpm faster than its partner on the same side is slowed down to
+  that. `traction` shows it, `traction off` / `traction on` sets it (saved):
+  `Traction control on: a wheel spinning faster than its partner is slowed to the partner's speed.` Turn it off
+  only to measure slip (FYP experiment 10).
+- **Stuck.** The wheel counters alone would say a robot with spinning wheels is moving, so the robot reads other
+  signs: **stalled** (every wheel given 3 V or more turns slower than 3 rpm for 1 s: against a wall), **no
+  progress** (FYP Pro: the counters show 10 cm forward but the front laser distance changes less than 4 cm: beached
+  or dug in), **no turn** (FYP Pro: the wheels turn the robot 30 deg but the gyro sees less than a quarter of it),
+  and **too long** (a `go` or `turn` takes twice its planned time + 2 s). The thresholds are first guesses until the
+  bench build measures them.
+  - **When the robot drives itself** (`go`, `turn`, `square`, your sketch's moves, `lgo`, the forklift's job) it
+    tries to free itself, up to 3 times: back 10 cm, aim 20 deg off its line (left, then right, then left; for
+    a `go` only), carry on with the rest of the move, turn back to the planned heading.
+    `Stuck: the wheels get power but do not turn. Try 1 of 3: back 10 cm, aim 20 deg left, carry on.` then
+    `Free again (try 2): carrying on.`, or after 3 tries
+    `Stuck: help me (the wheels get power but do not turn; 3 tries did not free it).` and 3 beeps. It backs off
+    without looking behind: keep 15 cm clear behind it.
+  - **When you drive** (phone pad, `drive`, `rc`, ROS 2), it does not take over: the wheels stop so they do not dig
+    in, `Stuck: the wheels get power but do not turn: wheels stopped. Drive another way (back off or turn).` and one
+    beep. You decide where to go.
+- **Tipped over** (FYP Pro). Leaning more than 60 deg, the robot lies on its side or roof: motors and lift off,
+  `STOP: Tipped over: set me back on my wheels`, 3 beeps. Every move is refused
+  (`Refused: tipped over: set me back on my wheels.`) until it has stood under 30 deg for 2 s:
+  `Back on its wheels: moves allowed again.` It cannot right itself (no shell; a study looked at one).
+
+### Test: does it keep moving?
+
+With FYP Pro the obstacle stop would refuse moves toward the wall and the brick: type `obst off` before these
+checks and `obst on` after them.
+
+| Check | Expected |
+|---|---|
+| `traction` | `Traction control on: a wheel spinning faster than its partner is slowed to the partner's speed.` |
+| `traction off`, switch off and on, `traction` | still off (saved); `status` shows traction off. Then `traction on` |
+| On the stand, `drive 40 0 3000`, slow the rear-left wheel with a gloved hand | the front-left wheel slows down with it; with `traction off` it keeps its speed |
+| Robot touching a wall, `go 100` | after about 1 s `Stuck: the wheels get power but do not turn. Try 1 of 3: ...`; 3 tries, then `Stuck: help me (...)` and 3 beeps |
+| A brick in front of the robot's left half, `go 100` | try 1 (aims left) hits it again, try 2 (aims right) passes: `Free again (try 2): carrying on.`, ends on its planned heading |
+| Robot touching a wall, `drive 60 0 3000` | after about 1 s `Stuck: ...: wheels stopped. Drive another way (back off or turn).`, one beep, no backing off |
+| FYP Pro: a 35 mm board under the belly, a wall within 1 m ahead, `go 50 30` | `Stuck: the wheels turn but the front laser shows no progress. Try 1 of 3: ...` |
+| FYP Pro: robot still, lay it gently on its side | `STOP: Tipped over: set me back on my wheels`, 3 beeps; `go 20` gives `Refused: tipped over: ...` |
+| Set it back on its wheels | after 2 s `Back on its wheels: moves allowed again.` |
+
+### Fault cards
+
+| You see | Likely cause | Fix |
+|---|---|---|
+| `Stuck: the wheels get power but do not turn` at the start of every `go` on grass | a tyre rubs, or the thresholds are too tight for your ground | check every wheel turns freely (`test`); write it in the build log |
+| `Stuck: the wheels turn but the front laser shows no progress` while it clearly moves | the laser sees something that moves with it (a cable, your hand, a person walking ahead) | `laser` shows the readings; clear the view |
+| `Stuck: the wheels turn but the gyro shows no turn` turning on wet grass | the tyres really slide; or the IMU board is loose | turn on drier ground; tighten the IMU |
+| It backs into something during a try | it does not look behind (no rear sensor) | keep 15 cm clear behind it when it drives itself |
+| Never `Back on its wheels`, though it stands upright | it was switched on standing on a slope, so level is wrong | switch it on standing level (7.5) |
+| A wheel still spins freely on sand | `traction off` is saved | `traction on` |
+
+Next: the FYP guide's off-road experiments 9 to 11 ([`fyp/EXPERIMENTS.md`](../fyp/EXPERIMENTS.md), CP-O6).
