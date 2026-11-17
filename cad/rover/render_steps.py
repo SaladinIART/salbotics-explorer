@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 MESH = OUT / "steps_mesh.json"
 IMG = HERE.parents[1] / "product" / "rover" / "manual" / "img"
+R2IMG = OUT / "rover2_img"          # rover 2A concept pictures (internal design work, not the customer manual)
 
 DETAILS = {"foot_FL_a": ["bottom_plate", "bracket_FL"], "column_0": ["bottom_plate", "top_deck"]}
 CLIP_HALF_MM = 9.0
@@ -39,7 +40,18 @@ COLOURS = {"Bottom plate": "#6b7a86", "Top deck": "#8796a1", "Motor bracket": "#
            "6 V servo supply (LM2596)": "#2a4f9a",
            "Off-road bottom plate": "#6b7a86", "Axle cradle": "#d35400", "Pivot hanger": "#4f7fa8",
            "M6 pivot bolt": "#c4c9cf", "Flanged bushing 6 x 8 x 6": "#c99a2e", "M6 spacer": "#9aa3ad",
-           "M3 stop bolt": "#222222", "100 mm tyre": "#2b2b2b", "Deck cover": "#8796a1"}
+           "M3 stop bolt": "#222222", "100 mm tyre": "#2b2b2b", "Deck cover": "#8796a1",
+           # rover 2A (CP-R7)
+           "Body tray": "#7d8790", "Wall doubler": "#7d8790", "Rocker bearing block": "#9aa3ad",
+           "Rocker stub shaft": "#c4c9cf", "Drive board": "#1e7f5c", "Brain (ESP32-S3 carrier)": "#1d5c3a",
+           "Motor battery pack": "#3a6ea5", "Control battery pack": "#5a8ec5", "Deck": "#a9b2bb",
+           "Differential bracket": "#6b7a86", "Rear arm": "#d0a24c", "Rear arm doubler": "#d0a24c",
+           "Front arm": "#2f8f9d", "Front arm doubler": "#2f8f9d", "Bogie": "#c9773a", "Bogie doubler": "#c9773a",
+           "Differential bar": "#c0392b", "Differential link": "#c0392b", "Knee actuator (L16)": "#6a3d9a",
+           "Oil damper": "#e0b000", "Angle sensor cap": "#1f4e9a", "Corner head": "#9aa3ad",
+           "Corner head doubler": "#9aa3ad", "Knuckle": "#6f7a85", "Wheel motor": "#2c7a4b", "Hub": "#9a9a9a",
+           "130 mm wheel": "#2b2b2b", "Steering servo": "#2f5d8a", "Servo plate": "#a9b2bb", "Standoffs": "#c99a2e",
+           "Kingpin": "#c4c9cf", "Ball bearing": "#c4c9cf", "Pin, bolt, ball joint": "#c4c9cf"}
 
 # (file, stage, title, view, [(part name, label)])
 STEPS = [
@@ -113,8 +125,34 @@ PACKS = {
           ("bogie_motor_RR", "rear motors keep driving"), ("bogie_wheel_RL", "turns +/-90 deg"),
           ("pca9685", "PCA9685 servo board (I2C, J14)"), ("servo_6v", "6 V servo supply (from J19)")]),
     ]),
+    "rover2_knee": ("rover2_knee.FCStd", "rover2_knee_map.json", []),
+    "rover2": ("rover2.FCStd", "rover2_parts_map.json", [
+        ("rover2_step1_body.png", 1, "Rover 2A step 1: steel tray, bearing blocks, rocker stub shafts", "iso",
+         [("tray", "steel tray (1.5 mm, one bent sheet)"), ("rocker_block_L", "bearing block (10 mm aluminium), 4 x M3"),
+          ("rocker_shaft_L", "8 mm stub shaft: the rocker pivot"),
+          ("wall_doubler_L", "steel doubler inside the wall")]),
+        ("rover2_step2_deck.png", 2, "Rover 2A step 2: batteries, drive board, brain, then the deck", "iso",
+         [("motor_pack", "motor pack (3S2P)"), ("control_pack", "control pack"), ("drive_board", "drive board"),
+          ("deck", "deck: 12 bolts into the tray lips"), ("diff_bracket", "differential bracket")]),
+        ("rover2_step3_rear_arm.png", 3, "Rover 2A step 3: rear arms and the differential bar", "iso",
+         [("rocker_L", "rear arm on 2 bearings (horn up)"), ("diff_bar", "differential bar on one bolt"),
+          ("link_L", "link with ball joints, horn to bar"), ("sensor_cap_diff", "angle sensor cap (AS5600)"),
+          ("pin_knee_rear_L", "knee actuator pin, rear")]),
+        ("rover2_step4_knee.png", 4, "Rover 2A step 4: front arms and the knee actuators", "iso",
+         [("front_arm_L", "front arm on the same shaft (2 bearings)"), ("actuator_L", "knee actuator L16, 50 mm"),
+          ("pin_knee_front_L", "pin on the front arm's lever"), ("pin_damper_top_L", "damper pin (top)")]),
+        ("rover2_step5_bogie.png", 5, "Rover 2A step 5: bogies and dampers", "iso",
+         [("bogie_L", "bogie on 2 bearings and the M8 bolt"), ("damper_L", "oil damper, springs removed"),
+          ("sensor_cap_bogie_L", "angle sensor cap over the bolt end"), ("pin_damper_bottom_L", "damper pin (bottom)")]),
+        ("rover2_step6_corners.png", 6, "Rover 2A step 6: six corners: head, knuckle, kingpin, motor", "iso",
+         [("head_F_L", "corner head (bent 5052), 2 x M3 to the arm"), ("knuckle_F_L", "knuckle on the 8 mm kingpin"),
+          ("motor_M_L", "wheel motor on the knuckle"), ("head_M_L", "middle corner: same parts, locked")]),
+        ("rover2_step7_wheels.png", 7, "Rover 2A step 7: steering servos and wheels", "iso",
+         [("servo_F_L", "steering servo, spline down on the kingpin"), ("servo_plate_R_L", "servo plate on 4 standoffs"),
+          ("wheel_M_L", "130 mm wheel on its hub"), ("wheel_F_L", "corner wheels steer +/-60 deg")]),
+    ]),
 }
-VIEWS = {"iso": (35.0, 28.0), "rear_iso": (145.0, 28.0), "under": (35.0, -38.0), "top_iso": (20.0, 55.0), "detail": (-60.0, 12.0)}
+VIEWS = {"left": (90.0, 0.0), "iso": (35.0, 28.0), "rear_iso": (145.0, 28.0), "under": (35.0, -38.0), "top_iso": (20.0, 55.0), "detail": (-60.0, 12.0)}
 
 
 # ---------------------------------------------------------------- step 1: FreeCAD
@@ -265,7 +303,8 @@ def new_fig(title, sub="Drawn from the CAD (cad/rover). Coloured = this step; gr
     return plt, fig, ax
 
 
-def draw_stage_pics(parts, arr, steps, max_edge=None):
+def draw_stage_pics(parts, arr, steps, max_edge=None, img=None):
+    img = img or IMG
     import numpy as np
 
     written = []
@@ -276,12 +315,12 @@ def draw_stage_pics(parts, arr, steps, max_edge=None):
         proj, lo, hi = render(ax, pieces, view, max_edge)
         anchors = [(proj(arr[n][0].mean(axis=0)), text) for n, text in labels]
         place_labels(ax, anchors, lo, hi)
-        front = parts.get("bottom_plate") or parts["offroad_plate"]
+        front = parts.get("bottom_plate") or parts.get("offroad_plate") or parts["tray"]
         fx = np.array(front["pts"])[:, 0].max()
         a, b = proj(np.array([fx + 8, 0, 0])), proj(np.array([fx + 48, 0, 0]))
         ax.annotate("FRONT", xy=b, xytext=a, fontsize=9, color="#d35400", weight="bold", ha="center", va="center",
                     arrowprops=dict(arrowstyle="-|>", color="#d35400", lw=1.4))
-        fig.savefig(IMG / fname, bbox_inches="tight", pad_inches=0.25)
+        fig.savefig(img / fname, bbox_inches="tight", pad_inches=0.25)
         plt.close(fig)
         written.append(fname)
     return written
@@ -357,14 +396,84 @@ def draw_pack(name):
 
     parts = json.loads((OUT / f"{name}_mesh.json").read_text(encoding="utf-8"))["parts"]
     arr = {n: (np.array(p["pts"], dtype=float), np.array(p["tris"], dtype=int)) for n, p in parts.items()}
-    IMG.mkdir(parents=True, exist_ok=True)
-    print("wrote", ", ".join(draw_stage_pics(parts, arr, PACKS[name][2], 8.0 if name == "offroad" else None)), "in", IMG)
+    img = R2IMG if name.startswith("rover2") else IMG
+    img.mkdir(parents=True, exist_ok=True)
+    print("wrote", ", ".join(draw_stage_pics(parts, arr, PACKS[name][2], 8.0 if name == "offroad" else None, img)), "in", img)
+
+
+def draw_rover2_knee():
+    """Three side views of the left side, knees low / at rest / raised, from out/rover2_knee_mesh.json."""
+    import numpy as np
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    parts = json.loads((OUT / "rover2_knee_mesh.json").read_text(encoding="utf-8"))["parts"]
+    chk = json.loads((OUT / "rover2_checks.json").read_text(encoding="utf-8"))["knee_lift"]
+    fig, axs = plt.subplots(3, 1, figsize=(10, 12), dpi=120)
+    fig.text(0.02, 0.985, "Rover 2A belly lift: the knee in each rocker (D-029)", fontsize=14, weight="bold", va="top")
+    fig.text(0.02, 0.965, "Left side, drawn from the CAD on flat ground. Purple: knee actuator. Teal: front arm. "
+             "Yellow: damper. Front is on the left.", fontsize=9, color="#5f6b73", va="top")
+    titles = {"lower": "Knees opened: body down {d} mm (sit / inchworm)", "rest": "Driving: knees at mid-stroke "
+              "(the CP-R6 geometry)", "raise": "Knees closed: body up {u} mm (off a ridge)"}
+    for ax, tag in zip(axs, ("lower", "rest", "raise")):
+        ax.set_aspect("equal")
+        ax.axis("off")
+        pieces = []
+        for n, p in parts.items():
+            if p["joint"] != tag:
+                continue
+            pieces.append((np.array(p["pts"], dtype=float), np.array(p["tris"], dtype=int), colour_of(p["kind"]), False))
+        proj, lo, hi = render(ax, pieces, "left")
+        ax.plot([lo[0] - 20, hi[0] + 20], [0, 0], color="#5f6b73", lw=1.2)
+        ax.set_xlim(lo[0] - 30, hi[0] + 30)
+        ax.set_ylim(-15, 360)
+        ax.set_title(titles[tag].format(d=-chk["lower"]["pivot_height_change_mm"], u=chk["raise"]["pivot_height_change_mm"]),
+                     fontsize=11, loc="left")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.94, bottom=0.01, hspace=0.12)
+    R2IMG.mkdir(parents=True, exist_ok=True)
+    fig.savefig(R2IMG / "rover2_knee.png", bbox_inches="tight", pad_inches=0.2)
+    print("wrote rover2_knee.png")
+
+
+def draw_rover2_stack():
+    """Cut through the left side along y (body wall outward): what sits on the rocker shaft, the bogie bolt and
+    beside them, in order, with their y positions from the CAD."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    lay = json.loads((OUT / "rover2_checks.json").read_text(encoding="utf-8"))["layout_mm"]
+    rows = lay["pivot_stack_y"]
+    col = {"tray": "#7d8790", "steel": "#7d8790", "block": "#9aa3ad", "washer": "#c4c9cf", "spacer": "#c4c9cf",
+           "rear": "#d0a24c", "front": "#2f8f9d", "band": "#6a3d9a", "bogie": "#c9773a", "sensor": "#1f4e9a",
+           "motor": "#2c7a4b", "wheel": "#2b2b2b"}
+    fig, ax = plt.subplots(figsize=(11, 6.2), dpi=130)
+    fig.text(0.02, 0.97, "Rover 2A: the left pivot stack, wall to wheel (cut along y)", fontsize=14, weight="bold", va="top")
+    fig.text(0.02, 0.925, "y in mm from the rover's centre line, from the CAD. Each bar is one part on or beside the "
+             "8 mm rocker shaft and the M8 bogie bolt.", fontsize=9, color="#5f6b73", va="top")
+    for i, (name, y0, y1) in enumerate(rows):
+        c = next((v for k, v in col.items() if k in name), "#999999")
+        ax.barh(i, y1 - y0, left=y0, color=c, edgecolor="#1d2327", lw=0.5)
+        ax.text(max(y1, y0) + 2, i, f"{name}  ({y0:.1f} - {y1:.1f})", va="center", fontsize=9)
+    ax.invert_yaxis()
+    ax.set_yticks([])
+    ax.set_xlabel("y (mm)")
+    ax.set_xlim(rows[0][1] - 5, rows[-1][2] + 120)
+    for sp in ("top", "right", "left"):
+        ax.spines[sp].set_visible(False)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.88, bottom=0.1)
+    fig.savefig(R2IMG / "rover2_pivot_stack.png", bbox_inches="tight", pad_inches=0.2)
+    print("wrote rover2_pivot_stack.png")
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args[:1] == ["dump"]:
         dump_pack(args[1]) if len(args) > 1 else dump()
+    elif args[:1] == ["knee"]:
+        draw_rover2_knee()
+        draw_rover2_stack()
     elif len(args) > 1:
         draw_pack(args[1])
     else:

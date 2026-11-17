@@ -1351,7 +1351,7 @@ all wheels stalled while driven; with the lasers, the front distance unchanged w
 ## Off-road stage 2 (2026-11-15): rover 2A and wall crawler 2B (D-027)
 
 Owner (grill, 2026-11-15): [removed] development budget (2A about [removed] 2B about [removed] [removed] reserve);
-**raised after CP-R3 to [removed]: 2A [removed] for two rovers** (D-027).
+**raised after CP-R3 to [removed]: 2A [removed] for two rovers** (D-027); **2A [removed] after CP-R7** (knee actuators, D-029): stage 2 [removed].
 **Rover 2A** first: six wheels on a rocker-bogie with soft dampers, the 4 corner wheels steered, a 150 mm kerb
 straight on, 0.5 m/s, steel body and aluminium linkage, a 12 V drive board under the ESP32-S3 brain, the FYP Pro
 sensors plus linkage angles, an active belly lift and an inchworm gait to get unstuck (a jump leg studied later).
@@ -1495,8 +1495,18 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Clash checks; updated mass; quote flats.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-17), mechanical only (owner: CAD and mechanics first, electronics after). Grill (D-029): a
+  foot under the belly cannot free a rocker-bogie (the wheels fix the body height), so the **belly lift is a knee in
+  each rocker**: rear arm (rear corner, horn) and front arm (bogie) on one shaft, an **Actuonix L16 50 mm actuator
+  with a pot** between them; drive at mid-stroke = the CP-R6 geometry; **dampers without springs** at CP-R2's
+  soft-landing rate, 17.5 mm arm (about 2,700 N.s/m); AS5600 caps on the bar and both bogies. Drawing it moved the
+  middle motor over the thicker pivot stack: **track 484 mm** (owner). Results: 315 poses (rocker x knee x bogie x
+  steering) with no clash; body +28.8 / -34.3 mm (pitching 7 deg); the 150 mm ridge case cleared from x -151 mm
+  forward; actuator 78 N of 200 N; damper 71-100 mm inside its stroke; 16 flats pass; mass 9.02 kg (fed back:
+  motor x1.85, tipping 56 deg); pictures in `cad/rover/out/rover2_img/` (7 build steps, knee poses, pivot stack).
+  The two L16s (about [removed]) push the two-rover plan to [removed] over the [removed] budget: **owner raised 2A to [removed]** (D-029).
+  Electronics for the knees (second MDD3A channel, an ADC for the pots) wait for the owner.
+- Model used: opus-5-5 (about 230k, over the estimate: the knee concept and three CAD re-runs)
 
 ### CP-R8: Drive board firmware
 - Goal: the RP2040 runs six wheels and four servos safely.

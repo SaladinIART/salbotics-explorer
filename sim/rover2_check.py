@@ -43,7 +43,7 @@ ASSUMPTIONS = {
     "slope_deg": (20.0, "Owner (D-026, kept): slopes to 20 deg"),
     "body_t_mm": (1.5, "Owner: 1.5 mm mild steel body (D-028, CP-R6; was 2 mm in D-027)"),
     "link_t_mm": (4.0, "Owner: 3-4 mm aluminium rockers and bogies (D-027); 4 mm taken"),
-    "budget_rm": ("[removed]", "Owner: [removed] for rover 2A, raised from [removed] for two rovers (D-027, 2026-11-15)"),
+    "budget_rm": ("[removed]", "Owner: [removed] for rover 2A: [removed], then [removed] for two rovers (D-027, 2026-11-15), then [removed] for the knee actuators (D-029, 2026-11-17)"),
     # --- ground ---
     "mu_kerb": (0.8, "Assumption: rubber on a dry concrete kerb (the kit's tyre_mu)"),
     "mu_grass": (0.6, "Assumption: rubber tread on dry short grass (offroad_check.py)"),
@@ -58,7 +58,7 @@ ASSUMPTIONS = {
     "body_len_frac": (0.75, "Design: the body is 75 % of the rear-to-front axle length, centred on the frame"),
     "body_width_mm": (200.0, "Design: body width between the rockers (electronics, two packs)"),
     "body_height_mm": (80.0, "Design: tray side height"),
-    "track_mm": (474.0, "Owner (D-028, CP-R6): wheel track widened from 340 mm so the 70 mm motors clear the 200 mm body and the rockers"),
+    "track_mm": (484.0, "Owner (D-028 / D-029): wheel track widened from 340 mm so the 70 mm motors clear the body and the rockers (474, CP-R6), then 484 so the middle motor clears the two-arm knee pivot (CP-R7)"),
     "tyre_width_mm": (50.0, "Assumption: 130-150 mm off-road tyre, about 50 mm wide"),
     "speed_fraction": (0.7, "Assumption: the kit's rule, top speed at 70 % of the no-load speed (rover.json)"),
     "stall_factor": (2.0, "Design: the worst case needs at most half the motor's stall torque"),

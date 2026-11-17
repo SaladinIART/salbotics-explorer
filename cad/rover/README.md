@@ -138,7 +138,7 @@ mass.
 
 ![rover 2A](out/rover2.png)
 
-- **Size:** 620 x 534 x 282 mm (horn top); track 474 mm, axles at x -240 / -10 / +250 mm from the rocker pivots.
+- **Size:** 620 x 544 x 282 mm (horn top); track 484 mm (474 at CP-R6, widened in D-029), axles at x -240 / -10 / +250 mm from the rocker pivots.
 - **Body:** 1.5 mm steel tray 368 x 200 x 80 mm with 18 mm lips inward for the deck bolts and two windows per side,
   and a 1.5 mm deck with 12 mm side flanges and two windows. The drive board, brain and both packs sit inside.
 - **Rockers:** 4 mm aluminium plates on F688 bearings (two per pivot, in the plate plus a 4 mm doubler), turning on
@@ -178,3 +178,38 @@ Assumptions to measure before cutting metal:
 - 4 mm 5052 bending at r = 4 mm.
 
 Bolts and nuts are not drawn (their holes are).
+
+### CP-R7 (D-029): rocker knees (belly lift), bogie dampers, angle sensors
+
+Same script and outputs. Pictures from the CAD (`render_steps.py dump rover2`, `dump rover2_knee`, then
+`python cad/rover/render_steps.py draw rover2` and `python cad/rover/render_steps.py knee`), in
+`out/rover2_img/` (internal concept pictures, kept out of the customer manual):
+
+- `rover2_step1_body.png` to `rover2_step7_wheels.png`: the build order, one picture per stage.
+- `rover2_knee.png`: the left side on flat ground with the knees opened, at rest and closed.
+- `rover2_pivot_stack.png`: what sits along the pivot, from the body wall out to the wheel.
+
+What was added:
+- **Knee:** each rocker is now two plates on the same 8 mm shaft. The **rear arm** carries the rear corner, the
+  differential horn and the actuator's rear pin. The **front arm** carries the bogie bolt, a lever up and back for the
+  actuator's front pin, and a lug for the damper. A 3 mm spacer separates the two bearing pairs.
+- **Knee actuator:** an Actuonix L16-50-150-12-P (or the same size) between the two pins, outboard of the front arm.
+  The rover drives near mid-stroke, which is exactly the CP-R6 geometry.
+- **Damper:** a 1/10 crawler oil damper with its spring removed, from the front-arm lug to a pin 17.5 mm from the
+  bogie pivot.
+- **Angle sensors:** a printed cap with an AS5600 on the differential bar, and one on each bogie's outer hub. Each
+  magnet is glued on the end of the fixed bolt, so the board turns around it.
+- **Track 484 mm:** the two-arm pivot sticks out 11 mm further, and the middle motor passes over it above about
+  42 deg of bogie swing.
+
+Checks (all pass): see `knee_lift`, `damper` and `sweep` in `out/rover2_checks.json`.
+- **Clash sweep:** 315 poses: rocker +/-20 deg x knee (both ends and rest) x bogie +/-55 deg x steering +/-60 deg.
+- **Knee:** -21.8 to +23.6 deg inside the stroke (1 mm short of each end), and never at dead centre.
+- **Body height:** +28.8 mm (pitching 7.1 deg) / -34.3 mm at the pivots.
+- **The 150 mm ridge:** with the floor resting on it (wheels sunk 15 mm), raising the knees lifts the floor at least
+  10 mm off it anywhere from x -151 mm to the front of the belly.
+- **Actuator force:** 78 N at most against 200 N rated.
+- **The wheels roll** while the knees move: the wheelbase changes -35 / +25 mm. The firmware drives them along
+  (CP-R10).
+- **Damper:** 71 to 100 mm over the bogie's +/-55 deg (stroke 70-100). CP-R2's rate at this arm is about
+  2,700 N.s/m: thick oil, set on the bench.

@@ -53,7 +53,7 @@ IN = {
     "bogie_pivot_z_mm": (GEO["bogie_pivot_z_mm"], "Calculated (CP-R1 layout)"),
     "tray_floor_z_mm": (GEO["tray_floor_z_mm"], "Calculated (CP-R1 layout)"),
     "rocker_pivot_above_floor_mm": (CA["pivot_above_floor_mm"], "Design (CP-R1 / CP-R2)"),
-    "track_mm": (SA["track_mm"], "Owner (D-028): 474 mm"),
+    "track_mm": (SA["track_mm"], "Owner (D-029): 484 mm (D-028 had 474)"),
     "body_len_frac": (SA["body_len_frac"], "Design (CP-R1): body 75 % of the axle length, centred"),
     "body_w_mm": (SA["body_width_mm"], "Design (CP-R1)"),
     "body_h_mm": (SA["body_height_mm"], "Design (CP-R1)"),
@@ -91,9 +91,29 @@ IN = {
                      "motor_pack": (70, 56, 40, SA["motor_pack_g"]), "control_pack": (70, 40, 20, SA["control_pack_g"])},
                     "Design (CP-R5): drive board 170 x 110 mm; the other boxes' sizes Assumption; masses CP-R1 "
                     "Assumptions"),
-    "allowances_g": ({"dampers": SA["dampers_g"], "belly lift": SA["lift_g"], "angle sensors": SA["angle_sensors_g"],
-                      "wiring": SA["wiring_g"], "fasteners": SA["fasteners_g"]},
-                     "Assumption (CP-R1): not drawn here (CP-R7 draws the dampers, lift and sensors)"),
+    "allowances_g": ({"wiring": SA["wiring_g"], "fasteners": SA["fasteners_g"]},
+                     "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors)"),
+    # CP-R7 (D-029): rocker knees, bogie dampers, angle sensors
+    "actuator": ({"closed": 118.0, "stroke": 50.0, "w_plane": 24.0, "w_y": 15.0, "rod_d": 8.0, "mass_g": 56.0,
+                  "force_n": 200.0},
+                 "Supplier-published (RS / Digi-Key listings of Actuonix L16-50-150-12-P: 118 mm closed hole to hole, "
+                 "50 mm stroke, 200 N dynamic, 56 g, 12 V, feedback pot); body section 24 x 15 mm Assumption: check the "
+                 "datasheet drawing"),
+    "knee_lever": ({"angle_deg": 130.0, "r": 65.0, "a_x": -170.0},
+                   "Design (CP-R7 search): actuator pin on the front arm 65 mm from the pivot at 130 deg (up and back), "
+                   "on the rear arm at x -170; at rest the actuator is near mid-stroke, it never passes dead centre "
+                   "and stays more than 186 mm from the bogie pivot (clear of the middle motor's swing)"),
+    "actuator_margin_mm": (1.0, "Design: the knee range stops 1 mm short of each end of the stroke"),
+    "damper": ({"ext": 100.0, "comp": 70.0, "body_d": 16.0, "body_len": 45.0, "rod_d": 4.0, "mass_g": 30.0},
+               "Assumption: 1/10 crawler oil damper, 100 mm eye to eye extended, 30 mm stroke, springs removed "
+               "(D-029); the listing (rover2_bom.csv) gives no length: measure before cutting"),
+    "damper_arm_mm": (17.5, "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"),
+    "damper_rate_nms_rad": (CON["dampers"]["chosen_nms_rad"],
+                            "Calculated (CP-R2): the soft-landing rate, owner choice D-029"),
+    "sensor_cap_g": (12.0, "Assumption: printed PETG cap 8 g + AS5600 board 3 g + 6 x 2.5 mm diametric magnet 1 g"),
+    "ridge_mm": (150.0, "Owner (D-027): the belly lift frees the body from a 150 mm ridge"),
+    "ridge_sink_mm": (15.0, "Design: the case: wheels sunk 15 mm so the 165 mm floor rests on the 150 mm ridge"),
+    "ridge_clear_mm": (10.0, "Design: the lift must raise the floor at least 10 mm off the ridge"),
 }
 P = {k: v[0] for k, v in IN.items()}
 
@@ -124,14 +144,21 @@ HW_D = HW_B + DECK_GAP + ST                                   # deck outer half 
 
 BLOCK = {"x": 50.0, "y": 10.0, "z": 50.0, "bolt": 13.0}       # rocker bearing block, 10 mm aluminium plate (Design)
 Y_ROCK = HW_B + BLOCK["y"] + 2.0                              # rocker plate inner face (112): 2 mm washer
-Y_BOGIE = Y_ROCK + 2 * AT + 6.0                               # bogie plate inner face (126): 6 mm spacer, the
-                                                              # bogie arm sweeps over the rocker shaft end
+Y_FRONT = Y_ROCK + 2 * AT + 3.0                               # front arm inner face (123): 3 mm spacer, both
+                                                              # bearing flanges (1.1 mm each) face it
+ACT, DMP = P["actuator"], P["damper"]
+Y_BAND0 = Y_FRONT + 2 * AT + 2.0                              # actuator and damper band (131 .. 147)
+Y_BAND_C = Y_BAND0 + DMP["body_d"] / 2                        # band centre (139)
+Y_BOGIE = Y_BAND0 + DMP["body_d"] + 4.0                       # bogie plate inner face (151)
 HUB_R = 20.0                                                  # hub and arm half width (Design: 40 mm deep arms)
 DOUBLER_D = 40.0                                              # 4 mm doubler discs at the bearing hubs (Design)
 HORN_TOP = Z_TOP + ST + 25.0                                  # rocker horn tip, above the deck
 Z_LINK = HORN_TOP - 8.0                                       # rod-end ball centres (horn and bar ends)
 Y_LINK = Y_ROCK - 4.0                                         # the links run inside the horns
 X_DIFF = 60.0                                                 # differential bar pivot on the deck (Design)
+M4 = 4.2
+KL = P["knee_lever"]
+K_PT = (KL["r"] * math.cos(math.radians(KL["angle_deg"])), Z_ROCK + KL["r"] * math.sin(math.radians(KL["angle_deg"])))
 
 # corner stack (z): knuckle top 138-142, washer, head doubler 143-147, head 147-151, standoffs 151-171, servo plate
 Z_KN_TOP = RW * 2 + 8.0                                       # knuckle top plate underside (8 mm over the tyre)
@@ -147,6 +174,46 @@ KN = {"hx": 20.0, "drop_hx": 25.0, "y_out": Y_W + 15.0, "z_bot": Z_AX - 30.0}
 Y_DROP = Y_W - WW / 2 - 5.0 - AT                              # knuckle drop plate inner face = motor face (203)
 ARM_BOLT_Z = {"R": 178.0, "M": 170.0, "F": 170.0}             # head-to-arm bolts (z), 2 per head at x +/-12
 SPLATE = {"hx": 38.0, "hy": 26.0, "cut_hx": 21.0, "cut_hy": 10.5}
+# knee actuator pin on the rear arm: on the arm's centreline (pivot to the rear head bolts) at x = a_x
+A_PT = (KL["a_x"], Z_ROCK + (ARM_BOLT_Z["R"] - Z_ROCK) * KL["a_x"] / X_AX["R"])
+# bogie damper: its bogie pin 17.5 mm from the bogie pivot, square to the front arm; the front-arm pin along the arm
+_u = ((0.0 - X_BOG), (Z_ROCK - Z_BOG))
+_ul = math.hypot(*_u)
+_u = (_u[0] / _ul, _u[1] / _ul)                                # bogie pivot -> rocker pivot
+_n = (-_u[1], _u[0]) if -_u[1] > 0 else (_u[1], -_u[0])          # square to the arm, pointing forward and up
+PB_PT = (X_BOG + P["damper_arm_mm"] * _n[0], Z_BOG + P["damper_arm_mm"] * _n[1])
+_dmid = (DMP["ext"] + DMP["comp"]) / 2
+PA_PT = (PB_PT[0] + _dmid * _u[0], PB_PT[1] + _dmid * _u[1])
+
+
+def rot2(p, c, deg):
+    """Turn point p about c by deg, counter-clockwise in the x-z plane seen from -y (x right, z up)."""
+    a = math.radians(deg)
+    x, z = p[0] - c[0], p[1] - c[1]
+    return (c[0] + x * math.cos(a) - z * math.sin(a), c[1] + x * math.sin(a) + z * math.cos(a))
+
+
+def knee_len(d):
+    return math.dist(rot2(K_PT, (0.0, Z_ROCK), d), A_PT)
+
+
+def knee_range():
+    """Knee angles (deg, front arm turned counter-clockwise against the rear arm) that keep the actuator inside its
+    stroke less the margin; also checks that the length changes one way only (no dead centre)."""
+    lo_l, hi_l = ACT["closed"] + P["actuator_margin_mm"], ACT["closed"] + ACT["stroke"] - P["actuator_margin_mm"]
+    ds = [d / 10 for d in range(-450, 451) if lo_l <= knee_len(d / 10) <= hi_l]
+    lo, hi = min(ds), max(ds)
+    seg = [knee_len(d / 10) for d in range(int(lo * 10), int(hi * 10) + 1)]
+    mono = all(b > a for a, b in zip(seg, seg[1:])) or all(b < a for a, b in zip(seg, seg[1:]))
+    return lo, hi, mono
+
+
+KNEE_LO, KNEE_HI, KNEE_MONO = knee_range()
+
+
+def knee_pl(d):
+    """FreeCAD placement of the front arm against the rear arm (FreeCAD turns +y the other way: angle -d)."""
+    return App.Placement(V(0, 0, 0), App.Rotation(V(0, 1, 0), -d), V(0, 0, Z_ROCK))
 
 
 # ---------------------------------------------------------------- primitives
@@ -197,27 +264,47 @@ def flat_plate(name, local, t, mat, qty, holes):
 
 
 def rocker_local():
-    p, b, rear = (0.0, Z_ROCK), (X_BOG, Z_BOG), (X_AX["R"], ARM_BOLT_Z["R"])
-    s = bar2d(p, rear, HUB_R, AT).fuse([bar2d(p, b, HUB_R, AT), bar2d(p, (0.0, HORN_TOP), 10.0, AT)])
-    holes = [(0.0, Z_ROCK, BRG["D"]), (X_BOG, Z_BOG, M8), (0.0, Z_LINK, M3)]
+    """Rear arm (D-029): pivot hub, the arm to the rear corner, the horn up to the differential link, the knee
+    actuator's pin hole. The front arm is a separate plate on the same shaft."""
+    p, rear = (0.0, Z_ROCK), (X_AX["R"], ARM_BOLT_Z["R"])
+    s = bar2d(p, rear, HUB_R, AT).fuse([bar2d(p, (0.0, HORN_TOP), 10.0, AT)])
+    holes = [(0.0, Z_ROCK, BRG["D"]), (0.0, Z_LINK, M3), (A_PT[0], A_PT[1], M4)]
     holes += [(X_AX["R"] + dx, ARM_BOLT_Z["R"], M3) for dx in (-12.0, 12.0)]
     holes += [(0.0 + 14.0 * math.cos(a), Z_ROCK + 14.0 * math.sin(a), M3) for a in (math.radians(d) for d in (200, 270, 340))]
     return flat_plate("rocker", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
 
 
+FRONT_DBL_ANG = (60, 180, 300)
+
+
+def front_arm_local():
+    """Front arm (D-029): pivot hub on the rocker shaft, the arm to the bogie pivot, a lever up and back to the knee
+    actuator, and a lug for the damper's upper pin."""
+    p, b = (0.0, Z_ROCK), (X_BOG, Z_BOG)
+    lug_root = (PA_PT[0] - 18.0 * _n[0], PA_PT[1] - 18.0 * _n[1])
+    s = bar2d(p, b, HUB_R, AT).fuse([bar2d(p, K_PT, 11.0, AT), bar2d(lug_root, PA_PT, 9.0, AT)])
+    holes = [(0.0, Z_ROCK, BRG["D"]), (X_BOG, Z_BOG, M8), (K_PT[0], K_PT[1], M4), (PA_PT[0], PA_PT[1], M4)]
+    holes += [(14.0 * math.cos(math.radians(a)), Z_ROCK + 14.0 * math.sin(math.radians(a)), M3) for a in FRONT_DBL_ANG]
+    return flat_plate("front_arm", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
+
+
 def bogie_local():
     b = (X_BOG, Z_BOG)
-    s = bar2d(b, (X_AX["M"], ARM_BOLT_Z["M"]), HUB_R, AT).fuse(bar2d(b, (X_AX["F"], ARM_BOLT_Z["F"]), HUB_R, AT))
-    holes = [(X_BOG, Z_BOG, BRG["D"])]
+    s = bar2d(b, (X_AX["M"], ARM_BOLT_Z["M"]), HUB_R, AT).fuse([bar2d(b, (X_AX["F"], ARM_BOLT_Z["F"]), HUB_R, AT),
+                                                               bar2d(b, PB_PT, 9.0, AT)])
+    holes = [(X_BOG, Z_BOG, BRG["D"]), (PB_PT[0], PB_PT[1], M4)]
     holes += [(X_AX[c] + dx, ARM_BOLT_Z[c], M3) for c in ("M", "F") for dx in (-12.0, 12.0)]
     holes += [(X_BOG + 14.0 * math.cos(a), Z_BOG + 14.0 * math.sin(a), M3) for a in (math.radians(d) for d in (30, 150, 270))]
     return flat_plate("bogie", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
 
 
-def doubler_local(name, cx, cz, angles, qty):
+def doubler_local(name, cx, cz, angles, qty, lug=None):
     s = cyl((cx, cz, 0), (0, 0, 1), DOUBLER_D / 2, AT)
     holes = [(cx, cz, BRG["D"])] + [(cx + 14.0 * math.cos(math.radians(a)), cz + 14.0 * math.sin(math.radians(a)), M3)
                                      for a in angles]
+    if lug:                                                   # the damper pin goes through bogie and doubler
+        s = s.fuse(bar2d((cx, cz), lug, 9.0, AT)).removeSplitter()
+        holes.append((lug[0], lug[1], M4))
     return flat_plate(name, holes2d(s, holes, AT), AT, "alu", qty, holes)
 
 
@@ -420,34 +507,111 @@ def corner(c, y_face, steered):
     return arm, knk
 
 
+# ---------------------------------------------------------------- knee actuator, damper, sensor caps
+def pin(pt, y0, y1, r=2.0):
+    return cyl((pt[0], y0, pt[1]), (0, 1, 0), r, y1 - y0)
+
+
+def along(p, q, s0, s1, w_plane, w_y, yc, rod_r=None):
+    """A box (or a rod of radius rod_r) on the line p -> q (x-z points) from s0 to s1 mm along it, centred on y = yc."""
+    dx, dz = q[0] - p[0], q[1] - p[1]
+    ang = math.degrees(math.atan2(dz, dx))
+    if rod_r:
+        s = cyl((s0, yc, 0.0), (1, 0, 0), rod_r, s1 - s0)
+    else:
+        s = box(s0, yc - w_y / 2, -w_plane / 2, s1 - s0, w_y, w_plane)
+    s.rotate(V(0, 0, 0), V(0, 1, 0), -ang)
+    s.translate(V(p[0], 0, p[1]))
+    return s
+
+
+def actuator_parts(a, k):
+    """L16 between the rear-arm pin a and the front-arm pin k (x-z, posed): body from the rear eye, rod to the front."""
+    L = math.dist(a, k)
+    body_end = ACT["closed"] - 14.0
+    return {"actuator": along(a, k, 6.0, body_end, ACT["w_plane"], ACT["w_y"], Y_BAND_C),
+            "actuator_rod": along(a, k, body_end, L - 5.0, 0, 0, Y_BAND_C, ACT["rod_d"] / 2)}, L
+
+
+def damper_parts(pa, pb):
+    """Oil damper from the front-arm pin pa (body end) to the bogie pin pb (rod end)."""
+    L = math.dist(pa, pb)
+    return {"damper": along(pa, pb, 5.0, 5.0 + DMP["body_len"], 0, 0, Y_BAND_C, DMP["body_d"] / 2),
+            "damper_rod": along(pa, pb, 5.0 + DMP["body_len"], L - 5.0, 0, 0, Y_BAND_C, DMP["rod_d"] / 2)}, L
+
+
+def bogie_sensor_cap():
+    """Printed cap on the bogie's outer hub with the AS5600 board inside; the magnet is glued on the end of the pivot
+    bolt, which is fixed to the front arm: the board turns with the bogie around the magnet."""
+    y0 = Y_BOGIE + 2 * AT
+    c = cyl((X_BOG, y0, Z_BOG), (0, 1, 0), CAP_R, 16.0)
+    return c.cut(cyl((X_BOG, y0 - 1, Z_BOG), (0, 1, 0), 8.0, 13.0))
+
+
+CAP_R = 13.0                                                  # clears the damper pin's nut at 17.5 mm
+
+
 # ---------------------------------------------------------------- one side (left; the right is its mirror)
 def left_side():
+    """Groups, each a rigid set: rocker (rear arm and its corner head), front (front arm, bogie bolt), bogie (bogie,
+    middle corner, front corner head), knuckles R and F. Knee and damper parts are made per pose."""
     rocker = {"rocker": to_xz(rocker_local(), Y_ROCK, AT)}
     d = doubler_local("rocker_doubler", 0.0, Z_ROCK, (200, 270, 340), 2)
     rocker["rocker_doubler"] = to_xz(d, Y_ROCK + AT, AT)
     rocker["bearing_rocker_a"], rocker["bearing_rocker_b"] = bearings((0, 0, Z_ROCK), "y", Y_ROCK, 2 * AT)
-    rocker["bogie_bolt"] = cyl((X_BOG, Y_ROCK - 8.0, Z_BOG), (0, 1, 0), M8 / 2, Y_BOGIE + 2 * AT + 6.0 - (Y_ROCK - 8.0))
     rocker["horn_ball"] = Part.makeSphere(P["rod_end"]["ball_d"] / 2, V(0, Y_LINK, Z_LINK))
+    rocker["pin_knee_rear"] = pin(A_PT, Y_ROCK - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
+    rocker["spacer_knee_rear"] = pin(A_PT, Y_ROCK + AT, Y_BAND_C - ACT["w_y"] / 2 - 0.5, 4.0)
     arm_r, kn_r = corner("R", Y_ROCK + AT, True)
     rocker.update({f"{k}_R": v for k, v in arm_r.items()})
 
+    front = {"front_arm": to_xz(front_arm_local(), Y_FRONT, AT)}
+    fd = doubler_local("front_doubler", 0.0, Z_ROCK, FRONT_DBL_ANG, 2)
+    front["front_doubler"] = to_xz(fd, Y_FRONT + AT, AT)
+    front["bearing_front_a"], front["bearing_front_b"] = bearings((0, 0, Z_ROCK), "y", Y_FRONT, 2 * AT)
+    front["bogie_bolt"] = cyl((X_BOG, Y_FRONT - 4.0, Z_BOG), (0, 1, 0), M8 / 2, Y_BOGIE + 2 * AT + 6.0 - (Y_FRONT - 4.0))
+    front["pin_knee_front"] = pin(K_PT, Y_FRONT - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
+    front["pin_damper_top"] = pin(PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 1.0)
+
     bogie = {"bogie": to_xz(bogie_local(), Y_BOGIE, AT)}
-    db = doubler_local("bogie_doubler", X_BOG, Z_BOG, (30, 150, 270), 2)
+    db = doubler_local("bogie_doubler", X_BOG, Z_BOG, (30, 150, 270), 2, lug=PB_PT)
     bogie["bogie_doubler"] = to_xz(db, Y_BOGIE + AT, AT)
     bogie["bearing_bogie_a"], bogie["bearing_bogie_b"] = bearings((X_BOG, 0, Z_BOG), "y", Y_BOGIE, 2 * AT)
+    bogie["pin_damper_bottom"] = pin(PB_PT, Y_BAND_C - DMP["body_d"] / 2 - 1.0, Y_BOGIE + 2 * AT + 2.0)
+    bogie["sensor_cap_bogie"] = bogie_sensor_cap()
     arm_m, kn_m = corner("M", Y_BOGIE + AT, False)
     bogie.update({f"{k}_M": v for k, v in arm_m.items()})
     bogie.update({f"{k}_M": v for k, v in kn_m.items()})          # middle corner locked: rides with the bogie
     arm_f, kn_f = corner("F", Y_BOGIE + AT, True)
     bogie.update({f"{k}_F": v for k, v in arm_f.items()})
-    return rocker, bogie, {f"{k}_R": v for k, v in kn_r.items()}, {f"{k}_F": v for k, v in kn_f.items()}
+    return rocker, front, bogie, {f"{k}_R": v for k, v in kn_r.items()}, {f"{k}_F": v for k, v in kn_f.items()}
+
+
+def pose_side(rocker, front, bogie, kn_r, kn_f, phi=0.0, knee=0.0, beta=0.0, sig=0.0):
+    """Left side posed: rear arm phi (deg about +y, FreeCAD sense, as CP-R6), knee (deg, x-z counter-clockwise),
+    bogie beta (deg about +y against the front arm), steering sig. Returns the groups plus the knee and damper parts."""
+    pr = rot((0, 0, Z_ROCK), (0, 1, 0), phi)
+    pf = pr.multiply(knee_pl(knee))
+    pb = pf.multiply(rot((X_BOG, 0, Z_BOG), (0, 1, 0), beta))
+    R = {k: _tf(v, pr) for k, v in rocker.items()}
+    F = {k: _tf(v, pf) for k, v in front.items()}
+    B = {k: _tf(v, pb) for k, v in bogie.items()}
+    KR = {k: _tf(v, pr.multiply(rot((X_AX["R"], Y_W, 0), (0, 0, 1), sig))) for k, v in kn_r.items()}
+    KF = {k: _tf(v, pb.multiply(rot((X_AX["F"], Y_W, 0), (0, 0, 1), sig))) for k, v in kn_f.items()}
+
+    def xz(pl, p):
+        q = pl.multVec(V(p[0], 0, p[1]))
+        return (q.x, q.z)
+    act, la = actuator_parts(xz(pr, A_PT), xz(pf, K_PT))
+    dmp, ld = damper_parts(xz(pf, PA_PT), xz(pb, PB_PT))
+    return R, F, B, KR, KF, act, dmp, la, ld
 
 
 def body_parts():
     b = {"tray": tray(), "deck": deck()}
     wd = to_xz(wall_doubler_local(), HW_B - ST - ST, ST)
     blk = to_xz(block_local(), HW_B, BLOCK["y"])
-    shaft = cyl((0, HW_B - ST - ST - 6.0, Z_ROCK), (0, 1, 0), M8 / 2, Y_ROCK + 2 * AT + 3.0 - (HW_B - ST - ST - 6.0))
+    shaft = cyl((0, HW_B - ST - ST - 6.0, Z_ROCK), (0, 1, 0), M8 / 2, Y_FRONT + 2 * AT + 3.0 - (HW_B - ST - ST - 6.0))
     for side, f in (("L", lambda s: s), ("Rt", mirror_y)):
         b[f"wall_doubler_{side}"] = f(wd)
         b[f"rocker_block_{side}"] = f(blk)
@@ -481,7 +645,9 @@ def diff_parts(phi_l):
     bar = diff_bar_local().copy()
     bar.translate(V(X_DIFF, 0, Z_TOP + ST + 10.0))
     bar.rotate(V(X_DIFF, 0, 0), V(0, 0, 1), math.degrees(psi))
-    out, lens = {"diff_bar": bar}, []
+    # printed cap on the bar over its bolt (AS5600 inside; the magnet on the fixed bolt's top)
+    cap = cyl((X_DIFF, 0, Z_TOP + ST + 10.0 + AT), (0, 0, 1), 15.0, 10.0)
+    out, lens = {"diff_bar": bar, "sensor_cap_diff": cap}, []
     for sg, tag in ((1, "L"), (-1, "Rt")):
         end = V(X_DIFF - sg * Y_LINK * math.sin(psi), sg * Y_LINK * math.cos(psi), Z_LINK)
         d = end.sub(tip[sg])
@@ -511,60 +677,85 @@ def gap(a, b):
     return round(a.distToShape(b)[0], 2)
 
 
-def sweep(body, rocker, bogie, kn_r, kn_f):
-    """Left side posed over the stops; the right side is its mirror (the differential turns it the other way)."""
+SWEEP_ALLOW = {("kingpin_R", "head_R"), ("kingpin_R", "head_doubler_R"), ("kingpin_R", "bearing_head_a_R"),
+               ("kingpin_R", "bearing_head_b_R"), ("kingpin_F", "head_F"), ("kingpin_F", "head_doubler_F"),
+               ("kingpin_F", "bearing_head_a_F"), ("kingpin_F", "bearing_head_b_F"), ("kingpin_R", "horn_R"),
+               ("kingpin_F", "horn_F"), ("horn_ball", "link_L"), ("bar_ball_L", "diff_bar"),
+               ("diff_bar", "diff_bracket"), ("link_L", "bar_ball_L"),
+               ("bogie_bolt", "bogie"), ("bogie_bolt", "bogie_doubler"), ("bogie_bolt", "bearing_bogie_a"),
+               ("bogie_bolt", "bearing_bogie_b")}
+SWEEP_ALLOW |= {("rocker_shaft_L", k) for k in ("rocker", "rocker_doubler", "bearing_rocker_a", "bearing_rocker_b",
+                                                "front_arm", "front_doubler", "bearing_front_a", "bearing_front_b")}
+
+
+def pose_clashes(body_l, dparts, R, F, B, KR, KF, act, dmp):
+    hit = {}
+    A = SWEEP_ALLOW
+    hit.update(clashes(body_l, {**R, **F, **B, **KR, **KF, **act, **dmp}, A))
+    hit.update(clashes(dparts, {**R, **F, **B, **act}, A))
+    for g1, g2 in ((R, F), (R, B), (F, B), (R, KF), (F, KR), (F, KF), (B, KR), (KR, KF), (R, KR), (B, KF)):
+        hit.update(clashes(g1, g2, A))
+    for g in (B, KR, KF, dmp):                                   # the actuator against everything it is not pinned to
+        hit.update(clashes(act, g, A))
+    hit.update(clashes(act, {k: v for k, v in R.items() if not k.endswith("knee_rear")}, A))
+    hit.update(clashes(act, {k: v for k, v in F.items() if k != "pin_knee_front"}, A))
+    for g in (R, KR, KF):
+        hit.update(clashes(dmp, g, A))
+    hit.update(clashes(dmp, {k: v for k, v in F.items() if k != "pin_damper_top"}, A))
+    hit.update(clashes(dmp, {k: v for k, v in B.items() if k != "pin_damper_bottom"}, A))
+    return hit
+
+
+def sweep(body, sides):
+    """Left side posed over the stops and the knee's two ends; the right side is its mirror (the differential turns
+    it the other way)."""
     lim_r, lim_b, lim_s = P["diff_stop_deg"], P["bogie_stop_deg"], P["steer_lock_deg"]
     phis = [-lim_r, -lim_r / 2, 0.0, lim_r / 2, lim_r]
+    knees = [KNEE_LO, 0.0, KNEE_HI]
     betas = [-lim_b, -35.0, -20.0, 0.0, 20.0, 35.0, lim_b]
     sigmas = [-lim_s, 0.0, lim_s]
-    allow = {("kingpin_R", "head_R"), ("kingpin_R", "head_doubler_R"), ("kingpin_R", "bearing_head_a_R"),
-             ("kingpin_R", "bearing_head_b_R"), ("kingpin_F", "head_F"), ("kingpin_F", "head_doubler_F"),
-             ("kingpin_F", "bearing_head_a_F"), ("kingpin_F", "bearing_head_b_F"), ("kingpin_R", "horn_R"),
-             ("kingpin_F", "horn_F"), ("rocker_shaft_L", "rocker"), ("rocker_shaft_L", "rocker_doubler"),
-             ("rocker_shaft_L", "bearing_rocker_a"), ("rocker_shaft_L", "bearing_rocker_b"),
-             ("bogie_bolt", "bogie"), ("bogie_bolt", "bogie_doubler"), ("bogie_bolt", "bearing_bogie_a"),
-             ("bogie_bolt", "bearing_bogie_b"), ("horn_ball", "link_L"), ("bar_ball_L", "diff_bar"),
-             ("diff_bar", "diff_bracket"), ("link_L", "bar_ball_L")}
     body_l = {k: v for k, v in body.items() if not k.endswith("_Rt")}
-    poses, bad, worst = 0, [], {}
-    track = {"middle_motor_to_rocker": 1e9, "front_wheel_to_middle_wheel": 1e9, "rear_wheel_to_middle_wheel": 1e9,
-             "rocker_to_body": 1e9, "bogie_to_body": 1e9, "corner_parts_to_body": 1e9}
+    poses, bad = 0, []
+    track = {"middle_motor_to_rocker": 1e9, "middle_motor_to_actuator": 1e9, "middle_motor_to_front_arm": 1e9,
+             "front_wheel_to_middle_wheel": 1e9, "rear_wheel_to_middle_wheel": 1e9, "rocker_to_body": 1e9,
+             "front_arm_to_body": 1e9, "bogie_to_body": 1e9, "corner_parts_to_body": 1e9, "actuator_to_bogie": 1e9,
+             "actuator_to_rear_head": 1e9, "damper_to_bogie": 1e9}
+    lens = {"actuator": [1e9, -1e9], "damper": [1e9, -1e9]}
     for phi in phis:
-        pr = rot((0, 0, Z_ROCK), (0, 1, 0), phi)
-        R = {k: _tf(v, pr) for k, v in rocker.items()}
         dparts, _psi, _l = diff_parts(phi)
-        for beta in betas:
-            pb = pr.multiply(rot((X_BOG, 0, Z_BOG), (0, 1, 0), beta))
-            B = {k: _tf(v, pb) for k, v in bogie.items()}
-            for sig in sigmas:
-                KR = {k: _tf(v, pr.multiply(rot((X_AX["R"], Y_W, 0), (0, 0, 1), sig))) for k, v in kn_r.items()}
-                KF = {k: _tf(v, pb.multiply(rot((X_AX["F"], Y_W, 0), (0, 0, 1), sig))) for k, v in kn_f.items()}
-                poses += 1
-                hit = {}
-                moving = {**R, **B, **KR, **KF}
-                hit.update(clashes(body_l, moving, allow))
-                hit.update(clashes(dparts, {**R, **B}, allow))
-                hit.update(clashes(R, B, allow))
-                hit.update(clashes(R, KF, allow))
-                hit.update(clashes(B, KR, allow))
-                hit.update(clashes(KR, KF, allow))
-                hit.update(clashes(R, KR, allow))
-                hit.update(clashes(B, KF, allow))
-                if hit:
-                    bad.append({"rocker_deg": phi, "bogie_deg": beta, "steer_deg": sig, "clash": hit})
-                if sig == 0.0:
-                    track["middle_motor_to_rocker"] = min(track["middle_motor_to_rocker"], gap(B["motor_M"], R["rocker"]))
-                    track["rocker_to_body"] = min(track["rocker_to_body"], gap(R["rocker"], body["tray"]))
-                    track["bogie_to_body"] = min(track["bogie_to_body"], gap(B["bogie"], body["tray"]))
-                if sig == lim_s or sig == -lim_s:
-                    track["front_wheel_to_middle_wheel"] = min(track["front_wheel_to_middle_wheel"],
-                                                               gap(KF["wheel_F"], B["wheel_M"]))
-                    track["rear_wheel_to_middle_wheel"] = min(track["rear_wheel_to_middle_wheel"],
-                                                              gap(KR["wheel_R"], B["wheel_M"]))
-                    track["corner_parts_to_body"] = min(track["corner_parts_to_body"],
-                                                        gap(KF["motor_F"], body["tray"]), gap(KR["motor_R"], body["tray"]))
-    return {"poses": poses, "rocker_deg": phis, "bogie_deg": betas, "steer_deg": sigmas, "clashing_poses": bad,
-            "min_gaps_mm": {k: round(v, 2) for k, v in track.items()}}
+        for knee in knees:
+            for beta in betas:
+                for sig in sigmas:
+                    R, F, B, KR, KF, act, dmp, la, ld = pose_side(*sides, phi=phi, knee=knee, beta=beta, sig=sig)
+                    lens["actuator"] = [min(lens["actuator"][0], la), max(lens["actuator"][1], la)]
+                    lens["damper"] = [min(lens["damper"][0], ld), max(lens["damper"][1], ld)]
+                    poses += 1
+                    hit = pose_clashes(body_l, dparts, R, F, B, KR, KF, act, dmp)
+                    if hit:
+                        bad.append({"rocker_deg": phi, "knee_deg": knee, "bogie_deg": beta, "steer_deg": sig,
+                                    "clash": hit})
+                    if sig == 0.0:
+                        for k, a, b in (("middle_motor_to_rocker", B["motor_M"], R["rocker"]),
+                                        ("middle_motor_to_actuator", B["motor_M"], act["actuator"]),
+                                        ("middle_motor_to_front_arm", B["motor_M"], F["front_arm"]),
+                                        ("rocker_to_body", R["rocker"], body["tray"]),
+                                        ("front_arm_to_body", F["front_arm"], body["tray"]),
+                                        ("bogie_to_body", B["bogie"], body["tray"]),
+                                        ("actuator_to_bogie", act["actuator"], Part.makeCompound(
+                                            [B["bogie"], B["head_M"], B["head_F"], B["sensor_cap_bogie"]])),
+                                        ("actuator_to_rear_head", act["actuator"], R["head_R"]),
+                                        ("damper_to_bogie", dmp["damper"], B["bogie"])):
+                            track[k] = min(track[k], gap(a, b))
+                    if sig in (lim_s, -lim_s):
+                        track["front_wheel_to_middle_wheel"] = min(track["front_wheel_to_middle_wheel"],
+                                                                   gap(KF["wheel_F"], B["wheel_M"]))
+                        track["rear_wheel_to_middle_wheel"] = min(track["rear_wheel_to_middle_wheel"],
+                                                                  gap(KR["wheel_R"], B["wheel_M"]))
+                        track["corner_parts_to_body"] = min(track["corner_parts_to_body"], gap(KF["motor_F"], body["tray"]),
+                                                            gap(KR["motor_R"], body["tray"]))
+    return {"poses": poses, "rocker_deg": phis, "knee_deg": knees, "bogie_deg": betas, "steer_deg": sigmas,
+            "clashing_poses": bad, "min_gaps_mm": {k: round(v, 2) for k, v in track.items()},
+            "length_range_mm": {k: [round(v[0], 1), round(v[1], 1)] for k, v in lens.items()}}
 
 
 def steer_sweep(rocker, bogie, kn_r, kn_f):
@@ -582,8 +773,92 @@ def steer_sweep(rocker, bogie, kn_r, kn_f):
     return out
 
 
+def flat_pose(knee):
+    """Rover on flat ground, both sides alike (the differential bar stays straight, the body follows the rear arms):
+    the rear arm's turn alpha (deg, x-z counter-clockwise) and the pivot height H that put the rear axle at the axle
+    height and the bogie pivot at its height (both bogie wheels down)."""
+    O = (0.0, Z_ROCK)
+
+    def f(a):
+        r = rot2((X_AX["R"], Z_AX), O, a)
+        b = rot2(rot2((X_BOG, Z_BOG), O, knee), O, a)
+        return (r[1] - Z_AX) - (b[1] - Z_BOG)
+    lo, hi = -45.0, 45.0
+    for _ in range(80):
+        m = (lo + hi) / 2
+        if f(lo) * f(m) <= 0:
+            hi = m
+        else:
+            lo = m
+    a = (lo + hi) / 2
+    r = rot2((X_AX["R"], Z_AX), O, a)
+    H = Z_ROCK + (Z_AX - r[1])
+    b = rot2(rot2((X_BOG, Z_BOG), O, knee), O, a)
+    return a, H, r[0], b[0]
+
+
+def knee_lift(total_g):
+    """The belly lift by the knees (D-029): body height and pitch at the knee's ends, the ridge case, the wheelbase
+    change (the wheels must roll while the knees move) and the actuator force against the rover's weight."""
+    ws = total_g / 1000.0 * 9.81 / 2                           # N per side
+    xs = [XB0 + i * (XB1 - XB0) / 40 for i in range(41)]
+
+    def floor_z(knee):
+        a, H, _, _ = flat_pose(knee)
+        ar = math.radians(a)
+        return [H + x * math.sin(ar) + (Z_FLOOR - Z_ROCK) * math.cos(ar) for x in xs]
+
+    z0 = floor_z(0.0)
+    out = {}
+    ends = sorted((KNEE_LO, KNEE_HI), key=lambda k: flat_pose(k)[1])
+    for tag, kn in (("lower", ends[0]), ("raise", ends[1])):
+        a, H, xr, xb = flat_pose(kn)
+        z = floor_z(kn)
+        rise = [b - c for b, c in zip(z, z0)]
+        out[tag] = {"knee_deg": kn, "pivot_height_change_mm": round(H - Z_ROCK, 1), "body_pitch_deg": round(a, 1),
+                    "floor_z_ends_mm": [round(z[0], 1), round(z[-1], 1)],
+                    "floor_rise_ends_mm": [round(rise[0], 1), round(rise[-1], 1)],
+                    "wheelbase_change_mm": round((xb - xr) - (X_BOG - X_AX["R"]), 1)}
+        if tag == "raise":
+            need = P["ridge_clear_mm"]
+            ok_x = [x for x, r in zip(xs, rise) if r >= need]
+            out[tag]["ridge_case"] = {
+                "case": f"floor at {Z_FLOOR - P['ridge_sink_mm']:.0f} mm resting on a {P['ridge_mm']:.0f} mm ridge "
+                        f"(wheels sunk {P['ridge_sink_mm']:.0f} mm)",
+                "rise_at_pivot_mm": round(H - Z_ROCK + (Z_FLOOR - Z_ROCK) * (math.cos(math.radians(a)) - 1), 1),
+                "clears_ridge_from_x_mm": round(min(ok_x), 1) if ok_x else None,
+                "clears_ridge_to_x_mm": round(max(ok_x), 1) if ok_x else None,
+                "floor_x_mm": [round(XB0, 1), round(XB1, 1)]}
+    # actuator force over the knee range (quasi-static, flat ground, the whole weight on the wheels)
+    fmax, arm_min, rows = 0.0, 1e9, []
+    k = KNEE_LO
+    while k <= KNEE_HI + 1e-9:
+        a, H, xr, xb = flat_pose(k)
+        nr = ws * xb / (xb - xr)                               # rear wheel load (moments about the pivot)
+        torque = nr * abs(xr)                                  # N.mm on the rear arm about the pivot
+        kp = rot2(K_PT, (0.0, Z_ROCK), k)
+        L = math.dist(kp, A_PT)
+        u = ((A_PT[0] - kp[0]) / L, (A_PT[1] - kp[1]) / L)
+        arm = abs((kp[0] - 0.0) * u[1] - (kp[1] - Z_ROCK) * u[0])
+        f = torque / arm
+        fmax, arm_min = max(fmax, f), min(arm_min, arm)
+        rows.append([round(k, 1), round(L, 1), round(H - Z_ROCK, 1), round(f, 1)])
+        k += 2.0
+    out["actuator"] = {"knee_range_deg": [KNEE_LO, KNEE_HI], "no_dead_centre": KNEE_MONO,
+                       "length_at_rest_mm": round(knee_len(0.0), 1),
+                       "stroke_used_mm": round(abs(knee_len(KNEE_HI) - knee_len(KNEE_LO)), 1),
+                       "lever_min_mm": round(arm_min, 1), "force_max_n": round(fmax, 1),
+                       "force_rated_n": ACT["force_n"], "margin": round(ACT["force_n"] / fmax, 2),
+                       "per_side_weight_n": round(ws, 1),
+                       "table_knee_len_dh_force": rows,
+                       "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground; arm and "
+                               "bogie masses on the wheels side are ignored (a small overestimate of the force)"}
+    return out
+
+
 def static_gaps(kn_r, bogie):
     return {"thrust_washer_knuckle_to_head_doubler": round(Z_HD_DBL - Z_KN_TOP - AT, 2),
+            "knee_bearing_flange_gap": round(Y_FRONT - (Y_ROCK + 2 * AT) - 2 * BRG["fl_t"], 2),
             "kingpin_nut_to_tyre": gap(kn_r["kingpin_nut_R"], kn_r["wheel_R"]),
             "knuckle_top_to_tyre": gap(kn_r["knuckle_R"], kn_r["wheel_R"]),
             "motor_to_tyre": gap(kn_r["motor_R"], kn_r["wheel_R"]),
@@ -807,21 +1082,23 @@ def flat_knuckle():
 
 
 # ---------------------------------------------------------------- masses
-STEEL_PARTS = ("tray", "deck", "wall_doubler", "rocker_shaft", "kingpin", "bogie_bolt", "motor_shaft")
+STEEL_PARTS = ("tray", "deck", "wall_doubler", "rocker_shaft", "kingpin", "bogie_bolt", "motor_shaft", "pin_",
+               "spacer_")
 
 
 def density(name):
     if name.startswith(("servo_plate", "motor_shaft")):
         return STEEL if name.startswith("motor_shaft") else ALU
     if name.startswith(("bearing", "servo", "motor", "wheel", "horn", "bar_ball", "drive_board", "brain",
-                        "control_pack")):
+                        "control_pack", "actuator", "damper", "sensor_cap")):
         return None                                              # bought: listed mass
     return STEEL if name.startswith(STEEL_PARTS) else ALU
 
 
 BOUGHT_G = {"motor": MOT["mass_g"], "wheel": P["wheel_mass_g"], "servo": SRV["mass_g"], "bearing": BRG["mass_g"],
             "horn_ball": P["rod_end"]["mass_g"], "bar_ball": P["rod_end"]["mass_g"], "horn": 5.0,
-            "motor_pack": SA["motor_pack_g"]}
+            "motor_pack": SA["motor_pack_g"], "actuator": ACT["mass_g"], "actuator_rod": 0.0, "damper": DMP["mass_g"],
+            "damper_rod": 0.0, "sensor_cap": P["sensor_cap_g"]}
 BOUGHT_G.update({k: v[3] for k, v in P["electronics"].items()})
 
 
@@ -872,24 +1149,75 @@ def masses(all_parts):
             "cp_r1_total_g": CHK["mass"]["total_g"], "cp_r1_com_z_mm": CHK["mass"]["com_z_mm"]}
 
 
+# ---------------------------------------------------------------- assembly map and knee poses (for the pictures)
+STAGES = [  # (stage, name prefixes, what the builder sees)
+    (1, ("tray", "wall_doubler", "rocker_block", "rocker_shaft"), "body"),
+    (2, ("drive_board", "brain", "motor_pack", "control_pack", "deck", "diff_bracket"), "deck"),
+    (3, ("rocker", "bearing_rocker", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "diff_bar", "link", "bar_ball",
+         "sensor_cap_diff"), "rear arm"),
+    (4, ("front_arm", "front_doubler", "bearing_front", "pin_knee_front", "pin_damper_top", "actuator"), "front arm"),
+    (5, ("bogie", "bearing_bogie", "pin_damper_bottom", "damper", "sensor_cap_bogie"), "bogie"),
+    (6, ("head", "bearing_head", "knuckle", "kingpin", "motor", "hub"), "corners"),
+    (7, ("servo", "horn_R", "horn_F", "standoffs", "wheel"), "servos and wheels"),
+]
+KIND = {"tray": "Body tray", "wall_doubler": "Wall doubler", "rocker_block": "Rocker bearing block",
+        "rocker_shaft": "Rocker stub shaft", "drive_board": "Drive board", "brain": "Brain (ESP32-S3 carrier)",
+        "motor_pack": "Motor battery pack", "control_pack": "Control battery pack", "deck": "Deck",
+        "diff_bracket": "Differential bracket", "rocker": "Rear arm", "rocker_doubler": "Rear arm doubler",
+        "front_arm": "Front arm", "front_doubler": "Front arm doubler", "bogie": "Bogie", "bogie_doubler": "Bogie doubler",
+        "diff_bar": "Differential bar", "link": "Differential link", "actuator": "Knee actuator (L16)",
+        "actuator_rod": "Knee actuator (L16)", "damper": "Oil damper", "damper_rod": "Oil damper",
+        "sensor_cap": "Angle sensor cap", "head": "Corner head", "head_doubler": "Corner head doubler",
+        "knuckle": "Knuckle", "motor": "Wheel motor", "hub": "Hub", "wheel": "130 mm wheel", "servo": "Steering servo",
+        "servo_plate": "Servo plate", "standoffs": "Standoffs", "kingpin": "Kingpin", "bearing": "Ball bearing"}
+
+
+def part_stage(n):
+    for st, prefixes, _ in STAGES:
+        if n.startswith(prefixes):
+            return st
+    return 6
+
+
+def part_kind(n):
+    for k in sorted(KIND, key=len, reverse=True):
+        if n.startswith(k):
+            return KIND[k]
+    return "Pin, bolt, ball joint"
+
+
+def knee_pose_parts(body, sides, knee):
+    """The rover on flat ground with the knees at `knee`: the body and the rear arms turn by alpha and rise by the
+    pivot height change; the bogies stay level (both wheels down). Left side only, for the side-view pictures."""
+    a, H, _, _ = flat_pose(knee)
+    pw = App.Placement(V(0, 0, H - Z_ROCK), App.Rotation()).multiply(rot((0, 0, Z_ROCK), (0, 1, 0), -a))
+    R, F, B, KR, KF, act, dmp, _, _ = pose_side(*sides, phi=0.0, knee=knee, beta=a + knee, sig=0.0)
+    parts = {k: v for k, v in body.items() if not k.endswith("_Rt")}
+    parts.update(diff_parts(0.0)[0])
+    parts.update({**R, **F, **B, **KR, **KF, **act, **dmp})
+    return {k: _tf(v, pw) for k, v in parts.items()}, a, H
+
+
 # ---------------------------------------------------------------- main
 def main():
     OUT.mkdir(exist_ok=True)
     body = body_parts()
-    rocker, bogie, kn_r, kn_f = left_side()
+    sides = left_side()
+    rocker, front, bogie, kn_r, kn_f = sides
     dparts, psi0, lens0 = diff_parts(0.0)
     diff_bar_local()
     block_local()
     wall_doubler_local()
 
-    left = {**rocker, **bogie, **kn_r, **kn_f}
+    _, _, _, _, _, act0, dmp0, la0, ld0 = pose_side(*sides)
+    left = {**rocker, **front, **bogie, **kn_r, **kn_f, **act0, **dmp0}
     allp = dict(body)
     for k, v in left.items():
         allp[f"{k}_L"] = v
         allp[f"{k}_Rt"] = mirror_y(v)
     allp.update(dparts)
 
-    sw = sweep(body, rocker, bogie, kn_r, kn_f)
+    sw = sweep(body, sides)
     st = steer_sweep(rocker, bogie, kn_r, kn_f)
     sg = static_gaps(kn_r, bogie)
     _, psi20, lens20 = diff_parts(P["diff_stop_deg"])
@@ -899,6 +1227,7 @@ def main():
     flats["deck"] = flat_deck()
     flats["head_rocker"] = flat_head("head_rocker", Y_ROCK + AT, ARM_BOLT_Z["R"], 2)
     flats["head_bogie"] = flat_head("head_bogie", Y_BOGIE + AT, ARM_BOLT_Z["M"], 4)
+    flats["head_bogie"]["note"] = "D-029: the bogie sits 25 mm further out (knee and damper band), so this head is shorter"
     flats["knuckle"] = flat_knuckle()
     cad_m = {"tray": allp["tray"].Volume * STEEL, "deck": allp["deck"].Volume * STEEL}
     for k in ("tray", "deck"):
@@ -906,6 +1235,14 @@ def main():
         flats[k]["flat_vs_cad"] = round(flats[k]["mass_g"] / cad_m[k] - 1, 3)
 
     ms = masses(allp)
+    lift = knee_lift(ms["total_g"])
+    lr = sw["length_range_mm"]
+    damper = {"arm_mm": P["damper_arm_mm"], "rate_nms_rad": P["damper_rate_nms_rad"],
+              "rate_linear_ns_m": round(P["damper_rate_nms_rad"] / (P["damper_arm_mm"] / 1000) ** 2, 0),
+              "length_at_rest_mm": round(ld0, 1), "length_range_mm": lr["damper"],
+              "stroke_mm": [DMP["comp"], DMP["ext"]],
+              "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the "
+                      "CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"}
     rules = P["clear_min_mm"]
     mg = sw["min_gaps_mm"]
     checks = {
@@ -915,6 +1252,11 @@ def main():
         "middle_motor_outside_rocker": sg["middle_motor_inner_end_y"] > Y_ROCK + 2 * AT,
         "flats_ok": all(f["ok"] for f in flats.values()),
         "flat_mass_within_3pct": all(abs(flats[k]["flat_vs_cad"]) <= 0.03 for k in ("tray", "deck")),
+        "knee_no_dead_centre": KNEE_MONO,
+        "actuator_inside_stroke": ACT["closed"] <= lr["actuator"][0] and lr["actuator"][1] <= ACT["closed"] + ACT["stroke"],
+        "actuator_force_ok": lift["actuator"]["margin"] >= 1.5,
+        "damper_inside_stroke": DMP["comp"] <= lr["damper"][0] and lr["damper"][1] <= DMP["ext"],
+        "ridge_cleared_under_pivot": lift["raise"]["ridge_case"]["rise_at_pivot_mm"] >= P["ridge_clear_mm"],
     }
     res = {
         "inputs": {k: {"value": v[0], "source": v[1]} for k, v in IN.items()},
@@ -924,6 +1266,20 @@ def main():
                       "deck_top_z": Z_TOP + ST,
                       "overall_mm": [round(v, 1) for v in (lambda b: (b.XLength, b.YLength, b.ZMax))(
                           Part.makeCompound(list(allp.values())).BoundBox)],
+                      "pivot_stack_y": [  # (name, y from, y to): the left rocker pivot, body wall outward
+                          ["tray wall (1.5 mm steel)", HW_B - ST, HW_B], ["steel doubler inside the wall", HW_B - 2 * ST, HW_B - ST],
+                          ["bearing block (10 mm aluminium)", HW_B, HW_B + BLOCK["y"]],
+                          ["2 mm washer", HW_B + BLOCK["y"], Y_ROCK], ["rear arm (4 mm)", Y_ROCK, Y_ROCK + AT],
+                          ["rear arm doubler", Y_ROCK + AT, Y_ROCK + 2 * AT], ["3 mm spacer", Y_ROCK + 2 * AT, Y_FRONT],
+                          ["front arm (4 mm)", Y_FRONT, Y_FRONT + AT], ["front arm doubler", Y_FRONT + AT, Y_FRONT + 2 * AT],
+                          ["actuator / damper band", Y_BAND0, Y_BAND0 + DMP["body_d"]],
+                          ["bogie (4 mm)", Y_BOGIE, Y_BOGIE + AT], ["bogie doubler", Y_BOGIE + AT, Y_BOGIE + 2 * AT],
+                          ["angle sensor cap", Y_BOGIE + 2 * AT, Y_BOGIE + 2 * AT + 16.0],
+                          ["middle motor inner end", round(min(1e9, Y_DROP - MOT["len"]), 1), round(Y_DROP, 1)],
+                          ["wheel", Y_W - WW / 2, Y_W + WW / 2]],
+                      "front_arm_y": round(Y_FRONT, 1), "actuator_damper_band_y": [Y_BAND0, Y_BAND0 + DMP["body_d"]],
+                      "knee_pins_xz": {"rear_arm": [round(v, 1) for v in A_PT], "front_arm": [round(v, 1) for v in K_PT]},
+                      "damper_pins_xz": {"front_arm": [round(v, 1) for v in PA_PT], "bogie": [round(v, 1) for v in PB_PT]},
                       "spin_turn_angles_deg": {"front": round(math.degrees(math.atan2(X_AX["F"], Y_W)), 1),
                                                "rear": round(math.degrees(math.atan2(-X_AX["R"], Y_W)), 1)}},
         "sweep": sw,
@@ -933,6 +1289,8 @@ def main():
                          "link_len_at_stop_mm": [round(x, 1) for x in lens20],
                          "note": "Links are ball-jointed; the length change at the stop is taken up by setting the "
                                  "bar ends on the link length at rest (an approximate linkage, Calculated here)"},
+        "knee_lift": lift,
+        "damper": damper,
         "mass": ms,
         "flats": flats,
         "checks": checks,
@@ -947,6 +1305,21 @@ def main():
     doc.recompute()
     doc.saveAs(str(OUT / "rover2.FCStd"))
     Part.export([o for o in doc.Objects], str(OUT / "rover2.step"))
+    pm = {n: {"stage": part_stage(n), "kind": part_kind(n), "joint": None} for n in allp}
+    (OUT / "rover2_parts_map.json").write_text(json.dumps(pm, indent=0), encoding="utf-8")
+    kdoc = App.newDocument("rover2_knee")
+    kmap = {}
+    for tag, kn in (("lower", lift["lower"]["knee_deg"]), ("rest", 0.0), ("raise", lift["raise"]["knee_deg"])):
+        parts, _, _ = knee_pose_parts(body, sides, kn)
+        for n, sh in parts.items():
+            o = kdoc.addObject("Part::Feature", f"{tag}__{n}")
+            o.Shape = sh
+            kmap[f"{tag}__{n}"] = {"stage": 1, "kind": part_kind(n), "joint": tag}
+    kdoc.recompute()
+    kdoc.saveAs(str(OUT / "rover2_knee.FCStd"))
+    (OUT / "rover2_knee_map.json").write_text(json.dumps(kmap, indent=0), encoding="utf-8")
+    print(json.dumps({"lift": {k: lift[k] for k in ("raise", "lower")}, "act": {k: v for k, v in lift["actuator"].items()
+                      if k != "table_knee_len_dh_force"}, "damper": damper, "lens": lr}, indent=1))
     print(json.dumps({"checks": checks, "min_gaps": mg, "steer": st, "static": sg, "clash_poses": len(sw["clashing_poses"]),
                       "first_clashes": sw["clashing_poses"][:3], "mass": {k: ms[k] for k in ("cad_g", "total_g", "com_cad_mm",
                       "com_z_with_allowances_mm", "com_x_with_allowances_mm")}}, indent=1))

@@ -1,11 +1,11 @@
 {
- "one_robot_parts_rm": 3724.78,
+ "one_robot_parts_rm": 4238.78,
  "by_group_rm": {
   "drive": 1868.52,
   "steering": 100.74,
   "suspension": 149.77,
   "sensors": 77.49,
-  "lift": 60.0,
+  "lift": 574.0,
   "electronics": 679.06,
   "power": 139.2,
   "body": 650.0
@@ -40,13 +40,13 @@
  },
  "plan_total_rm": "[removed]",
  "two_rovers_fit": "[removed]",
- "one_robot_parts_with_generic_motors_rm": 2729.38,
+ "one_robot_parts_with_generic_motors_rm": 3243.38,
  "floor_price_with_generic_motors_rm": "[removed]",
  "budget_rm": "[removed]",
  "within_budget": "[removed]",
- "price_seen_share": 0.62,
+ "price_seen_share": 0.545,
  "floor_price_30pct_rule_rm": "[removed]",
- "motors_share_of_parts": 0.502,
+ "motors_share_of_parts": 0.441,
  "rates": {
   "RM per USD": {
    "value": 4.1,

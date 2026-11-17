@@ -30,7 +30,7 @@ def test_every_line_has_a_source_a_date_and_a_label():
 
 
 def test_budget_plan_builds_two_rovers_inside_the_raised_budget():
-    assert B.BUDGET_RM == 9000.0                              # owner, 2026-11-15 (D-027): raised for two rovers
+    assert B.BUDGET_RM == 9800.0                              # owner: [removed] for two rovers (D-027), [removed] (D-029)
     assert OUT["within_budget"] and OUT["plan_total_rm"] <= B.BUDGET_RM
     assert OUT["two_rovers_fit"] and OUT["plan_rm"]["second rover"] == OUT["one_robot_parts_rm"]
     assert abs(sum(OUT["by_group_rm"].values()) - OUT["one_robot_parts_rm"]) < 0.05

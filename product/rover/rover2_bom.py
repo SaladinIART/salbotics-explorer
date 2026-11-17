@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BOM = HERE / "rover2_bom.csv"
 RATES = {"RM per USD": (4.10, "Assumption: the rate bom.csv uses"), "RM per GBP": (5.50, "Assumption")}
-BUDGET_RM = "[removed]"          # Owner (D-027, raised 2026-11-15 for two rovers): rover 2A
+BUDGET_RM = "[removed]"          # Owner (D-027: [removed] for two rovers, 2026-11-15; D-029: [removed] for the knee actuators, 2026-11-17): rover 2A
 RIGS_RM = 600.0             # Assumption (CP-R1): kerb rig, wheel-load scale, jigs
 SHIPPING_RM = "[removed]"         # Assumption (CP-R1): shipping and re-cuts
 MARGIN = "[removed]"               # the kit's [removed] rule: price >= parts / (1 - 0.30)

@@ -29,8 +29,8 @@
    "source": "Design (CP-R1 / CP-R2)"
   },
   "track_mm": {
-   "value": 474.0,
-   "source": "Owner (D-028): 474 mm"
+   "value": 484.0,
+   "source": "Owner (D-029): 484 mm (D-028 had 474)"
   },
   "body_len_frac": {
    "value": 0.75,
@@ -185,13 +185,69 @@
   },
   "allowances_g": {
    "value": {
-    "dampers": 80.0,
-    "belly lift": 180.0,
-    "angle sensors": 30.0,
     "wiring": 200.0,
     "fasteners": 250.0
    },
-   "source": "Assumption (CP-R1): not drawn here (CP-R7 draws the dampers, lift and sensors)"
+   "source": "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors)"
+  },
+  "actuator": {
+   "value": {
+    "closed": 118.0,
+    "stroke": 50.0,
+    "w_plane": 24.0,
+    "w_y": 15.0,
+    "rod_d": 8.0,
+    "mass_g": 56.0,
+    "force_n": 200.0
+   },
+   "source": "Supplier-published (RS / Digi-Key listings of Actuonix L16-50-150-12-P: 118 mm closed hole to hole, 50 mm stroke, 200 N dynamic, 56 g, 12 V, feedback pot); body section 24 x 15 mm Assumption: check the datasheet drawing"
+  },
+  "knee_lever": {
+   "value": {
+    "angle_deg": 130.0,
+    "r": 65.0,
+    "a_x": -170.0
+   },
+   "source": "Design (CP-R7 search): actuator pin on the front arm 65 mm from the pivot at 130 deg (up and back), on the rear arm at x -170; at rest the actuator is near mid-stroke, it never passes dead centre and stays more than 186 mm from the bogie pivot (clear of the middle motor's swing)"
+  },
+  "actuator_margin_mm": {
+   "value": 1.0,
+   "source": "Design: the knee range stops 1 mm short of each end of the stroke"
+  },
+  "damper": {
+   "value": {
+    "ext": 100.0,
+    "comp": 70.0,
+    "body_d": 16.0,
+    "body_len": 45.0,
+    "rod_d": 4.0,
+    "mass_g": 30.0
+   },
+   "source": "Assumption: 1/10 crawler oil damper, 100 mm eye to eye extended, 30 mm stroke, springs removed (D-029); the listing (rover2_bom.csv) gives no length: measure before cutting"
+  },
+  "damper_arm_mm": {
+   "value": 17.5,
+   "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
+  },
+  "damper_rate_nms_rad": {
+   "value": 0.831,
+   "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
+  },
+  "sensor_cap_g": {
+   "value": 12.0,
+   "source": "Assumption: printed PETG cap 8 g + AS5600 board 3 g + 6 x 2.5 mm diametric magnet 1 g"
+  },
+  "ridge_mm": {
+   "value": 150.0,
+   "source": "Owner (D-027): the belly lift frees the body from a 150 mm ridge"
+  },
+  "ridge_sink_mm": {
+   "value": 15.0,
+   "source": "Design: the case: wheels sunk 15 mm so the 165 mm floor rests on the 150 mm ridge"
+  },
+  "ridge_clear_mm": {
+   "value": 10.0,
+   "source": "Design: the lift must raise the floor at least 10 mm off the ridge"
   }
  },
  "layout_mm": {
@@ -208,10 +264,10 @@
   ],
   "bogie_pivot": [
    120.0,
-   126.0,
+   153.0,
    145.0
   ],
-  "wheel_y": 237.0,
+  "wheel_y": 242.0,
   "body_x": [
    -178.75,
    188.75
@@ -221,22 +277,129 @@
   "deck_top_z": 246.5,
   "overall_mm": [
    620.0,
-   534.0,
+   544.0,
    281.5
   ],
+  "pivot_stack_y": [
+   [
+    "tray wall (1.5 mm steel)",
+    98.5,
+    100.0
+   ],
+   [
+    "steel doubler inside the wall",
+    97.0,
+    98.5
+   ],
+   [
+    "bearing block (10 mm aluminium)",
+    100.0,
+    110.0
+   ],
+   [
+    "2 mm washer",
+    110.0,
+    112.0
+   ],
+   [
+    "rear arm (4 mm)",
+    112.0,
+    116.0
+   ],
+   [
+    "rear arm doubler",
+    116.0,
+    120.0
+   ],
+   [
+    "3 mm spacer",
+    120.0,
+    123.0
+   ],
+   [
+    "front arm (4 mm)",
+    123.0,
+    127.0
+   ],
+   [
+    "front arm doubler",
+    127.0,
+    131.0
+   ],
+   [
+    "actuator / damper band",
+    133.0,
+    149.0
+   ],
+   [
+    "bogie (4 mm)",
+    153.0,
+    157.0
+   ],
+   [
+    "bogie doubler",
+    157.0,
+    161.0
+   ],
+   [
+    "angle sensor cap",
+    161.0,
+    177.0
+   ],
+   [
+    "middle motor inner end",
+    138.0,
+    208.0
+   ],
+   [
+    "wheel",
+    217.0,
+    267.0
+   ]
+  ],
+  "front_arm_y": 123.0,
+  "actuator_damper_band_y": [
+   133.0,
+   149.0
+  ],
+  "knee_pins_xz": {
+   "rear_arm": [
+    -170.0,
+    183.0
+   ],
+   "front_arm": [
+    -41.8,
+    244.8
+   ]
+  },
+  "damper_pins_xz": {
+   "front_arm": [
+    48.3,
+    193.8
+   ],
+   "bogie": [
+    126.7,
+    161.2
+   ]
+  },
   "spin_turn_angles_deg": {
-   "front": 46.5,
-   "rear": 45.4
+   "front": 45.9,
+   "rear": 44.8
   }
  },
  "sweep": {
-  "poses": 105,
+  "poses": 315,
   "rocker_deg": [
    -20.0,
    -10.0,
    0.0,
    10.0,
    20.0
+  ],
+  "knee_deg": [
+   -21.8,
+   0.0,
+   23.6
   ],
   "bogie_deg": [
    -55.0,
@@ -254,12 +417,28 @@
   ],
   "clashing_poses": [],
   "min_gaps_mm": {
-   "middle_motor_to_rocker": 17.0,
+   "middle_motor_to_rocker": 22.0,
+   "middle_motor_to_actuator": 30.94,
+   "middle_motor_to_front_arm": 11.0,
    "front_wheel_to_middle_wheel": 142.1,
-   "rear_wheel_to_middle_wheel": 96.76,
+   "rear_wheel_to_middle_wheel": 66.23,
    "rocker_to_body": 12.0,
-   "bogie_to_body": 26.0,
-   "corner_parts_to_body": 72.23
+   "front_arm_to_body": 23.0,
+   "bogie_to_body": 53.0,
+   "corner_parts_to_body": 73.98,
+   "actuator_to_bogie": 37.88,
+   "actuator_to_rear_head": 44.19,
+   "damper_to_bogie": 4.0
+  },
+  "length_range_mm": {
+   "actuator": [
+    119.0,
+    166.9
+   ],
+   "damper": [
+    71.1,
+    99.6
+   ]
   }
  },
  "steer_sweep_min_gap_mm": {
@@ -268,10 +447,11 @@
  },
  "static_gaps_mm": {
   "thrust_washer_knuckle_to_head_doubler": 2.0,
+  "knee_bearing_flange_gap": 0.8,
   "kingpin_nut_to_tyre": 4.0,
   "knuckle_top_to_tyre": 5.0,
   "motor_to_tyre": 9.0,
-  "middle_motor_inner_end_y": 133.0
+  "middle_motor_inner_end_y": 138.0
  },
  "differential": {
   "bar_yaw_at_stop_deg": -12.5,
@@ -285,26 +465,244 @@
   ],
   "note": "Links are ball-jointed; the length change at the stop is taken up by setting the bar ends on the link length at rest (an approximate linkage, Calculated here)"
  },
+ "knee_lift": {
+  "lower": {
+   "knee_deg": 23.6,
+   "pivot_height_change_mm": -34.3,
+   "body_pitch_deg": -7.9,
+   "floor_z_ends_mm": [
+    155.6,
+    105.0
+   ],
+   "floor_rise_ends_mm": [
+    -9.4,
+    -60.0
+   ],
+   "wheelbase_change_mm": 24.7
+  },
+  "raise": {
+   "knee_deg": -21.8,
+   "pivot_height_change_mm": 28.8,
+   "body_pitch_deg": 7.1,
+   "floor_z_ends_mm": [
+    171.8,
+    217.4
+   ],
+   "floor_rise_ends_mm": [
+    6.8,
+    52.4
+   ],
+   "wheelbase_change_mm": -34.6,
+   "ridge_case": {
+    "case": "floor at 150 mm resting on a 150 mm ridge (wheels sunk 15 mm)",
+    "rise_at_pivot_mm": 29.0,
+    "clears_ridge_from_x_mm": -151.2,
+    "clears_ridge_to_x_mm": 188.8,
+    "floor_x_mm": [
+     -178.8,
+     188.8
+    ]
+   }
+  },
+  "actuator": {
+   "knee_range_deg": [
+    -21.8,
+    23.6
+   ],
+   "no_dead_centre": true,
+   "length_at_rest_mm": 142.4,
+   "stroke_used_mm": 47.9,
+   "lever_min_mm": 48.6,
+   "force_max_n": 77.8,
+   "force_rated_n": 200.0,
+   "margin": 2.57,
+   "per_side_weight_n": 44.2,
+   "table_knee_len_dh_force": [
+    [
+     -21.8,
+     166.9,
+     28.8,
+     48.5
+    ],
+    [
+     -19.8,
+     164.6,
+     26.3,
+     49.0
+    ],
+    [
+     -17.8,
+     162.4,
+     23.8,
+     49.5
+    ],
+    [
+     -15.8,
+     160.1,
+     21.2,
+     50.1
+    ],
+    [
+     -13.8,
+     157.9,
+     18.6,
+     50.7
+    ],
+    [
+     -11.8,
+     155.6,
+     16.0,
+     51.3
+    ],
+    [
+     -9.8,
+     153.3,
+     13.4,
+     52.0
+    ],
+    [
+     -7.8,
+     151.1,
+     10.7,
+     52.7
+    ],
+    [
+     -5.8,
+     148.8,
+     8.0,
+     53.5
+    ],
+    [
+     -3.8,
+     146.6,
+     5.3,
+     54.4
+    ],
+    [
+     -1.8,
+     144.3,
+     2.5,
+     55.3
+    ],
+    [
+     0.2,
+     142.1,
+     -0.3,
+     56.3
+    ],
+    [
+     2.2,
+     139.9,
+     -3.1,
+     57.4
+    ],
+    [
+     4.2,
+     137.8,
+     -5.9,
+     58.6
+    ],
+    [
+     6.2,
+     135.7,
+     -8.8,
+     59.9
+    ],
+    [
+     8.2,
+     133.6,
+     -11.6,
+     61.4
+    ],
+    [
+     10.2,
+     131.5,
+     -14.5,
+     63.0
+    ],
+    [
+     12.2,
+     129.5,
+     -17.4,
+     64.8
+    ],
+    [
+     14.2,
+     127.5,
+     -20.4,
+     66.8
+    ],
+    [
+     16.2,
+     125.6,
+     -23.3,
+     69.0
+    ],
+    [
+     18.2,
+     123.7,
+     -26.3,
+     71.6
+    ],
+    [
+     20.2,
+     121.9,
+     -29.2,
+     74.5
+    ],
+    [
+     22.2,
+     120.2,
+     -32.2,
+     77.8
+    ]
+   ],
+   "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground; arm and bogie masses on the wheels side are ignored (a small overestimate of the force)"
+  }
+ },
+ "damper": {
+  "arm_mm": 17.5,
+  "rate_nms_rad": 0.831,
+  "rate_linear_ns_m": 2713.0,
+  "length_at_rest_mm": 85.0,
+  "length_range_mm": [
+   71.1,
+   99.6
+  ],
+  "stroke_mm": [
+   70.0,
+   100.0
+  ],
+  "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
+ },
  "mass": {
-  "cad_g": 8241.8,
+  "cad_g": 8569.9,
   "by_part_g": {
+   "actuator": 112.0,
+   "actuator_rod": 0.0,
    "bar_ball": 8.0,
    "bearing_bogie_a": 8.0,
    "bearing_bogie_b": 8.0,
+   "bearing_front_a": 8.0,
+   "bearing_front_b": 8.0,
    "bearing_head_a": 24.0,
    "bearing_head_b": 24.0,
    "bearing_rocker_a": 8.0,
    "bearing_rocker_b": 8.0,
-   "bogie": 250.3,
-   "bogie_bolt": 28.4,
-   "bogie_doubler": 22.3,
+   "bogie": 250.8,
+   "bogie_bolt": 37.9,
+   "bogie_doubler": 24.0,
    "brain": 150.0,
    "control_pack": 130.0,
+   "damper": 60.0,
+   "damper_rod": 0.0,
    "deck": 801.1,
    "diff_bar": 49.7,
    "diff_bracket": 28.0,
    "drive_board": 80.0,
-   "head": 575.2,
+   "front_arm": 160.7,
+   "front_doubler": 22.3,
+   "head": 548.2,
    "head_doubler": 172.5,
    "horn": 20.0,
    "horn_ball": 8.0,
@@ -316,34 +714,38 @@
    "motor": 1260.0,
    "motor_pack": 330.0,
    "motor_shaft": 24.0,
-   "rocker": 368.9,
+   "pin_damper_bottom": 6.1,
+   "pin_damper_top": 5.6,
+   "pin_knee_front": 5.9,
+   "pin_knee_rear": 8.1,
+   "rocker": 257.4,
    "rocker_block": 130.6,
    "rocker_doubler": 22.3,
-   "rocker_shaft": 25.3,
+   "rocker_shaft": 33.9,
+   "sensor_cap_bogie": 24.0,
+   "sensor_cap_diff": 12.0,
    "servo": 220.0,
    "servo_plate": 129.9,
+   "spacer_knee_rear": 13.4,
    "standoffs": 20.5,
    "tray": 1848.7,
    "wall_doubler": 56.6,
    "wheel": 780.0
   },
   "com_cad_mm": [
-   0.8,
+   -0.7,
    0.0,
-   158.3
+   160.1
   ],
   "allowances_g": {
-   "dampers": 80.0,
-   "belly lift": 180.0,
-   "angle sensors": 30.0,
    "wiring": 200.0,
    "fasteners": 250.0
   },
-  "total_g": 8981.8,
-  "com_z_with_allowances_mm": 158.9,
-  "com_x_with_allowances_mm": 0.8,
-  "cp_r1_total_g": 8981.9,
-  "cp_r1_com_z_mm": 158.9
+  "total_g": 9019.9,
+  "com_z_with_allowances_mm": 160.6,
+  "com_x_with_allowances_mm": -0.7,
+  "cp_r1_total_g": 9019.8,
+  "cp_r1_com_z_mm": 160.6
  },
  "flats": {
   "wall_doubler": {
@@ -374,12 +776,12 @@
    "material": "4.0 mm aluminium",
    "qty_per_rover": 2,
    "size_mm": [
-    400.0,
-    156.5
+    280.0,
+    123.5
    ],
-   "mass_g": 184.4,
+   "mass_g": 128.7,
    "holes": 8,
-   "min_hole_to_edge_mm": 5.48,
+   "min_hole_to_edge_mm": 4.4,
    "ok": true
   },
   "rocker_doubler": {
@@ -418,19 +820,19 @@
    "min_hole_to_edge_mm": 8.05,
    "ok": true
   },
-  "bogie": {
+  "front_arm": {
    "material": "4.0 mm aluminium",
    "qty_per_rover": 2,
    "size_mm": [
-    300.0,
-    65.0
+    192.8,
+    130.8
    ],
-   "mass_g": 125.2,
-   "holes": 8,
+   "mass_g": 80.3,
+   "holes": 7,
    "min_hole_to_edge_mm": 4.4,
    "ok": true
   },
-  "bogie_doubler": {
+  "front_doubler": {
    "material": "4.0 mm aluminium",
    "qty_per_rover": 2,
    "size_mm": [
@@ -439,6 +841,30 @@
    ],
    "mass_g": 11.1,
    "holes": 4,
+   "min_hole_to_edge_mm": 4.4,
+   "ok": true
+  },
+  "bogie": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 2,
+   "size_mm": [
+    300.0,
+    65.0
+   ],
+   "mass_g": 125.4,
+   "holes": 9,
+   "min_hole_to_edge_mm": 4.4,
+   "ok": true
+  },
+  "bogie_doubler": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 2,
+   "size_mm": [
+    40.0,
+    45.2
+   ],
+   "mass_g": 12.0,
+   "holes": 5,
    "min_hole_to_edge_mm": 4.4,
    "ok": true
   },
@@ -489,10 +915,10 @@
    "material": "4 mm aluminium 5052",
    "qty_per_rover": 2,
    "flat_mm": [
-    195.8,
+    200.8,
     56.0
    ],
-   "mass_g": 97.1,
+   "mass_g": 98.9,
    "window_to_bend_mm": 12.0,
    "holes": 9,
    "min_hole_to_bend_mm": 20.4,
@@ -503,15 +929,16 @@
    "material": "4 mm aluminium 5052",
    "qty_per_rover": 4,
    "flat_mm": [
-    181.8,
+    159.8,
     56.0
    ],
-   "mass_g": 92.3,
+   "mass_g": 84.7,
    "window_to_bend_mm": 12.0,
    "holes": 9,
    "min_hole_to_bend_mm": 12.4,
    "min_hole_to_edge_mm": 8.4,
-   "ok": true
+   "ok": true,
+   "note": "D-029: the bogie sits 25 mm further out (knee and damper band), so this head is shorter"
   },
   "knuckle": {
    "material": "4 mm aluminium 5052",
@@ -533,7 +960,12 @@
   "static_ok": true,
   "middle_motor_outside_rocker": true,
   "flats_ok": true,
-  "flat_mass_within_3pct": true
+  "flat_mass_within_3pct": true,
+  "knee_no_dead_centre": true,
+  "actuator_inside_stroke": true,
+  "actuator_force_ok": true,
+  "damper_inside_stroke": true,
+  "ridge_cleared_under_pivot": true
  },
  "all_ok": true
 }
