@@ -86,17 +86,26 @@
   },
   "motor": {
    "value": {
-    "d": 37.0,
-    "len": 70.0,
+    "d": 36.8,
+    "len": 70.10000000000001,
+    "gear_d": 36.8,
+    "gear_len": 24.0,
+    "can_d": 34.0,
+    "can_len": 30.7,
+    "enc_d": 34.8,
+    "enc_len": 15.4,
     "shaft_offset": 7.0,
     "shaft_d": 6.0,
+    "shaft_flat": 5.4,
     "shaft_len": 22.0,
     "boss_d": 12.0,
+    "boss_h": 6.0,
     "face_holes": 6,
     "face_circle_d": 31.0,
+    "hole_depth": 3.0,
     "mass_g": 210.0
    },
-   "source": "Assumption: Pololu 37D 70:1 with encoder, '37Dx70L mm' (70 mm from the face incl. encoder), output 7 mm off the can's axis, 6 x M3 on a 31 mm circle; measure before cutting (rover2_bom.csv line 1)"
+   "source": "Supplier-published: Pololu 37D with 64 CPR encoder dimension drawing (2019-08-09): gearbox 36.8 dia x 24.0 (50:1, 70:1), can 34.0 x 30.7, encoder cap 34.8 x 15.4, 12 mm boss 6.0 proud, 6 mm D-shaft (5.4 flat) 22.0 from the face, output 7.0 off the gearbox axis, 6 x M3 3.0 deep on a 31.0 circle; mass Assumption (CP-R1)"
   },
   "wheel_mass_g": {
    "value": 130.0,
@@ -106,19 +115,47 @@
    "value": 30.0,
    "source": "Assumption: 6 mm D to 12 mm hex hub adapter, motor face to wheel centre"
   },
+  "hub": {
+   "value": {
+    "collar_d": 14.0,
+    "hex_af": 12.0,
+    "boss_gap": 0.5
+   },
+   "source": "Assumption: 6 mm D-bore to 12 mm hex adapter, 14 mm set-screw collar, 0.5 mm off the motor's boss"
+  },
+  "wheel_shape": {
+   "value": {
+    "d": 130,
+    "w": 50.0,
+    "shoulder_r": 10.0,
+    "grooves": 24,
+    "groove_w": 4.0,
+    "groove_d": 3.0,
+    "dish_d": 52.0,
+    "dish_depth": 12.0,
+    "hex_af": 12.0
+   },
+   "source": "Assumption: 130 mm crawler tyre on a 1.9 in rim, 12 mm hex socket; tread drawn as 24 shallow grooves (the real lug pattern is the seller's)"
+  },
   "servo": {
    "value": {
     "l": 40.7,
     "w": 19.7,
-    "h": 37.0,
+    "h": 42.9,
     "ear_l": 54.0,
     "ear_t": 2.5,
     "ear_from_spline_face": 9.0,
+    "case_from_spline_face": 6.0,
+    "spline_d": 5.8,
+    "spline_h": 4.0,
+    "boss_d": 13.0,
     "spline_off": 10.35,
     "ear_hole_pitch": 49.5,
+    "ear_hole_dy": 10.0,
+    "ear_hole_d": 4.5,
     "mass_g": 55.0
    },
-   "source": "Assumption: MG996R from typical drawings (body 40.7 x 19.7 mm, ears 54 mm, spline 10 mm off centre); mass Supplier-published 55 g"
+   "source": "Supplier-published (retail listings): MG996R 40.7 x 19.7 x 42.9 mm incl. the spline, ears 54 mm, 55 g; Assumption (no maker's drawing found): spline 5.8 x 4, boss 13 dia, case 6 mm above the spline face, ear holes 49.5 x 10 mm, spline 10.35 mm off the case centre: measure before cutting the servo plate"
   },
   "bearing": {
    "value": {
@@ -129,14 +166,17 @@
     "fl_t": 1.1,
     "mass_g": 4.0
    },
-   "source": "Assumption: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (standard size; mass Assumption)"
+   "source": "Supplier-published: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (the standard catalogue size); mass Assumption"
   },
   "rod_end": {
    "value": {
-    "ball_d": 8.0,
+    "ball_d": 5.8,
+    "shoulder_d": 4.0,
+    "cup_d": 10.0,
+    "cup_t": 6.0,
     "mass_g": 4.0
    },
-   "source": "Assumption: M3 ball-joint rod end (RC linkage size)"
+   "source": "Assumption: M3 RC ball link: 5.8 mm ball stud with a shoulder, plastic cup 10 dia x 6 on an M3 rod"
   },
   "diff_stop_deg": {
    "value": 20.0,
@@ -194,13 +234,20 @@
    "value": {
     "closed": 118.0,
     "stroke": 50.0,
-    "w_plane": 24.0,
-    "w_y": 15.0,
-    "rod_d": 8.0,
+    "w_plane": 20.0,
+    "w_y": 18.0,
+    "house_l": 53.0,
+    "tube_d": 12.0,
+    "rod_d": 9.0,
+    "eye_w": 10.0,
+    "eye_t": 8.0,
+    "hole_d": 4.25,
+    "rear_hole_to_housing": 4.2,
+    "clevis_hole_to_tube": 8.0,
     "mass_g": 56.0,
     "force_n": 200.0
    },
-   "source": "Supplier-published (RS / Digi-Key listings of Actuonix L16-50-150-12-P: 118 mm closed hole to hole, 50 mm stroke, 200 N dynamic, 56 g, 12 V, feedback pot); body section 24 x 15 mm Assumption: check the datasheet drawing"
+   "source": "Supplier-published (RS / Digi-Key listings of Actuonix L16-50-150-12-P: 118 mm closed hole to hole, 50 mm stroke, 200 N dynamic, 56 g, 12 V, feedback pot; Actuonix 'L16 DIMENSIONS' rev E: closed = 68 + stroke, housing 53 x 20 x 18, tube 12 dia, rod 9 dia, eyes 10 wide x 8 thick with 4.25 holes); rear hole 4.2 mm behind the housing scaled off the drawing (Assumption)"
   },
   "knee_lever": {
    "value": {
@@ -221,7 +268,14 @@
     "body_d": 16.0,
     "body_len": 45.0,
     "rod_d": 4.0,
-    "mass_g": 30.0
+    "mass_g": 30.0,
+    "cap_d": 18.0,
+    "cap_l": 5.0,
+    "eye_d": 9.0,
+    "eye_t": 6.0,
+    "eye_hole_d": 4.2,
+    "rod_end_d": 7.0,
+    "rod_end_l": 6.0
    },
    "source": "Assumption: 1/10 crawler oil damper, 100 mm eye to eye extended, 30 mm stroke, springs removed (D-029); the listing (rover2_bom.csv) gives no length: measure before cutting"
   },
@@ -232,6 +286,16 @@
   "damper_rate_nms_rad": {
    "value": 0.831,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
+  },
+  "as5600": {
+   "value": {
+    "board_l": 20.0,
+    "board_w": 13.5,
+    "board_t": 1.6,
+    "wall": 1.5,
+    "board_y": 10.5
+   },
+   "source": "Supplier-published (listing): small AS5600 breakout 20 x 13.5 mm, 2 x M3 on 15 mm; Design: 1.5 mm walls, board 10.5 mm in from the cap's open face (magnet 2.5 mm on the bolt end 6 mm out, about 1 mm air gap); the common 22-23 mm square boards do not fit"
   },
   "sensor_cap_g": {
    "value": 12.0,
@@ -264,7 +328,7 @@
   ],
   "bogie_pivot": [
    120.0,
-   153.0,
+   155.0,
    145.0
   ],
   "wheel_y": 242.0,
@@ -329,26 +393,26 @@
    [
     "actuator / damper band",
     133.0,
-    149.0
+    151.0
    ],
    [
     "bogie (4 mm)",
-    153.0,
-    157.0
+    155.0,
+    159.0
    ],
    [
     "bogie doubler",
-    157.0,
-    161.0
+    159.0,
+    163.0
    ],
    [
     "angle sensor cap",
-    161.0,
-    177.0
+    163.0,
+    179.0
    ],
    [
     "middle motor inner end",
-    138.0,
+    137.9,
     208.0
    ],
    [
@@ -360,7 +424,7 @@
   "front_arm_y": 123.0,
   "actuator_damper_band_y": [
    133.0,
-   149.0
+   151.0
   ],
   "knee_pins_xz": {
    "rear_arm": [
@@ -417,17 +481,17 @@
   ],
   "clashing_poses": [],
   "min_gaps_mm": {
-   "middle_motor_to_rocker": 22.0,
-   "middle_motor_to_actuator": 30.94,
-   "middle_motor_to_front_arm": 11.0,
-   "front_wheel_to_middle_wheel": 142.1,
-   "rear_wheel_to_middle_wheel": 66.23,
+   "middle_motor_to_rocker": 21.9,
+   "middle_motor_to_actuator": 29.92,
+   "middle_motor_to_front_arm": 10.9,
+   "front_wheel_to_middle_wheel": 146.42,
+   "rear_wheel_to_middle_wheel": 70.73,
    "rocker_to_body": 12.0,
    "front_arm_to_body": 23.0,
-   "bogie_to_body": 53.0,
-   "corner_parts_to_body": 73.98,
-   "actuator_to_bogie": 37.88,
-   "actuator_to_rear_head": 44.19,
+   "bogie_to_body": 55.0,
+   "corner_parts_to_body": 74.88,
+   "actuator_to_bogie": 37.82,
+   "actuator_to_rear_head": 41.15,
    "damper_to_bogie": 4.0
   },
   "length_range_mm": {
@@ -448,10 +512,10 @@
  "static_gaps_mm": {
   "thrust_washer_knuckle_to_head_doubler": 2.0,
   "knee_bearing_flange_gap": 0.8,
-  "kingpin_nut_to_tyre": 4.0,
+  "kingpin_nut_to_tyre": 4.03,
   "knuckle_top_to_tyre": 5.0,
-  "motor_to_tyre": 9.0,
-  "middle_motor_inner_end_y": 138.0
+  "motor_to_tyre": 3.0,
+  "middle_motor_inner_end_y": 137.9
  },
  "differential": {
   "bar_yaw_at_stop_deg": -12.5,
@@ -513,155 +577,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 80.4,
+   "force_max_n": 80.1,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.49,
-   "per_side_weight_n": 44.2,
+   "margin": 2.5,
+   "per_side_weight_n": 44.0,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     48.5
+     48.3
     ],
     [
      -19.8,
      164.6,
      26.3,
-     49.0
+     48.8
     ],
     [
      -17.8,
      162.4,
      23.8,
-     49.5
+     49.3
     ],
     [
      -15.8,
      160.1,
      21.2,
-     50.1
+     49.9
     ],
     [
      -13.8,
      157.9,
      18.6,
-     50.7
+     50.5
     ],
     [
      -11.8,
      155.6,
      16.0,
-     51.3
+     51.1
     ],
     [
      -9.8,
      153.3,
      13.4,
-     52.0
+     51.8
     ],
     [
      -7.8,
      151.1,
      10.7,
-     52.7
+     52.5
     ],
     [
      -5.8,
      148.8,
      8.0,
-     53.5
+     53.3
     ],
     [
      -3.8,
      146.6,
      5.3,
-     54.4
+     54.1
     ],
     [
      -1.8,
      144.3,
      2.5,
-     55.3
+     55.0
     ],
     [
      0.2,
      142.1,
      -0.3,
-     56.3
+     56.0
     ],
     [
      2.2,
      139.9,
      -3.1,
-     57.4
+     57.1
     ],
     [
      4.2,
      137.8,
      -5.9,
-     58.6
+     58.3
     ],
     [
      6.2,
      135.7,
      -8.8,
-     59.9
+     59.6
     ],
     [
      8.2,
      133.6,
      -11.6,
-     61.4
+     61.1
     ],
     [
      10.2,
      131.5,
      -14.5,
-     63.0
+     62.7
     ],
     [
      12.2,
      129.5,
      -17.4,
-     64.8
+     64.5
     ],
     [
      14.2,
      127.5,
      -20.4,
-     66.8
+     66.5
     ],
     [
      16.2,
      125.6,
      -23.3,
-     69.0
+     68.7
     ],
     [
      18.2,
      123.7,
      -26.3,
-     71.6
+     71.3
     ],
     [
      20.2,
      121.9,
      -29.2,
-     74.5
+     74.2
     ],
     [
      22.2,
      120.2,
      -32.2,
-     77.8
+     77.5
     ],
     [
      23.6,
      119.0,
      -34.3,
-     80.4
+     80.1
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -683,7 +747,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 8569.9,
+  "cad_g": 8527.0,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -697,7 +761,7 @@
    "bearing_rocker_a": 8.0,
    "bearing_rocker_b": 8.0,
    "bogie": 250.8,
-   "bogie_bolt": 37.9,
+   "bogie_bolt": 39.5,
    "bogie_doubler": 24.0,
    "brain": 150.0,
    "control_pack": 130.0,
@@ -705,26 +769,26 @@
    "damper_rod": 0.0,
    "deck": 801.1,
    "diff_bar": 49.7,
-   "diff_bracket": 28.0,
+   "diff_bracket": 17.5,
    "drive_board": 80.0,
    "front_arm": 160.7,
    "front_doubler": 22.3,
-   "head": 548.2,
+   "head": 545.4,
    "head_doubler": 172.5,
    "horn": 20.0,
    "horn_ball": 8.0,
-   "hub": 74.8,
+   "hub": 44.1,
    "kingpin": 71.0,
    "kingpin_nut": 25.0,
    "knuckle": 447.3,
-   "link": 3.5,
+   "link": 5.8,
    "motor": 1260.0,
    "motor_pack": 330.0,
-   "motor_shaft": 24.0,
-   "pin_damper_bottom": 6.1,
-   "pin_damper_top": 5.6,
-   "pin_knee_front": 5.9,
-   "pin_knee_rear": 8.1,
+   "motor_shaft": 20.2,
+   "pin_damper_bottom": 6.3,
+   "pin_damper_top": 5.8,
+   "pin_knee_front": 6.4,
+   "pin_knee_rear": 8.6,
    "rocker": 257.4,
    "rocker_block": 130.6,
    "rocker_doubler": 22.3,
@@ -733,24 +797,24 @@
    "sensor_cap_diff": 12.0,
    "servo": 220.0,
    "servo_plate": 129.9,
-   "spacer_knee_rear": 13.4,
+   "spacer_knee_rear": 13.0,
    "standoffs": 20.5,
    "tray": 1848.7,
    "wall_doubler": 56.6,
    "wheel": 780.0
   },
   "com_cad_mm": [
-   -0.7,
+   -0.8,
    0.0,
-   160.1
+   161.0
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners": 250.0
   },
-  "total_g": 9019.9,
-  "com_z_with_allowances_mm": 160.6,
-  "com_x_with_allowances_mm": -0.7,
+  "total_g": 8977.0,
+  "com_z_with_allowances_mm": 161.4,
+  "com_x_with_allowances_mm": -0.8,
   "cp_r1_total_g": 9019.8,
   "cp_r1_com_z_mm": 160.6
  },
@@ -936,10 +1000,10 @@
    "material": "4 mm aluminium 5052",
    "qty_per_rover": 4,
    "flat_mm": [
-    159.8,
+    157.8,
     56.0
    ],
-   "mass_g": 84.7,
+   "mass_g": 84.0,
    "window_to_bend_mm": 12.0,
    "holes": 9,
    "min_hole_to_bend_mm": 12.4,

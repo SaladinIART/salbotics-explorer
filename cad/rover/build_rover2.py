@@ -30,6 +30,8 @@ from pathlib import Path
 import FreeCAD as App
 import Part
 
+import bought_parts as BP  # noqa: E402  (same folder)
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / "out"
@@ -70,19 +72,34 @@ IN = {
                                       "bend tangent"),
     "hole_to_edge_rule": ("1 t cut, 2 t bent steel", "Design: hole edge at least 1 x thickness from a free edge on cut "
                                                      "plates, 2 x on the bent steel (rover.json)"),
-    "motor": ({"d": 37.0, "len": 70.0, "shaft_offset": 7.0, "shaft_d": 6.0, "shaft_len": 22.0, "boss_d": 12.0,
-               "face_holes": 6, "face_circle_d": 31.0, "mass_g": SA["motor_g"]},
-              "Assumption: Pololu 37D 70:1 with encoder, '37Dx70L mm' (70 mm from the face incl. encoder), output 7 mm "
-              "off the can's axis, 6 x M3 on a 31 mm circle; measure before cutting (rover2_bom.csv line 1)"),
+    "motor": ({"d": 36.8, "len": 24.0 + 30.7 + 15.4, "gear_d": 36.8, "gear_len": 24.0, "can_d": 34.0, "can_len": 30.7,
+               "enc_d": 34.8, "enc_len": 15.4, "shaft_offset": 7.0, "shaft_d": 6.0, "shaft_flat": 5.4, "shaft_len": 22.0,
+               "boss_d": 12.0, "boss_h": 6.0, "face_holes": 6, "face_circle_d": 31.0, "hole_depth": 3.0,
+               "mass_g": SA["motor_g"]},
+              "Supplier-published: Pololu 37D with 64 CPR encoder dimension drawing (2019-08-09): gearbox 36.8 dia x "
+              "24.0 (50:1, 70:1), can 34.0 x 30.7, encoder cap 34.8 x 15.4, 12 mm boss 6.0 proud, 6 mm D-shaft (5.4 "
+              "flat) 22.0 from the face, output 7.0 off the gearbox axis, 6 x M3 3.0 deep on a 31.0 circle; mass "
+              "Assumption (CP-R1)"),
     "wheel_mass_g": (SA["wheel_g"], "Assumption (CP-R1)"),
     "hub_len_mm": (30.0, "Assumption: 6 mm D to 12 mm hex hub adapter, motor face to wheel centre"),
-    "servo": ({"l": 40.7, "w": 19.7, "h": 37.0, "ear_l": 54.0, "ear_t": 2.5, "ear_from_spline_face": 9.0,
-               "spline_off": 10.35, "ear_hole_pitch": 49.5, "mass_g": SA["servo_g"]},
-              "Assumption: MG996R from typical drawings (body 40.7 x 19.7 mm, ears 54 mm, spline 10 mm off centre); "
-              "mass Supplier-published 55 g"),
+    "hub": ({"collar_d": 14.0, "hex_af": 12.0, "boss_gap": 0.5},
+            "Assumption: 6 mm D-bore to 12 mm hex adapter, 14 mm set-screw collar, 0.5 mm off the motor's boss"),
+    "wheel_shape": ({"d": GEO["wheel_d_mm"], "w": SA["tyre_width_mm"], "shoulder_r": 10.0, "grooves": 24,
+                     "groove_w": 4.0, "groove_d": 3.0, "dish_d": 52.0, "dish_depth": 12.0, "hex_af": 12.0},
+                    "Assumption: 130 mm crawler tyre on a 1.9 in rim, 12 mm hex socket; tread drawn as 24 shallow "
+                    "grooves (the real lug pattern is the seller's)"),
+    "servo": ({"l": 40.7, "w": 19.7, "h": 42.9, "ear_l": 54.0, "ear_t": 2.5, "ear_from_spline_face": 9.0,
+               "case_from_spline_face": 6.0, "spline_d": 5.8, "spline_h": 4.0, "boss_d": 13.0,
+               "spline_off": 10.35, "ear_hole_pitch": 49.5, "ear_hole_dy": 10.0, "ear_hole_d": 4.5,
+               "mass_g": SA["servo_g"]},
+              "Supplier-published (retail listings): MG996R 40.7 x 19.7 x 42.9 mm incl. the spline, ears 54 mm, 55 g; "
+              "Assumption (no maker's drawing found): spline 5.8 x 4, boss 13 dia, case 6 mm above the spline face, "
+              "ear holes 49.5 x 10 mm, spline 10.35 mm off the case centre: measure before cutting the servo plate"),
     "bearing": ({"d": 8.0, "D": 16.0, "B": 5.0, "fl_D": 18.0, "fl_t": 1.1, "mass_g": 4.0},
-                "Assumption: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (standard size; mass Assumption)"),
-    "rod_end": ({"ball_d": 8.0, "mass_g": 4.0}, "Assumption: M3 ball-joint rod end (RC linkage size)"),
+                "Supplier-published: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (the standard catalogue "
+                "size); mass Assumption"),
+    "rod_end": ({"ball_d": 5.8, "shoulder_d": 4.0, "cup_d": 10.0, "cup_t": 6.0, "mass_g": 4.0},
+                "Assumption: M3 RC ball link: 5.8 mm ball stud with a shoulder, plastic cup 10 dia x 6 on an M3 rod"),
     "diff_stop_deg": (CA["diff_stop_deg"], "Design (CP-R2): each rocker +/-20 deg relative to the body"),
     "bogie_stop_deg": (CA["bogie_stop_deg"], "Design (CP-R1 / CP-R2): bogie +/-55 deg relative to the rocker"),
     "steer_lock_deg": (60.0, "Owner (D-028): +/-60 deg, turn on the spot"),
@@ -94,22 +111,30 @@ IN = {
     "allowances_g": ({"wiring": SA["wiring_g"], "fasteners": SA["fasteners_g"]},
                      "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors)"),
     # CP-R7 (D-029): rocker knees, bogie dampers, angle sensors
-    "actuator": ({"closed": 118.0, "stroke": 50.0, "w_plane": 24.0, "w_y": 15.0, "rod_d": 8.0, "mass_g": 56.0,
-                  "force_n": 200.0},
+    "actuator": ({"closed": 118.0, "stroke": 50.0, "w_plane": 20.0, "w_y": 18.0, "house_l": 53.0, "tube_d": 12.0,
+                  "rod_d": 9.0, "eye_w": 10.0, "eye_t": 8.0, "hole_d": 4.25, "rear_hole_to_housing": 4.2,
+                  "clevis_hole_to_tube": 8.0, "mass_g": 56.0, "force_n": 200.0},
                  "Supplier-published (RS / Digi-Key listings of Actuonix L16-50-150-12-P: 118 mm closed hole to hole, "
-                 "50 mm stroke, 200 N dynamic, 56 g, 12 V, feedback pot); body section 24 x 15 mm Assumption: check the "
-                 "datasheet drawing"),
+                 "50 mm stroke, 200 N dynamic, 56 g, 12 V, feedback pot; Actuonix 'L16 DIMENSIONS' rev E: closed = 68 + "
+                 "stroke, housing 53 x 20 x 18, tube 12 dia, rod 9 dia, eyes 10 wide x 8 thick with 4.25 holes); "
+                 "rear hole 4.2 mm behind the housing scaled off the drawing (Assumption)"),
     "knee_lever": ({"angle_deg": 130.0, "r": 65.0, "a_x": -170.0},
                    "Design (CP-R7 search): actuator pin on the front arm 65 mm from the pivot at 130 deg (up and back), "
                    "on the rear arm at x -170; at rest the actuator is near mid-stroke, it never passes dead centre "
                    "and stays more than 186 mm from the bogie pivot (clear of the middle motor's swing)"),
     "actuator_margin_mm": (1.0, "Design: the knee range stops 1 mm short of each end of the stroke"),
-    "damper": ({"ext": 100.0, "comp": 70.0, "body_d": 16.0, "body_len": 45.0, "rod_d": 4.0, "mass_g": 30.0},
+    "damper": ({"ext": 100.0, "comp": 70.0, "body_d": 16.0, "body_len": 45.0, "rod_d": 4.0, "mass_g": 30.0,
+                "cap_d": 18.0, "cap_l": 5.0, "eye_d": 9.0, "eye_t": 6.0, "eye_hole_d": 4.2, "rod_end_d": 7.0,
+                "rod_end_l": 6.0},
                "Assumption: 1/10 crawler oil damper, 100 mm eye to eye extended, 30 mm stroke, springs removed "
                "(D-029); the listing (rover2_bom.csv) gives no length: measure before cutting"),
     "damper_arm_mm": (17.5, "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"),
     "damper_rate_nms_rad": (CON["dampers"]["chosen_nms_rad"],
                             "Calculated (CP-R2): the soft-landing rate, owner choice D-029"),
+    "as5600": ({"board_l": 20.0, "board_w": 13.5, "board_t": 1.6, "wall": 1.5, "board_y": 10.5},
+               "Supplier-published (listing): small AS5600 breakout 20 x 13.5 mm, 2 x M3 on 15 mm; Design: 1.5 mm walls, "
+               "board 10.5 mm in from the cap's open face (magnet 2.5 mm on the bolt end 6 mm out, about 1 mm air gap); "
+               "the common 22-23 mm square boards do not fit"),
     "sensor_cap_g": (12.0, "Assumption: printed PETG cap 8 g + AS5600 board 3 g + 6 x 2.5 mm diametric magnet 1 g"),
     "ridge_mm": (150.0, "Owner (D-027): the belly lift frees the body from a 150 mm ridge"),
     "ridge_sink_mm": (15.0, "Design: the case: wheels sunk 15 mm so the 165 mm floor rests on the 150 mm ridge"),
@@ -147,15 +172,18 @@ Y_ROCK = HW_B + BLOCK["y"] + 2.0                              # rocker plate inn
 Y_FRONT = Y_ROCK + 2 * AT + 3.0                               # front arm inner face (123): 3 mm spacer, both
                                                               # bearing flanges (1.1 mm each) face it
 ACT, DMP = P["actuator"], P["damper"]
-Y_BAND0 = Y_FRONT + 2 * AT + 2.0                              # actuator and damper band (131 .. 147)
-Y_BAND_C = Y_BAND0 + DMP["body_d"] / 2                        # band centre (139)
-Y_BOGIE = Y_BAND0 + DMP["body_d"] + 4.0                       # bogie plate inner face (151)
+BAND_W = max(DMP["body_d"], ACT["w_y"])                       # CP-E1: the L16 housing is 18 thick (the damper 16)
+Y_BAND0 = Y_FRONT + 2 * AT + 2.0                              # actuator and damper band (131 .. 149)
+Y_BAND_C = Y_BAND0 + BAND_W / 2                               # band centre (140)
+Y_BOGIE = Y_BAND0 + BAND_W + 4.0                              # bogie plate inner face (153)
 HUB_R = 20.0                                                  # hub and arm half width (Design: 40 mm deep arms)
 DOUBLER_D = 40.0                                              # 4 mm doubler discs at the bearing hubs (Design)
 HORN_TOP = Z_TOP + ST + 25.0                                  # rocker horn tip, above the deck
 Z_LINK = HORN_TOP - 8.0                                       # rod-end ball centres (horn and bar ends)
 Y_LINK = Y_ROCK - 4.0                                         # the links run inside the horns
 X_DIFF = 60.0                                                 # differential bar pivot on the deck (Design)
+DIFF_BRK_H = 5.0                                              # CP-E1: bracket 5 tall (was 8), 2 mm washer, bar on top:
+Z_BAR = Z_TOP + ST + DIFF_BRK_H + 2.0                         # the ball studs stand 6 mm off the bar, cups clear it
 M4 = 4.2
 KL = P["knee_lever"]
 K_PT = (KL["r"] * math.cos(math.radians(KL["angle_deg"])), Z_ROCK + KL["r"] * math.sin(math.radians(KL["angle_deg"])))
@@ -436,18 +464,15 @@ def knuckle(kx):
 
 # ---------------------------------------------------------------- bought parts and the corner assembly
 def motor(kx):
-    zc = Z_AX + MOT["shaft_offset"]
-    can = cyl((kx, Y_DROP, zc), (0, -1, 0), MOT["d"] / 2, MOT["len"])
-    shaft = cyl((kx, Y_DROP + AT, Z_AX), (0, 1, 0), MOT["shaft_d"] / 2, MOT["shaft_len"] - AT)
-    return can, shaft
+    return BP.motor(MOT, kx, Y_DROP, Z_AX)
 
 
 def wheel(kx):
-    return cyl((kx, Y_W - WW / 2, Z_AX), (0, 1, 0), RW, WW)
+    return BP.wheel(P["wheel_shape"], kx, Y_W, Z_AX)
 
 
 def hub(kx):
-    return cyl((kx, Y_DROP + AT, Z_AX), (0, 1, 0), 7.0, Y_W - Y_DROP - AT)
+    return BP.hub(P["hub"], MOT, kx, Y_DROP, Y_W - WW / 2, Y_W, Z_AX)
 
 
 def kingpin(kx):
@@ -478,8 +503,7 @@ def servo_parts(kx, side_sign):
     cx = kx + side_sign * SRV["spline_off"]
     zs = Z_SPLATE + AT                                        # plate top
     z_face = zs - SRV["ear_from_spline_face"]                 # spline face (below the plate, through the cut-out)
-    body = box(cx - SRV["l"] / 2, Y_W - SRV["w"] / 2, z_face, SRV["l"], SRV["w"], SRV["h"])
-    ears = box(cx - SRV["ear_l"] / 2, Y_W - SRV["w"] / 2, zs, SRV["ear_l"], SRV["w"], SRV["ear_t"])
+    body = BP.servo(SRV, kx, cx, Y_W, z_face, side_sign)
     horn = cyl((kx, Y_W, z_face - 7.0), (0, 0, 1), 10.0, 3.0).fuse(cyl((kx, Y_W, z_face - 4.0), (0, 0, 1), 3.0, 4.0))
     plate = servo_plate_local().copy()
     if side_sign < 0:
@@ -487,7 +511,7 @@ def servo_parts(kx, side_sign):
     plate.translate(V(cx, Y_W, Z_SPLATE))
     sos = [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD + AT), (0, 0, 1), 2.75, STANDOFF)
            for sx in (-1, 1) for sy in (-1, 1)]
-    return {"servo": body.fuse(ears), "horn": horn, "servo_plate": plate, "standoffs": Part.makeCompound(sos)}
+    return {"servo": body, "horn": horn, "servo_plate": plate, "standoffs": Part.makeCompound(sos)}
 
 
 def corner(c, y_face, steered):
@@ -527,25 +551,22 @@ def along(p, q, s0, s1, w_plane, w_y, yc, rod_r=None):
 
 def actuator_parts(a, k):
     """L16 between the rear-arm pin a and the front-arm pin k (x-z, posed): body from the rear eye, rod to the front."""
-    L = math.dist(a, k)
-    body_end = ACT["closed"] - 14.0
-    return {"actuator": along(a, k, 6.0, body_end, ACT["w_plane"], ACT["w_y"], Y_BAND_C),
-            "actuator_rod": along(a, k, body_end, L - 5.0, 0, 0, Y_BAND_C, ACT["rod_d"] / 2)}, L
+    body, rod, L = BP.actuator(a, k, Y_BAND_C, ACT)
+    return {"actuator": body, "actuator_rod": rod}, L
 
 
 def damper_parts(pa, pb):
     """Oil damper from the front-arm pin pa (body end) to the bogie pin pb (rod end)."""
-    L = math.dist(pa, pb)
-    return {"damper": along(pa, pb, 5.0, 5.0 + DMP["body_len"], 0, 0, Y_BAND_C, DMP["body_d"] / 2),
-            "damper_rod": along(pa, pb, 5.0 + DMP["body_len"], L - 5.0, 0, 0, Y_BAND_C, DMP["rod_d"] / 2)}, L
+    body, rod, L = BP.damper(pa, pb, Y_BAND_C, DMP)
+    return {"damper": body, "damper_rod": rod}, L
 
 
 def bogie_sensor_cap():
     """Printed cap on the bogie's outer hub with the AS5600 board inside; the magnet is glued on the end of the pivot
     bolt, which is fixed to the front arm: the board turns with the bogie around the magnet."""
     y0 = Y_BOGIE + 2 * AT
-    c = cyl((X_BOG, y0, Z_BOG), (0, 1, 0), CAP_R, 16.0)
-    return c.cut(cyl((X_BOG, y0 - 1, Z_BOG), (0, 1, 0), 8.0, 13.0))
+    # CP-E1: the board's long side square to the damper arm, so the cap stays clear of the damper pin's nut
+    return BP.sensor_cap(P["as5600"], (X_BOG, Z_BOG), y0, math.degrees(math.atan2(_u[1], _u[0])), 16.0)
 
 
 CAP_R = 13.0                                                  # clears the damper pin's nut at 17.5 mm
@@ -559,7 +580,7 @@ def left_side():
     d = doubler_local("rocker_doubler", 0.0, Z_ROCK, (200, 270, 340), 2)
     rocker["rocker_doubler"] = to_xz(d, Y_ROCK + AT, AT)
     rocker["bearing_rocker_a"], rocker["bearing_rocker_b"] = bearings((0, 0, Z_ROCK), "y", Y_ROCK, 2 * AT)
-    rocker["horn_ball"] = Part.makeSphere(P["rod_end"]["ball_d"] / 2, V(0, Y_LINK, Z_LINK))
+    rocker["horn_ball"] = BP.ball_stud(P["rod_end"], (0, Y_LINK, Z_LINK), (0, -1, 0), Y_ROCK - Y_LINK)
     rocker["pin_knee_rear"] = pin(A_PT, Y_ROCK - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
     rocker["spacer_knee_rear"] = pin(A_PT, Y_ROCK + AT, Y_BAND_C - ACT["w_y"] / 2 - 0.5, 4.0)
     arm_r, kn_r = corner("R", Y_ROCK + AT, True)
@@ -616,7 +637,7 @@ def body_parts():
         b[f"wall_doubler_{side}"] = f(wd)
         b[f"rocker_block_{side}"] = f(blk)
         b[f"rocker_shaft_{side}"] = f(shaft)
-    b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + ST, 36.0, 36.0, 8.0)
+    b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + ST, 36.0, 36.0, DIFF_BRK_H)
     for name, (lx, ly, lz, _m) in P["electronics"].items():
         x, y, z = BOARD_AT[name]
         b[name] = box(x - lx / 2, y - ly / 2, z, lx, ly, lz)
@@ -643,18 +664,19 @@ def diff_parts(phi_l):
            for sg in (1, -1)}                                 # +Y rotation moves the horn tip toward +x
     psi = -math.asin(max(-1.0, min(1.0, tip[1].x / Y_LINK)))
     bar = diff_bar_local().copy()
-    bar.translate(V(X_DIFF, 0, Z_TOP + ST + 10.0))
+    bar.translate(V(X_DIFF, 0, Z_BAR))
     bar.rotate(V(X_DIFF, 0, 0), V(0, 0, 1), math.degrees(psi))
     # printed cap on the bar over its bolt (AS5600 inside; the magnet on the fixed bolt's top)
-    cap = cyl((X_DIFF, 0, Z_TOP + ST + 10.0 + AT), (0, 0, 1), 15.0, 10.0)
+    cap = cyl((X_DIFF, 0, Z_BAR + AT), (0, 0, 1), 15.0, 10.0)     # holds the 20 x 13.5 board (24.1 diagonal)
     out, lens = {"diff_bar": bar, "sensor_cap_diff": cap}, []
     for sg, tag in ((1, "L"), (-1, "Rt")):
         end = V(X_DIFF - sg * Y_LINK * math.sin(psi), sg * Y_LINK * math.cos(psi), Z_LINK)
         d = end.sub(tip[sg])
         lens.append(d.Length)
         u = V(d.x, d.y, d.z).normalize()
-        out[f"link_{tag}"] = Part.makeCylinder(2.0, max(d.Length - 8.0, 1.0), tip[sg].add(u.multiply(4.0)), d)
-        out[f"bar_ball_{tag}"] = Part.makeSphere(P["rod_end"]["ball_d"] / 2, end)
+        hax = V(0, -sg, 0)                                    # horn stud along -y (left), +y (right)
+        out[f"link_{tag}"] = BP.link(P["rod_end"], tip[sg], end, (hax.x, hax.y, hax.z), (0, 0, 1))
+        out[f"bar_ball_{tag}"] = BP.ball_stud(P["rod_end"], (end.x, end.y, end.z), (0, 0, 1), Z_LINK - Z_BAR - AT)
     return out, math.degrees(psi), lens
 
 
@@ -1279,19 +1301,19 @@ def main():
                       "body_x": [round(XB0, 2), round(XB1, 2)], "body_half_width": HW_B, "tray_floor_z": Z_FLOOR,
                       "deck_top_z": Z_TOP + ST,
                       "overall_mm": [round(v, 1) for v in (lambda b: (b.XLength, b.YLength, b.ZMax))(
-                          Part.makeCompound(list(allp.values())).BoundBox)],
+                          Part.makeCompound(list(allp.values())).optimalBoundingBox())],  # exact (fillets inflate BoundBox)
                       "pivot_stack_y": [  # (name, y from, y to): the left rocker pivot, body wall outward
                           ["tray wall (1.5 mm steel)", HW_B - ST, HW_B], ["steel doubler inside the wall", HW_B - 2 * ST, HW_B - ST],
                           ["bearing block (10 mm aluminium)", HW_B, HW_B + BLOCK["y"]],
                           ["2 mm washer", HW_B + BLOCK["y"], Y_ROCK], ["rear arm (4 mm)", Y_ROCK, Y_ROCK + AT],
                           ["rear arm doubler", Y_ROCK + AT, Y_ROCK + 2 * AT], ["3 mm spacer", Y_ROCK + 2 * AT, Y_FRONT],
                           ["front arm (4 mm)", Y_FRONT, Y_FRONT + AT], ["front arm doubler", Y_FRONT + AT, Y_FRONT + 2 * AT],
-                          ["actuator / damper band", Y_BAND0, Y_BAND0 + DMP["body_d"]],
+                          ["actuator / damper band", Y_BAND0, Y_BAND0 + BAND_W],
                           ["bogie (4 mm)", Y_BOGIE, Y_BOGIE + AT], ["bogie doubler", Y_BOGIE + AT, Y_BOGIE + 2 * AT],
                           ["angle sensor cap", Y_BOGIE + 2 * AT, Y_BOGIE + 2 * AT + 16.0],
                           ["middle motor inner end", round(min(1e9, Y_DROP - MOT["len"]), 1), round(Y_DROP, 1)],
                           ["wheel", Y_W - WW / 2, Y_W + WW / 2]],
-                      "front_arm_y": round(Y_FRONT, 1), "actuator_damper_band_y": [Y_BAND0, Y_BAND0 + DMP["body_d"]],
+                      "front_arm_y": round(Y_FRONT, 1), "actuator_damper_band_y": [Y_BAND0, Y_BAND0 + BAND_W],
                       "knee_pins_xz": {"rear_arm": [round(v, 1) for v in A_PT], "front_arm": [round(v, 1) for v in K_PT]},
                       "damper_pins_xz": {"front_arm": [round(v, 1) for v in PA_PT], "bogie": [round(v, 1) for v in PB_PT]},
                       "spin_turn_angles_deg": {"front": round(math.degrees(math.atan2(X_AX["F"], Y_W)), 1),

@@ -1,11 +1,11 @@
 {
  "inputs": {
   "rover_g": {
-   "value": 9019.9,
+   "value": 8977.0,
    "source": "Calculated (CP-R7 CAD, cad/rover/out/rover2_checks.json)"
   },
   "module_g": {
-   "value": 869.5,
+   "value": 866.4,
    "source": "Calculated (CP-R14 concept CAD)"
   },
   "stroke_mm": {
@@ -113,80 +113,80 @@
    "source": "Calculated (CP-R14 concept CAD)"
   },
   "com_x_mm": {
-   "value": -3.3,
+   "value": -3.4,
    "source": "Calculated (CP-R14 concept CAD)"
   }
  },
  "energy": {
-  "mass_kg": 9.889,
+  "mass_kg": 9.843,
   "takeoff_speed_mps": 0.99,
-  "work_j": 10.67,
-  "stored_j": 16.42,
-  "rate_n_mm": 4.27,
-  "end_force_n": 145.5,
-  "peak_force_n": 401.7,
+  "work_j": 10.62,
+  "stored_j": 16.34,
+  "rate_n_mm": 4.25,
+  "end_force_n": 144.8,
+  "peak_force_n": 399.9,
   "preload_mm": 34.1
  },
  "springs": {
   "wire_d_mm": 3.0,
   "coil_d_mm": 36.0,
-  "per_spring_rate_n_mm": 2.13,
-  "per_spring_peak_n": 200.8,
-  "active_coils": 8.0,
-  "shear_mpa": 763.0,
+  "per_spring_rate_n_mm": 2.12,
+  "per_spring_peak_n": 199.9,
+  "active_coils": 8.1,
+  "shear_mpa": 760.0,
   "shear_allowed_mpa": 900.0,
   "stress_ok": true,
-  "solid_mm": 30.1,
-  "cocked_mm": 35.1,
-  "fired_mm": 95.1,
-  "free_mm": 129.2,
+  "solid_mm": 30.2,
+  "cocked_mm": 35.2,
+  "fired_mm": 95.2,
+  "free_mm": 129.3,
   "room_in_tray_mm": 61.0,
-  "top_plate_above_base_mm": 95.1,
-  "tower_above_deck_mm": 34.1,
+  "top_plate_above_base_mm": 95.2,
+  "tower_above_deck_mm": 34.2,
   "note": "Calculated: the carriage rises 60 mm when cocked, so the top plate sits a stroke plus the fired spring above the base; what does not fit inside the tray stands on the deck as a tower",
   "first_guess": {
-   "active_coils": 86.8,
-   "free_mm": 409.8
+   "active_coils": 87.2,
+   "free_mm": 411.2
   }
  },
  "cam": {
   "lift_mm_per_rad": 10.42,
-  "torque_peak_nm": 5.23,
-  "torque_peak_kgcm": 53.3,
+  "torque_peak_nm": 5.21,
+  "torque_peak_kgcm": 53.1,
   "motor_stall_kgcm": 70.0,
-  "margin": 1.31,
+  "margin": 1.32,
   "wind_time_s": 5.5
  },
  "pitch": {
-  "foot_off_com_mm": -1.7,
-  "spin_rad_s": 0.07,
+  "foot_off_com_mm": -1.6,
+  "spin_rad_s": 0.06,
   "flight_s": 0.202,
-  "pitch_at_landing_deg": 0.8
+  "pitch_at_landing_deg": 0.7
  },
  "landing": {
   "landing_speed_mps": 1.47,
-  "peak_force_n": 1697.0,
+  "peak_force_n": 1693.0,
   "peak_g": 17.5,
-  "per_wheel_n": 283.0,
+  "per_wheel_n": 282.0,
   "x_static": 17.5,
-  "knee_actuator_n": 1407.0,
+  "knee_actuator_n": 1405.0,
   "knee_rated_dynamic_n": 200.0,
   "knee_rated_static_n": 250.0,
   "knee_ok": false,
-  "pivot_bearing_n": 424.0,
+  "pivot_bearing_n": 423.0,
   "bearing_c0_n": 590.0,
   "bearing_ok": true,
-  "rear_arm_stress_mpa": 64.0,
+  "rear_arm_stress_mpa": 63.0,
   "arm_ok": true,
   "electronics_ok": true,
   "note": "Calculated: six tyres as one spring, no damping (the dampers act on the bogies only); worst case"
  },
  "finger_hazard": true,
  "findings": [
-  "stores 16.42 J, over the 10 J finger rule: needs a guard, a 'cock only to fire' rule and an unwind command",
-  "the springs need a tower 23.6 mm above the deck (concept CAD)",
+  "stores 16.34 J, over the 10 J finger rule: needs a guard, a 'cock only to fire' rule and an unwind command",
+  "the springs need a tower 23.1 mm above the deck (concept CAD)",
   "the cam, lever and motor do not fit the freed bay: they run into control_pack, motor_pack (concept CAD): the packs would have to move as well",
-  "landing puts about 1407 N on each knee actuator (L16: 250 N static): the knees need a mechanical lock or end stop",
+  "landing puts about 1405 N on each knee actuator (L16: 250 N static): the knees need a mechanical lock or end stop",
   "a straight-up hop lands where it took off: the wheels are back in the same ruts, so it frees the rover only if the hop is angled or the wheels drive the moment they land"
  ],
  "worth_fitting": false,

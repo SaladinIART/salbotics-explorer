@@ -1892,10 +1892,26 @@ Hand-assembly rules:
     and its 12 mm hex hub, the AS5600 board, M3 rod ends, the oil damper; each from a published drawing
     (Supplier-published) or marked Assumption where none is published.
   - Clash sweep, masses, the CP-R1 / R2 sums re-run; any new clash fixed or reported.
+- Result:
+  - `cad/rover/bought_parts.py` draws the bought parts; `build_rover2.py` labels each spec.
+  - Supplier-published: the Pololu 37D drawing (gearbox 36.8 x 24.0, can 34.0 x 30.7, encoder cap 34.8 x 15.4, 12 mm
+    boss 6.0 proud, D-shaft 22.0 from the face, 6 x M3 3.0 deep) and the Actuonix L16 drawing rev E (housing 53 x 20 x 18,
+    tube 12, rod 9, eyes 10 x 8 with 4.25 holes); F688ZZ is the catalogue size.
+  - Assumption (no maker drawing found, measure before cutting): MG996R detail, the 130 mm wheel and hex hub, the damper,
+    the M3 ball links.
+  - Findings, fixed in the CAD:
+    - the L16 housing is 18 mm thick, not 15: the actuator and damper band widened from 16 to 18 mm, so the bogie moved
+      out 2 mm (pivot y 153 -> 155);
+    - the common 22-23 mm AS5600 boards do not fit the 16 mm cap: the caps now take the 20 x 13.5 mm board, the bogie
+      cap turned so its narrow side faces the damper pin;
+    - the real ball studs need about 6 mm between ball and plate: the balance bar bracket dropped from 8 to 5 mm.
+  - Re-run: 315 poses, no clash; every check OK. Mass 9.02 -> 8.98 kg (Calculated). Knee actuator 80.1 N of 200 N.
+    Motor margin x1.86. The motor boss now sits 3.0 mm from the tyre (was 9.0, the boss was not drawn).
+  - Sums, bench sheets, the status page and the E6 experiments page updated; 472 tests pass.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18)
+- Model used: opus-5-5 medium
 
 ### CP-E2: Electronics and battery layout
 - Goal: the boards and the packs placed for real, so they can be wired, cooled, charged and serviced.
@@ -2031,7 +2047,7 @@ Hand-assembly rules:
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
-| CP-E1 | Bought parts as their real shapes | opus-5-5 medium | 120k |
+| CP-E1 | Bought parts as their real shapes (done) | opus-5-5 medium | 120k |
 | CP-E2 | Electronics and battery layout | opus-5-5 high | 110k |
 | CP-E3 | Datum and fit plan for hand assembly | opus-5-5 high | 90k |
 | CP-E4 | Every fastener (slots where joints float) | sonnet-5-5 high | 100k |

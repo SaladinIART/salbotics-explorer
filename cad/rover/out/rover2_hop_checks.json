@@ -42,7 +42,7 @@
   }
  },
  "geometry": {
-  "top_plate_z": 266.1,
+  "top_plate_z": 265.6,
   "cam_d_mm": 84.0,
   "lever_pivot_x": -100.0,
   "cam_x": -70.0
@@ -53,11 +53,11 @@
   "hop_motor/motor_pack": 2376.0
  },
  "fits_inside": false,
- "tower_above_deck_mm": 23.6,
+ "tower_above_deck_mm": 23.1,
  "pad_below_floor_cocked_mm": 6.0,
- "module_g": 869.5,
+ "module_g": 866.4,
  "foot_x_mm": -5.0,
- "com_x_with_module_mm": -3.3,
- "rover_with_module_g": 9889.4,
+ "com_x_with_module_mm": -3.4,
+ "rover_with_module_g": 9843.4,
  "note": "Envelope fit study, cocked state; the tray and deck get windows in this variant only"
 }
