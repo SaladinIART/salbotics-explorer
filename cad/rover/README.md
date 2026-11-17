@@ -185,7 +185,7 @@ Same script and outputs. Pictures from the CAD (`render_steps.py dump rover2`, `
 `python cad/rover/render_steps.py draw rover2` and `python cad/rover/render_steps.py knee`), in
 `out/rover2_img/` (internal concept pictures, kept out of the customer manual):
 
-- `rover2_step1_body.png` to `rover2_step7_wheels.png`: the build order, one picture per stage.
+- `e6_step1_body.png` to `e6_step7_wheels.png`: the build order, one picture per stage.
 - `rover2_knee.png`: the left side on flat ground with the knees opened, at rest and closed.
 - `rover2_pivot_stack.png`: what sits along the pivot, from the body wall out to the wheel.
 

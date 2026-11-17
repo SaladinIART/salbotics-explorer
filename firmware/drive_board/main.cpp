@@ -32,6 +32,9 @@ constexpr bool kRightSide[drive::kWheels6] = {false, false, false, true, true, t
 constexpr uint kSda = 26, kScl = 27, kKneeHome = 28, kLed = 29;
 constexpr uint32_t kPwmHz = 20000;                                  // the MDD3A's limit
 constexpr uint8_t kPca = 0x40, kIna = 0x41, kMux = 0x71, kAs5600 = 0x36;
+// PCA9685 channel of each link servo (link order FL, FR, RL, RR, drive_link.h). The PCB wires channels 0-3 to
+// J23-J26 = rear-left, front-left, rear-right, front-right (pcb/DRIVE.md), so the order differs: map it here.
+constexpr uint8_t kServoChannel[drive::kServos] = {1, 3, 0, 2};
 constexpr float kShuntOhm = 0.002f;                                 // CP-R5
 constexpr uint kI2cTimeoutUs = 2000;
 
@@ -145,8 +148,11 @@ void pca_write(const uint16_t* servo_us, int8_t knee_dir) {
   for (int ch = 0; ch < 6; ++ch) {
     uint16_t on = 0, off = 0;
     if (ch < 4) {
-      if (servo_us[ch] == 0) off = 0x1000;                            // full off
-      else off = (uint16_t)(servo_us[ch] * 4096u / 20000u);
+      int link_s = 0;                                                 // which link servo this channel carries
+      for (int k = 0; k < drive::kServos; ++k)
+        if (kServoChannel[k] == ch) link_s = k;
+      if (servo_us[link_s] == 0) off = 0x1000;                        // full off
+      else off = (uint16_t)(servo_us[link_s] * 4096u / 20000u);
     } else {
       const bool high = (ch == 4 && knee_dir > 0) || (ch == 5 && knee_dir < 0);
       if (high) on = 0x1000;

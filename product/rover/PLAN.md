@@ -1606,8 +1606,18 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - A manual chapter (build, set up, test table, fault cards) and FYP experiments (kerb climbing against the sums, wheel loads, steering geometry); every number checked by tests.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18) as a draft, before CP-R12 (the parts are not ordered yet). Owner (grill, D-031): the
+  customer name is **Salbotics Explorer 6**, in its own manual folder `product/rover/manual_e6/`: README, 01 build
+  (why the rocker-bogie and the knees, parts, 7 steps with the CAD pictures and the pivot stack, hand checks, fault
+  cards), 02 set up and test (why a drive board, wiring from the drive PCB, first power-up, the test table, the
+  stuck ladder, fault cards with the firmware's own messages), FYP experiments (kerb against the sums, wheel loads
+  from the contact sums, steering angles at a 1 m arc and the spin). Pictures `e6_*.png` (render_steps.py, titled
+  "Explorer 6", no internal paths). `test_e6_manual.py` (21 tests: no internal names or ids, every picture used,
+  every number from the CAD / sums / firmware geometry, every command and quoted message in the firmware, the
+  wiring table against the drive PCB). **Bug found and fixed:** the drive board firmware's servo channels did not
+  follow the PCB's J23-J26 order (`kServoChannel` map; `test_servo_channels_follow_the_pcb_plugs`). 433 Python
+  tests pass; the drive board firmware rebuilds.
+- Model used: opus-5-5
 
 ### CP-R14: Jump leg study
 - Goal: decide whether a jumping variant is worth it.

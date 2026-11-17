@@ -51,3 +51,13 @@ def test_build_pieces_and_host_tests_exist():
               "test/test_drive_quad/test_drive_quad.cpp"):
         assert (FW / p).exists(), p
     assert "PICO_NO_PICOTOOL" in (FW / "drive_board" / "CMakeLists.txt").read_text(encoding="utf-8")
+
+
+def test_servo_channels_follow_the_pcb_plugs():
+    """CP-R13 found it: the link's servo order (FL, FR, RL, RR) is not the PCB's channel order (J23-J26 = RL, FL,
+    RR, FR on PCA9685 channels 0-3): main.cpp maps it."""
+    drive_py = (ROOT / "product" / "rover" / "pcb" / "drive.py").read_text(encoding="utf-8")
+    pcb_order = re.search(r"Steering servo \{\[([^\]]*)\]", drive_py).group(1)
+    pcb = [w.strip().strip("'") for w in pcb_order.split(",")]
+    link = ["front-left", "front-right", "rear-left", "rear-right"]
+    assert const("kServoChannel") == [pcb.index(n) for n in link]
