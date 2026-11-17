@@ -1,0 +1,60 @@
+# Stage 2 status: Explorer 6 (rover 2A) and Gecko (crawler 2B)
+
+Snapshot, 2026-11-18. Internal page: it uses internal names and checkpoint numbers. The details live in `PLAN.md`
+(each CP's status) and `docs/DECISIONS.md` (D-027 to D-032).
+
+## Where things stand
+
+| Robot | Desk work | Waiting on the owner |
+|---|---|---|
+| **Salbotics Explorer 6** (rover 2A): six wheels, rocker-bogie with knees, 4 steered corners | Sizing, contact, parts list, drive board PCB and firmware, CAD, knees, dampers, brain firmware, stuck ladder, quote pack, draft manual: done | **CP-R12** bench build and test (`BENCH_2A.md`), after ordering (`ORDER2.md`, `QUOTE2_REQUEST.md`) |
+| **Salbotics Gecko** (crawler 2B): magnetic wall crawler, placed by hand on a tether | Adhesion, wheels or tracks, floor to wall, decision gate, CAD, parts list, brain firmware, draft manual, magnetic-wheel study: done | **CP-B4** magnet pull rig, **CP-B5** bench build and wall test (`BENCH_2B.md`), after ordering (`CRAWLER_ORDER.md`, `CRAWLER_QUOTE.md`) |
+
+## Owner decisions this stage (D-027 to D-032)
+
+- **Two robots, one brain:** the ESP32-S3 carrier, the phone, the firmware and the FYP guide are shared (D-027).
+- **Budget:** reported, not gated, while the concepts are made to work. Cost is cut afterwards (D-029 note).
+- **Explorer 6 (rover 2A):**
+  - body: 1.5 mm steel, a 484 mm track, steering lock +/-60 deg (D-028, D-029);
+  - belly lift: a knee in each rocker, on L16 actuators with pots, driving at mid-stroke;
+  - dampers with the springs removed (D-029);
+  - no hop module for now (D-030);
+  - customer name Salbotics Explorer 6, with its own manual (D-031).
+- **Gecko (crawler 2B):**
+  - about 1.2 kg;
+  - a magnet plate first, keeping the bay for a fan later;
+  - four 60 mm wheels;
+  - placed on the wall by hand;
+  - customer name Salbotics Gecko (D-032).
+
+## Numbers to confirm on the bench
+
+| What | The sums say | Why it matters |
+|---|---|---|
+| Explorer 6 mass | 9.02 kg | motor margin x1.85, run time 7.1 h, tipping 56 deg |
+| Knee actuator force | 80.4 N of 200 N | the L16 class (D-029 correction) |
+| Knee stroke time | 6.25 s | the knee estimate and the inchworm's roll speed |
+| Servo scale | 11.1 us per deg | corner angles: spin 47 / 44 deg |
+| Bogie damper | 2,700 N.s/m at a 17.5 mm arm | soft landing off a kerb |
+| Gecko magnet pull at 5 mm | 60.6 N (needs 50.8 N) | everything on the wall; the 60 % leakage factor is a guess |
+| N20 torque and the N52 price | 2.4 kg.cm; about RM 25 each | climbing margin x2.31; cost |
+
+## Known limits (stated, not hidden)
+
+- **Explorer 6:**
+  - A 150 mm kerb from a slope steeper than 13.7 deg lifts its front wheels (CP-R2).
+  - The knees run together on one channel, with time-estimated positions, until a drive-board revision adds the
+    second channel and the pot ADC (D-029).
+  - The self-test is the 4-wheel kit's: use the bench sheet instead.
+- **Gecko:**
+  - It cannot drive itself from the floor onto a wall (CP-W3).
+  - A self-climbing version would need magnetic wheels: 1.5-2.2 kg and bigger motors (CP-B7).
+- **Firmware:** one full host-test run in this stage showed a single failure that three re-runs did not repeat:
+  treat it as a runner hiccup unless it comes back.
+
+## Next, when the parts arrive
+
+1. Order with `ORDER2.md` and `CRAWLER_ORDER.md`; send `QUOTE2_REQUEST.md` and `CRAWLER_QUOTE.md` to the shops.
+2. Explorer 6 first (CP-R12): fill `BENCH_2A.md` and send back the numbers in its last column.
+3. Gecko: the magnet rig (CP-B4) before the build (CP-B5).
+4. Then the drive-board revision for the knees, and the price-down pass (generic motors, batch prices).
