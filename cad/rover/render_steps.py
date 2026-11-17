@@ -23,7 +23,7 @@ R2IMG = OUT / "rover2_img"          # rover 2A concept pictures (internal design
 DETAILS = {"foot_FL_a": ["bottom_plate", "bracket_FL"], "column_0": ["bottom_plate", "top_deck"]}
 CLIP_HALF_MM = 9.0
 
-COLOURS = {"Bottom plate": "#6b7a86", "Top deck": "#8796a1", "Motor bracket": "#4f7fa8",
+COLOURS = {"Hop module": "#d35400", "Bottom plate": "#6b7a86", "Top deck": "#8796a1", "Motor bracket": "#4f7fa8",
            "Geared motor with encoder": "#2c7a4b", "motor shaft": "#9a9a9a", "65 mm wheel": "#2b2b2b",
            "2 x 18650 holder (cells bought locally)": "#c8a227", "ESP32-S3 board": "#2a4f9a",
            "Motor driver": "#b03a2e", "Motor driver (MDD3A)": "#b03a2e", "5 V regulator": "#6a3d9a",
@@ -126,6 +126,13 @@ PACKS = {
           ("pca9685", "PCA9685 servo board (I2C, J14)"), ("servo_6v", "6 V servo supply (from J19)")]),
     ]),
     "rover2_knee": ("rover2_knee.FCStd", "rover2_knee_map.json", []),
+    "rover2_hop": ("rover2_hop.FCStd", "rover2_hop_parts_map.json", [
+        ("rover2_hop_fit.png", 2, "Rover 2A hop module fit study (CP-R14), cocked, deck lifted off", "top_iso",
+         [("hop_springs", "2 springs on 8 mm rods (3 mm wire, 36 mm coils)"), ("hop_top", "top plate: 24 mm above the deck"),
+          ("hop_cam", "snail cam, 84 mm: runs into both packs"), ("hop_motor", "worm gearmotor"),
+          ("hop_lever", "2:1 lever"), ("hop_carriage", "carriage, lifted 60 mm"),
+          ("motor_pack", "motor pack + control pack stacked"), ("drive_board", "drive board 38 mm forward")]),
+    ]),
     "rover2": ("rover2.FCStd", "rover2_parts_map.json", [
         ("rover2_step1_body.png", 1, "Rover 2A step 1: steel tray, bearing blocks, rocker stub shafts", "iso",
          [("tray", "steel tray (1.5 mm, one bent sheet)"), ("rocker_block_L", "bearing block (10 mm aluminium), 4 x M3"),

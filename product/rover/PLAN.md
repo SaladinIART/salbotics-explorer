@@ -1571,8 +1571,16 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Sums: spring energy, latch, landing loads on the linkage and electronics, finger safety; concept CAD; a recommendation for the owner.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-17), run before CP-R8 (owner: mechanics first). Grill (D-030): a 50 mm unstick hop, optional
+  module in the tray centre, snail cam on a worm gearmotor, foot flush with the floor (**ridge-only**: the floor is
+  165 mm off flat ground), 60 mm stroke. `sim/rover2_hop.py` (`sim/out/rover2_hop.json`) and the fit study
+  `cad/rover/build_rover2_hop.py` (`out/rover2_hop_checks.json`, picture `out/rover2_img/rover2_hop_fit.png`):
+  16.42 J stored (over the 10 J finger rule); shortest safe springs 3 mm wire, 36 mm coils; cam
+  53.3 kg.cm (x1.31 on a JGY-370 class worm motor, Assumption); the 870 g
+  module does not fit the freed bay and stands 23.6 mm above the deck; landing
+  17.5 g, about 1361 N on each L16 (250 N static); a straight-up hop lands in the
+  same ruts. **Recommendation: not fitted to 2A now**; revisit after CP-R12 field tests. 5 tests; 404 pass.
+- Model used: opus-5-5
 
 ### CP-W1: Crawler adhesion study
 - Goal: know what the crawler needs to stay on a wall.

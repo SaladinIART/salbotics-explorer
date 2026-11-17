@@ -213,3 +213,16 @@ Checks (all pass): see `knee_lift`, `damper` and `sweep` in `out/rover2_checks.j
   (CP-R10).
 - **Damper:** 71 to 100 mm over the bogie's +/-55 deg (stroke 70-100). CP-R2's rate at this arm is about
   2,700 N.s/m: thick oil, set on the bench.
+
+## Rover 2A hop module fit study (CP-R14, D-030, concept, not fitted)
+
+    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2_hop.py
+    python sim/rover2_hop.py
+
+Envelopes of the owner's hop module (snail cam, worm gearmotor, 2:1 lever, two springs on 8 mm rods, foot through a
+floor window) in the hop variant's bay (boards 38 mm forward, control pack on the motor pack), cocked. Writes
+`out/rover2_hop.FCStd`, `out/rover2_hop_checks.json` and `out/rover2_hop_parts_map.json`; the picture
+`out/rover2_img/rover2_hop_fit.png` (`render_steps.py dump rover2_hop`, then `draw rover2_hop`). Result: it does not
+fit (the cam and motor run into the packs, the top plate stands above the deck); the sums and the recommendation are
+in `sim/out/rover2_hop.json` and D-030.
+

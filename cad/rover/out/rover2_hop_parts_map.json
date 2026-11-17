@@ -1,0 +1,752 @@
+{
+"tray": {
+"stage": 1,
+"kind": "Body tray",
+"joint": null
+},
+"deck": {
+"stage": 3,
+"kind": "Deck",
+"joint": null
+},
+"wall_doubler_L": {
+"stage": 1,
+"kind": "Wall doubler",
+"joint": null
+},
+"rocker_block_L": {
+"stage": 1,
+"kind": "Rocker bearing block",
+"joint": null
+},
+"rocker_shaft_L": {
+"stage": 1,
+"kind": "Rocker stub shaft",
+"joint": null
+},
+"wall_doubler_Rt": {
+"stage": 1,
+"kind": "Wall doubler",
+"joint": null
+},
+"rocker_block_Rt": {
+"stage": 1,
+"kind": "Rocker bearing block",
+"joint": null
+},
+"rocker_shaft_Rt": {
+"stage": 1,
+"kind": "Rocker stub shaft",
+"joint": null
+},
+"diff_bracket": {
+"stage": 3,
+"kind": "Differential bracket",
+"joint": null
+},
+"drive_board": {
+"stage": 1,
+"kind": "Drive board",
+"joint": null
+},
+"brain": {
+"stage": 3,
+"kind": "Brain (ESP32-S3 carrier)",
+"joint": null
+},
+"motor_pack": {
+"stage": 1,
+"kind": "Motor battery pack",
+"joint": null
+},
+"control_pack": {
+"stage": 1,
+"kind": "Control battery pack",
+"joint": null
+},
+"rocker_L": {
+"stage": 1,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_Rt": {
+"stage": 1,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_doubler_L": {
+"stage": 1,
+"kind": "Rear arm doubler",
+"joint": null
+},
+"rocker_doubler_Rt": {
+"stage": 1,
+"kind": "Rear arm doubler",
+"joint": null
+},
+"bearing_rocker_a_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_rocker_a_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_rocker_b_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_rocker_b_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"horn_ball_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"horn_ball_Rt": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"pin_knee_rear_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"pin_knee_rear_Rt": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"spacer_knee_rear_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"spacer_knee_rear_Rt": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"head_R_L": {
+"stage": 1,
+"kind": "Corner head",
+"joint": null
+},
+"head_R_Rt": {
+"stage": 1,
+"kind": "Corner head",
+"joint": null
+},
+"head_doubler_R_L": {
+"stage": 1,
+"kind": "Corner head doubler",
+"joint": null
+},
+"head_doubler_R_Rt": {
+"stage": 1,
+"kind": "Corner head doubler",
+"joint": null
+},
+"bearing_head_a_R_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_head_a_R_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_head_b_R_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_head_b_R_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"servo_R_L": {
+"stage": 1,
+"kind": "Steering servo",
+"joint": null
+},
+"servo_R_Rt": {
+"stage": 1,
+"kind": "Steering servo",
+"joint": null
+},
+"horn_R_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"horn_R_Rt": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"servo_plate_R_L": {
+"stage": 1,
+"kind": "Servo plate",
+"joint": null
+},
+"servo_plate_R_Rt": {
+"stage": 1,
+"kind": "Servo plate",
+"joint": null
+},
+"standoffs_R_L": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": null
+},
+"standoffs_R_Rt": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": null
+},
+"front_arm_L": {
+"stage": 1,
+"kind": "Front arm",
+"joint": null
+},
+"front_arm_Rt": {
+"stage": 1,
+"kind": "Front arm",
+"joint": null
+},
+"front_doubler_L": {
+"stage": 1,
+"kind": "Front arm doubler",
+"joint": null
+},
+"front_doubler_Rt": {
+"stage": 1,
+"kind": "Front arm doubler",
+"joint": null
+},
+"bearing_front_a_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_front_a_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_front_b_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_front_b_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bogie_bolt_L": {
+"stage": 1,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_bolt_Rt": {
+"stage": 1,
+"kind": "Bogie",
+"joint": null
+},
+"pin_knee_front_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"pin_knee_front_Rt": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"pin_damper_top_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"pin_damper_top_Rt": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"bogie_L": {
+"stage": 1,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_Rt": {
+"stage": 1,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_doubler_L": {
+"stage": 1,
+"kind": "Bogie doubler",
+"joint": null
+},
+"bogie_doubler_Rt": {
+"stage": 1,
+"kind": "Bogie doubler",
+"joint": null
+},
+"bearing_bogie_a_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_bogie_a_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_bogie_b_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_bogie_b_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"pin_damper_bottom_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"pin_damper_bottom_Rt": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"sensor_cap_bogie_L": {
+"stage": 1,
+"kind": "Angle sensor cap",
+"joint": null
+},
+"sensor_cap_bogie_Rt": {
+"stage": 1,
+"kind": "Angle sensor cap",
+"joint": null
+},
+"head_M_L": {
+"stage": 1,
+"kind": "Corner head",
+"joint": null
+},
+"head_M_Rt": {
+"stage": 1,
+"kind": "Corner head",
+"joint": null
+},
+"head_doubler_M_L": {
+"stage": 1,
+"kind": "Corner head doubler",
+"joint": null
+},
+"head_doubler_M_Rt": {
+"stage": 1,
+"kind": "Corner head doubler",
+"joint": null
+},
+"bearing_head_a_M_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_head_a_M_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_head_b_M_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_head_b_M_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"knuckle_M_L": {
+"stage": 1,
+"kind": "Knuckle",
+"joint": null
+},
+"knuckle_M_Rt": {
+"stage": 1,
+"kind": "Knuckle",
+"joint": null
+},
+"motor_M_L": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"motor_M_Rt": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"motor_shaft_M_L": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"motor_shaft_M_Rt": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"hub_M_L": {
+"stage": 1,
+"kind": "Hub",
+"joint": null
+},
+"hub_M_Rt": {
+"stage": 1,
+"kind": "Hub",
+"joint": null
+},
+"wheel_M_L": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"wheel_M_Rt": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"kingpin_M_L": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"kingpin_M_Rt": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"kingpin_nut_M_L": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"kingpin_nut_M_Rt": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"head_F_L": {
+"stage": 1,
+"kind": "Corner head",
+"joint": null
+},
+"head_F_Rt": {
+"stage": 1,
+"kind": "Corner head",
+"joint": null
+},
+"head_doubler_F_L": {
+"stage": 1,
+"kind": "Corner head doubler",
+"joint": null
+},
+"head_doubler_F_Rt": {
+"stage": 1,
+"kind": "Corner head doubler",
+"joint": null
+},
+"bearing_head_a_F_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_head_a_F_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_head_b_F_L": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"bearing_head_b_F_Rt": {
+"stage": 1,
+"kind": "Ball bearing",
+"joint": null
+},
+"servo_F_L": {
+"stage": 1,
+"kind": "Steering servo",
+"joint": null
+},
+"servo_F_Rt": {
+"stage": 1,
+"kind": "Steering servo",
+"joint": null
+},
+"horn_F_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"horn_F_Rt": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"servo_plate_F_L": {
+"stage": 1,
+"kind": "Servo plate",
+"joint": null
+},
+"servo_plate_F_Rt": {
+"stage": 1,
+"kind": "Servo plate",
+"joint": null
+},
+"standoffs_F_L": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": null
+},
+"standoffs_F_Rt": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": null
+},
+"knuckle_R_L": {
+"stage": 1,
+"kind": "Knuckle",
+"joint": null
+},
+"knuckle_R_Rt": {
+"stage": 1,
+"kind": "Knuckle",
+"joint": null
+},
+"motor_R_L": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"motor_R_Rt": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"motor_shaft_R_L": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"motor_shaft_R_Rt": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"hub_R_L": {
+"stage": 1,
+"kind": "Hub",
+"joint": null
+},
+"hub_R_Rt": {
+"stage": 1,
+"kind": "Hub",
+"joint": null
+},
+"wheel_R_L": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"wheel_R_Rt": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"kingpin_R_L": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"kingpin_R_Rt": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"kingpin_nut_R_L": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"kingpin_nut_R_Rt": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"knuckle_F_L": {
+"stage": 1,
+"kind": "Knuckle",
+"joint": null
+},
+"knuckle_F_Rt": {
+"stage": 1,
+"kind": "Knuckle",
+"joint": null
+},
+"motor_F_L": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"motor_F_Rt": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"motor_shaft_F_L": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"motor_shaft_F_Rt": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"hub_F_L": {
+"stage": 1,
+"kind": "Hub",
+"joint": null
+},
+"hub_F_Rt": {
+"stage": 1,
+"kind": "Hub",
+"joint": null
+},
+"wheel_F_L": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"wheel_F_Rt": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"kingpin_F_L": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"kingpin_F_Rt": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"kingpin_nut_F_L": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"kingpin_nut_F_Rt": {
+"stage": 1,
+"kind": "Kingpin",
+"joint": null
+},
+"diff_bar": {
+"stage": 3,
+"kind": "Differential bar",
+"joint": null
+},
+"sensor_cap_diff": {
+"stage": 3,
+"kind": "Angle sensor cap",
+"joint": null
+},
+"link_L": {
+"stage": 3,
+"kind": "Differential link",
+"joint": null
+},
+"bar_ball_L": {
+"stage": 3,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"link_Rt": {
+"stage": 3,
+"kind": "Differential link",
+"joint": null
+},
+"bar_ball_Rt": {
+"stage": 3,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"hop_base": {
+"stage": 2,
+"kind": "Hop module",
+"joint": null
+},
+"hop_rods": {
+"stage": 2,
+"kind": "Hop module",
+"joint": null
+},
+"hop_carriage": {
+"stage": 2,
+"kind": "Hop module",
+"joint": null
+},
+"hop_springs": {
+"stage": 2,
+"kind": "Hop module",
+"joint": null
+},
+"hop_top": {
+"stage": 2,
+"kind": "Hop module",
+"joint": null
+},
+"hop_foot": {
+"stage": 2,
+"kind": "Hop module",
+"joint": null
+},
+"hop_cam": {
+"stage": 2,
+"kind": "Hop module",
+"joint": null
+},
+"hop_lever": {
+"stage": 2,
+"kind": "Hop module",
+"joint": null
+},
+"hop_motor": {
+"stage": 2,
+"kind": "Hop module",
+"joint": null
+}
+}

@@ -1,0 +1,63 @@
+{
+ "inputs": {
+  "board_shift_mm": {
+   "value": 38.0,
+   "source": "Design (D-030): drive board and brain forward, front end 4 mm inside the end wall"
+  },
+  "foot_x_mm": {
+   "value": -5.0,
+   "source": "Design: foot at the front of the freed bay, near the centre of mass"
+  },
+  "rod_y_mm": {
+   "value": 30.0,
+   "source": "Design: guide rods either side of the foot"
+  },
+  "stroke_mm": {
+   "value": 60.0,
+   "source": "Owner (D-030)"
+  },
+  "lever_ratio": {
+   "value": 2.0,
+   "source": "Design: 2:1 lever between cam and carriage (cam lift = stroke / 2)"
+  },
+  "cam_r0_mm": {
+   "value": 12.0,
+   "source": "Design: cam base radius round a 8 mm shaft"
+  },
+  "motor_box_mm": {
+   "value": [
+    60.0,
+    32.0,
+    46.0
+   ],
+   "source": "Assumption: JGY-370 worm gearmotor envelope (length along y, x, z)"
+  },
+  "motor_g": {
+   "value": 130.0,
+   "source": "Assumption: JGY-370 class worm gearmotor"
+  },
+  "pad_mm": {
+   "value": 40.0,
+   "source": "Design: 40 x 40 x 6 mm foot pad"
+  }
+ },
+ "geometry": {
+  "top_plate_z": 266.1,
+  "cam_d_mm": 84.0,
+  "lever_pivot_x": -100.0,
+  "cam_x": -70.0
+ },
+ "clashes": {
+  "hop_cam/motor_pack": 9183.06,
+  "hop_cam/control_pack": 7297.85,
+  "hop_motor/motor_pack": 2376.0
+ },
+ "fits_inside": false,
+ "tower_above_deck_mm": 23.6,
+ "pad_below_floor_cocked_mm": 6.0,
+ "module_g": 869.5,
+ "foot_x_mm": -5.0,
+ "com_x_with_module_mm": -3.3,
+ "rover_with_module_g": 9889.4,
+ "note": "Envelope fit study, cocked state; the tray and deck get windows in this variant only"
+}
