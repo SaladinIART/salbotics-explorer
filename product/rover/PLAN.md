@@ -1740,8 +1740,16 @@ A light inspection crawler for steel walls:
   - Clash checks; the gap and the weld clearance; mass under 1.2 kg and its centre (the CP-W1 peel sums fed back); flats.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). Owner (grill): a **3 mm aluminium 5052 chassis plate** (non-magnetic; the keeper is the
+  only steel near the magnet). `cad/rover/build_crawler.py` (`out/crawler.FCStd`, `.step`, `crawler_checks.json`,
+  flats `quote2/crawler_plate_flat.dxf`, `crawler_keeper_flat.dxf`, picture `out/rover2_img/crawler_2b.png`): 220 x
+  175 x 110 mm; four 60 mm wheels on N20s at a 150 x 150 mm base, axles 30 mm off the wall, the plate 2 mm over the
+  motors; the CP-W1 magnet pair on its keeper exactly 5 mm off the wall in a holder on four spacers in the 120 x 80
+  bay; the kit carrier with its MDD3A on top, the 2S pack on a tray over it (under the plate the holder fills the
+  bay), the 200 g camera at the front. No clash; a 3 mm weld swept under it touches only the wheels (2 mm over the
+  magnet); **1,036 g** (limit 1,200), centre of mass 51.7 mm off the wall; with those, the wall must give 50.8 N
+  against the magnet's 60.6 N. 4 tests.
+- Model used: opus-5-5
 
 ### CP-B2: Crawler 2B parts list and quote files
 - Goal: every part sourced and priced; files for the cutting shop.

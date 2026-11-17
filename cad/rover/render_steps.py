@@ -128,6 +128,13 @@ PACKS = {
           ("pca9685", "PCA9685 servo board (I2C, J14)"), ("servo_6v", "6 V servo supply (from J19)")]),
     ]),
     "rover2_knee": ("rover2_knee.FCStd", "rover2_knee_map.json", []),
+    "crawler": ("crawler.FCStd", "crawler_parts_map.json", [
+        ("crawler_2b.png", 1, "Crawler 2B (CP-B1): magnet under the belly, 5 mm off the wall", "under",
+         [("magnet_a", "N52 magnet pair on a steel keeper"), ("module_holder", "module holder in the 120 x 80 bay"),
+          ("plate", "3 mm aluminium chassis plate"), ("wheel_FL", "60 mm wheel on an N20 motor (4)"),
+          ("carrier", "brain carrier with two MDD3A"), ("pack", "2S pack on a tray"),
+          ("payload", "camera (200 g)")]),
+    ]),
     "rover2_hop": ("rover2_hop.FCStd", "rover2_hop_parts_map.json", [
         ("rover2_hop_fit.png", 2, "Hop module fit study (internal), cocked, deck lifted off", "top_iso",
          [("hop_springs", "2 springs on 8 mm rods (3 mm wire, 36 mm coils)"), ("hop_top", "top plate: 24 mm above the deck"),
@@ -324,7 +331,7 @@ def draw_stage_pics(parts, arr, steps, max_edge=None, img=None, sub=None, also=N
         proj, lo, hi = render(ax, pieces, view, max_edge)
         anchors = [(proj(arr[n][0].mean(axis=0)), text) for n, text in labels]
         place_labels(ax, anchors, lo, hi)
-        front = parts.get("bottom_plate") or parts.get("offroad_plate") or parts["tray"]
+        front = parts.get("bottom_plate") or parts.get("offroad_plate") or parts.get("tray") or parts["plate"]
         fx = np.array(front["pts"])[:, 0].max()
         a, b = proj(np.array([fx + 8, 0, 0])), proj(np.array([fx + 48, 0, 0]))
         ax.annotate("FRONT", xy=b, xytext=a, fontsize=9, color="#d35400", weight="bold", ha="center", va="center",
@@ -407,7 +414,7 @@ def draw_pack(name):
 
     parts = json.loads((OUT / f"{name}_mesh.json").read_text(encoding="utf-8"))["parts"]
     arr = {n: (np.array(p["pts"], dtype=float), np.array(p["tris"], dtype=int)) for n, p in parts.items()}
-    img = R2IMG if name.startswith("rover2") else IMG
+    img = R2IMG if name.startswith(("rover2", "crawler")) else IMG
     img.mkdir(parents=True, exist_ok=True)
     e6 = name == "rover2"
     if e6:

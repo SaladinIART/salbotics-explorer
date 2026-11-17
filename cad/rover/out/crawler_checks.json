@@ -1,0 +1,208 @@
+{
+ "inputs": {
+  "wheel_d_mm": {
+   "value": 60,
+   "source": "Calculated (CP-W2): climbs the 3 mm weld"
+  },
+  "wheel_w_mm": {
+   "value": 25.0,
+   "source": "Assumption: 60 mm rubber robot wheel about 25 mm wide"
+  },
+  "wheelbase_mm": {
+   "value": 150.0,
+   "source": "Assumption (CP-W1)"
+  },
+  "track_mm": {
+   "value": 150.0,
+   "source": "Assumption (CP-W2): wheel centres left to right"
+  },
+  "gap_mm": {
+   "value": 5.0,
+   "source": "Owner (CP-W1): magnet 5 mm off the wall"
+  },
+  "plate": {
+   "value": {
+    "t": 3.0,
+    "l": 220.0,
+    "w": 120.0
+   },
+   "source": "Owner (CP-B1): 3 mm aluminium 5052 plate; size Design"
+  },
+  "plate_gap_mm": {
+   "value": 2.0,
+   "source": "Design: chassis plate 2 mm above the motors"
+  },
+  "n20": {
+   "value": {
+    "w": 12.0,
+    "h": 10.0,
+    "len": 34.0,
+    "shaft_d": 3.0,
+    "mass_g": 12.0
+   },
+   "source": "Supplier-published: N20 gearmotor with encoder, 12 x 10 mm, about 34 mm long with the encoder"
+  },
+  "bay_mm": {
+   "value": [
+    120,
+    80
+   ],
+   "source": "Calculated (CP-W1)"
+  },
+  "magnet": {
+   "value": {
+    "w": 30,
+    "l": 10,
+    "t": 15,
+    "between": 15.0,
+    "keeper_t": 5.0,
+    "mass_g": 148.7
+   },
+   "source": "Calculated (CP-W1): two N52 blocks on a steel keeper"
+  },
+  "carrier": {
+   "value": {
+    "l": 160.0,
+    "w": 106.0,
+    "t": 1.6,
+    "standoff": 6.0,
+    "stack_h": 30.0,
+    "mass_g": 150.0
+   },
+   "source": "Design (kit carrier PCB 160 x 106 mm, product/rover/pcb); ESP32 and two MDD3A on it 30 mm tall; mass Assumption (CP-R1 brain)"
+  },
+  "pack": {
+   "value": {
+    "l": 77.0,
+    "w": 41.0,
+    "h": 20.0,
+    "mass_g": 107.0
+   },
+   "source": "Assumption: 2S holder of two 18650 cells (2 x 46 g + 15 g); on a tray over the carrier (under the plate the module holder fills the bay)"
+  },
+  "payload": {
+   "value": {
+    "l": 40.0,
+    "w": 40.0,
+    "h": 30.0,
+    "mass_g": 200.0
+   },
+   "source": "Owner (CP-W1): 200 g for a camera"
+  },
+  "wheel_g": {
+   "value": 25.0,
+   "source": "Assumption (CP-W2)"
+  },
+  "bracket_g": {
+   "value": 8.0,
+   "source": "Assumption (CP-W2)"
+  },
+  "wiring_g": {
+   "value": 60.0,
+   "source": "Assumption: wires, screws, standoffs"
+  },
+  "alu_density": {
+   "value": 2.7,
+   "source": "Supplier-published"
+  },
+  "steel_density": {
+   "value": 7.85,
+   "source": "Supplier-published"
+  },
+  "clear_min_mm": {
+   "value": 2.0,
+   "source": "Design: at least 2 mm between parts (nothing moves against anything but the wheels)"
+  },
+  "seam_mm": {
+   "value": 3.0,
+   "source": "Owner (CP-W2): a 3 mm weld"
+  },
+  "mass_limit_g": {
+   "value": 1200.0,
+   "source": "Owner (CP-W1): about 1.2 kg"
+  }
+ },
+ "layout_mm": {
+  "overall_mm": [
+   220.0,
+   175.0,
+   109.6
+  ],
+  "plate_z": 37.0,
+  "axle_z": 30.0
+ },
+ "clashes": {},
+ "gaps_mm": {
+  "magnet_to_wall_mm": 5.0,
+  "module_to_motors_mm": 9.0,
+  "pack_to_payload_mm": 53.0,
+  "plate_to_wheels_mm": 2.5
+ },
+ "weld": {
+  "min_gap_mm": 2.0,
+  "hits": []
+ },
+ "mass": {
+  "total_g": 1035.8,
+  "com_off_wall_mm": 51.7,
+  "com_x_mm": 16.6,
+  "by_part_g": {
+   "wheel": 100.0,
+   "motor": 48.0,
+   "bracket": 32.0,
+   "plate": 144.6,
+   "magnet_a": 33.8,
+   "magnet_b": 33.8,
+   "keeper": 41.2,
+   "module_holder": 77.5,
+   "module_spacers": 8.0,
+   "carrier": 150.0,
+   "carrier_stack": 0.0,
+   "pack": 107.0,
+   "payload": 200.0
+  },
+  "wiring_g": 60.0
+ },
+ "peel_with_cad_mass": {
+  "slide_n": 50.8,
+  "peel_n": 34.0,
+  "need_n": 50.8,
+  "magnet_pull_n": 60.6,
+  "ok": true
+ },
+ "flats": {
+  "crawler_plate": {
+   "material": "3 mm aluminium 5052",
+   "qty": 1,
+   "flat_mm": [
+    220.0,
+    120.0
+   ],
+   "holes": 18,
+   "min_hole_to_edge_mm": 8.4,
+   "min_hole_to_window_mm": 3.4,
+   "ok": true
+  },
+  "crawler_keeper": {
+   "material": "5 mm mild steel",
+   "qty": 1,
+   "flat_mm": [
+    35.0,
+    30
+   ],
+   "holes": 0,
+   "ok": true,
+   "note": "the magnets are glued on; the keeper bolts to the module holder"
+  }
+ },
+ "checks": {
+  "no_clash": true,
+  "clearances_ok": true,
+  "magnet_gap_is_the_design_gap": true,
+  "weld_passes_under": true,
+  "mass_within_limit": true,
+  "magnet_holds_the_cad_crawler": true,
+  "flats_ok": true
+ },
+ "all_ok": true
+}

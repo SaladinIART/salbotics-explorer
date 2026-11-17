@@ -1,0 +1,112 @@
+{
+"wheel_FL": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"motor_FL": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"bracket_FL": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": null
+},
+"wheel_FRt": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"motor_FRt": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"bracket_FRt": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": null
+},
+"wheel_RL": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"motor_RL": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"bracket_RL": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": null
+},
+"wheel_RRt": {
+"stage": 1,
+"kind": "130 mm wheel",
+"joint": null
+},
+"motor_RRt": {
+"stage": 1,
+"kind": "Wheel motor",
+"joint": null
+},
+"bracket_RRt": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": null
+},
+"plate": {
+"stage": 1,
+"kind": "Deck",
+"joint": null
+},
+"magnet_a": {
+"stage": 1,
+"kind": "Knee actuator (L16)",
+"joint": null
+},
+"magnet_b": {
+"stage": 1,
+"kind": "Knee actuator (L16)",
+"joint": null
+},
+"keeper": {
+"stage": 1,
+"kind": "Body tray",
+"joint": null
+},
+"module_holder": {
+"stage": 1,
+"kind": "Front arm",
+"joint": null
+},
+"module_spacers": {
+"stage": 1,
+"kind": "Front arm",
+"joint": null
+},
+"carrier": {
+"stage": 1,
+"kind": "Drive board",
+"joint": null
+},
+"carrier_stack": {
+"stage": 1,
+"kind": "Drive board",
+"joint": null
+},
+"pack": {
+"stage": 1,
+"kind": "Motor battery pack",
+"joint": null
+},
+"payload": {
+"stage": 1,
+"kind": "Angle sensor cap",
+"joint": null
+}
+}
