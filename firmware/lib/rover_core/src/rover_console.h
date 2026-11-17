@@ -47,6 +47,9 @@ enum class Cmd : uint8_t {
   kChassis,   // chassis [std|offroad|sixwheel]  wheels and gearbox (CP-O3, CP-R9; setting it: service mode, saved)
   kTraction,  // traction [on|off]     traction control (CP-T1, saved; on at first start)
   kKnee,      // knee [0-1000|drive|up|down|hold]   rover 2A knees, permille (CP-R9)
+  kCornerTrim, // ctrim [fl|fr|rl|rr <us>]   six-wheel: a corner servo's centre pulse (saved)
+  kAngleZero, // azero                six-wheel: the linkage angles read 0 here (on a flat floor; saved)
+  kKneeStroke, // kstroke [ms]         six-wheel: the knees' full stroke time (saved)
   kUnknown,
   kBadArgs,
 };
@@ -83,6 +86,9 @@ inline const char* help_text() {
          "  service off               back to manual: phones and programs may drive again\n"
          "  chassis [std|offroad|sixwheel|crawler]  show or set the chassis (setting: service mode)\n"
          "  knee [0-1000|drive|up|down|hold]  six-wheel: knee target, permille of the stroke (500 = drive)\n"
+         "  ctrim [fl|fr|rl|rr <us>]  six-wheel: show or set a corner servo's centre (1300-1700 us, saved)\n"
+         "  azero                     six-wheel: zero the bar and bogie angles here (flat floor, saved)\n"
+         "  kstroke [ms]              six-wheel: show or set the knees' full stroke time (saved)\n"
          "  traction [on|off]         traction control: a spinning wheel is slowed to its partner's speed (saved)\n"
          "Forklift Auto job:\n"
          "  job                       start the pick-and-drop job with the saved settings\n"
@@ -277,6 +283,21 @@ inline Command parse_command(const char* line) {
     if (nt > 2 || (nt == 2 && !parse_chassis(tok[1], &t))) return bad();
     c.a = nt == 1 ? 0.0f : (t == ChassisType::kOffroad ? 2.0f : (t == ChassisType::kRover2 ? 3.0f :
                             (t == ChassisType::kCrawler ? 4.0f : 1.0f)));
+  } else if (!strcmp(w, "ctrim")) {
+    c.cmd = Cmd::kCornerTrim;                              // wheel: corner 0-3 (FL, FR, RL, RR) or -1 show; a: us
+    const char* const corners[] = {"fl", "fr", "rl", "rr"};
+    if (nt == 1) return c;
+    if (nt != 3) return bad();
+    for (int k = 0; k < 4; ++k)
+      if (!strcmp(tok[1], corners[k])) c.wheel = k;
+    if (c.wheel < 0 || !detail::parse_float(tok[2], &c.a) || c.a < kServoTrimMinUs || c.a > kServoTrimMaxUs) return bad();
+  } else if (!strcmp(w, "azero")) {
+    c.cmd = Cmd::kAngleZero;
+    if (nt != 1) return bad();
+  } else if (!strcmp(w, "kstroke")) {
+    c.cmd = Cmd::kKneeStroke;                              // a: 0 show, else ms
+    if (nt > 2) return bad();
+    if (nt == 2 && (!detail::parse_float(tok[1], &c.a) || c.a < 2000.0f || c.a > 20000.0f)) return bad();
   } else if (!strcmp(w, "knee")) {
     c.cmd = Cmd::kKnee;                                    // a: -1 show, 0..1000 target, 65535 hold
     if (nt > 2) return bad();

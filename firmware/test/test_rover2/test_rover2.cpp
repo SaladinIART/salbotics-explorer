@@ -5,6 +5,7 @@
 
 #include "rover2.h"
 #include "rover_stuck.h"
+#include "drive_core.h"
 
 using namespace rover;
 using namespace rover::r2;
@@ -238,9 +239,17 @@ void test_self_test_passes_a_good_board_and_names_faults() {
   TEST_ASSERT_TRUE(cr.result(4).hint == WheelTest::Hint::kOtherWheel);
 }
 
+void test_azero_takes_the_reading_as_the_new_zero() {
+  TEST_ASSERT_EQUAL_UINT16(2048 + 102, zero_here(2048, 900));           // read 9 deg: zero moves by 9 deg
+  TEST_ASSERT_EQUAL_UINT16(4096 - 50, zero_here(10, -527));            // wraps below 0
+  const uint16_t z = zero_here(2048, 1234);
+  TEST_ASSERT_INT_WITHIN(5, 0, (int)drive::angle_cdeg(2048 + 1234 * 4096 / 36000, z));   // the board now reads 0
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tightest_arc_from_the_lock);
+  RUN_TEST(test_azero_takes_the_reading_as_the_new_zero);
   RUN_TEST(test_self_test_passes_a_good_board_and_names_faults);
   RUN_TEST(test_three_cell_pack_judged_per_cell);
   RUN_TEST(test_straight_ahead);

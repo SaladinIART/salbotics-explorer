@@ -196,8 +196,22 @@ void test_knee_and_rover2_chassis_commands() {    // CP-R9
   TEST_ASSERT_EQUAL_FLOAT(3.0f, c.a);
 }
 
+void test_six_wheel_settings_commands() {
+  Command c = parse_command("ctrim fr 1520");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kCornerTrim);
+  TEST_ASSERT_EQUAL_INT(1, c.wheel);
+  TEST_ASSERT_EQUAL_FLOAT(1520.0f, c.a);
+  TEST_ASSERT_EQUAL_INT(-1, parse_command("ctrim").wheel);            // show
+  TEST_ASSERT_TRUE(parse_command("ctrim fl 1900").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("ctrim xx 1500").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("azero").cmd == Cmd::kAngleZero);
+  TEST_ASSERT_EQUAL_FLOAT(6400.0f, parse_command("kstroke 6400").a);
+  TEST_ASSERT_TRUE(parse_command("kstroke 100").cmd == Cmd::kBadArgs);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_six_wheel_settings_commands);
   RUN_TEST(test_knee_and_rover2_chassis_commands);
   RUN_TEST(test_empty_line_is_stop);
   RUN_TEST(test_drive_with_default_and_capped_time);

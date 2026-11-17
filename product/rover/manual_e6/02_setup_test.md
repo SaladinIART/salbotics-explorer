@@ -52,7 +52,10 @@ the knees' position from time, after finding the home switch.
 2. The console shows `Six-wheel: drive board link on J18`. Switch the motor pack on: `drive board answering`.
 3. Type `status`. The six-wheel line shows the balance bar, both bogies (about 0° on a flat floor), the knees, the
    corners and the motor pack.
-4. Type `knee drive`. The knees first go down to the home switch, then up to mid-stroke: about 3 s up from the
+4. On a flat floor, type `azero`: the balance bar and both bogies now read 0°. Then set each corner straight
+   with `ctrim fl 1500` (and `fr`, `rl`, `rr`), adjusting the number until the wheel points straight ahead. The
+   settings are saved and sent to the drive board.
+5. Type `knee drive`. The knees first go down to the home switch, then up to mid-stroke: about 3 s up from the
    bottom. Nothing moves until you ask: a fresh start never drops the body.
 
 ## 2.4 Test table

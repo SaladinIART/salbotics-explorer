@@ -346,6 +346,12 @@ inline const char* wheel_test_hint(WheelTest::Hint h) {
   return "";
 }
 
+// azero: the raw AS5600 reading that makes the angle read now 0 (the board reports the angle from the old zero).
+inline uint16_t zero_here(uint16_t old_zero, int16_t angle_cdeg) {
+  const int32_t raw = (int32_t)old_zero + (int32_t)lroundf(angle_cdeg * 4096.0f / 36000.0f);
+  return (uint16_t)(((raw % 4096) + 4096) % 4096);
+}
+
 inline int16_t mps_to_rpm_x10(float mps) {
   return (int16_t)lroundf(mps * 60.0f / ((float)M_PI * kWheelD) * 10.0f);
 }

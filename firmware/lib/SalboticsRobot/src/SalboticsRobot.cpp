@@ -332,14 +332,18 @@ void soft_stop() {
 bool motors_ok();
 bool recover_apply(Recovery::Step s, uint32_t now);
 void recover_give_up(StuckSign why);
+link::Config g_r2cfg;                  // the six-wheel settings sent to the drive board (corner trims, angle zeros,
+                                        // knee stroke: saved as "r2cfg"); the rest are the defaults
+
 void r2_send_config() {
-  link::Config c;                       // defaults: 4480 counts per turn, the board's own gains, 3 A, 6.25 s knees
   uint8_t f[link::kMaxPayload + 6];
-  const int n = link::frame(link::Type::kConfig, c, f);
+  const int n = link::frame(link::Type::kConfig, g_r2cfg, f);
   Serial1.write(f, n);
 }
 
 void r2_setup() {
+  link::Config saved;
+  if (g_prefs.getBytes("r2cfg", &saved, sizeof saved) == sizeof saved) g_r2cfg = saved;
   Serial1.begin(link::kBaud, SERIAL_8N1, kLinkRxPin, kLinkTxPin);
   r2_send_config();
   Serial.println("Six-wheel: drive board link on J18 (GPIO 41 TX, 42 RX, 460800 baud). Knees hold until `knee`.");
@@ -1699,6 +1703,36 @@ void handle_line(const char* line) {
     case Cmd::kJob:
       job_command(c);
       break;
+    case Cmd::kCornerTrim:
+    case Cmd::kAngleZero:
+    case Cmd::kKneeStroke: {
+      if (!is_rover2()) {
+        Serial.println("Six-wheel chassis only (chassis sixwheel).");
+        break;
+      }
+      static const char* const kCorner[4] = {"front-left", "front-right", "rear-left", "rear-right"};
+      if (c.cmd == Cmd::kCornerTrim && c.wheel >= 0) g_r2cfg.servo_us_centre[c.wheel] = (uint16_t)lroundf(c.a);
+      if (c.cmd == Cmd::kKneeStroke && c.a > 0.0f) g_r2cfg.knee_stroke_ms = (uint16_t)lroundf(c.a);
+      if (c.cmd == Cmd::kAngleZero) {
+        if (!g_r2.link_ok(millis())) {
+          Serial.println("azero: the drive board is not answering.");
+          break;
+        }
+        for (int k = 0; k < link::kAngles; ++k)
+          g_r2cfg.angle_zero_raw[k] = r2::zero_here(g_r2cfg.angle_zero_raw[k], g_r2.last().angle_cdeg[k]);
+      }
+      const bool changed = c.cmd == Cmd::kAngleZero || (c.cmd == Cmd::kCornerTrim && c.wheel >= 0) ||
+                           (c.cmd == Cmd::kKneeStroke && c.a > 0.0f);
+      if (changed) {
+        g_prefs.putBytes("r2cfg", &g_r2cfg, sizeof g_r2cfg);
+        r2_send_config();
+      }
+      Serial.printf("Six-wheel settings%s: corners", changed ? " (saved, sent)" : "");
+      for (int k = 0; k < 4; ++k) Serial.printf(" %s %u us", kCorner[k], g_r2cfg.servo_us_centre[k]);
+      Serial.printf(" | knee stroke %u ms | angle zeros %u %u %u\n", g_r2cfg.knee_stroke_ms, g_r2cfg.angle_zero_raw[0],
+                    g_r2cfg.angle_zero_raw[1], g_r2cfg.angle_zero_raw[2]);
+      break;
+    }
     case Cmd::kKnee:                     // CP-R9
       if (!is_rover2()) {
         Serial.println("knee: six-wheel chassis only (chassis sixwheel).");
