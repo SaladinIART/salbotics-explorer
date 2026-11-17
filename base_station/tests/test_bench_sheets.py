@@ -26,7 +26,8 @@ def test_every_row_has_an_empty_measured_cell_and_a_pass_rule():
 
 def test_commands_exist():
     text = (RV / "BENCH_2A.md").read_text(encoding="utf-8") + (RV / "BENCH_2B.md").read_text(encoding="utf-8")
-    cmds = set(re.findall(r"`(\w+)[^`]*`", text)) - {"no", "drive"} | {"drive"}   # `no adhesion module` is a message
-    cmds.discard("no")
+    how = [line.strip("|").split("|")[2] for line in text.splitlines() if re.match(r"\| \d+ \|", line)]
+    cmds = set(re.findall(r"`(\w+)[^`]*`", "\n".join(how)))          # the How column's console commands
+    assert cmds >= {"knee", "drive", "go", "turn"}
     for cmd in cmds:
         assert f'"{cmd}"' in CONSOLE, cmd
