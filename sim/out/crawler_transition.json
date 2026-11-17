@@ -1,0 +1,87 @@
+{
+ "inputs": {
+  "mass_kg": {
+   "value": 1.2,
+   "source": "Owner (CP-W1)"
+  },
+  "grip_mu": {
+   "value": 0.5,
+   "source": "Assumption (CP-W1): rubber on painted steel, floor and wall alike"
+  },
+  "magnet_n": {
+   "value": 60.6,
+   "source": "Calculated (CP-W1): belly magnet at its 5 mm gap"
+  },
+  "wheel_d_mm": {
+   "value": 60,
+   "source": "Calculated (CP-W2)"
+  },
+  "wheelbase_mm": {
+   "value": 150.0,
+   "source": "Assumption (CP-W1)"
+  },
+  "long_wheelbase_mm": {
+   "value": 250.0,
+   "source": "Design (concept B): a body 100 mm longer"
+  },
+  "flipper_arm_mm": {
+   "value": 60.0,
+   "source": "Design (concept C): flipper arm, pivot to tip"
+  },
+  "servo_nm": {
+   "value": 1.08,
+   "source": "Supplier-published: MG996R about 11 kg.cm at 6 V stall (Waveshare)"
+  },
+  "servo_g": {
+   "value": 55.0,
+   "source": "Supplier-published: MG996R"
+  },
+  "sf": {
+   "value": 1.5,
+   "source": "Design: a transition needs 1.5 x what holds it back"
+  }
+ },
+ "concepts": {
+  "A": {
+   "label": "today's layout",
+   "wheelbase_mm": 150.0,
+   "lift_needed_n": 36.2,
+   "lift_available_n": 18.1,
+   "phase1_ok": false,
+   "phase2_gap_mm": 53.0,
+   "phase2_pull_n": 2.6,
+   "phase2_ok": false
+  },
+  "B": {
+   "label": "a longer body",
+   "wheelbase_mm": 250.0,
+   "lift_needed_n": 36.2,
+   "lift_available_n": 18.1,
+   "phase1_ok": false,
+   "phase2_gap_mm": 88.4,
+   "phase2_pull_n": 1.0,
+   "phase2_ok": false
+  },
+  "C": {
+   "label": "a front flipper (servo arm)",
+   "lift_needed_n": 36.2,
+   "servo_torque_needed_nm": 2.17,
+   "servo_nm": 1.08,
+   "phase1_ok": false,
+   "phase2_gap_mm": 53.0,
+   "phase2_pull_n": 2.6,
+   "phase2_ok": false,
+   "added_g": 75.0
+  },
+  "D": {
+   "label": "two segments on a hinge, magnetic wheels",
+   "pull_per_front_wheel_n": 17.7,
+   "note": "the route the sums point to: adhesion at each wheel, not under the belly; a CP of its own (magnetic wheel size, the hinge, steering) if the owner wants self-transition",
+   "phase1_ok": null,
+   "phase2_ok": null
+  }
+ },
+ "feasible": [],
+ "recommendation": "Keep D-027: the crawler is placed on the wall by a person. With the belly magnet and rubber wheels none of A-C drives onto the wall: the magnet that holds it on a wall holds it to the floor at the corner, and once the nose is up the magnet is too far from both plates to hold the front wheels. Self-transition needs the adhesion at the wheels (concept D: two segments on a hinge, magnetic wheels): a study of its own if the owner wants it.",
+ "_note": "CP-W3 desk study: first-order statics with labelled inputs; nothing is bought"
+}

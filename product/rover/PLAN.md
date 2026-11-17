@@ -1677,8 +1677,15 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Sums and concept CAD (a longer body or a front flipper) for the inside corner; a recommendation for the owner.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). `sim/crawler_transition.py` (`sim/out/crawler_transition.json`, write-up
+  [`CRAWLER_TRANSITION.md`](CRAWLER_TRANSITION.md), sketch `crawler_img/transition.png`): with the CP-W1 belly magnet
+  and CP-W2 rubber wheels, lifting the nose at the inside corner needs 36.2 N at the front wheels, but the wall gives
+  at most grip squared x the rear load, 18.1 N (A, today's layout, and B, a 250 mm body, alike); C, a front flipper,
+  needs 2.17 N.m from a 1.08 N.m MG996R; and in all three, with the nose up the magnet sits about 53-88 mm from both
+  plates (2.6 N or less), so nothing holds the front wheels. **Recommendation: keep D-027 (placed on the wall by a
+  person);** self-transition needs the adhesion at the wheels (D: two segments on a hinge, magnetic wheels, about
+  17.7 N per front wheel): a study of its own if the owner wants it. 3 tests.
+- Model used: opus-5-5
 
 ### CP-W4: Crawler decision gate (owner)
 - Goal: the owner picks the crawler's design so its build plan can be written.
