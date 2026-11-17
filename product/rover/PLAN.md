@@ -1561,8 +1561,19 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Host tests on a simulated beached 2A; ESP32 build.
 - Recommended model: opus-5-5 high
 - Token estimate: about 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). Owner (grill): the ladder is **quick, lift, inchworm**: try 1 the existing back-off
+  10 cm / aim 20 deg / carry on; try 2 raises the knees (belly lift, about +29 mm), then the same; try 3 is an
+  **inchworm forward, up to 4 cycles** (about 24 cm, about 12 s a cycle), stopping early when two cycles gained
+  under 2 cm; then it stops, beeps and asks for help on the phone, knees back to drive height. `rover_stuck.h`
+  (`Recovery::set_knees`: steps kKnees and kInchworm), `rover2.h` (`Inchworm`: knees up, "stretch" (rear wheels
+  brake, bogie wheels roll, knees down), "gather" (bogie wheels brake, rear wheels roll, knees up), rolling at the
+  CP-R7 wheelbase change over the stroke time, 59.3 mm / 6.25 s; a phase over 1.5 x the stroke or a knee fault
+  ends it; `Rover2::step_wheels` with the corners straight). `SalboticsRobot.cpp`: the scan waits for the knees,
+  the crawl overrides the twist, stuck detection pauses while either runs, knees back to 500 when the recovery ends.
+  Host tests: the six-wheel ladder (2) and a simulated beached 2A (crawls 4 cycles about 24 cm; dug in: stops after
+  2 cycles; knees stuck: fault; one end brakes while the other rolls) (4); 282 firmware host tests pass; ESP32 build
+  passes. Not checked on hardware (the crawl speed assumes the wheels and the knees agree; the bench sets it).
+- Model used: opus-5-5
 
 ### CP-R11: 2A quote pack and order list
 - Goal: files for the steel and aluminium shops and the parts order; nothing bought.

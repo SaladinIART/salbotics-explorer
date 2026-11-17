@@ -189,8 +189,47 @@ void test_only_a_self_driving_robot_recovers() {
   TEST_ASSERT_EQUAL_FLOAT(0.5f, p.from().th);
 }
 
+void test_six_wheel_ladder_quick_then_lift_then_inchworm() {   // CP-R10 (owner)
+  Recovery rec;
+  rec.set_knees(true);
+  using K = Recovery::Step::Kind;
+  Recovery::Step s = rec.stuck(StuckMove::kGo, 0.0f);          // try 1: the quick one
+  TEST_ASSERT_TRUE(s.kind == K::kBack);
+  s = rec.stuck(StuckMove::kGo, 0.0f);                          // try 2: knees up first
+  TEST_ASSERT_TRUE(s.kind == K::kKnees);
+  TEST_ASSERT_EQUAL_FLOAT(1000.0f, s.amount);
+  s = rec.done();
+  TEST_ASSERT_TRUE(s.kind == K::kBack);
+  s = rec.done();
+  TEST_ASSERT_TRUE(s.kind == K::kAim);
+  s = rec.done();
+  TEST_ASSERT_TRUE(s.kind == K::kResume);
+  s = rec.stuck(StuckMove::kGo, 0.0f);                          // try 3: the inchworm
+  TEST_ASSERT_TRUE(s.kind == K::kInchworm);
+  TEST_ASSERT_EQUAL_FLOAT((float)Recovery::kInchCycles, s.amount);
+  s = rec.done();
+  TEST_ASSERT_TRUE(s.kind == K::kResume);                       // then carry on with the move
+  s = rec.done();
+  TEST_ASSERT_TRUE(s.kind == K::kRestore);                      // back to the heading try 2 left
+  s = rec.done();
+  TEST_ASSERT_TRUE(s.kind == K::kFreed);
+  TEST_ASSERT_EQUAL_INT(3, rec.freed_on());
+}
+
+void test_six_wheel_ladder_gives_up_after_the_inchworm() {
+  Recovery rec;
+  rec.set_knees(true);
+  for (int i = 0; i < 3; ++i) rec.stuck(StuckMove::kLine, 0.0f);
+  TEST_ASSERT_TRUE(rec.stuck(StuckMove::kLine, 0.0f).kind == Recovery::Step::Kind::kGiveUp);
+  Recovery plain;                                               // without knees: unchanged
+  plain.stuck(StuckMove::kGo, 0.0f);
+  TEST_ASSERT_TRUE(plain.stuck(StuckMove::kGo, 0.0f).kind == Recovery::Step::Kind::kBack);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_six_wheel_ladder_quick_then_lift_then_inchworm);
+  RUN_TEST(test_six_wheel_ladder_gives_up_after_the_inchworm);
   RUN_TEST(test_driving_and_turning_freely_is_never_stuck);
   RUN_TEST(test_blocked_by_a_wall_is_stalled_after_1_s);
   RUN_TEST(test_beached_wheels_spin_and_the_laser_sees_no_progress);

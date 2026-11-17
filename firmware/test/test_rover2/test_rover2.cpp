@@ -4,6 +4,7 @@
 #include <unity.h>
 
 #include "rover2.h"
+#include "rover_stuck.h"
 
 using namespace rover;
 using namespace rover::r2;
@@ -127,6 +128,73 @@ void test_adapter_turn_from_the_virtual_skid_wheels() {
   TEST_ASSERT_TRUE(o.drive.steer_cdeg[0] > 0);                      // front-left turns left
 }
 
+// A beached rover for the inchworm: the knees follow their target at the L16's speed; the rover gains half the
+// rolling end's travel per phase when the ground grips (grip 0: it does not move at all).
+struct Beached {
+  float knee = 0.0f, gained = 0.0f;
+  float grip = 1.0f;
+  bool knee_stuck = false;
+  Inchworm::Result run(Inchworm& w, int max_scans, float dt = 0.02f) {
+    Inchworm::Result r = Inchworm::Result::kRunning;
+    for (int n = 0; n < max_scans && r == Inchworm::Result::kRunning; ++n) {
+      float wheel[kWheels6];
+      uint16_t tgt;
+      r = w.step((uint16_t)lroundf(knee), false, gained, dt, wheel, &tgt);
+      const float rate = 1000.0f / kKneeStrokeS * dt;
+      if (!knee_stuck) knee += fabsf(tgt - knee) <= rate ? tgt - knee : copysignf(rate, tgt - knee);
+      float roll = 0.0f;
+      for (int i = 0; i < kWheels6; ++i) roll = fmaxf(roll, wheel[i]);
+      gained += 0.5f * roll * dt * grip;
+    }
+    return r;
+  }
+};
+
+void test_inchworm_crawls_four_cycles() {
+  Inchworm w;
+  Beached b;
+  w.start(Recovery::kInchCycles);
+  TEST_ASSERT_TRUE(w.active());
+  const Inchworm::Result r = b.run(w, 100000);
+  TEST_ASSERT_TRUE(r == Inchworm::Result::kDone);
+  TEST_ASSERT_EQUAL_INT(4, w.cycles_done());
+  TEST_ASSERT_FLOAT_WITHIN(0.03f, 4 * kInchStrideM, b.gained);       // about 6 cm a cycle
+  TEST_ASSERT_FALSE(w.active());
+}
+
+void test_inchworm_stops_early_without_progress() {
+  Inchworm w;
+  Beached b;
+  b.grip = 0.0f;                                                     // dug in: the crawl gains nothing
+  w.start(Recovery::kInchCycles);
+  TEST_ASSERT_TRUE(b.run(w, 100000) == Inchworm::Result::kNoProgress);
+  TEST_ASSERT_EQUAL_INT(2, w.cycles_done());
+}
+
+void test_inchworm_faults_when_the_knees_do_not_move() {
+  Inchworm w;
+  Beached b;
+  b.knee_stuck = true;
+  w.start(2);
+  TEST_ASSERT_TRUE(b.run(w, 100000) == Inchworm::Result::kFault);
+}
+
+void test_inchworm_brakes_one_end_while_the_other_rolls() {
+  Inchworm w;
+  w.start(1);
+  float wheel[kWheels6];
+  uint16_t k;
+  w.step(1000, false, 0.0f, 0.02f, wheel, &k);                       // knees already up: on to the stretch
+  w.step(1000, false, 0.0f, 0.02f, wheel, &k);
+  TEST_ASSERT_EQUAL_UINT16(0, k);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, wheel[0]);                           // rear-left brakes
+  TEST_ASSERT_EQUAL_FLOAT(kInchRollMps, wheel[2]);                   // front-left rolls
+  Rover2 r;
+  const Rover2::Out o = r.step_wheels(wheel, k, 0.02f);
+  TEST_ASSERT_EQUAL_INT16(0, o.drive.steer_cdeg[0]);
+  TEST_ASSERT_EQUAL_UINT16(0, o.drive.knee_target_pm[0]);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tightest_arc_from_the_lock);
@@ -139,5 +207,9 @@ int main(int, char**) {
   RUN_TEST(test_traction_holds_back_a_spinning_wheel);
   RUN_TEST(test_adapter_builds_the_drive_frame_and_reads_the_status);
   RUN_TEST(test_adapter_turn_from_the_virtual_skid_wheels);
+  RUN_TEST(test_inchworm_crawls_four_cycles);
+  RUN_TEST(test_inchworm_stops_early_without_progress);
+  RUN_TEST(test_inchworm_faults_when_the_knees_do_not_move);
+  RUN_TEST(test_inchworm_brakes_one_end_while_the_other_rolls);
   return UNITY_END();
 }

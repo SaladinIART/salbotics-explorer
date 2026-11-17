@@ -147,6 +147,10 @@ uint8_t g_r2_faults_shown = 0;
 bool g_r2_link_shown = false;
 double g_r2_counts[kWheels] = {};       // the virtual skid robot's encoder totals
 uint32_t g_r2_config_ms = 0;
+r2::Inchworm g_inch;                    // CP-R10: the inchworm crawl (recovery try 3)
+Pose g_inch_from;                       // where the crawl started
+uint16_t g_r2_wait_knee = link::kKneeHold;   // a recovery step waits for the knees to reach this
+bool g_r2_lifted = false;               // the recovery raised the knees: back to drive height when it ends
 TipLock g_tip;                          // CP-T1: tipped over (on its side or roof)
 StuckDetector g_stuck;                  // CP-T2: stuck detection...
 Recovery g_recover;                     // ...and the robot freeing itself
@@ -272,6 +276,8 @@ void write_motor(int w, float duty) {
 // Safe stop: outputs to 0 at once (MDD3A brakes), no ramp.
 void all_stop(const char* why) {
   g_recover.clear();                   // CP-T2: a stop ends a recovery too
+  g_inch.stop();                       // CP-R10: and a crawl or a knee move it waited for
+  g_r2_wait_knee = link::kKneeHold;
   g_stuck.reset();
   if (why) g_ilock.clear();            // CP-F5: a stop with a reason also drops a waiting lift or move
   if (why && g_job.active()) {         // CP-F7: STOP, battery, a lost servo board... end the job
@@ -316,6 +322,8 @@ void soft_stop() {
 
 // ---------------------------------------------------------------- rover 2A (CP-R9)
 bool motors_ok();
+bool recover_apply(Recovery::Step s, uint32_t now);
+void recover_give_up(StuckSign why);
 void r2_send_config() {
   link::Config c;                       // defaults: 4480 counts per turn, the board's own gains, 3 A, 6.25 s knees
   uint8_t f[link::kMaxPayload + 6];
@@ -379,7 +387,28 @@ void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
   const float k = max_wheel_mps() / kMotorMaxVolts;
   const float left = 0.5f * (out_v[kFL] + out_v[kRL]) * k, right = 0.5f * (out_v[kFR] + out_v[kRR]) * k;
   const bool brake = !motors_ok() || g_tip.tipped();
-  const r2::Rover2::Out o = g_r2.step(left, right, brake, g_knee_pm, g_traction_on, dt_s);
+  r2::Rover2::Out o;
+  if (g_inch.active() && !brake) {     // CP-R10: the crawl drives the wheels and the knees itself
+    const Pose& at = g_odo.pose();
+    const float gained = (at.x - g_inch_from.x) * cosf(g_inch_from.th) + (at.y - g_inch_from.y) * sinf(g_inch_from.th);
+    float wheel[r2::kWheels6];
+    uint16_t knee = link::kKneeDrive;
+    const link::Status& st = g_r2.last();
+    const r2::Inchworm::Result res =
+        g_inch.step(st.knee_pm[0], st.faults & link::kKneeFault, gained, dt_s, wheel, &knee);
+    g_knee_pm = knee;
+    o = g_r2.step_wheels(wheel, g_knee_pm, dt_s);
+    if (res == r2::Inchworm::Result::kDone) {
+      Serial.printf("Inchworm: %d cycles, %.0f cm.\n", g_inch.cycles_done(), gained * 100.0f);
+      if (!recover_apply(g_recover.done(), now)) recover_give_up(StuckSign::kNoProgress);
+    } else if (res != r2::Inchworm::Result::kRunning) {
+      Serial.printf("Inchworm: %s.\n", res == r2::Inchworm::Result::kNoProgress ? "two cycles gained under 2 cm"
+                                                                                 : "the knees did not move");
+      recover_give_up(StuckSign::kNoProgress);
+    }
+  } else {
+    o = g_r2.step(left, right, brake, g_knee_pm, g_traction_on, dt_s);
+  }
   g_traction_held = o.traction;
   uint8_t f[link::kMaxPayload + 6];
   const int n = link::frame(link::Type::kDrive, o.drive, f);
@@ -876,6 +905,16 @@ bool recover_apply(Recovery::Step s, uint32_t now) {
         g_plan.go(left * 100.0f, g_rec_speed, at, now);
       }
       break;
+    case Recovery::Step::Kind::kKnees:   // CP-R10: belly lift; the scan waits until the knees get there
+      g_knee_pm = (uint16_t)lroundf(s.amount);
+      g_r2_wait_knee = g_knee_pm;
+      g_r2_lifted = true;
+      return true;
+    case Recovery::Step::Kind::kInchworm:
+      g_inch_from = at;
+      g_inch.start((int)lroundf(s.amount));
+      g_r2_lifted = true;
+      return true;
     case Recovery::Step::Kind::kFreed:
       Serial.printf("Free again (try %d): carrying on.\n", g_recover.freed_on());
       char m[40];
@@ -902,6 +941,12 @@ void recover_give_up(StuckSign why) {
   g_move_result = 3;
   g_line_mode = LineMode::kOff;
   g_follow.stop();
+  if (is_rover2()) {                   // CP-R10: knees back to drive height while it waits for help
+    g_inch.stop();
+    g_r2_wait_knee = link::kKneeHold;
+    g_knee_pm = link::kKneeDrive;
+    g_r2_lifted = false;
+  }
   Serial.printf("Stuck: help me (%s; %d tries did not free it).\n", stuck_sign_text(why), kRecoverTries);
   if (job) note("Stuck: help me");
   beep(3, 150);
@@ -933,11 +978,18 @@ void recover_stuck(StuckSign why, uint32_t now) {
     recover_give_up(why);
     return;
   }
-  char what[48] = ", then carry on";
-  if (g_rec_move == StuckMove::kGo)
+  char what[64] = ", then carry on";
+  if (s.kind == Recovery::Step::Kind::kKnees) {      // CP-R10
+    Serial.printf("Stuck: %s. Try %d of %d: knees up (belly lift), back %.0f cm, carry on.\n", stuck_sign_text(why),
+                  g_recover.tries(), kRecoverTries, kRecoverBackCm);
+  } else if (s.kind == Recovery::Step::Kind::kInchworm) {
+    Serial.printf("Stuck: %s. Try %d of %d: inchworm forward, up to %d cycles (about 12 s each).\n",
+                  stuck_sign_text(why), g_recover.tries(), kRecoverTries, Recovery::kInchCycles);
+  } else if (g_rec_move == StuckMove::kGo)
     snprintf(what, sizeof what, ", aim %.0f deg %s, carry on", kRecoverTurnDeg, g_recover.tries() % 2 ? "left" : "right");
-  Serial.printf("Stuck: %s. Try %d of %d: back %.0f cm%s.\n", stuck_sign_text(why), g_recover.tries(), kRecoverTries,
-                kRecoverBackCm, what);
+  if (s.kind != Recovery::Step::Kind::kKnees && s.kind != Recovery::Step::Kind::kInchworm)
+    Serial.printf("Stuck: %s. Try %d of %d: back %.0f cm%s.\n", stuck_sign_text(why), g_recover.tries(), kRecoverTries,
+                  kRecoverBackCm, what);
   char m[48];
   snprintf(m, sizeof m, "Stuck: try %d of %d to free itself.", g_recover.tries(), kRecoverTries);
   note("%s", m);
@@ -1751,6 +1803,20 @@ void scan(uint32_t now, float dt_s) {
   if (is_rover2()) {                   // CP-R9: the wheels come from the drive board
     r2_poll(now);
     r2_virtual_encoders(dt_s);
+    if (g_r2_wait_knee != link::kKneeHold) {        // CP-R10: a recovery step waits for the knees
+      const link::Status& ks = g_r2.last();
+      if (ks.faults & link::kKneeFault) {
+        g_r2_wait_knee = link::kKneeHold;
+        recover_give_up(StuckSign::kNoProgress);
+      } else if (abs((int)ks.knee_pm[0] - (int)g_r2_wait_knee) <= r2::kKneeNear) {
+        g_r2_wait_knee = link::kKneeHold;
+        if (!recover_apply(g_recover.done(), now)) recover_give_up(StuckSign::kNoProgress);
+      }
+    }
+    if (g_r2_lifted && !g_recover.active()) {       // freed (or stopped): knees back to drive height
+      g_r2_lifted = false;
+      if (g_knee_pm != link::kKneeHold) g_knee_pm = link::kKneeDrive;
+    }
     for (int w = 0; w < kWheels; ++w)
       if (fabsf(g_rpm[w]) > 0.5f) still = false;
   } else {
@@ -1918,7 +1984,8 @@ void scan(uint32_t now, float dt_s) {
   }
 
   // 3e. Stuck (CP-T2): not while tipped, in the self-test or in service mode (wheels on the stand)
-  if (!g_tip.tipped() && !g_test.running() && g_modes.mode() != OpMode::kService) {
+  if (!g_tip.tipped() && !g_test.running() && g_modes.mode() != OpMode::kService && !g_inch.active() &&
+      g_r2_wait_knee == link::kKneeHold) {
     StuckInputs si;
     si.volts = volts;
     si.rpm = g_rpm;
@@ -2030,6 +2097,7 @@ void core_setup() {
   imu_setup();
   tof_setup();
   steer_setup();
+  g_recover.set_knees(is_rover2());    // CP-R10: lift and inchworm in the stuck recovery
   if (is_rover2()) r2_setup();         // CP-R9: GPIO 41 / 42 carry the link, so no forklift lift
   else lift_setup();
   {

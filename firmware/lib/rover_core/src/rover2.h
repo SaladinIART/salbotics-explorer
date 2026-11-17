@@ -16,6 +16,8 @@
 #include <math.h>
 #include <stdint.h>
 
+#include <initializer_list>
+
 #include "drive_link.h"
 #include "rover_config.h"
 
@@ -157,6 +159,85 @@ inline uint8_t traction(const float s[kWheels6], const float steer[kServos], flo
   return held;
 }
 
+// Inchworm crawl (CP-R10, owner): the rocker knees open and close while one end brakes. Start with the knees up
+// (body high, wheelbase short); "stretch": the rear wheels brake and the bogie wheels roll forward while the knees
+// go down (the wheelbase grows); "gather": the bogie wheels brake and the rear wheels roll forward while the knees
+// go up again. One cycle moves the rover about the wheelbase change (CP-R7: -34.6 to +24.7 mm, 59.3 mm). The
+// rolling wheels run at that change over the stroke time. Stops early when two cycles gained under 2 cm.
+constexpr float kInchStrideM = 0.0593f;            // Calculated (CP-R7 knee_lift: wheelbase -34.6 / +24.7 mm)
+constexpr float kKneeStrokeS = 6.25f;              // Supplier-published (L16: 50 mm at 8 mm/s)
+constexpr float kInchRollMps = kInchStrideM / kKneeStrokeS;
+constexpr uint16_t kKneeNear = 50;                 // Design: a knee move is done within 5 % of the stroke
+constexpr float kInchPhaseTimeoutS = 1.5f * kKneeStrokeS;   // Design
+constexpr float kInchMinGainM = 0.02f;             // Design: two cycles must gain 2 cm
+
+class Inchworm {
+ public:
+  enum class Result : uint8_t { kRunning, kDone, kNoProgress, kFault };
+  enum class Phase : uint8_t { kIdle, kUp, kStretch, kGather };
+
+  void start(int cycles) {
+    cycles_ = cycles;
+    done_ = 0;
+    phase_ = Phase::kUp;
+    t_ = 0.0f;
+  }
+  void stop() { phase_ = Phase::kIdle; }
+  bool active() const { return phase_ != Phase::kIdle; }
+  int cycles_done() const { return done_; }
+  Phase phase() const { return phase_; }
+
+  // knee_pm: the knees' position (Status); knee_fault: the board stopped them; gained_m: how far the rover has come
+  // along the crawl's heading since start(). Writes six wheel speeds (drive-link order) and the knee target.
+  Result step(uint16_t knee_pm, bool knee_fault, float gained_m, float dt, float wheel[kWheels6], uint16_t* knee) {
+    for (int i = 0; i < kWheels6; ++i) wheel[i] = 0.0f;
+    *knee = link::kKneeDrive;
+    if (phase_ == Phase::kIdle) return Result::kDone;
+    if (knee_fault) return finish(Result::kFault);
+    t_ += dt;
+    if (t_ > kInchPhaseTimeoutS) return finish(Result::kFault);
+    switch (phase_) {
+      case Phase::kUp:
+        *knee = 1000;
+        if (knee_pm + kKneeNear >= 1000) next(Phase::kStretch);
+        break;
+      case Phase::kStretch:                         // rear wheels (0, 3) brake, the bogie wheels roll forward
+        *knee = 0;
+        for (int i : {1, 2, 4, 5}) wheel[i] = kInchRollMps;
+        if (knee_pm <= kKneeNear) next(Phase::kGather);
+        break;
+      case Phase::kGather:                          // the bogie wheels brake, the rear wheels roll forward
+        *knee = 1000;
+        for (int i : {0, 3}) wheel[i] = kInchRollMps;
+        if (knee_pm + kKneeNear >= 1000) {
+          ++done_;
+          if (done_ == 2) {
+            if (gained_m < kInchMinGainM) return finish(Result::kNoProgress);
+          }
+          if (done_ >= cycles_) return finish(Result::kDone);
+          next(Phase::kStretch);
+        }
+        break;
+      case Phase::kIdle:
+        break;
+    }
+    return Result::kRunning;
+  }
+
+ private:
+  void next(Phase p) {
+    phase_ = p;
+    t_ = 0.0f;
+  }
+  Result finish(Result r) {
+    phase_ = Phase::kIdle;
+    return r;
+  }
+  Phase phase_ = Phase::kIdle;
+  int cycles_ = 0, done_ = 0;
+  float t_ = 0.0f;
+};
+
 inline int16_t mps_to_rpm_x10(float mps) {
   return (int16_t)lroundf(mps * 60.0f / ((float)M_PI * kWheelD) * 10.0f);
 }
@@ -191,6 +272,19 @@ class Rover2 {
     o.drive.seq = ++seq_;
     o.v = c.idle ? 0.0f : v * f;
     o.w = c.idle ? 0.0f : (c.clamped ? copysignf(fabsf(v) / min_radius(), w) : w) * f;
+    return o;
+  }
+
+  // Explicit wheel speeds with the corners straight (the inchworm).
+  Out step_wheels(const float wheel_mps[kWheels6], uint16_t knee_pm, float dt) {
+    Out o;
+    Cmd straight;
+    straight.idle = false;                          // corners to 0
+    const float f = steer_.step(straight, dt);
+    for (int i = 0; i < kWheels6; ++i) o.drive.wheel_rpm_x10[i] = mps_to_rpm_x10(wheel_mps[i] * f);
+    for (int s = 0; s < kServos; ++s) o.drive.steer_cdeg[s] = 0;
+    o.drive.knee_target_pm[0] = o.drive.knee_target_pm[1] = knee_pm;
+    o.drive.seq = ++seq_;
     return o;
   }
 

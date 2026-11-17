@@ -121,13 +121,20 @@ enum class StuckMove : uint8_t { kGo, kTurn, kLine };
 // The recovery step chain: each try backs off 10 cm, aims 20 deg off the original heading (left, right, left; a go
 // only: a turn's target and the line already set the heading), carries on with the interrupted move, and after a go
 // turns back to the original heading. Stuck again (during any of it) is the next try; after 3 the robot gives up.
+// CP-R10 (owner): with knees (the six-wheel chassis) try 2 first raises the knees (belly lift) and then does the
+// same, and try 3 is an inchworm crawl forward (up to kInchCycles) before carrying on. The robot puts the knees back
+// to drive height once the recovery ends (freed or given up).
 class Recovery {
  public:
   struct Step {
-    enum class Kind : uint8_t { kNone, kBack, kAim, kResume, kRestore, kGiveUp, kFreed };
+    enum class Kind : uint8_t { kNone, kBack, kAim, kResume, kRestore, kGiveUp, kFreed, kKnees, kInchworm };
     Kind kind = Kind::kNone;
-    float amount = 0.0f;   // kBack: cm (negative); kAim / kRestore: the heading to turn to, rad
+    float amount = 0.0f;   // kBack: cm (negative); kAim / kRestore: the heading to turn to, rad; kKnees: permille;
+                           // kInchworm: cycles
   };
+  static constexpr int kInchCycles = 4;   // owner (CP-R10): up to 4 cycles, about 24 cm
+  void set_knees(bool on) { knees_ = on; }
+  bool knees() const { return knees_; }
   bool active() const { return phase_ != Phase::kIdle; }
   int tries() const { return tries_; }
   StuckMove move() const { return move_; }
@@ -144,12 +151,27 @@ class Recovery {
       return make(Step::Kind::kGiveUp, 0.0f);
     }
     ++tries_;
+    if (knees_ && tries_ == 2) {                       // belly lift: knees up, then the usual try
+      phase_ = Phase::kKneesUp;
+      return make(Step::Kind::kKnees, 1000.0f);
+    }
+    if (knees_ && tries_ == 3) {                       // inchworm forward, then carry on
+      phase_ = Phase::kInch;
+      return make(Step::Kind::kInchworm, (float)kInchCycles);
+    }
     phase_ = Phase::kBack;
     return make(Step::Kind::kBack, -kRecoverBackCm);
   }
   // The step running now has finished (the back-off, the aim, the resumed move or the restore).
   Step done() {
     switch (phase_) {
+      case Phase::kKneesUp:
+        phase_ = Phase::kBack;
+        return make(Step::Kind::kBack, -kRecoverBackCm);
+      case Phase::kInch:
+        phase_ = move_ == StuckMove::kLine ? Phase::kLineRun : Phase::kResume;
+        line_s_ = 0.0f;
+        return make(Step::Kind::kResume, 0.0f);
       case Phase::kBack:
         if (move_ == StuckMove::kGo) {
           phase_ = Phase::kAim;
@@ -187,7 +209,7 @@ class Recovery {
   }
 
  private:
-  enum class Phase : uint8_t { kIdle, kBack, kAim, kResume, kRestore, kLineRun };
+  enum class Phase : uint8_t { kIdle, kBack, kAim, kResume, kRestore, kLineRun, kKneesUp, kInch };
   static Step make(Step::Kind k, float a) {
     Step s;
     s.kind = k;
@@ -203,6 +225,7 @@ class Recovery {
   StuckMove move_ = StuckMove::kGo;
   int tries_ = 0, freed_on_ = 0;
   float base_ = 0.0f, aim_ = 0.0f, line_s_ = 0.0f;
+  bool knees_ = false;
 };
 
 }  // namespace rover
