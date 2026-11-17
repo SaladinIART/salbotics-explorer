@@ -1842,3 +1842,206 @@ A light inspection crawler for steel walls:
 | CP-B6 | Crawler 2B manual chapter and FYP experiments | sonnet-5-5 medium | 70k |
 | CP-B7 | Magnetic-wheel two-segment crawler study (optional) | opus-5-5 high | 80k |
 | | **Total** | | **about 470k** |
+
+## Explorer 6 realism and manufacturability (drafted 2026-11-18, waiting for the owner's go)
+
+Owner (grill, 2026-11-18):
+- **Processes:** a **laser powder-bed metal printer on hand, SLM 280 class, AlSi10Mg** (build about 280 x 280 x 365 mm),
+  plus the laser-cut and bent sheet shop, FDM printing, CNC machining and off-the-shelf parts.
+- **Goals, in the owner's order: build detail first**; then wiring and covers; then printed part consolidation;
+  then shop drawings.
+- **Added by the owner:**
+  - the electronics boards and the batteries need a real placement;
+  - the robot is **assembled by hand**, so the critical parts must be located precisely ("fix and fit") while the
+    rest use oblong holes (a bigger tolerance).
+
+Rules for every CP:
+- One CP per run.
+- The 315-pose clash sweep, the masses and the flats are re-run after each CAD change.
+- Every number is labelled (Supplier-published for drawings of bought parts).
+
+**First pass: which joints must be located, and which may float** (CP-E3 checks and finishes this list):
+
+| Joint | Why it matters | Class |
+|---|---|---|
+| Rocker stub shaft in its block, the block on the tray wall | Both rocker axes, and so every wheel's height and the balance bar's geometry | Fix: reamed bores, a located block (dowel pins or a tab in a slot) |
+| Rear and front arm bearing seats on the shaft (the knee) | The knee turns on them; wobble here tilts the whole side | Fix: H7 seats, g6 shaft |
+| Bogie pivot (M8 bolt in two bearings) | Keeps the middle and front wheels parallel to the rear one | Fix: H7 seats |
+| Kingpin seats: corner head bearings and the knuckle bore | A vertical kingpin through the tyre's centre: steering zero and no scrub | Fix: one machined datum for both seats |
+| Motor face on the knuckle (the 12 mm boss) | Wheel toe and camber: a skewed wheel scrubs and fights the others | Fix: the boss in a fitted hole, the 6 screws in clearance |
+| Corner head to its arm | Puts the kingpin where the steering geometry expects it | Fix one hole (dowel or fitted bolt), slot the other |
+| Steering servo spline over the kingpin | Coaxial, or the servo binds | Float plus a jig: slotted servo-plate holes set with a centring pin, then tightened |
+| Angle sensor magnet over its AS5600 | The sensor needs the magnet centred (Supplier-published tolerance, checked in CP-E3) | Fix: a printed cap located on the shaft |
+| Knee actuator and damper pins | The lift and damper geometry; the parts' own eyes have play | Normal clearance holes |
+| Balance bar links | The ball-joint links are threaded and set by length | Float: adjust by the thread |
+| Deck on the tray lips | No geometry depends on it | Float: oblong holes |
+| Boards, packs and trays on standoffs | Only must not touch anything | Float: oblong holes |
+| Covers, fenders, bumpers, cable clips | Cosmetic and protective | Float: oblong holes or clips |
+
+Hand-assembly rules:
+- Each part is located by one round datum hole plus one slot, never by two tight holes.
+- Dowel pins where a part must come back to the same place after service.
+- Asymmetric hole patterns, so a left part cannot go on the right.
+- Every screw is reachable by hand with a hex key or spanner, in the assembly order.
+
+### CP-E1: Bought parts as their real shapes
+- Goal: replace the placeholder solids with the suppliers' drawn shapes.
+- Acceptance criteria:
+  - Pololu 37D motor with encoder (can, gearbox, output shaft and face holes, encoder cap and cable exit), the
+    Actuonix L16 (body, rod, clevis ends), the MG996R (body, ears, spline, cable), F688ZZ, the 130 mm crawler wheel
+    and its 12 mm hex hub, the AS5600 board, M3 rod ends, the oil damper; each from a published drawing
+    (Supplier-published) or marked Assumption where none is published.
+  - Clash sweep, masses, the CP-R1 / R2 sums re-run; any new clash fixed or reported.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E2: Electronics and battery layout
+- Goal: the boards and the packs placed for real, so they can be wired, cooled, charged and serviced.
+- Acceptance criteria:
+  - Real outlines and mounting holes:
+    - the drive board (from the KiCad PCB) and its four MDD3A modules;
+    - the ESP32-S3 carrier;
+    - the 6 V BEC, the fuse, the switches and the charge ports;
+    - the 3S2P motor pack and the 2S control pack as real 18650 holders.
+  - Placed for a low, centred mass, connectors reachable from above, heat from the MDD3A, cable entry, and the packs
+    removable or chargeable without taking the robot apart (the owner picks at the start of the CP).
+  - Clash sweep, masses and the centre of mass fed back into the sums.
+- Recommended model: opus-5-5 high
+- Token estimate: about 110k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E3: Datum and fit plan for hand assembly
+- Goal: decide, joint by joint, what is located precisely and what floats on oblong holes.
+- Acceptance criteria:
+  - Every joint in the CAD classed as fix or float, with its datum (round hole, slot, dowel, fitted boss) and why.
+  - The assembly order with the tool for each step, and access checked.
+  - Left / right parts made unmistakable.
+  - The slot lengths from the tolerance each float joint must take up.
+- Recommended model: opus-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E4: Every fastener
+- Goal: every bolt, nut, washer, standoff and pin drawn and listed, with the CP-E3 slots cut where joints float.
+- Acceptance criteria:
+  - ISO 4762 / 7380 / 4032 / 7089 / 6799 (e-clip) parts in every hole, with lengths from the stack and thread
+    engagement checked.
+  - Spanner and hex-key access checked for each joint.
+  - A hardware list (sizes, counts, stainless A2 where near the angle-sensor magnets); the BOM updated.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E5: Fits, tolerances and real bends
+- Goal: the CAD holds the fits a shop must make.
+- Acceptance criteria:
+  - Bearing seats H7 (reamed after laser cutting, or CNC bushings), shafts and pins g6, kingpins, clevis pins.
+  - Bend radii and bend reliefs in the CAD (not square), and the flat patterns regenerated.
+  - A tolerance stack for each running gap (the 0.8 mm flange gap, the 2 mm thrust washers): the worst case keeps
+    the gap.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E6: Wiring
+- Goal: every cable routed, with its length and plug.
+- Acceptance criteria:
+  - Each run drawn as a tube in the CAD: motors, servos, encoders, knee actuators, angle sensors, the link and
+    the packs.
+  - Service loops across every pivot sized for the full sweep (rocker +/-20, knee ends, bogie +/-55, steer
+    +/-60); clips and strain relief.
+  - Cable lengths and connectors listed; the clash sweep includes the cables.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 110k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E7: Covers, fenders and bumpers (FDM)
+- Goal: it looks and survives like a finished robot.
+- Acceptance criteria:
+  - Electronics lid, deck cover, fenders over the six wheels, front and rear bumpers, cable covers at the pivots:
+    all printable (overhangs under 45 deg, minimum wall 1.6 mm, fits the printer's bed).
+  - Clash sweep with the covers; mass and price.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E8: Printed consolidation study (AlSi10Mg)
+- Goal: decide which plate stacks become single printed parts.
+- Acceptance criteria:
+  - Candidates: the corner head + doubler + servo plate + standoffs, the knuckle, the knee hub with the front arm's
+    lever, the bogie hub with its damper lug.
+  - For each: part-count and mass saving, the loads (CP-R2 cases), the design-for-printing rules (minimum wall,
+    overhangs and supports, powder escape, 0.5 mm machining allowance on bores and faces), print time and cost per
+    part (labelled); a recommendation for the owner.
+- Recommended model: opus-5-5 high
+- Token estimate: about 90k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E9: Printed corner module CAD
+- Goal: the chosen corner parts drawn for printing.
+- Acceptance criteria:
+  - Printed head and knuckle (or what CP-E8 picks) with machining allowances, support-free where possible, in the
+    assembly.
+  - Clash sweep, masses, a stress check of the worst CP-R2 case (first-order hand sum; an FEA run if a free tool
+    is available).
+- Recommended model: opus-5-5 high
+- Token estimate: about 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E10: Printed knee and bogie nodes CAD
+- Goal: the knee hub and the bogie hub as printed nodes.
+- Acceptance criteria:
+  - As CP-E9, for the knee hub, the front arm's lever and the bogie hub.
+  - Clash sweep with the knee ends; the masses fed back into the sums.
+- Recommended model: opus-5-5 high
+- Token estimate: about 110k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E11: Shop drawings and print setups
+- Goal: files a shop or the printer operator can work from.
+- Acceptance criteria:
+  - 2D drawings (FreeCAD TechDraw, PDF) with dimensions, H7 / g6 callouts and finishes for the CNC parts.
+  - Print setup sheets (orientation, supports, layer, post-machining) for the AlSi10Mg parts.
+  - The quote pack and the order list updated.
+- Recommended model: sonnet-5-5 high
+- Token estimate: about 110k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-E12: Sums, manual and pages updated
+- Goal: everything downstream agrees with the new CAD.
+- Acceptance criteria:
+  - CP-R1 / R2 re-run with the final mass; the Explorer 6 manual, its pictures, the 3D page, the bench sheet and
+    the status page updated; all tests pass.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-E1 | Bought parts as their real shapes | opus-5-5 medium | 120k |
+| CP-E2 | Electronics and battery layout | opus-5-5 high | 110k |
+| CP-E3 | Datum and fit plan for hand assembly | opus-5-5 high | 90k |
+| CP-E4 | Every fastener (slots where joints float) | sonnet-5-5 high | 100k |
+| CP-E5 | Fits, tolerances and real bends | opus-5-5 medium | 90k |
+| CP-E6 | Wiring | opus-5-5 medium | 110k |
+| CP-E7 | Covers, fenders and bumpers (FDM) | sonnet-5-5 high | 90k |
+| CP-E8 | Printed consolidation study (AlSi10Mg) | opus-5-5 high | 90k |
+| CP-E9 | Printed corner module CAD | opus-5-5 high | 120k |
+| CP-E10 | Printed knee and bogie nodes CAD | opus-5-5 high | 110k |
+| CP-E11 | Shop drawings and print setups | sonnet-5-5 high | 110k |
+| CP-E12 | Sums, manual and pages updated | sonnet-5-5 medium | 70k |
+| | **Total** | | **about 1.21M** |
+
