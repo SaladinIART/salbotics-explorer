@@ -238,6 +238,11 @@ class Inchworm {
   float t_ = 0.0f;
 };
 
+// The motor pack is 3S on the six-wheel chassis; the brain's battery monitor has the kit's 2S thresholds (6.8 V
+// warning, 6.4 V cut-off: 3.4 / 3.2 V a cell). Judge the 3S pack per cell: its volts x 2/3.
+constexpr int kPackCells = 3;                     // Design (D-027): 3S2P motor pack
+inline float pack_as_2s(float pack_v) { return pack_v * 2.0f / kPackCells; }
+
 inline int16_t mps_to_rpm_x10(float mps) {
   return (int16_t)lroundf(mps * 60.0f / ((float)M_PI * kWheelD) * 10.0f);
 }

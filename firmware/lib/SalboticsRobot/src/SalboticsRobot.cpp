@@ -349,6 +349,10 @@ void r2_poll(uint32_t now) {
     link::Status st;
     link::unpack(g_r2_parser.payload(), &st);
     g_r2.status(st, now);
+    // the motor pack is on the drive board (its INA219): it gates the motors here as the carrier's does on the kit
+    g_power.ina_present = true;
+    g_mamps.update(st.pack_ma / 1000.0f);
+    g_power.motor = g_mbatt.update(r2::pack_as_2s(st.pack_mv / 1000.0f), now);
   }
   if (now - g_r2_config_ms >= kR2ConfigEveryMs) {
     g_r2_config_ms = now;
@@ -444,7 +448,7 @@ void print_status() {
                   g_slide.tripped() ? g_slide.why() : "holding");
   Serial.printf("control %.2f V (%s) | ", g_batt.volts(), batt_state_name(g_batt.state()));
   if (g_power.ina_present) {
-    Serial.printf("motors %.2f V %.2f A (%s) | counts", g_mbatt.volts(), g_mamps.value(),
+    Serial.printf("motors %.2f V %.2f A (%s) | counts", motor_volts(), g_mamps.value(),
                   g_power.ina_fault ? "monitor lost" : motor_state_name(g_mbatt.state()));
   } else {
     Serial.print("motors not measured | counts");
@@ -515,6 +519,7 @@ void ina_setup() {
 
 // Every scan: motor pack volts (after the shunt: 0 V with the motor switch off) and current.
 void ina_poll(uint32_t now) {
+  if (is_rover2()) return;             // six-wheel: the drive board reports the motor pack (r2_poll)
   if (!g_power.ina_present || g_power.ina_fault) return;
   uint8_t bus[2], sh[2];
   if (!i2c_read(kInaAddr, ina219::kRegBus, bus, 2) || !i2c_read(kInaAddr, ina219::kRegShunt, sh, 2)) {
@@ -540,7 +545,10 @@ bool wheels_moving(uint32_t now) {
 }
 
 // The motor PWM is scaled by the voltage of the pack that drives the motors
-float motor_volts() { return g_power.ina_present ? g_mbatt.volts() : g_batt.volts(); }
+float motor_volts() {
+  if (is_rover2() && g_r2.seen()) return g_r2.last().pack_mv / 1000.0f;   // the real 3S volts, not the per-cell 2S
+  return g_power.ina_present ? g_mbatt.volts() : g_batt.volts();
+}
 
 const char* motors_off_why() {
   static char why[96];
@@ -551,7 +559,7 @@ const char* motors_off_why() {
   } else if (g_power.ina_fault) {
     snprintf(why, sizeof why, "motor pack monitor (INA219, U3) not answering: check it, then restart");
   } else if (g_power.ina_present && g_power.control != BattState::kCutoff) {
-    snprintf(why, sizeof why, "motor pack %s (%.2f V)", motor_state_name(g_mbatt.state()), g_mbatt.volts());
+    snprintf(why, sizeof why, "motor pack %s (%.2f V)", motor_state_name(g_mbatt.state()), motor_volts());
   } else {
     snprintf(why, sizeof why, "control pack %s (%.2f V)", batt_state_name(g_batt.state()), g_batt.volts());
   }
@@ -1812,7 +1820,7 @@ void scan(uint32_t now, float dt_s) {
   const BattState mst = g_mbatt.state();
   if (g_power.ina_present && !g_power.ina_fault && (mst != g_last_mstate || !g_mbatt_reported)) {
     g_mbatt_reported = true;
-    Serial.printf("Motor pack: %s (%.2f V)\n", motor_state_name(mst), g_mbatt.volts());
+    Serial.printf("Motor pack: %s (%.2f V)\n", motor_state_name(mst), motor_volts());
     if (mst == BattState::kCutoff) beep(3, 150);
     g_last_mstate = mst;
   }

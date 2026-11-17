@@ -1550,8 +1550,8 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   CP-R12). `status`, the phone (`"r2"` in the telemetry, a chip with the bar / bogie angles and knees) and the log
   (3 angle columns; LogRow 72 bytes) show the linkage. 13 new host tests (`test_rover2` 10, chassis 1, console 1,
   web 1 updated); 276 firmware host tests pass; `pio run -e rover` builds (RAM 15.5 %, flash 16.9 %). Not checked
-  on hardware; the carrier still judges the motor pack by its own INA219 (absent on 2A: the control pack only;
-  the drive board reports pack low).
+  on hardware. (Fixed 2026-11-18: the brain now judges the 3S motor pack from the drive board's INA219,
+  per cell against the kit's 2S thresholds: cut-off 9.6 V, warning 10.2 V; `rover2.h` `pack_as_2s`, 1 test.)
 - Model used: opus-5-5
 
 ### CP-R10: Active lift and inchworm gait

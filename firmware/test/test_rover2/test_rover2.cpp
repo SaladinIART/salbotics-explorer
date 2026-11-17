@@ -195,9 +195,16 @@ void test_inchworm_brakes_one_end_while_the_other_rolls() {
   TEST_ASSERT_EQUAL_UINT16(0, o.drive.knee_target_pm[0]);
 }
 
+void test_three_cell_pack_judged_per_cell() {     // the 3S motor pack against the 2S thresholds
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, kBattCutoffV, pack_as_2s(9.6f));   // 3.2 V a cell
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, kBattWarnV, pack_as_2s(10.2f));    // 3.4 V a cell
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, kBattFullV, pack_as_2s(12.6f));    // 4.2 V a cell
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tightest_arc_from_the_lock);
+  RUN_TEST(test_three_cell_pack_judged_per_cell);
   RUN_TEST(test_straight_ahead);
   RUN_TEST(test_an_arc_turns_every_wheel_about_one_centre);
   RUN_TEST(test_a_too_tight_turn_is_clamped_to_the_lock);
