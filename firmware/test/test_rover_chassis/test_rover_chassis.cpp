@@ -57,6 +57,18 @@ void test_chassis_names_parse() {
   TEST_ASSERT_TRUE(parse_chassis("sixwheel", &t) && t == ChassisType::kRover2);   // CP-R9
 }
 
+void test_crawler_chassis_counts_and_speed() {    // CP-B3: N20 150:1, 7-pulse encoders, 60 mm wheels
+  set_chassis(ChassisType::kCrawler);
+  TEST_ASSERT_TRUE(is_crawler() && !is_rover2());
+  TEST_ASSERT_EQUAL_FLOAT(4200.0f, default_counts_per_rev());
+  const float top = max_wheel_rpm() / 60.0f * (float)M_PI * wheel_d_m();
+  TEST_ASSERT_FLOAT_WITHIN(0.02f, 0.32f, top);
+  ChassisType t;
+  TEST_ASSERT_TRUE(parse_chassis("crawler", &t) && t == ChassisType::kCrawler);
+  set_chassis(ChassisType::kStandard);
+  TEST_ASSERT_EQUAL_FLOAT(11.0f * 4.0f * 34.0f, default_counts_per_rev());   // the kit's motor is unchanged
+}
+
 void test_rover2_chassis_top_speed() {             // CP-R9: the virtual skid robot's volts give about 0.52 m/s
   set_chassis(ChassisType::kRover2);
   TEST_ASSERT_TRUE(is_rover2());
@@ -177,6 +189,7 @@ int main(int, char**) {
   RUN_TEST(test_offroad_chassis_changes_speed_and_counts);
   RUN_TEST(test_chassis_names_parse);
   RUN_TEST(test_rover2_chassis_top_speed);
+  RUN_TEST(test_crawler_chassis_counts_and_speed);
   RUN_TEST(test_tilt_guard_warns_and_stops);
   RUN_TEST(test_tilt_guard_ignores_a_bump_and_the_mounting);
   RUN_TEST(test_slip_between_partners_and_against_the_gyro);

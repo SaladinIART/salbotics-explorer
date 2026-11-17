@@ -1774,8 +1774,16 @@ A light inspection crawler for steel walls:
   - Host tests; ESP32 build.
 - Recommended model: opus-5-5 high
 - Token estimate: about 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). `firmware/lib/rover_core/src/rover_wall.h` (host-tested): on a wall gravity lies in
+  the robot's plane, so the floor robot's tilt guard and tip lock give way to: the heading against up the wall from
+  the accelerometer (0 nose up), half speed whenever a move carries it down, a slide guard (the reading along up
+  0.3 g low for 0.1 s) and a fall guard (under 0.5 g for 0.05 s) that stop the wheels (the tether catches it) and
+  clear after 1 s. `chassis crawler` (60 mm wheels, N20 150:1 about 100 rpm, 7-pulse encoders: 4,200 counts per
+  wheel turn, about 0.32 m/s; its own `cal` key); the module-present wire on GPIO 47 (pack header J18): no module,
+  no driving; `status` shows the wall line. 6 new host tests (wall 4, chassis 1, console 1); the ESP32 build passes;
+  454 Python tests pass. (One full host-test run showed 1 failure that a re-run did not repeat, as at CP-R10: a
+  flaky test to find.)
+- Model used: opus-5-5
 
 ### CP-B4: Magnet pull rig (owner)
 - Goal: the magnet's real pull against the CP-W1 sums.

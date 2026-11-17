@@ -81,7 +81,7 @@ inline const char* help_text() {
          "  watch                     status 5 times a second (again to turn off)\n"
          "  service                   service mode, robot on its stand: test, cal, motor, strim work\n"
          "  service off               back to manual: phones and programs may drive again\n"
-         "  chassis [std|offroad|sixwheel]  show or set the chassis (setting: service mode)\n"
+         "  chassis [std|offroad|sixwheel|crawler]  show or set the chassis (setting: service mode)\n"
          "  knee [0-1000|drive|up|down|hold]  six-wheel: knee target, permille of the stroke (500 = drive)\n"
          "  traction [on|off]         traction control: a spinning wheel is slowed to its partner's speed (saved)\n"
          "Forklift Auto job:\n"
@@ -275,7 +275,8 @@ inline Command parse_command(const char* line) {
     c.cmd = Cmd::kChassis;                                 // a: 0 show, 1 std, 2 offroad, 3 rover2
     ChassisType t;
     if (nt > 2 || (nt == 2 && !parse_chassis(tok[1], &t))) return bad();
-    c.a = nt == 1 ? 0.0f : (t == ChassisType::kOffroad ? 2.0f : (t == ChassisType::kRover2 ? 3.0f : 1.0f));
+    c.a = nt == 1 ? 0.0f : (t == ChassisType::kOffroad ? 2.0f : (t == ChassisType::kRover2 ? 3.0f :
+                            (t == ChassisType::kCrawler ? 4.0f : 1.0f)));
   } else if (!strcmp(w, "knee")) {
     c.cmd = Cmd::kKnee;                                    // a: -1 show, 0..1000 target, 65535 hold
     if (nt > 2) return bad();

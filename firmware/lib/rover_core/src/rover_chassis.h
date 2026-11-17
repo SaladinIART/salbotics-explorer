@@ -18,14 +18,15 @@
 
 namespace rover {
 
-enum class ChassisType : uint8_t { kStandard, kOffroad, kRover2 };
+enum class ChassisType : uint8_t { kStandard, kOffroad, kRover2, kCrawler };
 
 struct Chassis {
   ChassisType type;
   const char* name;
   float wheel_d_m;
   float motor_rpm_6v;     // no-load at 6 V
-  float gear_ratio;       // counts per wheel turn = 11 pulses x 4 edges x ratio
+  float gear_ratio;       // counts per wheel turn = pulses x 4 edges x ratio
+  float pulses = 11.0f;   // encoder pulses per motor turn (the kit motor 11; CP-B3: N20 encoders 7)
 };
 
 inline const Chassis& chassis_spec(ChassisType t) {
@@ -35,6 +36,10 @@ inline const Chassis& chassis_spec(ChassisType t) {
   // CP-R9 (D-027): rover 2A behind the drive board. Its "volts" are the virtual skid robot's: 12.5 rpm per volt
   // (Pololu 37D 70:1, 150 rpm at 12 V, Supplier-published) so 7.2 x 0.85 gives 76 rpm, 0.52 m/s on 130 mm wheels.
   static const Chassis kR2 = {ChassisType::kRover2, "sixwheel", 0.130f, 75.0f, 70.0f};
+  // CP-B3 (D-032): crawler 2B, four 60 mm wheels on N20 6 V 150:1 gearmotors (about 100 rpm, 7-pulse encoders:
+  // Assumption, typical listings; `cal` measures the counts).
+  static const Chassis kCr = {ChassisType::kCrawler, "crawler", 0.060f, 100.0f, 150.0f, 7.0f};
+  if (t == ChassisType::kCrawler) return kCr;
   return t == ChassisType::kOffroad ? kOff : (t == ChassisType::kRover2 ? kR2 : kStd);
 }
 
@@ -48,7 +53,8 @@ inline const Chassis*& active_chassis() {
 inline const Chassis& chassis() { return *detail::active_chassis(); }
 inline void set_chassis(ChassisType t) { detail::active_chassis() = &chassis_spec(t); }
 inline bool parse_chassis(const char* s, ChassisType* t) {
-  const ChassisType all[] = {ChassisType::kStandard, ChassisType::kOffroad, ChassisType::kRover2};
+  const ChassisType all[] = {ChassisType::kStandard, ChassisType::kOffroad, ChassisType::kRover2,
+                             ChassisType::kCrawler};
   for (ChassisType c : all) {
     const char* n = chassis_spec(c).name;
     int i = 0;
@@ -63,9 +69,10 @@ inline bool parse_chassis(const char* s, ChassisType* t) {
 
 inline float wheel_d_m() { return chassis().wheel_d_m; }
 inline bool is_rover2() { return chassis().type == ChassisType::kRover2; }
+inline bool is_crawler() { return chassis().type == ChassisType::kCrawler; }
 inline float rpm_per_volt() { return chassis().motor_rpm_6v / 6.0f; }
 inline float max_wheel_rpm() { return rpm_per_volt() * kMotorMaxVolts * kFloorSpeedFactor; }
-inline float default_counts_per_rev() { return 11.0f * 4.0f * chassis().gear_ratio; }
+inline float default_counts_per_rev() { return chassis().pulses * 4.0f * chassis().gear_ratio; }
 // The self-test's rpm window scales with the motor: unchanged for the standard chassis.
 inline float test_rpm_scale() { return rpm_per_volt() / kRpmPerVolt; }
 

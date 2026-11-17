@@ -46,6 +46,7 @@
 #include "rover_tof.h"
 #include "rover_web.h"
 #include "rover2.h"
+#include "rover_wall.h"
 #include "web_server.h"
 
 namespace {
@@ -147,6 +148,10 @@ uint8_t g_r2_faults_shown = 0;
 bool g_r2_link_shown = false;
 double g_r2_counts[kWheels] = {};       // the virtual skid robot's encoder totals
 uint32_t g_r2_config_ms = 0;
+// CP-B3: crawler 2B on a wall (chassis crawler)
+wall::Reading g_wall;
+wall::SlideGuard g_slide;
+bool g_module_ok = true;                // the adhesion module's present wire (GPIO 47, low = fitted)
 r2::Inchworm g_inch;                    // CP-R10: the inchworm crawl (recovery try 3)
 Pose g_inch_from;                       // where the crawl started
 uint16_t g_r2_wait_knee = link::kKneeHold;   // a recovery step waits for the knees to reach this
@@ -433,6 +438,10 @@ void r2_print_status() {
 
 void print_status() {
   r2_print_status();
+  if (is_crawler())                    // CP-B3
+    Serial.printf("crawler | %s, heading %.0f deg from up | module %s | %s\n",
+                  g_wall.on_wall ? "on the wall" : "not on a wall", g_wall.climb_deg, g_module_ok ? "fitted" : "MISSING",
+                  g_slide.tripped() ? g_slide.why() : "holding");
   Serial.printf("control %.2f V (%s) | ", g_batt.volts(), batt_state_name(g_batt.state()));
   if (g_power.ina_present) {
     Serial.printf("motors %.2f V %.2f A (%s) | counts", g_mbatt.volts(), g_mamps.value(),
@@ -517,7 +526,7 @@ void ina_poll(uint32_t now) {
   g_power.motor = g_mbatt.update(ina219::bus_volts(ina219::be16(bus)), now);
 }
 
-bool motors_ok() { return g_power.motors_allowed(); }
+bool motors_ok() { return g_power.motors_allowed() && (!is_crawler() || (g_module_ok && !g_slide.tripped())); }
 
 // CP-F5: anything turning or about to turn the wheels (the lift waits for this to be false). A wheel under
 // kStillRpm (the self-test's "not turning", 5 rpm) counts as standing.
@@ -535,7 +544,11 @@ float motor_volts() { return g_power.ina_present ? g_mbatt.volts() : g_batt.volt
 
 const char* motors_off_why() {
   static char why[96];
-  if (g_power.ina_fault) {
+  if (is_crawler() && !g_module_ok) {   // CP-B3
+    snprintf(why, sizeof why, "no adhesion module (its bay plug is not in): fit the magnet module first");
+  } else if (is_crawler() && g_slide.tripped()) {
+    snprintf(why, sizeof why, "it was %s on the wall: check the magnet and the wall, then wait 1 s", g_slide.why());
+  } else if (g_power.ina_fault) {
     snprintf(why, sizeof why, "motor pack monitor (INA219, U3) not answering: check it, then restart");
   } else if (g_power.ina_present && g_power.control != BattState::kCutoff) {
     snprintf(why, sizeof why, "motor pack %s (%.2f V)", motor_state_name(g_mbatt.state()), g_mbatt.volts());
@@ -629,7 +642,9 @@ bool imu_accel(float a[3]) {
   return true;
 }
 
-const char* cpr_key() { return chassis().type == ChassisType::kOffroad ? "cpr_o" : "cpr"; }   // one cal per chassis
+const char* cpr_key() {   // one cal per chassis (CP-B3: the crawler has its own)
+  return chassis().type == ChassisType::kOffroad ? "cpr_o" : (chassis().type == ChassisType::kCrawler ? "cpr_c" : "cpr");
+}
 
 bool imu_read(float* rate) {
   uint8_t b[2];
@@ -1099,7 +1114,19 @@ void handle_line(const char* line);
 void tilt_and_slip(uint32_t now, bool still, bool gyro_ok, float dt_s) {
   (void)now;
   float a[3];
-  if (g_imu_ok && imu_accel(a)) {
+  if (is_crawler()) {                  // CP-B3: on a wall the tilt guard and the tip lock give way to the wall guards
+    g_module_ok = digitalRead(wall::kModulePin) == LOW;
+    if (g_imu_ok && imu_accel(a)) {
+      g_wall = wall::read(a[0], a[1], a[2]);
+      const bool was = g_slide.tripped();
+      if (g_slide.update(g_wall, dt_s) && !was) {
+        char why[64];
+        snprintf(why, sizeof why, "Wall: %s! Wheels stopped; the tether holds it", g_slide.why());
+        all_stop(why);
+        beep(3, 150);
+      }
+    }
+  } else if (g_imu_ok && imu_accel(a)) {
     if (!g_tilt.level_known()) {
       if (still) g_tilt.learn_level(a[0], a[1], a[2]);  // "level" = gravity while standing after start-up
     } else {
@@ -1655,10 +1682,12 @@ void handle_line(const char* line) {
       break;
     case Cmd::kChassis:                  // CP-O3
       if (c.a > 0.0f) {
-        const ChassisType t = c.a > 2.5f ? ChassisType::kRover2
-                              : (c.a > 1.5f ? ChassisType::kOffroad : ChassisType::kStandard);
+        const ChassisType t = c.a > 3.5f ? ChassisType::kCrawler : (c.a > 2.5f ? ChassisType::kRover2
+                              : (c.a > 1.5f ? ChassisType::kOffroad : ChassisType::kStandard));
         set_chassis(t);
-        g_prefs.putUChar("chassis", t == ChassisType::kRover2 ? 3 : (t == ChassisType::kOffroad ? 2 : 1));
+        g_prefs.putUChar("chassis", t == ChassisType::kCrawler ? 4 : (t == ChassisType::kRover2 ? 3 :
+                                    (t == ChassisType::kOffroad ? 2 : 1)));
+        if (t == ChassisType::kCrawler) Serial.println("Crawler: restart to read the adhesion module plug (GPIO 47).");
         if (t == ChassisType::kRover2) Serial.println("Six-wheel: restart to open the drive board link on J18.");
         g_cpr = g_prefs.getFloat(cpr_key(), default_counts_per_rev());
         g_odo.reset(g_odo.pose());
@@ -2016,6 +2045,11 @@ void scan(uint32_t now, float dt_s) {
   }
 
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it
+  if (is_crawler() && g_wall.on_wall) {   // CP-B3: half speed whenever the move carries it down the wall
+    const float v = 0.25f * (volts[kFL] + volts[kRL] + volts[kFR] + volts[kRR]);
+    const float f = wall::down_cap(g_wall, v);
+    for (int w = 0; w < kWheels; ++w) volts[w] *= f;
+  }
   if (is_rover2()) {                   // CP-R9: one Drive frame to the drive board
     float out_v[kWheels];
     for (int w = 0; w < kWheels; ++w) out_v[w] = g_ramp[w].step(volts[w], dt_s);
@@ -2075,8 +2109,9 @@ void core_setup() {
   g_prefs.begin("rover", false);
   g_traction_on = g_prefs.getBool("traction", true);       // CP-T1
   {
-    const uint8_t ch = g_prefs.getUChar("chassis", 0);        // CP-O3; CP-R9: 3 = rover2
-    set_chassis(ch == 2 ? ChassisType::kOffroad : (ch == 3 ? ChassisType::kRover2 : ChassisType::kStandard));
+    const uint8_t ch = g_prefs.getUChar("chassis", 0);        // CP-O3; CP-R9: 3 = rover2; CP-B3: 4 = crawler
+    set_chassis(ch == 2 ? ChassisType::kOffroad : (ch == 3 ? ChassisType::kRover2 :
+                (ch == 4 ? ChassisType::kCrawler : ChassisType::kStandard)));
   }
   g_cpr = g_prefs.getFloat(cpr_key(), default_counts_per_rev());
   if (chassis().type != ChassisType::kStandard)
@@ -2099,6 +2134,7 @@ void core_setup() {
   steer_setup();
   g_recover.set_knees(is_rover2());    // CP-R10: lift and inchworm in the stuck recovery
   if (is_rover2()) r2_setup();         // CP-R9: GPIO 41 / 42 carry the link, so no forklift lift
+  else if (is_crawler()) pinMode(wall::kModulePin, INPUT_PULLUP);   // CP-B3: GPIO 47 = the module's present wire
   else lift_setup();
   {
     float trim[2];

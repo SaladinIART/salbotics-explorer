@@ -190,6 +190,7 @@ void test_knee_and_rover2_chassis_commands() {    // CP-R9
   TEST_ASSERT_EQUAL_FLOAT(0.0f, parse_command("knee down").a);
   TEST_ASSERT_EQUAL_FLOAT(-1.0f, parse_command("knee").a);
   TEST_ASSERT_TRUE(parse_command("knee 1200").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_EQUAL_FLOAT(4.0f, parse_command("chassis crawler").a);   // CP-B3
   c = parse_command("chassis sixwheel");
   TEST_ASSERT_TRUE(c.cmd == Cmd::kChassis);
   TEST_ASSERT_EQUAL_FLOAT(3.0f, c.a);
