@@ -33,7 +33,8 @@ void test_drive_round_trip_through_the_parser() {        // brain -> board
   for (int i = 0; i < kWheels6; ++i) d.wheel_rpm_x10[i] = (int16_t)(-1200 + 450 * i);
   d.steer_cdeg[0] = 2500;
   d.steer_cdeg[3] = -4500;
-  d.lift = -1;
+  d.knee_target_pm[0] = 250;
+  d.knee_target_pm[1] = kKneeDrive;
   d.flags = 2;
   d.seq = 200;
   uint8_t f[80];
@@ -45,7 +46,8 @@ void test_drive_round_trip_through_the_parser() {        // brain -> board
   unpack(p.payload(), &e);
   TEST_ASSERT_EQUAL_MEMORY(d.wheel_rpm_x10, e.wheel_rpm_x10, sizeof d.wheel_rpm_x10);
   TEST_ASSERT_EQUAL_MEMORY(d.steer_cdeg, e.steer_cdeg, sizeof d.steer_cdeg);
-  TEST_ASSERT_EQUAL_INT(-1, e.lift);
+  TEST_ASSERT_EQUAL_UINT16(250, e.knee_target_pm[0]);
+  TEST_ASSERT_EQUAL_UINT16(kKneeDrive, e.knee_target_pm[1]);
   TEST_ASSERT_EQUAL_INT(2, e.flags);
   TEST_ASSERT_EQUAL_INT(200, e.seq);
 }
@@ -59,7 +61,7 @@ void test_status_and_config_round_trip() {               // board -> brain, and 
   s.angle_cdeg[1] = -3520;
   s.pack_mv = 11850;
   s.pack_ma = -150;
-  s.faults = kCurrentLimit | kLiftLimit;
+  s.faults = kCurrentLimit | kKneeHome;
   s.seq = 7;
   uint8_t f[80];
   Parser p;
@@ -73,7 +75,7 @@ void test_status_and_config_round_trip() {               // board -> brain, and 
   TEST_ASSERT_EQUAL_INT(-3520, t.angle_cdeg[1]);
   TEST_ASSERT_EQUAL_INT(11850, t.pack_mv);
   TEST_ASSERT_EQUAL_INT(-150, t.pack_ma);
-  TEST_ASSERT_EQUAL_INT(kCurrentLimit | kLiftLimit, t.faults);
+  TEST_ASSERT_EQUAL_INT(kCurrentLimit | kKneeHome, t.faults);
   Config c;
   c.counts_per_rev = 4480;
   c.current_limit_ma = 2500;

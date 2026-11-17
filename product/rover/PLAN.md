@@ -1515,8 +1515,19 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Host tests; builds for the RP2040.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). Owner (grill): the link protocol carries **both knee targets and positions now**
+  (permille; 0xFFFF = hold), the PCB revision for the second knee channel and the pot ADC comes later; pico-sdk
+  (BSD-3; the RP2040 Arduino cores are LGPL), downloaded with the owner's yes (pico-sdk 2.1.1, CMake, Ninja).
+  `firmware/lib/rover_core/src/drive_core.h` (host-tested core: six feed-forward + PI speed loops with anti-windup
+  and the 3 A clamp, servos limp until the first frame and held on link loss, knees on today's PCB as one channel
+  with time-estimated position homed on the J22 switch, no motion until asked, a 1.3 x stroke time-out, AS5600
+  angles, pack low, the status); `firmware/drive_board/` (main.cpp: UART ring, own x4 PIO quadrature program
+  `quad4.pio` assembled by hand, 20 kHz PWM, PCA9685 / INA219 / TCA9548A / AS5600); `firmware/tools/
+  build_drive_board.py` builds it with CMake + Ninja + the PlatformIO ARM GCC and writes a UF2 (18.6 kB, no
+  warnings). Host tests: `test_drive_core` (11, against a motor model), `test_drive_quad` (4, a PIO interpreter),
+  `test_drive_link` updated; 264 firmware host tests and `test_drive_board_fw.py` (pins and addresses against
+  drive_board.json) pass. Not checked on hardware: motor and encoder directions, gains, servo scale, knee time.
+- Model used: opus-5-5
 
 ### CP-R9: Brain firmware: six wheels and corner steering
 - Goal: the brain drives 2A like the current robot.

@@ -1,0 +1,53 @@
+"""CP-R8: the drive board firmware's pins and I2C addresses (firmware/drive_board/main.cpp) match the board's pin
+map (product/rover/drive_board.json), and the build pieces are in place."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BOARD = json.loads((ROOT / "product" / "rover" / "drive_board.json").read_text(encoding="utf-8"))
+MAIN = (ROOT / "firmware" / "drive_board" / "main.cpp").read_text(encoding="utf-8")
+FW = ROOT / "firmware"
+
+
+def const(name):
+    m = re.search(rf"\b{name}\s*(?:\[[^\]]*\])?\s*=\s*\{{([^}}]*)\}}", MAIN) or re.search(rf"\b{name}\s*=\s*(\w+)", MAIN)
+    return [int(v, 0) for v in re.findall(r"0x[0-9A-Fa-f]+|\d+", m.group(1))]
+
+
+def pins(kind):
+    return [p for p in BOARD["pins"] if p["kind"] == kind]
+
+
+def test_encoder_and_pwm_pins_match_the_pin_map():
+    enc = {p["motor"]: [] for p in pins("encoder")}
+    for p in pins("encoder"):
+        enc[p["motor"]].append(p["gpio"])
+    assert const("kEncA") == [min(enc[m]) for m in range(6)]
+    pwm = {p["motor"]: [] for p in pins("pwm")}
+    for p in pins("pwm"):
+        pwm[p["motor"]].append(p["gpio"])
+    assert const("kPwmA") == [min(pwm[m]) for m in range(6)]
+    assert all(g % 2 == 0 for g in const("kPwmA"))              # channel A of a slice, B = A + 1
+
+
+def test_bus_switch_led_and_uart_pins():
+    g = {p["kind"]: p["gpio"] for p in BOARD["pins"] if p["kind"] not in ("encoder", "pwm")}
+    assert const("kSda") == [g["i2c1_sda"]] and const("kScl") == [g["i2c1_scl"]]
+    assert const("kKneeHome") == [g["input"]] and const("kLed") == [g["output"]]
+    assert const("kUartTx") == [g["uart0_tx"]] and const("kUartRx") == [g["uart0_rx"]]
+    assert BOARD["pwm_hz"] == const("kPwmHz")[0]
+
+
+def test_i2c_addresses_match():
+    addr = {d["part"].split()[0]: int(d["addr"], 16) for d in BOARD["i2c_devices"]}
+    assert const("kPca") == [addr["PCA9685"]] and const("kIna") == [addr["INA219"]]
+    assert const("kMux") == [addr["TCA9548A"]] and const("kAs5600") == [addr["AS5600"]]
+
+
+def test_build_pieces_and_host_tests_exist():
+    for p in ("drive_board/CMakeLists.txt", "drive_board/quad4.pio", "drive_board/quad4.pio.h", "drive_board/README.md",
+              "tools/build_drive_board.py", "lib/rover_core/src/drive_core.h", "test/test_drive_core/test_drive_core.cpp",
+              "test/test_drive_quad/test_drive_quad.cpp"):
+        assert (FW / p).exists(), p
+    assert "PICO_NO_PICOTOOL" in (FW / "drive_board" / "CMakeLists.txt").read_text(encoding="utf-8")

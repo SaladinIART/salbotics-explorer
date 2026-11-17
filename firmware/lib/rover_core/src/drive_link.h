@@ -1,12 +1,13 @@
 // Rover 2A drive link (CP-R4, D-027), host-testable: the ESP32-S3 brain <-> the 12 V drive board (RP2040).
-// The brain says what the wheels, steering and lift should do; the drive board closes the wheel speed loops,
+// The brain says what the wheels, steering and the two rocker knees should do; the drive board closes the wheel speed loops,
 // counts the encoders, reads the linkage angles and reports back. Both ends use this one header, so the frame
 // format cannot drift apart.
 //
 // Wire: UART 460800 baud 8N1, 3.3 V, 100 frames per second each way (Design).
 // Frame: 0xA5 0x5A | type | length | payload (length bytes, little-endian) | CRC-16/CCITT-FALSE over type..payload.
 // PLC view: like a fieldbus cyclic exchange (outputs one way, inputs back), with a watchdog on each end: no fresh
-// frame for 100 ms and the outputs go to their safe state (motors braked, lift stopped, servos held).
+// frame for 100 ms and the outputs go to their safe state (motors braked, knees stopped, servos held).
+// CP-R8 (D-029): the old lift byte became two knee targets, and the status carries the knee positions.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -25,15 +26,20 @@ constexpr int kMaxPayload = 64;
 
 enum class Type : uint8_t { kDrive = 1, kConfig = 2, kStatus = 0x81 };
 
+constexpr int kKnees = 2;                 // left, right rocker knee (D-029)
+constexpr uint16_t kKneeHold = 0xFFFF;    // knee target "hold where you are" (no motion; the default)
+constexpr uint16_t kKneeDrive = 500;      // mid-stroke: the CP-R6 geometry, where the rover drives (D-029)
+
 // Brain -> board, 100 Hz.
 struct Drive {
   int16_t wheel_rpm_x10[kWheels6] = {};   // target wheel speeds, 0.1 rpm (forward positive)
   int16_t steer_cdeg[kServos] = {};       // corner steering angles, 0.01 deg (+ = left)
-  int8_t lift = 0;                        // -1 down, 0 stop, +1 up
+  uint16_t knee_target_pm[kKnees] = {kKneeHold, kKneeHold};   // 0 = body fully down, 1000 = fully up (permille)
   uint8_t flags = 0;                      // bit0 brake (all wheels to 0 at once), bit1 servos limp
   uint8_t seq = 0;                        // echoed in the status
 };
-constexpr int kDriveLen = kWheels6 * 2 + kServos * 2 + 3;
+constexpr int kDriveLen = kWheels6 * 2 + kServos * 2 + kKnees * 2 + 2;
+constexpr uint8_t kFlagBrake = 1 << 0, kFlagServosLimp = 1 << 1;
 
 // Brain -> board when settings change (saved on the brain, sent at start and on change).
 struct Config {
@@ -41,8 +47,10 @@ struct Config {
   uint16_t kp_x1000 = 0, ki_x1000 = 0;    // speed PI gains
   uint16_t current_limit_ma = 3000;       // per motor (the MDD3A's continuous rating)
   uint16_t servo_us_centre[kServos] = {1500, 1500, 1500, 1500};
+  uint16_t knee_stroke_ms = 6250;         // full knee stroke time (L16: 50 mm at 8 mm/s, Supplier-published)
+  uint16_t angle_zero_raw[kAngles] = {2048, 2048, 2048};   // AS5600 raw reading (0-4095) at the rest pose
 };
-constexpr int kConfigLen = 2 * 4 + kServos * 2;
+constexpr int kConfigLen = 2 * 4 + kServos * 2 + 2 + kAngles * 2;
 
 // Board -> brain, 100 Hz.
 struct Status {
@@ -54,15 +62,18 @@ struct Status {
   int16_t pack_ma = 0;                    // motor pack current (INA219)
   uint8_t faults = 0;                     // Fault bits
   uint8_t seq = 0;                        // the last Drive seq received
+  uint16_t knee_pm[kKnees] = {};          // knee positions, permille (time estimates while kKneeEstimated)
 };
-constexpr int kStatusLen = kWheels6 * 4 + kWheels6 * 2 * 2 + kAngles * 2 + 2 + 2 + 2;
+constexpr int kStatusLen = kWheels6 * 4 + kWheels6 * 2 * 2 + kAngles * 2 + 2 + 2 + 2 + kKnees * 2;
 
 enum Fault : uint8_t {
   kLinkLost = 1 << 0,      // no Drive frame for kTimeoutMs: outputs safe
   kCurrentLimit = 1 << 1,  // a motor is being held to its current limit
-  kLiftLimit = 1 << 2,     // the lift's bottom switch is pressed
+  kKneeHome = 1 << 2,      // the knees' home switch (fully down end) is closed
   kAngleSensor = 1 << 3,   // an angle sensor did not answer
   kPackLow = 1 << 4,       // motor pack under its cut-off
+  kKneeEstimated = 1 << 5, // knee positions are time estimates (this board has no pot inputs; D-029, PCB rev later)
+  kKneeFault = 1 << 6,     // homing or a move took too long (stalled actuator or a broken switch): knees stopped
 };
 
 // ---------------------------------------------------------------- CRC and byte packing
@@ -98,7 +109,7 @@ inline int pack(const Drive& d, uint8_t* out) {
   Writer w{out};
   for (int i = 0; i < kWheels6; ++i) w.i16(d.wheel_rpm_x10[i]);
   for (int i = 0; i < kServos; ++i) w.i16(d.steer_cdeg[i]);
-  w.i8(d.lift);
+  for (int i = 0; i < kKnees; ++i) w.u16(d.knee_target_pm[i]);
   w.u8(d.flags);
   w.u8(d.seq);
   return w.n;
@@ -107,7 +118,7 @@ inline void unpack(const uint8_t* in, Drive* d) {
   Reader r{in};
   for (int i = 0; i < kWheels6; ++i) d->wheel_rpm_x10[i] = r.i16();
   for (int i = 0; i < kServos; ++i) d->steer_cdeg[i] = r.i16();
-  d->lift = r.i8();
+  for (int i = 0; i < kKnees; ++i) d->knee_target_pm[i] = r.u16();
   d->flags = r.u8();
   d->seq = r.u8();
 }
@@ -118,6 +129,8 @@ inline int pack(const Config& c, uint8_t* out) {
   w.u16(c.ki_x1000);
   w.u16(c.current_limit_ma);
   for (int i = 0; i < kServos; ++i) w.u16(c.servo_us_centre[i]);
+  w.u16(c.knee_stroke_ms);
+  for (int i = 0; i < kAngles; ++i) w.u16(c.angle_zero_raw[i]);
   return w.n;
 }
 inline void unpack(const uint8_t* in, Config* c) {
@@ -127,6 +140,8 @@ inline void unpack(const uint8_t* in, Config* c) {
   c->ki_x1000 = r.u16();
   c->current_limit_ma = r.u16();
   for (int i = 0; i < kServos; ++i) c->servo_us_centre[i] = r.u16();
+  c->knee_stroke_ms = r.u16();
+  for (int i = 0; i < kAngles; ++i) c->angle_zero_raw[i] = r.u16();
 }
 inline int pack(const Status& s, uint8_t* out) {
   Writer w{out};
@@ -138,6 +153,7 @@ inline int pack(const Status& s, uint8_t* out) {
   w.i16(s.pack_ma);
   w.u8(s.faults);
   w.u8(s.seq);
+  for (int i = 0; i < kKnees; ++i) w.u16(s.knee_pm[i]);
   return w.n;
 }
 inline void unpack(const uint8_t* in, Status* s) {
@@ -150,6 +166,7 @@ inline void unpack(const uint8_t* in, Status* s) {
   s->pack_ma = r.i16();
   s->faults = r.u8();
   s->seq = r.u8();
+  for (int i = 0; i < kKnees; ++i) s->knee_pm[i] = r.u16();
 }
 
 inline int expected_len(Type t) {
@@ -266,7 +283,7 @@ class Parser {
 };
 
 // ---------------------------------------------------------------- watchdog (both ends)
-// The drive board: no valid Drive frame for kTimeoutMs -> safe outputs (wheels braked, lift stopped, servos held)
+// The drive board: no valid Drive frame for kTimeoutMs -> safe outputs (wheels braked, knees stopped, servos held)
 // and kLinkLost set; the next valid frame clears it. The brain: no Status frame -> its all_stop.
 class Watchdog {
  public:

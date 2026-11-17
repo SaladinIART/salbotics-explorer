@@ -88,16 +88,18 @@ Frame: `0xA5 0x5A`, type, length, payload (little-endian), CRC-16/CCITT-FALSE ov
 
 | Type | Direction | Payload |
 |---|---|---|
-| Drive (1) | brain to board, 100 Hz | 6 wheel speed targets (0.1 rpm), 4 steering angles (0.01 deg), lift (-1 / 0 / +1), flags (brake, servos limp), a sequence number |
-| Config (2) | brain to board, at start and on change | counts per wheel turn (4480: 64 CPR x 70:1), speed PI gains, motor current limit, servo centres |
-| Status (0x81) | board to brain, 100 Hz | 6 encoder counts, 6 measured speeds, 6 estimated currents, 3 linkage angles, motor pack voltage and current, fault bits, the last sequence number |
+| Drive (1) | brain to board, 100 Hz | 6 wheel speed targets (0.1 rpm), 4 steering angles (0.01 deg), 2 knee targets (permille: 0 body down, 500 drive, 1000 up; 0xFFFF hold), flags (brake, servos limp), a sequence number |
+| Config (2) | brain to board, at start and on change | counts per wheel turn (4480: 64 CPR x 70:1), speed PI gains, motor current limit, servo centres, knee stroke time (6250 ms), the 3 angle sensors' rest readings |
+| Status (0x81) | board to brain, 100 Hz | 6 encoder counts, 6 measured speeds, 6 estimated currents, 3 linkage angles, motor pack voltage and current, fault bits, the last sequence number, 2 knee positions (permille) |
 
 Both frames together use under a quarter of the line. The receiver is a byte-by-byte state machine: it checks the
 type's length before collecting a payload and the CRC after; a broken frame is dropped and the bytes it had taken are
 searched again for a sync, so a frame cut short cannot swallow the next one (host test).
 
-Fault bits: kLinkLost (no Drive frame), kCurrentLimit (a motor held to its limit), kLiftLimit (the bottom switch),
-kAngleSensor (an AS5600 did not answer), kPackLow (motor pack under its cut-off).
+Fault bits: kLinkLost (no Drive frame), kCurrentLimit (a motor held to its limit), kKneeHome (the knees' home switch,
+fully down), kAngleSensor (an AS5600 did not answer), kPackLow (motor pack under its cut-off), kKneeEstimated (knee
+positions are time estimates: this PCB has no pot inputs), kKneeFault (homing or a move took too long; a "hold"
+target acknowledges it). CP-R8 (D-029) turned the old lift byte into the two knee targets.
 
 ## 6. Safety
 
@@ -119,3 +121,28 @@ would stall at 5.5 A (CP-R3). Reversing hard at speed is caught the same way. Th
 - CP-R8 (firmware): PIO quadrature counting, six speed PI loops at 100 Hz, `limit_volts` on every motor, the watchdog,
   the Status frame.
 - The brain (CP-R9) sends Drive and Config and watches Status with its own watchdog (all_stop on a lost link).
+
+## 8. Firmware (CP-R8)
+
+[`firmware/drive_board/`](../../firmware/drive_board/README.md) on the plain pico-sdk (BSD-3; the Arduino cores for the
+RP2040 are LGPL). The decisions are in the host-tested core
+[`drive_core.h`](../../firmware/lib/rover_core/src/drive_core.h); `main.cpp` only moves numbers to and from the pins.
+
+- **Encoders:** an own PIO program (`quad4.pio`, assembled by hand in `quad4.pio.h`): x4 counting from a 16-entry jump
+  table, one state machine per wheel (3 on PIO0, 3 on PIO1); it pushes the count every pass. Checked on a small
+  interpreter of the PIO instructions (`test_drive_quad`).
+- **Speed loops (100 Hz):** feed-forward from the motor's back-EMF constant plus a PI (Assumption gains 0.05 V/rpm and
+  0.5 V/rpm.s until the bench tunes them; the brain can send others in Config), anti-windup, then `limit_volts` (3 A),
+  then duty = volts / pack volts. Zero target and nearly stopped: both MDD3A inputs low (brake). The right-side
+  motors are mirrored: their counts and duties are negated in `main.cpp` (check on the bench).
+- **Servos:** 1500 us centre (Config trim) + 11.1 us per deg (Assumption), clamped to +/-60 deg; no pulse until the
+  first Drive frame and when the brain asks for limp; held where they were when the link is lost.
+- **Knees on this PCB:** both actuators on MDD3A 4 M1 (PCA9685 channels 4-5, on/off), so they follow the mean of the
+  two targets; no pot input, so the position is estimated from time (6.25 s full stroke) after homing down to the
+  switch on J22. Nothing moves until the brain sends a target (default hold), so power-up never drops the body. A
+  move or homing longer than 1.3 x the stroke time stops them with kKneeFault. A PCB revision adds M2 and an ADC
+  for the pots (D-029).
+- **Watchdog:** no Drive frame for 100 ms: wheels braked, knees stopped, servos held, kLinkLost.
+- **Build:** `python firmware/tools/build_drive_board.py` (CMake, Ninja, arm-none-eabi GCC; no pico host tools),
+  writes the .elf, .bin and a .uf2 (18.6 kB). Flash: hold BOOTSEL, press RESET, copy the .uf2.
+

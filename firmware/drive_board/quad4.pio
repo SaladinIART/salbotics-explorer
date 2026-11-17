@@ -1,0 +1,41 @@
+; Rover 2A drive board (CP-R8): x4 quadrature counter, one state machine per wheel encoder.
+; Own program (not copied): a 16-entry jump table at address 0 is indexed by (old B,A << 2 | new B,A); each entry
+; jumps to "no change", "decrement" or "increment". X holds the count (incremented by inverting, decrementing and
+; inverting back); every pass pushes X without blocking, so the RX FIFO always holds a recent count.
+; IN shifts left (no autopush), OUT shifts right (no autopull). in_base = encoder A, A+1 = encoder B.
+; Assembled by hand into quad4.pio.h (no pioasm needed in the build); test_drive_quad checks the table.
+.program quad4
+.origin 0
+    jmp sample      ; 0  00 -> 00
+    jmp increment   ; 1  00 -> 01
+    jmp decrement   ; 2  00 -> 10
+    jmp sample      ; 3  00 -> 11 (skipped a state)
+    jmp decrement   ; 4  01 -> 00
+    jmp sample      ; 5
+    jmp sample      ; 6
+    jmp increment   ; 7  01 -> 11
+    jmp increment   ; 8  10 -> 00
+    jmp sample      ; 9
+    jmp sample      ; 10
+    jmp decrement   ; 11 10 -> 11
+    jmp sample      ; 12
+    jmp decrement   ; 13 11 -> 01
+    jmp increment   ; 14 11 -> 10
+    jmp sample      ; 15
+public sample:
+    out y, 2        ; 16 y = the new state (low 2 bits of the saved index)
+    mov isr, x      ; 17
+    push noblock    ; 18 report the count
+    mov isr, y      ; 19 isr = old state
+    in pins, 2      ; 20 isr = old << 2 | new
+    mov osr, isr    ; 21 keep the index for "out y, 2"
+    mov pc, isr     ; 22 jump into the table
+decrement:
+    jmp x-- sample  ; 23
+    jmp sample      ; 24
+increment:
+    mov x, ~x       ; 25
+    jmp x-- inc2    ; 26
+inc2:
+    mov x, ~x       ; 27
+    jmp sample      ; 28

@@ -1,0 +1,259 @@
+// Rover 2A drive board firmware (CP-R8, D-027 / D-029): the RP2040 hardware layer around drive_core.h.
+// Pin map: product/rover/DRIVE_BOARD.md (drive_board.json). Build: firmware/drive_board/README.md (pico-sdk, BSD-3).
+//
+// Every 10 ms: read the six encoder counts (PIO), the knee home switch, three AS5600 (through the TCA9548A) and the
+// INA219; run Board::step(); write the twelve PWM lines and the PCA9685 (servos, knee motor); send a Status frame.
+// UART bytes are taken by an interrupt into a ring and parsed in the loop; a Drive frame feeds the watchdog.
+#include <initializer_list>
+#include <math.h>
+#include <stdio.h>
+
+#include "hardware/clocks.h"
+#include "hardware/gpio.h"
+#include "hardware/i2c.h"
+#include "hardware/irq.h"
+#include "hardware/pio.h"
+#include "hardware/pwm.h"
+#include "hardware/uart.h"
+#include "pico/stdlib.h"
+
+#include "drive_core.h"
+#include "quad4.pio.h"
+
+using namespace rover;
+
+namespace {
+
+// ---------------------------------------------------------------- pins and parts (DRIVE_BOARD.md)
+constexpr uint kUartTx = 0, kUartRx = 1;
+constexpr uint kEncA[drive::kWheels6] = {2, 4, 6, 8, 10, 12};        // RL, ML, FL, RR, MR, FR; B = A + 1
+constexpr uint kPwmA[drive::kWheels6] = {14, 16, 18, 20, 22, 24};    // B = A + 1, same PWM slice
+constexpr bool kRightSide[drive::kWheels6] = {false, false, false, true, true, true};   // Design: mirrored motors
+constexpr uint kSda = 26, kScl = 27, kKneeHome = 28, kLed = 29;
+constexpr uint32_t kPwmHz = 20000;                                  // the MDD3A's limit
+constexpr uint8_t kPca = 0x40, kIna = 0x41, kMux = 0x71, kAs5600 = 0x36;
+constexpr float kShuntOhm = 0.002f;                                 // CP-R5
+constexpr uint kI2cTimeoutUs = 2000;
+
+uart_inst_t* const kUart = uart0;
+i2c_inst_t* const kI2c = i2c1;
+
+// ---------------------------------------------------------------- UART receive ring
+volatile uint8_t g_ring[512];
+volatile uint16_t g_head = 0, g_tail = 0;
+
+void on_uart_rx() {
+  while (uart_is_readable(kUart)) {
+    const uint8_t b = (uint8_t)uart_getc(kUart);
+    const uint16_t n = (uint16_t)((g_head + 1) % sizeof g_ring);
+    if (n != g_tail) {
+      g_ring[g_head] = b;
+      g_head = n;
+    }
+  }
+}
+
+bool ring_pop(uint8_t* b) {
+  if (g_tail == g_head) return false;
+  *b = g_ring[g_tail];
+  g_tail = (uint16_t)((g_tail + 1) % sizeof g_ring);
+  return true;
+}
+
+// ---------------------------------------------------------------- encoders on PIO (3 state machines per block)
+PIO pio_of(int w) { return w < 3 ? pio0 : pio1; }
+uint sm_of(int w) { return (uint)(w % 3); }
+int32_t g_counts[drive::kWheels6] = {};
+
+void encoders_init() {
+  pio_program_t prog = {quad4::kProgram, (uint8_t)(sizeof quad4::kProgram / sizeof quad4::kProgram[0]), 0, 0};
+  for (PIO p : {pio0, pio1}) pio_add_program_at_offset(p, &prog, 0);
+  for (int w = 0; w < drive::kWheels6; ++w) {
+    PIO p = pio_of(w);
+    const uint sm = sm_of(w);
+    for (uint pin : {kEncA[w], kEncA[w] + 1}) {
+      gpio_init(pin);
+      gpio_set_dir(pin, GPIO_IN);
+      gpio_disable_pulls(pin);                                       // 10k / 15k dividers on the board
+    }
+    pio_sm_config c = pio_get_default_sm_config();
+    sm_config_set_wrap(&c, 0, quad4::kWrap);
+    sm_config_set_in_pins(&c, kEncA[w]);
+    sm_config_set_in_shift(&c, false, false, 32);                    // shift left, no autopush
+    sm_config_set_out_shift(&c, true, false, 32);                    // shift right, no autopull
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+    pio_sm_init(p, sm, quad4::kStart, &c);
+    pio_sm_set_enabled(p, sm, true);
+  }
+}
+
+void encoders_read() {
+  for (int w = 0; w < drive::kWheels6; ++w) {
+    PIO p = pio_of(w);
+    const uint sm = sm_of(w);
+    while (!pio_sm_is_rx_fifo_empty(p, sm)) g_counts[w] = (int32_t)pio_sm_get(p, sm);
+  }
+}
+
+// ---------------------------------------------------------------- motor PWM (sign-magnitude into the MDD3A)
+uint16_t g_wrap = 0;
+
+void pwm_init_all() {
+  g_wrap = (uint16_t)(clock_get_hz(clk_sys) / kPwmHz - 1);
+  for (int w = 0; w < drive::kWheels6; ++w) {
+    for (uint pin : {kPwmA[w], kPwmA[w] + 1}) gpio_set_function(pin, GPIO_FUNC_PWM);
+    const uint slice = pwm_gpio_to_slice_num(kPwmA[w]);
+    pwm_set_wrap(slice, g_wrap);
+    pwm_set_both_levels(slice, 0, 0);                                 // both low: braked
+    pwm_set_enabled(slice, true);
+  }
+}
+
+void pwm_write(int w, float duty) {
+  if (kRightSide[w]) duty = -duty;
+  if (duty > 1.0f) duty = 1.0f;
+  if (duty < -1.0f) duty = -1.0f;
+  const uint16_t lvl = (uint16_t)(fabsf(duty) * g_wrap);
+  const uint slice = pwm_gpio_to_slice_num(kPwmA[w]);
+  // kPwmA is an even GPIO, so it is channel A of its slice
+  pwm_set_both_levels(slice, duty > 0 ? lvl : 0, duty < 0 ? lvl : 0);
+}
+
+// ---------------------------------------------------------------- I2C parts
+bool i2c_wr(uint8_t addr, const uint8_t* d, size_t n) {
+  return i2c_write_timeout_us(kI2c, addr, d, n, false, kI2cTimeoutUs) == (int)n;
+}
+bool i2c_rd_reg(uint8_t addr, uint8_t reg, uint8_t* d, size_t n) {
+  if (i2c_write_timeout_us(kI2c, addr, &reg, 1, true, kI2cTimeoutUs) != 1) return false;
+  return i2c_read_timeout_us(kI2c, addr, d, n, false, kI2cTimeoutUs) == (int)n;
+}
+
+void pca_init() {
+  const uint8_t sleep[] = {0x00, 0x10};                               // MODE1: sleep, all-call off
+  const uint8_t pre[] = {0xFE, 121};                                 // 25 MHz / (4096 x 50 Hz) - 1
+  const uint8_t wake[] = {0x00, 0x20};                                // auto-increment, awake, all-call off
+  i2c_wr(kPca, sleep, 2);
+  i2c_wr(kPca, pre, 2);
+  i2c_wr(kPca, wake, 2);
+  sleep_ms(1);
+}
+
+// Channels 0-3 servo pulses (us, 0 = off), channels 4-5 the knee motor's MDD3A M1A / M1B (full on or full off).
+void pca_write(const uint16_t* servo_us, int8_t knee_dir) {
+  uint8_t b[1 + 6 * 4];
+  b[0] = 0x06;                                                        // LED0_ON_L, auto-increment
+  for (int ch = 0; ch < 6; ++ch) {
+    uint16_t on = 0, off = 0;
+    if (ch < 4) {
+      if (servo_us[ch] == 0) off = 0x1000;                            // full off
+      else off = (uint16_t)(servo_us[ch] * 4096u / 20000u);
+    } else {
+      const bool high = (ch == 4 && knee_dir > 0) || (ch == 5 && knee_dir < 0);
+      if (high) on = 0x1000;
+      else off = 0x1000;
+    }
+    b[1 + ch * 4] = on & 0xFF;
+    b[2 + ch * 4] = on >> 8;
+    b[3 + ch * 4] = off & 0xFF;
+    b[4 + ch * 4] = off >> 8;
+  }
+  i2c_wr(kPca, b, sizeof b);
+}
+
+void ina_read(float* v, float* a) {
+  uint8_t d[2];
+  if (i2c_rd_reg(kIna, 0x02, d, 2)) *v = ((uint16_t)(d[0] << 8 | d[1]) >> 3) * 0.004f;
+  if (i2c_rd_reg(kIna, 0x01, d, 2)) *a = (int16_t)(d[0] << 8 | d[1]) * 10e-6f / kShuntOhm;
+}
+
+bool as5600_read(int ch, uint16_t* raw) {
+  const uint8_t sel = (uint8_t)(1u << ch);
+  if (!i2c_wr(kMux, &sel, 1)) return false;
+  uint8_t d[2];
+  if (!i2c_rd_reg(kAs5600, 0x0C, d, 2)) return false;                // RAW ANGLE, 12 bits
+  *raw = (uint16_t)((d[0] & 0x0F) << 8 | d[1]);
+  return true;
+}
+
+// ---------------------------------------------------------------- link
+link::Parser g_parser;
+drive::Board g_board;
+
+void link_poll(uint32_t now_ms) {
+  uint8_t b;
+  while (ring_pop(&b)) {
+    if (!g_parser.feed(b)) continue;
+    if (g_parser.type() == link::Type::kDrive) {
+      link::Drive d;
+      link::unpack(g_parser.payload(), &d);
+      g_board.drive(d, now_ms);
+    } else if (g_parser.type() == link::Type::kConfig) {
+      link::Config c;
+      link::unpack(g_parser.payload(), &c);
+      g_board.config(c);
+    }
+  }
+}
+
+void link_send(const link::Status& s) {
+  uint8_t f[link::kMaxPayload + 6];
+  const int n = link::frame(link::Type::kStatus, s, f);
+  uart_write_blocking(kUart, f, (size_t)n);
+}
+
+}  // namespace
+
+int main() {
+  // outputs first: the PWM lines are pulled down on the board, so the MDD3A inputs stay low (braked) until here
+  pwm_init_all();
+  gpio_init(kLed);
+  gpio_set_dir(kLed, GPIO_OUT);
+  gpio_init(kKneeHome);
+  gpio_set_dir(kKneeHome, GPIO_IN);
+  gpio_pull_up(kKneeHome);
+
+  uart_init(kUart, link::kBaud);
+  gpio_set_function(kUartTx, GPIO_FUNC_UART);
+  gpio_set_function(kUartRx, GPIO_FUNC_UART);
+  uart_set_fifo_enabled(kUart, true);
+  irq_set_exclusive_handler(UART0_IRQ, on_uart_rx);
+  irq_set_enabled(UART0_IRQ, true);
+  uart_set_irq_enables(kUart, true, false);
+
+  i2c_init(kI2c, 400 * 1000);
+  gpio_set_function(kSda, GPIO_FUNC_I2C);
+  gpio_set_function(kScl, GPIO_FUNC_I2C);                             // pull-ups on the board
+  pca_init();
+  encoders_init();
+
+  g_board.config(link::Config());
+  uint64_t next = time_us_64();
+  uint32_t tick = 0;
+  float pack_v = 0.0f, pack_a = 0.0f;
+  while (true) {
+    const uint32_t now_ms = (uint32_t)(time_us_64() / 1000);
+    link_poll(now_ms);
+    if (time_us_64() < next) continue;
+    next += 10000;                                                    // 100 Hz
+
+    drive::Inputs in;
+    encoders_read();
+    for (int w = 0; w < drive::kWheels6; ++w) in.counts[w] = kRightSide[w] ? -g_counts[w] : g_counts[w];
+    for (int a = 0; a < drive::kAngles; ++a) in.angle_ok[a] = as5600_read(a, &in.angle_raw[a]);
+    ina_read(&pack_v, &pack_a);
+    in.pack_v = pack_v;
+    in.pack_a = pack_a;
+    in.knee_home = !gpio_get(kKneeHome);                              // closed switch pulls it low
+
+    const drive::Outputs o = g_board.step(in, now_ms, 1.0f / drive::kLoopHz);
+    for (int w = 0; w < drive::kWheels6; ++w) pwm_write(w, o.duty[w]);
+    pca_write(o.servo_us, o.knee_dir);
+    const link::Status s = g_board.status();
+    link_send(s);
+
+    // heartbeat: 1 Hz when all is well, 5 Hz with any fault other than the knee estimate flag
+    const bool fault = s.faults & ~link::kKneeEstimated & ~link::kKneeHome;
+    ++tick;
+    gpio_put(kLed, (tick / (fault ? 10 : 50)) & 1);
+  }
+}
