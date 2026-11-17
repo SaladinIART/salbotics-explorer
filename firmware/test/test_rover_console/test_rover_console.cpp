@@ -181,8 +181,23 @@ void test_wstep_command_for_the_fyp_step_test() {
   TEST_ASSERT_NOT_NULL(strstr(help_text(), "wstep <rpm> [ms]"));
 }
 
+void test_knee_and_rover2_chassis_commands() {    // CP-R9
+  Command c = parse_command("knee 500");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kKnee);
+  TEST_ASSERT_EQUAL_FLOAT(500.0f, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(65535.0f, parse_command("knee hold").a);
+  TEST_ASSERT_EQUAL_FLOAT(1000.0f, parse_command("knee up").a);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, parse_command("knee down").a);
+  TEST_ASSERT_EQUAL_FLOAT(-1.0f, parse_command("knee").a);
+  TEST_ASSERT_TRUE(parse_command("knee 1200").cmd == Cmd::kBadArgs);
+  c = parse_command("chassis sixwheel");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kChassis);
+  TEST_ASSERT_EQUAL_FLOAT(3.0f, c.a);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_knee_and_rover2_chassis_commands);
   RUN_TEST(test_empty_line_is_stop);
   RUN_TEST(test_drive_with_default_and_capped_time);
   RUN_TEST(test_drive_rejects_bad_numbers);

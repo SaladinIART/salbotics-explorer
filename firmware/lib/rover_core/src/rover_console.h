@@ -44,8 +44,9 @@ enum class Cmd : uint8_t {
   kServoTrim, // strim [us] [sign]     forklift steering: show or set the servo centre and direction (saved)
   kService,   // service [off]         service mode on the stand: self-test, cal, motor, strim (CP-F6)
   kJob,       // job [cm deg cm] | job pause|resume|stop|take   forklift Auto job (CP-F7)
-  kChassis,   // chassis [std|offroad]  wheels and gearbox (CP-O3; setting it: service mode, saved)
+  kChassis,   // chassis [std|offroad|sixwheel]  wheels and gearbox (CP-O3, CP-R9; setting it: service mode, saved)
   kTraction,  // traction [on|off]     traction control (CP-T1, saved; on at first start)
+  kKnee,      // knee [0-1000|drive|up|down|hold]   rover 2A knees, permille (CP-R9)
   kUnknown,
   kBadArgs,
 };
@@ -80,7 +81,8 @@ inline const char* help_text() {
          "  watch                     status 5 times a second (again to turn off)\n"
          "  service                   service mode, robot on its stand: test, cal, motor, strim work\n"
          "  service off               back to manual: phones and programs may drive again\n"
-         "  chassis [std|offroad]     show or set the wheels and gearbox (setting: service mode)\n"
+         "  chassis [std|offroad|sixwheel]  show or set the chassis (setting: service mode)\n"
+         "  knee [0-1000|drive|up|down|hold]  six-wheel: knee target, permille of the stroke (500 = drive)\n"
          "  traction [on|off]         traction control: a spinning wheel is slowed to its partner's speed (saved)\n"
          "Forklift Auto job:\n"
          "  job                       start the pick-and-drop job with the saved settings\n"
@@ -270,10 +272,21 @@ inline Command parse_command(const char* line) {
     if (nt > 2 || (nt == 2 && strcmp(tok[1], "on") && strcmp(tok[1], "off"))) return bad();
     c.a = nt == 1 ? 0.0f : (!strcmp(tok[1], "on") ? 1.0f : 2.0f);
   } else if (!strcmp(w, "chassis")) {
-    c.cmd = Cmd::kChassis;                                 // a: 0 show, 1 std, 2 offroad
+    c.cmd = Cmd::kChassis;                                 // a: 0 show, 1 std, 2 offroad, 3 rover2
     ChassisType t;
     if (nt > 2 || (nt == 2 && !parse_chassis(tok[1], &t))) return bad();
-    c.a = nt == 1 ? 0.0f : (t == ChassisType::kOffroad ? 2.0f : 1.0f);
+    c.a = nt == 1 ? 0.0f : (t == ChassisType::kOffroad ? 2.0f : (t == ChassisType::kRover2 ? 3.0f : 1.0f));
+  } else if (!strcmp(w, "knee")) {
+    c.cmd = Cmd::kKnee;                                    // a: -1 show, 0..1000 target, 65535 hold
+    if (nt > 2) return bad();
+    c.a = -1.0f;
+    if (nt == 2) {
+      if (!strcmp(tok[1], "hold")) c.a = 65535.0f;
+      else if (!strcmp(tok[1], "drive")) c.a = 500.0f;
+      else if (!strcmp(tok[1], "up")) c.a = 1000.0f;
+      else if (!strcmp(tok[1], "down")) c.a = 0.0f;
+      else if (!detail::parse_float(tok[1], &c.a) || c.a < 0.0f || c.a > 1000.0f) return bad();
+    }
   } else if (!strcmp(w, "job")) {
     c.cmd = Cmd::kJob;                                     // a: 0 start, 1 pause, 2 resume, 3 stop, 4 take over
     if (nt == 2) {

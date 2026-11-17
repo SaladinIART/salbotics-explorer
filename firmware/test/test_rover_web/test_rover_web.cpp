@@ -121,8 +121,17 @@ void test_telemetry_json() {
   telemetry_json(t, false, true, buf, sizeof buf);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"line\":-12.2"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"you\":0,\"taken\":1"));
-  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":null,\"bog\":null,\"opm\":\"manual\",\"job\":null,\"tilt\":null,\"slip\":0,\"chas\":\"std\",\"tst\":\"unknown\"}"));   // CP-F1, CP-F6
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":null,\"r2\":null,\"bog\":null,\"opm\":\"manual\",\"job\":null,\"tilt\":null,\"slip\":0,\"chas\":\"std\",\"tst\":\"unknown\"}"));   // CP-F1, CP-F6
   TEST_ASSERT_EQUAL_INT(0, telemetry_json(t, false, false, buf, 40));   // too small: refuses, no overflow
+  t.r2 = true;                                    // CP-R9: rover 2A linkage angles, knees, corners, faults
+  t.r2_link = true;
+  t.r2_ang[0] = 12.5f;
+  t.r2_ang[1] = -3.0f;
+  t.r2_knee[0] = t.r2_knee[1] = 500;
+  t.r2_corner[0] = 46.0f;
+  t.r2_faults = 0x20;
+  TEST_ASSERT_GREATER_THAN_INT(0, telemetry_json(t, false, true, buf, sizeof buf));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"r2\":{\"link\":1,\"ang\":[12.5,-3.0,0.0],\"knee\":[500,500],\"cor\":[46,0,0,0],\"df\":32}"));
 }
 
 void test_telemetry_json_forklift() {
@@ -237,23 +246,29 @@ void test_csv_log_keeps_the_newest_rows_in_order() {
   r.fork_mm = kNone;                             // CP-F1: no forklift pack: the 3 forklift columns stay empty
   r.load = -1;
   r.bogie_deg = kNone;
+  for (int k = 0; k < 3; ++k) r.r2_ang_cdeg[k] = INT16_MIN;   // CP-R9: not rover 2A: empty angle cells
   csv_row(r, line, sizeof line);
-  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,,,,manual,,0\n", line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,,,,manual,,0,,,\n", line);
   r.fork_mm = 78.0f;                             // forklift with the lasers: height, a box on the forks, bogie
   r.load = 1;
   r.bogie_deg = -90.0f;
   r.tilt_deg = 12.5f;
   r.slip = 3;
+  r.r2_ang_cdeg[0] = 1250;                       // CP-R9: rover 2A bar and bogie angles
+  r.r2_ang_cdeg[1] = -300;
+  r.r2_ang_cdeg[2] = 0;
   csv_row(r, line, sizeof line);
-  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,78.0,1,-90.0,manual,12.5,3\n", line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,0.42,8.05,78.0,1,-90.0,manual,12.5,3,"
+                           "12.5,-3.0,0.0\n", line);
   r.fork_mm = kNone;
   r.load = -1;
   r.bogie_deg = kNone;
   r.tilt_deg = kNone;
   r.slip = 0;
+  for (int k = 0; k < 3; ++k) r.r2_ang_cdeg[k] = INT16_MIN;
   r.motor_a = NAN;                               // no INA219: the current column stays empty
   csv_row(r, line, sizeof line);
-  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,,8.05,,,,manual,,0\n", line);
+  TEST_ASSERT_EQUAL_STRING("1.50,7.50,120,0,0,0,0.000,0.000,0.0,,0,0,300,move,,8.05,,,,manual,,0,,,\n", line);
   int commas = 0;
   for (const char* p = csv_header(); *p; ++p) commas += *p == ',';
   int row_commas = 0;
@@ -275,11 +290,12 @@ void test_csv_log_keeps_the_newest_rows_in_order() {
   w.tilt_deg = -179.9f;
   w.slip = 255;
   w.opm = 3;                                     // "taken over": the longest mode word
+  for (int k = 0; k < 3; ++k) w.r2_ang_cdeg[k] = -18000;      // CP-R9: rover 2A angles
   char wide[224];
   const int k = csv_row(w, wide, sizeof wide);
   TEST_ASSERT_GREATER_THAN_INT(0, k);
-  TEST_ASSERT_LESS_THAN_INT(200, k);
-  TEST_ASSERT_EQUAL_UINT(64, sizeof(LogRow));     // CP-O3: 6,000 rows = 384 KB in PSRAM, 1,200 = 77 KB in RAM
+  TEST_ASSERT_LESS_THAN_INT(224, k);
+  TEST_ASSERT_EQUAL_UINT(72, sizeof(LogRow));     // CP-R9: 6,000 rows = 432 KB in PSRAM, 1,200 = 86 KB in RAM
 }
 
 int main(int, char**) {

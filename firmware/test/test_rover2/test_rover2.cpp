@@ -1,0 +1,143 @@
+// CP-R9: rover 2A on the brain (rover2.h): twist -> six wheels and four corners, the tight-turn clamp, the spin,
+// the servo tracker, the measured twist, traction and the drive-link adapter.
+#include <math.h>
+#include <unity.h>
+
+#include "rover2.h"
+
+using namespace rover;
+using namespace rover::r2;
+
+void setUp() {}
+void tearDown() {}
+
+static float degf(float r) { return r * 180.0f / (float)M_PI; }
+
+void test_tightest_arc_from_the_lock() {
+  TEST_ASSERT_FLOAT_WITHIN(0.002f, 0.392f, min_radius());          // 0.242 + 0.260 / tan 60
+}
+
+void test_straight_ahead() {
+  const Cmd c = kinematics(0.4f, 0.0f);
+  for (int i = 0; i < kWheels6; ++i) TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.4f, c.wheel_mps[i]);
+  for (int s = 0; s < kServos; ++s) TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.0f, c.steer_rad[s]);
+  TEST_ASSERT_FALSE(c.clamped || c.spin || c.idle);
+}
+
+void test_an_arc_turns_every_wheel_about_one_centre() {
+  const float v = 0.5f, w = 0.5f, R = v / w;                       // 1 m left of the middle axle's centre
+  const Cmd c = kinematics(v, w);
+  for (int i = 0; i < kWheels6; ++i) {
+    const float a = kWheel[i].servo < 0 ? 0.0f : c.steer_rad[kWheel[i].servo];
+    const float dx = kWheel[i].x, dy = kWheel[i].y - R;            // from the centre to the wheel
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.0f, dx * cosf(a) + dy * sinf(a));   // heading square to the radius
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, w * sqrtf(dx * dx + dy * dy), fabsf(c.wheel_mps[i]));
+  }
+  TEST_ASSERT_TRUE(c.steer_rad[0] > c.steer_rad[1] && c.steer_rad[1] > 0.0f);   // inner front turns more
+  TEST_ASSERT_TRUE(c.steer_rad[2] < 0.0f);                          // rear corners turn the other way
+}
+
+void test_a_too_tight_turn_is_clamped_to_the_lock() {
+  const Cmd c = kinematics(0.2f, 2.0f);
+  TEST_ASSERT_TRUE(c.clamped);
+  float worst = 0.0f;
+  for (int s = 0; s < kServos; ++s) worst = fmaxf(worst, fabsf(c.steer_rad[s]));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, kLockRad, worst);
+  TEST_ASSERT_FALSE(kinematics(0.2f, 0.4f).clamped);
+}
+
+void test_turn_only_is_a_spin_on_the_spot() {
+  const Cmd c = kinematics(0.0f, 1.0f);
+  TEST_ASSERT_TRUE(c.spin && !c.clamped);
+  for (int s = 0; s < kServos; ++s) {
+    TEST_ASSERT_TRUE(fabsf(degf(c.steer_rad[s])) > 40.0f && fabsf(degf(c.steer_rad[s])) < 50.0f);
+  }
+  float v, w;
+  TEST_ASSERT_TRUE(measured_twist(c.wheel_mps, c.steer_rad, 0x3F, &v, &w));
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.0f, v);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 1.0f, w);
+  TEST_ASSERT_TRUE(kinematics(0.0f, 0.0f).idle);
+}
+
+void test_measured_twist_round_trip_and_without_a_wheel() {
+  const Cmd c = kinematics(-0.3f, 0.25f);
+  float v, w;
+  TEST_ASSERT_TRUE(measured_twist(c.wheel_mps, c.steer_rad, 0x3F, &v, &w));
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, -0.3f, v);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.25f, w);
+  TEST_ASSERT_TRUE(measured_twist(c.wheel_mps, c.steer_rad, 0x3F & ~(1u << 2), &v, &w));   // one wheel left out
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.25f, w);
+}
+
+void test_the_wheels_wait_while_the_corners_swing() {
+  SteerTracker t;
+  const Cmd spin = kinematics(0.0f, 1.0f);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, t.step(spin, 0.02f));              // corners 46 deg away: wheels stand
+  float f = 0.0f;
+  int n = 0;
+  while (f < 1.0f && n < 100) {
+    f = t.step(spin, 0.02f);
+    ++n;
+  }
+  TEST_ASSERT_TRUE(n * 0.02f < 0.25f);                             // about 0.16 s at 5 rad/s
+  const Cmd idle = kinematics(0.0f, 0.0f);
+  t.step(idle, 0.02f);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, spin.steer_rad[0], t.angle(0));   // idle: the corners hold
+}
+
+void test_traction_holds_back_a_spinning_wheel() {
+  const Cmd c = kinematics(0.3f, 0.0f);
+  float s[kWheels6], tgt[kWheels6];
+  for (int i = 0; i < kWheels6; ++i) s[i] = tgt[i] = 0.3f;
+  s[1] = 0.6f;                                                      // middle-left spins at twice the speed
+  const uint8_t held = traction(s, c.steer_rad, tgt);
+  TEST_ASSERT_EQUAL_HEX8(1u << 1, held);
+  TEST_ASSERT_TRUE(tgt[1] < 0.3f);
+  TEST_ASSERT_EQUAL_FLOAT(0.3f, tgt[0]);
+}
+
+void test_adapter_builds_the_drive_frame_and_reads_the_status() {
+  Rover2 r;
+  Rover2::Out o;
+  for (int i = 0; i < 20; ++i) o = r.step(0.3f, 0.3f, false, link::kKneeHold, true, 0.02f);
+  TEST_ASSERT_INT_WITHIN(2, mps_to_rpm_x10(0.3f), o.drive.wheel_rpm_x10[0]);
+  TEST_ASSERT_EQUAL_UINT16(link::kKneeHold, o.drive.knee_target_pm[1]);
+  TEST_ASSERT_FALSE(r.link_ok(100));                                // no status yet
+  link::Status s;
+  for (int i = 0; i < kWheels6; ++i) s.wheel_rpm_x10[i] = mps_to_rpm_x10(0.25f);
+  r.status(s, 100);
+  TEST_ASSERT_TRUE(r.link_ok(250) && !r.link_ok(301));
+  float l, rr;
+  r.virtual_wheels(&l, &rr);
+  TEST_ASSERT_FLOAT_WITHIN(0.002f, 0.25f, l);
+  TEST_ASSERT_FLOAT_WITHIN(0.002f, 0.25f, rr);
+  o = r.step(0.3f, 0.3f, true, 500, true, 0.02f);
+  TEST_ASSERT_EQUAL_INT16(0, o.drive.wheel_rpm_x10[3]);
+  TEST_ASSERT_EQUAL_UINT8(link::kFlagBrake, o.drive.flags);
+  TEST_ASSERT_EQUAL_UINT16(500, o.drive.knee_target_pm[0]);
+}
+
+void test_adapter_turn_from_the_virtual_skid_wheels() {
+  Rover2 r;
+  Rover2::Out o;
+  const float half = 0.5f * 0.4f * kTrackM * kSkidTrackFactor;      // w = 0.4 rad/s at v = 0.3 m/s
+  for (int i = 0; i < 30; ++i) o = r.step(0.3f - half, 0.3f + half, false, link::kKneeHold, false, 0.02f);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.3f, o.v);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.4f, o.w);
+  TEST_ASSERT_TRUE(o.drive.steer_cdeg[0] > 0);                      // front-left turns left
+}
+
+int main(int, char**) {
+  UNITY_BEGIN();
+  RUN_TEST(test_tightest_arc_from_the_lock);
+  RUN_TEST(test_straight_ahead);
+  RUN_TEST(test_an_arc_turns_every_wheel_about_one_centre);
+  RUN_TEST(test_a_too_tight_turn_is_clamped_to_the_lock);
+  RUN_TEST(test_turn_only_is_a_spin_on_the_spot);
+  RUN_TEST(test_measured_twist_round_trip_and_without_a_wheel);
+  RUN_TEST(test_the_wheels_wait_while_the_corners_swing);
+  RUN_TEST(test_traction_holds_back_a_spinning_wheel);
+  RUN_TEST(test_adapter_builds_the_drive_frame_and_reads_the_status);
+  RUN_TEST(test_adapter_turn_from_the_virtual_skid_wheels);
+  return UNITY_END();
+}

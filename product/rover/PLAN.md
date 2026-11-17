@@ -1536,8 +1536,23 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Host tests; ESP32 build.
 - Recommended model: opus-5-5 high
 - Token estimate: about 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). Owner (grill): moving, a turn tighter than the +/-60 deg lock allows is clamped to the
+  tightest arc (0.392 m to the middle axle's centre); a turn with no forward speed is a spin on the spot (about
+  46 deg). `firmware/lib/rover_core/src/rover2.h`: the brain keeps its whole 4-wheel world (go, turn, line, vel, rc,
+  jobs, recovery, tip lock, stuck signs) and drives 2A as a **virtual skid robot**: left / right -> twist -> six wheel
+  speeds and four corner angles (one formula for arcs and the spin: each wheel's velocity in the body frame, rolled
+  backwards rather than turned past 90 deg), a servo tracker that slows the wheels while a corner swings (5 rad/s
+  Assumption), the measured twist from the six wheels by least squares (odometry, the virtual wheels), traction on
+  the six real wheels (a wheel faster than the fitted twist by 15 % + 10 rpm gets its target lowered). The chassis
+  is called **`sixwheel`** in the console and on the phone (customer text never says rover); the link is UART1 on
+  the pack header J18 (GPIO 41 TX, 42 RX; so no forklift lift on 2A); `knee 0-1000|drive|up|down|hold`; a stop with
+  a reason holds the knees; no Status for 200 ms stops everything; the self-test refuses (drive board test at
+  CP-R12). `status`, the phone (`"r2"` in the telemetry, a chip with the bar / bogie angles and knees) and the log
+  (3 angle columns; LogRow 72 bytes) show the linkage. 13 new host tests (`test_rover2` 10, chassis 1, console 1,
+  web 1 updated); 276 firmware host tests pass; `pio run -e rover` builds (RAM 15.5 %, flash 16.9 %). Not checked
+  on hardware; the carrier still judges the motor pack by its own INA219 (absent on 2A: the control pack only;
+  the drive board reports pack low).
+- Model used: opus-5-5
 
 ### CP-R10: Active lift and inchworm gait
 - Goal: 2A frees itself where the current robot cannot.

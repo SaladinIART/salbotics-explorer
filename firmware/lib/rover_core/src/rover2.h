@@ -1,0 +1,242 @@
+// Rover 2A on the brain (CP-R9, D-027 .. D-029), host-testable: six wheels and four steered corners behind the drive
+// board link.
+//
+// The brain keeps its whole 4-wheel world (moves, line following, vel, rc, jobs, recovery, the stuck and tip guards)
+// and drives rover 2A as a "virtual skid robot": its left and right wheel commands become a body twist (forward
+// speed v, turn rate w), this file turns the twist into six wheel speeds and four corner steering angles for the
+// drive board, and turns the six measured wheel speeds back into the twist and the virtual left / right wheels the
+// rest of the brain reads. PLC view: an adapter block between the old axis interface and a new drive rack.
+//
+// Geometry (CAD, cad/rover/out/rover2_checks.json; frame x forward, y left, from the middle axle's centre):
+// corners at x +0.260 (front) and -0.230 m (rear), wheels at y +/-0.242 m (track 484 mm, D-029), 130 mm wheels.
+// The middle wheels do not steer, so every turn is about a point on the middle-axle line.
+// Owner (CP-R9): moving, a turn tighter than the corners' +/-60 deg lock allows is clamped to the tightest arc; a
+// turn with no forward speed is a spin on the spot (corners at about 46 deg).
+#pragma once
+#include <math.h>
+#include <stdint.h>
+
+#include "drive_link.h"
+#include "rover_config.h"
+
+namespace rover {
+namespace r2 {
+
+constexpr int kWheels6 = link::kWheels6;          // order: RL, ML, FL, RR, MR, FR (drive_link.h)
+constexpr int kServos = link::kServos;            // order: FL, FR, RL, RR
+constexpr float kFrontX = 0.260f;                 // Calculated (CP-R7 CAD): front axle ahead of the middle axle
+constexpr float kRearX = -0.230f;                 // Calculated (CP-R7 CAD)
+constexpr float kHalfTrack = 0.242f;              // Owner (D-029): 484 mm track
+constexpr float kWheelD = 0.130f;                 // Calculated (CP-R1): 130 mm crawler wheels
+constexpr float kLockRad = 60.0f * (float)M_PI / 180.0f;    // Owner (D-028)
+constexpr float kSpinBelowMps = 0.005f;           // Design: slower than this, a turn command is a spin on the spot
+constexpr float kServoRadS = 5.0f;                // Assumption: MG996R about 0.2 s per 60 deg at 6 V, loaded
+constexpr float kAlignFullRad = 5.0f * (float)M_PI / 180.0f;    // Design: wheels at full speed within 5 deg...
+constexpr float kAlignStopRad = 25.0f * (float)M_PI / 180.0f;   // ...and stopped while a corner is 25 deg off
+constexpr uint32_t kLinkLostMs = 200;             // Design: no Status for 200 ms = the drive board is gone
+
+struct WheelPos {
+  float x, y;
+  int servo;                                      // -1: a middle wheel (not steered)
+};
+constexpr WheelPos kWheel[kWheels6] = {
+    {kRearX, kHalfTrack, 2},  {0.0f, kHalfTrack, -1},  {kFrontX, kHalfTrack, 0},
+    {kRearX, -kHalfTrack, 3}, {0.0f, -kHalfTrack, -1}, {kFrontX, -kHalfTrack, 1},
+};
+
+// Tightest arc (radius from the turn centre to the middle axle's centre) the steering lock allows.
+inline float min_radius() {
+  return kHalfTrack + fmaxf(fabsf(kFrontX), fabsf(kRearX)) / tanf(kLockRad);
+}
+
+struct Cmd {
+  float wheel_mps[kWheels6] = {};                 // surface speed along each wheel's heading (forward positive)
+  float steer_rad[kServos] = {};                  // corner angles, + = left
+  bool clamped = false;                           // the turn was opened up to the tightest arc
+  bool spin = false;                              // turning on the spot
+  bool idle = true;                               // v = w = 0: the corners hold where they are
+};
+
+// Body twist (v at the middle axle's centre, w) -> wheels and corners.
+inline Cmd kinematics(float v, float w) {
+  Cmd c;
+  if (fabsf(v) < kSpinBelowMps) v = 0.0f;
+  if (v == 0.0f && fabsf(w) < 1e-4f) return c;
+  c.idle = false;
+  c.spin = v == 0.0f;
+  if (!c.spin && fabsf(w) * min_radius() > fabsf(v)) {
+    w = copysignf(fabsf(v) / min_radius(), w);
+    c.clamped = true;
+  }
+  for (int i = 0; i < kWheels6; ++i) {
+    const float vx = v - w * kWheel[i].y, vy = w * kWheel[i].x;   // that wheel's velocity in the body frame
+    float a = atan2f(vy, vx), s = sqrtf(vx * vx + vy * vy);
+    if (a > (float)M_PI_2) {                      // roll backwards rather than turn the wheel round
+      a -= (float)M_PI;
+      s = -s;
+    } else if (a < -(float)M_PI_2) {
+      a += (float)M_PI;
+      s = -s;
+    }
+    if (kWheel[i].servo < 0) {                    // middle wheels: along the body (vy is 0 there)
+      c.wheel_mps[i] = vx;
+      continue;
+    }
+    c.wheel_mps[i] = s;
+    c.steer_rad[kWheel[i].servo] = a;
+  }
+  return c;
+}
+
+// Where the corners are, estimated from the servo's turning speed, and how fast the wheels may run meanwhile.
+class SteerTracker {
+ public:
+  void reset() {
+    for (float& a : at_) a = 0.0f;
+  }
+  // target: wanted corner angles (ignored while idle: the corners hold). Returns the wheel speed factor 0..1.
+  float step(const Cmd& c, float dt) {
+    float worst = 0.0f;
+    for (int s = 0; s < kServos; ++s) {
+      if (!c.idle) tgt_[s] = c.steer_rad[s];
+      const float e = tgt_[s] - at_[s], step = kServoRadS * dt;
+      at_[s] += fabsf(e) <= step ? e : copysignf(step, e);
+      worst = fmaxf(worst, fabsf(tgt_[s] - at_[s]));
+    }
+    if (worst <= kAlignFullRad) return 1.0f;
+    if (worst >= kAlignStopRad) return 0.0f;
+    return (kAlignStopRad - worst) / (kAlignStopRad - kAlignFullRad);
+  }
+  float angle(int s) const { return at_[s]; }
+  float target(int s) const { return tgt_[s]; }
+
+ private:
+  float at_[kServos] = {}, tgt_[kServos] = {};
+};
+
+// Measured wheel surface speeds + corner angles -> the body twist, by least squares over the wheels in `use` (bit
+// per wheel). Each wheel sees s = v cos(a) + w (x sin(a) - y cos(a)).
+inline bool measured_twist(const float s[kWheels6], const float steer[kServos], uint8_t use, float* v, float* w) {
+  float aa = 0, ab = 0, bb = 0, as = 0, bs = 0;
+  int n = 0;
+  for (int i = 0; i < kWheels6; ++i) {
+    if (!(use & (1u << i))) continue;
+    const float a = kWheel[i].servo < 0 ? 0.0f : steer[kWheel[i].servo];
+    const float ca = cosf(a), sa = sinf(a);
+    const float k1 = ca, k2 = kWheel[i].x * sa - kWheel[i].y * ca;
+    aa += k1 * k1;
+    ab += k1 * k2;
+    bb += k2 * k2;
+    as += k1 * s[i];
+    bs += k2 * s[i];
+    ++n;
+  }
+  const float det = aa * bb - ab * ab;
+  if (n < 2 || fabsf(det) < 1e-6f) return false;
+  *v = (as * bb - bs * ab) / det;
+  *w = (aa * bs - ab * as) / det;
+  return true;
+}
+
+// Traction (CP-T1 on six wheels): a wheel turning faster than the fitted twist says it should (spinning, or in the
+// air) by more than the margin gets its target lowered to that speed plus the margin. Returns a bit mask.
+inline uint8_t traction(const float s[kWheels6], const float steer[kServos], float target[kWheels6]) {
+  float v, w;
+  if (!measured_twist(s, steer, 0x3F, &v, &w)) return 0;
+  const float min_mps = kTractionMinRpm / 60.0f * (float)M_PI * kWheelD;
+  uint8_t held = 0;
+  for (int i = 0; i < kWheels6; ++i) {
+    const float a = kWheel[i].servo < 0 ? 0.0f : steer[kWheel[i].servo];
+    const float p = v * cosf(a) + w * (kWheel[i].x * sinf(a) - kWheel[i].y * cosf(a));
+    const float allowed = fabsf(p) * (1.0f + kTractionMargin) + min_mps;
+    if (target[i] * s[i] > 0.0f && fabsf(s[i]) > allowed) {
+      target[i] *= allowed / fabsf(s[i]);
+      held |= (uint8_t)(1u << i);
+    }
+  }
+  return held;
+}
+
+inline int16_t mps_to_rpm_x10(float mps) {
+  return (int16_t)lroundf(mps * 60.0f / ((float)M_PI * kWheelD) * 10.0f);
+}
+inline float rpm_x10_to_mps(int16_t r) { return r / 10.0f / 60.0f * (float)M_PI * kWheelD; }
+inline int16_t rad_to_cdeg(float a) { return (int16_t)lroundf(a * 18000.0f / (float)M_PI); }
+
+// The brain's side of the drive board link: builds the Drive frame from the virtual skid robot's left / right wheel
+// speeds and reads the Status back into the twist and the virtual wheels. One per robot; call step() every scan.
+class Rover2 {
+ public:
+  struct Out {
+    link::Drive drive;
+    float v = 0, w = 0;                           // the twist sent (after the clamp and the alignment pause)
+    bool clamped = false, spin = false;
+    uint8_t traction = 0;                         // wheels held back this scan (bit per wheel, drive-link order)
+  };
+  // left / right: the virtual skid robot's wheel surface speeds (m/s); brake: all wheels to 0 at once.
+  Out step(float left, float right, bool brake, uint16_t knee_pm, bool traction_on, float dt) {
+    Out o;
+    const float v = 0.5f * (left + right), w = (right - left) / (kTrackM * kSkidTrackFactor);
+    const Cmd c = kinematics(v, w);
+    const float f = steer_.step(c, dt);
+    o.clamped = c.clamped;
+    o.spin = c.spin;
+    float tgt[kWheels6];
+    for (int i = 0; i < kWheels6; ++i) tgt[i] = brake ? 0.0f : c.wheel_mps[i] * f;
+    if (traction_on && !brake && have_status_) o.traction = traction(meas_, steer_now(), tgt);
+    for (int i = 0; i < kWheels6; ++i) o.drive.wheel_rpm_x10[i] = mps_to_rpm_x10(tgt[i]);
+    for (int s = 0; s < kServos; ++s) o.drive.steer_cdeg[s] = rad_to_cdeg(steer_.target(s));
+    o.drive.knee_target_pm[0] = o.drive.knee_target_pm[1] = knee_pm;
+    o.drive.flags = brake ? link::kFlagBrake : 0;
+    o.drive.seq = ++seq_;
+    o.v = c.idle ? 0.0f : v * f;
+    o.w = c.idle ? 0.0f : (c.clamped ? copysignf(fabsf(v) / min_radius(), w) : w) * f;
+    return o;
+  }
+
+  // A Status frame arrived.
+  void status(const link::Status& s, uint32_t now_ms) {
+    st_ = s;
+    have_status_ = true;
+    last_ms_ = now_ms;
+    for (int i = 0; i < kWheels6; ++i) meas_[i] = rpm_x10_to_mps(s.wheel_rpm_x10[i]);
+    float v = 0, w = 0;
+    if (measured_twist(meas_, steer_now(), 0x3F, &v, &w)) {
+      v_ = v;
+      w_ = w;
+    }
+  }
+  bool link_ok(uint32_t now_ms) const { return have_status_ && now_ms - last_ms_ <= kLinkLostMs; }
+  bool seen() const { return have_status_; }
+  const link::Status& last() const { return st_; }
+  float v() const { return v_; }                  // measured twist
+  float w() const { return w_; }
+  // The virtual skid robot's measured left / right wheel speeds (m/s) for the rest of the brain.
+  void virtual_wheels(float* left, float* right) const {
+    const float half = 0.5f * w_ * kTrackM * kSkidTrackFactor;
+    *left = v_ - half;
+    *right = v_ + half;
+  }
+  float corner_deg(int s) const { return steer_.angle(s) * 180.0f / (float)M_PI; }
+  void reset() {
+    steer_.reset();
+    v_ = w_ = 0.0f;
+  }
+
+ private:
+  const float* steer_now() const {
+    for (int s = 0; s < kServos; ++s) now_[s] = steer_.angle(s);
+    return now_;
+  }
+  SteerTracker steer_;
+  link::Status st_;
+  float meas_[kWheels6] = {};
+  mutable float now_[kServos] = {};
+  float v_ = 0.0f, w_ = 0.0f;
+  bool have_status_ = false;
+  uint32_t last_ms_ = 0;
+  uint8_t seq_ = 0;
+};
+
+}  // namespace r2
+}  // namespace rover

@@ -45,6 +45,7 @@
 #include "rover_lift.h"
 #include "rover_tof.h"
 #include "rover_web.h"
+#include "rover2.h"
 #include "web_server.h"
 
 namespace {
@@ -135,6 +136,17 @@ SlipDetector g_slip;                    // CP-O3: wheel slip warnings
 uint8_t g_slip_shown = 0;
 bool g_traction_on = true;              // CP-T1: traction control (prefs "traction")
 uint8_t g_traction_held = 0;            // wheels held back this scan
+// CP-R9: rover 2A behind the drive board (chassis rover2): the link on the pack header J18 (5 V, GND, GPIO 41 TX,
+// GPIO 42 RX; the forklift lift uses those pins, so rover 2A has no forklift).
+constexpr uint8_t kLinkTxPin = 41, kLinkRxPin = 42;
+constexpr uint32_t kR2ConfigEveryMs = 2000;   // Design: Config resent every 2 s (a drive board reset gets it back)
+r2::Rover2 g_r2;
+link::Parser g_r2_parser;
+uint16_t g_knee_pm = link::kKneeHold;   // knee target (hold: nothing moves); `knee` in the console
+uint8_t g_r2_faults_shown = 0;
+bool g_r2_link_shown = false;
+double g_r2_counts[kWheels] = {};       // the virtual skid robot's encoder totals
+uint32_t g_r2_config_ms = 0;
 TipLock g_tip;                          // CP-T1: tipped over (on its side or roof)
 StuckDetector g_stuck;                  // CP-T2: stuck detection...
 Recovery g_recover;                     // ...and the robot freeing itself
@@ -279,6 +291,7 @@ void all_stop(const char* why) {
   if (why) {                           // a stop with a reason (Enter, STOP, battery, obstacle...) stops the lift
     g_lift.stop();
     lift_write(0);
+    g_knee_pm = link::kKneeHold;       // CP-R9: and the rover 2A knees
   }
   if (why) note("STOP: %s", why);
   for (int w = 0; w < kWheels; ++w) {
@@ -301,7 +314,96 @@ void soft_stop() {
   for (int w = 0; w < kWheels; ++w) g_target_v[w] = 0.0f;
 }
 
+// ---------------------------------------------------------------- rover 2A (CP-R9)
+bool motors_ok();
+void r2_send_config() {
+  link::Config c;                       // defaults: 4480 counts per turn, the board's own gains, 3 A, 6.25 s knees
+  uint8_t f[link::kMaxPayload + 6];
+  const int n = link::frame(link::Type::kConfig, c, f);
+  Serial1.write(f, n);
+}
+
+void r2_setup() {
+  Serial1.begin(link::kBaud, SERIAL_8N1, kLinkRxPin, kLinkTxPin);
+  r2_send_config();
+  Serial.println("Six-wheel: drive board link on J18 (GPIO 41 TX, 42 RX, 460800 baud). Knees hold until `knee`.");
+}
+
+void r2_poll(uint32_t now) {
+  while (Serial1.available() > 0) {
+    if (!g_r2_parser.feed((uint8_t)Serial1.read())) continue;
+    if (g_r2_parser.type() != link::Type::kStatus) continue;
+    link::Status st;
+    link::unpack(g_r2_parser.payload(), &st);
+    g_r2.status(st, now);
+  }
+  if (now - g_r2_config_ms >= kR2ConfigEveryMs) {
+    g_r2_config_ms = now;
+    r2_send_config();
+  }
+  const bool ok = g_r2.link_ok(now);
+  if (ok != g_r2_link_shown) {
+    g_r2_link_shown = ok;
+    Serial.printf("Six-wheel: drive board %s.\n", ok ? "answering" : "NOT answering (check the J18 cable and its power)");
+    if (!ok) note("Drive board not answering");
+  }
+  const uint8_t f = ok ? g_r2.last().faults & ~link::kKneeEstimated : 0;
+  if (f != g_r2_faults_shown) {
+    const uint8_t on = f & ~g_r2_faults_shown;
+    g_r2_faults_shown = f;
+    if (on & link::kCurrentLimit) Serial.println("Six-wheel: a wheel is held to its 3 A limit (blocked or stalled).");
+    if (on & link::kAngleSensor) Serial.println("Six-wheel: an angle sensor does not answer (J19-J21).");
+    if (on & link::kPackLow) Serial.println("Six-wheel: motor pack low (drive board).");
+    if (on & link::kKneeFault) {
+      Serial.println("Six-wheel: knees stopped: a move took too long (stalled, or the home switch). `knee hold` clears.");
+      note("Knees stopped: check them, then knee hold");
+    }
+    if (on & link::kLinkLost) Serial.println("Six-wheel: the drive board lost our frames (watchdog).");
+  }
+}
+
+// The six measured wheels -> the virtual skid robot's four wheels (rpm and encoder totals) for the rest of the brain.
+void r2_virtual_encoders(float dt_s) {
+  float l = 0.0f, r = 0.0f;
+  if (g_r2.seen()) g_r2.virtual_wheels(&l, &r);
+  for (int w = 0; w < kWheels; ++w) {
+    const float mps = is_left(w) ? l : r;
+    g_rpm[w] = mps_to_rpm(mps);
+    g_r2_counts[w] += g_rpm[w] / 60.0 * g_cpr * dt_s;
+    g_counts[w] = (int32_t)llround(g_r2_counts[w]);
+  }
+}
+
+// The brain's (ramped) wheel volts -> a Drive frame.
+void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
+  const float k = max_wheel_mps() / kMotorMaxVolts;
+  const float left = 0.5f * (out_v[kFL] + out_v[kRL]) * k, right = 0.5f * (out_v[kFR] + out_v[kRR]) * k;
+  const bool brake = !motors_ok() || g_tip.tipped();
+  const r2::Rover2::Out o = g_r2.step(left, right, brake, g_knee_pm, g_traction_on, dt_s);
+  g_traction_held = o.traction;
+  uint8_t f[link::kMaxPayload + 6];
+  const int n = link::frame(link::Type::kDrive, o.drive, f);
+  Serial1.write(f, n);
+  if (!g_r2.link_ok(now) && (g_guard.allowed(now) || left != 0.0f || right != 0.0f))
+    all_stop("drive board not answering (six-wheel link, J18)");
+}
+
+void r2_print_status() {
+  if (!is_rover2()) return;
+  const link::Status& s = g_r2.last();
+  if (!g_r2.link_ok(millis())) {
+    Serial.println("six-wheel | drive board NOT answering");
+    return;
+  }
+  Serial.printf("six-wheel | bar %.1f, bogies L %.1f R %.1f deg | knees %u / %u permille%s | corners FL %.0f FR %.0f "
+                "RL %.0f RR %.0f deg | pack %.2f V %.2f A | faults 0x%02X\n", s.angle_cdeg[0] / 100.0f,
+                s.angle_cdeg[1] / 100.0f, s.angle_cdeg[2] / 100.0f, s.knee_pm[0], s.knee_pm[1],
+                s.faults & link::kKneeEstimated ? " (estimated)" : "", g_r2.corner_deg(0), g_r2.corner_deg(1),
+                g_r2.corner_deg(2), g_r2.corner_deg(3), s.pack_mv / 1000.0f, s.pack_ma / 1000.0f, s.faults);
+}
+
 void print_status() {
+  r2_print_status();
   Serial.printf("control %.2f V (%s) | ", g_batt.volts(), batt_state_name(g_batt.state()));
   if (g_power.ina_present) {
     Serial.printf("motors %.2f V %.2f A (%s) | counts", g_mbatt.volts(), g_mamps.value(),
@@ -1230,6 +1332,8 @@ LogRow current_row(uint32_t now) {
   r.opm = (uint8_t)g_modes.mode();
   r.slip = g_slip.mask();
   r.tilt_deg = g_tilt.level_known() ? g_tilt.angle_deg() : NAN;
+  for (int k = 0; k < 3; ++k)                     // CP-R9: rover 2A linkage angles
+    r.r2_ang_cdeg[k] = is_rover2() && g_r2.link_ok(now) ? g_r2.last().angle_cdeg[k] : INT16_MIN;
   return r;
 }
 
@@ -1288,6 +1392,15 @@ void telemetry(uint32_t now) {
   t.job_a = g_job_p.approach_cm;
   t.job_t = g_job_p.turn_deg;
   t.job_d = g_job_p.drop_cm;
+  t.r2 = is_rover2();                             // CP-R9
+  if (t.r2) {
+    const link::Status& s = g_r2.last();
+    t.r2_link = g_r2.link_ok(now);
+    for (int k = 0; k < 3; ++k) t.r2_ang[k] = s.angle_cdeg[k] / 100.0f;
+    for (int k = 0; k < 2; ++k) t.r2_knee[k] = s.knee_pm[k];
+    for (int k = 0; k < 4; ++k) t.r2_corner[k] = g_r2.corner_deg(k);
+    t.r2_faults = s.faults;
+  }
   t.bogie = g_steer_ok;
   t.bogie_deg = g_steer_ok ? deg(g_steer.angle()) : 0.0f;
   if (g_log && !web::log_paused()) {
@@ -1469,6 +1582,16 @@ void handle_line(const char* line) {
     case Cmd::kJob:
       job_command(c);
       break;
+    case Cmd::kKnee:                     // CP-R9
+      if (!is_rover2()) {
+        Serial.println("knee: six-wheel chassis only (chassis sixwheel).");
+        break;
+      }
+      if (c.a >= 0.0f) g_knee_pm = c.a > 1000.5f ? link::kKneeHold : (uint16_t)lroundf(c.a);
+      if (g_knee_pm == link::kKneeHold) Serial.println("Knees: hold (no motion).");
+      else Serial.printf("Knees: to %u permille (0 body down, 500 drive, 1000 up).\n", g_knee_pm);
+      r2_print_status();
+      break;
     case Cmd::kTraction:                 // CP-T1
       if (c.a > 0.0f) {
         g_traction_on = c.a < 1.5f;
@@ -1480,9 +1603,11 @@ void handle_line(const char* line) {
       break;
     case Cmd::kChassis:                  // CP-O3
       if (c.a > 0.0f) {
-        const ChassisType t = c.a > 1.5f ? ChassisType::kOffroad : ChassisType::kStandard;
+        const ChassisType t = c.a > 2.5f ? ChassisType::kRover2
+                              : (c.a > 1.5f ? ChassisType::kOffroad : ChassisType::kStandard);
         set_chassis(t);
-        g_prefs.putUChar("chassis", t == ChassisType::kOffroad ? 2 : 1);
+        g_prefs.putUChar("chassis", t == ChassisType::kRover2 ? 3 : (t == ChassisType::kOffroad ? 2 : 1));
+        if (t == ChassisType::kRover2) Serial.println("Six-wheel: restart to open the drive board link on J18.");
         g_cpr = g_prefs.getFloat(cpr_key(), default_counts_per_rev());
         g_odo.reset(g_odo.pose());
       }
@@ -1623,11 +1748,18 @@ void scan(uint32_t now, float dt_s) {
 
   // 2. Encoders
   bool still = !g_plan.active();
-  for (int w = 0; w < kWheels; ++w) {
-    g_counts[w] = read_encoder_raw(w) - g_offset[w];
-    g_rpm[w] = counts_to_rpm(g_counts[w] - g_prev[w], dt_s, g_cpr);
-    g_prev[w] = g_counts[w];
-    if (fabsf(g_rpm[w]) > 0.5f) still = false;
+  if (is_rover2()) {                   // CP-R9: the wheels come from the drive board
+    r2_poll(now);
+    r2_virtual_encoders(dt_s);
+    for (int w = 0; w < kWheels; ++w)
+      if (fabsf(g_rpm[w]) > 0.5f) still = false;
+  } else {
+    for (int w = 0; w < kWheels; ++w) {
+      g_counts[w] = read_encoder_raw(w) - g_offset[w];
+      g_rpm[w] = counts_to_rpm(g_counts[w] - g_prev[w], dt_s, g_cpr);
+      g_prev[w] = g_counts[w];
+      if (fabsf(g_rpm[w]) > 0.5f) still = false;
+    }
   }
   float raw = 0.0f;
   const bool gyro_ok = g_imu_ok && imu_read(&raw);
@@ -1637,6 +1769,10 @@ void scan(uint32_t now, float dt_s) {
 
   // 3. Self-test or manual drive
   float volts[kWheels] = {};
+  if (g_test_at && is_rover2()) {
+    g_test_at = 0;
+    Serial.println("Self-test: not on the six-wheel chassis yet (the drive board's wheel test comes with the bench build, CP-R12).");
+  }
   if (g_test_at && (int32_t)(now - g_test_at) >= 0) {
     g_test_at = 0;
     g_results_printed = 0;
@@ -1775,8 +1911,8 @@ void scan(uint32_t now, float dt_s) {
       g_lift.stop();
       lift_write(0);
     }
-  } else if (g_traction_on && !g_steer_ok && !g_test.running()) {
-    g_traction_held = traction_limit(g_rpm, volts);
+  } else if (g_traction_on && !g_steer_ok && !g_test.running() && !is_rover2()) {
+    g_traction_held = traction_limit(g_rpm, volts);   // (rover 2A: on its six real wheels, in r2_output)
   } else {
     g_traction_held = 0;
   }
@@ -1813,9 +1949,15 @@ void scan(uint32_t now, float dt_s) {
   }
 
   // 4. Outputs: soft start through the ramp; stops (all_stop) skip it
-  for (int w = 0; w < kWheels; ++w) {
-    const float v = g_ramp[w].step(volts[w], dt_s);
-    write_motor(w, volts_to_duty(v, motor_volts()));
+  if (is_rover2()) {                   // CP-R9: one Drive frame to the drive board
+    float out_v[kWheels];
+    for (int w = 0; w < kWheels; ++w) out_v[w] = g_ramp[w].step(volts[w], dt_s);
+    r2_output(out_v, dt_s, now);
+  } else {
+    for (int w = 0; w < kWheels; ++w) {
+      const float v = g_ramp[w].step(volts[w], dt_s);
+      write_motor(w, volts_to_duty(v, motor_volts()));
+    }
   }
   if (g_wstep) {   // wstep: one CSV row per scan (50 Hz) until the step ends
     Serial.printf("%lu,%.0f,%.1f,%.1f,%.1f,%.1f,%.2f\n", (unsigned long)(now - g_wstep_t0), g_wstep_rpm,
@@ -1865,7 +2007,10 @@ void core_setup() {
   analogSetPinAttenuation(kBatteryPin, ADC_11db);
   g_prefs.begin("rover", false);
   g_traction_on = g_prefs.getBool("traction", true);       // CP-T1
-  set_chassis(g_prefs.getUChar("chassis", 0) == 2 ? ChassisType::kOffroad : ChassisType::kStandard);   // CP-O3
+  {
+    const uint8_t ch = g_prefs.getUChar("chassis", 0);        // CP-O3; CP-R9: 3 = rover2
+    set_chassis(ch == 2 ? ChassisType::kOffroad : (ch == 3 ? ChassisType::kRover2 : ChassisType::kStandard));
+  }
   g_cpr = g_prefs.getFloat(cpr_key(), default_counts_per_rev());
   if (chassis().type != ChassisType::kStandard)
     Serial.printf("Chassis: %s (%.0f mm wheels, %.0f rpm gearbox, %.0f counts per wheel turn).\n", chassis().name,
@@ -1885,7 +2030,8 @@ void core_setup() {
   imu_setup();
   tof_setup();
   steer_setup();
-  lift_setup();
+  if (is_rover2()) r2_setup();         // CP-R9: GPIO 41 / 42 carry the link, so no forklift lift
+  else lift_setup();
   {
     float trim[2];
     if (g_prefs.getBytes("strim", trim, sizeof trim) == sizeof trim) {

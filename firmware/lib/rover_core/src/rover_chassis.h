@@ -2,7 +2,7 @@
 //
 // Chassis: the off-road pack changes the wheels (65 -> 100 mm) and the gearbox (JGA25-370 1:34, 170 rpm -> 1:78,
 // 77 rpm at 6 V, sim/offroad_check.py). Wheel size, speed per volt and counts per wheel turn come from the active
-// chassis, set with the console's `chassis std|offroad` in service mode and saved; everything that turns rpm into
+// chassis, set with the console's `chassis std|offroad|sixwheel` (sixwheel = rover 2A; customer text never says rover) in service mode and saved; everything that turns rpm into
 // m/s (speed loop, odometry, moves, telemetry) reads it here.
 // Tilt: the IMU's accelerometer. The gravity direction at rest after start-up is "level"; the tilt is the angle
 // from it, so the IMU may sit in any orientation. Warning at kTiltWarnDeg, stop at kTiltStopDeg (offroad_check.py:
@@ -18,7 +18,7 @@
 
 namespace rover {
 
-enum class ChassisType : uint8_t { kStandard, kOffroad };
+enum class ChassisType : uint8_t { kStandard, kOffroad, kRover2 };
 
 struct Chassis {
   ChassisType type;
@@ -32,7 +32,10 @@ inline const Chassis& chassis_spec(ChassisType t) {
   static const Chassis kStd = {ChassisType::kStandard, "std", kWheelDiameterM, kMotorRpmAt6V, 34.0f};
   static const Chassis kOff = {ChassisType::kOffroad, "offroad", kOffroadWheelDiameterM, kOffroadMotorRpmAt6V,
                                kOffroadGearRatio};
-  return t == ChassisType::kOffroad ? kOff : kStd;
+  // CP-R9 (D-027): rover 2A behind the drive board. Its "volts" are the virtual skid robot's: 12.5 rpm per volt
+  // (Pololu 37D 70:1, 150 rpm at 12 V, Supplier-published) so 7.2 x 0.85 gives 76 rpm, 0.52 m/s on 130 mm wheels.
+  static const Chassis kR2 = {ChassisType::kRover2, "sixwheel", 0.130f, 75.0f, 70.0f};
+  return t == ChassisType::kOffroad ? kOff : (t == ChassisType::kRover2 ? kR2 : kStd);
 }
 
 namespace detail {
@@ -45,7 +48,7 @@ inline const Chassis*& active_chassis() {
 inline const Chassis& chassis() { return *detail::active_chassis(); }
 inline void set_chassis(ChassisType t) { detail::active_chassis() = &chassis_spec(t); }
 inline bool parse_chassis(const char* s, ChassisType* t) {
-  const ChassisType all[] = {ChassisType::kStandard, ChassisType::kOffroad};
+  const ChassisType all[] = {ChassisType::kStandard, ChassisType::kOffroad, ChassisType::kRover2};
   for (ChassisType c : all) {
     const char* n = chassis_spec(c).name;
     int i = 0;
@@ -59,6 +62,7 @@ inline bool parse_chassis(const char* s, ChassisType* t) {
 }
 
 inline float wheel_d_m() { return chassis().wheel_d_m; }
+inline bool is_rover2() { return chassis().type == ChassisType::kRover2; }
 inline float rpm_per_volt() { return chassis().motor_rpm_6v / 6.0f; }
 inline float max_wheel_rpm() { return rpm_per_volt() * kMotorMaxVolts * kFloorSpeedFactor; }
 inline float default_counts_per_rev() { return 11.0f * 4.0f * chassis().gear_ratio; }
