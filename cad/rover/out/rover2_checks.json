@@ -1,0 +1,539 @@
+{
+ "inputs": {
+  "wheel_d_mm": {
+   "value": 130,
+   "source": "Calculated (CP-R1 layout)"
+  },
+  "wheel_w_mm": {
+   "value": 50.0,
+   "source": "Assumption (CP-R1): 130 mm crawler tyre about 50 mm wide"
+  },
+  "rear_to_middle_mm": {
+   "value": 230.0,
+   "source": "Calculated (CP-R1 layout)"
+  },
+  "middle_to_front_mm": {
+   "value": 260,
+   "source": "Calculated (CP-R1 layout)"
+  },
+  "bogie_pivot_z_mm": {
+   "value": 145.0,
+   "source": "Calculated (CP-R1 layout)"
+  },
+  "tray_floor_z_mm": {
+   "value": 165.0,
+   "source": "Calculated (CP-R1 layout)"
+  },
+  "rocker_pivot_above_floor_mm": {
+   "value": 30.0,
+   "source": "Design (CP-R1 / CP-R2)"
+  },
+  "track_mm": {
+   "value": 474.0,
+   "source": "Owner (D-028): 474 mm"
+  },
+  "body_len_frac": {
+   "value": 0.75,
+   "source": "Design (CP-R1): body 75 % of the axle length, centred"
+  },
+  "body_w_mm": {
+   "value": 200.0,
+   "source": "Design (CP-R1)"
+  },
+  "body_h_mm": {
+   "value": 80.0,
+   "source": "Design (CP-R1)"
+  },
+  "steel_t_mm": {
+   "value": 1.5,
+   "source": "Owner (D-028): 1.5 mm mild steel body"
+  },
+  "alu_t_mm": {
+   "value": 4.0,
+   "source": "Owner (D-027): 4 mm aluminium rockers and bogies"
+  },
+  "steel_density": {
+   "value": 7.85,
+   "source": "Supplier-published: 7.85 g/cm3"
+  },
+  "alu_density": {
+   "value": 2.7,
+   "source": "Supplier-published: 2.70 g/cm3"
+  },
+  "steel_bend_r_mm": {
+   "value": 1.5,
+   "source": "Assumption: inner bend radius = thickness for 1.5 mm mild steel (the shop's tooling)"
+  },
+  "steel_k": {
+   "value": 0.38,
+   "source": "Assumption: K factor as the kit's 2 mm steel (rover.json)"
+  },
+  "alu_bend_r_mm": {
+   "value": 4.0,
+   "source": "Assumption: 5052-H32 aluminium bends at an inner radius of 1 x thickness; 6061-T6 must not be bent: bent parts are 5052, flat parts may be either"
+  },
+  "alu_k": {
+   "value": 0.4,
+   "source": "Assumption: K factor for air-bent 4 mm 5052"
+  },
+  "hole_to_bend_rule": {
+   "value": "2 t + r",
+   "source": "Design (rover.json rule): hole edge at least 2 x thickness + bend radius from the bend tangent"
+  },
+  "hole_to_edge_rule": {
+   "value": "1 t cut, 2 t bent steel",
+   "source": "Design: hole edge at least 1 x thickness from a free edge on cut plates, 2 x on the bent steel (rover.json)"
+  },
+  "motor": {
+   "value": {
+    "d": 37.0,
+    "len": 70.0,
+    "shaft_offset": 7.0,
+    "shaft_d": 6.0,
+    "shaft_len": 22.0,
+    "boss_d": 12.0,
+    "face_holes": 6,
+    "face_circle_d": 31.0,
+    "mass_g": 210.0
+   },
+   "source": "Assumption: Pololu 37D 70:1 with encoder, '37Dx70L mm' (70 mm from the face incl. encoder), output 7 mm off the can's axis, 6 x M3 on a 31 mm circle; measure before cutting (rover2_bom.csv line 1)"
+  },
+  "wheel_mass_g": {
+   "value": 130.0,
+   "source": "Assumption (CP-R1)"
+  },
+  "hub_len_mm": {
+   "value": 30.0,
+   "source": "Assumption: 6 mm D to 12 mm hex hub adapter, motor face to wheel centre"
+  },
+  "servo": {
+   "value": {
+    "l": 40.7,
+    "w": 19.7,
+    "h": 37.0,
+    "ear_l": 54.0,
+    "ear_t": 2.5,
+    "ear_from_spline_face": 9.0,
+    "spline_off": 10.35,
+    "ear_hole_pitch": 49.5,
+    "mass_g": 55.0
+   },
+   "source": "Assumption: MG996R from typical drawings (body 40.7 x 19.7 mm, ears 54 mm, spline 10 mm off centre); mass Supplier-published 55 g"
+  },
+  "bearing": {
+   "value": {
+    "d": 8.0,
+    "D": 16.0,
+    "B": 5.0,
+    "fl_D": 18.0,
+    "fl_t": 1.1,
+    "mass_g": 4.0
+   },
+   "source": "Assumption: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (standard size; mass Assumption)"
+  },
+  "rod_end": {
+   "value": {
+    "ball_d": 8.0,
+    "mass_g": 4.0
+   },
+   "source": "Assumption: M3 ball-joint rod end (RC linkage size)"
+  },
+  "diff_stop_deg": {
+   "value": 20.0,
+   "source": "Design (CP-R2): each rocker +/-20 deg relative to the body"
+  },
+  "bogie_stop_deg": {
+   "value": 55.0,
+   "source": "Design (CP-R1 / CP-R2): bogie +/-55 deg relative to the rocker"
+  },
+  "steer_lock_deg": {
+   "value": 60.0,
+   "source": "Owner (D-028): +/-60 deg, turn on the spot"
+  },
+  "clear_min_mm": {
+   "value": 3.0,
+   "source": "Design: at least 3 mm between parts that move against each other"
+  },
+  "electronics": {
+   "value": {
+    "drive_board": [
+     170,
+     110,
+     20,
+     80.0
+    ],
+    "brain": [
+     100,
+     60,
+     20,
+     150.0
+    ],
+    "motor_pack": [
+     70,
+     56,
+     40,
+     330.0
+    ],
+    "control_pack": [
+     70,
+     40,
+     20,
+     130.0
+    ]
+   },
+   "source": "Design (CP-R5): drive board 170 x 110 mm; the other boxes' sizes Assumption; masses CP-R1 Assumptions"
+  },
+  "allowances_g": {
+   "value": {
+    "dampers": 80.0,
+    "belly lift": 180.0,
+    "angle sensors": 30.0,
+    "wiring": 200.0,
+    "fasteners": 250.0
+   },
+   "source": "Assumption (CP-R1): not drawn here (CP-R7 draws the dampers, lift and sensors)"
+  }
+ },
+ "layout_mm": {
+  "axles_x": {
+   "R": -240.0,
+   "M": -10.0,
+   "F": 250.0
+  },
+  "axle_z": 65.0,
+  "rocker_pivot": [
+   0.0,
+   112.0,
+   195.0
+  ],
+  "bogie_pivot": [
+   120.0,
+   126.0,
+   145.0
+  ],
+  "wheel_y": 237.0,
+  "body_x": [
+   -178.75,
+   188.75
+  ],
+  "body_half_width": 100.0,
+  "tray_floor_z": 165.0,
+  "deck_top_z": 246.5,
+  "overall_mm": [
+   620.0,
+   534.0,
+   281.5
+  ],
+  "spin_turn_angles_deg": {
+   "front": 46.5,
+   "rear": 45.4
+  }
+ },
+ "sweep": {
+  "poses": 105,
+  "rocker_deg": [
+   -20.0,
+   -10.0,
+   0.0,
+   10.0,
+   20.0
+  ],
+  "bogie_deg": [
+   -55.0,
+   -35.0,
+   -20.0,
+   0.0,
+   20.0,
+   35.0,
+   55.0
+  ],
+  "steer_deg": [
+   -60.0,
+   0.0,
+   60.0
+  ],
+  "clashing_poses": [],
+  "min_gaps_mm": {
+   "middle_motor_to_rocker": 17.0,
+   "front_wheel_to_middle_wheel": 142.1,
+   "rear_wheel_to_middle_wheel": 96.76,
+   "rocker_to_body": 12.0,
+   "bogie_to_body": 26.0,
+   "corner_parts_to_body": 72.23
+  }
+ },
+ "steer_sweep_min_gap_mm": {
+  "R": 6.0,
+  "F": 6.0
+ },
+ "static_gaps_mm": {
+  "thrust_washer_knuckle_to_head_doubler": 2.0,
+  "kingpin_nut_to_tyre": 4.0,
+  "knuckle_top_to_tyre": 5.0,
+  "motor_to_tyre": 9.0,
+  "middle_motor_inner_end_y": 133.0
+ },
+ "differential": {
+  "bar_yaw_at_stop_deg": -12.5,
+  "link_len_rest_mm": [
+   60.0,
+   60.0
+  ],
+  "link_len_at_stop_mm": [
+   60.2,
+   60.2
+  ],
+  "note": "Links are ball-jointed; the length change at the stop is taken up by setting the bar ends on the link length at rest (an approximate linkage, Calculated here)"
+ },
+ "mass": {
+  "cad_g": 8241.8,
+  "by_part_g": {
+   "bar_ball": 8.0,
+   "bearing_bogie_a": 8.0,
+   "bearing_bogie_b": 8.0,
+   "bearing_head_a": 24.0,
+   "bearing_head_b": 24.0,
+   "bearing_rocker_a": 8.0,
+   "bearing_rocker_b": 8.0,
+   "bogie": 250.3,
+   "bogie_bolt": 28.4,
+   "bogie_doubler": 22.3,
+   "brain": 150.0,
+   "control_pack": 130.0,
+   "deck": 801.1,
+   "diff_bar": 49.7,
+   "diff_bracket": 28.0,
+   "drive_board": 80.0,
+   "head": 575.2,
+   "head_doubler": 172.5,
+   "horn": 20.0,
+   "horn_ball": 8.0,
+   "hub": 74.8,
+   "kingpin": 71.0,
+   "kingpin_nut": 25.0,
+   "knuckle": 447.3,
+   "link": 3.5,
+   "motor": 1260.0,
+   "motor_pack": 330.0,
+   "motor_shaft": 24.0,
+   "rocker": 368.9,
+   "rocker_block": 130.6,
+   "rocker_doubler": 22.3,
+   "rocker_shaft": 25.3,
+   "servo": 220.0,
+   "servo_plate": 129.9,
+   "standoffs": 20.5,
+   "tray": 1848.7,
+   "wall_doubler": 56.6,
+   "wheel": 780.0
+  },
+  "com_cad_mm": [
+   0.8,
+   0.0,
+   158.3
+  ],
+  "allowances_g": {
+   "dampers": 80.0,
+   "belly lift": 180.0,
+   "angle sensors": 30.0,
+   "wiring": 200.0,
+   "fasteners": 250.0
+  },
+  "total_g": 8981.8,
+  "com_z_with_allowances_mm": 158.9,
+  "com_x_with_allowances_mm": 0.8,
+  "cp_r1_total_g": 8981.9,
+  "cp_r1_com_z_mm": 158.9
+ },
+ "flats": {
+  "wall_doubler": {
+   "material": "1.5 mm mild steel",
+   "qty_per_rover": 2,
+   "size_mm": [
+    50.0,
+    50.0
+   ],
+   "mass_g": 28.3,
+   "holes": 5,
+   "min_hole_to_edge_mm": 10.4,
+   "ok": true
+  },
+  "rocker_block": {
+   "material": "10.0 mm aluminium",
+   "qty_per_rover": 2,
+   "size_mm": [
+    50.0,
+    50.0
+   ],
+   "mass_g": 65.3,
+   "holes": 5,
+   "min_hole_to_edge_mm": 10.4,
+   "ok": true
+  },
+  "rocker": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 2,
+   "size_mm": [
+    400.0,
+    156.5
+   ],
+   "mass_g": 184.4,
+   "holes": 8,
+   "min_hole_to_edge_mm": 5.48,
+   "ok": true
+  },
+  "rocker_doubler": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 2,
+   "size_mm": [
+    40.0,
+    40.0
+   ],
+   "mass_g": 11.1,
+   "holes": 4,
+   "min_hole_to_edge_mm": 4.4,
+   "ok": true
+  },
+  "head_doubler": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 6,
+   "size_mm": [
+    56.0,
+    52.0
+   ],
+   "mass_g": 28.8,
+   "holes": 7,
+   "min_hole_to_edge_mm": 8.4,
+   "ok": true
+  },
+  "servo_plate": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 4,
+   "size_mm": [
+    76.0,
+    52.0
+   ],
+   "mass_g": 32.5,
+   "holes": 6,
+   "min_hole_to_edge_mm": 8.05,
+   "ok": true
+  },
+  "bogie": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 2,
+   "size_mm": [
+    300.0,
+    65.0
+   ],
+   "mass_g": 125.2,
+   "holes": 8,
+   "min_hole_to_edge_mm": 4.4,
+   "ok": true
+  },
+  "bogie_doubler": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 2,
+   "size_mm": [
+    40.0,
+    40.0
+   ],
+   "mass_g": 11.1,
+   "holes": 4,
+   "min_hole_to_edge_mm": 4.4,
+   "ok": true
+  },
+  "diff_bar": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "size_mm": [
+    20.0,
+    236.0
+   ],
+   "mass_g": 49.7,
+   "holes": 3,
+   "min_hole_to_edge_mm": 7.9,
+   "ok": true
+  },
+  "tray": {
+   "material": "1.5 mm mild steel",
+   "qty_per_rover": 1,
+   "flat_mm": [
+    522.0,
+    385.0
+   ],
+   "mass_g": 1822.3,
+   "holes": 34,
+   "min_hole_to_bend_mm": 5.4,
+   "min_hole_to_edge_mm": 6.4,
+   "bend_allowance_mm": 3.25,
+   "ok": true,
+   "cad_mass_g": 1848.7,
+   "flat_vs_cad": -0.014
+  },
+  "deck": {
+   "material": "1.5 mm mild steel",
+   "qty_per_rover": 1,
+   "flat_mm": [
+    367.5,
+    222.5
+   ],
+   "mass_g": 790.3,
+   "holes": 32,
+   "min_hole_to_bend_mm": 7.4,
+   "bend_allowance_mm": 3.25,
+   "ok": true,
+   "cad_mass_g": 801.1,
+   "flat_vs_cad": -0.013
+  },
+  "head_rocker": {
+   "material": "4 mm aluminium 5052",
+   "qty_per_rover": 2,
+   "flat_mm": [
+    195.8,
+    56.0
+   ],
+   "mass_g": 97.1,
+   "window_to_bend_mm": 12.0,
+   "holes": 9,
+   "min_hole_to_bend_mm": 20.4,
+   "min_hole_to_edge_mm": 8.4,
+   "ok": true
+  },
+  "head_bogie": {
+   "material": "4 mm aluminium 5052",
+   "qty_per_rover": 4,
+   "flat_mm": [
+    181.8,
+    56.0
+   ],
+   "mass_g": 92.3,
+   "window_to_bend_mm": 12.0,
+   "holes": 9,
+   "min_hole_to_bend_mm": 12.4,
+   "min_hole_to_edge_mm": 8.4,
+   "ok": true
+  },
+  "knuckle": {
+   "material": "4 mm aluminium 5052",
+   "qty_per_rover": 6,
+   "flat_mm": [
+    148.8,
+    50.0
+   ],
+   "mass_g": 72.3,
+   "holes": 10,
+   "min_hole_to_bend_mm": 22.0,
+   "min_hole_to_edge_mm": 8.4,
+   "ok": true
+  }
+ },
+ "checks": {
+  "no_clash_over_travel": true,
+  "clearances_ok": true,
+  "static_ok": true,
+  "middle_motor_outside_rocker": true,
+  "flats_ok": true,
+  "flat_mass_within_3pct": true
+ },
+ "all_ok": true
+}

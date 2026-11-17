@@ -1462,8 +1462,31 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Clash checks across the linkage range and full steering lock; masses and centre of mass; flat patterns for the steel and aluminium plates.
 - Recommended model: opus-5-5 high
 - Token estimate: about 150k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-17).
+  - **Owner decisions (grill, D-028):**
+    - 1.5 mm body steel.
+    - Rocker stub shafts in bolted blocks.
+    - Differential bar over the deck.
+    - Corners +/-60 deg.
+    - **Track widened 340 to 474 mm.** Drawing it showed the 70 mm motors, inboard of their wheels, reached under
+      the body and into the rocker plates: a middle motor hit the tray at about 25 deg of bogie swing and the rocker
+      hub at 29 deg. Rover now 620 x 534 mm.
+  - **`cad/rover/build_rover2.py` (FreeCAD):**
+    - 1.5 mm steel tray (lips, side windows) and flanged deck.
+    - 4 mm aluminium rockers (horn to the differential) and bogies on F688 pairs in plate + doubler hubs.
+    - Differential bar on a deck bolt with ball-jointed links.
+    - Six identical corners: bent 5052 head and knuckle, a vertical 8 mm kingpin through the tyre's centre, the
+      motor on the knuckle. MG996R turned over on the 4 corners; the middle 2 are locked by 2 M3 bolts.
+  - **Clash checks:** 105 poses (rocker +/-20, bogie +/-55, steer +/-60), no clash; closest moving gap 6 mm;
+    spin turn needs 46.5 deg.
+  - **Flats:** 14 flat patterns (`cad/rover/out/quote2/`) keep the hole and bend rules.
+  - **Mass:** **8.98 kg** with CP-R1's allowances, against CP-R1's 7.08 kg (the corners were about 1.4 kg, not
+    240 g). CoM 0.8 mm ahead of the rocker pivots, 159 mm up.
+  - **Fed back into CP-R1 / R2:** motor needs 13.4 kg.cm stall (x1.87 on the Pololu 70:1); run time 7.1 h;
+    tipping 56 deg; every owner case still keeps every wheel loaded.
+  - BOM bearings line now 20 F688 (price re-check at CP-R11).
+  - 8 tests; 395 Python tests pass.
+- Model used: opus-5-5 (over its estimate: about 200k with the grill and the two layout re-runs)
 
 ### CP-R7: 2A CAD: dampers, belly lift, angle sensors
 - Goal: the rest of the mechanism drawn and checked.

@@ -126,3 +126,55 @@ shapes `sim/righting_check.py` found: a 1.5 mm polycarbonate "turtle shell" and 
 on flat-bar struts. It checks the masses and that nothing overlaps `out/offroad.step` (`out/shell_checks.json`,
 `out/shell.step`). Not on the quote pack; the owner decides (`product/rover/study/SELF_RIGHTING.md`). Run
 `python sim/righting_check.py` first.
+
+## Rover 2A main CAD (CP-R6, D-027 / D-028, concept, not built)
+
+    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2.py
+
+The six-wheel rocker-bogie rover, drawn from the CP-R1 layout (`sim/out/rover2_check.json`). Writes
+`out/rover2.FCStd`, `out/rover2.step`, `out/rover2_checks.json` and the flat patterns in `out/quote2/` (layer CUT,
+layer BEND). Re-run `python sim/rover2_check.py` and `python sim/rover2_contact.py` afterwards: they take the CAD's
+mass.
+
+![rover 2A](out/rover2.png)
+
+- **Size:** 620 x 534 x 282 mm (horn top); track 474 mm, axles at x -240 / -10 / +250 mm from the rocker pivots.
+- **Body:** 1.5 mm steel tray 368 x 200 x 80 mm with 18 mm lips inward for the deck bolts and two windows per side,
+  and a 1.5 mm deck with 12 mm side flanges and two windows. The drive board, brain and both packs sit inside.
+- **Rockers:** 4 mm aluminium plates on F688 bearings (two per pivot, in the plate plus a 4 mm doubler), turning on
+  an 8 mm stub shaft. Each shaft sits in a 10 mm aluminium block bolted through the tray wall and a steel doubler.
+  A horn on each rocker rises above the deck to the differential link.
+- **Bogies:** 4 mm plates on the same bearing arrangement, on an M8 bolt through the rocker's front end. A 6 mm spacer
+  keeps them clear of the rocker shaft's end.
+- **Differential:** a 4 mm bar on the deck turns about a vertical bolt 60 mm ahead of the rocker pivots. Ball-jointed
+  links run to the horns, and the bar turns 12.5 deg at the 20 deg rocker stop.
+- **Corners:**
+  - Every wheel has the same bent 5052 head on its arm, with two bearings in the head and a 4 mm doubler.
+  - Under the head is a bent knuckle on a vertical 8 mm kingpin through the tyre's centre.
+  - The motor bolts to the knuckle's drop plate, inboard of the wheel.
+  - The 4 corners have an MG996R turned over on a plate on 20 mm standoffs, its spline on the kingpin.
+  - The 2 middle wheels use the same head and knuckle, locked by 2 M3 bolts.
+
+Checks (`out/rover2_checks.json`, all pass):
+
+- **Clash sweep:** 105 poses, with the rocker +/-20 deg, the bogie +/-55 deg and the steering +/-60 deg. No part
+  enters another.
+- **Closest moving parts:** the middle motor clears the rocker by 17 mm or more.
+- **Steering:** the turning knuckle, wheel and motor clear their own head by 6 mm.
+- **Spin turn:** needs 46.5 deg at the front corners and 45.4 deg at the rear.
+- **Flat patterns:**
+  - 14 flat patterns keep the hole rules: 2t + r from a bend, and 1 t from a free edge (2 t on the bent steel).
+  - The tray and deck flats weigh within 1.1 % of the CAD.
+- **Mass:** 8.24 kg drawn, plus CP-R1's allowances (dampers, belly lift, angle sensors, wiring, fasteners) makes
+  8.98 kg. The CoM is 0.8 mm ahead of the rocker pivots and 159 mm up. CP-R1 estimated 7.08 kg; the corners
+  (heads, knuckles, servo plates, about 1.4 kg) were the gap.
+
+Assumptions to measure before cutting metal:
+- The motor's length and face holes.
+- The wheel's width.
+- The MG996R's size.
+- The F688 size.
+- The rod ends.
+- 4 mm 5052 bending at r = 4 mm.
+
+Bolts and nuts are not drawn (their holes are).

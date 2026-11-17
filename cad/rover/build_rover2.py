@@ -1,0 +1,956 @@
+"""Rover 2A main CAD (CP-R6, D-027 / D-028): the 1.5 mm steel body, the aluminium rockers and bogies on ball
+bearings, the differential bar over the deck and the 4 steered corners (the 2 middle wheels on the same parts, locked).
+
+    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2.py
+Reads sim/out/rover2_check.json (CP-R1 layout, re-run with D-028). Writes cad/rover/out/:
+    rover2.FCStd / rover2.step       the rover at rest (left and right), every part named
+    rover2_checks.json               inputs with labels, clash sweeps (rocker, bogie, steering), clearances, masses,
+                                     centre of mass, flat-pattern rules
+    quote2/*.dxf                     flat patterns (layer CUT = laser or waterjet, layer BEND = bend lines)
+
+Frame: X forward, Y left, Z up; origin on the ground under the rocker pivots. Concept CAD: bends are modelled square
+(the flat patterns use the bend allowance); bolts, nuts and washers are not drawn (their holes are, and their mass is
+CP-R1's fastener allowance). Bought-part sizes (motor, wheel, servo, bearings, rod ends) are Assumptions from the
+listings in rover2_bom.csv: measure them before cutting metal.
+
+Each side is one rocker (rear corner on its end, the bogie pivot on its front arm, a horn up to the differential link)
+and one bogie (middle and front corners). A corner is a bent head on the arm (2 flanged bearings) and a bent knuckle
+on a vertical 8 mm kingpin through the tyre's centre (no scrub) that carries the motor and wheel; on the steered
+corners an MG996R above the head turns the kingpin; the middle corners use the same head and knuckle locked by 2 M3
+bolts. The differential bar turns about a vertical bolt on the deck; links run from the rocker horns to its ends, so
+the body sits at the average of the two rockers' angles.
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import FreeCAD as App
+import Part
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+OUT = HERE / "out"
+QOUT = OUT / "quote2"
+sys.path.insert(0, str(HERE))
+import quote_pack as QP  # noqa: E402
+
+V = App.Vector
+CHK = json.loads((ROOT / "sim" / "out" / "rover2_check.json").read_text(encoding="utf-8"))
+GEO = CHK["geometry"]
+SA = {k: v["value"] for k, v in CHK["assumptions"].items()}
+CON = json.loads((ROOT / "sim" / "out" / "rover2_contact.json").read_text(encoding="utf-8"))
+CA = {k: v["value"] for k, v in CON["assumptions"].items()}
+
+# ---------------------------------------------------------------- inputs (every number labelled)
+IN = {
+    "wheel_d_mm": (GEO["wheel_d_mm"], "Calculated (CP-R1 layout)"),
+    "wheel_w_mm": (SA["tyre_width_mm"], "Assumption (CP-R1): 130 mm crawler tyre about 50 mm wide"),
+    "rear_to_middle_mm": (GEO["rear_to_middle_mm"], "Calculated (CP-R1 layout)"),
+    "middle_to_front_mm": (GEO["middle_to_front_mm"], "Calculated (CP-R1 layout)"),
+    "bogie_pivot_z_mm": (GEO["bogie_pivot_z_mm"], "Calculated (CP-R1 layout)"),
+    "tray_floor_z_mm": (GEO["tray_floor_z_mm"], "Calculated (CP-R1 layout)"),
+    "rocker_pivot_above_floor_mm": (CA["pivot_above_floor_mm"], "Design (CP-R1 / CP-R2)"),
+    "track_mm": (SA["track_mm"], "Owner (D-028): 474 mm"),
+    "body_len_frac": (SA["body_len_frac"], "Design (CP-R1): body 75 % of the axle length, centred"),
+    "body_w_mm": (SA["body_width_mm"], "Design (CP-R1)"),
+    "body_h_mm": (SA["body_height_mm"], "Design (CP-R1)"),
+    "steel_t_mm": (SA["body_t_mm"], "Owner (D-028): 1.5 mm mild steel body"),
+    "alu_t_mm": (SA["link_t_mm"], "Owner (D-027): 4 mm aluminium rockers and bogies"),
+    "steel_density": (SA["steel_density"], "Supplier-published: 7.85 g/cm3"),
+    "alu_density": (SA["alu_density"], "Supplier-published: 2.70 g/cm3"),
+    "steel_bend_r_mm": (1.5, "Assumption: inner bend radius = thickness for 1.5 mm mild steel (the shop's tooling)"),
+    "steel_k": (0.38, "Assumption: K factor as the kit's 2 mm steel (rover.json)"),
+    "alu_bend_r_mm": (4.0, "Assumption: 5052-H32 aluminium bends at an inner radius of 1 x thickness; 6061-T6 must not "
+                            "be bent: bent parts are 5052, flat parts may be either"),
+    "alu_k": (0.40, "Assumption: K factor for air-bent 4 mm 5052"),
+    "hole_to_bend_rule": ("2 t + r", "Design (rover.json rule): hole edge at least 2 x thickness + bend radius from the "
+                                      "bend tangent"),
+    "hole_to_edge_rule": ("1 t cut, 2 t bent steel", "Design: hole edge at least 1 x thickness from a free edge on cut "
+                                                     "plates, 2 x on the bent steel (rover.json)"),
+    "motor": ({"d": 37.0, "len": 70.0, "shaft_offset": 7.0, "shaft_d": 6.0, "shaft_len": 22.0, "boss_d": 12.0,
+               "face_holes": 6, "face_circle_d": 31.0, "mass_g": SA["motor_g"]},
+              "Assumption: Pololu 37D 70:1 with encoder, '37Dx70L mm' (70 mm from the face incl. encoder), output 7 mm "
+              "off the can's axis, 6 x M3 on a 31 mm circle; measure before cutting (rover2_bom.csv line 1)"),
+    "wheel_mass_g": (SA["wheel_g"], "Assumption (CP-R1)"),
+    "hub_len_mm": (30.0, "Assumption: 6 mm D to 12 mm hex hub adapter, motor face to wheel centre"),
+    "servo": ({"l": 40.7, "w": 19.7, "h": 37.0, "ear_l": 54.0, "ear_t": 2.5, "ear_from_spline_face": 9.0,
+               "spline_off": 10.35, "ear_hole_pitch": 49.5, "mass_g": SA["servo_g"]},
+              "Assumption: MG996R from typical drawings (body 40.7 x 19.7 mm, ears 54 mm, spline 10 mm off centre); "
+              "mass Supplier-published 55 g"),
+    "bearing": ({"d": 8.0, "D": 16.0, "B": 5.0, "fl_D": 18.0, "fl_t": 1.1, "mass_g": 4.0},
+                "Assumption: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (standard size; mass Assumption)"),
+    "rod_end": ({"ball_d": 8.0, "mass_g": 4.0}, "Assumption: M3 ball-joint rod end (RC linkage size)"),
+    "diff_stop_deg": (CA["diff_stop_deg"], "Design (CP-R2): each rocker +/-20 deg relative to the body"),
+    "bogie_stop_deg": (CA["bogie_stop_deg"], "Design (CP-R1 / CP-R2): bogie +/-55 deg relative to the rocker"),
+    "steer_lock_deg": (60.0, "Owner (D-028): +/-60 deg, turn on the spot"),
+    "clear_min_mm": (3.0, "Design: at least 3 mm between parts that move against each other"),
+    "electronics": ({"drive_board": (170, 110, 20, 80.0), "brain": (100, 60, 20, SA["brain_g"]),
+                     "motor_pack": (70, 56, 40, SA["motor_pack_g"]), "control_pack": (70, 40, 20, SA["control_pack_g"])},
+                    "Design (CP-R5): drive board 170 x 110 mm; the other boxes' sizes Assumption; masses CP-R1 "
+                    "Assumptions"),
+    "allowances_g": ({"dampers": SA["dampers_g"], "belly lift": SA["lift_g"], "angle sensors": SA["angle_sensors_g"],
+                      "wiring": SA["wiring_g"], "fasteners": SA["fasteners_g"]},
+                     "Assumption (CP-R1): not drawn here (CP-R7 draws the dampers, lift and sensors)"),
+}
+P = {k: v[0] for k, v in IN.items()}
+
+ST, AT = P["steel_t_mm"], P["alu_t_mm"]
+RW, WW = P["wheel_d_mm"] / 2, P["wheel_w_mm"]
+MOT, SRV, BRG = P["motor"], P["servo"], P["bearing"]
+STEEL, ALU = P["steel_density"] / 1000.0, P["alu_density"] / 1000.0           # g/mm3
+M3, M8 = 3.2, 8.0
+
+# ---------------------------------------------------------------- layout (robot frame, mm)
+Z_AX = RW                                                     # axle height at rest
+_xb = GEO["rear_to_middle_mm"] + GEO["middle_to_front_mm"] / 2
+X0 = -2 * _xb / 3                                             # rear axle relative to the rocker pivot (CP-R2 CoM rule)
+X_AX = {"R": X0, "M": X0 + GEO["rear_to_middle_mm"], "F": X0 + GEO["rear_to_middle_mm"] + GEO["middle_to_front_mm"]}
+X_BOG, Z_BOG = X_AX["M"] + GEO["middle_to_front_mm"] / 2, P["bogie_pivot_z_mm"]
+Z_FLOOR = P["tray_floor_z_mm"]
+Z_ROCK = Z_FLOOR + P["rocker_pivot_above_floor_mm"]           # 195
+Y_W = P["track_mm"] / 2                                       # wheel centre plane
+L_BODY = P["body_len_frac"] * (X_AX["F"] - X_AX["R"])
+XB0 = (X_AX["F"] + X_AX["R"]) / 2 - L_BODY / 2
+XB1 = XB0 + L_BODY
+HW_B = P["body_w_mm"] / 2                                     # tray outer half width (100)
+Z_TOP = Z_FLOOR + P["body_h_mm"]                              # tray top (245)
+LIP = 18.0                                                    # tray lips bent inward (Design: room for the deck bolt)
+DECK_FL = 12.0                                                # deck side flanges, down (Design: stiffness, D-028)
+DECK_GAP = 0.5
+HW_D = HW_B + DECK_GAP + ST                                   # deck outer half width
+
+BLOCK = {"x": 50.0, "y": 10.0, "z": 50.0, "bolt": 13.0}       # rocker bearing block, 10 mm aluminium plate (Design)
+Y_ROCK = HW_B + BLOCK["y"] + 2.0                              # rocker plate inner face (112): 2 mm washer
+Y_BOGIE = Y_ROCK + 2 * AT + 6.0                               # bogie plate inner face (126): 6 mm spacer, the
+                                                              # bogie arm sweeps over the rocker shaft end
+HUB_R = 20.0                                                  # hub and arm half width (Design: 40 mm deep arms)
+DOUBLER_D = 40.0                                              # 4 mm doubler discs at the bearing hubs (Design)
+HORN_TOP = Z_TOP + ST + 25.0                                  # rocker horn tip, above the deck
+Z_LINK = HORN_TOP - 8.0                                       # rod-end ball centres (horn and bar ends)
+Y_LINK = Y_ROCK - 4.0                                         # the links run inside the horns
+X_DIFF = 60.0                                                 # differential bar pivot on the deck (Design)
+
+# corner stack (z): knuckle top 138-142, washer, head doubler 143-147, head 147-151, standoffs 151-171, servo plate
+Z_KN_TOP = RW * 2 + 8.0                                       # knuckle top plate underside (8 mm over the tyre)
+Z_HD_DBL = Z_KN_TOP + AT + 2.0                               # 2 mm thrust washer
+Z_HEAD = Z_HD_DBL + AT                                        # head horizontal leg underside (147)
+STANDOFF = 20.0
+Z_SPLATE = Z_HEAD + AT + STANDOFF                             # servo plate underside (171)
+HEAD_HW = 28.0                                                # head half width in x (Design: hole rule)
+HEAD_Y1 = Y_W + 30.0                                          # head's outer end
+HEAD_UP = 200.0                                               # head vertical leg top (z)
+HD = {"hx": 28.0, "hy": 26.0, "so_x": 18.0, "so_y": 16.0, "lock_x": 10.0}   # doubler, standoff, lock holes (Design)
+KN = {"hx": 20.0, "drop_hx": 25.0, "y_out": Y_W + 15.0, "z_bot": Z_AX - 30.0}
+Y_DROP = Y_W - WW / 2 - 5.0 - AT                              # knuckle drop plate inner face = motor face (203)
+ARM_BOLT_Z = {"R": 178.0, "M": 170.0, "F": 170.0}             # head-to-arm bolts (z), 2 per head at x +/-12
+SPLATE = {"hx": 38.0, "hy": 26.0, "cut_hx": 21.0, "cut_hy": 10.5}
+
+
+# ---------------------------------------------------------------- primitives
+def box(x0, y0, z0, dx, dy, dz):
+    return Part.makeBox(dx, dy, dz, V(x0, y0, z0))
+
+
+def cyl(p, axis, r, h):
+    return Part.makeCylinder(r, h, V(*p), V(*axis))
+
+
+def bar2d(p, q, h, t):
+    """A bar with round ends from p to q (u, v), half width h, t thick along w (local plate frame)."""
+    (u0, v0), (u1, v1) = p, q
+    L = math.hypot(u1 - u0, v1 - v0)
+    a = math.degrees(math.atan2(v1 - v0, u1 - u0))
+    b = Part.makeBox(L, 2 * h, t, V(0, -h, 0))
+    b.rotate(V(0, 0, 0), V(0, 0, 1), a)
+    b.translate(V(u0, v0, 0))
+    return b.fuse([cyl((u0, v0, 0), (0, 0, 1), h, t), cyl((u1, v1, 0), (0, 0, 1), h, t)])
+
+
+def holes2d(solid, holes, t):
+    for u, v, d in holes:
+        solid = solid.cut(cyl((u, v, -1), (0, 0, 1), d / 2, t + 2))
+    return solid.removeSplitter()
+
+
+def to_xz(local, y0, t):
+    """Local plate (u = x, v = z, w = thickness) to the robot: occupies y0 .. y0 + t."""
+    s = local.copy()
+    s.rotate(V(0, 0, 0), V(1, 0, 0), 90)                      # (u, v, w) -> (u, -w, v)
+    s.translate(V(0, y0 + t, 0))
+    return s
+
+
+def mirror_y(s):
+    return s.mirror(V(0, 0, 0), V(0, 1, 0))
+
+
+# ---------------------------------------------------------------- flat plates (one source for the CAD and the DXF)
+FLATS = {}          # name -> dict(local solid, t, material, qty, holes)
+
+
+def flat_plate(name, local, t, mat, qty, holes):
+    FLATS[name] = {"local": local, "t": t, "mat": mat, "qty": qty, "holes": holes}
+    return local
+
+
+def rocker_local():
+    p, b, rear = (0.0, Z_ROCK), (X_BOG, Z_BOG), (X_AX["R"], ARM_BOLT_Z["R"])
+    s = bar2d(p, rear, HUB_R, AT).fuse([bar2d(p, b, HUB_R, AT), bar2d(p, (0.0, HORN_TOP), 10.0, AT)])
+    holes = [(0.0, Z_ROCK, BRG["D"]), (X_BOG, Z_BOG, M8), (0.0, Z_LINK, M3)]
+    holes += [(X_AX["R"] + dx, ARM_BOLT_Z["R"], M3) for dx in (-12.0, 12.0)]
+    holes += [(0.0 + 14.0 * math.cos(a), Z_ROCK + 14.0 * math.sin(a), M3) for a in (math.radians(d) for d in (200, 270, 340))]
+    return flat_plate("rocker", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
+
+
+def bogie_local():
+    b = (X_BOG, Z_BOG)
+    s = bar2d(b, (X_AX["M"], ARM_BOLT_Z["M"]), HUB_R, AT).fuse(bar2d(b, (X_AX["F"], ARM_BOLT_Z["F"]), HUB_R, AT))
+    holes = [(X_BOG, Z_BOG, BRG["D"])]
+    holes += [(X_AX[c] + dx, ARM_BOLT_Z[c], M3) for c in ("M", "F") for dx in (-12.0, 12.0)]
+    holes += [(X_BOG + 14.0 * math.cos(a), Z_BOG + 14.0 * math.sin(a), M3) for a in (math.radians(d) for d in (30, 150, 270))]
+    return flat_plate("bogie", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
+
+
+def doubler_local(name, cx, cz, angles, qty):
+    s = cyl((cx, cz, 0), (0, 0, 1), DOUBLER_D / 2, AT)
+    holes = [(cx, cz, BRG["D"])] + [(cx + 14.0 * math.cos(math.radians(a)), cz + 14.0 * math.sin(math.radians(a)), M3)
+                                     for a in angles]
+    return flat_plate(name, holes2d(s, holes, AT), AT, "alu", qty, holes)
+
+
+def block_local():
+    s = box(-BLOCK["x"] / 2, Z_ROCK - BLOCK["z"] / 2, 0, BLOCK["x"], BLOCK["z"], BLOCK["y"])
+    holes = [(0.0, Z_ROCK, M8 - 0.02)] + [(sx * BLOCK["bolt"], Z_ROCK + sz * BLOCK["bolt"], M3)
+                                          for sx in (-1, 1) for sz in (-1, 1)]
+    return flat_plate("rocker_block", holes2d(s, holes, BLOCK["y"]), BLOCK["y"], "alu", 2, holes)
+
+
+def wall_doubler_local():
+    s = box(-25.0, Z_ROCK - 25.0, 0, 50.0, 50.0, ST)
+    holes = [(0.0, Z_ROCK, M8 + 1.0)] + [(sx * BLOCK["bolt"], Z_ROCK + sz * BLOCK["bolt"], M3)
+                                         for sx in (-1, 1) for sz in (-1, 1)]
+    return flat_plate("wall_doubler", holes2d(s, holes, ST), ST, "steel", 2, holes)
+
+
+def head_doubler_local():
+    s = box(-HD["hx"], -HD["hy"], 0, 2 * HD["hx"], 2 * HD["hy"], AT)
+    holes = [(0.0, 0.0, BRG["D"])] + [(sx * HD["so_x"], sy * HD["so_y"], M3) for sx in (-1, 1) for sy in (-1, 1)]
+    holes += [(sx * HD["lock_x"], 0.0, M3) for sx in (-1, 1)]
+    return flat_plate("head_doubler", holes2d(s, holes, AT), AT, "alu", 6, holes)
+
+
+def servo_plate_local():
+    s = box(-SPLATE["hx"], -SPLATE["hy"], 0, 2 * SPLATE["hx"], 2 * SPLATE["hy"], AT)
+    s = s.cut(box(-SPLATE["cut_hx"], -SPLATE["cut_hy"], -1, 2 * SPLATE["cut_hx"], 2 * SPLATE["cut_hy"], AT + 2))
+    so = SRV["spline_off"]                                    # plate centred on the servo body; kingpin at u = -so
+    holes = [(-so + sx * HD["so_x"], sy * HD["so_y"], M3) for sx in (-1, 1) for sy in (-1, 1)]
+    holes += [(sx * SRV["ear_hole_pitch"] / 2, 0.0, 4.5) for sx in (-1, 1)]
+    return flat_plate("servo_plate", holes2d(s, holes, AT), AT, "alu", 4, holes)
+
+
+def diff_bar_local():
+    hl = Y_LINK                                               # round ends centred on the link holes: clear of the bogies
+    s = bar2d((0.0, -hl), (0.0, hl), 10.0, AT)               # u = x, v = y (horizontal plate)
+    holes = [(0.0, 0.0, M3 + 1.0), (0.0, -Y_LINK, M3), (0.0, Y_LINK, M3)]
+    return flat_plate("diff_bar", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 1, holes)
+
+
+# ---------------------------------------------------------------- bent parts (square bends in the CAD)
+def tray():
+    t = ST
+    floor = box(XB0, -HW_B, Z_FLOOR, L_BODY, 2 * HW_B, t)
+    side_l = box(XB0, HW_B - t, Z_FLOOR, L_BODY, t, P["body_h_mm"])
+    lip_l = box(XB0, HW_B - LIP, Z_TOP - t, L_BODY, LIP - t, t)
+    ends = [box(x, -END_HW, Z_FLOOR, t, 2 * END_HW, P["body_h_mm"]) for x in (XB0, XB1 - t)]
+    s = floor.fuse([side_l, lip_l, mirror_y(side_l), mirror_y(lip_l)] + ends).removeSplitter()
+    cuts = [box(x0, sy * HW_B - 2.0, Z_FLOOR + z0, x1 - x0, 4.0, z1 - z0) for x0, x1 in SIDE_WIN for sy in (1, -1)
+            for z0, z1 in (SIDE_WIN_Z,)]
+    for sy in (1, -1):                                        # rocker block bolts and the shaft clearance
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                cuts.append(cyl((sx * BLOCK["bolt"], sy * (HW_B + 1), Z_ROCK + sz * BLOCK["bolt"]), (0, -sy, 0), M3 / 2, t + 2))
+        cuts.append(cyl((0, sy * (HW_B + 1), Z_ROCK), (0, -sy, 0), (M8 + 1) / 2, t + 2))
+        for x in LIP_X:
+            cuts.append(cyl((x, sy * LIP_Y, Z_TOP - t - 1), (0, 0, 1), M3 / 2, t + 2))
+    for x, y in FLOOR_HOLES:
+        cuts.append(cyl((x, y, Z_FLOOR - 1), (0, 0, 1), M3 / 2, t + 2))
+    return s.cut(cuts)
+
+
+END_HW = HW_B - (P["steel_bend_r_mm"] + ST) - 1.0                # end walls clear the side bends
+LIP_X = [XB0 + 30.0 + i * (L_BODY - 60.0) / 5 for i in range(6)]
+LIP_Y = HW_B - ST - 1.5 * 1 - 7.0                             # lip bolt line (7 mm past the bend tangent)
+BOARD_AT = {"drive_board": (60.0, 0.0, Z_FLOOR + ST + 6.0), "brain": (60.0, 0.0, Z_FLOOR + ST + 40.0),
+            "motor_pack": (-110.0, 0.0, Z_FLOOR + ST), "control_pack": (-35.0, 0.0, Z_FLOOR + ST)}
+FLOOR_HOLES = [(60.0 + sx * 80.0, sy * 50.0) for sx in (-1, 1) for sy in (-1, 1)]       # drive board standoffs
+FLOOR_HOLES += [(x, sy * 34.0) for x in (-130.0, -90.0, -55.0, -15.0) for sy in (-1, 1)]  # pack strap holes
+
+
+def deck():
+    t = ST
+    top = box(XB0, -HW_D, Z_TOP, L_BODY, 2 * HW_D, t)
+    fl = box(XB0, HW_D - t, Z_TOP - DECK_FL + t, L_BODY, t, DECK_FL - t)
+    s = top.fuse([fl, mirror_y(fl)]).removeSplitter()
+    cuts = [cyl((x, sy * LIP_Y, Z_TOP - 1), (0, 0, 1), M3 / 2, t + 2) for x in LIP_X for sy in (1, -1)]
+    cuts += [cyl((x, y, Z_TOP - 1), (0, 0, 1), d / 2, t + 2) for x, y, d in DECK_HOLES]
+    cuts += [box(x0, y0, Z_TOP - 1, x1 - x0, y1 - y0, t + 2) for x0, x1, y0, y1 in DECK_WIN]
+    return s.cut(cuts)
+
+
+SIDE_WIN = [(-150.0, -50.0), (50.0, 150.0)]                   # tray side-wall windows in x (Design: lightening)
+SIDE_WIN_Z = (20.0, 60.0)                                     # above the floor
+DECK_WIN = [(-130.0, -10.0, -45.0, 45.0), (88.0, 128.0, -45.0, 45.0)]   # deck windows: cables, access, lightening
+DECK_HOLES = [(X_DIFF + sx * 12.0, sy * 12.0, M3) for sx in (-1, 1) for sy in (-1, 1)]   # differential bracket
+DECK_HOLES += [(x, y, M3) for x in (-160.0, -140.0, 140.0, 160.0) for y in (-60.0, -40.0, 40.0, 60.0)]  # sensor grid
+
+
+def head(y_face, kx, zb):
+    """Bent L: the vertical leg on the arm's outer face (y_face), the horizontal leg out over the wheel (5052)."""
+    up = box(kx - HEAD_HW, y_face, Z_HEAD, 2 * HEAD_HW, AT, HEAD_UP - Z_HEAD)
+    hz = box(kx - HEAD_HW, y_face, Z_HEAD, 2 * HEAD_HW, HEAD_Y1 - y_face, AT)
+    s = up.fuse(hz).removeSplitter()
+    cuts = [cyl((kx + dx, y_face - 1, zb), (0, 1, 0), M3 / 2, AT + 2) for dx in (-12.0, 12.0)]
+    cuts.append(cyl((kx, Y_W, Z_HEAD - 1), (0, 0, 1), BRG["D"] / 2, AT + 2))
+    cuts += [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD - 1), (0, 0, 1), M3 / 2, AT + 2)
+             for sx in (-1, 1) for sy in (-1, 1)]
+    cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_HEAD - 1), (0, 0, 1), M3 / 2, AT + 2) for sx in (-1, 1)]
+    w0, w1 = head_window(y_face)
+    cuts.append(box(kx - HEAD_WIN_HW, w0, Z_HEAD - 1, 2 * HEAD_WIN_HW, w1 - w0, AT + 2))
+    return s.cut(cuts)
+
+
+HEAD_WIN_HW = 12.0                                            # head window half width (16 mm side rails)
+
+
+def head_window(y_face):
+    """Lightening window in the head's horizontal leg: 12 mm (the bend rule) past the bend tangent, to 4 mm short of
+    the bearing doubler."""
+    return y_face + (P["alu_bend_r_mm"] + AT) + 12.0, Y_W - HD["hy"] - 4.0
+
+
+def knuckle(kx):
+    """Bent L: top plate over the tyre (kingpin), drop plate inboard of the wheel carrying the motor face (5052)."""
+    top = box(kx - KN["hx"], Y_DROP, Z_KN_TOP, 2 * KN["hx"], KN["y_out"] - Y_DROP, AT)
+    drop = box(kx - KN["drop_hx"], Y_DROP, KN["z_bot"], 2 * KN["drop_hx"], AT, Z_KN_TOP + AT - KN["z_bot"])
+    s = top.fuse(drop).removeSplitter()
+    cuts = [cyl((kx, Y_W, Z_KN_TOP - 1), (0, 0, 1), M8 / 2, AT + 2)]
+    cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_KN_TOP - 1), (0, 0, 1), M3 / 2, AT + 2) for sx in (-1, 1)]
+    zc = Z_AX + MOT["shaft_offset"]
+    cuts.append(cyl((kx, Y_DROP - 1, Z_AX), (0, 1, 0), (MOT["boss_d"] + 1) / 2, AT + 2))
+    for i in range(MOT["face_holes"]):
+        a = math.radians(30 + 60 * i)
+        cuts.append(cyl((kx + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP - 1, zc + MOT["face_circle_d"] / 2 * math.sin(a)),
+                        (0, 1, 0), M3 / 2, AT + 2))
+    return s.cut(cuts)
+
+
+# ---------------------------------------------------------------- bought parts and the corner assembly
+def motor(kx):
+    zc = Z_AX + MOT["shaft_offset"]
+    can = cyl((kx, Y_DROP, zc), (0, -1, 0), MOT["d"] / 2, MOT["len"])
+    shaft = cyl((kx, Y_DROP + AT, Z_AX), (0, 1, 0), MOT["shaft_d"] / 2, MOT["shaft_len"] - AT)
+    return can, shaft
+
+
+def wheel(kx):
+    return cyl((kx, Y_W - WW / 2, Z_AX), (0, 1, 0), RW, WW)
+
+
+def hub(kx):
+    return cyl((kx, Y_DROP + AT, Z_AX), (0, 1, 0), 7.0, Y_W - Y_DROP - AT)
+
+
+def kingpin(kx):
+    pin = cyl((kx, Y_W, Z_KN_TOP - 4.0), (0, 0, 1), M8 / 2, Z_SPLATE - 8.0 - (Z_KN_TOP - 4.0))
+    nut = cyl((kx, Y_W, Z_KN_TOP - 4.0), (0, 0, 1), 6.5, 4.0)
+    return pin, nut
+
+
+def bearings(c, axis, face0, span):
+    """Two flanged bearings in a 2-plate seat from face0 to face0 + span: one from each face, flanges outside."""
+    i = {"y": 1, "z": 2}[axis]
+
+    def seg(a, b, r):
+        p, ax = list(c), [0, 0, 0]
+        p[i], ax[i] = a, 1
+        return cyl(tuple(p), tuple(ax), r, b - a)
+
+    ring = BRG["B"] - BRG["fl_t"]
+    a = seg(face0 - BRG["fl_t"], face0, BRG["fl_D"] / 2).fuse(seg(face0, face0 + ring, BRG["D"] / 2))
+    b = seg(face0 + span, face0 + span + BRG["fl_t"], BRG["fl_D"] / 2).fuse(
+        seg(face0 + span - ring, face0 + span, BRG["D"] / 2))
+    bore = seg(face0 - 2, face0 + span + 2, BRG["d"] / 2)
+    return a.cut(bore), b.cut(bore)
+
+
+def servo_parts(kx, side_sign):
+    """Servo turned over: spline down on the kingpin, body above the plate, offset toward the robot's centre."""
+    cx = kx + side_sign * SRV["spline_off"]
+    zs = Z_SPLATE + AT                                        # plate top
+    z_face = zs - SRV["ear_from_spline_face"]                 # spline face (below the plate, through the cut-out)
+    body = box(cx - SRV["l"] / 2, Y_W - SRV["w"] / 2, z_face, SRV["l"], SRV["w"], SRV["h"])
+    ears = box(cx - SRV["ear_l"] / 2, Y_W - SRV["w"] / 2, zs, SRV["ear_l"], SRV["w"], SRV["ear_t"])
+    horn = cyl((kx, Y_W, z_face - 7.0), (0, 0, 1), 10.0, 3.0).fuse(cyl((kx, Y_W, z_face - 4.0), (0, 0, 1), 3.0, 4.0))
+    plate = servo_plate_local().copy()
+    if side_sign < 0:
+        plate = plate.mirror(V(0, 0, 0), V(1, 0, 0))
+    plate.translate(V(cx, Y_W, Z_SPLATE))
+    sos = [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD + AT), (0, 0, 1), 2.75, STANDOFF)
+           for sx in (-1, 1) for sy in (-1, 1)]
+    return {"servo": body.fuse(ears), "horn": horn, "servo_plate": plate, "standoffs": Part.makeCompound(sos)}
+
+
+def corner(c, y_face, steered):
+    kx = X_AX[c]
+    arm = {"head": head(y_face, kx, ARM_BOLT_Z[c])}
+    hd = head_doubler_local().copy()
+    hd.translate(V(kx, Y_W, Z_HD_DBL))
+    arm["head_doubler"] = hd
+    b = bearings((kx, Y_W, 0), "z", Z_HD_DBL, 2 * AT)
+    arm["bearing_head_a"], arm["bearing_head_b"] = b
+    if steered:
+        arm.update(servo_parts(kx, 1 if c == "R" else -1))
+    can, shaft = motor(kx)
+    pin, nut = kingpin(kx)
+    knk = {"knuckle": knuckle(kx), "motor": can, "motor_shaft": shaft, "hub": hub(kx), "wheel": wheel(kx),
+           "kingpin": pin, "kingpin_nut": nut}
+    return arm, knk
+
+
+# ---------------------------------------------------------------- one side (left; the right is its mirror)
+def left_side():
+    rocker = {"rocker": to_xz(rocker_local(), Y_ROCK, AT)}
+    d = doubler_local("rocker_doubler", 0.0, Z_ROCK, (200, 270, 340), 2)
+    rocker["rocker_doubler"] = to_xz(d, Y_ROCK + AT, AT)
+    rocker["bearing_rocker_a"], rocker["bearing_rocker_b"] = bearings((0, 0, Z_ROCK), "y", Y_ROCK, 2 * AT)
+    rocker["bogie_bolt"] = cyl((X_BOG, Y_ROCK - 8.0, Z_BOG), (0, 1, 0), M8 / 2, Y_BOGIE + 2 * AT + 6.0 - (Y_ROCK - 8.0))
+    rocker["horn_ball"] = Part.makeSphere(P["rod_end"]["ball_d"] / 2, V(0, Y_LINK, Z_LINK))
+    arm_r, kn_r = corner("R", Y_ROCK + AT, True)
+    rocker.update({f"{k}_R": v for k, v in arm_r.items()})
+
+    bogie = {"bogie": to_xz(bogie_local(), Y_BOGIE, AT)}
+    db = doubler_local("bogie_doubler", X_BOG, Z_BOG, (30, 150, 270), 2)
+    bogie["bogie_doubler"] = to_xz(db, Y_BOGIE + AT, AT)
+    bogie["bearing_bogie_a"], bogie["bearing_bogie_b"] = bearings((X_BOG, 0, Z_BOG), "y", Y_BOGIE, 2 * AT)
+    arm_m, kn_m = corner("M", Y_BOGIE + AT, False)
+    bogie.update({f"{k}_M": v for k, v in arm_m.items()})
+    bogie.update({f"{k}_M": v for k, v in kn_m.items()})          # middle corner locked: rides with the bogie
+    arm_f, kn_f = corner("F", Y_BOGIE + AT, True)
+    bogie.update({f"{k}_F": v for k, v in arm_f.items()})
+    return rocker, bogie, {f"{k}_R": v for k, v in kn_r.items()}, {f"{k}_F": v for k, v in kn_f.items()}
+
+
+def body_parts():
+    b = {"tray": tray(), "deck": deck()}
+    wd = to_xz(wall_doubler_local(), HW_B - ST - ST, ST)
+    blk = to_xz(block_local(), HW_B, BLOCK["y"])
+    shaft = cyl((0, HW_B - ST - ST - 6.0, Z_ROCK), (0, 1, 0), M8 / 2, Y_ROCK + 2 * AT + 3.0 - (HW_B - ST - ST - 6.0))
+    for side, f in (("L", lambda s: s), ("Rt", mirror_y)):
+        b[f"wall_doubler_{side}"] = f(wd)
+        b[f"rocker_block_{side}"] = f(blk)
+        b[f"rocker_shaft_{side}"] = f(shaft)
+    b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + ST, 36.0, 36.0, 8.0)
+    for name, (lx, ly, lz, _m) in P["electronics"].items():
+        x, y, z = BOARD_AT[name]
+        b[name] = box(x - lx / 2, y - ly / 2, z, lx, ly, lz)
+    return b
+
+
+# ---------------------------------------------------------------- poses
+def _tf(s, pl):
+    c = s.copy()
+    c.Placement = pl.multiply(c.Placement)
+    return c
+
+
+def rot(center, axis, deg):
+    return App.Placement(V(0, 0, 0), App.Rotation(V(*axis), deg), V(*center))
+
+
+def diff_parts(phi_l):
+    """Bar yaw and the two links for a left rocker angle phi_l (the right rocker turns -phi_l, mirror image).
+    Rest: horn balls at (0, +/-Y_LINK), bar-end balls at (X_DIFF, +/-Y_LINK); links along x. The bar turns about the
+    vertical bolt at (X_DIFF, 0) so that each end follows its horn in x."""
+    dz = Z_LINK - Z_ROCK
+    tip = {sg: V(sg * dz * math.sin(math.radians(phi_l)), sg * Y_LINK, Z_ROCK + dz * math.cos(math.radians(phi_l)))
+           for sg in (1, -1)}                                 # +Y rotation moves the horn tip toward +x
+    psi = -math.asin(max(-1.0, min(1.0, tip[1].x / Y_LINK)))
+    bar = diff_bar_local().copy()
+    bar.translate(V(X_DIFF, 0, Z_TOP + ST + 10.0))
+    bar.rotate(V(X_DIFF, 0, 0), V(0, 0, 1), math.degrees(psi))
+    out, lens = {"diff_bar": bar}, []
+    for sg, tag in ((1, "L"), (-1, "Rt")):
+        end = V(X_DIFF - sg * Y_LINK * math.sin(psi), sg * Y_LINK * math.cos(psi), Z_LINK)
+        d = end.sub(tip[sg])
+        lens.append(d.Length)
+        u = V(d.x, d.y, d.z).normalize()
+        out[f"link_{tag}"] = Part.makeCylinder(2.0, max(d.Length - 8.0, 1.0), tip[sg].add(u.multiply(4.0)), d)
+        out[f"bar_ball_{tag}"] = Part.makeSphere(P["rod_end"]["ball_d"] / 2, end)
+    return out, math.degrees(psi), lens
+
+
+# ---------------------------------------------------------------- checks
+def clashes(a, b, allow=()):
+    hit = {}
+    for n, s in a.items():
+        for m, t in b.items():
+            if (n, m) in allow or (m, n) in allow:
+                continue
+            if not s.BoundBox.intersect(t.BoundBox):
+                continue
+            v = s.common(t).Volume
+            if v > 1e-2:
+                hit[f"{n}/{m}"] = round(v, 2)
+    return hit
+
+
+def gap(a, b):
+    return round(a.distToShape(b)[0], 2)
+
+
+def sweep(body, rocker, bogie, kn_r, kn_f):
+    """Left side posed over the stops; the right side is its mirror (the differential turns it the other way)."""
+    lim_r, lim_b, lim_s = P["diff_stop_deg"], P["bogie_stop_deg"], P["steer_lock_deg"]
+    phis = [-lim_r, -lim_r / 2, 0.0, lim_r / 2, lim_r]
+    betas = [-lim_b, -35.0, -20.0, 0.0, 20.0, 35.0, lim_b]
+    sigmas = [-lim_s, 0.0, lim_s]
+    allow = {("kingpin_R", "head_R"), ("kingpin_R", "head_doubler_R"), ("kingpin_R", "bearing_head_a_R"),
+             ("kingpin_R", "bearing_head_b_R"), ("kingpin_F", "head_F"), ("kingpin_F", "head_doubler_F"),
+             ("kingpin_F", "bearing_head_a_F"), ("kingpin_F", "bearing_head_b_F"), ("kingpin_R", "horn_R"),
+             ("kingpin_F", "horn_F"), ("rocker_shaft_L", "rocker"), ("rocker_shaft_L", "rocker_doubler"),
+             ("rocker_shaft_L", "bearing_rocker_a"), ("rocker_shaft_L", "bearing_rocker_b"),
+             ("bogie_bolt", "bogie"), ("bogie_bolt", "bogie_doubler"), ("bogie_bolt", "bearing_bogie_a"),
+             ("bogie_bolt", "bearing_bogie_b"), ("horn_ball", "link_L"), ("bar_ball_L", "diff_bar"),
+             ("diff_bar", "diff_bracket"), ("link_L", "bar_ball_L")}
+    body_l = {k: v for k, v in body.items() if not k.endswith("_Rt")}
+    poses, bad, worst = 0, [], {}
+    track = {"middle_motor_to_rocker": 1e9, "front_wheel_to_middle_wheel": 1e9, "rear_wheel_to_middle_wheel": 1e9,
+             "rocker_to_body": 1e9, "bogie_to_body": 1e9, "corner_parts_to_body": 1e9}
+    for phi in phis:
+        pr = rot((0, 0, Z_ROCK), (0, 1, 0), phi)
+        R = {k: _tf(v, pr) for k, v in rocker.items()}
+        dparts, _psi, _l = diff_parts(phi)
+        for beta in betas:
+            pb = pr.multiply(rot((X_BOG, 0, Z_BOG), (0, 1, 0), beta))
+            B = {k: _tf(v, pb) for k, v in bogie.items()}
+            for sig in sigmas:
+                KR = {k: _tf(v, pr.multiply(rot((X_AX["R"], Y_W, 0), (0, 0, 1), sig))) for k, v in kn_r.items()}
+                KF = {k: _tf(v, pb.multiply(rot((X_AX["F"], Y_W, 0), (0, 0, 1), sig))) for k, v in kn_f.items()}
+                poses += 1
+                hit = {}
+                moving = {**R, **B, **KR, **KF}
+                hit.update(clashes(body_l, moving, allow))
+                hit.update(clashes(dparts, {**R, **B}, allow))
+                hit.update(clashes(R, B, allow))
+                hit.update(clashes(R, KF, allow))
+                hit.update(clashes(B, KR, allow))
+                hit.update(clashes(KR, KF, allow))
+                hit.update(clashes(R, KR, allow))
+                hit.update(clashes(B, KF, allow))
+                if hit:
+                    bad.append({"rocker_deg": phi, "bogie_deg": beta, "steer_deg": sig, "clash": hit})
+                if sig == 0.0:
+                    track["middle_motor_to_rocker"] = min(track["middle_motor_to_rocker"], gap(B["motor_M"], R["rocker"]))
+                    track["rocker_to_body"] = min(track["rocker_to_body"], gap(R["rocker"], body["tray"]))
+                    track["bogie_to_body"] = min(track["bogie_to_body"], gap(B["bogie"], body["tray"]))
+                if sig == lim_s or sig == -lim_s:
+                    track["front_wheel_to_middle_wheel"] = min(track["front_wheel_to_middle_wheel"],
+                                                               gap(KF["wheel_F"], B["wheel_M"]))
+                    track["rear_wheel_to_middle_wheel"] = min(track["rear_wheel_to_middle_wheel"],
+                                                              gap(KR["wheel_R"], B["wheel_M"]))
+                    track["corner_parts_to_body"] = min(track["corner_parts_to_body"],
+                                                        gap(KF["motor_F"], body["tray"]), gap(KR["motor_R"], body["tray"]))
+    return {"poses": poses, "rocker_deg": phis, "bogie_deg": betas, "steer_deg": sigmas, "clashing_poses": bad,
+            "min_gaps_mm": {k: round(v, 2) for k, v in track.items()}}
+
+
+def steer_sweep(rocker, bogie, kn_r, kn_f):
+    """Steering every 10 deg at rest: the turning knuckle against its own arm (head, servo, standoffs)."""
+    out = {}
+    for c, arm, kn in (("R", rocker, kn_r), ("F", bogie, kn_f)):
+        mins = 1e9
+        for sig in range(-60, 61, 10):
+            K = {k: _tf(v, rot((X_AX[c], Y_W, 0), (0, 0, 1), sig)) for k, v in kn.items()}
+            for kk in (f"knuckle_{c}", f"wheel_{c}", f"motor_{c}"):
+                for ak in (f"head_{c}", f"standoffs_{c}", f"servo_{c}", "rocker" if c == "R" else "bogie"):
+                    if ak in arm:
+                        mins = min(mins, gap(K[kk], arm[ak]))
+        out[c] = round(mins, 2)
+    return out
+
+
+def static_gaps(kn_r, bogie):
+    return {"thrust_washer_knuckle_to_head_doubler": round(Z_HD_DBL - Z_KN_TOP - AT, 2),
+            "kingpin_nut_to_tyre": gap(kn_r["kingpin_nut_R"], kn_r["wheel_R"]),
+            "knuckle_top_to_tyre": gap(kn_r["knuckle_R"], kn_r["wheel_R"]),
+            "motor_to_tyre": gap(kn_r["motor_R"], kn_r["wheel_R"]),
+            "middle_motor_inner_end_y": round(bogie["motor_M"].BoundBox.YMin, 1)}
+
+
+# ---------------------------------------------------------------- flat patterns
+def wires_dxf(d, shape, z):
+    sec = shape.slice(V(0, 0, 1), z)
+    area = 0.0
+    if sec:
+        try:
+            area = Part.Face(sec[0]).Area if len(sec) == 1 else Part.Face(Part.makeCompound(sec).Wires).Area
+        except Exception:
+            area = 0.0
+    for w in sec:
+        for e in w.Edges:
+            c = e.Curve
+            if "Circle" in c.TypeId:
+                C, r = c.Center, c.Radius
+                if e.isClosed():
+                    d.circle((C.x, C.y), r)
+                    continue
+                p0, p1 = e.valueAt(e.FirstParameter), e.valueAt(e.LastParameter)
+                pm = e.valueAt((e.FirstParameter + e.LastParameter) / 2)
+                ang = [math.degrees(math.atan2(p.y - C.y, p.x - C.x)) % 360 for p in (p0, pm, p1)]
+                a0, am, a1 = ang
+                ccw = (am - a0) % 360 < (a1 - a0) % 360
+                d.arc((C.x, C.y), r, a0, a1) if ccw else d.arc((C.x, C.y), r, a1, a0)
+            elif "Line" in c.TypeId:
+                a, b = e.Vertexes[0].Point, e.Vertexes[-1].Point
+                d.line((a.x, a.y), (b.x, b.y))
+            else:
+                pts = e.discretize(Deflection=0.01)
+                for a, b in zip(pts, pts[1:]):
+                    d.line((a.x, a.y), (b.x, b.y))
+    return sec
+
+
+def edge_rule(shape, t, holes):
+    """Smallest distance from a hole's edge to the outline (the outer wire of the mid-thickness section)."""
+    sec = shape.slice(V(0, 0, 1), t / 2)
+    outer = max(sec, key=lambda w: w.BoundBox.DiagonalLength)
+    m = 1e9
+    for u, v, dia in holes:
+        m = min(m, outer.distToShape(Part.Vertex(V(u, v, t / 2)))[0] - dia / 2)
+    return round(m, 2)
+
+
+def flat_plates():
+    QOUT.mkdir(parents=True, exist_ok=True)
+    res = {}
+    for name, f in FLATS.items():
+        d = QP.Dxf()
+        wires_dxf(d, f["local"], f["t"] / 2)
+        d.write(QOUT / f"{name}_flat.dxf")
+        dens = STEEL if f["mat"] == "steel" else ALU
+        rule = (2 if f["mat"] == "steel" else 1) * f["t"]
+        e = edge_rule(f["local"], f["t"], f["holes"])
+        bb = f["local"].BoundBox
+        res[name] = {"material": f"{f['t']} mm {'mild steel' if f['mat'] == 'steel' else 'aluminium'}",
+                     "qty_per_rover": f["qty"], "size_mm": [round(bb.XLength, 1), round(bb.YLength, 1)],
+                     "mass_g": round(f["local"].Volume * dens, 1), "holes": len(f["holes"]),
+                     "min_hole_to_edge_mm": e, "ok": e >= rule - 1e-6}
+    return res
+
+
+def ba(r, k, t):
+    return math.pi / 2 * (r + k * t)
+
+
+def flat_tray():
+    """Floor in the middle; the sides (with their lips) fold up about y, the ends about x. u = x, v = y."""
+    t, r, k = ST, P["steel_bend_r_mm"], P["steel_k"]
+    ro, b = r + t, ba(r, k, t)
+    fx, fy = L_BODY / 2 - ro, HW_B - ro                         # floor flat half sizes
+    wall = P["body_h_mm"] - 2 * ro                               # side: floor bend to lip bend
+    lip = LIP - ro
+    end = P["body_h_mm"] - ro
+    ew = END_HW                                                  # end wall half width
+    v_s0, v_s1 = fy + b, fy + b + wall
+    v_l1 = v_s1 + b + lip
+    pts = [(-fx, -fy), (-fx - b - end, -fy), (-fx - b - end, -ew), (-fx - b - end, ew), (-fx - b - end, fy)]
+    pts = [(-fx, fy), (-fx, v_l1), (fx, v_l1), (fx, fy), (fx + b + end, fy), (fx + b + end, -fy), (fx, -fy),
+           (fx, -v_l1), (-fx, -v_l1), (-fx, -fy), (-fx - b - end, -fy), (-fx - b - end, fy)]
+    pts = [(-L_BODY / 2, fy), (-L_BODY / 2, v_l1), (L_BODY / 2, v_l1), (L_BODY / 2, fy),
+           (fx + b + end, ew), (fx + b + end, -ew), (L_BODY / 2, -fy), (L_BODY / 2, -v_l1), (-L_BODY / 2, -v_l1),
+           (-L_BODY / 2, -fy), (-fx - b - end, -ew), (-fx - b - end, ew)]
+    d = QP.Dxf()
+    d.polygon(pts)
+    xc = (XB0 + XB1) / 2
+    holes = []
+    for sy in (1, -1):
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                holes.append((sx * BLOCK["bolt"] - xc, sy * (v_s0 + (Z_ROCK + sz * BLOCK["bolt"] - Z_FLOOR - ro)), M3))
+        holes.append((-xc, sy * (v_s0 + (Z_ROCK - Z_FLOOR - ro)), M8 + 1))
+        for x in LIP_X:
+            holes.append((x - xc, sy * (v_s1 + b + (HW_B - ro - LIP_Y) - 0.0), M3))
+    holes += [(x - xc, y, M3) for x, y in FLOOR_HOLES]
+    for u, v, dia in holes:
+        d.circle((u, v), dia / 2)
+    win_bend = []
+    for x0, x1 in SIDE_WIN:
+        for sy in (1, -1):
+            va, vb = v_s0 + SIDE_WIN_Z[0] - ro, v_s0 + SIDE_WIN_Z[1] - ro
+            d.polygon([(x0 - xc, sy * va), (x1 - xc, sy * va), (x1 - xc, sy * vb), (x0 - xc, sy * vb)])
+            win_bend.append(min(va - v_s0, v_s1 - vb))
+    for sy in (1, -1):
+        for v in (fy, fy + b, v_s1, v_s1 + b):
+            d.line((-L_BODY / 2, sy * v), (L_BODY / 2, sy * v), "BEND")
+    for sx in (1, -1):
+        for u in (fx, fx + b):
+            d.line((sx * u, -ew), (sx * u, ew), "BEND")
+    d.write(QOUT / "tray_flat.dxf")
+    to_bend = []
+    for u, v, dia in holes:
+        av = abs(v)
+        if av > fy:                                              # on a side wall or lip
+            if av < v_s0:
+                continue
+            if av <= v_s1:
+                to_bend.append(min(av - v_s0, v_s1 - av) - dia / 2)
+            else:
+                to_bend.append(av - (v_s1 + b) - dia / 2)
+    lip_edge = min(v_l1 - abs(v) - dia / 2 for u, v, dia in holes if abs(v) > v_s1)
+    area = 2 * fx * 2 * fy + 2 * L_BODY * (b + wall + b + lip) + 2 * 2 * ew * (b + end)
+    area -= 2 * sum((x1 - x0) * (SIDE_WIN_Z[1] - SIDE_WIN_Z[0]) for x0, x1 in SIDE_WIN)
+    area -= sum(math.pi * dd * dd / 4 for _, _, dd in holes)
+    to_bend += win_bend
+    rule_b = 2 * t + r
+    return {"material": "1.5 mm mild steel", "qty_per_rover": 1, "flat_mm": [round(2 * (fx + b + end), 1), round(2 * v_l1, 1)],
+            "mass_g": round(area * t * STEEL, 1), "holes": len(holes), "min_hole_to_bend_mm": round(min(to_bend), 2),
+            "min_hole_to_edge_mm": round(lip_edge, 2), "bend_allowance_mm": round(b, 2),
+            "ok": min(to_bend) >= rule_b - 1e-6 and lip_edge >= 2 * t - 1e-6}
+
+
+def flat_deck():
+    t, r, k = ST, P["steel_bend_r_mm"], P["steel_k"]
+    ro, b = r + t, ba(r, k, t)
+    fy, fl = HW_D - ro, DECK_FL - ro
+    d = QP.Dxf()
+    hv = fy + b + fl
+    d.polygon([(-L_BODY / 2, -hv), (L_BODY / 2, -hv), (L_BODY / 2, hv), (-L_BODY / 2, hv)])
+    xc = (XB0 + XB1) / 2
+    holes = [(x - xc, sy * LIP_Y, M3) for x in LIP_X for sy in (1, -1)] + [(x - xc, y, dd) for x, y, dd in DECK_HOLES]
+    for u, v, dia in holes:
+        d.circle((u, v), dia / 2)
+    for x0, x1, y0, y1 in DECK_WIN:
+        d.polygon([(x0 - xc, y0), (x1 - xc, y0), (x1 - xc, y1), (x0 - xc, y1)])
+    for sy in (1, -1):
+        for v in (fy, fy + b):
+            d.line((-L_BODY / 2, sy * v), (L_BODY / 2, sy * v), "BEND")
+    d.write(QOUT / "deck_flat.dxf")
+    to_bend = min([fy - abs(v) - dia / 2 for u, v, dia in holes] + [fy - max(abs(y0), abs(y1)) for _, _, y0, y1 in DECK_WIN])
+    area = L_BODY * 2 * hv - sum((x1 - x0) * (y1 - y0) for x0, x1, y0, y1 in DECK_WIN)
+    area -= sum(math.pi * dd * dd / 4 for _, _, dd in holes)
+    return {"material": "1.5 mm mild steel", "qty_per_rover": 1, "flat_mm": [round(L_BODY, 1), round(2 * hv, 1)],
+            "mass_g": round(area * t * STEEL, 1), "holes": len(holes), "min_hole_to_bend_mm": round(to_bend, 2),
+            "bend_allowance_mm": round(b, 2), "ok": to_bend >= 2 * t + r - 1e-6}
+
+
+def flat_head(name, y_face, zb, qty):
+    """u along the part (vertical leg top -> bend -> horizontal leg end), v = x across."""
+    t, r, k = AT, P["alu_bend_r_mm"], P["alu_k"]
+    ro, b = r + t, ba(r, k, t)
+    up = HEAD_UP - Z_HEAD - ro                                   # vertical leg flat (from the bend tangent)
+    hz = HEAD_Y1 - y_face - ro
+    L = up + b + hz
+    d = QP.Dxf()
+    d.polygon([(0, -HEAD_HW), (L, -HEAD_HW), (L, HEAD_HW), (0, HEAD_HW)])
+    holes = [(HEAD_UP - zb, dx, M3) for dx in (-12.0, 12.0)]
+    hu = lambda y: up + b + (y - y_face - ro)                    # noqa: E731
+    holes += [(hu(Y_W), 0.0, BRG["D"])] + [(hu(Y_W + sy * HD["so_y"]), sx * HD["so_x"], M3) for sx in (-1, 1) for sy in (-1, 1)]
+    holes += [(hu(Y_W), sx * HD["lock_x"], M3) for sx in (-1, 1)]
+    for u, v, dia in holes:
+        d.circle((u, v), dia / 2)
+    w0, w1 = (hu(y) for y in head_window(y_face))
+    d.polygon([(w0, -HEAD_WIN_HW), (w1, -HEAD_WIN_HW), (w1, HEAD_WIN_HW), (w0, HEAD_WIN_HW)])
+    win_area = (w1 - w0) * 2 * HEAD_WIN_HW
+    for u in (up, up + b):
+        d.line((u, -HEAD_HW), (u, HEAD_HW), "BEND")
+    d.write(QOUT / f"{name}_flat.dxf")
+    to_bend = min((up - u if u < up else u - up - b) - dia / 2 for u, v, dia in holes)
+    to_edge = min(min(u, L - u, HEAD_HW - abs(v)) - dia / 2 for u, v, dia in holes)
+    return {"material": "4 mm aluminium 5052", "qty_per_rover": qty, "flat_mm": [round(L, 1), 2 * HEAD_HW],
+            "mass_g": round((L * 2 * HEAD_HW - win_area - sum(math.pi * dd * dd / 4 for _, _, dd in holes)) * t * ALU, 1),
+            "window_to_bend_mm": round(w0 - up - b, 2),
+            "holes": len(holes), "min_hole_to_bend_mm": round(to_bend, 2), "min_hole_to_edge_mm": round(to_edge, 2),
+            "ok": to_bend >= 2 * t + r - 1e-6 and to_edge >= t - 1e-6}
+
+
+def flat_knuckle():
+    """u: drop plate bottom -> bend -> top plate end; v = x. The drop plate is wider than the top plate."""
+    t, r, k = AT, P["alu_bend_r_mm"], P["alu_k"]
+    ro, b = r + t, ba(r, k, t)
+    drop = Z_KN_TOP + AT - KN["z_bot"] - ro
+    top = KN["y_out"] - Y_DROP - ro
+    L = drop + b + top
+    d = QP.Dxf()
+    d.polygon([(0, -KN["drop_hx"]), (drop, -KN["drop_hx"]), (drop, -KN["hx"]), (L, -KN["hx"]), (L, KN["hx"]),
+               (drop, KN["hx"]), (drop, KN["drop_hx"]), (0, KN["drop_hx"])])
+    zc = Z_AX + MOT["shaft_offset"]
+    holes = [(Z_AX - KN["z_bot"], 0.0, MOT["boss_d"] + 1)]
+    for i in range(MOT["face_holes"]):
+        a = math.radians(30 + 60 * i)
+        holes.append((zc + MOT["face_circle_d"] / 2 * math.sin(a) - KN["z_bot"], MOT["face_circle_d"] / 2 * math.cos(a), M3))
+    tu = lambda y: drop + b + (y - Y_DROP - ro)                  # noqa: E731
+    holes += [(tu(Y_W), 0.0, M8)] + [(tu(Y_W), sx * HD["lock_x"], M3) for sx in (-1, 1)]
+    for u, v, dia in holes:
+        d.circle((u, v), dia / 2)
+    for u in (drop, drop + b):
+        d.line((u, -KN["hx"]), (u, KN["hx"]), "BEND")
+    d.write(QOUT / "knuckle_flat.dxf")
+    to_bend = min((drop - u if u < drop else u - drop - b) - dia / 2 for u, v, dia in holes)
+    to_edge = min(min(u, L - u, (KN["drop_hx"] if u < drop else KN["hx"]) - abs(v)) - dia / 2 for u, v, dia in holes)
+    area = drop * 2 * KN["drop_hx"] + (b + top) * 2 * KN["hx"] - sum(math.pi * dd * dd / 4 for _, _, dd in holes)
+    return {"material": "4 mm aluminium 5052", "qty_per_rover": 6, "flat_mm": [round(L, 1), 2 * KN["drop_hx"]],
+            "mass_g": round(area * t * ALU, 1), "holes": len(holes), "min_hole_to_bend_mm": round(to_bend, 2),
+            "min_hole_to_edge_mm": round(to_edge, 2), "ok": to_bend >= 2 * t + r - 1e-6 and to_edge >= t - 1e-6}
+
+
+# ---------------------------------------------------------------- masses
+STEEL_PARTS = ("tray", "deck", "wall_doubler", "rocker_shaft", "kingpin", "bogie_bolt", "motor_shaft")
+
+
+def density(name):
+    if name.startswith(("servo_plate", "motor_shaft")):
+        return STEEL if name.startswith("motor_shaft") else ALU
+    if name.startswith(("bearing", "servo", "motor", "wheel", "horn", "bar_ball", "drive_board", "brain",
+                        "control_pack")):
+        return None                                              # bought: listed mass
+    return STEEL if name.startswith(STEEL_PARTS) else ALU
+
+
+BOUGHT_G = {"motor": MOT["mass_g"], "wheel": P["wheel_mass_g"], "servo": SRV["mass_g"], "bearing": BRG["mass_g"],
+            "horn_ball": P["rod_end"]["mass_g"], "bar_ball": P["rod_end"]["mass_g"], "horn": 5.0,
+            "motor_pack": SA["motor_pack_g"]}
+BOUGHT_G.update({k: v[3] for k, v in P["electronics"].items()})
+
+
+def part_mass(name, s):
+    dn = density(name)
+    if dn is not None:
+        return s.Volume * dn
+    for k in sorted(BOUGHT_G, key=len, reverse=True):
+        if name.startswith(k):
+            return BOUGHT_G[k]
+    raise KeyError(name)
+
+
+def centre(s):
+    try:
+        return s.CenterOfMass
+    except Exception:
+        return s.BoundBox.Center
+
+
+def base_name(n):
+    for suf in ("_L", "_Rt"):
+        if n.endswith(suf):
+            n = n[: -len(suf)]
+    for suf in ("_R", "_M", "_F"):
+        if n.endswith(suf):
+            n = n[: -len(suf)]
+    return n
+
+
+def masses(all_parts):
+    tot, mx, my, mz, groups = 0.0, 0.0, 0.0, 0.0, {}
+    for n, s in all_parts.items():
+        m = part_mass(n, s)
+        c = centre(s)
+        tot += m
+        mx, my, mz = mx + m * c.x, my + m * c.y, mz + m * c.z
+        k = base_name(n)
+        groups[k] = groups.get(k, 0.0) + m
+    allow = P["allowances_g"]
+    zs = {"dampers": Z_BOG, "belly lift": Z_FLOOR - 10.0, "angle sensors": Z_ROCK, "wiring": Z_FLOOR + 30.0,
+          "fasteners": 150.0}
+    t2, mz2 = tot + sum(allow.values()), mz + sum(g * zs[k] for k, g in allow.items())
+    return {"cad_g": round(tot, 1), "by_part_g": {k: round(v, 1) for k, v in sorted(groups.items())},
+            "com_cad_mm": [round(mx / tot, 1), round(my / tot, 1), round(mz / tot, 1)],
+            "allowances_g": allow, "total_g": round(t2, 1), "com_z_with_allowances_mm": round(mz2 / t2, 1),
+            "com_x_with_allowances_mm": round(mx / t2, 1),
+            "cp_r1_total_g": CHK["mass"]["total_g"], "cp_r1_com_z_mm": CHK["mass"]["com_z_mm"]}
+
+
+# ---------------------------------------------------------------- main
+def main():
+    OUT.mkdir(exist_ok=True)
+    body = body_parts()
+    rocker, bogie, kn_r, kn_f = left_side()
+    dparts, psi0, lens0 = diff_parts(0.0)
+    diff_bar_local()
+    block_local()
+    wall_doubler_local()
+
+    left = {**rocker, **bogie, **kn_r, **kn_f}
+    allp = dict(body)
+    for k, v in left.items():
+        allp[f"{k}_L"] = v
+        allp[f"{k}_Rt"] = mirror_y(v)
+    allp.update(dparts)
+
+    sw = sweep(body, rocker, bogie, kn_r, kn_f)
+    st = steer_sweep(rocker, bogie, kn_r, kn_f)
+    sg = static_gaps(kn_r, bogie)
+    _, psi20, lens20 = diff_parts(P["diff_stop_deg"])
+
+    flats = flat_plates()
+    flats["tray"] = flat_tray()
+    flats["deck"] = flat_deck()
+    flats["head_rocker"] = flat_head("head_rocker", Y_ROCK + AT, ARM_BOLT_Z["R"], 2)
+    flats["head_bogie"] = flat_head("head_bogie", Y_BOGIE + AT, ARM_BOLT_Z["M"], 4)
+    flats["knuckle"] = flat_knuckle()
+    cad_m = {"tray": allp["tray"].Volume * STEEL, "deck": allp["deck"].Volume * STEEL}
+    for k in ("tray", "deck"):
+        flats[k]["cad_mass_g"] = round(cad_m[k], 1)
+        flats[k]["flat_vs_cad"] = round(flats[k]["mass_g"] / cad_m[k] - 1, 3)
+
+    ms = masses(allp)
+    rules = P["clear_min_mm"]
+    mg = sw["min_gaps_mm"]
+    checks = {
+        "no_clash_over_travel": not sw["clashing_poses"],
+        "clearances_ok": all(v >= rules for v in mg.values()) and all(v >= rules for v in st.values()),
+        "static_ok": sg["kingpin_nut_to_tyre"] >= rules and sg["knuckle_top_to_tyre"] >= rules,
+        "middle_motor_outside_rocker": sg["middle_motor_inner_end_y"] > Y_ROCK + 2 * AT,
+        "flats_ok": all(f["ok"] for f in flats.values()),
+        "flat_mass_within_3pct": all(abs(flats[k]["flat_vs_cad"]) <= 0.03 for k in ("tray", "deck")),
+    }
+    res = {
+        "inputs": {k: {"value": v[0], "source": v[1]} for k, v in IN.items()},
+        "layout_mm": {"axles_x": X_AX, "axle_z": Z_AX, "rocker_pivot": [0.0, round(Y_ROCK, 1), Z_ROCK],
+                      "bogie_pivot": [X_BOG, round(Y_BOGIE, 1), Z_BOG], "wheel_y": Y_W,
+                      "body_x": [round(XB0, 2), round(XB1, 2)], "body_half_width": HW_B, "tray_floor_z": Z_FLOOR,
+                      "deck_top_z": Z_TOP + ST,
+                      "overall_mm": [round(v, 1) for v in (lambda b: (b.XLength, b.YLength, b.ZMax))(
+                          Part.makeCompound(list(allp.values())).BoundBox)],
+                      "spin_turn_angles_deg": {"front": round(math.degrees(math.atan2(X_AX["F"], Y_W)), 1),
+                                               "rear": round(math.degrees(math.atan2(-X_AX["R"], Y_W)), 1)}},
+        "sweep": sw,
+        "steer_sweep_min_gap_mm": st,
+        "static_gaps_mm": sg,
+        "differential": {"bar_yaw_at_stop_deg": round(psi20, 1), "link_len_rest_mm": [round(x, 1) for x in lens0],
+                         "link_len_at_stop_mm": [round(x, 1) for x in lens20],
+                         "note": "Links are ball-jointed; the length change at the stop is taken up by setting the "
+                                 "bar ends on the link length at rest (an approximate linkage, Calculated here)"},
+        "mass": ms,
+        "flats": flats,
+        "checks": checks,
+        "all_ok": all(checks.values()),
+    }
+    (OUT / "rover2_checks.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+
+    doc = App.newDocument("rover2")
+    for n, s in allp.items():
+        o = doc.addObject("Part::Feature", n)
+        o.Shape = s
+    doc.recompute()
+    doc.saveAs(str(OUT / "rover2.FCStd"))
+    Part.export([o for o in doc.Objects], str(OUT / "rover2.step"))
+    print(json.dumps({"checks": checks, "min_gaps": mg, "steer": st, "static": sg, "clash_poses": len(sw["clashing_poses"]),
+                      "first_clashes": sw["clashing_poses"][:3], "mass": {k: ms[k] for k in ("cad_g", "total_g", "com_cad_mm",
+                      "com_z_with_allowances_mm", "com_x_with_allowances_mm")}}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

@@ -3,7 +3,7 @@
     python sim/rover2_check.py   -> sim/out/rover2_check.json and a printed summary
 
 What it answers:
-1. Mass budget and centre of mass (every part labelled), with the owner's 2 mm steel body and, for comparison, 1.5 mm.
+1. Mass budget and centre of mass (every part labelled), with the owner's 1.5 mm steel body (D-028) and, for comparison, 2 mm.
 2. Rocker-bogie geometry: wheel size, wheel spacing and bogie pivot height that climb the owner's 150 mm kerb straight
    on with all six wheels on the ground, from a quasi-static model (below).
 3. Torque per wheel for the kerb, a 20 deg grass slope and steering; which 12 V gearmotor does it at 0.5 m/s.
@@ -41,7 +41,7 @@ ASSUMPTIONS = {
     "top_speed_mps": (0.5, "Owner: about 0.5 m/s on the flat"),
     "kerb_speed_mps": (0.15, "Owner: 0.1-0.2 m/s over kerbs"),
     "slope_deg": (20.0, "Owner (D-026, kept): slopes to 20 deg"),
-    "body_t_mm": (2.0, "Owner: 2 mm mild steel body (D-027)"),
+    "body_t_mm": (1.5, "Owner: 1.5 mm mild steel body (D-028, CP-R6; was 2 mm in D-027)"),
     "link_t_mm": (4.0, "Owner: 3-4 mm aluminium rockers and bogies (D-027); 4 mm taken"),
     "budget_rm": ("[removed]", "Owner: [removed] for rover 2A, raised from [removed] for two rovers (D-027, 2026-11-15)"),
     # --- ground ---
@@ -58,7 +58,7 @@ ASSUMPTIONS = {
     "body_len_frac": (0.75, "Design: the body is 75 % of the rear-to-front axle length, centred on the frame"),
     "body_width_mm": (200.0, "Design: body width between the rockers (electronics, two packs)"),
     "body_height_mm": (80.0, "Design: tray side height"),
-    "track_mm": (340.0, "Design: wheel track, centre to centre (rockers outside the body, servos outside them)"),
+    "track_mm": (474.0, "Owner (D-028, CP-R6): wheel track widened from 340 mm so the 70 mm motors clear the 200 mm body and the rockers"),
     "tyre_width_mm": (50.0, "Assumption: 130-150 mm off-road tyre, about 50 mm wide"),
     "speed_fraction": (0.7, "Assumption: the kit's rule, top speed at 70 % of the no-load speed (rover.json)"),
     "stall_factor": (2.0, "Design: the worst case needs at most half the motor's stall torque"),
@@ -544,11 +544,28 @@ def _first_budget_sketch():
             "_label": "Assumption prices (Malaysian online listings, rounded); CP-R3 replaces each with a sourced price"}
 
 
+CAD_CHECKS = ROOT / "cad" / "rover" / "out" / "rover2_checks.json"
+
+
+def cad_mass():
+    """CP-R6 fed back: the drawn parts (cad/rover/build_rover2.py) plus CP-R1's allowances for what is not drawn yet.
+    None before the CAD has been built."""
+    if not CAD_CHECKS.exists():
+        return None
+    m = json.loads(CAD_CHECKS.read_text(encoding="utf-8"))["mass"]
+    parts = dict(m["by_part_g"])
+    parts.update({f"{k} (allowance)": v for k, v in m["allowances_g"].items()})
+    return {"parts_g": parts, "total_g": round(sum(parts.values()), 1), "com_z_mm": m["com_z_with_allowances_mm"],
+            "body_steel_g": round(sum(parts[k] for k in ("tray", "deck", "wall_doubler")), 1),
+            "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"}
+
+
 def run():
     rows, best, met = search()
     g = geometry(best["d_mm"], best["a_mm"], best["b_mm"], best["e_mm"], best["zu_mm"])
-    mb = mass_budget(g, A["body_t_mm"])
-    mb15 = mass_budget(g, 1.5)
+    mb_est = mass_budget(g, A["body_t_mm"])
+    mb = cad_mass() or mb_est                                 # the CAD's mass once CP-R6 has drawn the rover
+    mb2 = mass_budget(g, 2.0)
     dn = drive_needs(g, mb)
     zc = mb["com_z_mm"] / 1000
     res = {
@@ -564,8 +581,9 @@ def run():
         "max_step_mm": {"kerb_mu_0.8": best["max_step_mm"],
                         "grass_mu_0.6": round(max_step(g, zc, A["mu_grass"]) * 1000, 1)},
         "mass": mb,
-        "mass_body_1_5mm": {"total_g": mb15["total_g"], "body_steel_g": mb15["body_steel_g"],
-                            "saving_g": round(mb["total_g"] - mb15["total_g"], 1)},
+        "mass_estimate_cp_r1": {"total_g": mb_est["total_g"], "com_z_mm": mb_est["com_z_mm"]},
+        "mass_body_2mm": {"total_g": mb2["total_g"], "body_steel_g": mb2["body_steel_g"],
+                          "extra_g": round(mb2["total_g"] - mb_est["total_g"], 1)},
         "drive": dn,
         "battery": battery(g, mb, dn["choice"]),
         "tipping": tipping(g, mb),
@@ -587,8 +605,8 @@ def main():
           f"bogie pivot {g['bogie_pivot_above_axle_mm']} mm above the axles, tray floor {g['tray_floor_z_mm']} mm, "
           f"{g['overall_length_mm']} x {g['overall_width_mm']} mm, top wheel share {g['top_wheel_share_at_step']}")
     print(f"Step: {res['max_step_mm']} (target {A['step_mm']:.0f} mm met: {res['target_met']})")
-    print(f"Mass {m['total_g'] / 1000:.2f} kg (steel body {m['body_steel_g']:.0f} g; 1.5 mm saves "
-          f"{res['mass_body_1_5mm']['saving_g']:.0f} g), CoM {m['com_z_mm']} mm")
+    print(f"Mass {m['total_g'] / 1000:.2f} kg (steel body {m['body_steel_g']:.0f} g; 2 mm would add "
+          f"{res['mass_body_2mm']['extra_g']:.0f} g), CoM {m['com_z_mm']} mm")
     print(f"Kerb torque {d['kerb_torque_nm']} N.m, slope {d['slope_torque_nm']} N.m, need stall {d['required_stall_kgcm']} "
           f"kg.cm, no-load {d['required_no_load_rpm']} rpm -> {d['choice']['name'] if d['choice'] else 'NONE'}")
     print(f"Servo {d['steer_torque_kgcm']} kg.cm (x{d['servo_margin']}); battery {res['battery']}; tipping {res['tipping']}")
