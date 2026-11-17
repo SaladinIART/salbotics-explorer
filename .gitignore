@@ -37,3 +37,5 @@ product/rover/pcb/fab/gerber/
 # Arduino IDE zip of the student library (made by firmware/tools/make_arduino_zip.py)
 firmware/dist/
 product/rover/manual/out/
+product/rover/manual_e6/out/
+product/rover/manual_gecko/out/
