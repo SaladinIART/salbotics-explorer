@@ -1488,6 +1488,13 @@ void telemetry(uint32_t now) {
     for (int k = 0; k < 4; ++k) t.r2_corner[k] = g_r2.corner_deg(k);
     t.r2_faults = s.faults;
   }
+  t.wall = is_crawler();
+  if (t.wall) {
+    t.wall_on = g_wall.on_wall;
+    t.wall_up_deg = g_wall.climb_deg;
+    t.wall_module = g_module_ok;
+    t.wall_state = g_slide.tripped() ? g_slide.why() : "holding";
+  }
   t.bogie = g_steer_ok;
   t.bogie_deg = g_steer_ok ? deg(g_steer.angle()) : 0.0f;
   if (g_log && !web::log_paused()) {

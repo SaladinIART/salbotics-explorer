@@ -121,7 +121,7 @@ void test_telemetry_json() {
   telemetry_json(t, false, true, buf, sizeof buf);
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"line\":-12.2"));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"you\":0,\"taken\":1"));
-  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":null,\"r2\":null,\"bog\":null,\"opm\":\"manual\",\"job\":null,\"tilt\":null,\"slip\":0,\"chas\":\"std\",\"tst\":\"unknown\"}"));   // CP-F1, CP-F6
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"lift\":null,\"r2\":null,\"wall\":null,\"bog\":null,\"opm\":\"manual\",\"job\":null,\"tilt\":null,\"slip\":0,\"chas\":\"std\",\"tst\":\"unknown\"}"));   // CP-F1, CP-F6
   TEST_ASSERT_EQUAL_INT(0, telemetry_json(t, false, false, buf, 40));   // too small: refuses, no overflow
   t.r2 = true;                                    // CP-R9: rover 2A linkage angles, knees, corners, faults
   t.r2_link = true;
@@ -132,6 +132,14 @@ void test_telemetry_json() {
   t.r2_faults = 0x20;
   TEST_ASSERT_GREATER_THAN_INT(0, telemetry_json(t, false, true, buf, sizeof buf));
   TEST_ASSERT_NOT_NULL(strstr(buf, "\"r2\":{\"link\":1,\"ang\":[12.5,-3.0,0.0],\"knee\":[500,500],\"cor\":[46,0,0,0],\"df\":32}"));
+  t.r2 = false;                                   // the wall crawler: heading, module, guard state
+  t.wall = true;
+  t.wall_on = true;
+  t.wall_up_deg = -12.4f;
+  t.wall_module = true;
+  t.wall_state = "sliding";
+  TEST_ASSERT_GREATER_THAN_INT(0, telemetry_json(t, false, true, buf, sizeof buf));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"wall\":{\"on\":1,\"up\":-12,\"mod\":1,\"st\":\"sliding\"}"));
 }
 
 void test_telemetry_json_forklift() {

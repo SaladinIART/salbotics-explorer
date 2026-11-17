@@ -51,7 +51,7 @@ a{color:var(--accent)}
 </head>
 <body>
 <header><span class="dot" id="dot"></span><b id="name">Salbotics robot</b>
-<div class="chips"><span class="chip num" id="batt">battery -</span><span class="chip" id="mode">-</span><span class="chip" id="imu">IMU -</span><span class="chip" id="tilt" hidden></span><span class="chip bad" id="slip" hidden>slip</span><span class="chip" id="r2" hidden></span></div></header>
+<div class="chips"><span class="chip num" id="batt">battery -</span><span class="chip" id="mode">-</span><span class="chip" id="imu">IMU -</span><span class="chip" id="tilt" hidden></span><span class="chip bad" id="slip" hidden>slip</span><span class="chip" id="r2" hidden></span><span class="chip" id="wl" hidden></span></div></header>
 <main>
 <div class="card">
   <div class="row"><button id="take" class="primary">Take control</button><button id="stop">STOP</button></div>
@@ -146,6 +146,8 @@ function update(d) {
     " " + d.batt + (d.cv == null ? "" : " | control " + d.cv.toFixed(2) + " V " + d.cbatt);   // D-025: two packs
   $("mode").textContent = d.mode;
   $("imu").textContent = d.imu ? "IMU on" : "no IMU";
+  const w = d.wall, cw = $("wl"); cw.hidden = !w;   // wall crawler
+  if (w) { cw.textContent = !w.mod ? "no module" : w.on ? "wall " + w.up.toFixed(0) + "° from up" : "not on a wall"; cw.className = "chip" + (w.mod && w.st == "holding" ? "" : " bad"); }
   const s6 = d.r2, c6 = $("r2"); c6.hidden = !s6;   // six-wheel
   if (s6) { c6.textContent = s6.link ? "bar " + s6.ang.map(a => a.toFixed(0)).join("/") + "° knee " + s6.knee[0] / 10 + "%" : "drive board lost"; c6.className = s6.link ? "chip" : "chip bad"; }
   $("tilt").hidden = d.tilt == null; $("slip").hidden = !d.slip;              // off-road: tilt guard, wheel slip
@@ -167,8 +169,7 @@ function update(d) {
   if (!gainsSet) { gainsSet = true; setRange("skp", d.spid[0]); setRange("ski", d.spid[1]); setRange("lkp", d.lpid[0]); setRange("lki", d.lpid[1]); setRange("lkd", d.lpid[2]); }
   draw();
 }
-// Forklift card (CP-F2): shown only with the forklift pack. The lift goes to a height ("fork mm"); no encoder,
-// so the robot counts the height from the run time after "fhome".
+// Forklift card (CP-F2): forklift pack only. Height from the run time,
 function forklift(d) {
   const L = d.lift, b = d.bog;
   $("fk").hidden = !L && b == null;
@@ -192,7 +193,7 @@ function forklift(d) {
   $("fhome").disabled = !you || auto;
   job(d.job, d.opm);
 }
-// Auto job (CP-F8): start with the three settings; pause, resume, take over, stop as the job's state allows.
+// Auto job (CP-F8)
 const ACTIVE = ["warning", "running", "paused", "retriable", "taken over"];
 function job(J, opm) {
   $("fjob").hidden = !J;
@@ -250,7 +251,7 @@ function draw() {
   });
 }
 
-// Drive pad: while held, send "rc speed turn" 20 times a second; the robot stops if they stop for 300 ms.
+// Drive pad: "rc" 20 times a second while held (300 ms stop)
 const pad = $("pad"), knob = $("knob");
 function padAt(e) {
   const b = pad.getBoundingClientRect(), R = b.width / 2;

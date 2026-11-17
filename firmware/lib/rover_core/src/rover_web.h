@@ -137,6 +137,12 @@ struct Telemetry {
   uint16_t r2_knee[2] = {};         // knee positions, permille
   float r2_corner[4] = {};          // corner steering FL, FR, RL, RR, deg
   uint8_t r2_faults = 0;            // drive board fault bits (drive_link.h)
+  // the wall crawler (chassis crawler). JSON "wall": null on the other chassis.
+  bool wall = false;
+  bool wall_on = false;             // on a wall (gravity in the robot's plane)
+  float wall_up_deg = 0.0f;         // heading against up the wall
+  bool wall_module = false;         // the adhesion module is plugged in
+  const char* wall_state = "holding";   // holding / sliding / falling
 };
 
 namespace detail {
@@ -211,6 +217,13 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
                  (unsigned)t.r2_faults);
   else
     n = snprintf(p, end - p, ",\"r2\":null");
+  if (n < 0 || n >= end - p) return 0;
+  p += n;
+  if (t.wall)
+    n = snprintf(p, end - p, ",\"wall\":{\"on\":%d,\"up\":%.0f,\"mod\":%d,\"st\":\"%s\"}", t.wall_on ? 1 : 0,
+                 t.wall_up_deg, t.wall_module ? 1 : 0, t.wall_state);
+  else
+    n = snprintf(p, end - p, ",\"wall\":null");
   if (n < 0 || n >= end - p) return 0;
   p += n;
   if (t.bogie) n = snprintf(p, end - p, ",\"bog\":%.1f", t.bogie_deg);
