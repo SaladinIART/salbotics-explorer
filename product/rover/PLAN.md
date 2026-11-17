@@ -1693,8 +1693,11 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - The owner's choices from CP-W1..W3 recorded; a 2B build plan (CPs) drafted inside [removed].
 - Recommended model: opus-5-5 medium
 - Token estimate: about 40k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). Owner (D-032): **magnet plate first** (the swappable bay kept for a fan later),
+  **four 60 mm wheels**, **placed on the wall by a person** (D-027) with an optional later study of a magnetic-wheel,
+  two-segment crawler for self-transition. The crawler 2B build plan below (CP-B1..B7); parts about RM 750 per
+  crawler (Assumption, reported not gated, as 2A), inside the [removed].
+- Model used: opus-5-5
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
@@ -1717,3 +1720,92 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
 | CP-W3 | Floor-to-wall transition study | opus-5-5 medium | 70k |
 | CP-W4 | Crawler decision gate (owner) | opus-5-5 medium | 40k |
 | | **Total** | | **about 1.60M** |
+
+## Crawler 2B build plan (D-032, drafted at CP-W4, 2026-11-18)
+
+A light inspection crawler for steel walls:
+- **Size and payload:** about 1.2 kg, with 200 g for a camera or sensor.
+- **Adhesion:** a 149 g N52 magnet plate in a swappable 120 x 80 mm belly bay, with a 5 mm gap (60.6 N).
+- **Drive:** four 60 mm wheels on N20 gearmotors with encoders, skid steering.
+- **Electronics:** the kit's ESP32-S3 brain carrier and a 2S pack.
+- **Use:** placed on the wall by a person, on a 2 mm Dyneema safety tether.
+- **Parts:** about RM 750 per crawler (Assumption, reported not gated): 2 N52 blocks RM 60, 4 N20 encoder motors
+  RM 100, 4 wheels RM 32, 2 MDD3A RM 78, the brain set RM 280, 2S pack and protection RM 60, laser-cut plate and
+  keeper RM 80, tether RM 30, printed parts RM 30.
+
+### CP-B1: Crawler 2B CAD
+- Goal: the crawler drawn and checked.
+- Acceptance criteria:
+  - Chassis plate, four wheel and motor modules, the magnet module on spacers (5 mm to the wall), the bay and its connector, the brain and the pack.
+  - Clash checks; the gap and the weld clearance; mass under 1.2 kg and its centre (the CP-W1 peel sums fed back); flats.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B2: Crawler 2B parts list and quote files
+- Goal: every part sourced and priced; files for the cutting shop.
+- Acceptance criteria:
+  - A costed BOM with sources and labels (magnets, N20 motors, wheels, drivers, pack, tether); the order list; the plate in the quote request (English and Malay).
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 50k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B3: Brain firmware: crawler chassis and wall safety
+- Goal: the brain drives the crawler safely on a wall.
+- Acceptance criteria:
+  - A `chassis crawler` setting (60 mm wheels, N20 counts); "up the wall" from the IMU's gravity instead of a heading start; a module-present check (no module: no driving).
+  - A slip stop: the wheels turn but the IMU says it slides down, so stop and beep. Speed caps going down.
+  - Host tests; ESP32 build.
+- Recommended model: opus-5-5 high
+- Token estimate: about 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B4: Magnet pull rig (owner)
+- Goal: the magnet's real pull against the CP-W1 sums.
+- Acceptance criteria:
+  - Two magnet candidates measured at 3, 5 and 8 mm on 2 mm and 5 mm steel (a spring scale or the kit's load cell); the sums' leakage factor refitted; the gap confirmed.
+- Recommended model: owner + sonnet-5-5 medium
+- Token estimate: about 30k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B5: Crawler 2B bench build and wall test (owner)
+- Goal: a working crawler, measured on a steel wall.
+- Acceptance criteria:
+  - Build log rows for every check: mass, the pull, climbing straight up, crossing a 3 mm weld, turning on the spot, the slip stop, run time, the tether catch.
+- Recommended model: owner + sonnet-5-5 medium
+- Token estimate: about 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B6: Crawler 2B manual chapter and FYP experiments
+- Goal: students can build, use and study the crawler.
+- Acceptance criteria:
+  - A manual chapter (customer name, no internal names) and FYP experiments (pull against the gap, the sliding safety factor, turning on a wall); every number checked by tests.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 70k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-B7: Magnetic-wheel two-segment crawler study (optional)
+- Goal: know what self-transition from the floor onto the wall would take (CP-W3's concept D).
+- Acceptance criteria:
+  - Magnetic wheel sizing (pull per wheel at the contact, about 17.7 N per front wheel), the hinge, steering, the inside corner in phases; concept CAD; a recommendation for the owner.
+- Recommended model: opus-5-5 high
+- Token estimate: about 80k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-B1 | Crawler 2B CAD | opus-5-5 medium | 80k |
+| CP-B2 | Crawler 2B parts list and quote files | sonnet-5-5 medium | 50k |
+| CP-B3 | Brain firmware: crawler chassis and wall safety | opus-5-5 high | 100k |
+| CP-B4 | Magnet pull rig (owner) | owner + sonnet-5-5 medium | 30k |
+| CP-B5 | Crawler 2B bench build and wall test (owner) | owner + sonnet-5-5 medium | 60k |
+| CP-B6 | Crawler 2B manual chapter and FYP experiments | sonnet-5-5 medium | 70k |
+| CP-B7 | Magnetic-wheel two-segment crawler study (optional) | opus-5-5 high | 80k |
+| | **Total** | | **about 470k** |
