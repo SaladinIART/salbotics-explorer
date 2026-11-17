@@ -46,7 +46,7 @@ vice or a bearing press for the 16 mm bearings.
 | Kerb, straight on | 150 mm (the geometry allows 213 mm) | Calculated (sizing) |
 | Tipping | lowest 56° | Calculated (sizing) |
 | Knees | body +29 mm / -34 mm from driving height | Calculated (CAD) |
-| Knee actuator force | 78 N needed at most, 200 N rated | Calculated (CAD) / Supplier-published |
+| Knee actuator force | 80 N needed at most, 200 N rated | Calculated (CAD) / Supplier-published |
 | Mass | 9.0 kg | Calculated (CAD) |
 
 ## 1.2 Parts

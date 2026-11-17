@@ -512,10 +512,11 @@
    "no_dead_centre": true,
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
-   "lever_min_mm": 48.6,
-   "force_max_n": 77.8,
+   "lever_min_mm": 47.2,
+   "force_max_n": 80.4,
+   "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.57,
+   "margin": 2.49,
    "per_side_weight_n": 44.2,
    "table_knee_len_dh_force": [
     [
@@ -655,9 +656,15 @@
      120.2,
      -32.2,
      77.8
+    ],
+    [
+     23.6,
+     119.0,
+     -34.3,
+     80.4
     ]
    ],
-   "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground; arm and bogie masses on the wheels side are ignored (a small overestimate of the force)"
+   "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
   }
  },
  "damper": {

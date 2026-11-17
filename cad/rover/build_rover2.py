@@ -830,9 +830,7 @@ def knee_lift(total_g):
                 "clears_ridge_to_x_mm": round(max(ok_x), 1) if ok_x else None,
                 "floor_x_mm": [round(XB0, 1), round(XB1, 1)]}
     # actuator force over the knee range (quasi-static, flat ground, the whole weight on the wheels)
-    fmax, arm_min, rows = 0.0, 1e9, []
-    k = KNEE_LO
-    while k <= KNEE_HI + 1e-9:
+    def knee_force(k):
         a, H, xr, xb = flat_pose(k)
         nr = ws * xb / (xb - xr)                               # rear wheel load (moments about the pivot)
         torque = nr * abs(xr)                                  # N.mm on the rear arm about the pivot
@@ -840,19 +838,35 @@ def knee_lift(total_g):
         L = math.dist(kp, A_PT)
         u = ((A_PT[0] - kp[0]) / L, (A_PT[1] - kp[1]) / L)
         arm = abs((kp[0] - 0.0) * u[1] - (kp[1] - Z_ROCK) * u[0])
-        f = torque / arm
-        fmax, arm_min = max(fmax, f), min(arm_min, arm)
+        return torque / arm, arm, L, H
+
+    # the maximum comes from a fine sweep that includes both ends of the knee range (the 2-degree table alone
+    # stopped at +22.2 deg and missed the +23.6 deg end, where the force is highest)
+    n = max(1, round((KNEE_HI - KNEE_LO) / 0.1))
+    fine = [knee_force(KNEE_LO + i * (KNEE_HI - KNEE_LO) / n) + (KNEE_LO + i * (KNEE_HI - KNEE_LO) / n,)
+            for i in range(n + 1)]
+    fmax, _, _, _, k_fmax = max(fine, key=lambda r: r[0])
+    arm_min = min(r[1] for r in fine)
+    table_k = [KNEE_LO + 2.0 * i for i in range(int((KNEE_HI - KNEE_LO) / 2.0 + 1e-9) + 1)]
+    if KNEE_HI - table_k[-1] > 1e-9:
+        table_k.append(KNEE_HI)                                # the table always ends at the range's end
+    rows = []
+    for k in table_k:
+        f, _, L, H = knee_force(k)
         rows.append([round(k, 1), round(L, 1), round(H - Z_ROCK, 1), round(f, 1)])
-        k += 2.0
     out["actuator"] = {"knee_range_deg": [KNEE_LO, KNEE_HI], "no_dead_centre": KNEE_MONO,
                        "length_at_rest_mm": round(knee_len(0.0), 1),
                        "stroke_used_mm": round(abs(knee_len(KNEE_HI) - knee_len(KNEE_LO)), 1),
                        "lever_min_mm": round(arm_min, 1), "force_max_n": round(fmax, 1),
+                       "force_max_at_knee_deg": round(k_fmax, 1),
                        "force_rated_n": ACT["force_n"], "margin": round(ACT["force_n"] / fmax, 2),
                        "per_side_weight_n": round(ws, 1),
                        "table_knee_len_dh_force": rows,
-                       "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground; arm and "
-                               "bogie masses on the wheels side are ignored (a small overestimate of the force)"}
+                       "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the "
+                               "whole per-side weight at the pivot; arm and bogie masses are not placed separately "
+                               "(their effect on the force is not checked). Maximum from a 0.1 deg sweep including "
+                               "both ends of the knee range; the margin is against the supplier's rating, not a "
+                               "tested safety factor"}
     return out
 
 

@@ -169,7 +169,7 @@
   "peak_g": 17.5,
   "per_wheel_n": 283.0,
   "x_static": 17.5,
-  "knee_actuator_n": 1361.0,
+  "knee_actuator_n": 1407.0,
   "knee_rated_dynamic_n": 200.0,
   "knee_rated_static_n": 250.0,
   "knee_ok": false,
@@ -186,7 +186,7 @@
   "stores 16.42 J, over the 10 J finger rule: needs a guard, a 'cock only to fire' rule and an unwind command",
   "the springs need a tower 23.6 mm above the deck (concept CAD)",
   "the cam, lever and motor do not fit the freed bay: they run into control_pack, motor_pack (concept CAD): the packs would have to move as well",
-  "landing puts about 1361 N on each knee actuator (L16: 250 N static): the knees need a mechanical lock or end stop",
+  "landing puts about 1407 N on each knee actuator (L16: 250 N static): the knees need a mechanical lock or end stop",
   "a straight-up hop lands where it took off: the wheels are back in the same ruts, so it frees the rover only if the hop is angled or the wheels drive the moment they land"
  ],
  "worth_fitting": false,

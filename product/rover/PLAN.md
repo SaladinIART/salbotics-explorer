@@ -1502,7 +1502,7 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   soft-landing rate, 17.5 mm arm (about 2,700 N.s/m); AS5600 caps on the bar and both bogies. Drawing it moved the
   middle motor over the thicker pivot stack: **track 484 mm** (owner). Results: 315 poses (rocker x knee x bogie x
   steering) with no clash; body +28.8 / -34.3 mm (pitching 7 deg); the 150 mm ridge case cleared from x -151 mm
-  forward; actuator 78 N of 200 N; damper 71-100 mm inside its stroke; 16 flats pass; mass 9.02 kg (fed back:
+  forward; actuator 78 N of 200 N (corrected 2026-11-18 to 80.4 N: the sweep missed the +23.6 deg end; D-029); damper 71-100 mm inside its stroke; 16 flats pass; mass 9.02 kg (fed back:
   motor x1.85, tipping 56 deg); pictures in `cad/rover/out/rover2_img/` (7 build steps, knee poses, pivot stack).
   The two L16s (about [removed]) push the two-rover plan to [removed] over the [removed] budget: **owner raised 2A to [removed]** (D-029).
   Electronics for the knees (second MDD3A channel, an ADC for the pots) wait for the owner.
@@ -1632,7 +1632,7 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   16.42 J stored (over the 10 J finger rule); shortest safe springs 3 mm wire, 36 mm coils; cam
   53.3 kg.cm (x1.31 on a JGY-370 class worm motor, Assumption); the 870 g
   module does not fit the freed bay and stands 23.6 mm above the deck; landing
-  17.5 g, about 1361 N on each L16 (250 N static); a straight-up hop lands in the
+  17.5 g, about 1407 N on each L16 (250 N static; 1361 N before the D-029 force correction); a straight-up hop lands in the
   same ruts. **Recommendation: not fitted to 2A now**; revisit after CP-R12 field tests. 5 tests; 404 pass.
 - Model used: opus-5-5
 

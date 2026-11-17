@@ -207,8 +207,10 @@ Checks (all pass): see `knee_lift`, `damper` and `sweep` in `out/rover2_checks.j
 - **Knee:** -21.8 to +23.6 deg inside the stroke (1 mm short of each end), and never at dead centre.
 - **Body height:** +28.8 mm (pitching 7.1 deg) / -34.3 mm at the pivots.
 - **The 150 mm ridge:** with the floor resting on it (wheels sunk 15 mm), raising the knees lifts the floor at least
-  10 mm off it anywhere from x -151 mm to the front of the belly.
-- **Actuator force:** 78 N at most against 200 N rated.
+  10 mm off it at every sampled position from x -151 mm to the front of the belly (41 samples, 9.2 mm apart; the
+  10 mm line crosses at about x -153 mm). A screen of the floor's rise, not a drive-off or contact model.
+- **Actuator force:** 80.4 N at most, at the +23.6 deg end of the knee range, against 200 N rated (supplier). The
+  maximum comes from a 0.1 deg sweep with both ends; the earlier 2 deg table stopped at +22.2 deg and gave 78 N.
 - **The wheels roll** while the knees move: the wheelbase changes -35 / +25 mm. The firmware drives them along
   (CP-R10).
 - **Damper:** 71 to 100 mm over the bogie's +/-55 deg (stroke 70-100). CP-R2's rate at this arm is about
