@@ -1,0 +1,150 @@
+{
+ "inputs": {
+  "seam_mm": {
+   "value": 3.0,
+   "source": "Owner (CP-W2): a 3 mm weld bead or plate lap"
+  },
+  "grip_mu": {
+   "value": 0.5,
+   "source": "Assumption (CP-W1): rubber on painted steel"
+  },
+  "mass_kg": {
+   "value": 1.2,
+   "source": "Owner (CP-W1)"
+  },
+  "attraction_n": {
+   "value": 60.6,
+   "source": "Calculated (CP-W1): the magnet plate at its 5 mm gap"
+  },
+  "gap_mm": {
+   "value": 5.0,
+   "source": "Owner (CP-W1)"
+  },
+  "wheelbase_mm": {
+   "value": 150.0,
+   "source": "Assumption (CP-W1)"
+  },
+  "track_width_mm": {
+   "value": 150.0,
+   "source": "Assumption: left to right running-gear centres (180 mm wide body)"
+  },
+  "wheel_d_choices_mm": {
+   "value": [
+    40,
+    50,
+    60,
+    65,
+    80
+   ],
+   "source": "Supplier-published: common rubber robot wheel sizes"
+  },
+  "wheel_g": {
+   "value": 25.0,
+   "source": "Assumption: one 60 mm rubber wheel with hub"
+  },
+  "track_contact_mm": {
+   "value": 150.0,
+   "source": "Design: track ground contact as long as the wheelbase"
+  },
+  "track_front_lift_mm": {
+   "value": 15.0,
+   "source": "Assumption: the track's raised front (idler above the contact line)"
+  },
+  "track_sprocket_r_mm": {
+   "value": 15.0,
+   "source": "Assumption: small rubber track sprocket"
+  },
+  "track_set_g": {
+   "value": 70.0,
+   "source": "Assumption: one rubber track with its sprocket and idlers"
+  },
+  "motor_g": {
+   "value": 12.0,
+   "source": "Supplier-published: N20 gearmotor with encoder, about 10-12 g"
+  },
+  "bracket_g": {
+   "value": 8.0,
+   "source": "Assumption: a printed or bent motor bracket"
+  },
+  "crr_wheel": {
+   "value": 0.03,
+   "source": "Assumption (CP-W1)"
+  },
+  "crr_track": {
+   "value": 0.06,
+   "source": "Assumption: rubber track, internal losses double the rolling resistance"
+  },
+  "lateral_k_wheel": {
+   "value": 0.6,
+   "source": "Assumption: a small round patch scrubs sideways at about 0.6 of the full grip"
+  },
+  "lateral_k_track": {
+   "value": 0.9,
+   "source": "Assumption: a long track resists sideways sliding at about 0.9 of the full grip"
+  },
+  "n20_stall_kgcm": {
+   "value": 2.4,
+   "source": "Assumption: N20 1:150 at 6 V, typical listing (check at CP-W4)"
+  },
+  "n20_rpm": {
+   "value": 100.0,
+   "source": "Assumption: N20 1:150 at 6 V, no load"
+  },
+  "torque_margin_min": {
+   "value": 2.0,
+   "source": "Design: a motor runs at under half its stall torque climbing"
+  },
+  "crossing_sf_min": {
+   "value": 1.5,
+   "source": "Design: the sliding safety factor may dip to 1.5 for the moment it crosses a weld"
+  }
+ },
+ "wheels": {
+  "wheel_d_mm": 60,
+  "max_step_mm": 3.2,
+  "motors": 4,
+  "weld_rise_mm": 1.5,
+  "pull_on_weld_n": 48.3,
+  "sliding_sf_on_weld": 2.05,
+  "weld_clearance_mm": 2.0,
+  "turn_ratio": 0.6,
+  "turns_on_spot": true,
+  "torque_kgcm": 1.04,
+  "torque_margin": 2.31,
+  "top_speed_mps": 0.27,
+  "mass_g": 180.0,
+  "checks": {
+   "seam": true,
+   "gap_on_weld": true,
+   "weld_clears_module": true,
+   "turns": true,
+   "torque": true
+  }
+ },
+ "tracks": {
+  "max_step_mm": 15.0,
+  "motors": 2,
+  "weld_rise_mm": 3.0,
+  "pull_on_weld_n": 39.4,
+  "sliding_sf_on_weld": 1.68,
+  "weld_clearance_mm": 2.0,
+  "turn_ratio": 0.45,
+  "turns_on_spot": true,
+  "torque_kgcm": 1.18,
+  "torque_margin": 2.04,
+  "top_speed_mps": 0.13,
+  "mass_g": 180.0,
+  "checks": {
+   "seam": true,
+   "gap_on_weld": true,
+   "weld_clears_module": true,
+   "turns": true,
+   "torque": true
+  }
+ },
+ "recommendation": {
+  "pick": "wheels",
+  "why": "Four 60 mm wheels pass every check: they climb the 3 mm weld, keep the sliding safety factor at 2.05 while one axle is on it (tracks drop to 1.68: a rigid track lifts the whole magnet), turn on the spot (ratio 0.6), run faster (0.27 m/s against 0.13) and use common parts (N20 motors, robot wheels). But they climb only 3.2 mm: a taller seam needs bigger wheels or the tracks, which climb 15 mm."
+ },
+ "_note": "CP-W2 desk study: first-order sums with labelled inputs; nothing is bought"
+}

@@ -1661,8 +1661,15 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Grip, mass, magnet gap, seam crossing and turning for 4 wheels and for tracks; a recommendation for the owner.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). Owner (grill): the crawler must cross a **3 mm weld** bead or plate lap.
+  `sim/crawler_drive.py` (`sim/out/crawler_drive.json`, write-up [`CRAWLER_DRIVE.md`](CRAWLER_DRIVE.md)), on the
+  CP-W1 magnet model: **4 x 60 mm wheels** climb 3.2 mm (a pressed driven wheel climbs about 10 % of its radius),
+  keep the sliding safety factor at 2.05 with one axle on the weld (the magnet rises 1.5 mm, 48.3 N), turn on the
+  spot (ratio 0.6), 1.04 kg.cm per N20 (margin 2.31), 0.27 m/s, 180 g; **2 tracks** climb 15 mm but a rigid bottom
+  lifts the whole magnet 3 mm (39.4 N, SF 1.68), 1.18 kg.cm (margin 2.04), 0.13 m/s, 180 g. Both pass every check.
+  **Recommendation: wheels** (faster, common parts, a better margin on the weld); tracks if the seams are taller than
+  3 mm. 4 tests.
+- Model used: opus-5-5
 
 ### CP-W3: Floor-to-wall transition study
 - Goal: know what driving onto a wall by itself would take.
