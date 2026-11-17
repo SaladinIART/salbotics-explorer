@@ -1809,8 +1809,13 @@ A light inspection crawler for steel walls:
   - A manual chapter (customer name, no internal names) and FYP experiments (pull against the gap, the sliding safety factor, turning on a wall); every number checked by tests.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 70k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18) as a draft, before CP-B4 / B5. Owner (grill): the customer name is **Salbotics Gecko**
+  (D-032 note); the console setting stays `chassis crawler`. `product/rover/manual_gecko/`: README, 01 build and test
+  (magnet safety, why a magnet that never touches, the numbers table, build steps, set-up, the wall test table, fault
+  cards with the firmware's messages), FYP experiments (pull against the gap, the grip safety factor, turning on a
+  wall). Picture `img/gecko_underside.png` from the CP-B1 CAD. `test_gecko_manual.py` (9 tests: no internal names,
+  pictures, every number from the CAD / sums / firmware, commands and messages).
+- Model used: opus-5-5
 
 ### CP-B7: Magnetic-wheel two-segment crawler study (optional)
 - Goal: know what self-transition from the floor onto the wall would take (CP-W3's concept D).

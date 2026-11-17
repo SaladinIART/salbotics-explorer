@@ -21,6 +21,7 @@ IMG = HERE.parents[1] / "product" / "rover" / "manual" / "img"
 R2IMG = OUT / "rover2_img"          # rover 2A concept pictures (internal design work)
 E6IMG = HERE.parents[1] / "product" / "rover" / "manual_e6" / "img"   # the same, for the Explorer 6 manual (CP-R13)
 E6SUB = "Drawn from the CAD. Coloured = this step; grey = already fitted. Wires not drawn."
+GKIMG = HERE.parents[1] / "product" / "rover" / "manual_gecko" / "img"   # the Gecko manual (CP-B6)
 
 DETAILS = {"foot_FL_a": ["bottom_plate", "bracket_FL"], "column_0": ["bottom_plate", "top_deck"]}
 CLIP_HALF_MM = 9.0
@@ -129,7 +130,7 @@ PACKS = {
     ]),
     "rover2_knee": ("rover2_knee.FCStd", "rover2_knee_map.json", []),
     "crawler": ("crawler.FCStd", "crawler_parts_map.json", [
-        ("crawler_2b.png", 1, "Crawler 2B (CP-B1): magnet under the belly, 5 mm off the wall", "under",
+        ("gecko_underside.png", 1, "Salbotics Gecko from below: the magnet under the belly, 5 mm off the wall", "under",
          [("magnet_a", "N52 magnet pair on a steel keeper"), ("module_holder", "module holder in the 120 x 80 bay"),
           ("plate", "3 mm aluminium chassis plate"), ("wheel_FL", "60 mm wheel on an N20 motor (4)"),
           ("carrier", "brain carrier with two MDD3A"), ("pack", "2S pack on a tray"),
@@ -416,11 +417,11 @@ def draw_pack(name):
     arr = {n: (np.array(p["pts"], dtype=float), np.array(p["tris"], dtype=int)) for n, p in parts.items()}
     img = R2IMG if name.startswith(("rover2", "crawler")) else IMG
     img.mkdir(parents=True, exist_ok=True)
-    e6 = name == "rover2"
-    if e6:
-        E6IMG.mkdir(parents=True, exist_ok=True)
+    also = {"rover2": E6IMG, "crawler": GKIMG}.get(name)
+    if also:
+        also.mkdir(parents=True, exist_ok=True)
     print("wrote", ", ".join(draw_stage_pics(parts, arr, PACKS[name][2], 8.0 if name == "offroad" else None, img,
-                                              E6SUB if e6 else None, E6IMG if e6 else None)), "in", img)
+                                              E6SUB if also else None, also)), "in", img)
 
 
 def draw_rover2_knee():
