@@ -201,9 +201,47 @@ void test_three_cell_pack_judged_per_cell() {     // the 3S motor pack against t
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, kBattFullV, pack_as_2s(12.6f));    // 4.2 V a cell
 }
 
+// The self-test against a board whose wheels follow their targets (wheel `swap` turns backwards, `dead` gives no
+// counts, `cross` moves wheel cross_to instead).
+static WheelTest run_test(int swap, int dead, int cross, int cross_to) {
+  WheelTest t;
+  t.start();
+  float tgt[kWheels6];
+  int16_t rpm[kWheels6] = {};
+  for (int n = 0; n < 5000 && t.running(); ++n) {
+    t.step(rpm, 0.02f, tgt);
+    for (int i = 0; i < kWheels6; ++i) rpm[i] = 0;
+    for (int i = 0; i < kWheels6; ++i) {
+      float r = tgt[i] * 60.0f / ((float)M_PI * kWheelD);
+      if (i == swap) r = -r;
+      if (i == dead) r = 0.0f;
+      const int16_t v = (int16_t)lroundf(r * 10.0f);
+      if (i == cross) rpm[cross_to] = v;               // its cable is in another wheel's plug
+      else if (i != cross_to) rpm[i] = v;
+      else if (cross < 0) rpm[i] = v;
+    }
+  }
+  return t;
+}
+
+void test_self_test_passes_a_good_board_and_names_faults() {
+  WheelTest ok = run_test(-1, -1, -1, -1);
+  TEST_ASSERT_FALSE(ok.running());
+  TEST_ASSERT_EQUAL_INT(WheelTest::kSteps, ok.count());
+  TEST_ASSERT_EQUAL_INT(0, ok.failures());
+  WheelTest sw = run_test(4, -1, -1, -1);                            // middle-right reversed
+  TEST_ASSERT_EQUAL_INT(2, sw.failures());
+  TEST_ASSERT_TRUE(sw.result(8).hint == WheelTest::Hint::kReversed && sw.result(8).wheel == 4);
+  WheelTest dd = run_test(-1, 0, -1, -1);                            // rear-left: no counts
+  TEST_ASSERT_TRUE(dd.result(0).hint == WheelTest::Hint::kNoCounts);
+  WheelTest cr = run_test(-1, -1, 2, 5);                             // front-left's cable in front-right's plug
+  TEST_ASSERT_TRUE(cr.result(4).hint == WheelTest::Hint::kOtherWheel);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tightest_arc_from_the_lock);
+  RUN_TEST(test_self_test_passes_a_good_board_and_names_faults);
   RUN_TEST(test_three_cell_pack_judged_per_cell);
   RUN_TEST(test_straight_ahead);
   RUN_TEST(test_an_arc_turns_every_wheel_about_one_centre);

@@ -243,6 +243,109 @@ class Inchworm {
 constexpr int kPackCells = 3;                     // Design (D-027): 3S2P motor pack
 inline float pack_as_2s(float pack_v) { return pack_v * 2.0f / kPackCells; }
 
+// Six-wheel self-test (wheels in the air): each wheel in turn runs forward, then backward, at kTestRpm on the drive
+// board's own speed loop; its measured speed must have the right sign and size while the other five stay still.
+// PLC view: a commissioning sequence that jogs each axis and checks its feedback, one axis at a time.
+constexpr float kTestRpm = 40.0f;                 // Design: a slow wheel speed every motor reaches easily
+constexpr float kTestTol = 0.3f;                  // Design: the measured speed within 30 % of it
+constexpr float kTestStillRpm = 5.0f;             // Design: the other wheels count as still under this
+constexpr float kTestSettleS = 0.6f, kTestMeasureS = 1.0f, kTestRestS = 0.3f;   // Design
+
+inline const char* wheel6_name(int i) {
+  static const char* const k[kWheels6] = {"rear-left", "middle-left", "front-left", "rear-right", "middle-right",
+                                          "front-right"};
+  return i >= 0 && i < kWheels6 ? k[i] : "?";
+}
+
+class WheelTest {
+ public:
+  enum class Hint : uint8_t { kPass, kNoCounts, kReversed, kOtherWheel, kTooSlow, kTooFast };
+  struct Result {
+    int wheel = 0, dir = 1;
+    float rpm = 0.0f;
+    Hint hint = Hint::kPass;
+  };
+  static constexpr int kSteps = kWheels6 * 2;
+
+  void start() {
+    step_ = 0;
+    t_ = 0.0f;
+    n_ = 0;
+    running_ = true;
+    count_ = 0;
+  }
+  void abort() { running_ = false; }
+  bool running() const { return running_; }
+  int count() const { return count_; }
+  const Result& result(int i) const { return res_[i]; }
+  int failures() const {
+    int f = 0;
+    for (int i = 0; i < count_; ++i) f += res_[i].hint != Hint::kPass;
+    return f;
+  }
+
+  // rpm_x10: the drive board's measured speeds; writes the wheel speed targets (m/s). Returns true while running.
+  bool step(const int16_t rpm_x10[kWheels6], float dt, float target_mps[kWheels6]) {
+    for (int i = 0; i < kWheels6; ++i) target_mps[i] = 0.0f;
+    if (!running_) return false;
+    const int w = step_ / 2, dir = step_ % 2 ? -1 : 1;
+    t_ += dt;
+    if (t_ < kTestSettleS + kTestMeasureS) {
+      target_mps[w] = dir * kTestRpm / 60.0f * (float)M_PI * kWheelD;
+      if (t_ >= kTestSettleS) {                      // average the measured speeds over the window
+        for (int i = 0; i < kWheels6; ++i) sum_[i] += rpm_x10[i] / 10.0f;
+        ++n_;
+      }
+      return true;
+    }
+    if (n_ > 0) {                                    // judge once, at the end of the window
+      Result r;
+      r.wheel = w;
+      r.dir = dir;
+      float other = 0.0f;
+      for (int i = 0; i < kWheels6; ++i) {
+        const float m = sum_[i] / n_;
+        if (i == w) r.rpm = m;
+        else other = fmaxf(other, fabsf(m));
+        sum_[i] = 0.0f;
+      }
+      n_ = 0;
+      const float own = fabsf(r.rpm);
+      if (own < kTestStillRpm) r.hint = other >= kTestStillRpm ? Hint::kOtherWheel : Hint::kNoCounts;
+      else if (other >= kTestStillRpm) r.hint = Hint::kOtherWheel;
+      else if (r.rpm * dir < 0.0f) r.hint = Hint::kReversed;
+      else if (own < kTestRpm * (1.0f - kTestTol)) r.hint = Hint::kTooSlow;
+      else if (own > kTestRpm * (1.0f + kTestTol)) r.hint = Hint::kTooFast;
+      res_[count_++] = r;
+    }
+    if (t_ >= kTestSettleS + kTestMeasureS + kTestRestS) {
+      t_ = 0.0f;
+      if (++step_ >= kSteps) running_ = false;
+    }
+    return running_;
+  }
+
+ private:
+  Result res_[kSteps];
+  float sum_[kWheels6] = {};
+  float t_ = 0.0f;
+  int step_ = 0, n_ = 0, count_ = 0;
+  bool running_ = false;
+};
+
+inline const char* wheel_test_hint(WheelTest::Hint h) {
+  switch (h) {
+    case WheelTest::Hint::kPass: return "";
+    case WheelTest::Hint::kNoCounts: return "No encoder counts: check its plug (J10-J15) and its 5 V";
+    case WheelTest::Hint::kReversed: return "Turns the wrong way: swap the two motor wires at its driver, or the "
+                                            "encoder's A and B";
+    case WheelTest::Hint::kOtherWheel: return "Another wheel moved: a motor or encoder cable is in the wrong plug";
+    case WheelTest::Hint::kTooSlow: return "Too slow: a stiff wheel, a rubbing hub, or the 3 A limit";
+    case WheelTest::Hint::kTooFast: return "Too fast: the counts per turn setting is wrong for this gearbox";
+  }
+  return "";
+}
+
 inline int16_t mps_to_rpm_x10(float mps) {
   return (int16_t)lroundf(mps * 60.0f / ((float)M_PI * kWheelD) * 10.0f);
 }

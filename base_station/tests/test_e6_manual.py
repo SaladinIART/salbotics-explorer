@@ -107,10 +107,10 @@ def test_console_commands_exist():
     "Six-wheel: drive board link on J18", "drive board NOT answering",
     "a wheel is held to its 3 A limit", "an angle sensor does not answer", "knees stopped: a move took too long",
     "Stuck: help me", "Free again (try", "drive board not answering", "two cycles gained under 2 cm",
-    "Self-test: not on the six-wheel chassis yet",
+    "Another wheel moved",
 ])
 def test_quoted_firmware_messages_exist(message):
-    assert message in ALL and message in MAIN
+    assert message in ALL and (message in MAIN or message in R2)       # the self-test's hints live in rover2.h
 
 
 def test_link_answering_message_is_built_from_the_firmware_words():

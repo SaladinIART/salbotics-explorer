@@ -153,6 +153,8 @@ wall::Reading g_wall;
 wall::SlideGuard g_slide;
 bool g_module_ok = true;                // the adhesion module's present wire (GPIO 47, low = fitted)
 r2::Inchworm g_inch;                    // CP-R10: the inchworm crawl (recovery try 3)
+r2::WheelTest g_r2test;                 // the six-wheel self-test (wheels in the air)
+int g_r2test_shown = 0;
 Pose g_inch_from;                       // where the crawl started
 uint16_t g_r2_wait_knee = link::kKneeHold;   // a recovery step waits for the knees to reach this
 bool g_r2_lifted = false;               // the recovery raised the knees: back to drive height when it ends
@@ -282,6 +284,7 @@ void write_motor(int w, float duty) {
 void all_stop(const char* why) {
   g_recover.clear();                   // CP-T2: a stop ends a recovery too
   g_inch.stop();                       // CP-R10: and a crawl or a knee move it waited for
+  g_r2test.abort();
   g_r2_wait_knee = link::kKneeHold;
   g_stuck.reset();
   if (why) g_ilock.clear();            // CP-F5: a stop with a reason also drops a waiting lift or move
@@ -397,7 +400,26 @@ void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
   const float left = 0.5f * (out_v[kFL] + out_v[kRL]) * k, right = 0.5f * (out_v[kFR] + out_v[kRR]) * k;
   const bool brake = !motors_ok() || g_tip.tipped();
   r2::Rover2::Out o;
-  if (g_inch.active() && !brake) {     // CP-R10: the crawl drives the wheels and the knees itself
+  if (g_r2test.running()) {            // the six-wheel self-test drives one wheel at a time
+    float tgt[r2::kWheels6];
+    const bool on = g_r2.link_ok(now) && g_r2test.step(g_r2.last().wheel_rpm_x10, dt_s, tgt);
+    o = g_r2.step_wheels(tgt, link::kKneeHold, dt_s);
+    for (; g_r2test_shown < g_r2test.count(); ++g_r2test_shown) {
+      const r2::WheelTest::Result& r = g_r2test.result(g_r2test_shown);
+      const bool pass = r.hint == r2::WheelTest::Hint::kPass;
+      Serial.printf("%s  %-12s %-8s %6.1f rpm  (expected %.0f)%s%s\n", pass ? "PASS" : "FAIL", r2::wheel6_name(r.wheel),
+                    r.dir > 0 ? "forward" : "backward", r.rpm, r.dir * r2::kTestRpm, pass ? "" : ": ",
+                    r2::wheel_test_hint(r.hint));
+    }
+    if (!on) {
+      g_r2test.abort();
+      const int f = g_r2test.failures();
+      if (!g_r2.link_ok(now)) Serial.println("SELF-TEST stopped: the drive board is not answering.");
+      else Serial.printf("SELF-TEST %s: %d of %d checks passed\n", f ? "FAIL" : "PASS", g_r2test.count() - f,
+                         g_r2test.count());
+      beep(f ? 3 : 1, f ? 150 : 600);
+    }
+  } else if (g_inch.active() && !brake) {     // CP-R10: the crawl drives the wheels and the knees itself
     const Pose& at = g_odo.pose();
     const float gained = (at.x - g_inch_from.x) * cosf(g_inch_from.th) + (at.y - g_inch_from.y) * sinf(g_inch_from.th);
     float wheel[r2::kWheels6];
@@ -537,6 +559,7 @@ bool motors_ok() { return g_power.motors_allowed() && (!is_crawler() || (g_modul
 // kStillRpm (the self-test's "not turning", 5 rpm) counts as standing.
 bool wheels_moving(uint32_t now) {
   if (g_guard.allowed(now) || g_plan.active() || g_vel || g_sketch_drive || g_wstep || g_test.running() || g_test_at ||
+      g_r2test.running() ||
       g_line_mode != LineMode::kOff)
     return true;
   for (int w = 0; w < kWheels; ++w)
@@ -1551,7 +1574,7 @@ void handle_line(const char* line) {
   const bool keep = (g_modes.mode() == OpMode::kAuto || g_modes.mode() == OpMode::kTakenOver) &&
                     (jc == Cmd::kJob || jc == Cmd::kStatus || jc == Cmd::kHelp || jc == Cmd::kLaser ||
                      jc == Cmd::kWatch || jc == Cmd::kPose);
-  if (!keep && (g_test.running() || g_test_at)) {  // any key cancels the self-test
+  if (!keep && (g_test.running() || g_test_at || g_r2test.running())) {  // any key cancels the self-test
     g_test.abort();
     g_test_at = 0;
     all_stop("self-test cancelled");
@@ -1879,9 +1902,12 @@ void scan(uint32_t now, float dt_s) {
 
   // 3. Self-test or manual drive
   float volts[kWheels] = {};
-  if (g_test_at && is_rover2()) {
+  if (g_test_at && is_rover2() && (int32_t)(now - g_test_at) >= 0) {   // the six-wheel self-test
     g_test_at = 0;
-    Serial.println("Self-test: not on the six-wheel chassis yet (the drive board's wheel test comes with the bench build, CP-R12).");
+    g_r2test.start();
+    g_r2test_shown = 0;
+    Serial.printf("SELF-TEST (six-wheel): each wheel runs forward, then backward, at %.0f rpm; the others must stay "
+                  "still.\n", r2::kTestRpm);
   }
   if (g_test_at && (int32_t)(now - g_test_at) >= 0) {
     g_test_at = 0;
@@ -2028,7 +2054,8 @@ void scan(uint32_t now, float dt_s) {
   }
 
   // 3e. Stuck (CP-T2): not while tipped, in the self-test or in service mode (wheels on the stand)
-  if (!g_tip.tipped() && !g_test.running() && g_modes.mode() != OpMode::kService && !g_inch.active() &&
+  if (!g_tip.tipped() && !g_test.running() && !g_r2test.running() && g_modes.mode() != OpMode::kService &&
+      !g_inch.active() &&
       g_r2_wait_knee == link::kKneeHold) {
     StuckInputs si;
     si.volts = volts;

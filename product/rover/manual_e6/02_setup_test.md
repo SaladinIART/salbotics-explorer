@@ -59,6 +59,7 @@ the knees' position from time, after finding the home switch.
 
 | Test | Command | Expected | Measured |
 |---|---|---|---|
+| Self-test, wheels in the air | `test` | each wheel forward then backward at 40 rpm: 12 of 12 checks pass | |
 | Wheels in the air, straight | `drive 30 0` | all six wheels forward, the corners straight | |
 | Spin on the spot | `vel 0 1` | the corners swing to about 47° (front) and 44° (rear), then the wheels turn | |
 | Tight arc | `vel 0.2 2` | the outer corners stop at 60°: the arc is opened to 0.39 m | |
@@ -90,4 +91,4 @@ is free, the console says `Free again (try` with the try that worked.
 | `an angle sensor does not answer` | J19-J21 unplugged, or a sensor cap off | plug it in; seat the cap over the magnet |
 | `knees stopped: a move took too long` | an actuator stalled, or the home switch is not closing | check both actuators move; check J22; then `knee hold` |
 | `Inchworm: two cycles gained under 2 cm` | the wheels dig in, or the belly is fully grounded | free it by hand; avoid that ground |
-| `Self-test: not on the six-wheel chassis yet` | the kit's self-test is for 4 wheels | use the test table above |
+| `Another wheel moved` (self-test) | a motor or encoder cable is in another wheel's plug | match the plugs to the wiring table |
