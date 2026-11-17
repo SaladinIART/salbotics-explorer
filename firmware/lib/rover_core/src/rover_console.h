@@ -50,6 +50,7 @@ enum class Cmd : uint8_t {
   kCornerTrim, // ctrim [fl|fr|rl|rr <us>]   six-wheel: a corner servo's centre pulse (saved)
   kAngleZero, // azero                six-wheel: the linkage angles read 0 here (on a flat floor; saved)
   kKneeStroke, // kstroke [ms]         six-wheel: the knees' full stroke time (saved)
+  kBoardPid,  // bpid [kp ki]          six-wheel: the drive board's wheel speed loop gains (saved)
   kUnknown,
   kBadArgs,
 };
@@ -89,6 +90,7 @@ inline const char* help_text() {
          "  ctrim [fl|fr|rl|rr <us>]  six-wheel: show or set a corner servo's centre (1300-1700 us, saved)\n"
          "  azero                     six-wheel: zero the bar and bogie angles here (flat floor, saved)\n"
          "  kstroke [ms]              six-wheel: show or set the knees' full stroke time (saved)\n"
+         "  bpid [kp ki]              six-wheel: show or set the drive board's speed loop (V/rpm, V/rpm.s)\n"
          "  traction [on|off]         traction control: a spinning wheel is slowed to its partner's speed (saved)\n"
          "Forklift Auto job:\n"
          "  job                       start the pick-and-drop job with the saved settings\n"
@@ -294,6 +296,12 @@ inline Command parse_command(const char* line) {
   } else if (!strcmp(w, "azero")) {
     c.cmd = Cmd::kAngleZero;
     if (nt != 1) return bad();
+  } else if (!strcmp(w, "bpid")) {
+    c.cmd = Cmd::kBoardPid;                                // a: kp, b: ki (V per rpm, V per rpm.s); none: show
+    if (nt == 1) return c;
+    if (nt != 3 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) || c.a <= 0.0f ||
+        c.a > 1.0f || c.b < 0.0f || c.b > 10.0f)
+      return bad();
   } else if (!strcmp(w, "kstroke")) {
     c.cmd = Cmd::kKneeStroke;                              // a: 0 show, else ms
     if (nt > 2) return bad();

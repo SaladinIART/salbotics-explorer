@@ -207,6 +207,11 @@ void test_six_wheel_settings_commands() {
   TEST_ASSERT_TRUE(parse_command("azero").cmd == Cmd::kAngleZero);
   TEST_ASSERT_EQUAL_FLOAT(6400.0f, parse_command("kstroke 6400").a);
   TEST_ASSERT_TRUE(parse_command("kstroke 100").cmd == Cmd::kBadArgs);
+  c = parse_command("bpid 0.08 0.6");
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kBoardPid);
+  TEST_ASSERT_EQUAL_FLOAT(0.08f, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(0.6f, c.b);
+  TEST_ASSERT_TRUE(parse_command("bpid 0 1").cmd == Cmd::kBadArgs);
 }
 
 int main(int, char**) {

@@ -72,7 +72,7 @@ def sheet_2a():
         ["150 mm kerb", "`go 60` straight at a 150 mm kerb", "climbs; every wheel stays loaded (Calculated, CP-R1/R2)",
          "climbs without lifting a wheel", ""],
         ["Speed loop", "`wstep 60 3000` on the floor, log", "settles within 0.3 s (Assumption gains)",
-         "no overshoot over 15 %", "kp, ki (Config)"],
+         "no overshoot over 15 %", "`bpid kp ki` (saved)"],
         ["Link watchdog", "unplug J18 while driving", "wheels brake within 0.1 s; `drive board not answering`",
          "brakes", ""],
         ["Pack low", "bench supply into J1, lower it", "warning 10.2 V, cut-off 9.6 V (3.4 / 3.2 V a cell)",

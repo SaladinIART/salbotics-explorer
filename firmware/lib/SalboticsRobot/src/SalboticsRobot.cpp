@@ -1705,6 +1705,7 @@ void handle_line(const char* line) {
       break;
     case Cmd::kCornerTrim:
     case Cmd::kAngleZero:
+    case Cmd::kBoardPid:
     case Cmd::kKneeStroke: {
       if (!is_rover2()) {
         Serial.println("Six-wheel chassis only (chassis sixwheel).");
@@ -1713,6 +1714,10 @@ void handle_line(const char* line) {
       static const char* const kCorner[4] = {"front-left", "front-right", "rear-left", "rear-right"};
       if (c.cmd == Cmd::kCornerTrim && c.wheel >= 0) g_r2cfg.servo_us_centre[c.wheel] = (uint16_t)lroundf(c.a);
       if (c.cmd == Cmd::kKneeStroke && c.a > 0.0f) g_r2cfg.knee_stroke_ms = (uint16_t)lroundf(c.a);
+      if (c.cmd == Cmd::kBoardPid && c.a > 0.0f) {         // the board keeps x1000; 0 means its own defaults
+        g_r2cfg.kp_x1000 = (uint16_t)lroundf(c.a * 1000.0f);
+        g_r2cfg.ki_x1000 = (uint16_t)lroundf(c.b * 1000.0f);
+      }
       if (c.cmd == Cmd::kAngleZero) {
         if (!g_r2.link_ok(millis())) {
           Serial.println("azero: the drive board is not answering.");
@@ -1722,15 +1727,18 @@ void handle_line(const char* line) {
           g_r2cfg.angle_zero_raw[k] = r2::zero_here(g_r2cfg.angle_zero_raw[k], g_r2.last().angle_cdeg[k]);
       }
       const bool changed = c.cmd == Cmd::kAngleZero || (c.cmd == Cmd::kCornerTrim && c.wheel >= 0) ||
-                           (c.cmd == Cmd::kKneeStroke && c.a > 0.0f);
+                           (c.cmd == Cmd::kKneeStroke && c.a > 0.0f) || (c.cmd == Cmd::kBoardPid && c.a > 0.0f);
       if (changed) {
         g_prefs.putBytes("r2cfg", &g_r2cfg, sizeof g_r2cfg);
         r2_send_config();
       }
       Serial.printf("Six-wheel settings%s: corners", changed ? " (saved, sent)" : "");
       for (int k = 0; k < 4; ++k) Serial.printf(" %s %u us", kCorner[k], g_r2cfg.servo_us_centre[k]);
-      Serial.printf(" | knee stroke %u ms | angle zeros %u %u %u\n", g_r2cfg.knee_stroke_ms, g_r2cfg.angle_zero_raw[0],
+      Serial.printf(" | knee stroke %u ms | angle zeros %u %u %u", g_r2cfg.knee_stroke_ms, g_r2cfg.angle_zero_raw[0],
                     g_r2cfg.angle_zero_raw[1], g_r2cfg.angle_zero_raw[2]);
+      if (g_r2cfg.kp_x1000) Serial.printf(" | speed loop kp %.3f ki %.3f\n", g_r2cfg.kp_x1000 / 1000.0f,
+                                          g_r2cfg.ki_x1000 / 1000.0f);
+      else Serial.println(" | speed loop: the board's defaults (kp 0.05, ki 0.5)");
       break;
     }
     case Cmd::kKnee:                     // CP-R9
