@@ -45,7 +45,7 @@ Snapshot, 2026-11-18. Internal page: it uses internal names and checkpoint numbe
   - A 150 mm kerb from a slope steeper than 13.7 deg lifts its front wheels (CP-R2).
   - The knees run together on one channel, with time-estimated positions, until a drive-board revision adds the
     second channel and the pot ADC (D-029).
-  - The self-test is the 4-wheel kit's: use the bench sheet instead.
+  - The self-test (`test`) checks each wheel's direction and encoder, not the steering or the knees.
 - **Gecko:**
   - It cannot drive itself from the floor onto a wall (CP-W3).
   - A self-climbing version would need magnetic wheels: 1.5-2.2 kg and bigger motors (CP-B7).
