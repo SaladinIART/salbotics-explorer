@@ -1,0 +1,202 @@
+{
+ "inputs": {
+  "mass_kg": {
+   "value": 1.2,
+   "source": "Owner (CP-W1): light inspection crawler, module and 200 g payload included"
+  },
+  "com_off_wall_mm": {
+   "value": 45.0,
+   "source": "Assumption: centre of mass 45 mm off the wall (wheels, chassis plate, brain, pack)"
+  },
+  "wheelbase_mm": {
+   "value": 150.0,
+   "source": "Assumption: 150 mm between the axles (W2 sets it)"
+  },
+  "footprint_mm": {
+   "value": [
+    220.0,
+    180.0
+   ],
+   "source": "Assumption: the body's outline on the wall, length x width"
+  },
+  "tether_tug_n": {
+   "value": 5.0,
+   "source": "Assumption: the tether can pull 5 N straight off the wall at the rear end"
+  },
+  "sf_slide": {
+   "value": 2.5,
+   "source": "Owner (CP-W1)"
+  },
+  "sf_peel": {
+   "value": 2.0,
+   "source": "Owner (CP-W1)"
+  },
+  "grip_mu": {
+   "value": 0.5,
+   "source": "Assumption: rubber on painted steel or glass, dry (owner: as recommended)"
+  },
+  "rolling_crr": {
+   "value": 0.03,
+   "source": "Assumption: rubber tyre rolling resistance on a hard wall"
+  },
+  "gap_mm": {
+   "value": 5.0,
+   "source": "Owner (CP-W1): 1 mm of paint plus clearance over welds"
+  },
+  "wall_t_mm": {
+   "value": [
+    2.0,
+    5.0
+   ],
+   "source": "Owner (D-027 plan): 2-5 mm steel walls; sized on 2 mm"
+  },
+  "magnet_br_t": {
+   "value": 1.4,
+   "source": "Supplier-published: N52 NdFeB remanence 1.42-1.47 T, taken low"
+  },
+  "leakage": {
+   "value": 0.6,
+   "source": "Assumption: share of the magnet's flux that crosses the gap (side leakage, fringing)"
+  },
+  "wall_bsat_t": {
+   "value": 1.5,
+   "source": "Assumption: mild steel worked to 1.5 T (saturates near 2 T), conservative"
+  },
+  "spread": {
+   "value": 2.0,
+   "source": "Assumption: the flux in the wall spreads to twice the pole width between the poles"
+  },
+  "magnet_density": {
+   "value": 7.5,
+   "source": "Supplier-published: NdFeB 7.4-7.6 g/cm3"
+  },
+  "steel_density": {
+   "value": 7.85,
+   "source": "Supplier-published"
+  },
+  "backing_t_mm": {
+   "value": 5.0,
+   "source": "Design: steel backing plate (keeper) 5 mm"
+  },
+  "pole_gap_mm": {
+   "value": 15.0,
+   "source": "Design: space between the two pole blocks"
+  },
+  "frame_g": {
+   "value": 40.0,
+   "source": "Assumption: the module's holder and screws"
+  },
+  "skirt_gap_mm": {
+   "value": 0.5,
+   "source": "Assumption: effective leak gap of a brush skirt over bumps under 2 mm"
+  },
+  "orifice_cd": {
+   "value": 0.6,
+   "source": "Assumption: discharge coefficient of the leak under the skirt"
+  },
+  "air_density": {
+   "value": 1.2,
+   "source": "Supplier-published: air at 20 C"
+  },
+  "fan_eff": {
+   "value": 0.3,
+   "source": "Assumption: small ducted fan + brushless motor + ESC, air power over electric power"
+  },
+  "fan_max_pa": {
+   "value": 2500.0,
+   "source": "Assumption: static pressure a 50-64 mm ducted fan reaches (listings 1.5-3 kPa)"
+  },
+  "pack_wh": {
+   "value": 18.5,
+   "source": "Supplier-published: 2S 2,500 mAh Li-ion (7.4 V)"
+  },
+  "base_w": {
+   "value": 4.0,
+   "source": "Assumption: brain, motors and sensors while the fan runs"
+  },
+  "fan_noise_dba": {
+   "value": 85.0,
+   "source": "Assumption: small ducted fan at full power, at 1 m (listings 80-95 dB(A))"
+  },
+  "fan_module_g": {
+   "value": 180.0,
+   "source": "Assumption: 64 mm ducted fan 60 g, ESC 20 g, skirt and frame 100 g"
+  },
+  "fall_m": {
+   "value": 0.3,
+   "source": "Design: slack the tether may have before it catches"
+  },
+  "catch_stretch_m": {
+   "value": 0.03,
+   "source": "Assumption: rope and knot stretch that stops the fall"
+  },
+  "tether_rating_n": {
+   "value": 1500.0,
+   "source": "Supplier-published: 2 mm Dyneema (UHMWPE) cord, about 150 kgf break"
+  }
+ },
+ "need": {
+  "weight_n": 11.77,
+  "slide_n": 58.9,
+  "peel_n": 34.1,
+  "need_n": 58.9,
+  "governs": "sliding",
+  "climb_drive_n": 13.54,
+  "climb_grip_margin": 2.17
+ },
+ "magnet": {
+  "pole_w_mm": 30,
+  "pole_l_mm": 10,
+  "magnet_t_mm": 15,
+  "mass_g": 148.7,
+  "pull_n": 60.6,
+  "wall_saturated": false,
+  "size_mm": [
+   30,
+   35.0,
+   20.0
+  ],
+  "pull_at_gap_n": {
+   "3 mm": 85.9,
+   "5 mm": 60.6,
+   "8 mm": 39.4
+  },
+  "pull_on_5mm_steel_n": 60.6,
+  "note": "First-order magnetic circuit; magnet shops publish the pull of their assemblies at a gap: buy two candidates and measure (CP-W4)"
+ },
+ "fan": {
+  "skirt_mm": [
+   220,
+   180
+  ],
+  "pressure_pa": 1487,
+  "flow_l_s": 11.9,
+  "air_w": 17.8,
+  "electric_w": 59.2,
+  "run_time_min": 17.6,
+  "noise_dba_1m": 85.0,
+  "mass_g": 180.0,
+  "note": "Smooth walls only; the leak gap sets the power: a skirt that seals better halves it"
+ },
+ "tether": {
+  "catch_peak_n": 65.7,
+  "rating_n": 1500.0,
+  "margin": 22.8,
+  "note": "A safety line held by a person or tied above, never a power cable carrying the load"
+ },
+ "recommendation": {
+  "first_module": "magnet",
+  "why": "The magnet plate gives the 58.9 N with no power and no noise and weighs 148.7 g; the fan needs about 59.2 W (17.6 min on the pack) and is loud, and it only works on smooth walls.",
+  "module_bay": {
+   "size_mm": [
+    120,
+    80
+   ],
+   "mounting": "4 x M3 into heat-set inserts on the chassis plate",
+   "connector": "JST-XH 4P: battery +, ground, a PWM signal (fan ESC), a module-present pin",
+   "magnet_gap_set_by": "spacers between the module and the chassis plate (5 mm gap to the wall)",
+   "mass_limit_g": 250
+  }
+ },
+ "_note": "CP-W1 desk study: first-order sums with labelled inputs; nothing is bought"
+}

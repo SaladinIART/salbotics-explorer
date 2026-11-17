@@ -1643,8 +1643,17 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Every input labelled; a recommended layout for the swappable module.
 - Recommended model: opus-5-5 high
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). Owner (grill): a **light inspection crawler, about 1.2 kg** (brain carrier, 2S pack,
+  2-4 N20 motors, the module, 200 g payload); **safety factor 2.5 against sliding, 2 against peeling**, a **5 mm
+  magnet gap sized on 2 mm steel**, the fan for smooth walls. `sim/crawler_adhesion.py`
+  (`sim/out/crawler_adhesion.json`), write-up [`CRAWLER_ADHESION.md`](CRAWLER_ADHESION.md): the wall must give
+  58.9 N (sliding governs; peeling with a 5 N tether tug needs 34.1 N); **magnet plate**: two N52 blocks 30 x 10 x
+  15 mm on a 5 mm keeper, 60.6 N at 5 mm (85.9 at 3, 39.4 at 8), 149 g, no saturation on 2 mm steel (first-order
+  circuit, 60 % leakage Assumption); **fan**: the whole 220 x 180 mm footprint as skirt, 1.5 kPa, 12 L/s through a
+  0.5 mm brush leak, about 59 W electric, 17.6 min on the pack, about 85 dB(A); tether 2 mm Dyneema, margin 23 on a
+  0.3 m fall. **Recommendation: magnet first**; module bay 120 x 80 mm, 4 x M3 inserts, JST-XH 4P (battery, ground,
+  fan PWM, module present), gap by spacers, 250 g limit. 7 tests.
+- Model used: opus-5-5
 
 ### CP-W2: Crawler wheels against tracks
 - Goal: choose the crawler's drive.
