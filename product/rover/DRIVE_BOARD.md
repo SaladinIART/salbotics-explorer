@@ -17,10 +17,10 @@ the drive board a remote I/O and drive rack on a fieldbus.
 ```
  control pack 2S --> brain carrier (ESP32-S3, lasers, IMU, Wi-Fi) --5 V, GND, TX, RX--> drive board (RP2040)
                                                                                          |  6 encoders (PIO)
- motor pack 3S2P --15 A fuse--> 4 x MDD3A  <---------- 12 PWM lines (6 PWM slices) ------+
+ motor pack 3S2P --20 A fuse--> 4 x MDD3A  <---------- 12 PWM lines (6 PWM slices) ------+
                  |               3 x 2 wheels, 1 lift                                    |  I2C1:
-                 +--> 6 V 5 A buck --> 4 steering servos <-- PCA9685 0x40 --------------+   PCA9685, INA219 0x41,
-                                                                                             TCA9548A 0x70 -> 3 x AS5600
+                 +--> 6 V 5 A BEC  --> 4 steering servos <-- PCA9685 0x40 --------------+   PCA9685, INA219 0x41,
+                                                                                             TCA9548A 0x71 -> 3 x AS5600
 ```
 
 ## 2. Pin map (RP2040, all 30 GPIO used)
@@ -69,14 +69,15 @@ the lift motor and the servos run from the PCA9685 over I2C instead of GPIO.
 |---|---|---|
 | 0x40 | PCA9685 16-channel PWM | 4 steering servos (ch 0-3, 50 Hz) and the lift motor on MDD3A 4 (ch 4-5, on / off) |
 | 0x41 | INA219 | motor pack voltage and current (A0 bridged, as the kit's carrier, D-025) |
-| 0x70 | TCA9548A I2C mux | three AS5600 angle sensors share address 0x36: one per mux channel (0, 1, 2) |
+| 0x71 | TCA9548A I2C mux | three AS5600 angle sensors share address 0x36: one per mux channel (0, 1, 2); A0 high because the PCA9685 answers its all-call address 0x70 after reset (CP-R5) |
 | 0x36 | AS5600 x 3 (behind the mux) | differential bar, left bogie, right bogie |
 
 ## 4. Power tree
 
-- **Motor pack:** 3S2P Li-ion 18650, 9.0-12.6 V: 4 x MDD3A through a 15 A fuse, 6 V 5 A buck for the servos.
-- **Servos:** 6 V 5 A buck from the motor pack (MG996R 4.8-6 V; 4 servos rarely stall together (Assumption)).
+- **Motor pack:** 3S2P Li-ion 18650, 9.0-12.6 V: 4 x MDD3A through a 20 A fuse and a 0.002 ohm shunt (CP-R5: the 2P pack's 20 A limit; all six wheels at the 3 A limit draw 18 A), a 6 V 5 A BEC for the servos, through a 3 A PTC.
+- **Servos:** 6 V 5 A BEC (off-board module) fed from the motor pack through a 3 A PTC (MG996R 4.8-6 V; 4 servos rarely stall together (Assumption); a wired-in BEC needs no measured footprint (CP-R5)).
 - **Logic:** 5 V from the brain's carrier over the link cable (the control pack, D-025); 3.3 V regulator on the drive board for the RP2040, mux and sensors: the brain and the drive board stay alive when the motor pack is switched off or flat (D-025).
+- **Encoders:** 5 V from the brain's supply; A / B through 10k / 15k dividers to 3.3 V logic (Pololu 37D encoder: Vcc 3.5-20 V, 10 mA, outputs swing 0 V to Vcc (Supplier-published, Pololu 4754, 16 Nov 2026)).
 - **Ground:** one common ground between the packs, at the drive board (star point).
 
 ## 5. The link
@@ -112,8 +113,9 @@ would stall at 5.5 A (CP-R3). Reversing hard at speed is caught the same way. Th
 
 ## 7. What CP-R5 and CP-R8 take from here
 
-- CP-R5 (PCB): this pin map, the I2C parts, the 6 V buck, the 3.3 V regulator, pull-downs on the 12 PWM lines,
-  connectors for 6 encoder motors, 4 MDD3A, 4 servos, the lift switch and the link.
+- CP-R5 (PCB, done: `pcb/DRIVE.md`, `pcb/DRIVE_LAYOUT.md`): this pin map on a bare RP2040 (bare RP2040 (QFN-56) with W25Q16 flash, 12 MHz crystal, AP2112K 3.3 V, JLCPCB assembly (owner, CP-R5): a Pico brings out only 26 of the 30 GPIO),
+  the I2C parts on the board, pull-downs on the 12 PWM lines, connectors for 6 encoder motors, 4 MDD3A, 4 servos, the
+  6 V BEC, the lift switch and the link. CP-R5 moved the mux to 0x71 and the fuse to 20 A.
 - CP-R8 (firmware): PIO quadrature counting, six speed PI loops at 100 Hz, `limit_volts` on every motor, the watchdog,
   the Status frame.
 - The brain (CP-R9) sends Drive and Config and watches Status with its own watchdog (all_stop on a lost link).

@@ -1443,8 +1443,17 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Tests: nets match the CP-R4 pinout.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-16). `pcb/drive.py` (126 parts, 89 nets, ERC; bare RP2040 with all 30 GPIO, the owner's
+  choice over a Pico) and `pcb/drive_layout.py` (placement, motor copper, Freerouting, pour, DRC, fab pack):
+  170 x 110 mm, **4 layers** (owner's call after 2 layers failed: 2 oz copper's 0.85 mm vias could not fan out the
+  RP2040), 1 oz outer with the motor copper on both outer layers, In1 ground plane. KiCad DRC 0 errors,
+  0 unconnected (silkscreen warnings only). Gerbers, JLC BOM / placement, STEP, renders in `pcb/fab_drive/`;
+  docs `pcb/DRIVE.md`, `pcb/DRIVE_LAYOUT.md`. `test_drive_pcb.py` (12 tests) checks the nets against the CP-R4 pin
+  map, ERC, I2C addresses, encoder levels, copper, holes, DRC and generated files. Fixes found on the way: TCA9548A
+  moved to 0x71 (PCA9685 all-call is 0x70), encoders on 5 V with 10k / 15k dividers, fuse 20 A, Pololu counts
+  4480 per wheel turn. Open: the router runs about 1.35 m of signal track on the ground layer (check at bring-up).
+  Token use went far over the estimate (routing rounds).
+- Model used: opus-5-5
 
 ### CP-R6: 2A CAD: body, rocker-bogie, steering
 - Goal: the rover's main CAD, clash-checked over its full travel.

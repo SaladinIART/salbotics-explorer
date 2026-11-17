@@ -1,6 +1,6 @@
 {
  "_comment": "Rover 2A drive board (CP-R4, D-027): RP2040 pin map, I2C devices and power tree. Read by DRIVE_BOARD.md's checks (base_station/tests/test_drive_board.py) and by CP-R5's PCB generator. GPIO numbers are the RP2040's.",
- "mcu": {"name": "RP2040", "gpio_count": 30, "evidence": "Supplier-published: RP2040 datasheet (30 GPIO, 2 PIO blocks of 4 state machines, 8 PWM slices of 2 channels, 2 UART, 2 I2C)"},
+ "mcu": {"name": "RP2040", "gpio_count": 30, "evidence": "Supplier-published: RP2040 datasheet (30 GPIO, 2 PIO blocks of 4 state machines, 8 PWM slices of 2 channels, 2 UART, 2 I2C)", "package": "bare RP2040 (QFN-56) with W25Q16 flash, 12 MHz crystal, AP2112K 3.3 V, JLCPCB assembly (owner, CP-R5): a Pico brings out only 26 of the 30 GPIO"},
  "pins": [
   {"gpio": 0, "use": "UART0 TX to the brain", "kind": "uart0_tx"},
   {"gpio": 1, "use": "UART0 RX from the brain", "kind": "uart0_rx"},
@@ -37,15 +37,16 @@
  "i2c_devices": [
   {"addr": "0x40", "part": "PCA9685 16-channel PWM", "use": "4 steering servos (ch 0-3, 50 Hz) and the lift motor on MDD3A 4 (ch 4-5, on / off)"},
   {"addr": "0x41", "part": "INA219", "use": "motor pack voltage and current (A0 bridged, as the kit's carrier, D-025)"},
-  {"addr": "0x70", "part": "TCA9548A I2C mux", "use": "three AS5600 angle sensors share address 0x36: one per mux channel (0, 1, 2)"},
+  {"addr": "0x71", "part": "TCA9548A I2C mux", "use": "three AS5600 angle sensors share address 0x36: one per mux channel (0, 1, 2); A0 high because the PCA9685 answers its all-call address 0x70 after reset (CP-R5)"},
   {"addr": "0x36", "part": "AS5600 x 3 (behind the mux)", "use": "differential bar, left bogie, right bogie"}
  ],
  "motor_drivers": {"part": "Cytron MDD3A", "count": 4, "evidence": "Supplier-published: 3 A continuous, 5 A peak, 4-16 V (Cytron, 15 Nov 2026)", "use": "3 for the six wheels, 1 for the lift (one channel spare)"},
  "power": {
-  "motor_pack": {"what": "3S2P Li-ion 18650, 9.0-12.6 V", "feeds": ["4 x MDD3A through a 15 A fuse", "6 V 5 A buck for the servos"], "evidence": "Design (CP-R1, CP-R3)"},
-  "servo_supply": {"what": "6 V 5 A buck from the motor pack", "why": "MG996R 4.8-6 V; 4 servos rarely stall together (Assumption)"},
+  "motor_pack": {"what": "3S2P Li-ion 18650, 9.0-12.6 V", "feeds": ["4 x MDD3A through a 20 A fuse and a 0.002 ohm shunt (CP-R5: the 2P pack's 20 A limit; all six wheels at the 3 A limit draw 18 A)", "a 6 V 5 A BEC for the servos, through a 3 A PTC"], "evidence": "Design (CP-R1, CP-R3)"},
+  "servo_supply": {"what": "6 V 5 A BEC (off-board module) fed from the motor pack through a 3 A PTC", "why": "MG996R 4.8-6 V; 4 servos rarely stall together (Assumption); a wired-in BEC needs no measured footprint (CP-R5)"},
   "logic": {"what": "5 V from the brain's carrier over the link cable (the control pack, D-025); 3.3 V regulator on the drive board for the RP2040, mux and sensors", "why": "the brain and the drive board stay alive when the motor pack is switched off or flat (D-025)"},
-  "ground": "one common ground between the packs, at the drive board (star point)"
+  "ground": "one common ground between the packs, at the drive board (star point)",
+  "encoders": {"what": "5 V from the brain's supply; A / B through 10k / 15k dividers to 3.3 V logic", "why": "Pololu 37D encoder: Vcc 3.5-20 V, 10 mA, outputs swing 0 V to Vcc (Supplier-published, Pololu 4754, 16 Nov 2026)"}
  },
  "link": {"cable": "6-pin JST-XH: 5 V, GND, TX, RX, and 2 spare (future RS-485 pair)", "baud": 460800, "rate_hz": 100, "timeout_ms": 100},
  "safety": [
