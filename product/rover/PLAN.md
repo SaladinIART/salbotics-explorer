@@ -1823,8 +1823,14 @@ A light inspection crawler for steel walls:
   - Magnetic wheel sizing (pull per wheel at the contact, about 17.7 N per front wheel), the hinge, steering, the inside corner in phases; concept CAD; a recommendation for the owner.
 - Recommended model: opus-5-5 high
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). `sim/crawler_magwheel.py` (`sim/out/crawler_magwheel.json`, write-up
+  [`CRAWLER_MAGWHEEL.md`](CRAWLER_MAGWHEEL.md)), sized on two published magnetic wheels (US Navy-funded 100 mm N52
+  wheel 0.17 N/g; Magswitch MagWheel 150 0.29 N/g): each wheel must give the larger of all four on the wall (SF 2.5)
+  and the front pair alone in the corner (SF 1.5) on steel rims (grip 0.35); solved with the mass: **112-272 g
+  wheels, a 1.55-2.19 kg robot**, 4.0-5.6 kg.cm to roll a wheel off the floor at the corner (N20 too weak; 25 mm
+  gearmotors), parts about RM 1,118-1,374. **Recommendation:** possible as a second, heavier model; first measure one
+  magnetic wheel's pull and corner torque on the CP-B4 rig; keep the Gecko as it is. 3 tests.
+- Model used: opus-5-5
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
