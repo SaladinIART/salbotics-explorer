@@ -191,10 +191,10 @@
   "lowest_deg": 56.2
  },
  "budget": {
-  "one_robot_parts_rm": 4238.78,
+  "one_robot_parts_rm": 4477.14,
   "plan_total_rm": "[removed]",
-  "within_budget": "[removed]",
-  "two_rovers_fit": "[removed]",
+  "within_budget": null,
+  "two_rovers_fit": null,
   "_label": "CP-R3: product/rover/rover2_bom.csv (sources and labels per line)"
  },
  "search": {
@@ -227,8 +227,8 @@
    "source": "Owner: 3-4 mm aluminium rockers and bogies (D-027); 4 mm taken"
   },
   "budget_rm": {
-   "value": "[removed]",
-   "source": "Owner: [removed] for rover 2A: [removed], then [removed] for two rovers (D-027, 2026-11-15), then [removed] for the knee actuators (D-029, 2026-11-17)"
+   "value": null,
+   "source": "Owner (2026-11-17, after CP-R11): no budget limit while the concept is made to work; the cost is reported, not gated (was [removed], [removed] D-027, [removed] D-029, [removed])"
   },
   "mu_kerb": {
    "value": 0.8,

@@ -43,7 +43,7 @@ ASSUMPTIONS = {
     "slope_deg": (20.0, "Owner (D-026, kept): slopes to 20 deg"),
     "body_t_mm": (1.5, "Owner: 1.5 mm mild steel body (D-028, CP-R6; was 2 mm in D-027)"),
     "link_t_mm": (4.0, "Owner: 3-4 mm aluminium rockers and bogies (D-027); 4 mm taken"),
-    "budget_rm": ("[removed]", "Owner: [removed] for rover 2A: [removed], then [removed] for two rovers (D-027, 2026-11-15), then [removed] for the knee actuators (D-029, 2026-11-17)"),
+    "budget_rm": (None, "Owner (2026-11-17, after CP-R11): no budget limit while the concept is made to work; the cost is reported, not gated (was [removed], [removed] D-027, [removed] D-029, [removed])"),
     # --- ground ---
     "mu_kerb": (0.8, "Assumption: rubber on a dry concrete kerb (the kit's tyre_mu)"),
     "mu_grass": (0.6, "Assumption: rubber tread on dry short grass (offroad_check.py)"),
@@ -540,7 +540,7 @@ def _first_budget_sketch():
     plan = {"parts for one prototype": one, "second set of parts (spares, a second rover)": one,
             "tools, test rigs and jigs (kerb rig, wheel-load scale)": "[removed]", "shipping and re-cuts": "[removed]"}
     return {"one_robot_parts_rm": one, "lines_rm": lines, "plan_rm": plan, "plan_total_rm": sum(plan.values()),
-            "within_budget": sum(plan.values()) <= A["budget_rm"],
+            "within_budget": None if A["budget_rm"] is None else sum(plan.values()) <= A["budget_rm"],
             "_label": "Assumption prices (Malaysian online listings, rounded); CP-R3 replaces each with a sourced price"}
 
 

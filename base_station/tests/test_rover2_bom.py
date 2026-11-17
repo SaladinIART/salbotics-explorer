@@ -29,10 +29,11 @@ def test_every_line_has_a_source_a_date_and_a_label():
             assert "rate: Assumption" in r["note"] or "RM 4.10/USD" in r["note"], r["item"]
 
 
-def test_budget_plan_builds_two_rovers_inside_the_raised_budget():
-    assert B.BUDGET_RM == 9800.0                              # owner: [removed] for two rovers (D-027), [removed] (D-029)
-    assert OUT["within_budget"] and OUT["plan_total_rm"] <= B.BUDGET_RM
-    assert OUT["two_rovers_fit"] and OUT["plan_rm"]["second rover"] == OUT["one_robot_parts_rm"]
+def test_budget_plan_reports_two_rovers_without_a_limit():
+    assert B.BUDGET_RM is None                                # owner, 2026-11-17: no limit during the concept stage
+    assert OUT["within_budget"] is None and OUT["two_rovers_fit"] is None and "concept" in OUT["budget_note"]
+    assert OUT["plan_rm"]["second rover"] == OUT["one_robot_parts_rm"]
+    assert abs(sum(v for k, v in OUT["plan_rm"].items() if k != "total_rm") - OUT["plan_total_rm"]) < 0.05
     assert abs(sum(OUT["by_group_rm"].values()) - OUT["one_robot_parts_rm"]) < 0.05
     assert OUT["floor_price_30pct_rule_rm"] == round(OUT["one_robot_parts_rm"] / 0.7, 2)
     assert OUT["one_robot_parts_with_generic_motors_rm"] < OUT["one_robot_parts_rm"]

@@ -1351,7 +1351,7 @@ all wheels stalled while driven; with the lasers, the front distance unchanged w
 ## Off-road stage 2 (2026-11-15): rover 2A and wall crawler 2B (D-027)
 
 Owner (grill, 2026-11-15): [removed] development budget (2A about [removed] 2B about [removed] [removed] reserve);
-**raised after CP-R3 to [removed]: 2A [removed] for two rovers** (D-027); **2A [removed] after CP-R7** (knee actuators, D-029): stage 2 [removed].
+**raised after CP-R3 to [removed]: 2A [removed] for two rovers** (D-027); **2A [removed] after CP-R7** (knee actuators, D-029); **no budget limit after CP-R11** (owner: make the concept work first, cut the cost later).
 **Rover 2A** first: six wheels on a rocker-bogie with soft dampers, the 4 corner wheels steered, a 150 mm kerb
 straight on, 0.5 m/s, steel body and aluminium linkage, a 12 V drive board under the ESP32-S3 brain, the FYP Pro
 sensors plus linkage angles, an active belly lift and an inchworm gait to get unstuck (a jump leg studied later).
@@ -1544,8 +1544,15 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   - Quote request in English and Malay, flats, the order list with links; inside [removed].
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-17), files only; nothing sent or bought. `product/rover/rover2_quote.py` writes
+  [`QUOTE2_REQUEST.md`](QUOTE2_REQUEST.md) (16 part types from the CAD: 3 in 1.5 mm steel, 13 in 4 / 10 mm
+  aluminium, bends counted from the DXFs, 2 and 10 sets, English and Malay, no internal names; asks the shops to
+  confirm 4 mm 5052 at r 4 mm and the 16 mm bearing holes) and [`ORDER2.md`](ORDER2.md) (every BOM line for two
+  rovers by supplier, with links). Price checks: the **Actuonix L16 is GBP 73.85 at RobotShop UK, about RM 406**
+  (Digi-Key [removed] ex VAT), not the [removed] assumed; no Malaysian F688ZZ price found ([removed] each kept as an
+  Assumption). Two-rover plan [removed] over the [removed] budget: **owner: no budget limit while the concept is made
+  to work** (cost reported, not gated; spares [removed]). 4 tests.
+- Model used: opus-5-5
 
 ### CP-R12: 2A bench build and test (owner)
 - Goal: a working 2A, measured.
