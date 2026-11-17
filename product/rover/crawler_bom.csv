@@ -1,0 +1,11 @@
+item,group,qty,unit_rm,source,origin,date,evidence,note,url
+"N52 block magnet 30 x 10 x 15 mm",adhesion,2,25.00,"magnet shop (N52 at this size not priced online)",online,2026-11-18,Assumption,"Same size in N33SH: EUR 3.90 each at Enesmagnets (Poland); N52 assumed about RM 25 each; CP-B4 measures two candidates",https://enesmagnets.pl/en/permanent-magnets/neodymium-sintered/block-magnets/30-x-10-x-15-n33sh-neodymium-magnet-ndfeb.html
+"N20 gearmotor 6 V with encoder (150:1 class)",drive,4,30.75,"E-S Motor micro metal gearmotor with encoder (RobotShop)",USA (online),2026-11-18,Supplier-published,"USD 7.50 at RM 4.10/USD (rate: Assumption, as bom.csv); the 5:1 listing's price, the 150:1 assumed the same; stall 2.4 kg.cm Assumption (CP-W2)",https://www.robotshop.com/products/e-s-motor-6v-51-micro-metal-gearmotor-w-encoder-cable-3000rpm
+"Wheel 60 x 8 mm for 3 mm D shafts (pair)",drive,2,27.68,"Pololu wheel 60x8mm pair",USA (online),2026-11-18,Supplier-published,"USD 6.75 at RM 4.10/USD (rate: Assumption); 8 mm wide (the CAD draws 25 mm: the grip sums do not depend on width)",https://www.pololu.com/product/1423
+"Dual motor driver 3 A (Cytron MDD3A)",electronics,2,39.06,"Cytron MDD3A",Malaysia,2026-11-15,Supplier-published,"As rover2_bom.csv: two drivers for four motors",https://my.cytron.io/p-3amp-4v-16v-dc-motor-driver-2-channels
+"FYP Pro brain set (ESP32-S3 carrier, IMU, control parts)",electronics,1,280.00,"the kit's own parts (kit_bom.csv)",Malaysia,2026-11-15,Assumption,"As rover2_bom.csv; the lasers may stay off the crawler",
+"18650 cell 3350 mAh",power,2,19.50,"Cytron 3.7 V 3350 mAh 18650",Malaysia,2026-11-13,Supplier-published,"2S pack (bom.csv)",https://my.cytron.io/p-3.7v-3350mah-18650-li-ion-battery
+"2S protection board and 2-cell holder",power,1,13.14,"bom.csv lines",Malaysia,2026-11-13,Assumption,"RM 10.74 BMS + RM 2.40 holder as in bom.csv",
+"Chassis plate 3 mm 5052 and magnet keeper 5 mm steel, laser cut",body,1,80.00,"cutting shop quote (CRAWLER_QUOTE.md)",Malaysia,2026-11-18,Assumption,"Until the shops reply",
+"Safety tether, 2 mm Dyneema cord 10 m with a carabiner",safety,1,30.00,"local or online",Malaysia,2026-11-18,Assumption,"1.5 kN cord (CP-W1); price not seen",
+"Printed parts (module holder, pack tray), screws (A2 stainless near the magnet), spacers, wires",body,1,40.00,"local",Malaysia,2026-11-18,Assumption,"",

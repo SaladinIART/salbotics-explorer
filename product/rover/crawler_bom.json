@@ -1,0 +1,16 @@
+{
+ "one_crawler_rm": 788.62,
+ "units": 2,
+ "all_units_rm": "[removed]",
+ "by_group_rm": {
+  "adhesion": 50.0,
+  "drive": 178.36,
+  "electronics": 358.12,
+  "power": 52.14,
+  "body": 120.0,
+  "safety": 30.0
+ },
+ "price_seen_share": 0.375,
+ "stage_2b_plan_rm": "[removed]",
+ "_note": "Reported, not gated (owner, as rover 2A); prototype single-unit prices"
+}

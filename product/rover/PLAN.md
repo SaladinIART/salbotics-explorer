@@ -1757,8 +1757,14 @@ A light inspection crawler for steel walls:
   - A costed BOM with sources and labels (magnets, N20 motors, wheels, drivers, pack, tether); the order list; the plate in the quote request (English and Malay).
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18). `product/rover/crawler_bom.csv` (10 lines, each with a source, date and label) and
+  `crawler_bom.py` writing `crawler_bom.json`, [`CRAWLER_ORDER.md`](CRAWLER_ORDER.md) (two crawlers, with links) and
+  [`CRAWLER_QUOTE.md`](CRAWLER_QUOTE.md) (the plate and the keeper from the CP-B1 flats, English and Malay, "wall-climbing
+  educational robot", no internal names). Prices seen: N20 encoder motor about USD 7.50 (E-S Motor, RobotShop), Pololu
+  60 x 8 mm wheel pair USD 6.75, MDD3A and cells (Cytron); N52 30 x 10 x 15 mm not priced online (N33SH EUR 3.90:
+  [removed] each assumed). **One crawler about [removed] two [removed]** (reported, not gated; under the [removed] the plan
+  set). 3 tests.
+- Model used: opus-5-5
 
 ### CP-B3: Brain firmware: crawler chassis and wall safety
 - Goal: the brain drives the crawler safely on a wall.
