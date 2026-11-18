@@ -199,29 +199,197 @@
     "drive_board": [
      170,
      110,
-     20,
+     17,
      80.0
     ],
     "brain": [
-     100,
-     60,
-     20,
+     160,
+     107,
+     30,
      150.0
     ],
     "motor_pack": [
-     70,
-     56,
-     40,
+     123,
+     77,
+     25,
      330.0
     ],
     "control_pack": [
-     70,
-     40,
-     20,
+     41,
+     77,
+     21,
      130.0
     ]
    },
-   "source": "Design (CP-R5): drive board 170 x 110 mm; the other boxes' sizes Assumption; masses CP-R1 Assumptions"
+   "source": "Design (CP-E2): outlines of the KiCad boards (drive 170 x 110, carrier 160 x 107) and the 18650 holders; masses CP-R1 Assumptions. Drawn by electronics_layout.py from IN['elec']"
+  },
+  "elec": {
+   "value": {
+    "drive": {
+     "x": 65.0,
+     "standoff": 8.0,
+     "holes": [
+      160.0,
+      80.0
+     ],
+     "step_hole_centre": [
+      150.0,
+      -100.0
+     ]
+    },
+    "shelf": {
+     "x": [
+      -15.0,
+      145.0
+     ],
+     "hy": 66.0,
+     "t": 2.0,
+     "standoff": 35.0,
+     "leg_x": [
+      -8.0,
+      138.0
+     ],
+     "leg_y": 60.0,
+     "windows": [
+      [
+       -45.0,
+       0.0,
+       40.0,
+       70.0
+      ],
+      [
+       45.0,
+       0.0,
+       40.0,
+       70.0
+      ]
+     ]
+    },
+    "carrier": {
+     "x": 65.0,
+     "standoff": 10.0,
+     "holes": [
+      140.0,
+      80.0
+     ],
+     "step_hole_centre": [
+      120.0,
+      -100.0
+     ],
+     "devkit": {
+      "dx": -2.0,
+      "dy": 0.0,
+      "l": 28.0,
+      "w": 69.0,
+      "h": 13.3
+     },
+     "lm2596": {
+      "dx": 38.0,
+      "dy": 40.0,
+      "l": 43.0,
+      "w": 21.0,
+      "h": 14.0
+     }
+    },
+    "mdd3a": {
+     "x": [
+      75.0,
+      125.0
+     ],
+     "z": 205.0,
+     "standoff": 6.0,
+     "l": 41.66,
+     "h": 48.26,
+     "t": 1.6,
+     "holes": [
+      36.58,
+      43.18
+     ],
+     "parts": [
+      38.0,
+      40.0,
+      12.0
+     ]
+    },
+    "bec": {
+     "x": 169.0,
+     "y": -25.0,
+     "size": [
+      26.0,
+      50.0,
+      12.0
+     ]
+    },
+    "tray": {
+     "x": [
+      -165.0,
+      -38.0
+     ],
+     "hy": 41.5,
+     "t": 1.5,
+     "wall_h": 26.0,
+     "pin_x": [
+      -150.0,
+      -53.0
+     ],
+     "pin_r": 1.5
+    },
+    "holder": {
+     "w": 41.0,
+     "l": 77.0,
+     "h": 21.0
+    },
+    "bms3s": [
+     56.0,
+     21.0,
+     4.0
+    ],
+    "bms2s": [
+     45.0,
+     16.0,
+     4.0
+    ],
+    "handle": {
+     "w": 16.0,
+     "t": 4.0,
+     "gap": 6.0,
+     "leg_down": 14.0
+    },
+    "hatch": {
+     "opening_x": [
+      -170.0,
+      -33.0
+     ],
+     "opening_hy": 50.0,
+     "overlap": 8.0,
+     "t": 2.0,
+     "deck_t": 1.5,
+     "screw_x": -101.5,
+     "screw_y": 54.0,
+     "post_y": 20.0
+    },
+    "switches": {
+     "motor": [
+      -65.0,
+      230.0,
+      [
+       16.0,
+       26.0
+      ],
+      26.0
+     ],
+     "control": [
+      65.0,
+      230.0,
+      [
+       15.0,
+       21.0
+      ],
+      20.0
+     ]
+    }
+   },
+   "source": "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts 12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x 12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), tray 1.5 mm 5052, 3 mm locating dowels"
   },
   "allowances_g": {
    "value": {
@@ -284,7 +452,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 0.831,
+   "value": 0.868,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "as5600": {
@@ -577,164 +745,182 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 80.1,
+   "force_max_n": 84.1,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.5,
-   "per_side_weight_n": 44.0,
+   "margin": 2.38,
+   "per_side_weight_n": 46.2,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     48.3
+     50.7
     ],
     [
      -19.8,
      164.6,
      26.3,
-     48.8
+     51.2
     ],
     [
      -17.8,
      162.4,
      23.8,
-     49.3
+     51.8
     ],
     [
      -15.8,
      160.1,
      21.2,
-     49.9
+     52.4
     ],
     [
      -13.8,
      157.9,
      18.6,
-     50.5
+     53.0
     ],
     [
      -11.8,
      155.6,
      16.0,
-     51.1
+     53.6
     ],
     [
      -9.8,
      153.3,
      13.4,
-     51.8
+     54.3
     ],
     [
      -7.8,
      151.1,
      10.7,
-     52.5
+     55.1
     ],
     [
      -5.8,
      148.8,
      8.0,
-     53.3
+     55.9
     ],
     [
      -3.8,
      146.6,
      5.3,
-     54.1
+     56.8
     ],
     [
      -1.8,
      144.3,
      2.5,
-     55.0
+     57.8
     ],
     [
      0.2,
      142.1,
      -0.3,
-     56.0
+     58.8
     ],
     [
      2.2,
      139.9,
      -3.1,
-     57.1
+     60.0
     ],
     [
      4.2,
      137.8,
      -5.9,
-     58.3
+     61.2
     ],
     [
      6.2,
      135.7,
      -8.8,
-     59.6
+     62.6
     ],
     [
      8.2,
      133.6,
      -11.6,
-     61.1
+     64.1
     ],
     [
      10.2,
      131.5,
      -14.5,
-     62.7
+     65.8
     ],
     [
      12.2,
      129.5,
      -17.4,
-     64.5
+     67.7
     ],
     [
      14.2,
      127.5,
      -20.4,
-     66.5
+     69.8
     ],
     [
      16.2,
      125.6,
      -23.3,
-     68.7
+     72.1
     ],
     [
      18.2,
      123.7,
      -26.3,
-     71.3
+     74.8
     ],
     [
      20.2,
      121.9,
      -29.2,
-     74.2
+     77.9
     ],
     [
      22.2,
      120.2,
      -32.2,
-     77.5
+     81.3
     ],
     [
      23.6,
      119.0,
      -34.3,
-     80.1
+     84.1
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
   }
  },
+ "electronics": {
+  "clashes": [],
+  "lift_path_hits": [],
+  "gaps_mm": {
+   "drive_board_to_battery_tray": 18.0,
+   "drive_board_to_elec_shelf": 11.6,
+   "brain_to_deck": 15.9,
+   "brain_to_diff_bracket": 18.1,
+   "mdd3a_1_to_elec_shelf": 12.9,
+   "mdd3a_1_to_drive_board": 25.5,
+   "mdd3a_3_to_drive_board": 25.5,
+   "switch_motor_to_battery_tray": 29.0,
+   "tray_handle_to_deck": 25.4,
+   "bec_to_drive_board": 6.0,
+   "standoffs_shelf_to_drive_board": 2.2
+  },
+  "note": "Calculated (CP-E2): the tray and both packs come straight up through the hatch opening; the carrier sits on its own shelf so the drive board's connectors are reached with the shelf off"
+ },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 0.831,
-  "rate_linear_ns_m": 2713.0,
+  "rate_nms_rad": 0.868,
+  "rate_linear_ns_m": 2834.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -747,11 +933,12 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 8527.0,
+  "cad_g": 8975.1,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
    "bar_ball": 8.0,
+   "battery_tray": 83.6,
    "bearing_bogie_a": 8.0,
    "bearing_bogie_b": 8.0,
    "bearing_front_a": 8.0,
@@ -760,6 +947,7 @@
    "bearing_head_b": 24.0,
    "bearing_rocker_a": 8.0,
    "bearing_rocker_b": 8.0,
+   "bec": 30.0,
    "bogie": 250.8,
    "bogie_bolt": 39.5,
    "bogie_doubler": 24.0,
@@ -767,12 +955,15 @@
    "control_pack": 130.0,
    "damper": 60.0,
    "damper_rod": 0.0,
-   "deck": 801.1,
+   "deck": 766.6,
+   "deck_hatch": 95.6,
    "diff_bar": 49.7,
    "diff_bracket": 17.5,
    "drive_board": 80.0,
+   "elec_shelf": 83.5,
    "front_arm": 160.7,
    "front_doubler": 22.3,
+   "hatch_posts": 4.0,
    "head": 545.4,
    "head_doubler": 172.5,
    "horn": 20.0,
@@ -782,6 +973,10 @@
    "kingpin_nut": 25.0,
    "knuckle": 447.3,
    "link": 5.8,
+   "mdd3a_1": 25.0,
+   "mdd3a_2": 25.0,
+   "mdd3a_3": 25.0,
+   "mdd3a_4": 25.0,
    "motor": 1260.0,
    "motor_pack": 330.0,
    "motor_shaft": 20.2,
@@ -789,6 +984,7 @@
    "pin_damper_top": 5.8,
    "pin_knee_front": 6.4,
    "pin_knee_rear": 8.6,
+   "pin_tray": 0.3,
    "rocker": 257.4,
    "rocker_block": 130.6,
    "rocker_doubler": 22.3,
@@ -799,24 +995,34 @@
    "servo_plate": 129.9,
    "spacer_knee_rear": 13.0,
    "standoffs": 20.5,
-   "tray": 1848.7,
+   "standoffs_brain": 2.6,
+   "standoffs_drive": 2.1,
+   "standoffs_mdd3a_1": 1.5,
+   "standoffs_mdd3a_2": 1.5,
+   "standoffs_mdd3a_3": 1.5,
+   "standoffs_mdd3a_4": 1.5,
+   "standoffs_shelf": 9.0,
+   "switch_control": 6.0,
+   "switch_motor": 20.0,
+   "tray": 1876.4,
+   "tray_handle": 12.0,
    "wall_doubler": 56.6,
    "wheel": 780.0
   },
   "com_cad_mm": [
-   -0.8,
-   0.0,
-   161.0
+   -1.3,
+   -0.2,
+   163.4
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners": 250.0
   },
-  "total_g": 8977.0,
-  "com_z_with_allowances_mm": 161.4,
-  "com_x_with_allowances_mm": -0.8,
-  "cp_r1_total_g": 9019.8,
-  "cp_r1_com_z_mm": 160.6
+  "total_g": 9425.1,
+  "com_z_with_allowances_mm": 163.7,
+  "com_x_with_allowances_mm": -1.2,
+  "cp_r1_total_g": 9424.8,
+  "cp_r1_com_z_mm": 163.7
  },
  "flats": {
   "wall_doubler": {
@@ -958,14 +1164,14 @@
     522.0,
     385.0
    ],
-   "mass_g": 1822.3,
-   "holes": 34,
+   "mass_g": 1858.6,
+   "holes": 48,
    "min_hole_to_bend_mm": 5.4,
    "min_hole_to_edge_mm": 6.4,
    "bend_allowance_mm": 3.25,
    "ok": true,
-   "cad_mass_g": 1848.7,
-   "flat_vs_cad": -0.014
+   "cad_mass_g": 1876.4,
+   "flat_vs_cad": -0.01
   },
   "deck": {
    "material": "1.5 mm mild steel",
@@ -974,13 +1180,13 @@
     367.5,
     222.5
    ],
-   "mass_g": 790.3,
-   "holes": 32,
+   "mass_g": 755.4,
+   "holes": 34,
    "min_hole_to_bend_mm": 7.4,
    "bend_allowance_mm": 3.25,
    "ok": true,
-   "cad_mass_g": 801.1,
-   "flat_vs_cad": -0.013
+   "cad_mass_g": 766.6,
+   "flat_vs_cad": -0.015
   },
   "head_rocker": {
    "material": "4 mm aluminium 5052",
@@ -1036,7 +1242,9 @@
   "actuator_inside_stroke": true,
   "actuator_force_ok": true,
   "damper_inside_stroke": true,
-  "ridge_cleared_under_pivot": true
+  "ridge_cleared_under_pivot": true,
+  "electronics_no_clash": true,
+  "battery_tray_lifts_out": true
  },
  "all_ok": true
 }

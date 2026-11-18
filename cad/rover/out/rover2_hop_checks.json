@@ -42,22 +42,38 @@
   }
  },
  "geometry": {
-  "top_plate_z": 265.6,
+  "top_plate_z": 265.7,
   "cam_d_mm": 84.0,
   "lever_pivot_x": -100.0,
   "cam_x": -70.0
  },
  "clashes": {
-  "hop_cam/motor_pack": 9183.06,
-  "hop_cam/control_pack": 7297.85,
-  "hop_motor/motor_pack": 2376.0
+  "hop_base/standoffs_drive": 190.07,
+  "hop_base/battery_tray": 5156.46,
+  "hop_base/motor_pack": 6737.5,
+  "hop_base/pin_tray": 9.19,
+  "hop_rods/drive_board": 151.8,
+  "hop_rods/elec_shelf": 201.06,
+  "hop_rods/brain": 151.8,
+  "hop_foot/drive_board": 160.71,
+  "hop_foot/elec_shelf": 217.19,
+  "hop_foot/brain": 371.2,
+  "hop_cam/battery_tray": 105.81,
+  "hop_cam/motor_pack": 8258.45,
+  "hop_cam/control_pack": 6533.97,
+  "hop_cam/tray_handle": 640.0,
+  "hop_cam/deck_hatch": 985.52,
+  "hop_cam/hatch_posts": 1457.99,
+  "hop_motor/battery_tray": 1056.0,
+  "hop_motor/motor_pack": 9768.0,
+  "hop_motor/control_pack": 1761.5
  },
  "fits_inside": false,
- "tower_above_deck_mm": 23.1,
+ "tower_above_deck_mm": 23.2,
  "pad_below_floor_cocked_mm": 6.0,
- "module_g": 866.4,
+ "module_g": 867.1,
  "foot_x_mm": -5.0,
- "com_x_with_module_mm": -3.4,
- "rover_with_module_g": 9843.4,
+ "com_x_with_module_mm": -3.6,
+ "rover_with_module_g": 10292.2,
  "note": "Envelope fit study, cocked state; the tray and deck get windows in this variant only"
 }

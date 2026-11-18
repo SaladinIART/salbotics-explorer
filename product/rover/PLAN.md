@@ -1924,10 +1924,31 @@ Hand-assembly rules:
   - Placed for a low, centred mass, connectors reachable from above, heat from the MDD3A, cable entry, and the packs
     removable or chargeable without taking the robot apart (the owner picks at the start of the CP).
   - Clash sweep, masses and the centre of mass fed back into the sums.
+- Result:
+  - Owner (2026-11-18): **a removable battery tray** under a deck hatch, charged on the bench.
+  - `cad/rover/electronics_layout.py` places the real KiCad boards (drive.step, carrier.step) and draws the rest
+    (sizes labelled in `IN["elec"]`). Pictures: `cad/rover/out/rover2_img/e6_bay.png`, `e6_bay_tray_out.png`.
+  - Front bay: drive board on 8 mm standoffs on the floor (x 65); the brain carrier on a 2 mm aluminium shelf on
+    35 mm standoffs beside the drive board; the 4 MDD3A upright on the side walls over the vents (heat out, motor
+    leads straight out); the 6 V BEC on the floor ahead of the drive board.
+  - Rear bay: one 1.5 mm aluminium tray (3 two-cell holders = 3S2P motor pack below, the 2S control pack and both
+    BMS on top), located by 2 x 3 mm dowels (round + slot), printed handle; a 2 mm aluminium hatch with 2 thumb
+    screws (M4 rivnuts) and 2 printed hold-down posts. Both switches on the rear end wall, outside the lift path.
+  - Findings fixed: the carrier is 160 x 107, not 100 x 60, and its holes would land on the drive board (hence the
+    shelf); the floor holes were 10 mm off the drive board (y +/-50 -> +/-40, the PCB); a 1.5 mm steel hatch
+    weighed 209 g (now aluminium); the side vents were shortened (z 24-56 above the floor) so the MDD3A holes keep
+    4 mm of wall.
+  - New checks: no shared volume between any two body parts; the tray and packs lift straight out with the hatch off.
+    Both pass; the 315-pose sweep is still clear.
+  - Calculated: mass 8.98 -> 9.43 kg (drivers, shelf, tray, hatch, switches now drawn); knee actuator 84.1 N of
+    200 N; motor margin x1.77; run time 7.0 h. Sums, sheets and the E6 pages re-run; 472 tests pass.
+  - Open: the hop module study (`build_rover2_hop.py`, already not fitting) now also meets the tray and the shelf: its
+    bay must be re-planned if the hop module returns. With the shelf on, the drive board connectors are reached
+    only with the shelf off: CP-E3 puts that in the assembly order.
 - Recommended model: opus-5-5 high
 - Token estimate: about 110k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-18)
+- Model used: opus-5-5 medium
 
 ### CP-E3: Datum and fit plan for hand assembly
 - Goal: decide, joint by joint, what is located precisely and what floats on oblong holes.
@@ -2048,7 +2069,7 @@ Hand-assembly rules:
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
 | CP-E1 | Bought parts as their real shapes (done) | opus-5-5 medium | 120k |
-| CP-E2 | Electronics and battery layout | opus-5-5 high | 110k |
+| CP-E2 | Electronics and battery layout (done) | opus-5-5 high | 110k |
 | CP-E3 | Datum and fit plan for hand assembly | opus-5-5 high | 90k |
 | CP-E4 | Every fastener (slots where joints float) | sonnet-5-5 high | 100k |
 | CP-E5 | Fits, tolerances and real bends | opus-5-5 medium | 90k |

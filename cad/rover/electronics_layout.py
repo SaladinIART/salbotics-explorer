@@ -1,0 +1,155 @@
+"""Explorer 6 boards, packs and the battery tray placed for real (CP-E2), for build_rover2.py.
+
+The drive board and the brain carrier come from their KiCad STEP exports (product/rover/pcb/drive.step, carrier.step:
+Calculated by KiCad from the layouts, with KiCad's library models). Everything else is drawn from the sizes in
+build_rover2.IN["elec"] (each labelled there). Robot frame, mm. One function per item; build() returns a dict of
+named solids for the body group.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import FreeCAD as App
+import Part
+
+V = App.Vector
+PCB = Path(__file__).resolve().parents[2] / "product" / "rover" / "pcb"
+_STEP = {}
+
+
+def _box(x0, y0, z0, dx, dy, dz):
+    return Part.makeBox(dx, dy, dz, V(x0, y0, z0))
+
+
+def _cyl(p, ax, r, h):
+    return Part.makeCylinder(r, h, V(*p), V(*ax))
+
+
+def _cbox(cx, cy, z0, lx, ly, lz):
+    return _box(cx - lx / 2, cy - ly / 2, z0, lx, ly, lz)
+
+
+def step_board(name, hole_centre, at):
+    """A KiCad STEP board moved so its mounting-hole centre (STEP x, y) lands on at = (x, y, z of the board's
+    underside). KiCad's STEP has the board's underside at z = 0 and y = -(KiCad y)."""
+    if name not in _STEP:
+        _STEP[name] = Part.read(str(PCB / f"{name}.step"))
+    s = _STEP[name].copy()
+    s.translate(V(at[0] - hole_centre[0], at[1] - hole_centre[1], at[2]))
+    return s
+
+
+def holes_xy(cx, cy, dx, dy):
+    return [(cx + sx * dx / 2, cy + sy * dy / 2) for sx in (-1, 1) for sy in (-1, 1)]
+
+
+def build(E, floor_top, deck_under, wall_y, rear_wall_x):
+    """E: IN["elec"] values. Returns (parts, info): parts are named solids; info lists the hole sets the tray, deck and
+    walls must carry."""
+    p, info = {}, {}
+    # ------------------------------------------------ drive board on the floor
+    d = E["drive"]
+    z_d = floor_top + d["standoff"]
+    p["drive_board"] = step_board("drive", d["step_hole_centre"], (d["x"], 0.0, z_d))
+    dh = holes_xy(d["x"], 0.0, *d["holes"])
+    p["standoffs_drive"] = Part.makeCompound([_cyl((x, y, floor_top), (0, 0, 1), 2.75, d["standoff"]) for x, y in dh])
+    info["floor_holes"] = list(dh)
+    # ------------------------------------------------ shelf and the brain carrier
+    s = E["shelf"]
+    z_s = floor_top + s["standoff"]
+    sh = _box(s["x"][0], -s["hy"], z_s, s["x"][1] - s["x"][0], 2 * s["hy"], s["t"])
+    leg = [(x, sy * s["leg_y"]) for x in s["leg_x"] for sy in (-1, 1)]
+    c = E["carrier"]
+    ch = holes_xy(c["x"], 0.0, *c["holes"])
+    sh = sh.cut([_cyl((x, y, z_s - 1), (0, 0, 1), 1.6, s["t"] + 2) for x, y in leg + ch])
+    sh = sh.cut([_cbox(c["x"] + w[0], w[1], z_s - 1, w[2], w[3], s["t"] + 2) for w in s["windows"]])
+    p["elec_shelf"] = sh
+    p["standoffs_shelf"] = Part.makeCompound([_cyl((x, y, floor_top), (0, 0, 1), 2.75, s["standoff"]) for x, y in leg])
+    info["floor_holes"] += leg
+    z_c = z_s + s["t"] + c["standoff"]
+    p["standoffs_brain"] = Part.makeCompound([_cyl((x, y, z_s + s["t"]), (0, 0, 1), 2.75, c["standoff"])
+                                              for x, y in ch])
+    brain = step_board("carrier", c["step_hole_centre"], (c["x"], 0.0, z_c))
+    top = z_c + 1.6
+    dk = c["devkit"]                                          # ESP32-S3-DevKitC-1 in its sockets (not in the STEP)
+    lm = c["lm2596"]                                          # 5 V buck module (no KiCad model)
+    p["brain"] = Part.makeCompound([brain, _cbox(c["x"] + dk["dx"], dk["dy"], top, dk["l"], dk["w"], dk["h"]),
+                                    _cbox(c["x"] + lm["dx"], lm["dy"], top, lm["l"], lm["w"], lm["h"])])
+    # ------------------------------------------------ four MDD3A on the side walls, upright, over the vents
+    m = E["mdd3a"]
+    wall_holes = []
+    for i, (x, sy) in enumerate((x, sy) for sy in (1, -1) for x in m["x"]):
+        y_in = sy * (wall_y - m["standoff"])                  # board's outer face
+        board = _box(x - m["l"] / 2, y_in - (m["t"] if sy > 0 else 0.0), m["z"] - m["h"] / 2, m["l"], m["t"], m["h"])
+        parts = _box(x - m["parts"][0] / 2, y_in - sy * m["t"] - (m["parts"][2] if sy > 0 else 0.0),
+                     m["z"] - m["parts"][1] / 2, m["parts"][0], m["parts"][2], m["parts"][1])
+        p[f"mdd3a_{i + 1}"] = board.fuse(parts)
+        hs = [(x + hx * m["holes"][0] / 2, sy, m["z"] + hz * m["holes"][1] / 2) for hx in (-1, 1) for hz in (-1, 1)]
+        wall_holes += hs
+        p[f"standoffs_mdd3a_{i + 1}"] = Part.makeCompound([_cyl((hx, sy * wall_y, hz), (0, -sy, 0), 2.75, m["standoff"])
+                                                            for hx, _, hz in hs])
+    info["wall_holes"] = wall_holes                           # (x, side, z)
+    # ------------------------------------------------ 6 V BEC on the floor ahead of the drive board
+    b = E["bec"]
+    p["bec"] = _cbox(b["x"], b["y"], floor_top, *b["size"])
+    # ------------------------------------------------ battery tray: motor pack below, control pack on top
+    t = E["tray"]
+    x0, x1 = t["x"]
+    hy = t["hy"]
+    tw = t["t"]
+    z0 = floor_top
+    tray = _box(x0, -hy, z0, x1 - x0, 2 * hy, t["wall_h"])
+    tray = tray.cut(_box(x0 + tw, -hy + tw, z0 + tw, x1 - x0 - 2 * tw, 2 * hy - 2 * tw, t["wall_h"]))
+    tray = tray.cut([_cbox(x, 0.0, z0 - 1, 2 * t["pin_r"] + 0.4 + (sl if k else 0.0), 2 * t["pin_r"] + 0.4, tw + 2)
+                     for k, (x, sl) in enumerate(((t["pin_x"][0], 0.0), (t["pin_x"][1], 2.0)))])   # round + slot
+    p["battery_tray"] = tray
+    h = E["holder"]
+    zc = z0 + tw
+    cells, holders = [], []
+    for i in range(3):                                        # 3 two-cell holders in series: 3S2P
+        cx = x0 + tw + 0.5 + h["w"] / 2 + i * h["w"]
+        holders.append(_cbox(cx, 0.0, zc, h["w"], h["l"], h["h"]))
+    bm = E["bms3s"]                                           # on the first holder, turned along y (21 in x)
+    holders.append(_cbox(x0 + tw + 0.5 + h["w"] / 2, 0.0, zc + h["h"], bm[1], bm[0], bm[2]))
+    p["motor_pack"] = Part.makeCompound(holders)
+    b2 = E["bms2s"]                                           # control holder on the middle holder, its BMS beside it
+    p["control_pack"] = Part.makeCompound([_cbox(x0 + tw + 0.5 + 1.5 * h["w"], 0.0, zc + h["h"], h["w"], h["l"], h["h"]),
+                                           _cbox(x1 - tw - 0.5 - h["w"] / 2, 0.0, zc + h["h"], b2[1], b2[0], b2[2])])
+    hd = E["handle"]
+    xm = (x0 + x1) / 2
+    zt = zc + 2 * h["h"] + hd["gap"]
+    handle = _box(xm - hd["w"] / 2, -hy - hd["t"], zt, hd["w"], 2 * (hy + hd["t"]), hd["t"])
+    for sy in (1, -1):                                        # printed bridge: legs outside the tray walls, 2 screws each
+        y0 = hy if sy > 0 else -hy - hd["t"]
+        zl = z0 + t["wall_h"] - hd["leg_down"]
+        handle = handle.fuse(_box(xm - hd["w"] / 2, y0, zl, hd["w"], hd["t"], zt - zl))
+    p["tray_handle"] = handle.removeSplitter()
+    p["pin_tray"] = Part.makeCompound([_cyl((x, 0.0, floor_top - 1.5), (0, 0, 1), t["pin_r"], 1.5 + tw - 0.2)
+                                       for x in t["pin_x"]])          # pressed in the floor, 1.3 proud: under the cells
+    info["floor_holes"] += [(x, 0.0) for x in t["pin_x"]]
+    info["tray_top_z"] = zt + hd["t"]
+    # ------------------------------------------------ deck hatch over the tray (2 thumb screws), hold-down posts
+    ht = E["hatch"]
+    ox0, ox1 = ht["opening_x"]
+    hp = _box(ox0 - ht["overlap"], -ht["opening_hy"] - ht["overlap"], deck_under + ht["deck_t"],
+              ox1 - ox0 + 2 * ht["overlap"], 2 * (ht["opening_hy"] + ht["overlap"]), ht["t"])
+    sc = [(ht["screw_x"], sy * ht["screw_y"]) for sy in (1, -1)]
+    hp = hp.cut([_cbox(x, y, deck_under, 4.4 + (2.0 if y < 0 else 0.0), 4.4, ht["deck_t"] + ht["t"] + 2)
+                 for x, y in sc])                             # round (+y) and slot (-y)
+    p["deck_hatch"] = hp
+    p["hatch_posts"] = Part.makeCompound([_cbox(xm, sy * ht["post_y"], info["tray_top_z"] + 0.5, 12.0, 12.0,
+                                                deck_under + ht["deck_t"] - info["tray_top_z"] - 0.5)
+                                          for sy in (1, -1)])
+    info["hatch_screws"] = sc
+    # ------------------------------------------------ switches on the rear end wall (outside the tray's lift path)
+    sw = E["switches"]
+    for name, (y, z, cut, depth) in sw.items():
+        p[f"switch_{name}"] = _box(rear_wall_x, y - cut[0] / 2, z - cut[1] / 2, depth, cut[0], cut[1])
+    info["rear_wall_cuts"] = [(y, z, cut) for y, z, cut, _ in sw.values()]
+    return p, info
+
+
+def lift_path(parts, z_top):
+    """The tray and both packs as they come out: their joint footprint swept straight up to z_top."""
+    bb = Part.makeCompound([parts[k] for k in ("battery_tray", "motor_pack", "control_pack", "tray_handle")]).BoundBox
+    return _box(bb.XMin, bb.YMin, bb.ZMin + 1.0, bb.XLength, bb.YLength, z_top - bb.ZMin)

@@ -34,9 +34,79 @@
 "kind": "Drive board",
 "joint": "lower"
 },
+"lower__standoffs_drive": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "lower"
+},
+"lower__elec_shelf": {
+"stage": 1,
+"kind": "Electronics shelf",
+"joint": "lower"
+},
+"lower__standoffs_shelf": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "lower"
+},
+"lower__standoffs_brain": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "lower"
+},
 "lower__brain": {
 "stage": 1,
 "kind": "Brain (ESP32-S3 carrier)",
+"joint": "lower"
+},
+"lower__mdd3a_1": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "lower"
+},
+"lower__standoffs_mdd3a_1": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "lower"
+},
+"lower__mdd3a_2": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "lower"
+},
+"lower__standoffs_mdd3a_2": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "lower"
+},
+"lower__mdd3a_3": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "lower"
+},
+"lower__standoffs_mdd3a_3": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "lower"
+},
+"lower__mdd3a_4": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "lower"
+},
+"lower__standoffs_mdd3a_4": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "lower"
+},
+"lower__bec": {
+"stage": 1,
+"kind": "6 V servo supply (BEC)",
+"joint": "lower"
+},
+"lower__battery_tray": {
+"stage": 1,
+"kind": "Battery tray",
 "joint": "lower"
 },
 "lower__motor_pack": {
@@ -47,6 +117,36 @@
 "lower__control_pack": {
 "stage": 1,
 "kind": "Control battery pack",
+"joint": "lower"
+},
+"lower__tray_handle": {
+"stage": 1,
+"kind": "Battery tray handle",
+"joint": "lower"
+},
+"lower__pin_tray": {
+"stage": 1,
+"kind": "Tray locating pins",
+"joint": "lower"
+},
+"lower__deck_hatch": {
+"stage": 1,
+"kind": "Battery hatch",
+"joint": "lower"
+},
+"lower__hatch_posts": {
+"stage": 1,
+"kind": "Hatch hold-down posts",
+"joint": "lower"
+},
+"lower__switch_motor": {
+"stage": 1,
+"kind": "Motor switch",
+"joint": "lower"
+},
+"lower__switch_control": {
+"stage": 1,
+"kind": "Control switch",
 "joint": "lower"
 },
 "lower__diff_bar": {
@@ -439,9 +539,79 @@
 "kind": "Drive board",
 "joint": "rest"
 },
+"rest__standoffs_drive": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "rest"
+},
+"rest__elec_shelf": {
+"stage": 1,
+"kind": "Electronics shelf",
+"joint": "rest"
+},
+"rest__standoffs_shelf": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "rest"
+},
+"rest__standoffs_brain": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "rest"
+},
 "rest__brain": {
 "stage": 1,
 "kind": "Brain (ESP32-S3 carrier)",
+"joint": "rest"
+},
+"rest__mdd3a_1": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "rest"
+},
+"rest__standoffs_mdd3a_1": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "rest"
+},
+"rest__mdd3a_2": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "rest"
+},
+"rest__standoffs_mdd3a_2": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "rest"
+},
+"rest__mdd3a_3": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "rest"
+},
+"rest__standoffs_mdd3a_3": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "rest"
+},
+"rest__mdd3a_4": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "rest"
+},
+"rest__standoffs_mdd3a_4": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "rest"
+},
+"rest__bec": {
+"stage": 1,
+"kind": "6 V servo supply (BEC)",
+"joint": "rest"
+},
+"rest__battery_tray": {
+"stage": 1,
+"kind": "Battery tray",
 "joint": "rest"
 },
 "rest__motor_pack": {
@@ -452,6 +622,36 @@
 "rest__control_pack": {
 "stage": 1,
 "kind": "Control battery pack",
+"joint": "rest"
+},
+"rest__tray_handle": {
+"stage": 1,
+"kind": "Battery tray handle",
+"joint": "rest"
+},
+"rest__pin_tray": {
+"stage": 1,
+"kind": "Tray locating pins",
+"joint": "rest"
+},
+"rest__deck_hatch": {
+"stage": 1,
+"kind": "Battery hatch",
+"joint": "rest"
+},
+"rest__hatch_posts": {
+"stage": 1,
+"kind": "Hatch hold-down posts",
+"joint": "rest"
+},
+"rest__switch_motor": {
+"stage": 1,
+"kind": "Motor switch",
+"joint": "rest"
+},
+"rest__switch_control": {
+"stage": 1,
+"kind": "Control switch",
 "joint": "rest"
 },
 "rest__diff_bar": {
@@ -844,9 +1044,79 @@
 "kind": "Drive board",
 "joint": "raise"
 },
+"raise__standoffs_drive": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "raise"
+},
+"raise__elec_shelf": {
+"stage": 1,
+"kind": "Electronics shelf",
+"joint": "raise"
+},
+"raise__standoffs_shelf": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "raise"
+},
+"raise__standoffs_brain": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "raise"
+},
 "raise__brain": {
 "stage": 1,
 "kind": "Brain (ESP32-S3 carrier)",
+"joint": "raise"
+},
+"raise__mdd3a_1": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "raise"
+},
+"raise__standoffs_mdd3a_1": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "raise"
+},
+"raise__mdd3a_2": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "raise"
+},
+"raise__standoffs_mdd3a_2": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "raise"
+},
+"raise__mdd3a_3": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "raise"
+},
+"raise__standoffs_mdd3a_3": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "raise"
+},
+"raise__mdd3a_4": {
+"stage": 1,
+"kind": "Motor driver (MDD3A)",
+"joint": "raise"
+},
+"raise__standoffs_mdd3a_4": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "raise"
+},
+"raise__bec": {
+"stage": 1,
+"kind": "6 V servo supply (BEC)",
+"joint": "raise"
+},
+"raise__battery_tray": {
+"stage": 1,
+"kind": "Battery tray",
 "joint": "raise"
 },
 "raise__motor_pack": {
@@ -857,6 +1127,36 @@
 "raise__control_pack": {
 "stage": 1,
 "kind": "Control battery pack",
+"joint": "raise"
+},
+"raise__tray_handle": {
+"stage": 1,
+"kind": "Battery tray handle",
+"joint": "raise"
+},
+"raise__pin_tray": {
+"stage": 1,
+"kind": "Tray locating pins",
+"joint": "raise"
+},
+"raise__deck_hatch": {
+"stage": 1,
+"kind": "Battery hatch",
+"joint": "raise"
+},
+"raise__hatch_posts": {
+"stage": 1,
+"kind": "Hatch hold-down posts",
+"joint": "raise"
+},
+"raise__switch_motor": {
+"stage": 1,
+"kind": "Motor switch",
+"joint": "raise"
+},
+"raise__switch_control": {
+"stage": 1,
+"kind": "Control switch",
 "joint": "raise"
 },
 "raise__diff_bar": {

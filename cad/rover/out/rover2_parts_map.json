@@ -49,9 +49,79 @@
 "kind": "Drive board",
 "joint": null
 },
+"standoffs_drive": {
+"stage": 2,
+"kind": "Standoffs",
+"joint": null
+},
+"elec_shelf": {
+"stage": 2,
+"kind": "Electronics shelf",
+"joint": null
+},
+"standoffs_shelf": {
+"stage": 2,
+"kind": "Standoffs",
+"joint": null
+},
+"standoffs_brain": {
+"stage": 2,
+"kind": "Standoffs",
+"joint": null
+},
 "brain": {
 "stage": 2,
 "kind": "Brain (ESP32-S3 carrier)",
+"joint": null
+},
+"mdd3a_1": {
+"stage": 2,
+"kind": "Motor driver (MDD3A)",
+"joint": null
+},
+"standoffs_mdd3a_1": {
+"stage": 2,
+"kind": "Standoffs",
+"joint": null
+},
+"mdd3a_2": {
+"stage": 2,
+"kind": "Motor driver (MDD3A)",
+"joint": null
+},
+"standoffs_mdd3a_2": {
+"stage": 2,
+"kind": "Standoffs",
+"joint": null
+},
+"mdd3a_3": {
+"stage": 2,
+"kind": "Motor driver (MDD3A)",
+"joint": null
+},
+"standoffs_mdd3a_3": {
+"stage": 2,
+"kind": "Standoffs",
+"joint": null
+},
+"mdd3a_4": {
+"stage": 2,
+"kind": "Motor driver (MDD3A)",
+"joint": null
+},
+"standoffs_mdd3a_4": {
+"stage": 2,
+"kind": "Standoffs",
+"joint": null
+},
+"bec": {
+"stage": 2,
+"kind": "6 V servo supply (BEC)",
+"joint": null
+},
+"battery_tray": {
+"stage": 2,
+"kind": "Battery tray",
 "joint": null
 },
 "motor_pack": {
@@ -62,6 +132,36 @@
 "control_pack": {
 "stage": 2,
 "kind": "Control battery pack",
+"joint": null
+},
+"tray_handle": {
+"stage": 1,
+"kind": "Battery tray handle",
+"joint": null
+},
+"pin_tray": {
+"stage": 2,
+"kind": "Tray locating pins",
+"joint": null
+},
+"deck_hatch": {
+"stage": 2,
+"kind": "Battery hatch",
+"joint": null
+},
+"hatch_posts": {
+"stage": 2,
+"kind": "Hatch hold-down posts",
+"joint": null
+},
+"switch_motor": {
+"stage": 2,
+"kind": "Motor switch",
+"joint": null
+},
+"switch_control": {
+"stage": 2,
+"kind": "Control switch",
 "joint": null
 },
 "rocker_L": {

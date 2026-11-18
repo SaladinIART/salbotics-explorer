@@ -31,6 +31,7 @@ import FreeCAD as App
 import Part
 
 import bought_parts as BP  # noqa: E402  (same folder)
+import electronics_layout as ELY  # noqa: E402  (same folder)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -104,10 +105,32 @@ IN = {
     "bogie_stop_deg": (CA["bogie_stop_deg"], "Design (CP-R1 / CP-R2): bogie +/-55 deg relative to the rocker"),
     "steer_lock_deg": (60.0, "Owner (D-028): +/-60 deg, turn on the spot"),
     "clear_min_mm": (3.0, "Design: at least 3 mm between parts that move against each other"),
-    "electronics": ({"drive_board": (170, 110, 20, 80.0), "brain": (100, 60, 20, SA["brain_g"]),
-                     "motor_pack": (70, 56, 40, SA["motor_pack_g"]), "control_pack": (70, 40, 20, SA["control_pack_g"])},
-                    "Design (CP-R5): drive board 170 x 110 mm; the other boxes' sizes Assumption; masses CP-R1 "
-                    "Assumptions"),
+    "electronics": ({"drive_board": (170, 110, 17, 80.0), "brain": (160, 107, 30, SA["brain_g"]),
+                     "motor_pack": (123, 77, 25, SA["motor_pack_g"]), "control_pack": (41, 77, 21, SA["control_pack_g"])},
+                    "Design (CP-E2): outlines of the KiCad boards (drive 170 x 110, carrier 160 x 107) and the 18650 holders; "
+                    "masses CP-R1 Assumptions. Drawn by electronics_layout.py from IN['elec']"),
+    "elec": ({
+        "drive": {"x": 65.0, "standoff": 8.0, "holes": (160.0, 80.0), "step_hole_centre": (150.0, -100.0)},
+        "shelf": {"x": (-15.0, 145.0), "hy": 66.0, "t": 2.0, "standoff": 35.0, "leg_x": (-8.0, 138.0), "leg_y": 60.0,
+                  "windows": [(-45.0, 0.0, 40.0, 70.0), (45.0, 0.0, 40.0, 70.0)]},
+        "carrier": {"x": 65.0, "standoff": 10.0, "holes": (140.0, 80.0), "step_hole_centre": (120.0, -100.0),
+                    "devkit": {"dx": -2.0, "dy": 0.0, "l": 28.0, "w": 69.0, "h": 13.3},
+                    "lm2596": {"dx": 38.0, "dy": 40.0, "l": 43.0, "w": 21.0, "h": 14.0}},
+        "mdd3a": {"x": (75.0, 125.0), "z": 205.0, "standoff": 6.0, "l": 41.66, "h": 48.26, "t": 1.6,
+                  "holes": (36.58, 43.18), "parts": (38.0, 40.0, 12.0)},
+        "bec": {"x": 169.0, "y": -25.0, "size": (26.0, 50.0, 12.0)},
+        "tray": {"x": (-165.0, -38.0), "hy": 41.5, "t": 1.5, "wall_h": 26.0, "pin_x": (-150.0, -53.0), "pin_r": 1.5},
+        "holder": {"w": 41.0, "l": 77.0, "h": 21.0},
+        "bms3s": (56.0, 21.0, 4.0), "bms2s": (45.0, 16.0, 4.0),
+        "handle": {"w": 16.0, "t": 4.0, "gap": 6.0, "leg_down": 14.0},
+        "hatch": {"opening_x": (-170.0, -33.0), "opening_hy": 50.0, "overlap": 8.0, "t": 2.0, "deck_t": 1.5,
+                  "screw_x": -101.5, "screw_y": 54.0, "post_y": 20.0},
+        "switches": {"motor": (-65.0, 230.0, (16.0, 26.0), 26.0), "control": (65.0, 230.0, (15.0, 21.0), 20.0)},
+    }, "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the "
+       "carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts "
+       "12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x "
+       "12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 "
+       "body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), tray 1.5 mm 5052, 3 mm locating dowels"),
     "allowances_g": ({"wiring": SA["wiring_g"], "fasteners": SA["fasteners_g"]},
                      "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors)"),
     # CP-R7 (D-029): rocker knees, bogie dampers, angle sensors
@@ -392,16 +415,21 @@ def tray():
             cuts.append(cyl((x, sy * LIP_Y, Z_TOP - t - 1), (0, 0, 1), M3 / 2, t + 2))
     for x, y in FLOOR_HOLES:
         cuts.append(cyl((x, y, Z_FLOOR - 1), (0, 0, 1), M3 / 2, t + 2))
+    for x, sy, z in EL_INFO["wall_holes"]:                    # MDD3A standoffs (CP-E2)
+        cuts.append(cyl((x, sy * (HW_B + 1), z), (0, -sy, 0), M3 / 2, t + 2))
+    for y, z, (w, h) in EL_INFO["rear_wall_cuts"]:            # switches in the rear end wall
+        cuts.append(box(XB0 - 1, y - w / 2, z - h / 2, t + 2, w, h))
     return s.cut(cuts)
 
 
 END_HW = HW_B - (P["steel_bend_r_mm"] + ST) - 1.0                # end walls clear the side bends
 LIP_X = [XB0 + 30.0 + i * (L_BODY - 60.0) / 5 for i in range(6)]
 LIP_Y = HW_B - ST - 1.5 * 1 - 7.0                             # lip bolt line (7 mm past the bend tangent)
-BOARD_AT = {"drive_board": (60.0, 0.0, Z_FLOOR + ST + 6.0), "brain": (60.0, 0.0, Z_FLOOR + ST + 40.0),
-            "motor_pack": (-110.0, 0.0, Z_FLOOR + ST), "control_pack": (-35.0, 0.0, Z_FLOOR + ST)}
-FLOOR_HOLES = [(60.0 + sx * 80.0, sy * 50.0) for sx in (-1, 1) for sy in (-1, 1)]       # drive board standoffs
-FLOOR_HOLES += [(x, sy * 34.0) for x in (-130.0, -90.0, -55.0, -15.0) for sy in (-1, 1)]  # pack strap holes
+# CP-E2: boards, packs and the battery tray (electronics_layout.py); BOARD_AT kept for the hop study's overrides
+BOARD_AT = {"drive_board": (65.0, 0.0, Z_FLOOR + ST + 8.0), "brain": (65.0, 0.0, Z_FLOOR + ST + 47.0),
+            "motor_pack": (-101.5, 0.0, Z_FLOOR + ST), "control_pack": (-101.5, 0.0, Z_FLOOR + ST + 22.5)}
+EL_PARTS, EL_INFO = ELY.build(P["elec"], Z_FLOOR + ST, Z_TOP, HW_B - ST, XB0 + ST)
+FLOOR_HOLES = list(EL_INFO["floor_holes"])                  # drive board, shelf legs, tray pins
 
 
 def deck():
@@ -416,9 +444,12 @@ def deck():
 
 
 SIDE_WIN = [(-150.0, -50.0), (50.0, 150.0)]                   # tray side-wall windows in x (Design: lightening)
-SIDE_WIN_Z = (20.0, 60.0)                                     # above the floor
-DECK_WIN = [(-130.0, -10.0, -45.0, 45.0), (88.0, 128.0, -45.0, 45.0)]   # deck windows: cables, access, lightening
+SIDE_WIN_Z = (24.0, 56.0)                                     # above the floor (CP-E2: MDD3A holes 4 mm clear)
+_HT = P["elec"]["hatch"]                                     # CP-E2: the battery hatch opening replaces the rear window
+DECK_WIN = [(_HT["opening_x"][0], _HT["opening_x"][1], -_HT["opening_hy"], _HT["opening_hy"]),
+            (88.0, 128.0, -45.0, 45.0)]                       # deck windows: battery hatch; cables, access
 DECK_HOLES = [(X_DIFF + sx * 12.0, sy * 12.0, M3) for sx in (-1, 1) for sy in (-1, 1)]   # differential bracket
+DECK_HOLES += [(x, y, 6.0) for x, y in EL_INFO["hatch_screws"]]   # M4 rivnuts for the hatch's thumb screws
 DECK_HOLES += [(x, y, M3) for x in (-160.0, -140.0, 140.0, 160.0) for y in (-60.0, -40.0, 40.0, 60.0)]  # sensor grid
 
 
@@ -638,9 +669,7 @@ def body_parts():
         b[f"rocker_block_{side}"] = f(blk)
         b[f"rocker_shaft_{side}"] = f(shaft)
     b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + ST, 36.0, 36.0, DIFF_BRK_H)
-    for name, (lx, ly, lz, _m) in P["electronics"].items():
-        x, y, z = BOARD_AT[name]
-        b[name] = box(x - lx / 2, y - ly / 2, z, lx, ly, lz)
+    b.update(EL_PARTS)                                        # CP-E2: boards, drivers, packs, tray, hatch, switches
     return b
 
 
@@ -736,7 +765,8 @@ def sweep(body, sides):
     knees = [KNEE_LO, 0.0, KNEE_HI]
     betas = [-lim_b, -35.0, -20.0, 0.0, 20.0, 35.0, lim_b]
     sigmas = [-lim_s, 0.0, lim_s]
-    body_l = {k: v for k, v in body.items() if not k.endswith("_Rt")}
+    inner = set(EL_PARTS) - {"deck_hatch"}                    # CP-E2: inside the closed tray: the tray guards them
+    body_l = {k: v for k, v in body.items() if not k.endswith("_Rt") and k not in inner}
     poses, bad = 0, []
     track = {"middle_motor_to_rocker": 1e9, "middle_motor_to_actuator": 1e9, "middle_motor_to_front_arm": 1e9,
              "front_wheel_to_middle_wheel": 1e9, "rear_wheel_to_middle_wheel": 1e9, "rocker_to_body": 1e9,
@@ -995,6 +1025,7 @@ def flat_tray():
         for x in LIP_X:
             holes.append((x - xc, sy * (v_s1 + b + (HW_B - ro - LIP_Y) - 0.0), M3))
     holes += [(x - xc, y, M3) for x, y in FLOOR_HOLES]
+    holes += [(x - xc, sy * (v_s0 + (z - Z_FLOOR - ro)), M3) for x, sy, z in EL_INFO["wall_holes"]]   # MDD3A (CP-E2)
     for u, v, dia in holes:
         d.circle((u, v), dia / 2)
     win_bend = []
@@ -1120,13 +1151,17 @@ def flat_knuckle():
 # ---------------------------------------------------------------- masses
 STEEL_PARTS = ("tray", "deck", "wall_doubler", "rocker_shaft", "kingpin", "bogie_bolt", "motor_shaft", "pin_",
                "spacer_")
+EL_BOUGHT_G = {"mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
+               "hatch_posts": 4.0}   # Assumption (CP-E2): no masses published; the boards' own masses as before
 
 
 def density(name):
     if name.startswith(("servo_plate", "motor_shaft")):
         return STEEL if name.startswith("motor_shaft") else ALU
+    if name.startswith(("battery_tray", "deck_hatch")):
+        return ALU                                               # 5052 (CP-E2): tray 1.5, hatch 2 mm; not the steel body
     if name.startswith(("bearing", "servo", "motor", "wheel", "horn", "bar_ball", "drive_board", "brain",
-                        "control_pack", "actuator", "damper", "sensor_cap")):
+                        "control_pack", "actuator", "damper", "sensor_cap") + tuple(EL_BOUGHT_G)):
         return None                                              # bought: listed mass
     return STEEL if name.startswith(STEEL_PARTS) else ALU
 
@@ -1136,6 +1171,7 @@ BOUGHT_G = {"motor": MOT["mass_g"], "wheel": P["wheel_mass_g"], "servo": SRV["ma
             "motor_pack": SA["motor_pack_g"], "actuator": ACT["mass_g"], "actuator_rod": 0.0, "damper": DMP["mass_g"],
             "damper_rod": 0.0, "sensor_cap": P["sensor_cap_g"]}
 BOUGHT_G.update({k: v[3] for k, v in P["electronics"].items()})
+BOUGHT_G.update(EL_BOUGHT_G)
 
 
 def part_mass(name, s):
@@ -1185,10 +1221,57 @@ def masses(all_parts):
             "cp_r1_total_g": CHK["mass"]["total_g"], "cp_r1_com_z_mm": CHK["mass"]["com_z_mm"]}
 
 
+EL_TOUCH = {("rocker_block", "rocker_shaft"),                 # the stub shaft is pressed into the block's bore
+            ("deck_hatch", "hatch_posts"), ("pin_tray", "tray"), ("pin_tray", "battery_tray")}   # bonded / pins in holes
+# everything else may only touch face to face (no shared volume)
+
+
+def elec_checks(body):
+    """CP-E2: no two body-group parts overlap (beyond the touching pairs above), the gaps that matter, and the tray's
+    straight lift-out path (hatch off) is clear of everything else."""
+    names = list(body)
+
+    def m(n, k):                                              # "tray" and "deck" mean the body parts themselves
+        return n == k if k in ("tray", "deck") else n.startswith(k)
+
+    def touch(a, b):
+        return any((m(a, x) and m(b, y)) or (m(a, y) and m(b, x)) for x, y in EL_TOUCH)
+    clashes = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            sa, sb = body[a], body[b]
+            if touch(a, b) or not sa.BoundBox.intersect(sb.BoundBox):
+                continue
+            v = sa.common(sb).Volume
+            if v > 1.0:
+                clashes.append([a, b, round(v, 1)])
+    path = ELY.lift_path(body, Z_TOP + ST + 40.0)
+    tray_set = ("battery_tray", "motor_pack", "control_pack", "tray_handle", "pin_tray", "deck_hatch", "hatch_posts")
+    hits = []
+    for n, sh in body.items():
+        if n.startswith(tray_set) or n == "tray":
+            continue
+        if sh.BoundBox.intersect(path.BoundBox) and sh.common(path).Volume > 1.0:
+            hits.append(n)
+    tray_floor = body["tray"].common(path).Volume                # the body tray itself: only its floor under the packs
+    gaps = {}
+    for a, b in (("drive_board", "battery_tray"), ("drive_board", "elec_shelf"), ("brain", "deck"),
+                 ("brain", "diff_bracket"), ("mdd3a_1", "elec_shelf"), ("mdd3a_1", "drive_board"),
+                 ("mdd3a_3", "drive_board"), ("switch_motor", "battery_tray"), ("tray_handle", "deck"),
+                 ("bec", "drive_board"), ("standoffs_shelf", "drive_board")):
+        gaps[f"{a}_to_{b}"] = round(body[a].distToShape(body[b])[0], 1)
+    return {"clashes": clashes, "lift_path_hits": hits + (["tray (walls)"] if tray_floor > 1.0 else []),
+            "gaps_mm": gaps,
+            "note": "Calculated (CP-E2): the tray and both packs come straight up through the hatch opening; the "
+                    "carrier sits on its own shelf so the drive board's connectors are reached with the shelf off"}
+
+
 # ---------------------------------------------------------------- assembly map and knee poses (for the pictures)
 STAGES = [  # (stage, name prefixes, what the builder sees)
     (1, ("tray", "wall_doubler", "rocker_block", "rocker_shaft"), "body"),
-    (2, ("drive_board", "brain", "motor_pack", "control_pack", "deck", "diff_bracket"), "deck"),
+    (2, ("drive_board", "standoffs_drive", "standoffs_shelf", "elec_shelf", "standoffs_brain", "brain", "mdd3a",
+         "standoffs_mdd3a", "bec", "switch_", "battery_tray", "pin_tray", "motor_pack", "control_pack", "tray_handle",
+         "deck", "hatch_posts", "diff_bracket"), "deck"),
     (3, ("rocker", "bearing_rocker", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "diff_bar", "link", "bar_ball",
          "sensor_cap_diff"), "rear arm"),
     (4, ("front_arm", "front_doubler", "bearing_front", "pin_knee_front", "pin_damper_top", "actuator"), "front arm"),
@@ -1197,7 +1280,12 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
     (7, ("servo", "horn_R", "horn_F", "standoffs", "wheel"), "servos and wheels"),
 ]
 KIND = {"tray": "Body tray", "wall_doubler": "Wall doubler", "rocker_block": "Rocker bearing block",
-        "rocker_shaft": "Rocker stub shaft", "drive_board": "Drive board", "brain": "Brain (ESP32-S3 carrier)",
+        "rocker_shaft": "Rocker stub shaft", "drive_board": "Drive board",
+        "elec_shelf": "Electronics shelf", "standoffs_drive": "Standoffs", "standoffs_shelf": "Standoffs",
+        "standoffs_brain": "Standoffs", "standoffs_mdd3a": "Standoffs", "mdd3a": "Motor driver (MDD3A)",
+        "bec": "6 V servo supply (BEC)", "switch_motor": "Motor switch", "switch_control": "Control switch",
+        "battery_tray": "Battery tray", "tray_handle": "Battery tray handle", "pin_tray": "Tray locating pins",
+        "deck_hatch": "Battery hatch", "hatch_posts": "Hatch hold-down posts", "brain": "Brain (ESP32-S3 carrier)",
         "motor_pack": "Motor battery pack", "control_pack": "Control battery pack", "deck": "Deck",
         "diff_bracket": "Differential bracket", "rocker": "Rear arm", "rocker_doubler": "Rear arm doubler",
         "front_arm": "Front arm", "front_doubler": "Front arm doubler", "bogie": "Bogie", "bogie_doubler": "Bogie doubler",
@@ -1272,6 +1360,7 @@ def main():
 
     ms = masses(allp)
     lift = knee_lift(ms["total_g"])
+    ebox = elec_checks(body)
     lr = sw["length_range_mm"]
     damper = {"arm_mm": P["damper_arm_mm"], "rate_nms_rad": P["damper_rate_nms_rad"],
               "rate_linear_ns_m": round(P["damper_rate_nms_rad"] / (P["damper_arm_mm"] / 1000) ** 2, 0),
@@ -1293,6 +1382,8 @@ def main():
         "actuator_force_ok": lift["actuator"]["margin"] >= 1.5,
         "damper_inside_stroke": DMP["comp"] <= lr["damper"][0] and lr["damper"][1] <= DMP["ext"],
         "ridge_cleared_under_pivot": lift["raise"]["ridge_case"]["rise_at_pivot_mm"] >= P["ridge_clear_mm"],
+        "electronics_no_clash": not ebox["clashes"],
+        "battery_tray_lifts_out": not ebox["lift_path_hits"],
     }
     res = {
         "inputs": {k: {"value": v[0], "source": v[1]} for k, v in IN.items()},
@@ -1326,6 +1417,7 @@ def main():
                          "note": "Links are ball-jointed; the length change at the stop is taken up by setting the "
                                  "bar ends on the link length at rest (an approximate linkage, Calculated here)"},
         "knee_lift": lift,
+        "electronics": ebox,
         "damper": damper,
         "mass": ms,
         "flats": flats,
