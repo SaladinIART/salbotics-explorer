@@ -75,6 +75,6 @@
  "module_g": 859.7,
  "foot_x_mm": -5.0,
  "com_x_with_module_mm": -2.8,
- "rover_with_module_g": 10347.5,
+ "rover_with_module_g": 10292.1,
  "note": "Envelope fit study, cocked state; the tray and deck get windows in this variant only"
 }

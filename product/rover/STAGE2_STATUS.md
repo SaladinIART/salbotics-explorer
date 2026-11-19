@@ -31,8 +31,8 @@ Snapshot, 2026-11-18. Internal page: it uses internal names and checkpoint numbe
 
 | What | The sums say | Why it matters |
 |---|---|---|
-| Explorer 6 mass | 9.49 kg | motor margin x1.76, run time 6.9 h, tipping 56 deg |
-| Knee actuator force | 84.6 N of 200 N | the L16 class (D-029 correction) |
+| Explorer 6 mass | 9.43 kg | motor margin x1.77, run time 7.0 h, tipping 56 deg |
+| Knee actuator force | 84.1 N of 200 N | the L16 class (D-029 correction) |
 | Knee stroke time | 6.25 s | the knee estimate and the inchworm's roll speed |
 | Servo scale | 11.1 us per deg | corner angles: spin 47 / 44 deg |
 | Bogie damper | 2,700 N.s/m at a 17.5 mm arm | soft landing off a kerb |

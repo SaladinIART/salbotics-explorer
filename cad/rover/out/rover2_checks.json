@@ -371,7 +371,7 @@
     "switches": {
      "motor": [
       -65.0,
-      230.0,
+      225.0,
       [
        16.0,
        26.0
@@ -380,7 +380,7 @@
      ],
      "control": [
       65.0,
-      230.0,
+      225.0,
       [
        15.0,
        21.0
@@ -774,155 +774,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 84.6,
+   "force_max_n": 84.1,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.36,
-   "per_side_weight_n": 46.5,
+   "margin": 2.38,
+   "per_side_weight_n": 46.3,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     51.0
+     50.7
     ],
     [
      -19.8,
      164.6,
      26.3,
-     51.5
+     51.2
     ],
     [
      -17.8,
      162.4,
      23.8,
-     52.1
+     51.8
     ],
     [
      -15.8,
      160.1,
      21.2,
-     52.7
+     52.4
     ],
     [
      -13.8,
      157.9,
      18.6,
-     53.3
+     53.0
     ],
     [
      -11.8,
      155.6,
      16.0,
-     54.0
+     53.7
     ],
     [
      -9.8,
      153.3,
      13.4,
-     54.7
+     54.4
     ],
     [
      -7.8,
      151.1,
      10.7,
-     55.5
+     55.1
     ],
     [
      -5.8,
      148.8,
      8.0,
-     56.3
+     56.0
     ],
     [
      -3.8,
      146.6,
      5.3,
-     57.2
+     56.9
     ],
     [
      -1.8,
      144.3,
      2.5,
-     58.2
+     57.8
     ],
     [
      0.2,
      142.1,
      -0.3,
-     59.2
+     58.9
     ],
     [
      2.2,
      139.9,
      -3.1,
-     60.4
+     60.0
     ],
     [
      4.2,
      137.8,
      -5.9,
-     61.6
+     61.3
     ],
     [
      6.2,
      135.7,
      -8.8,
-     63.0
+     62.6
     ],
     [
      8.2,
      133.6,
      -11.6,
-     64.5
+     64.2
     ],
     [
      10.2,
      131.5,
      -14.5,
-     66.2
+     65.8
     ],
     [
      12.2,
      129.5,
      -17.4,
-     68.1
+     67.7
     ],
     [
      14.2,
      127.5,
      -20.4,
-     70.2
+     69.8
     ],
     [
      16.2,
      125.6,
      -23.3,
-     72.6
+     72.2
     ],
     [
      18.2,
      123.7,
      -26.3,
-     75.3
+     74.9
     ],
     [
      20.2,
      121.9,
      -29.2,
-     78.4
+     77.9
     ],
     [
      22.2,
      120.2,
      -32.2,
-     81.9
+     81.4
     ],
     [
      23.6,
      119.0,
      -34.3,
-     84.6
+     84.1
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -939,7 +939,7 @@
    "mdd3a_1_to_elec_shelf": 12.9,
    "mdd3a_1_to_drive_board": 25.5,
    "mdd3a_3_to_drive_board": 25.5,
-   "switch_motor_to_battery_tray": 29.0,
+   "switch_motor_to_battery_tray": 24.9,
    "tray_handle_to_deck": 25.4,
    "bec_to_drive_board": 6.0,
    "standoffs_shelf_to_drive_board": 2.2
@@ -6042,7 +6042,7 @@
     "head_p": [
      -252.0,
      120.0,
-     187.0
+     185.0
     ],
     "axis": [
      0,
@@ -6072,7 +6072,7 @@
     "head_p": [
      -228.0,
      120.0,
-     187.0
+     185.0
     ],
     "axis": [
      0,
@@ -6102,7 +6102,7 @@
     "head_p": [
      -252.0,
      -120.0,
-     187.0
+     185.0
     ],
     "axis": [
      0,
@@ -6130,9 +6130,9 @@
      "head_R"
     ],
     "head_p": [
-     -230.0,
+     -231.0,
      -120.0,
-     190.0
+     188.0
     ],
     "axis": [
      0,
@@ -6162,7 +6162,7 @@
     "head_p": [
      -22.0,
      163.0,
-     183.0
+     181.0
     ],
     "axis": [
      0,
@@ -6192,7 +6192,7 @@
     "head_p": [
      2.0,
      163.0,
-     183.0
+     181.0
     ],
     "axis": [
      0,
@@ -6222,7 +6222,7 @@
     "head_p": [
      -22.0,
      -163.0,
-     183.0
+     181.0
     ],
     "axis": [
      0,
@@ -6250,9 +6250,9 @@
      "head_M"
     ],
     "head_p": [
-     0.0,
+     -1.0,
      -163.0,
-     186.0
+     184.0
     ],
     "axis": [
      0,
@@ -6282,7 +6282,7 @@
     "head_p": [
      238.0,
      163.0,
-     183.0
+     181.0
     ],
     "axis": [
      0,
@@ -6312,7 +6312,7 @@
     "head_p": [
      262.0,
      163.0,
-     183.0
+     181.0
     ],
     "axis": [
      0,
@@ -6342,7 +6342,7 @@
     "head_p": [
      238.0,
      -163.0,
-     183.0
+     181.0
     ],
     "axis": [
      0,
@@ -6370,9 +6370,9 @@
      "head_F"
     ],
     "head_p": [
-     260.0,
+     259.0,
      -163.0,
-     186.0
+     184.0
     ],
     "axis": [
      0,
@@ -6406,7 +6406,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 9227.8,
+  "cad_g": 9172.4,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -6421,7 +6421,7 @@
    "bearing_rocker_a": 8.0,
    "bearing_rocker_b": 8.0,
    "bec": 30.0,
-   "bogie": 251.2,
+   "bogie": 251.5,
    "bogie_bolt": 46.6,
    "bogie_doubler": 23.8,
    "bogie_nut": 7.1,
@@ -6430,7 +6430,7 @@
    "control_pack": 130.0,
    "damper": 60.0,
    "damper_rod": 0.0,
-   "deck": 765.7,
+   "deck": 757.3,
    "deck_hatch": 95.6,
    "diff_bar": 49.7,
    "diff_bracket": 17.5,
@@ -6468,17 +6468,17 @@
    "fast_rocker_J08": 5.7,
    "fast_rocker_J13": 22.5,
    "fast_rocker_J14": 0.6,
-   "front_arm": 160.5,
+   "front_arm": 161.2,
    "front_doubler": 22.0,
    "hatch_posts": 4.0,
-   "head": 529.5,
+   "head": 520.1,
    "head_doubler": 172.3,
    "horn": 20.0,
    "horn_ball": 8.0,
    "hub": 44.1,
    "kingpin": 73.7,
    "kingpin_nut": 29.7,
-   "knuckle": 461.3,
+   "knuckle": 445.5,
    "link": 5.8,
    "mdd3a_1": 25.0,
    "mdd3a_2": 25.0,
@@ -6492,8 +6492,8 @@
    "pin_knee_front": 6.4,
    "pin_knee_rear": 8.6,
    "pin_tray": 0.3,
-   "rocker": 256.9,
-   "rocker_block": 129.8,
+   "rocker": 257.1,
+   "rocker_block": 130.5,
    "rocker_doubler": 22.0,
    "rocker_shaft": 33.9,
    "sensor_cap_bogie": 24.0,
@@ -6513,230 +6513,573 @@
    "standoffs_shelf": 9.0,
    "switch_control": 6.0,
    "switch_motor": 20.0,
-   "tray": 1875.3,
+   "tray": 1851.6,
    "tray_handle": 12.0,
    "wall_doubler": 56.2,
    "wheel": 780.0
   },
   "com_cad_mm": [
-   -0.4,
+   -0.5,
    -0.2,
-   164.0
+   163.9
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 9487.8,
+  "total_g": 9432.4,
   "com_z_with_allowances_mm": 164.5,
   "com_x_with_allowances_mm": -0.4,
-  "cp_r1_total_g": 9485.7,
+  "cp_r1_total_g": 9487.0,
   "cp_r1_com_z_mm": 164.5
  },
  "flats": {
-  "wall_doubler": {
-   "material": "1.5 mm mild steel",
-   "qty_per_rover": 2,
-   "size_mm": [
-    50.0,
-    50.0
+  "rocker_L": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "rocker_L"
    ],
-   "mass_g": 28.3,
+   "flat_mm": [
+    280.0,
+    123.5
+   ],
+   "mass_g": 128.7,
+   "cad_mass_g": 128.5,
+   "flat_vs_cad": 0.001,
+   "holes": 11,
+   "reamed": [
+    3.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.69,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "rocker_R": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "rocker_Rt"
+   ],
+   "flat_mm": [
+    280.0,
+    123.5
+   ],
+   "mass_g": 128.7,
+   "cad_mass_g": 128.5,
+   "flat_vs_cad": 0.001,
+   "holes": 11,
+   "reamed": [
+    3.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.69,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "front_arm_L": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "front_arm_L"
+   ],
+   "flat_mm": [
+    192.8,
+    130.8
+   ],
+   "mass_g": 80.8,
+   "cad_mass_g": 80.6,
+   "flat_vs_cad": 0.002,
+   "holes": 8,
+   "reamed": [
+    3.0,
+    6.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.74,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "front_arm_R": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "front_arm_Rt"
+   ],
+   "flat_mm": [
+    192.8,
+    130.8
+   ],
+   "mass_g": 80.8,
+   "cad_mass_g": 80.6,
+   "flat_vs_cad": 0.002,
+   "holes": 8,
+   "reamed": [
+    3.0,
+    6.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.73,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "bogie_L": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "bogie_L"
+   ],
+   "flat_mm": [
+    300.0,
+    69.0
+   ],
+   "mass_g": 125.9,
+   "cad_mass_g": 125.7,
+   "flat_vs_cad": 0.001,
+   "holes": 14,
+   "reamed": [
+    3.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.69,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "bogie_R": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "bogie_Rt"
+   ],
+   "flat_mm": [
+    300.0,
+    69.0
+   ],
+   "mass_g": 125.9,
+   "cad_mass_g": 125.7,
+   "flat_vs_cad": 0.001,
+   "holes": 14,
+   "reamed": [
+    3.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.7,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "rocker_doubler_L": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "rocker_doubler_L"
+   ],
+   "flat_mm": [
+    40.0,
+    40.0
+   ],
+   "mass_g": 11.1,
+   "cad_mass_g": 11.0,
+   "flat_vs_cad": 0.011,
    "holes": 5,
-   "min_hole_to_edge_mm": 10.4,
+   "reamed": [
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.18,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "rocker_doubler_R": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "rocker_doubler_Rt"
+   ],
+   "flat_mm": [
+    40.0,
+    40.0
+   ],
+   "mass_g": 11.1,
+   "cad_mass_g": 11.0,
+   "flat_vs_cad": 0.011,
+   "holes": 5,
+   "reamed": [
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.19,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "front_doubler_L": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "front_doubler_L"
+   ],
+   "flat_mm": [
+    40.0,
+    40.0
+   ],
+   "mass_g": 11.1,
+   "cad_mass_g": 11.0,
+   "flat_vs_cad": 0.011,
+   "holes": 5,
+   "reamed": [
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.18,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "front_doubler_R": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "front_doubler_Rt"
+   ],
+   "flat_mm": [
+    40.0,
+    40.0
+   ],
+   "mass_g": 11.1,
+   "cad_mass_g": 11.0,
+   "flat_vs_cad": 0.011,
+   "holes": 5,
+   "reamed": [
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.19,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "bogie_doubler_L": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "bogie_doubler_L"
+   ],
+   "flat_mm": [
+    40.0,
+    45.1
+   ],
+   "mass_g": 12.0,
+   "cad_mass_g": 11.9,
+   "flat_vs_cad": 0.01,
+   "holes": 6,
+   "reamed": [
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.28,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "ok": true
+  },
+  "bogie_doubler_R": {
+   "material": "4.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "bogie_doubler_Rt"
+   ],
+   "flat_mm": [
+    40.0,
+    45.1
+   ],
+   "mass_g": 12.0,
+   "cad_mass_g": 11.9,
+   "flat_vs_cad": 0.01,
+   "holes": 6,
+   "reamed": [
+    16.0
+   ],
+   "min_hole_to_edge_mm": 4.19,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
    "ok": true
   },
   "rocker_block": {
    "material": "10.0 mm aluminium",
    "qty_per_rover": 2,
-   "size_mm": [
+   "instances": [
+    "rocker_block_L",
+    "rocker_block_Rt"
+   ],
+   "flat_mm": [
     50.0,
     50.0
    ],
-   "mass_g": 65.3,
+   "mass_g": 65.8,
+   "cad_mass_g": 65.2,
+   "flat_vs_cad": 0.008,
    "holes": 5,
-   "min_hole_to_edge_mm": 10.4,
+   "reamed": [
+    7.98
+   ],
+   "min_hole_to_edge_mm": 10.75,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
    "ok": true
   },
-  "rocker": {
-   "material": "4.0 mm aluminium",
+  "wall_doubler": {
+   "material": "1.5 mm mild steel",
    "qty_per_rover": 2,
-   "size_mm": [
-    280.0,
-    123.5
+   "instances": [
+    "wall_doubler_L",
+    "wall_doubler_Rt"
    ],
-   "mass_g": 128.7,
-   "holes": 8,
-   "min_hole_to_edge_mm": 4.4,
-   "ok": true
-  },
-  "rocker_doubler": {
-   "material": "4.0 mm aluminium",
-   "qty_per_rover": 2,
-   "size_mm": [
-    40.0,
-    40.0
+   "flat_mm": [
+    50.0,
+    50.0
    ],
-   "mass_g": 11.1,
-   "holes": 4,
-   "min_hole_to_edge_mm": 4.4,
+   "mass_g": 28.3,
+   "cad_mass_g": 28.1,
+   "flat_vs_cad": 0.006,
+   "holes": 5,
+   "reamed": [],
+   "min_hole_to_edge_mm": 10.3,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
    "ok": true
   },
   "head_doubler": {
    "material": "4.0 mm aluminium",
    "qty_per_rover": 6,
-   "size_mm": [
+   "instances": [
+    "head_doubler_R_L",
+    "head_doubler_R_Rt",
+    "head_doubler_M_L",
+    "head_doubler_M_Rt",
+    "head_doubler_F_L",
+    "head_doubler_F_Rt"
+   ],
+   "flat_mm": [
     56.0,
     52.0
    ],
    "mass_g": 28.8,
+   "cad_mass_g": 28.7,
+   "flat_vs_cad": 0.005,
    "holes": 7,
-   "min_hole_to_edge_mm": 8.4,
+   "reamed": [
+    16.0
+   ],
+   "min_hole_to_edge_mm": 8.3,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
    "ok": true
   },
   "servo_plate": {
    "material": "4.0 mm aluminium",
    "qty_per_rover": 4,
-   "size_mm": [
+   "instances": [
+    "servo_plate_R_L",
+    "servo_plate_R_Rt",
+    "servo_plate_F_L",
+    "servo_plate_F_Rt"
+   ],
+   "flat_mm": [
     76.0,
     52.0
    ],
    "mass_g": 32.2,
-   "holes": 8,
-   "min_hole_to_edge_mm": 7.5,
-   "ok": true
-  },
-  "front_arm": {
-   "material": "4.0 mm aluminium",
-   "qty_per_rover": 2,
-   "size_mm": [
-    192.8,
-    130.8
-   ],
-   "mass_g": 80.3,
-   "holes": 7,
-   "min_hole_to_edge_mm": 4.4,
-   "ok": true
-  },
-  "front_doubler": {
-   "material": "4.0 mm aluminium",
-   "qty_per_rover": 2,
-   "size_mm": [
-    40.0,
-    40.0
-   ],
-   "mass_g": 11.1,
-   "holes": 4,
-   "min_hole_to_edge_mm": 4.4,
-   "ok": true
-  },
-  "bogie": {
-   "material": "4.0 mm aluminium",
-   "qty_per_rover": 2,
-   "size_mm": [
-    300.0,
-    69.0
-   ],
-   "mass_g": 126.1,
+   "cad_mass_g": 32.2,
+   "flat_vs_cad": 0.0,
    "holes": 9,
-   "min_hole_to_edge_mm": 4.4,
-   "ok": true
-  },
-  "bogie_doubler": {
-   "material": "4.0 mm aluminium",
-   "qty_per_rover": 2,
-   "size_mm": [
-    40.0,
-    45.2
-   ],
-   "mass_g": 12.0,
-   "holes": 5,
-   "min_hole_to_edge_mm": 4.4,
+   "reamed": [],
+   "min_hole_to_edge_mm": 7.5,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
    "ok": true
   },
   "diff_bar": {
    "material": "4.0 mm aluminium",
    "qty_per_rover": 1,
-   "size_mm": [
+   "instances": [
+    "diff_bar"
+   ],
+   "flat_mm": [
     20.0,
     236.0
    ],
    "mass_g": 49.7,
+   "cad_mass_g": 49.7,
+   "flat_vs_cad": -0.0,
    "holes": 3,
+   "reamed": [],
    "min_hole_to_edge_mm": 7.9,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
    "ok": true
   },
   "tray": {
    "material": "1.5 mm mild steel",
    "qty_per_rover": 1,
+   "instances": [
+    "tray"
+   ],
    "flat_mm": [
     522.0,
     385.0
    ],
-   "mass_g": 1858.6,
-   "holes": 48,
-   "min_hole_to_bend_mm": 5.4,
-   "min_hole_to_edge_mm": 6.4,
-   "bend_allowance_mm": 3.25,
-   "ok": true,
-   "cad_mass_g": 1875.3,
-   "flat_vs_cad": -0.009
+   "mass_g": 1845.7,
+   "cad_mass_g": 1851.6,
+   "flat_vs_cad": -0.003,
+   "holes": 54,
+   "reamed": [],
+   "min_hole_to_edge_mm": 5.86,
+   "min_hole_to_bend_mm": 5.94,
+   "bends": 6,
+   "ok": true
   },
   "deck": {
    "material": "1.5 mm mild steel",
    "qty_per_rover": 1,
+   "instances": [
+    "deck"
+   ],
    "flat_mm": [
     367.5,
     222.5
    ],
-   "mass_g": 755.4,
-   "holes": 34,
-   "min_hole_to_bend_mm": 7.4,
-   "bend_allowance_mm": 3.25,
-   "ok": true,
-   "cad_mass_g": 765.7,
-   "flat_vs_cad": -0.013
+   "mass_g": 754.9,
+   "cad_mass_g": 757.3,
+   "flat_vs_cad": -0.003,
+   "holes": 32,
+   "reamed": [],
+   "min_hole_to_edge_mm": 8.75,
+   "min_hole_to_bend_mm": 6.61,
+   "bends": 2,
+   "ok": true
   },
-  "head_rocker": {
-   "material": "4 mm aluminium 5052",
-   "qty_per_rover": 2,
+  "head_rocker_L": {
+   "material": "4.0 mm aluminium 5052",
+   "qty_per_rover": 1,
+   "instances": [
+    "head_R_L"
+   ],
    "flat_mm": [
     196.8,
     56.0
    ],
-   "mass_g": 96.5,
-   "window_to_bend_mm": 12.0,
-   "holes": 9,
-   "min_hole_to_bend_mm": 16.4,
-   "min_hole_to_edge_mm": 8.4,
+   "mass_g": 96.4,
+   "cad_mass_g": 96.6,
+   "flat_vs_cad": -0.002,
+   "holes": 12,
+   "reamed": [
+    3.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 8.3,
+   "min_hole_to_bend_mm": 12.0,
+   "bends": 1,
    "ok": true
   },
-  "head_bogie": {
-   "material": "4 mm aluminium 5052",
-   "qty_per_rover": 4,
+  "head_rocker_R": {
+   "material": "4.0 mm aluminium 5052",
+   "qty_per_rover": 1,
+   "instances": [
+    "head_R_Rt"
+   ],
    "flat_mm": [
-    153.8,
+    196.8,
     56.0
    ],
-   "mass_g": 81.6,
-   "window_to_bend_mm": 12.0,
-   "holes": 9,
-   "min_hole_to_bend_mm": 12.4,
-   "min_hole_to_edge_mm": 8.4,
-   "ok": true,
-   "note": "D-029: the bogie sits 25 mm further out (knee and damper band), so this head is shorter"
+   "mass_g": 96.4,
+   "cad_mass_g": 96.6,
+   "flat_vs_cad": -0.002,
+   "holes": 12,
+   "reamed": [
+    3.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 8.3,
+   "min_hole_to_bend_mm": 12.0,
+   "bends": 1,
+   "ok": true
   },
   "knuckle": {
-   "material": "4 mm aluminium 5052",
+   "material": "4.0 mm aluminium 5052",
    "qty_per_rover": 6,
+   "instances": [
+    "knuckle_R_L",
+    "knuckle_R_Rt",
+    "knuckle_M_L",
+    "knuckle_M_Rt",
+    "knuckle_F_L",
+    "knuckle_F_Rt"
+   ],
    "flat_mm": [
     152.8,
     50.0
    ],
-   "mass_g": 74.5,
+   "mass_g": 74.1,
+   "cad_mass_g": 74.3,
+   "flat_vs_cad": -0.002,
    "holes": 10,
-   "min_hole_to_bend_mm": 22.0,
+   "reamed": [
+    6.0,
+    12.0
+   ],
    "min_hole_to_edge_mm": 5.4,
+   "min_hole_to_bend_mm": 23.25,
+   "bends": 1,
+   "ok": true
+  },
+  "head_bogie_L": {
+   "material": "4.0 mm aluminium 5052",
+   "qty_per_rover": 2,
+   "instances": [
+    "head_M_L",
+    "head_F_L"
+   ],
+   "flat_mm": [
+    153.8,
+    56.0
+   ],
+   "mass_g": 81.5,
+   "cad_mass_g": 81.7,
+   "flat_vs_cad": -0.003,
+   "holes": 12,
+   "reamed": [
+    3.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 8.3,
+   "min_hole_to_bend_mm": 12.0,
+   "bends": 1,
+   "ok": true
+  },
+  "head_bogie_R": {
+   "material": "4.0 mm aluminium 5052",
+   "qty_per_rover": 2,
+   "instances": [
+    "head_M_Rt",
+    "head_F_Rt"
+   ],
+   "flat_mm": [
+    153.8,
+    56.0
+   ],
+   "mass_g": 81.5,
+   "cad_mass_g": 81.7,
+   "flat_vs_cad": -0.003,
+   "holes": 12,
+   "reamed": [
+    3.0,
+    16.0
+   ],
+   "min_hole_to_edge_mm": 8.3,
+   "min_hole_to_bend_mm": 12.0,
+   "bends": 1,
    "ok": true
   }
  },
@@ -6746,6 +7089,7 @@
   "static_ok": true,
   "middle_motor_outside_rocker": true,
   "flats_ok": true,
+  "bends_drawn": true,
   "flat_mass_within_3pct": true,
   "knee_no_dead_centre": true,
   "actuator_inside_stroke": true,

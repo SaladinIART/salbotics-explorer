@@ -33,6 +33,7 @@ import Part
 import bought_parts as BP  # noqa: E402  (same folder)
 import electronics_layout as ELY
 import fasteners as FS  # noqa: E402  (same folder)
+import flats_e5 as FE  # noqa: E402  (same folder)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -126,7 +127,7 @@ IN = {
         "handle": {"w": 16.0, "t": 4.0, "gap": 6.0, "leg_down": 14.0},
         "hatch": {"opening_x": (-170.0, -33.0), "opening_hy": 50.0, "overlap": 8.0, "t": 2.0, "deck_t": 1.5,
                   "screw_x": -101.5, "screw_y": 54.0, "post_y": 20.0},
-        "switches": {"motor": (-65.0, 230.0, (16.0, 26.0), 26.0), "control": (65.0, 230.0, (15.0, 21.0), 20.0)},
+        "switches": {"motor": (-65.0, 225.0, (16.0, 26.0), 26.0), "control": (65.0, 225.0, (15.0, 21.0), 20.0)},   # CP-E5b: 230 -> 225, 7 mm off the wall top
     }, "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the "
        "carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts "
        "12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x "
@@ -182,6 +183,7 @@ RW, WW = P["wheel_d_mm"] / 2, P["wheel_w_mm"]
 MOT, SRV, BRG = P["motor"], P["servo"], P["bearing"]
 STEEL, ALU = P["steel_density"] / 1000.0, P["alu_density"] / 1000.0           # g/mm3
 M3, M8 = 3.2, 8.0
+M3_TAP = 2.5                                                  # CP-E5b: tapped M3 holes drawn at the tap drill
 
 # ---------------------------------------------------------------- layout (robot frame, mm)
 Z_AX = RW                                                     # axle height at rest
@@ -318,6 +320,9 @@ def mirror_y(s):
     return s.mirror(V(0, 0, 0), V(0, 1, 0))
 
 
+BENDS_OK = {}       # CP-E5b: each bent part's real bends drawn (a failed fillet keeps the square corner)
+
+
 # ---------------------------------------------------------------- flat plates (one source for the CAD and the DXF)
 FLATS = {}          # name -> dict(local solid, t, material, qty, holes)
 
@@ -334,7 +339,7 @@ def rocker_local():
     s = bar2d(p, rear, HUB_R, AT).fuse([bar2d(p, (0.0, HORN_TOP), 10.0, AT)])
     holes = [(0.0, Z_ROCK, BRG["D"]), (0.0, Z_LINK, M3), (A_PT[0], A_PT[1], M4)]
     holes += [(X_AX["R"] + dx, ARM_BOLT_Z["R"], M3) for dx in (-12.0, 12.0)]
-    holes += [(0.0 + 14.0 * math.cos(a), Z_ROCK + 14.0 * math.sin(a), M3) for a in (math.radians(d) for d in (200, 270, 340))]
+    holes += [(0.0 + 14.0 * math.cos(a), Z_ROCK + 14.0 * math.sin(a), M3_TAP) for a in (math.radians(d) for d in (200, 270, 340))]
     return flat_plate("rocker", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
 
 
@@ -347,8 +352,8 @@ def front_arm_local():
     p, b = (0.0, Z_ROCK), (X_BOG, Z_BOG)
     lug_root = (PA_PT[0] - 18.0 * _n[0], PA_PT[1] - 18.0 * _n[1])
     s = bar2d(p, b, HUB_R, AT).fuse([bar2d(p, K_PT, 11.0, AT), bar2d(lug_root, PA_PT, 9.0, AT)])
-    holes = [(0.0, Z_ROCK, BRG["D"]), (X_BOG, Z_BOG, M8), (K_PT[0], K_PT[1], M4), (PA_PT[0], PA_PT[1], M4)]
-    holes += [(14.0 * math.cos(math.radians(a)), Z_ROCK + 14.0 * math.sin(math.radians(a)), M3) for a in FRONT_DBL_ANG]
+    holes = [(0.0, Z_ROCK, BRG["D"]), (X_BOG, Z_BOG, 6.0), (K_PT[0], K_PT[1], M4), (PA_PT[0], PA_PT[1], M4)]   # 6H7 (CP-E5a)
+    holes += [(14.0 * math.cos(math.radians(a)), Z_ROCK + 14.0 * math.sin(math.radians(a)), M3_TAP) for a in FRONT_DBL_ANG]
     return flat_plate("front_arm", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
 
 
@@ -358,7 +363,7 @@ def bogie_local():
                                                                bar2d(b, PB_PT, 9.0, AT)])
     holes = [(X_BOG, Z_BOG, BRG["D"]), (PB_PT[0], PB_PT[1], M4)]
     holes += [(X_AX[c] + dx, ARM_BOLT_Z[c], M3) for c in ("M", "F") for dx in (-12.0, 12.0)]
-    holes += [(X_BOG + 14.0 * math.cos(a), Z_BOG + 14.0 * math.sin(a), M3) for a in (math.radians(d) for d in (30, 150, 270))]
+    holes += [(X_BOG + 14.0 * math.cos(a), Z_BOG + 14.0 * math.sin(a), M3_TAP) for a in (math.radians(d) for d in (30, 150, 270))]
     return flat_plate("bogie", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
 
 
@@ -374,7 +379,7 @@ def doubler_local(name, cx, cz, angles, qty, lug=None):
 
 def block_local():
     s = box(-BLOCK["x"] / 2, Z_ROCK - BLOCK["z"] / 2, 0, BLOCK["x"], BLOCK["z"], BLOCK["y"])
-    holes = [(0.0, Z_ROCK, M8 - 0.02)] + [(sx * BLOCK["bolt"], Z_ROCK + sz * BLOCK["bolt"], M3)
+    holes = [(0.0, Z_ROCK, M8 - 0.02)] + [(sx * BLOCK["bolt"], Z_ROCK + sz * BLOCK["bolt"], M3_TAP)
                                           for sx in (-1, 1) for sz in (-1, 1)]
     return flat_plate("rocker_block", holes2d(s, holes, BLOCK["y"]), BLOCK["y"], "alu", 2, holes)
 
@@ -415,9 +420,19 @@ def tray():
     t = ST
     floor = box(XB0, -HW_B, Z_FLOOR, L_BODY, 2 * HW_B, t)
     side_l = box(XB0, HW_B - t, Z_FLOOR, L_BODY, t, P["body_h_mm"])
-    lip_l = box(XB0, HW_B - LIP, Z_TOP - t, L_BODY, LIP - t, t)
+    lip_l = box(XB0 + LIP_NOTCH, HW_B - LIP, Z_TOP - t, L_BODY - 2 * LIP_NOTCH, LIP - t, t)   # CP-E5b: clear of the ends
     ends = [box(x, -END_HW, Z_FLOOR, t, 2 * END_HW, P["body_h_mm"]) for x in (XB0, XB1 - t)]
     s = floor.fuse([side_l, lip_l, mirror_y(side_l), mirror_y(lip_l)] + ends).removeSplitter()
+    ro, r = P["steel_bend_r_mm"] + t, P["steel_bend_r_mm"]
+    s = s.cut([box(x, sy * END_HW if sy > 0 else -(HW_B - ro), Z_FLOOR - 1, ro + 1, HW_B - ro - END_HW, t + 2)
+               for x in (XB0 - 1, XB1 - ro) for sy in (1, -1)])   # CP-E5b: bend reliefs at the end-wall bends
+    bl = []
+    for sy in (1, -1):
+        bl += [("x", (0, sy * HW_B, Z_FLOOR), (0, sy * (HW_B - t), Z_FLOOR + t), r, None),
+               ("x", (0, sy * HW_B, Z_TOP), (0, sy * (HW_B - t), Z_TOP - t), r, None)]
+    for x, xi in ((XB0, XB0 + t), (XB1, XB1 - t)):
+        bl.append(("y", (x, 0, Z_FLOOR), (xi, 0, Z_FLOOR + t), r, lambda m: abs(m.y) <= END_HW + 1e-6))
+    s, BENDS_OK["tray"] = FE.bend(s, bl, t)
     cuts = [box(x0, sy * HW_B - 2.0, Z_FLOOR + z0, x1 - x0, 4.0, z1 - z0) for x0, x1 in SIDE_WIN for sy in (1, -1)
             for z0, z1 in (SIDE_WIN_Z,)]
     for sy in (1, -1):                                        # rocker block bolts and the shaft clearance
@@ -436,7 +451,9 @@ def tray():
     return s.cut(cuts)
 
 
-END_HW = HW_B - (P["steel_bend_r_mm"] + ST) - 1.0                # end walls clear the side bends
+LIP_NOTCH = ST + 0.5                                          # CP-E5b: the lips stop short of the end walls
+END_HW = HW_B - (P["steel_bend_r_mm"] + ST) - 1.5                # end walls clear the side bends (CP-E5b: the relief
+                                                              # between them at least t = 1.5 wide, was 1.0)
 LIP_X = [XB0 + 30.0 + i * (L_BODY - 60.0) / 5 for i in range(6)]
 LIP_Y = HW_B - ST - 1.5 * 1 - 7.0                             # lip bolt line (7 mm past the bend tangent)
 # CP-E2: boards, packs and the battery tray (electronics_layout.py); BOARD_AT kept for the hop study's overrides
@@ -451,6 +468,8 @@ def deck():
     top = box(XB0, -HW_D, Z_TOP, L_BODY, 2 * HW_D, t)
     fl = box(XB0, HW_D - t, Z_TOP - DECK_FL + t, L_BODY, t, DECK_FL - t)
     s = top.fuse([fl, mirror_y(fl)]).removeSplitter()
+    s, BENDS_OK["deck"] = FE.bend(s, [("x", (0, sy * HW_D, Z_TOP + t), (0, sy * (HW_D - t), Z_TOP), P["steel_bend_r_mm"],
+                                       None) for sy in (1, -1)], t)          # CP-E5b: real bends
     cuts = [cyl((x, sy * LIP_Y, Z_TOP - 1), (0, 0, 1), M3 / 2, t + 2) for x in LIP_X for sy in (1, -1)]
     cuts += [cyl((x, y, Z_TOP - 1), (0, 0, 1), d / 2, t + 2) for x, y, d in DECK_HOLES]
     cuts += [box(x0, y0, Z_TOP - 1, x1 - x0, y1 - y0, t + 2) for x0, x1, y0, y1 in DECK_WIN]
@@ -472,6 +491,8 @@ def head(y_face, kx, zb):
     up = box(kx - HEAD_HW, y_face, Z_HEAD, 2 * HEAD_HW, AT, HEAD_UP - Z_HEAD)
     hz = box(kx - HEAD_HW, y_face, Z_HEAD, 2 * HEAD_HW, HEAD_Y1 - y_face, AT)
     s = up.fuse(hz).removeSplitter()
+    s, BENDS_OK[f"head_{kx:.0f}"] = FE.bend(s, [("x", (0, y_face, Z_HEAD), (0, y_face + AT, Z_HEAD + AT),
+                                                  P["alu_bend_r_mm"], None)], AT)   # CP-E5b: real bend
     cuts = [cyl((kx + dx, y_face - 1, zb), (0, 1, 0), M3 / 2, AT + 2) for dx in (-12.0, 12.0)]
     cuts.append(cyl((kx, Y_W, Z_HEAD - 1), (0, 0, 1), BRG["D"] / 2, AT + 2))
     cuts += [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD - 1), (0, 0, 1), M3 / 2, AT + 2)
@@ -496,10 +517,15 @@ def knuckle(kx):
     top = box(kx - KN["hx"], Y_DROP, Z_KN_TOP, 2 * KN["hx"], KN["y_out"] - Y_DROP, AT)
     drop = box(kx - KN["drop_hx"], Y_DROP, KN["z_bot"], 2 * KN["drop_hx"], AT, Z_KN_TOP + AT - KN["z_bot"])
     s = top.fuse(drop).removeSplitter()
+    ro = P["alu_bend_r_mm"] + AT
+    s = s.cut([box(kx + sx * KN["hx"] if sx > 0 else kx - KN["drop_hx"] - 1, Y_DROP - 1, Z_KN_TOP + AT - 2 * ro,
+                   KN["drop_hx"] - KN["hx"] + 1, AT + 2, 2 * ro + 1) for sx in (1, -1)])   # CP-E5b: bend relief
+    s, BENDS_OK[f"knuckle_{kx:.0f}"] = FE.bend(s, [("x", (0, Y_DROP, Z_KN_TOP + AT), (0, Y_DROP + AT, Z_KN_TOP),
+                                                     P["alu_bend_r_mm"], None)], AT)
     cuts = [cyl((kx, Y_W, Z_KN_TOP - 1), (0, 0, 1), 3.0, AT + 2)]   # CP-E5: 6H7 for the kingpin's M6 thread
     cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_KN_TOP - 1), (0, 0, 1), M3 / 2, AT + 2) for sx in (-1, 1)]
     zc = Z_AX + MOT["shaft_offset"]
-    cuts.append(cyl((kx, Y_DROP - 1, Z_AX), (0, 1, 0), (MOT["boss_d"] + 1) / 2, AT + 2))
+    cuts.append(cyl((kx, Y_DROP - 1, Z_AX), (0, 1, 0), MOT["boss_d"] / 2, AT + 2))   # 12H8 (CP-E3 J10, E5b)
     for i in range(MOT["face_holes"]):
         a = math.radians(30 + 60 * i)
         cuts.append(cyl((kx + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP - 1, zc + MOT["face_circle_d"] / 2 * math.sin(a)),
@@ -1185,220 +1211,160 @@ def static_gaps(kn_r, bogie):
 
 
 # ---------------------------------------------------------------- flat patterns
-def wires_dxf(d, shape, z):
-    sec = shape.slice(V(0, 0, 1), z)
-    area = 0.0
-    if sec:
-        try:
-            area = Part.Face(sec[0]).Area if len(sec) == 1 else Part.Face(Part.makeCompound(sec).Wires).Area
-        except Exception:
-            area = 0.0
-    for w in sec:
-        for e in w.Edges:
-            c = e.Curve
-            if "Circle" in c.TypeId:
-                C, r = c.Center, c.Radius
-                if e.isClosed():
-                    d.circle((C.x, C.y), r)
-                    continue
-                p0, p1 = e.valueAt(e.FirstParameter), e.valueAt(e.LastParameter)
-                pm = e.valueAt((e.FirstParameter + e.LastParameter) / 2)
-                ang = [math.degrees(math.atan2(p.y - C.y, p.x - C.x)) % 360 for p in (p0, pm, p1)]
-                a0, am, a1 = ang
-                ccw = (am - a0) % 360 < (a1 - a0) % 360
-                d.arc((C.x, C.y), r, a0, a1) if ccw else d.arc((C.x, C.y), r, a1, a0)
-            elif "Line" in c.TypeId:
-                a, b = e.Vertexes[0].Point, e.Vertexes[-1].Point
-                d.line((a.x, a.y), (b.x, b.y))
-            else:
-                pts = e.discretize(Deflection=0.01)
-                for a, b in zip(pts, pts[1:]):
-                    d.line((a.x, a.y), (b.x, b.y))
-    return sec
-
-
-def edge_rule(shape, t, holes):
-    """Smallest distance from a hole's edge to the outline (the outer wire of the mid-thickness section)."""
-    sec = shape.slice(V(0, 0, 1), t / 2)
-    outer = max(sec, key=lambda w: w.BoundBox.DiagonalLength)
-    m = 1e9
-    for u, v, dia in holes:
-        m = min(m, outer.distToShape(Part.Vertex(V(u, v, t / 2)))[0] - dia / 2)
-    return round(m, 2)
-
-
-def flat_plates():
-    QOUT.mkdir(parents=True, exist_ok=True)
-    res = {}
-    for name, f in FLATS.items():
-        d = QP.Dxf()
-        wires_dxf(d, f["local"], f["t"] / 2)
-        d.write(QOUT / f"{name}_flat.dxf")
-        dens = STEEL if f["mat"] == "steel" else ALU
-        rule = (2 if f["mat"] == "steel" else 1) * f["t"]
-        e = edge_rule(f["local"], f["t"], f["holes"])
-        bb = f["local"].BoundBox
-        res[name] = {"material": f"{f['t']} mm {'mild steel' if f['mat'] == 'steel' else 'aluminium'}",
-                     "qty_per_rover": f["qty"], "size_mm": [round(bb.XLength, 1), round(bb.YLength, 1)],
-                     "mass_g": round(f["local"].Volume * dens, 1), "holes": len(f["holes"]),
-                     "min_hole_to_edge_mm": e, "ok": e >= rule - 1e-6}
-    return res
-
-
 def ba(r, k, t):
     return math.pi / 2 * (r + k * t)
 
 
-def flat_tray():
-    """Floor in the middle; the sides (with their lips) fold up about y, the ends about x. u = x, v = y."""
-    t, r, k = ST, P["steel_bend_r_mm"], P["steel_k"]
-    ro, b = r + t, ba(r, k, t)
-    fx, fy = L_BODY / 2 - ro, HW_B - ro                         # floor flat half sizes
-    wall = P["body_h_mm"] - 2 * ro                               # side: floor bend to lip bend
-    lip = LIP - ro
-    end = P["body_h_mm"] - ro
-    ew = END_HW                                                  # end wall half width
-    v_s0, v_s1 = fy + b, fy + b + wall
-    v_l1 = v_s1 + b + lip
-    pts = [(-fx, -fy), (-fx - b - end, -fy), (-fx - b - end, -ew), (-fx - b - end, ew), (-fx - b - end, fy)]
-    pts = [(-fx, fy), (-fx, v_l1), (fx, v_l1), (fx, fy), (fx + b + end, fy), (fx + b + end, -fy), (fx, -fy),
-           (fx, -v_l1), (-fx, -v_l1), (-fx, -fy), (-fx - b - end, -fy), (-fx - b - end, fy)]
-    pts = [(-L_BODY / 2, fy), (-L_BODY / 2, v_l1), (L_BODY / 2, v_l1), (L_BODY / 2, fy),
-           (fx + b + end, ew), (fx + b + end, -ew), (L_BODY / 2, -fy), (L_BODY / 2, -v_l1), (-L_BODY / 2, -v_l1),
-           (-L_BODY / 2, -fy), (-fx - b - end, -ew), (-fx - b - end, ew)]
-    d = QP.Dxf()
-    d.polygon(pts)
-    xc = (XB0 + XB1) / 2
-    holes = []
+# ---------------------------------------------------------------- CP-E5b: laser files from the 3D parts
+PLATES = [  # flat name, instances in the CAD, material, thickness, holes drilled on assembly (left out of the file)
+    ("rocker", ["rocker_L", "rocker_Rt"], "alu", AT, None),
+    ("front_arm", ["front_arm_L", "front_arm_Rt"], "alu", AT, None),
+    ("bogie", ["bogie_L", "bogie_Rt"], "alu", AT, None),
+    ("rocker_doubler", ["rocker_doubler_L", "rocker_doubler_Rt"], "alu", AT, None),
+    ("front_doubler", ["front_doubler_L", "front_doubler_Rt"], "alu", AT, None),
+    ("bogie_doubler", ["bogie_doubler_L", "bogie_doubler_Rt"], "alu", AT, None),
+    ("rocker_block", ["rocker_block_L", "rocker_block_Rt"], "alu", BLOCK["y"], 3.0),
+    ("wall_doubler", ["wall_doubler_L", "wall_doubler_Rt"], "steel", ST, 3.0),
+    ("head_doubler", [f"head_doubler_{c}_{sd}" for c in "RMF" for sd in ("L", "Rt")], "alu", AT, None),
+    ("servo_plate", [f"servo_plate_{c}_{sd}" for c in "RF" for sd in ("L", "Rt")], "alu", AT, None),
+    ("diff_bar", ["diff_bar"], "alu", AT, None),
+]
+
+
+def _uv_plate(n, sy):
+    if abs(n.y) > 0.9:
+        return lambda q: (q.x, q.z)
+    if abs(n.z) > 0.9:
+        return lambda q: (q.x, sy * q.y)
+    return lambda q: (q.y, q.z)
+
+
+def _instances_bent():
+    """(flat name, instance, material, t, outline, flanges [(normal, point, uv)], bend strips) for each bent part."""
+    out = []
+    r_s, k_s, r_a, k_a = P["steel_bend_r_mm"], P["steel_k"], P["alu_bend_r_mm"], P["alu_k"]
+    # tray
+    t, ro, b = ST, r_s + ST, ba(r_s, k_s, ST)
+    L2, fx, fy = L_BODY / 2, L_BODY / 2 - ro, HW_B - ro
+    v_s0 = fy + b
+    v_s1 = v_s0 + P["body_h_mm"] - 2 * ro
+    v_l1 = v_s1 + b + LIP - ro
+    end, ew, xc = P["body_h_mm"] - ro, END_HW, (XB0 + XB1) / 2
+    n = LIP_NOTCH
+    ol = [(-L2 + n, v_l1), (L2 - n, v_l1), (L2 - n, v_s1), (L2, v_s1), (L2, fy), (fx, fy), (fx, ew), (fx + b + end, ew),
+          (fx + b + end, -ew), (fx, -ew), (fx, -fy), (L2, -fy), (L2, -v_s1), (L2 - n, -v_s1), (L2 - n, -v_l1),
+          (-L2 + n, -v_l1), (-L2 + n, -v_s1), (-L2, -v_s1), (-L2, -fy), (-fx, -fy), (-fx, -ew), (-fx - b - end, -ew),
+          (-fx - b - end, ew), (-fx, ew), (-fx, fy), (-L2, fy), (-L2, v_s1), (-L2 + n, v_s1)]
+    fl = [((0, 0, -1), (0, 0, Z_FLOOR), lambda q: (q.x - xc, q.y))]
     for sy in (1, -1):
-        for sx in (-1, 1):
-            for sz in (-1, 1):
-                holes.append((sx * BLOCK["bolt"] - xc, sy * (v_s0 + (Z_ROCK + sz * BLOCK["bolt"] - Z_FLOOR - ro)), M3))
-        holes.append((-xc, sy * (v_s0 + (Z_ROCK - Z_FLOOR - ro)), M8 + 1))
-        for x in LIP_X:
-            holes.append((x - xc, sy * (v_s1 + b + (HW_B - ro - LIP_Y) - 0.0), M3))
-    holes += [(x - xc, y, M3) for x, y in FLOOR_HOLES]
-    holes += [(x - xc, sy * (v_s0 + (z - Z_FLOOR - ro)), M3) for x, sy, z in EL_INFO["wall_holes"]]   # MDD3A (CP-E2)
-    for u, v, dia in holes:
-        d.circle((u, v), dia / 2)
-    win_bend = []
-    for x0, x1 in SIDE_WIN:
-        for sy in (1, -1):
-            va, vb = v_s0 + SIDE_WIN_Z[0] - ro, v_s0 + SIDE_WIN_Z[1] - ro
-            d.polygon([(x0 - xc, sy * va), (x1 - xc, sy * va), (x1 - xc, sy * vb), (x0 - xc, sy * vb)])
-            win_bend.append(min(va - v_s0, v_s1 - vb))
-    for sy in (1, -1):
-        for v in (fy, fy + b, v_s1, v_s1 + b):
-            d.line((-L_BODY / 2, sy * v), (L_BODY / 2, sy * v), "BEND")
-    for sx in (1, -1):
-        for u in (fx, fx + b):
-            d.line((sx * u, -ew), (sx * u, ew), "BEND")
-    d.write(QOUT / "tray_flat.dxf")
-    to_bend = []
-    for u, v, dia in holes:
-        av = abs(v)
-        if av > fy:                                              # on a side wall or lip
-            if av < v_s0:
-                continue
-            if av <= v_s1:
-                to_bend.append(min(av - v_s0, v_s1 - av) - dia / 2)
+        fl.append(((0, sy, 0), (0, sy * HW_B, 0), lambda q, sy=sy: (q.x - xc, sy * (v_s0 + q.z - Z_FLOOR - ro))))
+    fl.append(((0, 0, 1), (0, 0, Z_TOP), lambda q: (q.x - xc, math.copysign(v_s1 + b + (HW_B - ro - abs(q.y)), q.y))))
+    fl.append(((-1, 0, 0), (XB0, 0, 0), lambda q: (-(fx + b + (q.z - Z_FLOOR - ro)), q.y)))
+    fl.append(((1, 0, 0), (XB1, 0, 0), lambda q: (fx + b + (q.z - Z_FLOOR - ro), q.y)))
+    st = [("v", fy, fy + b), ("v", -fy - b, -fy), ("v", v_s1, v_s1 + b), ("v", -v_s1 - b, -v_s1),
+          ("u", fx, fx + b), ("u", -fx - b, -fx)]
+    out.append(("tray", "tray", "steel", t, ol, fl, st, 3.0))
+    # deck
+    fyd = HW_D - ro
+    hv = fyd + b + DECK_FL - ro
+    out.append(("deck", "deck", "steel", ST, [(-L2, -hv), (L2, -hv), (L2, hv), (-L2, hv)],
+                [((0, 0, 1), (0, 0, Z_TOP + ST), lambda q: (q.x - xc, q.y))],
+                [("v", fyd, fyd + b), ("v", -fyd - b, -fyd)], None))
+    # corner heads and knuckles
+    t, ro, b = AT, r_a + AT, ba(r_a, k_a, AT)
+    for c in "RMF":
+        kx = X_AX[c]
+        y_face = Y_ROCK + AT if c == "R" else Y_BOGIE + AT
+        up = HEAD_UP - Z_HEAD - ro
+        L = up + b + HEAD_Y1 - y_face - ro
+        drop = Z_KN_TOP + AT - KN["z_bot"] - ro
+        Lk = drop + b + KN["y_out"] - Y_DROP - ro
+        for sd, sy in (("L", 1), ("Rt", -1)):
+            out.append(("head_rocker" if c == "R" else "head_bogie", f"head_{c}_{sd}", "alu", t,
+                        [(0, -HEAD_HW), (L, -HEAD_HW), (L, HEAD_HW), (0, HEAD_HW)],
+                        [((0, -sy, 0), (0, sy * y_face, 0), lambda q, kx=kx: (HEAD_UP - q.z, q.x - kx)),
+                         ((0, 0, -1), (0, 0, Z_HEAD),
+                          lambda q, kx=kx, sy=sy, y_face=y_face, up=up: (up + b + (sy * q.y - y_face - ro), q.x - kx))],
+                        [("u", up, up + b)], None))
+            dh, hx = KN["drop_hx"], KN["hx"]
+            out.append(("knuckle", f"knuckle_{c}_{sd}", "alu", t,
+                        [(0, -dh), (drop - ro, -dh), (drop - ro, -hx), (Lk, -hx), (Lk, hx), (drop - ro, hx),
+                         (drop - ro, dh), (0, dh)],
+                        [((0, -sy, 0), (0, sy * Y_DROP, 0), lambda q, kx=kx: (q.z - KN["z_bot"], q.x - kx)),
+                         ((0, 0, -1), (0, 0, Z_KN_TOP),
+                          lambda q, kx=kx, sy=sy, drop=drop: (drop + b + (sy * q.y - Y_DROP - ro), q.x - kx))],
+                        [("u", drop, drop + b)], None))
+    return out
+
+
+def laser_files(allp):
+    """CP-E5b: every laser part's DXF from its 3D part (outline, holes, slots, windows); reamed holes as pilots; the
+    same blank shares one file (with its quantity), left and right files where the dowels differ."""
+    QOUT.mkdir(parents=True, exist_ok=True)
+    for f in QOUT.glob("*_flat.dxf"):                        # this rover's old files (the Gecko's share the folder)
+        if not f.name.startswith("crawler_"):
+            f.unlink()
+    items = []                                                # (name, inst, mat, t, outline pts, feats, strips, mass)
+    for name, insts, mat, t, skip in PLATES:
+        for k in insts:
+            sh = allp[k]
+            face = max((f for f in sh.Faces if "Plane" in f.Surface.TypeId), key=lambda f: f.Area)
+            n = face.normalAt(0, 0)
+            uv = _uv_plate(n, -1 if k.endswith("_Rt") else 1)
+            feats, _ = FE.face_features(sh, (n.x, n.y, n.z), face.CenterOfMass, uv)
+            ol = [uv(q) for q in face.OuterWire.discretize(Deflection=0.02)]
+            dens = STEEL if mat == "steel" else ALU
+            items.append((name, k, mat, t, ol, feats, [], sh.Volume * dens, skip))
+    for name, k, mat, t, ol, fls, strips, skip in _instances_bent():
+        feats = []
+        for nrm, pt, uv in fls:
+            fs, _ = FE.face_features(allp[k], nrm, pt, uv)
+            feats += fs
+        items.append((name, k, mat, t, ol, feats, strips, allp[k].Volume * (STEEL if mat == "steel" else ALU), skip))
+    groups = {}
+    for name, k, mat, t, ol, feats, strips, m3d, skip in items:
+        feats, reamed = FE.pilot(feats, skip, ream=mat != "steel")   # steel: rivnut and clearance holes only
+        sig = FE.signature(("p", ol), feats)
+        groups.setdefault(name, {}).setdefault(sig, []).append((k, mat, t, ol, feats, strips, m3d, reamed))
+    res = {}
+    for name, sigs in groups.items():
+        keys = list(sigs)
+        for i, sig in enumerate(keys):
+            ins = sigs[sig]
+            if len(keys) == 1:
+                fname = name
             else:
-                to_bend.append(av - (v_s1 + b) - dia / 2)
-    lip_edge = min(v_l1 - abs(v) - dia / 2 for u, v, dia in holes if abs(v) > v_s1)
-    area = 2 * fx * 2 * fy + 2 * L_BODY * (b + wall + b + lip) + 2 * 2 * ew * (b + end)
-    area -= 2 * sum((x1 - x0) * (SIDE_WIN_Z[1] - SIDE_WIN_Z[0]) for x0, x1 in SIDE_WIN)
-    area -= sum(math.pi * dd * dd / 4 for _, _, dd in holes)
-    to_bend += win_bend
-    rule_b = 2 * t + r
-    return {"material": "1.5 mm mild steel", "qty_per_rover": 1, "flat_mm": [round(2 * (fx + b + end), 1), round(2 * v_l1, 1)],
-            "mass_g": round(area * t * STEEL, 1), "holes": len(holes), "min_hole_to_bend_mm": round(min(to_bend), 2),
-            "min_hole_to_edge_mm": round(lip_edge, 2), "bend_allowance_mm": round(b, 2),
-            "ok": min(to_bend) >= rule_b - 1e-6 and lip_edge >= 2 * t - 1e-6}
-
-
-def flat_deck():
-    t, r, k = ST, P["steel_bend_r_mm"], P["steel_k"]
-    ro, b = r + t, ba(r, k, t)
-    fy, fl = HW_D - ro, DECK_FL - ro
-    d = QP.Dxf()
-    hv = fy + b + fl
-    d.polygon([(-L_BODY / 2, -hv), (L_BODY / 2, -hv), (L_BODY / 2, hv), (-L_BODY / 2, hv)])
-    xc = (XB0 + XB1) / 2
-    holes = [(x - xc, sy * LIP_Y, M3) for x in LIP_X for sy in (1, -1)] + [(x - xc, y, dd) for x, y, dd in DECK_HOLES]
-    for u, v, dia in holes:
-        d.circle((u, v), dia / 2)
-    for x0, x1, y0, y1 in DECK_WIN:
-        d.polygon([(x0 - xc, y0), (x1 - xc, y0), (x1 - xc, y1), (x0 - xc, y1)])
-    for sy in (1, -1):
-        for v in (fy, fy + b):
-            d.line((-L_BODY / 2, sy * v), (L_BODY / 2, sy * v), "BEND")
-    d.write(QOUT / "deck_flat.dxf")
-    to_bend = min([fy - abs(v) - dia / 2 for u, v, dia in holes] + [fy - max(abs(y0), abs(y1)) for _, _, y0, y1 in DECK_WIN])
-    area = L_BODY * 2 * hv - sum((x1 - x0) * (y1 - y0) for x0, x1, y0, y1 in DECK_WIN)
-    area -= sum(math.pi * dd * dd / 4 for _, _, dd in holes)
-    return {"material": "1.5 mm mild steel", "qty_per_rover": 1, "flat_mm": [round(L_BODY, 1), round(2 * hv, 1)],
-            "mass_g": round(area * t * STEEL, 1), "holes": len(holes), "min_hole_to_bend_mm": round(to_bend, 2),
-            "bend_allowance_mm": round(b, 2), "ok": to_bend >= 2 * t + r - 1e-6}
-
-
-def flat_head(name, y_face, zb, qty):
-    """u along the part (vertical leg top -> bend -> horizontal leg end), v = x across."""
-    t, r, k = AT, P["alu_bend_r_mm"], P["alu_k"]
-    ro, b = r + t, ba(r, k, t)
-    up = HEAD_UP - Z_HEAD - ro                                   # vertical leg flat (from the bend tangent)
-    hz = HEAD_Y1 - y_face - ro
-    L = up + b + hz
-    d = QP.Dxf()
-    d.polygon([(0, -HEAD_HW), (L, -HEAD_HW), (L, HEAD_HW), (0, HEAD_HW)])
-    holes = [(HEAD_UP - zb, dx, M3) for dx in (-12.0, 12.0)]
-    hu = lambda y: up + b + (y - y_face - ro)                    # noqa: E731
-    holes += [(hu(Y_W), 0.0, BRG["D"])] + [(hu(Y_W + sy * HD["so_y"]), sx * HD["so_x"], M3) for sx in (-1, 1) for sy in (-1, 1)]
-    holes += [(hu(Y_W), sx * HD["lock_x"], M3) for sx in (-1, 1)]
-    for u, v, dia in holes:
-        d.circle((u, v), dia / 2)
-    w0, w1 = (hu(y) for y in head_window(y_face))
-    d.polygon([(w0, -HEAD_WIN_HW), (w1, -HEAD_WIN_HW), (w1, HEAD_WIN_HW), (w0, HEAD_WIN_HW)])
-    win_area = (w1 - w0) * 2 * HEAD_WIN_HW
-    for u in (up, up + b):
-        d.line((u, -HEAD_HW), (u, HEAD_HW), "BEND")
-    d.write(QOUT / f"{name}_flat.dxf")
-    to_bend = min((up - u if u < up else u - up - b) - dia / 2 for u, v, dia in holes)
-    to_edge = min(min(u, L - u, HEAD_HW - abs(v)) - dia / 2 for u, v, dia in holes)
-    return {"material": "4 mm aluminium 5052", "qty_per_rover": qty, "flat_mm": [round(L, 1), 2 * HEAD_HW],
-            "mass_g": round((L * 2 * HEAD_HW - win_area - sum(math.pi * dd * dd / 4 for _, _, dd in holes)) * t * ALU, 1),
-            "window_to_bend_mm": round(w0 - up - b, 2),
-            "holes": len(holes), "min_hole_to_bend_mm": round(to_bend, 2), "min_hole_to_edge_mm": round(to_edge, 2),
-            "ok": to_bend >= 2 * t + r - 1e-6 and to_edge >= t - 1e-6}
-
-
-def flat_knuckle():
-    """u: drop plate bottom -> bend -> top plate end; v = x. The drop plate is wider than the top plate."""
-    t, r, k = AT, P["alu_bend_r_mm"], P["alu_k"]
-    ro, b = r + t, ba(r, k, t)
-    drop = Z_KN_TOP + AT - KN["z_bot"] - ro
-    top = KN["y_out"] - Y_DROP - ro
-    L = drop + b + top
-    d = QP.Dxf()
-    d.polygon([(0, -KN["drop_hx"]), (drop, -KN["drop_hx"]), (drop, -KN["hx"]), (L, -KN["hx"]), (L, KN["hx"]),
-               (drop, KN["hx"]), (drop, KN["drop_hx"]), (0, KN["drop_hx"])])
-    zc = Z_AX + MOT["shaft_offset"]
-    holes = [(Z_AX - KN["z_bot"], 0.0, MOT["boss_d"] + 1)]
-    for i in range(MOT["face_holes"]):
-        a = math.radians(30 + 60 * i)
-        holes.append((zc + MOT["face_circle_d"] / 2 * math.sin(a) - KN["z_bot"], MOT["face_circle_d"] / 2 * math.cos(a), M3))
-    tu = lambda y: drop + b + (y - Y_DROP - ro)                  # noqa: E731
-    holes += [(tu(Y_W), 0.0, M8)] + [(tu(Y_W), sx * HD["lock_x"], M3) for sx in (-1, 1)]
-    for u, v, dia in holes:
-        d.circle((u, v), dia / 2)
-    for u in (drop, drop + b):
-        d.line((u, -KN["hx"]), (u, KN["hx"]), "BEND")
-    d.write(QOUT / "knuckle_flat.dxf")
-    to_bend = min((drop - u if u < drop else u - drop - b) - dia / 2 for u, v, dia in holes)
-    to_edge = min(min(u, L - u, (KN["drop_hx"] if u < drop else KN["hx"]) - abs(v)) - dia / 2 for u, v, dia in holes)
-    area = drop * 2 * KN["drop_hx"] + (b + top) * 2 * KN["hx"] - sum(math.pi * dd * dd / 4 for _, _, dd in holes)
-    return {"material": "4 mm aluminium 5052", "qty_per_rover": 6, "flat_mm": [round(L, 1), 2 * KN["drop_hx"]],
-            "mass_g": round(area * t * ALU, 1), "holes": len(holes), "min_hole_to_bend_mm": round(to_bend, 2),
-            "min_hole_to_edge_mm": round(to_edge, 2), "ok": to_bend >= 2 * t + r - 1e-6 and to_edge >= t - 1e-6}
+                sides = {("Rt" if k.endswith("Rt") else "L") for k, *_ in ins}
+                fname = f"{name}_{'R' if sides == {'Rt'} else 'L' if sides == {'L'} else i + 1}"
+            k, mat, t, ol, feats, strips, m3d, reamed = ins[0]
+            d = QP.Dxf()
+            d.polygon(ol)
+            FE.write(d, feats)
+            for ax, a, b_ in strips:
+                us, vs = [q[0] for q in ol], [q[1] for q in ol]
+                for x in (a, b_):
+                    if ax == "u":
+                        d.line((x, min(vs)), (x, max(vs)), "BEND")
+                    else:
+                        d.line((min(us), x), (max(us), x), "BEND")
+            d.write(QOUT / f"{fname}_flat.dxf")
+            steel = mat == "steel"
+            r = P["steel_bend_r_mm"] if steel else P["alu_bend_r_mm"]
+            edge = FE.to_edge(ol, feats)
+            tb = FE.to_bend(feats, strips) if strips else None
+            area = FE.shoelace(ol) - sum(FE.area(f) for f in feats)
+            mass = area * t * (STEEL if steel else ALU)
+            us, vs = [q[0] for q in ol], [q[1] for q in ol]
+            e_rule = (2 if steel else 1) * (AT if name == "rocker_block" else t)   # the 10 mm block: the 4 mm rule
+            ok = edge >= e_rule - 1e-6 and (tb is None or tb >= 2 * t + r - 1e-6)
+            res[fname] = {"material": f"{t} mm {'mild steel' if steel else 'aluminium' + (' 5052' if strips else '')}",
+                          "qty_per_rover": len(ins), "instances": [x[0] for x in ins],
+                          "flat_mm": [round(max(us) - min(us), 1), round(max(vs) - min(vs), 1)],
+                          "mass_g": round(mass, 1), "cad_mass_g": round(m3d, 1),
+                          "flat_vs_cad": round(mass / m3d - 1, 3), "holes": len(feats),
+                          "reamed": sorted(set(reamed)), "min_hole_to_edge_mm": edge,
+                          "min_hole_to_bend_mm": tb, "bends": len(strips), "ok": ok}
+    return res
 
 
 # ---------------------------------------------------------------- masses
@@ -1540,7 +1506,7 @@ DOWELS = [
 for _c, _arm, _y in (("R", "rocker", Y_ROCK + 2 * AT), ("M", "bogie", Y_BOGIE + 2 * AT), ("F", "bogie", Y_BOGIE + 2 * AT)):
     _kx, _z = X_AX[_c], ARM_BOLT_Z[_c]                        # round first, then the slot (in the head, along the pair)
     DOWELS.append((f"J0{6 if _c == 'R' else 7}", (f"head_{_c}", _arm), (f"head_{_c}",),
-                   ([(_kx - 12.0, _z + 9.0), (_kx + 12.0, _z + 9.0)], [(_kx - 12.0, _z + 9.0), (_kx + 10.0, _z + 12.0)]),
+                   ([(_kx - 12.0, _z + 7.0), (_kx + 12.0, _z + 7.0)], [(_kx - 12.0, _z + 7.0), (_kx + 9.0, _z + 10.0)]),
                    _y, 2 * AT, -1, ("pair", None)))
 
 
@@ -1693,17 +1659,7 @@ def main():
     sg = static_gaps(kn_r, bogie)
     _, psi20, lens20 = diff_parts(P["diff_stop_deg"])
 
-    flats = flat_plates()
-    flats["tray"] = flat_tray()
-    flats["deck"] = flat_deck()
-    flats["head_rocker"] = flat_head("head_rocker", Y_ROCK + AT, ARM_BOLT_Z["R"], 2)
-    flats["head_bogie"] = flat_head("head_bogie", Y_BOGIE + AT, ARM_BOLT_Z["M"], 4)
-    flats["head_bogie"]["note"] = "D-029: the bogie sits 25 mm further out (knee and damper band), so this head is shorter"
-    flats["knuckle"] = flat_knuckle()
-    cad_m = {"tray": allp["tray"].Volume * STEEL, "deck": allp["deck"].Volume * STEEL}
-    for k in ("tray", "deck"):
-        flats[k]["cad_mass_g"] = round(cad_m[k], 1)
-        flats[k]["flat_vs_cad"] = round(flats[k]["mass_g"] / cad_m[k] - 1, 3)
+    flats = laser_files(allp)                                 # CP-E5b: written from the 3D parts themselves
 
     ms = masses(allp)
     lift = knee_lift(ms["total_g"])
@@ -1723,6 +1679,7 @@ def main():
         "static_ok": sg["kingpin_nut_to_tyre"] >= rules and sg["knuckle_top_to_tyre"] >= rules,
         "middle_motor_outside_rocker": sg["middle_motor_inner_end_y"] > Y_ROCK + 2 * AT,
         "flats_ok": all(f["ok"] for f in flats.values()),
+        "bends_drawn": all(BENDS_OK.values()),
         "flat_mass_within_3pct": all(abs(flats[k]["flat_vs_cad"]) <= 0.03 for k in ("tray", "deck")),
         "knee_no_dead_centre": KNEE_MONO,
         "actuator_inside_stroke": ACT["closed"] <= lr["actuator"][0] and lr["actuator"][1] <= ACT["closed"] + ACT["stroke"],

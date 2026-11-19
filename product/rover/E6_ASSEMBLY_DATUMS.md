@@ -64,8 +64,8 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 
 | Joint | Dowel spacing mm | Slot mm | Clock play mm | Turn deg | Kingpin shift mm |
 |---|---|---|---|---|---|
-| J06 | 22.2 | 3.10 x 3.6 | 0.15 | 0.387 | 0.263 |
-| J07 | 22.2 | 3.10 x 3.6 | 0.15 | 0.387 | 0.212 |
+| J06 | 21.2 | 3.10 x 3.6 | 0.15 | 0.405 | 0.265 |
+| J07 | 21.2 | 3.10 x 3.6 | 0.15 | 0.405 | 0.212 |
 
 ## Oblong holes for float joints (Calculated: clearance + 2 x worst-case mismatch)
 
@@ -226,7 +226,7 @@ Every drawn screw (146 on the left side and the body) has a straight key path fr
 | Code | Part | How it cannot go on wrong |
 |---|---|---|
 | E6-BLK-L / -R | Rocker bearing block | dowels pinned on assembly, so each block is side-matched |
-| E6-RA-L / -R | Rear arm | head slot dowel at (+10, +12) on the right part, (+12, +9) on the left |
+| E6-RA-L / -R | Rear arm | head slot dowel at (+9, +10) on the right part, (+12, +7) on the left |
 | E6-FA-L / -R | Front arm | doubler clock dowel at 120 deg (left) / 0 deg (right) |
 | E6-BG-L / -R | Bogie | head dowels as the rear arm; doubler clock dowel at 90 deg (left) / 210 deg (right) |
 | E6-HD-R / -M / -F-L / -R | Corner heads | dowels follow their arm; the bend direction differs left and right |

@@ -102,4 +102,5 @@ def test_angle_sensors_and_knee_parts_drawn():
     for k in ("sensor_cap_diff", "sensor_cap_bogie", "actuator", "damper", "front_arm"):
         assert k in names, k
     assert "dampers" not in CAD["mass"]["allowances_g"] and "belly lift" not in CAD["mass"]["allowances_g"]
-    assert CAD["flats"]["front_arm"]["ok"] and CAD["flats"]["front_arm"]["qty_per_rover"] == 2
+    fa = [f for k, f in CAD["flats"].items() if k.startswith("front_arm")]     # CP-E5b: left and right files
+    assert all(f["ok"] for f in fa) and sum(f["qty_per_rover"] for f in fa) == 2

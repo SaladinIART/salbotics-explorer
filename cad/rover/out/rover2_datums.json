@@ -131,14 +131,14 @@
    "class": "FIX-DOWEL",
    "datum": "Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair",
    "why": "Puts the rear kingpin where the steering geometry expects it.",
-   "holes": "2 x M3 in 3.4 at x +/-12; dowels 3 x 8 at (x -12, z +9) round and (x +12, z +9) slot (left), (-12, +9) and (+10, +12) (right), from the bolt line",
+   "holes": "2 x M3 in 3.4 at x +/-12; dowels 3 x 8 at (x -12, z +7) round and (x +12, z +7) slot (left), (-12, +7) and (+9, +10) (right), from the bolt line",
    "pair": {
-    "spacing_mm": 22.2,
+    "spacing_mm": 21.2,
     "slot_mm": "3.10 x 3.6",
     "clock_play_mm": 0.15,
-    "clock_deg": 0.387,
-    "shift_at_feature_mm": 0.263,
-    "lever_mm": 38.9
+    "clock_deg": 0.405,
+    "shift_at_feature_mm": 0.265,
+    "lever_mm": 37.5
    },
    "tool": "3H7 reamer, 2.5 mm key"
   },
@@ -154,12 +154,12 @@
    "why": "Middle and front kingpin positions.",
    "holes": "2 x M3 in 3.4; dowels as J06",
    "pair": {
-    "spacing_mm": 22.2,
+    "spacing_mm": 21.2,
     "slot_mm": "3.10 x 3.6",
     "clock_play_mm": 0.15,
-    "clock_deg": 0.387,
+    "clock_deg": 0.405,
     "shift_at_feature_mm": 0.212,
-    "lever_mm": 31.4
+    "lever_mm": 30.0
    },
    "tool": "3H7 reamer, 2.5 mm key"
   },
@@ -766,7 +766,7 @@
   [
    "E6-RA",
    "Rear arm",
-   "head slot dowel at (+10, +12) on the right part, (+12, +9) on the left"
+   "head slot dowel at (+9, +10) on the right part, (+12, +7) on the left"
   ],
   [
    "E6-FA",

@@ -114,12 +114,12 @@ JOINTS = [
     {"id": "J06", "parts": ["head_R", "rocker"], "class": "FIX-DOWEL",
      "datum": "Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair",
      "why": "Puts the rear kingpin where the steering geometry expects it.",
-     "holes": "2 x M3 in 3.4 at x +/-12; dowels 3 x 8 at (x -12, z +9) round and (x +12, z +9) slot (left), "
-              "(-12, +9) and (+10, +12) (right), from the bolt line", "pair": dowel_pair(22.2, 38.9),
+     "holes": "2 x M3 in 3.4 at x +/-12; dowels 3 x 8 at (x -12, z +7) round and (x +12, z +7) slot (left), "
+              "(-12, +7) and (+9, +10) (right), from the bolt line", "pair": dowel_pair(21.2, 37.5),
      "tool": "3H7 reamer, 2.5 mm key"},
     {"id": "J07", "parts": ["head_M", "head_F", "bogie"], "class": "FIX-DOWEL",
      "datum": "As J06, on the bogie", "why": "Middle and front kingpin positions.",
-     "holes": "2 x M3 in 3.4; dowels as J06", "pair": dowel_pair(22.2, 31.4),
+     "holes": "2 x M3 in 3.4; dowels as J06", "pair": dowel_pair(21.2, 30.0),
      "tool": "3H7 reamer, 2.5 mm key"},
     {"id": "J08", "parts": ["head_doubler_R", "head_doubler_M", "head_doubler_F", "bearing_head_a_R", "bearing_head_b_R",
                             "bearing_head_a_M", "bearing_head_b_M", "bearing_head_a_F", "bearing_head_b_F",
@@ -262,7 +262,7 @@ BENCH = [("J17", "differential bracket", "bracket screwed to the deck before the
 # ---------------------------------------------------------------- left / right codes (owner decision 6)
 CODES = [
     ("E6-BLK", "Rocker bearing block", "dowels pinned on assembly, so each block is side-matched"),
-    ("E6-RA", "Rear arm", "head slot dowel at (+10, +12) on the right part, (+12, +9) on the left"),
+    ("E6-RA", "Rear arm", "head slot dowel at (+9, +10) on the right part, (+12, +7) on the left"),
     ("E6-FA", "Front arm", "doubler clock dowel at 120 deg (left) / 0 deg (right)"),
     ("E6-BG", "Bogie", "head dowels as the rear arm; doubler clock dowel at 90 deg (left) / 210 deg (right)"),
     ("E6-HD-R / -M / -F", "Corner heads", "dowels follow their arm; the bend direction differs left and right"),

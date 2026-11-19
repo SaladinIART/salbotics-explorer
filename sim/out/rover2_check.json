@@ -33,7 +33,7 @@
    "bearing_rocker_a": 8.0,
    "bearing_rocker_b": 8.0,
    "bec": 30.0,
-   "bogie": 251.2,
+   "bogie": 251.5,
    "bogie_bolt": 46.6,
    "bogie_doubler": 23.8,
    "bogie_nut": 7.1,
@@ -42,7 +42,7 @@
    "control_pack": 130.0,
    "damper": 60.0,
    "damper_rod": 0.0,
-   "deck": 765.7,
+   "deck": 757.3,
    "deck_hatch": 95.6,
    "diff_bar": 49.7,
    "diff_bracket": 17.5,
@@ -80,17 +80,17 @@
    "fast_rocker_J08": 5.7,
    "fast_rocker_J13": 22.5,
    "fast_rocker_J14": 0.6,
-   "front_arm": 160.5,
+   "front_arm": 161.2,
    "front_doubler": 22.0,
    "hatch_posts": 4.0,
-   "head": 529.5,
+   "head": 520.1,
    "head_doubler": 172.3,
    "horn": 20.0,
    "horn_ball": 8.0,
    "hub": 44.1,
    "kingpin": 73.7,
    "kingpin_nut": 29.7,
-   "knuckle": 461.3,
+   "knuckle": 445.5,
    "link": 5.8,
    "mdd3a_1": 25.0,
    "mdd3a_2": 25.0,
@@ -104,8 +104,8 @@
    "pin_knee_front": 6.4,
    "pin_knee_rear": 8.6,
    "pin_tray": 0.3,
-   "rocker": 256.9,
-   "rocker_block": 129.8,
+   "rocker": 257.1,
+   "rocker_block": 130.5,
    "rocker_doubler": 22.0,
    "rocker_shaft": 33.9,
    "sensor_cap_bogie": 24.0,
@@ -125,16 +125,16 @@
    "standoffs_shelf": 9.0,
    "switch_control": 6.0,
    "switch_motor": 20.0,
-   "tray": 1875.3,
+   "tray": 1851.6,
    "tray_handle": 12.0,
    "wall_doubler": 56.2,
    "wheel": 780.0,
    "wiring (allowance)": 200.0,
    "fasteners_not_drawn (allowance)": 60.0
   },
-  "total_g": 9487.0,
+  "total_g": 9431.6,
   "com_z_mm": 164.5,
-  "body_steel_g": 2697.2,
+  "body_steel_g": 2665.1,
   "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"
  },
  "mass_estimate_cp_r1": {
@@ -150,38 +150,38 @@
   "kerb": {
    "front": {
     "ok": true,
-    "drive_force_n": 10.7,
-    "torque_nm": 0.696,
+    "drive_force_n": 10.64,
+    "torque_nm": 0.692,
     "wheel_normals_n": [
-     16.8,
-     19.1,
-     14.0
+     16.7,
+     19.0,
+     13.9
     ]
    },
    "middle": {
     "ok": true,
-    "drive_force_n": 10.19,
-    "torque_nm": 0.663,
+    "drive_force_n": 10.13,
+    "torque_nm": 0.659,
     "wheel_normals_n": [
-     22.5,
-     19.0,
+     22.4,
+     18.9,
      13.8
     ]
    },
    "rear": {
     "ok": true,
-    "drive_force_n": 8.59,
-    "torque_nm": 0.558,
+    "drive_force_n": 8.54,
+    "torque_nm": 0.555,
     "wheel_normals_n": [
-     15.8,
-     28.0,
-     10.5
+     15.7,
+     27.9,
+     10.4
     ]
    }
   },
-  "kerb_torque_nm": 0.696,
-  "slope_torque_nm": 0.44,
-  "required_stall_kgcm": 14.2,
+  "kerb_torque_nm": 0.692,
+  "slope_torque_nm": 0.437,
+  "required_stall_kgcm": 14.1,
   "wheel_rpm_at_top_speed": 73.5,
   "required_no_load_rpm": 104.9,
   "gearmotors": [
@@ -190,7 +190,7 @@
     "rpm_at_pack": 185.0,
     "stall_kgcm_at_pack": 19.4,
     "top_speed_mps": 0.88,
-    "torque_margin": 1.37,
+    "torque_margin": 1.38,
     "fast_enough": true,
     "strong_enough": true
    },
@@ -199,7 +199,7 @@
     "rpm_at_pack": 138.8,
     "stall_kgcm_at_pack": 25.0,
     "top_speed_mps": 0.66,
-    "torque_margin": 1.76,
+    "torque_margin": 1.77,
     "fast_enough": true,
     "strong_enough": true
    },
@@ -208,7 +208,7 @@
     "rpm_at_pack": 92.5,
     "stall_kgcm_at_pack": 31.4,
     "top_speed_mps": 0.44,
-    "torque_margin": 2.22,
+    "torque_margin": 2.23,
     "fast_enough": false,
     "strong_enough": true
    },
@@ -217,7 +217,7 @@
     "rpm_at_pack": 70.3,
     "stall_kgcm_at_pack": 41.6,
     "top_speed_mps": 0.33,
-    "torque_margin": 2.93,
+    "torque_margin": 2.95,
     "fast_enough": false,
     "strong_enough": true
    }
@@ -227,18 +227,18 @@
    "rpm_at_pack": 138.8,
    "stall_kgcm_at_pack": 25.0,
    "top_speed_mps": 0.66,
-   "torque_margin": 1.76,
+   "torque_margin": 1.77,
    "fast_enough": true,
    "strong_enough": true
   },
   "gap": null,
-  "steer_torque_kgcm": 2.11,
+  "steer_torque_kgcm": 2.1,
   "servo_margin": 4.5
  },
  "battery": {
   "avg_motor_pack_w": 6.4,
   "pack_wh_usable": 44.4,
-  "run_time_h": 6.9
+  "run_time_h": 7.0
  },
  "tipping": {
   "side_deg": 55.8,

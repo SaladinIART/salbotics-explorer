@@ -2036,8 +2036,8 @@ Hand-assembly rules:
   - CP-E5 split in two: CP-E5a (fits and stacks, below) now; CP-E5b (real bends and the laser files) next.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 90k (approximate)
-- Status: CP-E5a done (2026-11-19); CP-E5b todo
-- Model used: CP-E5a opus-5-5 medium
+- Status: done (CP-E5a and CP-E5b, 2026-11-19)
+- Model used: opus-5-5 medium (both)
 
 ### CP-E5a: Fits and running gaps
 - Goal: the bearings run on ground pins, and every running gap holds in the worst case.
@@ -2084,10 +2084,37 @@ Hand-assembly rules:
     clearance, 2.8 dowel pilots, 3.10 clocking slots, oblong holes, 6H7 / 16H7 pilots 0.5 under, tapped-hole drills,
     and different left and right parts where the dowel patterns differ.
   - Hole-to-bend and hole-to-edge rules re-checked; the flat masses within 3 % of the CAD.
+- Result:
+  - `cad/rover/flats_e5.py`:
+    - rounds every bend in the 3D tray, deck, corner heads and knuckles (inner r, outer r + t; Assumption radii
+      1.5 mm steel, 4 mm aluminium, until the shop's tooling is quoted);
+    - writes every laser file from the 3D part itself: the outline, plus each hole, slot and window from the
+      part's faces (bent parts mapped through their bend allowance). So the files carry every CP-E3 / E4 / E5a hole
+      and cannot drift from the CAD. The old hand-written flat functions are gone.
+  - Reamed holes are cut as pilots: 16H7 at 15.5, 8H7 at 7.5, 6H7 at 5.5, 3H7 at 2.8, 12H8 at 11.5. The rocker-block
+    dowel holes (drilled on assembly) are left out. Steel parts are not reamed (the deck's 6 mm rivnut holes stay).
+    Tapped holes are drawn at the 2.5 tap drill.
+  - Same blank (also turned over) = one file with its quantity. 24 files for this robot (was 13):
+    - left and right files for the arms, bogies, doublers and corner heads (their dowels differ);
+    - one knuckle file (x6), one head-doubler file (x6), one servo-plate file (x4).
+    `rover2_quote.py` names them ", left" / ", kanan" etc.
+  - Bend reliefs:
+    - tray: end-wall reliefs 1.5 mm wide (END_HW narrowed 0.5 mm), and the lips stop 2 mm short of the end walls (in
+      the square model they overlapped the end walls: a sheet cannot do that);
+    - knuckle: the wider drop plate is notched where it meets the bend.
+  - Findings, fixed:
+    - the rear-wall switch cut-outs were 2 mm from the wall top (rule 3 mm): switches lowered 230 -> 225;
+    - the arm dowels were 3.0 mm from the arms' round ends (rule 4 mm): moved to (-12, +7) / (+12, +7) on the left
+      and (-12, +7) / (+9, +10) on the right (head clocking 0.41 deg, under the 0.5 deg limit);
+    - the doubler-screw holes in the arms are tapped (2.5 drill); the 12 mm motor boss hole is 12H8 (was 13).
+  - Rules (Calculated): hole to edge at least 4.18 mm; hole to bend at least 5.9 mm (tray), 6.6 mm (deck), 12 mm
+    (heads), 23 mm (knuckle); every flat's mass within 1.1 % of its 3D part.
+  - Mass 9.43 kg (the rounded bends and reliefs remove 55 g); knee 84.1 N of 200 N; motor margin x1.77; run time
+    7.0 h; 315 poses clear; every screw and nut reachable. 492 tests pass.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-19)
+- Model used: opus-5-5 medium
 
 ### CP-E6: Wiring
 - Goal: every cable routed, with its length and plug.
@@ -2176,7 +2203,7 @@ Hand-assembly rules:
 | CP-E3 | Datum and fit plan for hand assembly (done) | opus-5-5 high | 90k |
 | CP-E4 | Every fastener (slots where joints float) (done) | sonnet-5-5 high | 100k |
 | CP-E5a | Fits and running gaps (done) | opus-5-5 medium | 80k |
-| CP-E5b | Real bends and the laser files | opus-5-5 medium | 80k |
+| CP-E5b | Real bends and the laser files (done) | opus-5-5 medium | 80k |
 | CP-E6 | Wiring | opus-5-5 medium | 110k |
 | CP-E7 | Covers, fenders and bumpers (FDM) | sonnet-5-5 high | 90k |
 | CP-E8 | Printed consolidation study (AlSi10Mg) | opus-5-5 high | 90k |

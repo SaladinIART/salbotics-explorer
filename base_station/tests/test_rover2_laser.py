@@ -1,0 +1,53 @@
+"""CP-E5b: Explorer 6 real bends and laser files: the bent parts carry their bend radii, every laser file is written
+from its 3D part (so it carries every CP-E3 / E4 / E5a hole), reamed holes are cut as pilots, holes drilled on
+assembly are left out, left and right parts get their own files where the dowels differ, and every file keeps the
+hole rules and its mass within 3 % of the CAD."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CAD = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
+QUOTE = ROOT / "cad" / "rover" / "out" / "quote2"
+FL = CAD["flats"]
+
+
+def radii(name):
+    """Circle radii in a DXF (group code 40 after a CIRCLE entity)."""
+    lines = [s.strip() for s in (QUOTE / f"{name}_flat.dxf").read_text(encoding="utf-8").splitlines()]
+    out = []
+    for i, s in enumerate(lines):
+        if s == "CIRCLE":
+            j = lines.index("40", i)
+            out.append(round(float(lines[j + 1]), 3))
+    return out
+
+
+def test_bends_drawn_and_rules_kept():
+    assert CAD["checks"]["bends_drawn"] and CAD["checks"]["flats_ok"]
+    for name, f in FL.items():
+        assert f["ok"] and abs(f["flat_vs_cad"]) <= 0.03, name
+
+
+def test_left_and_right_files_where_dowels_differ():
+    for base in ("rocker", "bogie", "head_rocker", "head_bogie", "rocker_doubler"):
+        assert f"{base}_L" in FL and f"{base}_R" in FL and base not in FL, base
+    assert FL["knuckle"]["qty_per_rover"] == 6                   # no dowels: one blank, turned over for the right
+    assert sum(f["qty_per_rover"] for k, f in FL.items() if k.startswith(("head_rocker", "head_bogie"))) == 6
+
+
+def test_reamed_holes_are_pilots_and_assembly_holes_left_out():
+    head = radii("head_rocker_L")
+    assert 7.75 in head and 8.0 not in head                       # 16H7 seat cut at 15.5
+    assert 1.4 in head and 1.5 not in head                        # dowels: 2.8 pilot, reamed 3H7 as a pair
+    kn = radii("knuckle")
+    assert 2.75 in kn and 5.75 in kn                              # 6H7 kingpin hole at 5.5, 12H8 boss at 11.5
+    assert 1.5 not in radii("tray") and 1.5 not in radii("wall_doubler")   # rocker-block dowels: drilled on assembly
+    deck = radii("deck")
+    assert 3.0 in deck                                            # M4 rivnut holes stay 6.0 (steel: no reaming)
+
+
+def test_every_flat_is_quoted():
+    q = (ROOT / "product" / "rover" / "QUOTE2_REQUEST.md").read_text(encoding="utf-8")
+    for name in FL:
+        assert re.search(rf"`{name}_flat\.dxf`", q), name
