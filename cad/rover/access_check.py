@@ -1,0 +1,151 @@
+"""Explorer 6 screw access in the build order (CP-E3).
+
+    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/access_check.py
+Reads out/rover2.FCStd (the rover at rest) and datums.STEPS; writes out/rover2_access.json. Run datums.py after it.
+
+For each screw (left side; the right is its mirror) a straight key envelope, 6 mm across (a 2.5 mm key or a 5.5 mm nut
+driver with room for the hand), runs 60 mm along the screw axis from its head. It is checked against every part fitted
+in an earlier step (plus the same-step parts named in `also`), and against the finished robot. The clear length is the
+distance to the first part it meets.
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import FreeCAD as App
+import Part
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import build_rover2 as B  # noqa: E402
+import datums as D  # noqa: E402
+
+V = App.Vector
+KEY_R, KEY_L, NEED = 3.0, 60.0, 25.0      # Design: envelope radius and length; a short L-key needs 25 mm straight
+
+
+def screws():
+    s = []
+
+    def add(joint, name, p, d, also=(), alts=None):
+        s.append({"joint": joint, "screw": name, "p": p, "d": d, "also": list(also), "alts": alts or []})
+
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            add("J01", f"block screw x{sx * 13:+.0f} z{sz * 13:+.0f}", (sx * 13.0, B.HW_B - 2 * B.ST, B.Z_ROCK + sz * 13.0),
+                (0, -1, 0))
+    for nm, y, ang, c in (("J03", B.Y_ROCK + 2 * B.AT, (200, 270, 340), (0.0, B.Z_ROCK)),
+                          ("J04", B.Y_FRONT + 2 * B.AT, B.FRONT_DBL_ANG, (0.0, B.Z_ROCK)),
+                          ("J05", B.Y_BOGIE + 2 * B.AT, (30, 150, 270), (B.X_BOG, B.Z_BOG))):
+        for a in ang:
+            r = math.radians(a)
+            add(nm, f"doubler screw {a} deg", (c[0] + 14 * math.cos(r), y, c[1] + 14 * math.sin(r)), (0, 1, 0))
+    for c, y in (("R", B.Y_ROCK + 2 * B.AT), ("M", B.Y_BOGIE + 2 * B.AT), ("F", B.Y_BOGIE + 2 * B.AT)):
+        for dx in (-12.0, 12.0):
+            add("J06" if c == "R" else "J07", f"head {c} screw x{dx:+.0f}", (B.X_AX[c] + dx, y, B.ARM_BOLT_Z[c]), (0, 1, 0))
+    zc = B.Z_AX + B.MOT["shaft_offset"]
+    for c in ("R", "M", "F"):
+        for i in range(6):
+            a = math.radians(30 + 60 * i)
+            add("J10", f"motor {c} face screw {30 + 60 * i} deg",
+                (B.X_AX[c] + 15.5 * math.cos(a), B.Y_DROP + B.AT, zc + 15.5 * math.sin(a)), (0, 1, 0))
+    zp = B.Z_SPLATE + B.AT
+    for c, sg in (("R", 1), ("F", -1)):
+        kx = B.X_AX[c]
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                add("J13", f"servo plate {c} screw x{sx * 18:+.0f} y{sy * 16:+.0f}",
+                    (kx + sx * B.HD["so_x"], B.Y_W + sy * B.HD["so_y"], zp), (0, 0, 1), also=[f"servo_{c}"])
+        cx = kx + sg * B.SRV["spline_off"]
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                add("J13", f"servo {c} ear screw x{sx * 24.75:+.1f} y{sy * 5:+.0f}",
+                    (cx + sx * B.SRV["ear_hole_pitch"] / 2, B.Y_W + sy * B.SRV["ear_hole_dy"] / 2, zp + B.SRV["ear_t"]),
+                    (0, 0, 1))
+    for nm, pt, y_in, y_out in (("rear knee pin", B.A_PT, B.Y_ROCK - 1.5, B.Y_BAND_C + B.ACT["w_y"] / 2 + 3.0),
+                                ("front knee pin", B.K_PT, B.Y_FRONT - 1.5, B.Y_BAND_C + B.ACT["w_y"] / 2 + 3.0),
+                                ("damper top pin", B.PA_PT, B.Y_FRONT - 1.5, B.Y_BAND_C + B.DMP["body_d"] / 2 + 1.0)):
+        add("J14" if "knee" in nm else "J15", nm, (pt[0], y_out, pt[1]), (0, 1, 0),
+            alts=[((pt[0], y_in, pt[1]), (0, -1, 0))])
+    for x in B.LIP_X:
+        add("J20", f"deck screw x{x:.0f}", (x, B.LIP_Y, B.Z_TOP + B.ST), (0, 0, 1))
+    zf = B.Z_FLOOR + B.ST
+    E = B.P["elec"]
+    for x, y in [(E["drive"]["x"] + sx * 80, sy * 40) for sx in (-1, 1) for sy in (-1, 1)]:
+        add("J24", f"drive board screw x{x:.0f} y{y:+.0f}", (x, y, zf + 8 + 1.6), (0, 0, 1))
+    for x in E["shelf"]["leg_x"]:
+        for sy in (-1, 1):
+            add("J25", f"shelf screw x{x:.0f} y{sy * 60:+.0f}", (x, sy * 60.0, zf + 35 + 2), (0, 0, 1),
+                also=["standoffs_brain", "brain"])
+    for x, y in [(65 + sx * 70, sy * 40) for sx in (-1, 1) for sy in (-1, 1)]:
+        add("J25", f"carrier screw x{x:.0f} y{y:+.0f}", (x, y, zf + 35 + 2 + 10 + 1.6), (0, 0, 1))
+    y_mdd = B.HW_B - B.ST - E["mdd3a"]["standoff"] - E["mdd3a"]["t"]
+    for x0 in E["mdd3a"]["x"]:
+        for hx in (-1, 1):
+            for hz in (-1, 1):
+                add("J26", f"driver x{x0:.0f} screw {hx:+d}{hz:+d}",
+                    (x0 + hx * 18.29, y_mdd, E["mdd3a"]["z"] + hz * 21.59), (0, -1, 0))
+    for sy in (1, -1):
+        add("J21", f"hatch thumb screw y{sy * 54:+.0f}", (-101.5, sy * 54.0, B.Z_TOP + B.ST + 2.0), (0, 0, 1))
+    return s
+
+
+def own(joint):
+    return set(next(j for j in D.JOINTS if j["id"] == joint)["parts"])
+
+
+def clear_len(p, d, obst):
+    """Distance from p along d to the first obstacle met by the key envelope (KEY_L if none), and which part."""
+    p, d = V(*p), V(*d)
+    env = Part.makeCylinder(KEY_R, KEY_L, p + d * 0.3, d)
+    bb = env.BoundBox
+    hits = [(n, s) for n, s in obst if s.BoundBox.intersect(bb) and env.common(s).Volume > 0.05]
+    if not hits:
+        return KEY_L, None
+    best, who = KEY_L, None
+    for n, s in hits:
+        lo, hi = 0.0, KEY_L
+        for _ in range(9):
+            mid = (lo + hi) / 2
+            if Part.makeCylinder(KEY_R, max(mid, 0.1), p + d * 0.3, d).common(s).Volume > 0.05:
+                hi = mid
+            else:
+                lo = mid
+        if lo < best:
+            best, who = lo, n
+    return round(best, 1), who
+
+
+def main():
+    doc = App.openDocument(str(OUT_FC))
+    step_of = {p: s for s, _, ps, _ in D.STEPS for p in ps}
+    objs = [(o.Name, D.base(o.Name), o.Shape) for o in doc.Objects if hasattr(o, "Shape") and not o.Shape.isNull()]
+    rows = []
+    for sc in screws():
+        mine = own(sc["joint"])
+        st = max(step_of[p] for p in mine if p in step_of)
+        fit = [(n, s) for n, b, s in objs if b not in mine and (step_of.get(b, 99) < st or b in sc["also"])]
+        serv = [(n, s) for n, b, s in objs if b not in mine]
+        best = None
+        for p, d in [(sc["p"], sc["d"])] + sc["alts"]:
+            cf, wf = clear_len(p, d, fit)
+            if best is None or cf > best[0]:
+                best = (cf, wf, p, d)
+        cf, wf, p, d = best
+        cs, ws = clear_len(p, d, serv)
+        rows.append({"joint": sc["joint"], "screw": sc["screw"], "step": st, "from": "+y" if d == (0, 1, 0) else
+                     "-y" if d == (0, -1, 0) else "+z", "clear_at_fit_mm": cf, "blocked_at_fit_by": wf,
+                     "ok_at_fit": cf >= NEED, "clear_in_service_mm": cs, "blocked_in_service_by": ws,
+                     "ok_in_service": cs >= NEED})
+        print(rows[-1]["joint"], rows[-1]["screw"], cf, wf, "|", cs, ws)
+    (HERE / "out" / "rover2_access.json").write_text(json.dumps({"key": {"r": KEY_R, "l": KEY_L, "need": NEED},
+                                                                 "screws": rows}, indent=1), encoding="utf-8")
+
+
+OUT_FC = HERE / "out" / "rover2.FCStd"
+
+if __name__ == "__main__":
+    main()

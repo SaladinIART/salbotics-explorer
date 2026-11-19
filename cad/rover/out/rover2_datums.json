@@ -1,0 +1,1818 @@
+{
+ "tolerances": {
+  "laser_pos": [
+   0.1,
+   "Assumption: fibre-laser hole position, +/-0.10 mm (typical shop figure; ask the quote shop)"
+  ],
+  "laser_slot_w": [
+   0.05,
+   "Assumption: laser-cut slot width, +/-0.05 mm"
+  ],
+  "bend_pos": [
+   0.25,
+   "Assumption: press-brake bend line position, +/-0.25 mm"
+  ],
+  "bend_ang": [
+   1.0,
+   "Assumption: press-brake bend angle, +/-1 deg"
+  ],
+  "ream_wander": [
+   0.03,
+   "Assumption: hand reamer through a 2.8 mm pilot, +/-0.03 mm position"
+  ],
+  "pcb_hole": [
+   0.1,
+   "Assumption: PCB and module hole position, +/-0.10 mm"
+  ],
+  "servo_case": [
+   0.3,
+   "Assumption: MG996R spline-to-case position, +/-0.30 mm (no maker drawing; measure)"
+  ],
+  "standoff_tilt": [
+   0.1,
+   "Assumption: 20 mm standoff top position from its thread, +/-0.10 mm"
+  ],
+  "as5600_offset": [
+   0.25,
+   "Supplier-published: AS5600 datasheet, magnet axis at most 0.25 mm from the chip centre (6 mm magnet)"
+  ],
+  "kingpin_tilt_max": [
+   0.5,
+   "Design: kingpin tilt from vertical at most 0.5 deg (steering zero, scrub)"
+  ]
+ },
+ "dowel": {
+  "d": 3.0,
+  "pilot": 2.8,
+  "slot_w": 3.1
+ },
+ "clamp_holes": {
+  "M3": 3.4,
+  "M4": 4.5
+ },
+ "joints": [
+  {
+   "id": "J01",
+   "parts": [
+    "rocker_block",
+    "wall_doubler",
+    "tray"
+   ],
+   "class": "FIX-ROD",
+   "datum": "8 mm ground rod through both block bores across the body; then 2 dowels per block drilled 2.8 and reamed 3H7 through block, wall and doubler (pinned on assembly)",
+   "why": "Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg.",
+   "holes": "4 x M3 in 3.4 (block tapped M3); block 2 dowels at x -19 / +19 (left) or -15 / +23 (right), z 195",
+   "tool": "8 mm silver-steel rod 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"
+  },
+  {
+   "id": "J02",
+   "parts": [
+    "rocker_shaft",
+    "rocker_block"
+   ],
+   "class": "FIX-SEAT",
+   "datum": "8H7 bore reamed in the block (with the rod in place of the shaft), shaft h6, held by its nut",
+   "why": "The rocker axis is the shaft axis.",
+   "holes": "8H7 bore (CP-E5 sets the fit)",
+   "tool": "8H7 reamer, 13 mm spanner"
+  },
+  {
+   "id": "J03",
+   "parts": [
+    "bearing_rocker_a",
+    "bearing_rocker_b",
+    "rocker",
+    "rocker_doubler"
+   ],
+   "class": "FIX-SEAT",
+   "datum": "Arm and doubler clamped, the 16 mm seat reamed through both (16H7): the seat is the round datum; one dowel in a clocking slot sets the doubler's turn",
+   "why": "The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side.",
+   "holes": "16H7 seat through both; 3 x M3 in 3.4; 1 dowel + slot",
+   "tool": "16H7 reamer (or a shop), 2.5 mm key"
+  },
+  {
+   "id": "J04",
+   "parts": [
+    "front_arm",
+    "front_doubler",
+    "bearing_front_a",
+    "bearing_front_b"
+   ],
+   "class": "FIX-SEAT",
+   "datum": "As J03: seat co-reamed through the front arm and its doubler, 1 clocking dowel",
+   "why": "The knee turns on these bearings.",
+   "holes": "16H7 seat; 3 x M3 in 3.4; 1 dowel + slot",
+   "tool": "16H7 reamer, 2.5 mm key"
+  },
+  {
+   "id": "J05",
+   "parts": [
+    "bogie",
+    "bogie_doubler",
+    "bearing_bogie_a",
+    "bearing_bogie_b",
+    "bogie_bolt"
+   ],
+   "class": "FIX-SEAT",
+   "datum": "Seat co-reamed through bogie and doubler (1 clocking dowel); the bogie bolt's shank in an 8H7 hole in the front arm, clamped by its nut (a ground-shank shoulder bolt, CP-E4)",
+   "why": "Keeps the middle and front wheels parallel to the rear one.",
+   "holes": "16H7 seat; 8H7 in the front arm; 3 x M3 in 3.4",
+   "tool": "16H7 and 8H7 reamers, 13 mm spanner"
+  },
+  {
+   "id": "J06",
+   "parts": [
+    "head_R",
+    "rocker"
+   ],
+   "class": "FIX-DOWEL",
+   "datum": "Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair",
+   "why": "Puts the rear kingpin where the steering geometry expects it.",
+   "holes": "2 x M3 in 3.4 at x +/-12; dowels at x -18 / +18 (left), -14 / +22 (right)",
+   "pair": {
+    "spacing_mm": 36.0,
+    "slot_mm": "3.10 x 3.6",
+    "clock_play_mm": 0.15,
+    "clock_deg": 0.239,
+    "shift_at_feature_mm": 0.146,
+    "lever_mm": 35.0
+   },
+   "tool": "3H7 reamer, 2.5 mm key"
+  },
+  {
+   "id": "J07",
+   "parts": [
+    "head_M",
+    "head_F",
+    "bogie"
+   ],
+   "class": "FIX-DOWEL",
+   "datum": "As J06, on the bogie",
+   "why": "Middle and front kingpin positions.",
+   "holes": "2 x M3 in 3.4; dowels at x -18 / +18 (left), -14 / +22 (right)",
+   "pair": {
+    "spacing_mm": 36.0,
+    "slot_mm": "3.10 x 3.6",
+    "clock_play_mm": 0.15,
+    "clock_deg": 0.239,
+    "shift_at_feature_mm": 0.125,
+    "lever_mm": 30.0
+   },
+   "tool": "3H7 reamer, 2.5 mm key"
+  },
+  {
+   "id": "J08",
+   "parts": [
+    "head_doubler_R",
+    "head_doubler_M",
+    "head_doubler_F",
+    "bearing_head_a_R",
+    "bearing_head_b_R",
+    "bearing_head_a_M",
+    "bearing_head_b_M",
+    "bearing_head_a_F",
+    "bearing_head_b_F",
+    "head_R",
+    "head_M",
+    "head_F"
+   ],
+   "class": "FIX-JIG",
+   "datum": "After bending, the head is dowelled to its arm and the kingpin seat (laser-cut 0.5 under) is reamed 16H7 through head and doubler together, through a printed square jig that sits on the arm",
+   "why": "A vertical kingpin through the tyre centre. The bend can be 1 deg out; reaming after it removes that.",
+   "holes": "16H7 seat through head and doubler; 4 x M3 standoff holes and 2 lock holes co-drilled",
+   "tool": "Printed square jig, 16H7 reamer, drill press or hand drill in the jig"
+  },
+  {
+   "id": "J09",
+   "parts": [
+    "knuckle_R",
+    "knuckle_M",
+    "knuckle_F",
+    "kingpin_R",
+    "kingpin_M",
+    "kingpin_F",
+    "kingpin_nut_R",
+    "kingpin_nut_M",
+    "kingpin_nut_F"
+   ],
+   "class": "FIX-JIG",
+   "datum": "After bending, the knuckle's kingpin bore (laser 0.5 under) is reamed 8H7 square to the motor face, through a printed jig that plugs the 12 mm boss hole",
+   "why": "Same bend error as the head, here between the kingpin and the wheel axle: camber.",
+   "holes": "8H7 kingpin bore; 2 lock holes",
+   "tool": "Printed jig, 8H7 reamer, 13 mm spanner"
+  },
+  {
+   "id": "J10",
+   "parts": [
+    "motor_R",
+    "motor_M",
+    "motor_F",
+    "motor_shaft_R",
+    "motor_shaft_M",
+    "motor_shaft_F",
+    "knuckle_R",
+    "knuckle_M",
+    "knuckle_F"
+   ],
+   "class": "FIX-SEAT",
+   "datum": "The motor's 12 mm boss in a 12H8 hole in the knuckle drop plate; 6 M3 in 3.4; cable exit up and inboard (etched arrow)",
+   "why": "Wheel toe and camber: a skewed wheel scrubs and fights the others.",
+   "holes": "12H8 (laser 11.5, reamed); 6 x M3 in 3.4 on the 31 mm circle",
+   "tool": "12H8 reamer, 2.5 mm key"
+  },
+  {
+   "id": "J11",
+   "parts": [
+    "hub_R",
+    "hub_M",
+    "hub_F",
+    "motor_shaft_R",
+    "motor_shaft_M",
+    "motor_shaft_F"
+   ],
+   "class": "PIN",
+   "datum": "D-shaft and set screw",
+   "why": "The hub is located by the shaft.",
+   "holes": "Supplier hub",
+   "tool": "1.5 mm hex key"
+  },
+  {
+   "id": "J12",
+   "parts": [
+    "wheel_R",
+    "wheel_M",
+    "wheel_F",
+    "hub_R",
+    "hub_M",
+    "hub_F"
+   ],
+   "class": "PIN",
+   "datum": "12 mm hex in the wheel's socket, one retaining screw",
+   "why": "Self-locating.",
+   "holes": "Supplier",
+   "tool": "2.5 mm hex key"
+  },
+  {
+   "id": "J13",
+   "parts": [
+    "servo_plate_R",
+    "servo_plate_F",
+    "standoffs_R",
+    "standoffs_F",
+    "servo_R",
+    "servo_F",
+    "horn_R",
+    "horn_F"
+   ],
+   "class": "FLOAT-JIG",
+   "datum": "Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; a printed centring pin fills the spline and the kingpin top while the plate screws are tightened, then comes out",
+   "why": "Spline and kingpin coaxial, or the servo is side-loaded and binds.",
+   "holes": "servo-plate holes (oblong, below); servo ears 4.5 (Supplier)",
+   "oblong": {
+    "width_mm": 3.2,
+    "length_mm": 4.3,
+    "takes_up_mm": 0.53,
+    "from": [
+     "servo_case",
+     "standoff_tilt",
+     "ream_wander",
+     "laser_pos"
+    ]
+   },
+   "tool": "Printed centring pin, 2.5 mm key, PH2 for the servo ears"
+  },
+  {
+   "id": "J14",
+   "parts": [
+    "actuator",
+    "actuator_rod",
+    "pin_knee_rear",
+    "pin_knee_front",
+    "spacer_knee_rear"
+   ],
+   "class": "PIN",
+   "datum": "M4 pins through the actuator eyes (4.25, Supplier-published) and 4.2 holes in the arms",
+   "why": "The eyes have their own play; the geometry needs only the hole positions (laser).",
+   "holes": "4.2 (laser)",
+   "tool": "3 mm hex key, 7 mm spanner"
+  },
+  {
+   "id": "J15",
+   "parts": [
+    "damper",
+    "damper_rod",
+    "pin_damper_top",
+    "pin_damper_bottom"
+   ],
+   "class": "PIN",
+   "datum": "M4 pins through the damper eyes",
+   "why": "As J14.",
+   "holes": "4.2 (laser)",
+   "tool": "3 mm hex key, 7 mm spanner"
+  },
+  {
+   "id": "J16",
+   "parts": [
+    "horn_ball",
+    "bar_ball",
+    "link",
+    "diff_bar"
+   ],
+   "class": "THREAD",
+   "datum": "The ball links are set by their thread length: both rockers level, then lock the nuts",
+   "why": "The links take up every error in the balance bar.",
+   "holes": "M3 studs",
+   "tool": "5.5 mm spanner, gauge block"
+  },
+  {
+   "id": "J17",
+   "parts": [
+    "diff_bracket",
+    "deck"
+   ],
+   "class": "FLOAT",
+   "datum": "Oblong holes; the links take up its position",
+   "why": "No geometry depends on it.",
+   "oblong": {
+    "width_mm": 3.4,
+    "length_mm": 3.8,
+    "takes_up_mm": 0.2,
+    "from": [
+     "laser_pos",
+     "laser_pos"
+    ]
+   },
+   "holes": "4 x M3",
+   "tool": "2.5 mm key, 5.5 mm spanner"
+  },
+  {
+   "id": "J18",
+   "parts": [
+    "sensor_cap_bogie",
+    "bogie_doubler"
+   ],
+   "class": "FIX-SEAT",
+   "datum": "The printed cap's skirt fits the 40 mm doubler disc (laser edge), so the AS5600 is centred on the bogie axis; the magnet sits in a printed cup on the bolt end",
+   "why": "The AS5600 needs the magnet within 0.25 mm of its centre (Supplier-published).",
+   "holes": "Skirt 40.2 bore, 2 x M2 screws",
+   "tool": "1.5 mm hex key",
+   "budget": {
+    "laser_edge": 0.1,
+    "skirt_print": 0.1,
+    "seat": 0.03
+   }
+  },
+  {
+   "id": "J19",
+   "parts": [
+    "sensor_cap_diff",
+    "diff_bar"
+   ],
+   "class": "FIX-SEAT",
+   "datum": "The cap's spigot fits the bar's pivot hole, so the board is centred on the fixed bolt and its magnet",
+   "why": "As J18.",
+   "holes": "Spigot in the bar's 4.2 hole",
+   "tool": "1.5 mm hex key",
+   "budget": {
+    "laser_hole": 0.1,
+    "spigot_print": 0.1,
+    "bolt_clear": 0.05
+   }
+  },
+  {
+   "id": "J20",
+   "parts": [
+    "deck",
+    "tray"
+   ],
+   "class": "FLOAT",
+   "datum": "Deck screws on the tray lips in oblong holes, long across the robot",
+   "why": "No geometry depends on it; the lips and walls are bent.",
+   "holes": "12 x M3 (rivnuts in the lips)",
+   "oblong": {
+    "width_mm": 3.4,
+    "length_mm": 4.8,
+    "takes_up_mm": 0.7,
+    "from": [
+     "bend_pos",
+     "bend_pos",
+     "laser_pos",
+     "laser_pos"
+    ]
+   },
+   "tool": "2.5 mm key"
+  },
+  {
+   "id": "J21",
+   "parts": [
+    "deck_hatch",
+    "hatch_posts",
+    "deck"
+   ],
+   "class": "FIX-DOWEL",
+   "datum": "Round hole (+y) and slot (-y) for the two thumb screws; posts float",
+   "why": "Goes back the same way.",
+   "holes": "4.4 round + 4.4 x 6.4 slot (CP-E2)",
+   "tool": "Thumb screws, no tool"
+  },
+  {
+   "id": "J22",
+   "parts": [
+    "battery_tray",
+    "pin_tray",
+    "tray"
+   ],
+   "class": "FIX-DOWEL",
+   "datum": "Two 3 mm floor dowels, round hole at x -150 and slot at x -53 in the tray (CP-E2)",
+   "why": "The tray lifts out and must drop back clear of the walls.",
+   "holes": "3.4 round, 3.4 x 5.4 slot",
+   "tool": "None"
+  },
+  {
+   "id": "J23",
+   "parts": [
+    "motor_pack",
+    "control_pack",
+    "tray_handle",
+    "battery_tray"
+   ],
+   "class": "FLOAT",
+   "datum": "Holders strapped in the tray; the handle on 4 screws in oblong holes",
+   "why": "Must only not touch.",
+   "oblong": {
+    "width_mm": 3.4,
+    "length_mm": 3.8,
+    "takes_up_mm": 0.2,
+    "from": [
+     "laser_pos",
+     "laser_pos"
+    ]
+   },
+   "holes": "M3",
+   "tool": "PH2"
+  },
+  {
+   "id": "J24",
+   "parts": [
+    "drive_board",
+    "standoffs_drive",
+    "tray"
+   ],
+   "class": "FLOAT",
+   "datum": "Standoffs in oblong floor holes (long in x); the board on round holes",
+   "why": "Must only not touch.",
+   "oblong": {
+    "width_mm": 3.4,
+    "length_mm": 3.8,
+    "takes_up_mm": 0.2,
+    "from": [
+     "pcb_hole",
+     "laser_pos"
+    ]
+   },
+   "holes": "4 x M3",
+   "tool": "5.5 mm nut driver, PH2"
+  },
+  {
+   "id": "J25",
+   "parts": [
+    "elec_shelf",
+    "standoffs_shelf",
+    "standoffs_brain",
+    "brain"
+   ],
+   "class": "FLOAT",
+   "datum": "Shelf legs in oblong floor holes; the carrier's standoffs in oblong shelf holes",
+   "why": "Must only not touch.",
+   "oblong": {
+    "width_mm": 3.4,
+    "length_mm": 3.8,
+    "takes_up_mm": 0.2,
+    "from": [
+     "pcb_hole",
+     "laser_pos"
+    ]
+   },
+   "holes": "8 x M3",
+   "tool": "5.5 mm nut driver, PH2"
+  },
+  {
+   "id": "J26",
+   "parts": [
+    "mdd3a_1",
+    "mdd3a_2",
+    "mdd3a_3",
+    "mdd3a_4",
+    "standoffs_mdd3a_1",
+    "standoffs_mdd3a_2",
+    "standoffs_mdd3a_3",
+    "standoffs_mdd3a_4"
+   ],
+   "class": "FLOAT",
+   "datum": "Standoffs in oblong wall holes (long in x)",
+   "why": "Must only not touch.",
+   "oblong": {
+    "width_mm": 3.4,
+    "length_mm": 3.8,
+    "takes_up_mm": 0.2,
+    "from": [
+     "pcb_hole",
+     "laser_pos"
+    ]
+   },
+   "holes": "16 x M3",
+   "tool": "5.5 mm nut driver, PH1"
+  },
+  {
+   "id": "J27",
+   "parts": [
+    "bec",
+    "switch_motor",
+    "switch_control"
+   ],
+   "class": "FLOAT",
+   "datum": "BEC on 2 screws in oblong holes; switches snap into cut-outs 0.3 over",
+   "why": "Must only not touch.",
+   "oblong": {
+    "width_mm": 3.4,
+    "length_mm": 3.8,
+    "takes_up_mm": 0.2,
+    "from": [
+     "pcb_hole",
+     "laser_pos"
+    ]
+   },
+   "holes": "2 x M3; 2 cut-outs",
+   "tool": "PH1"
+  }
+ ],
+ "steps": [
+  {
+   "step": 1,
+   "what": "Body: rocker blocks set by the rod, pinned, shafts in",
+   "parts": [
+    "tray",
+    "wall_doubler",
+    "rocker_block",
+    "rocker_shaft"
+   ],
+   "tools": "8 mm rod, 2.8 drill, 3H7 and 8H7 reamers, 2.5 mm key, 13 mm spanner"
+  },
+  {
+   "step": 2,
+   "what": "Floor: tray dowels, drive board, servo supply; wire the drive board now",
+   "parts": [
+    "pin_tray",
+    "standoffs_drive",
+    "drive_board",
+    "bec"
+   ],
+   "tools": "Small hammer, 5.5 mm nut driver, PH2"
+  },
+  {
+   "step": 3,
+   "what": "Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors)",
+   "parts": [
+    "standoffs_shelf",
+    "elec_shelf",
+    "standoffs_brain",
+    "brain"
+   ],
+   "tools": "5.5 mm nut driver, PH2"
+  },
+  {
+   "step": 4,
+   "what": "Motor drivers on the walls, switches in the rear wall",
+   "parts": [
+    "standoffs_mdd3a_1",
+    "standoffs_mdd3a_2",
+    "standoffs_mdd3a_3",
+    "standoffs_mdd3a_4",
+    "mdd3a_1",
+    "mdd3a_2",
+    "mdd3a_3",
+    "mdd3a_4",
+    "switch_motor",
+    "switch_control"
+   ],
+   "tools": "5.5 mm nut driver, PH1"
+  },
+  {
+   "step": 5,
+   "what": "Deck, differential bracket, hatch posts",
+   "parts": [
+    "deck",
+    "diff_bracket",
+    "hatch_posts"
+   ],
+   "tools": "2.5 mm key, 5.5 mm spanner"
+  },
+  {
+   "step": 6,
+   "what": "Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig",
+   "parts": [
+    "rocker",
+    "rocker_doubler",
+    "bearing_rocker_a",
+    "bearing_rocker_b",
+    "head_R",
+    "head_doubler_R",
+    "bearing_head_a_R",
+    "bearing_head_b_R",
+    "horn_ball",
+    "pin_knee_rear",
+    "spacer_knee_rear"
+   ],
+   "tools": "16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
+  },
+  {
+   "step": 7,
+   "what": "Balance bar and links, set level",
+   "parts": [
+    "diff_bar",
+    "link",
+    "bar_ball",
+    "sensor_cap_diff"
+   ],
+   "tools": "5.5 mm spanner, gauge block, 1.5 mm key"
+  },
+  {
+   "step": 8,
+   "what": "Front arms and knee actuators",
+   "parts": [
+    "front_arm",
+    "front_doubler",
+    "bearing_front_a",
+    "bearing_front_b",
+    "bogie_bolt",
+    "pin_knee_front",
+    "pin_damper_top",
+    "actuator",
+    "actuator_rod"
+   ],
+   "tools": "16H7 and 8H7 reamers, 3 mm key, 7 and 13 mm spanners"
+  },
+  {
+   "step": 9,
+   "what": "Bogies, their heads (jig-reamed), dampers, bogie angle sensor",
+   "parts": [
+    "bogie",
+    "bogie_doubler",
+    "bearing_bogie_a",
+    "bearing_bogie_b",
+    "head_M",
+    "head_F",
+    "head_doubler_M",
+    "head_doubler_F",
+    "bearing_head_a_M",
+    "bearing_head_b_M",
+    "bearing_head_a_F",
+    "bearing_head_b_F",
+    "pin_damper_bottom",
+    "damper",
+    "damper_rod",
+    "sensor_cap_bogie"
+   ],
+   "tools": "16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner"
+  },
+  {
+   "step": 10,
+   "what": "Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin",
+   "parts": [
+    "motor_R",
+    "motor_M",
+    "motor_F",
+    "motor_shaft_R",
+    "motor_shaft_M",
+    "motor_shaft_F",
+    "knuckle_R",
+    "knuckle_M",
+    "knuckle_F",
+    "kingpin_R",
+    "kingpin_M",
+    "kingpin_F",
+    "kingpin_nut_R",
+    "kingpin_nut_M",
+    "kingpin_nut_F"
+   ],
+   "tools": "8H7 and 12H8 reamers, printed jig, 2.5 mm key, 13 mm spanner"
+  },
+  {
+   "step": 11,
+   "what": "Hubs",
+   "parts": [
+    "hub_R",
+    "hub_M",
+    "hub_F"
+   ],
+   "tools": "1.5 mm key"
+  },
+  {
+   "step": 12,
+   "what": "Steering: standoffs, servo plate and servo, set with the centring pin",
+   "parts": [
+    "standoffs_R",
+    "standoffs_F",
+    "servo_plate_R",
+    "servo_plate_F",
+    "servo_R",
+    "servo_F",
+    "horn_R",
+    "horn_F"
+   ],
+   "tools": "Printed centring pin, 2.5 mm key, PH2"
+  },
+  {
+   "step": 13,
+   "what": "Wheels",
+   "parts": [
+    "wheel_R",
+    "wheel_M",
+    "wheel_F"
+   ],
+   "tools": "2.5 mm key"
+  },
+  {
+   "step": 14,
+   "what": "Batteries: tray in on its dowels, hatch on",
+   "parts": [
+    "battery_tray",
+    "motor_pack",
+    "control_pack",
+    "tray_handle",
+    "deck_hatch"
+   ],
+   "tools": "Thumb screws"
+  }
+ ],
+ "codes": [
+  [
+   "E6-BLK",
+   "Rocker bearing block",
+   "dowels pinned on assembly, so each block is side-matched"
+  ],
+  [
+   "E6-RA",
+   "Rear arm",
+   "head dowels offset 4 mm in x on the right part"
+  ],
+  [
+   "E6-FA",
+   "Front arm",
+   "doubler clock dowel at 60 deg (left) / 120 deg (right)"
+  ],
+  [
+   "E6-BG",
+   "Bogie",
+   "head dowels offset 4 mm in x on the right part"
+  ],
+  [
+   "E6-HD-R / -M / -F",
+   "Corner heads",
+   "dowels follow their arm; the bend direction differs left and right"
+  ],
+  [
+   "E6-KN",
+   "Knuckles",
+   "cable arrow etched on the outer face; same part left and right, turned over"
+  ],
+  [
+   "E6-DB",
+   "Doublers",
+   "clock dowel follows its arm"
+  ],
+  [
+   "E6-SP",
+   "Servo plate",
+   "mirror part: the servo body points to the robot's centre"
+  ]
+ ],
+ "coverage": {
+  "parts": 99,
+  "no_joint": [],
+  "no_step": []
+ },
+ "sensor_budgets_mm": {
+  "J18": 0.23,
+  "J19": 0.25
+ },
+ "access": [
+  {
+   "joint": "J01",
+   "screw": "block screw x-13 z-13",
+   "step": 1,
+   "from": "-y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 35.0,
+   "blocked_in_service_by": "standoffs_shelf",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J01",
+   "screw": "block screw x-13 z+13",
+   "step": 1,
+   "from": "-y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J01",
+   "screw": "block screw x+13 z-13",
+   "step": 1,
+   "from": "-y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 44.5,
+   "blocked_in_service_by": "drive_board",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J01",
+   "screw": "block screw x+13 z+13",
+   "step": 1,
+   "from": "-y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J03",
+   "screw": "doubler screw 200 deg",
+   "step": 6,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 2.7,
+   "blocked_in_service_by": "front_arm_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J03",
+   "screw": "doubler screw 270 deg",
+   "step": 6,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 2.7,
+   "blocked_in_service_by": "front_arm_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J03",
+   "screw": "doubler screw 340 deg",
+   "step": 6,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 2.7,
+   "blocked_in_service_by": "front_arm_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J04",
+   "screw": "doubler screw 60 deg",
+   "step": 8,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J04",
+   "screw": "doubler screw 180 deg",
+   "step": 8,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 27.7,
+   "blocked_in_service_by": "head_M_L",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J04",
+   "screw": "doubler screw 300 deg",
+   "step": 8,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 23.7,
+   "blocked_in_service_by": "bogie_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J05",
+   "screw": "doubler screw 30 deg",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 0.2,
+   "blocked_in_service_by": "sensor_cap_bogie_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J05",
+   "screw": "doubler screw 150 deg",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 0.0,
+   "blocked_in_service_by": "sensor_cap_bogie_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J05",
+   "screw": "doubler screw 270 deg",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J06",
+   "screw": "head R screw x-12",
+   "step": 6,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J06",
+   "screw": "head R screw x+12",
+   "step": 6,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head M screw x-12",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head M screw x+12",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x-12",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 52.6,
+   "blocked_in_service_by": "servo_plate_F_L",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x+12",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 52.6,
+   "blocked_in_service_by": "servo_plate_F_L",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J10",
+   "screw": "motor R face screw 30 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_R_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor R face screw 90 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_R_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor R face screw 150 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_R_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor R face screw 210 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_R_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor R face screw 270 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 2.1,
+   "blocked_in_service_by": "hub_R_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor R face screw 330 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_R_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor M face screw 30 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_M_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor M face screw 90 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_M_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor M face screw 150 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_M_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor M face screw 210 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_M_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor M face screw 270 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 2.1,
+   "blocked_in_service_by": "hub_M_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor M face screw 330 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_M_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor F face screw 30 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_F_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor F face screw 90 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_F_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor F face screw 150 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_F_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor F face screw 210 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_F_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor F face screw 270 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 2.1,
+   "blocked_in_service_by": "hub_F_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J10",
+   "screw": "motor F face screw 330 deg",
+   "step": 10,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 4.7,
+   "blocked_in_service_by": "wheel_F_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J13",
+   "screw": "servo plate R screw x-18 y-16",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo plate R screw x-18 y+16",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo plate R screw x+18 y-16",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo plate R screw x+18 y+16",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo R ear screw x-24.8 y-5",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo R ear screw x-24.8 y+5",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo R ear screw x+24.8 y-5",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo R ear screw x+24.8 y+5",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo plate F screw x-18 y-16",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo plate F screw x-18 y+16",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo plate F screw x+18 y-16",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo plate F screw x+18 y+16",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo F ear screw x-24.8 y-5",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo F ear screw x-24.8 y+5",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo F ear screw x+24.8 y-5",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J13",
+   "screw": "servo F ear screw x+24.8 y+5",
+   "step": 12,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J14",
+   "screw": "rear knee pin",
+   "step": 8,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J14",
+   "screw": "front knee pin",
+   "step": 8,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J15",
+   "screw": "damper top pin",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J20",
+   "screw": "deck screw x-149",
+   "step": 5,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J20",
+   "screw": "deck screw x-87",
+   "step": 5,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J20",
+   "screw": "deck screw x-26",
+   "step": 5,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J20",
+   "screw": "deck screw x36",
+   "step": 5,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J20",
+   "screw": "deck screw x97",
+   "step": 5,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J20",
+   "screw": "deck screw x159",
+   "step": 5,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J24",
+   "screw": "drive board screw x-15 y-40",
+   "step": 2,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 25.1,
+   "blocked_in_service_by": "elec_shelf",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J24",
+   "screw": "drive board screw x-15 y+40",
+   "step": 2,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 25.1,
+   "blocked_in_service_by": "elec_shelf",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J24",
+   "screw": "drive board screw x145 y-40",
+   "step": 2,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 25.1,
+   "blocked_in_service_by": "elec_shelf",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J24",
+   "screw": "drive board screw x145 y+40",
+   "step": 2,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 25.1,
+   "blocked_in_service_by": "elec_shelf",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J25",
+   "screw": "shelf screw x-8 y-60",
+   "step": 3,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 41.1,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J25",
+   "screw": "shelf screw x-8 y+60",
+   "step": 3,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 41.1,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J25",
+   "screw": "shelf screw x138 y-60",
+   "step": 3,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 41.1,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J25",
+   "screw": "shelf screw x138 y+60",
+   "step": 3,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 41.1,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J25",
+   "screw": "carrier screw x-5 y-40",
+   "step": 3,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 29.5,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J25",
+   "screw": "carrier screw x-5 y+40",
+   "step": 3,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 29.5,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J25",
+   "screw": "carrier screw x135 y-40",
+   "step": 3,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 29.5,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J25",
+   "screw": "carrier screw x135 y+40",
+   "step": 3,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 29.5,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J26",
+   "screw": "driver x75 screw -1-1",
+   "step": 4,
+   "from": "-y",
+   "clear_at_fit_mm": 41.2,
+   "blocked_at_fit_by": "drive_board",
+   "ok_at_fit": true,
+   "clear_in_service_mm": 41.2,
+   "blocked_in_service_by": "drive_board",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J26",
+   "screw": "driver x75 screw -1+1",
+   "step": 4,
+   "from": "-y",
+   "clear_at_fit_mm": 56.0,
+   "blocked_at_fit_by": "brain",
+   "ok_at_fit": true,
+   "clear_in_service_mm": 56.0,
+   "blocked_in_service_by": "brain",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J26",
+   "screw": "driver x75 screw +1-1",
+   "step": 4,
+   "from": "-y",
+   "clear_at_fit_mm": 41.2,
+   "blocked_at_fit_by": "drive_board",
+   "ok_at_fit": true,
+   "clear_in_service_mm": 41.2,
+   "blocked_in_service_by": "drive_board",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J26",
+   "screw": "driver x75 screw +1+1",
+   "step": 4,
+   "from": "-y",
+   "clear_at_fit_mm": 40.1,
+   "blocked_at_fit_by": "brain",
+   "ok_at_fit": true,
+   "clear_in_service_mm": 40.1,
+   "blocked_in_service_by": "brain",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J26",
+   "screw": "driver x125 screw -1-1",
+   "step": 4,
+   "from": "-y",
+   "clear_at_fit_mm": 41.2,
+   "blocked_at_fit_by": "drive_board",
+   "ok_at_fit": true,
+   "clear_in_service_mm": 41.2,
+   "blocked_in_service_by": "drive_board",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J26",
+   "screw": "driver x125 screw -1+1",
+   "step": 4,
+   "from": "-y",
+   "clear_at_fit_mm": 40.1,
+   "blocked_at_fit_by": "brain",
+   "ok_at_fit": true,
+   "clear_in_service_mm": 40.1,
+   "blocked_in_service_by": "brain",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J26",
+   "screw": "driver x125 screw +1-1",
+   "step": 4,
+   "from": "-y",
+   "clear_at_fit_mm": 29.4,
+   "blocked_at_fit_by": "standoffs_shelf",
+   "ok_at_fit": true,
+   "clear_in_service_mm": 29.4,
+   "blocked_in_service_by": "standoffs_shelf",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J26",
+   "screw": "driver x125 screw +1+1",
+   "step": 4,
+   "from": "-y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J21",
+   "screw": "hatch thumb screw y+54",
+   "step": 14,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J21",
+   "screw": "hatch thumb screw y-54",
+   "step": 14,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  }
+ ],
+ "checks": {
+  "every_part_in_a_joint": true,
+  "every_part_in_a_step": true,
+  "head_clock_ok": true,
+  "as5600_centring_ok": true,
+  "servo_slot_takes_case_tol": true,
+  "access_ok": true
+ },
+ "all_ok": true
+}

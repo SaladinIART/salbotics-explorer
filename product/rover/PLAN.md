@@ -1957,10 +1957,29 @@ Hand-assembly rules:
   - The assembly order with the tool for each step, and access checked.
   - Left / right parts made unmistakable.
   - The slot lengths from the tolerance each float joint must take up.
+- Owner decisions (grilling, 2026-11-19): 3 mm dowels with the screws only clamping; dowel holes laser-piloted 2.8
+  and match-reamed 3H7 in pairs by hand; on bent parts the second critical seat is reamed after bending through a
+  printed jig; the rocker blocks set in line by an 8 mm rod and pinned on assembly; the servo plate on oversize holes
+  set with a printed centring pin; left / right by offset dowel patterns plus etched part codes.
+- Result:
+  - `cad/rover/datums.py` holds 27 joints (classes FIX-DOWEL / SEAT / ROD / JIG, PIN, FLOAT-JIG, THREAD, FLOAT), the
+    labelled tolerances, the 14-step build order with its tools and the part codes; it writes
+    `out/rover2_datums.json` and the internal page `product/rover/E6_ASSEMBLY_DATUMS.md`.
+  - All 99 part kinds in the CAD belong to a joint and a build step (checked).
+  - Slots (Calculated): dowel clocking slot 3.10 x 3.6; head turn at most 0.24 deg, kingpin shift 0.15 mm (limit 0.5 deg, Design);
+    deck oblong holes 3.4 x 4.8 (two bends + two laser positions); boards and drivers 3.4 x 3.8; servo plate holes 4.3.
+  - AS5600 centring (Calculated, worst case): bogie cap 0.23 mm, balance-bar cap 0.25 mm, against 0.25 mm
+    (Supplier-published, datasheet): the bar cap is at the limit, so its spigot is printed to fit, then checked.
+  - `cad/rover/access_check.py`: a 6 mm x 60 mm key envelope along 87 screw axes against the parts fitted before
+    each step: every screw is reachable at fit (at least 29 mm straight).
+  - In service: rear-arm doubler screws need the front arm off, front-arm doubler screws the bogie, bogie doubler
+    screws the sensor cap, motor face screws the wheel and hub (the 270 deg screw is 8.5 mm from the shaft, under
+    the hub collar). The drive board's screws are under the shelf: wire it before step 3.
+  - CP-E4 cuts the dowel pilots, slots and oblong holes in the CAD and the flat patterns, and etches the codes.
 - Recommended model: opus-5-5 high
 - Token estimate: about 90k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-19)
+- Model used: opus-5-5 medium
 
 ### CP-E4: Every fastener
 - Goal: every bolt, nut, washer, standoff and pin drawn and listed, with the CP-E3 slots cut where joints float.
@@ -2070,7 +2089,7 @@ Hand-assembly rules:
 |---|---|---|---|
 | CP-E1 | Bought parts as their real shapes (done) | opus-5-5 medium | 120k |
 | CP-E2 | Electronics and battery layout (done) | opus-5-5 high | 110k |
-| CP-E3 | Datum and fit plan for hand assembly | opus-5-5 high | 90k |
+| CP-E3 | Datum and fit plan for hand assembly (done) | opus-5-5 high | 90k |
 | CP-E4 | Every fastener (slots where joints float) | sonnet-5-5 high | 100k |
 | CP-E5 | Fits, tolerances and real bends | opus-5-5 medium | 90k |
 | CP-E6 | Wiring | opus-5-5 medium | 110k |

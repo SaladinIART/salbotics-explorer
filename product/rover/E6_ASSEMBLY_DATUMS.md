@@ -1,0 +1,236 @@
+# Explorer 6: datums, fits and build order for hand assembly
+
+Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do not edit by hand.
+
+## Owner decisions
+
+1. Critical joints are located by 3 mm dowel pins; the screws only clamp, in 3.4 mm clearance holes (Design).
+2. Dowel holes are laser-cut 2.8 mm, then each mating pair is clamped and reamed 3H7 together by hand. Parts become matched pairs, etched with their code.
+3. On bent parts the second critical feature is reamed after bending, through a printed jig referenced from the first: the bend error drops out.
+4. The rocker blocks are set in line by an 8 mm ground rod through both, then pinned on assembly.
+5. The steering servo plate sits on oversize holes and is set with a printed centring pin.
+6. Left and right parts carry offset dowel patterns and an etched code.
+
+## Tolerances used
+
+| Item | Value | Label |
+|---|---|---|
+| laser_pos | 0.1 | Assumption: fibre-laser hole position, +/-0.10 mm (typical shop figure; ask the quote shop) |
+| laser_slot_w | 0.05 | Assumption: laser-cut slot width, +/-0.05 mm |
+| bend_pos | 0.25 | Assumption: press-brake bend line position, +/-0.25 mm |
+| bend_ang | 1.0 | Assumption: press-brake bend angle, +/-1 deg |
+| ream_wander | 0.03 | Assumption: hand reamer through a 2.8 mm pilot, +/-0.03 mm position |
+| pcb_hole | 0.1 | Assumption: PCB and module hole position, +/-0.10 mm |
+| servo_case | 0.3 | Assumption: MG996R spline-to-case position, +/-0.30 mm (no maker drawing; measure) |
+| standoff_tilt | 0.1 | Assumption: 20 mm standoff top position from its thread, +/-0.10 mm |
+| as5600_offset | 0.25 | Supplier-published: AS5600 datasheet, magnet axis at most 0.25 mm from the chip centre (6 mm magnet) |
+| kingpin_tilt_max | 0.5 | Design: kingpin tilt from vertical at most 0.5 deg (steering zero, scrub) |
+
+## Joints
+
+| Id | Class | Parts | Datum | Why |
+|---|---|---|---|---|
+| J01 | FIX-ROD | rocker_block, wall_doubler, tray | 8 mm ground rod through both block bores across the body; then 2 dowels per block drilled 2.8 and reamed 3H7 through block, wall and doubler (pinned on assembly) | Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg. |
+| J02 | FIX-SEAT | rocker_shaft, rocker_block | 8H7 bore reamed in the block (with the rod in place of the shaft), shaft h6, held by its nut | The rocker axis is the shaft axis. |
+| J03 | FIX-SEAT | bearing_rocker_a, bearing_rocker_b, rocker, rocker_doubler | Arm and doubler clamped, the 16 mm seat reamed through both (16H7): the seat is the round datum; one dowel in a clocking slot sets the doubler's turn | The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side. |
+| J04 | FIX-SEAT | front_arm, front_doubler, bearing_front_a, bearing_front_b | As J03: seat co-reamed through the front arm and its doubler, 1 clocking dowel | The knee turns on these bearings. |
+| J05 | FIX-SEAT | bogie, bogie_doubler, bearing_bogie_a, bearing_bogie_b ... | Seat co-reamed through bogie and doubler (1 clocking dowel); the bogie bolt's shank in an 8H7 hole in the front arm, clamped by its nut (a ground-shank shoulder bolt, CP-E4) | Keeps the middle and front wheels parallel to the rear one. |
+| J06 | FIX-DOWEL | head_R, rocker | Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair | Puts the rear kingpin where the steering geometry expects it. |
+| J07 | FIX-DOWEL | head_M, head_F, bogie | As J06, on the bogie | Middle and front kingpin positions. |
+| J08 | FIX-JIG | head_doubler_R, head_doubler_M, head_doubler_F, bearing_head_a_R ... | After bending, the head is dowelled to its arm and the kingpin seat (laser-cut 0.5 under) is reamed 16H7 through head and doubler together, through a printed square jig that sits on the arm | A vertical kingpin through the tyre centre. The bend can be 1 deg out; reaming after it removes that. |
+| J09 | FIX-JIG | knuckle_R, knuckle_M, knuckle_F, kingpin_R ... | After bending, the knuckle's kingpin bore (laser 0.5 under) is reamed 8H7 square to the motor face, through a printed jig that plugs the 12 mm boss hole | Same bend error as the head, here between the kingpin and the wheel axle: camber. |
+| J10 | FIX-SEAT | motor_R, motor_M, motor_F, motor_shaft_R ... | The motor's 12 mm boss in a 12H8 hole in the knuckle drop plate; 6 M3 in 3.4; cable exit up and inboard (etched arrow) | Wheel toe and camber: a skewed wheel scrubs and fights the others. |
+| J11 | PIN | hub_R, hub_M, hub_F, motor_shaft_R ... | D-shaft and set screw | The hub is located by the shaft. |
+| J12 | PIN | wheel_R, wheel_M, wheel_F, hub_R ... | 12 mm hex in the wheel's socket, one retaining screw | Self-locating. |
+| J13 | FLOAT-JIG | servo_plate_R, servo_plate_F, standoffs_R, standoffs_F ... | Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; a printed centring pin fills the spline and the kingpin top while the plate screws are tightened, then comes out | Spline and kingpin coaxial, or the servo is side-loaded and binds. |
+| J14 | PIN | actuator, actuator_rod, pin_knee_rear, pin_knee_front ... | M4 pins through the actuator eyes (4.25, Supplier-published) and 4.2 holes in the arms | The eyes have their own play; the geometry needs only the hole positions (laser). |
+| J15 | PIN | damper, damper_rod, pin_damper_top, pin_damper_bottom | M4 pins through the damper eyes | As J14. |
+| J16 | THREAD | horn_ball, bar_ball, link, diff_bar | The ball links are set by their thread length: both rockers level, then lock the nuts | The links take up every error in the balance bar. |
+| J17 | FLOAT | diff_bracket, deck | Oblong holes; the links take up its position | No geometry depends on it. |
+| J18 | FIX-SEAT | sensor_cap_bogie, bogie_doubler | The printed cap's skirt fits the 40 mm doubler disc (laser edge), so the AS5600 is centred on the bogie axis; the magnet sits in a printed cup on the bolt end | The AS5600 needs the magnet within 0.25 mm of its centre (Supplier-published). |
+| J19 | FIX-SEAT | sensor_cap_diff, diff_bar | The cap's spigot fits the bar's pivot hole, so the board is centred on the fixed bolt and its magnet | As J18. |
+| J20 | FLOAT | deck, tray | Deck screws on the tray lips in oblong holes, long across the robot | No geometry depends on it; the lips and walls are bent. |
+| J21 | FIX-DOWEL | deck_hatch, hatch_posts, deck | Round hole (+y) and slot (-y) for the two thumb screws; posts float | Goes back the same way. |
+| J22 | FIX-DOWEL | battery_tray, pin_tray, tray | Two 3 mm floor dowels, round hole at x -150 and slot at x -53 in the tray (CP-E2) | The tray lifts out and must drop back clear of the walls. |
+| J23 | FLOAT | motor_pack, control_pack, tray_handle, battery_tray | Holders strapped in the tray; the handle on 4 screws in oblong holes | Must only not touch. |
+| J24 | FLOAT | drive_board, standoffs_drive, tray | Standoffs in oblong floor holes (long in x); the board on round holes | Must only not touch. |
+| J25 | FLOAT | elec_shelf, standoffs_shelf, standoffs_brain, brain | Shelf legs in oblong floor holes; the carrier's standoffs in oblong shelf holes | Must only not touch. |
+| J26 | FLOAT | mdd3a_1, mdd3a_2, mdd3a_3, mdd3a_4 ... | Standoffs in oblong wall holes (long in x) | Must only not touch. |
+| J27 | FLOAT | bec, switch_motor, switch_control | BEC on 2 screws in oblong holes; switches snap into cut-outs 0.3 over | Must only not touch. |
+
+## Dowel and slot sizes (Calculated)
+
+Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
+
+| Joint | Dowel spacing mm | Slot mm | Clock play mm | Turn deg | Kingpin shift mm |
+|---|---|---|---|---|---|
+| J06 | 36.0 | 3.10 x 3.6 | 0.15 | 0.239 | 0.146 |
+| J07 | 36.0 | 3.10 x 3.6 | 0.15 | 0.239 | 0.125 |
+
+## Oblong holes for float joints (Calculated: clearance + 2 x worst-case mismatch)
+
+| Joint | Width mm | Length mm | Takes up mm | From |
+|---|---|---|---|---|
+| J13 | 3.2 | 4.3 | 0.53 | servo_case + standoff_tilt + ream_wander + laser_pos |
+| J17 | 3.4 | 3.8 | 0.2 | laser_pos + laser_pos |
+| J20 | 3.4 | 4.8 | 0.7 | bend_pos + bend_pos + laser_pos + laser_pos |
+| J23 | 3.4 | 3.8 | 0.2 | laser_pos + laser_pos |
+| J24 | 3.4 | 3.8 | 0.2 | pcb_hole + laser_pos |
+| J25 | 3.4 | 3.8 | 0.2 | pcb_hole + laser_pos |
+| J26 | 3.4 | 3.8 | 0.2 | pcb_hole + laser_pos |
+| J27 | 3.4 | 3.8 | 0.2 | pcb_hole + laser_pos |
+
+## Angle-sensor centring (Calculated, worst case)
+
+| Joint | Offset mm | Allowed mm (Supplier-published) | Result |
+|---|---|---|---|
+| J18 | 0.23 | 0.25 | OK |
+| J19 | 0.25 | 0.25 | OK |
+
+## Build order
+
+| Step | What | Tools |
+|---|---|---|
+| 1 | Body: rocker blocks set by the rod, pinned, shafts in | 8 mm rod, 2.8 drill, 3H7 and 8H7 reamers, 2.5 mm key, 13 mm spanner |
+| 2 | Floor: tray dowels, drive board, servo supply; wire the drive board now | Small hammer, 5.5 mm nut driver, PH2 |
+| 3 | Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors) | 5.5 mm nut driver, PH2 |
+| 4 | Motor drivers on the walls, switches in the rear wall | 5.5 mm nut driver, PH1 |
+| 5 | Deck, differential bracket, hatch posts | 2.5 mm key, 5.5 mm spanner |
+| 6 | Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig | 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner |
+| 7 | Balance bar and links, set level | 5.5 mm spanner, gauge block, 1.5 mm key |
+| 8 | Front arms and knee actuators | 16H7 and 8H7 reamers, 3 mm key, 7 and 13 mm spanners |
+| 9 | Bogies, their heads (jig-reamed), dampers, bogie angle sensor | 16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner |
+| 10 | Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin | 8H7 and 12H8 reamers, printed jig, 2.5 mm key, 13 mm spanner |
+| 11 | Hubs | 1.5 mm key |
+| 12 | Steering: standoffs, servo plate and servo, set with the centring pin | Printed centring pin, 2.5 mm key, PH2 |
+| 13 | Wheels | 2.5 mm key |
+| 14 | Batteries: tray in on its dowels, hatch on | Thumb screws |
+
+## Screw access (Calculated by access_check.py from the CAD)
+
+A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, against every part already fitted at that step (at fit) and against the finished robot (in service).
+
+| Joint | Screw | Step | Clear at fit mm | Blocked by | Clear in service mm | Blocked by |
+|---|---|---|---|---|---|---|
+| J01 | block screw x-13 z-13 | 1 | 60.0 | - | 35.0 | standoffs_shelf |
+| J01 | block screw x-13 z+13 | 1 | 60.0 | - | 60.0 | - |
+| J01 | block screw x+13 z-13 | 1 | 60.0 | - | 44.5 | drive_board |
+| J01 | block screw x+13 z+13 | 1 | 60.0 | - | 60.0 | - |
+| J03 | doubler screw 200 deg | 6 | 60.0 | - | 2.7 | front_arm_L |
+| J03 | doubler screw 270 deg | 6 | 60.0 | - | 2.7 | front_arm_L |
+| J03 | doubler screw 340 deg | 6 | 60.0 | - | 2.7 | front_arm_L |
+| J04 | doubler screw 60 deg | 8 | 60.0 | - | 60.0 | - |
+| J04 | doubler screw 180 deg | 8 | 60.0 | - | 27.7 | head_M_L |
+| J04 | doubler screw 300 deg | 8 | 60.0 | - | 23.7 | bogie_L |
+| J05 | doubler screw 30 deg | 9 | 60.0 | - | 0.2 | sensor_cap_bogie_L |
+| J05 | doubler screw 150 deg | 9 | 60.0 | - | 0.0 | sensor_cap_bogie_L |
+| J05 | doubler screw 270 deg | 9 | 60.0 | - | 60.0 | - |
+| J06 | head R screw x-12 | 6 | 60.0 | - | 60.0 | - |
+| J06 | head R screw x+12 | 6 | 60.0 | - | 60.0 | - |
+| J07 | head M screw x-12 | 9 | 60.0 | - | 60.0 | - |
+| J07 | head M screw x+12 | 9 | 60.0 | - | 60.0 | - |
+| J07 | head F screw x-12 | 9 | 60.0 | - | 52.6 | servo_plate_F_L |
+| J07 | head F screw x+12 | 9 | 60.0 | - | 52.6 | servo_plate_F_L |
+| J10 | motor R face screw 30 deg | 10 | 60.0 | - | 4.7 | wheel_R_L |
+| J10 | motor R face screw 90 deg | 10 | 60.0 | - | 4.7 | wheel_R_L |
+| J10 | motor R face screw 150 deg | 10 | 60.0 | - | 4.7 | wheel_R_L |
+| J10 | motor R face screw 210 deg | 10 | 60.0 | - | 4.7 | wheel_R_L |
+| J10 | motor R face screw 270 deg | 10 | 60.0 | - | 2.1 | hub_R_L |
+| J10 | motor R face screw 330 deg | 10 | 60.0 | - | 4.7 | wheel_R_L |
+| J10 | motor M face screw 30 deg | 10 | 60.0 | - | 4.7 | wheel_M_L |
+| J10 | motor M face screw 90 deg | 10 | 60.0 | - | 4.7 | wheel_M_L |
+| J10 | motor M face screw 150 deg | 10 | 60.0 | - | 4.7 | wheel_M_L |
+| J10 | motor M face screw 210 deg | 10 | 60.0 | - | 4.7 | wheel_M_L |
+| J10 | motor M face screw 270 deg | 10 | 60.0 | - | 2.1 | hub_M_L |
+| J10 | motor M face screw 330 deg | 10 | 60.0 | - | 4.7 | wheel_M_L |
+| J10 | motor F face screw 30 deg | 10 | 60.0 | - | 4.7 | wheel_F_L |
+| J10 | motor F face screw 90 deg | 10 | 60.0 | - | 4.7 | wheel_F_L |
+| J10 | motor F face screw 150 deg | 10 | 60.0 | - | 4.7 | wheel_F_L |
+| J10 | motor F face screw 210 deg | 10 | 60.0 | - | 4.7 | wheel_F_L |
+| J10 | motor F face screw 270 deg | 10 | 60.0 | - | 2.1 | hub_F_L |
+| J10 | motor F face screw 330 deg | 10 | 60.0 | - | 4.7 | wheel_F_L |
+| J13 | servo plate R screw x-18 y-16 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo plate R screw x-18 y+16 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo plate R screw x+18 y-16 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo plate R screw x+18 y+16 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo R ear screw x-24.8 y-5 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo R ear screw x-24.8 y+5 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo R ear screw x+24.8 y-5 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo R ear screw x+24.8 y+5 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo plate F screw x-18 y-16 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo plate F screw x-18 y+16 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo plate F screw x+18 y-16 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo plate F screw x+18 y+16 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo F ear screw x-24.8 y-5 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo F ear screw x-24.8 y+5 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo F ear screw x+24.8 y-5 | 12 | 60.0 | - | 60.0 | - |
+| J13 | servo F ear screw x+24.8 y+5 | 12 | 60.0 | - | 60.0 | - |
+| J14 | rear knee pin | 8 | 60.0 | - | 60.0 | - |
+| J14 | front knee pin | 8 | 60.0 | - | 60.0 | - |
+| J15 | damper top pin | 9 | 60.0 | - | 60.0 | - |
+| J20 | deck screw x-149 | 5 | 60.0 | - | 60.0 | - |
+| J20 | deck screw x-87 | 5 | 60.0 | - | 60.0 | - |
+| J20 | deck screw x-26 | 5 | 60.0 | - | 60.0 | - |
+| J20 | deck screw x36 | 5 | 60.0 | - | 60.0 | - |
+| J20 | deck screw x97 | 5 | 60.0 | - | 60.0 | - |
+| J20 | deck screw x159 | 5 | 60.0 | - | 60.0 | - |
+| J24 | drive board screw x-15 y-40 | 2 | 60.0 | - | 25.1 | elec_shelf |
+| J24 | drive board screw x-15 y+40 | 2 | 60.0 | - | 25.1 | elec_shelf |
+| J24 | drive board screw x145 y-40 | 2 | 60.0 | - | 25.1 | elec_shelf |
+| J24 | drive board screw x145 y+40 | 2 | 60.0 | - | 25.1 | elec_shelf |
+| J25 | shelf screw x-8 y-60 | 3 | 60.0 | - | 41.1 | deck |
+| J25 | shelf screw x-8 y+60 | 3 | 60.0 | - | 41.1 | deck |
+| J25 | shelf screw x138 y-60 | 3 | 60.0 | - | 41.1 | deck |
+| J25 | shelf screw x138 y+60 | 3 | 60.0 | - | 41.1 | deck |
+| J25 | carrier screw x-5 y-40 | 3 | 60.0 | - | 29.5 | deck |
+| J25 | carrier screw x-5 y+40 | 3 | 60.0 | - | 29.5 | deck |
+| J25 | carrier screw x135 y-40 | 3 | 60.0 | - | 29.5 | deck |
+| J25 | carrier screw x135 y+40 | 3 | 60.0 | - | 29.5 | deck |
+| J26 | driver x75 screw -1-1 | 4 | 41.2 | drive_board | 41.2 | drive_board |
+| J26 | driver x75 screw -1+1 | 4 | 56.0 | brain | 56.0 | brain |
+| J26 | driver x75 screw +1-1 | 4 | 41.2 | drive_board | 41.2 | drive_board |
+| J26 | driver x75 screw +1+1 | 4 | 40.1 | brain | 40.1 | brain |
+| J26 | driver x125 screw -1-1 | 4 | 41.2 | drive_board | 41.2 | drive_board |
+| J26 | driver x125 screw -1+1 | 4 | 40.1 | brain | 40.1 | brain |
+| J26 | driver x125 screw +1-1 | 4 | 29.4 | standoffs_shelf | 29.4 | standoffs_shelf |
+| J26 | driver x125 screw +1+1 | 4 | 60.0 | - | 60.0 | - |
+| J21 | hatch thumb screw y+54 | 14 | 60.0 | - | 60.0 | - |
+| J21 | hatch thumb screw y-54 | 14 | 60.0 | - | 60.0 | - |
+
+## Service: what comes off first (Calculated from the access check)
+
+| Joint | Remove first |
+|---|---|
+| J03 | front_arm |
+| J04 | bogie |
+| J05 | sensor_cap_bogie |
+| J10 | hub_F |
+| J10 | hub_M |
+| J10 | hub_R |
+| J10 | wheel_F |
+| J10 | wheel_M |
+| J10 | wheel_R |
+
+## Left / right part codes
+
+| Code | Part | How it cannot go on wrong |
+|---|---|---|
+| E6-BLK-L / -R | Rocker bearing block | dowels pinned on assembly, so each block is side-matched |
+| E6-RA-L / -R | Rear arm | head dowels offset 4 mm in x on the right part |
+| E6-FA-L / -R | Front arm | doubler clock dowel at 60 deg (left) / 120 deg (right) |
+| E6-BG-L / -R | Bogie | head dowels offset 4 mm in x on the right part |
+| E6-HD-R / -M / -F-L / -R | Corner heads | dowels follow their arm; the bend direction differs left and right |
+| E6-KN-L / -R | Knuckles | cable arrow etched on the outer face; same part left and right, turned over |
+| E6-DB-L / -R | Doublers | clock dowel follows its arm |
+| E6-SP-L / -R | Servo plate | mirror part: the servo body points to the robot's centre |
+
+## Checks
+
+| Check | Result |
+|---|---|
+| every_part_in_a_joint | OK |
+| every_part_in_a_step | OK |
+| head_clock_ok | OK |
+| as5600_centring_ok | OK |
+| servo_slot_takes_case_tol | OK |
+| access_ok | OK |

@@ -1,0 +1,379 @@
+"""Explorer 6 datum and fit plan for hand assembly (CP-E3): every joint classed fix or float, the slot sizes from the
+tolerance each joint must take up, the build order with its tools, and the left / right part codes.
+
+Plain Python (no FreeCAD). `python cad/rover/datums.py` checks that every part in out/rover2_parts_map.json belongs to a
+joint and a build step, reads out/rover2_access.json (from access_check.py, FreeCAD) and writes
+out/rover2_datums.json and product/rover/E6_ASSEMBLY_DATUMS.md (an internal design page).
+
+Owner decisions (CP-E3 grilling, 2026-11-19):
+  1. Critical joints are located by 3 mm dowel pins (ISO 8734); the screws only clamp, in clearance holes.
+  2. Dowel holes: the laser cuts a 2.8 mm pilot; each pair of mating plates is clamped and reamed together, 3H7, by
+     hand. The parts become matched pairs, marked.
+  3. Bent parts: the second critical feature is reamed after bending, through a printed square jig referenced from the
+     first (the kingpin seat in the corner head from the dowelled arm; the kingpin bore in the knuckle from the motor
+     face), so the press-brake angle error drops out.
+  4. The two rocker blocks are set in line by an 8 mm ground rod through both, then drilled and reamed for their dowels
+     through the side wall (pinned on assembly).
+  5. Steering servo: slotted servo-plate holes plus a printed centring pin over the spline and the kingpin top.
+  6. Left / right: the dowel pattern is offset between the left and right parts, plus a laser-etched part code.
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "out"
+ROOT = HERE.parents[1]
+DOC = ROOT / "product" / "rover" / "E6_ASSEMBLY_DATUMS.md"
+
+# ---------------------------------------------------------------- tolerances (each labelled)
+TOL = {
+    "laser_pos": (0.10, "Assumption: fibre-laser hole position, +/-0.10 mm (typical shop figure; ask the quote shop)"),
+    "laser_slot_w": (0.05, "Assumption: laser-cut slot width, +/-0.05 mm"),
+    "bend_pos": (0.25, "Assumption: press-brake bend line position, +/-0.25 mm"),
+    "bend_ang": (1.0, "Assumption: press-brake bend angle, +/-1 deg"),
+    "ream_wander": (0.03, "Assumption: hand reamer through a 2.8 mm pilot, +/-0.03 mm position"),
+    "pcb_hole": (0.10, "Assumption: PCB and module hole position, +/-0.10 mm"),
+    "servo_case": (0.30, "Assumption: MG996R spline-to-case position, +/-0.30 mm (no maker drawing; measure)"),
+    "standoff_tilt": (0.10, "Assumption: 20 mm standoff top position from its thread, +/-0.10 mm"),
+    "as5600_offset": (0.25, "Supplier-published: AS5600 datasheet, magnet axis at most 0.25 mm from the chip centre "
+                            "(6 mm magnet)"),
+    "kingpin_tilt_max": (0.5, "Design: kingpin tilt from vertical at most 0.5 deg (steering zero, scrub)"),
+}
+T = {k: v[0] for k, v in TOL.items()}
+
+DOWEL_D = 3.0          # Design (owner decision 1): ISO 8734 3 x 10 / 3 x 12, m6
+DOWEL_PILOT = 2.8      # Design (owner decision 2): laser pilot, reamed 3H7
+CLAMP_HOLE_M3 = 3.4    # Design: ISO 273 medium, so the clamp screws never fight the dowels
+CLAMP_HOLE_M4 = 4.5    # Design: ISO 273 medium
+SLOT_W = DOWEL_D + 2 * T["laser_slot_w"]          # Design: the clocking slot, laser-cut to width 3.10 (3.05..3.15)
+
+
+def up01(v):
+    return math.ceil(round(v * 10, 6)) / 10
+
+
+def oblong(d_clear, contributors):
+    """Oblong-hole length for a float joint: the clearance hole plus twice the worst-case mismatch it must take up."""
+    e = sum(T[c] for c in contributors)
+    return {"width_mm": d_clear, "length_mm": up01(d_clear + 2 * e), "takes_up_mm": round(e, 3),
+            "from": contributors}
+
+
+def dowel_pair(spacing, lever):
+    """A dowelled joint (round dowel + clocking slot, match-reamed): the clocking play and what it does at `lever` mm
+    from the round dowel (the feature that matters, e.g. the kingpin seat)."""
+    play = (SLOT_W + T["laser_slot_w"]) - DOWEL_D                  # widest slot on the smallest dowel (m6 is +0.002)
+    ang = math.degrees(play / spacing)
+    return {"spacing_mm": spacing, "slot_mm": f"{SLOT_W:.2f} x {up01(DOWEL_D + 2 * (2 * T['laser_pos'] + 2 * T['ream_wander'])):.1f}",
+            "clock_play_mm": round(play, 3), "clock_deg": round(ang, 3),
+            "shift_at_feature_mm": round(math.radians(ang) * lever, 3), "lever_mm": lever}
+
+
+# ---------------------------------------------------------------- the joints
+# id, parts (base names, both sides), class, datum, why, sizes.  Classes:
+#   FIX-DOWEL  round dowel + clocking slot, match-reamed pair, screws clamp in 3.4 holes
+#   FIX-SEAT   a reamed seat (bearing H7, fitted boss): the seat is the round datum; a dowel clocks it if it must
+#   FIX-ROD    set by the alignment rod, then pinned on assembly
+#   FIX-JIG    finished after bending through a printed jig
+#   PIN        a pin or bolt through eyes: normal clearance, no datum needed
+#   FLOAT-JIG  oversize / slotted holes, set by a jig, then tightened
+#   THREAD     set by a thread length
+#   FLOAT      oblong holes; only must not touch anything
+JOINTS = [
+    {"id": "J01", "parts": ["rocker_block", "wall_doubler", "tray"], "class": "FIX-ROD",
+     "datum": "8 mm ground rod through both block bores across the body; then 2 dowels per block drilled 2.8 and "
+              "reamed 3H7 through block, wall and doubler (pinned on assembly)",
+     "why": "Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg.",
+     "holes": "4 x M3 in 3.4 (block tapped M3); block 2 dowels at x -19 / +19 (left) or -15 / +23 (right), z 195",
+     "tool": "8 mm silver-steel rod 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"},
+    {"id": "J02", "parts": ["rocker_shaft", "rocker_block"], "class": "FIX-SEAT",
+     "datum": "8H7 bore reamed in the block (with the rod in place of the shaft), shaft h6, held by its nut",
+     "why": "The rocker axis is the shaft axis.", "holes": "8H7 bore (CP-E5 sets the fit)",
+     "tool": "8H7 reamer, 13 mm spanner"},
+    {"id": "J03", "parts": ["bearing_rocker_a", "bearing_rocker_b", "rocker", "rocker_doubler"], "class": "FIX-SEAT",
+     "datum": "Arm and doubler clamped, the 16 mm seat reamed through both (16H7): the seat is the round datum; one dowel "
+              "in a clocking slot sets the doubler's turn",
+     "why": "The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side.",
+     "holes": "16H7 seat through both; 3 x M3 in 3.4; 1 dowel + slot", "tool": "16H7 reamer (or a shop), 2.5 mm key"},
+    {"id": "J04", "parts": ["front_arm", "front_doubler", "bearing_front_a", "bearing_front_b"], "class": "FIX-SEAT",
+     "datum": "As J03: seat co-reamed through the front arm and its doubler, 1 clocking dowel",
+     "why": "The knee turns on these bearings.", "holes": "16H7 seat; 3 x M3 in 3.4; 1 dowel + slot",
+     "tool": "16H7 reamer, 2.5 mm key"},
+    {"id": "J05", "parts": ["bogie", "bogie_doubler", "bearing_bogie_a", "bearing_bogie_b", "bogie_bolt"],
+     "class": "FIX-SEAT",
+     "datum": "Seat co-reamed through bogie and doubler (1 clocking dowel); the bogie bolt's shank in an 8H7 hole in the "
+              "front arm, clamped by its nut (a ground-shank shoulder bolt, CP-E4)",
+     "why": "Keeps the middle and front wheels parallel to the rear one.",
+     "holes": "16H7 seat; 8H7 in the front arm; 3 x M3 in 3.4", "tool": "16H7 and 8H7 reamers, 13 mm spanner"},
+    {"id": "J06", "parts": ["head_R", "rocker"], "class": "FIX-DOWEL",
+     "datum": "Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair",
+     "why": "Puts the rear kingpin where the steering geometry expects it.",
+     "holes": "2 x M3 in 3.4 at x +/-12; dowels at x -18 / +18 (left), -14 / +22 (right)", "pair": dowel_pair(36.0, 35.0),
+     "tool": "3H7 reamer, 2.5 mm key"},
+    {"id": "J07", "parts": ["head_M", "head_F", "bogie"], "class": "FIX-DOWEL",
+     "datum": "As J06, on the bogie", "why": "Middle and front kingpin positions.",
+     "holes": "2 x M3 in 3.4; dowels at x -18 / +18 (left), -14 / +22 (right)", "pair": dowel_pair(36.0, 30.0),
+     "tool": "3H7 reamer, 2.5 mm key"},
+    {"id": "J08", "parts": ["head_doubler_R", "head_doubler_M", "head_doubler_F", "bearing_head_a_R", "bearing_head_b_R",
+                            "bearing_head_a_M", "bearing_head_b_M", "bearing_head_a_F", "bearing_head_b_F",
+                            "head_R", "head_M", "head_F"], "class": "FIX-JIG",
+     "datum": "After bending, the head is dowelled to its arm and the kingpin seat (laser-cut 0.5 under) is reamed 16H7 "
+              "through head and doubler together, through a printed square jig that sits on the arm",
+     "why": "A vertical kingpin through the tyre centre. The bend can be 1 deg out; reaming after it removes that.",
+     "holes": "16H7 seat through head and doubler; 4 x M3 standoff holes and 2 lock holes co-drilled",
+     "tool": "Printed square jig, 16H7 reamer, drill press or hand drill in the jig"},
+    {"id": "J09", "parts": ["knuckle_R", "knuckle_M", "knuckle_F", "kingpin_R", "kingpin_M", "kingpin_F",
+                            "kingpin_nut_R", "kingpin_nut_M", "kingpin_nut_F"], "class": "FIX-JIG",
+     "datum": "After bending, the knuckle's kingpin bore (laser 0.5 under) is reamed 8H7 square to the motor face, "
+              "through a printed jig that plugs the 12 mm boss hole",
+     "why": "Same bend error as the head, here between the kingpin and the wheel axle: camber.",
+     "holes": "8H7 kingpin bore; 2 lock holes", "tool": "Printed jig, 8H7 reamer, 13 mm spanner"},
+    {"id": "J10", "parts": ["motor_R", "motor_M", "motor_F", "motor_shaft_R", "motor_shaft_M", "motor_shaft_F",
+                            "knuckle_R", "knuckle_M", "knuckle_F"], "class": "FIX-SEAT",
+     "datum": "The motor's 12 mm boss in a 12H8 hole in the knuckle drop plate; 6 M3 in 3.4; cable exit up and inboard "
+              "(etched arrow)",
+     "why": "Wheel toe and camber: a skewed wheel scrubs and fights the others.",
+     "holes": "12H8 (laser 11.5, reamed); 6 x M3 in 3.4 on the 31 mm circle", "tool": "12H8 reamer, 2.5 mm key"},
+    {"id": "J11", "parts": ["hub_R", "hub_M", "hub_F", "motor_shaft_R", "motor_shaft_M", "motor_shaft_F"],
+     "class": "PIN", "datum": "D-shaft and set screw", "why": "The hub is located by the shaft.",
+     "holes": "Supplier hub", "tool": "1.5 mm hex key"},
+    {"id": "J12", "parts": ["wheel_R", "wheel_M", "wheel_F", "hub_R", "hub_M", "hub_F"], "class": "PIN",
+     "datum": "12 mm hex in the wheel's socket, one retaining screw", "why": "Self-locating.", "holes": "Supplier",
+     "tool": "2.5 mm hex key"},
+    {"id": "J13", "parts": ["servo_plate_R", "servo_plate_F", "standoffs_R", "standoffs_F", "servo_R", "servo_F",
+                            "horn_R", "horn_F"], "class": "FLOAT-JIG",
+     "datum": "Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; a printed centring "
+              "pin fills the spline and the kingpin top while the plate screws are tightened, then comes out",
+     "why": "Spline and kingpin coaxial, or the servo is side-loaded and binds.",
+     "holes": "servo-plate holes (oblong, below); servo ears 4.5 (Supplier)",
+     "oblong": oblong(3.2, ["servo_case", "standoff_tilt", "ream_wander", "laser_pos"]),
+     "tool": "Printed centring pin, 2.5 mm key, PH2 for the servo ears"},
+    {"id": "J14", "parts": ["actuator", "actuator_rod", "pin_knee_rear", "pin_knee_front", "spacer_knee_rear"],
+     "class": "PIN", "datum": "M4 pins through the actuator eyes (4.25, Supplier-published) and 4.2 holes in the arms",
+     "why": "The eyes have their own play; the geometry needs only the hole positions (laser).",
+     "holes": "4.2 (laser)", "tool": "3 mm hex key, 7 mm spanner"},
+    {"id": "J15", "parts": ["damper", "damper_rod", "pin_damper_top", "pin_damper_bottom"], "class": "PIN",
+     "datum": "M4 pins through the damper eyes", "why": "As J14.", "holes": "4.2 (laser)",
+     "tool": "3 mm hex key, 7 mm spanner"},
+    {"id": "J16", "parts": ["horn_ball", "bar_ball", "link", "diff_bar"], "class": "THREAD",
+     "datum": "The ball links are set by their thread length: both rockers level, then lock the nuts",
+     "why": "The links take up every error in the balance bar.", "holes": "M3 studs", "tool": "5.5 mm spanner, gauge block"},
+    {"id": "J17", "parts": ["diff_bracket", "deck"], "class": "FLOAT",
+     "datum": "Oblong holes; the links take up its position", "why": "No geometry depends on it.",
+     "oblong": oblong(3.4, ["laser_pos", "laser_pos"]), "holes": "4 x M3", "tool": "2.5 mm key, 5.5 mm spanner"},
+    {"id": "J18", "parts": ["sensor_cap_bogie", "bogie_doubler"], "class": "FIX-SEAT",
+     "datum": "The printed cap's skirt fits the 40 mm doubler disc (laser edge), so the AS5600 is centred on the bogie "
+              "axis; the magnet sits in a printed cup on the bolt end",
+     "why": f"The AS5600 needs the magnet within {T['as5600_offset']} mm of its centre (Supplier-published).",
+     "holes": "Skirt 40.2 bore, 2 x M2 screws", "tool": "1.5 mm hex key",
+     "budget": {"laser_edge": T["laser_pos"], "skirt_print": 0.1, "seat": T["ream_wander"]}},
+    {"id": "J19", "parts": ["sensor_cap_diff", "diff_bar"], "class": "FIX-SEAT",
+     "datum": "The cap's spigot fits the bar's pivot hole, so the board is centred on the fixed bolt and its magnet",
+     "why": "As J18.", "holes": "Spigot in the bar's 4.2 hole", "tool": "1.5 mm hex key",
+     "budget": {"laser_hole": T["laser_pos"], "spigot_print": 0.1, "bolt_clear": 0.05}},
+    {"id": "J20", "parts": ["deck", "tray"], "class": "FLOAT",
+     "datum": "Deck screws on the tray lips in oblong holes, long across the robot",
+     "why": "No geometry depends on it; the lips and walls are bent.", "holes": "12 x M3 (rivnuts in the lips)",
+     "oblong": oblong(3.4, ["bend_pos", "bend_pos", "laser_pos", "laser_pos"]), "tool": "2.5 mm key"},
+    {"id": "J21", "parts": ["deck_hatch", "hatch_posts", "deck"], "class": "FIX-DOWEL",
+     "datum": "Round hole (+y) and slot (-y) for the two thumb screws; posts float", "why": "Goes back the same way.",
+     "holes": "4.4 round + 4.4 x 6.4 slot (CP-E2)", "tool": "Thumb screws, no tool"},
+    {"id": "J22", "parts": ["battery_tray", "pin_tray", "tray"], "class": "FIX-DOWEL",
+     "datum": "Two 3 mm floor dowels, round hole at x -150 and slot at x -53 in the tray (CP-E2)",
+     "why": "The tray lifts out and must drop back clear of the walls.", "holes": "3.4 round, 3.4 x 5.4 slot",
+     "tool": "None"},
+    {"id": "J23", "parts": ["motor_pack", "control_pack", "tray_handle", "battery_tray"], "class": "FLOAT",
+     "datum": "Holders strapped in the tray; the handle on 4 screws in oblong holes", "why": "Must only not touch.",
+     "oblong": oblong(3.4, ["laser_pos", "laser_pos"]), "holes": "M3", "tool": "PH2"},
+    {"id": "J24", "parts": ["drive_board", "standoffs_drive", "tray"], "class": "FLOAT",
+     "datum": "Standoffs in oblong floor holes (long in x); the board on round holes", "why": "Must only not touch.",
+     "oblong": oblong(3.4, ["pcb_hole", "laser_pos"]), "holes": "4 x M3", "tool": "5.5 mm nut driver, PH2"},
+    {"id": "J25", "parts": ["elec_shelf", "standoffs_shelf", "standoffs_brain", "brain"], "class": "FLOAT",
+     "datum": "Shelf legs in oblong floor holes; the carrier's standoffs in oblong shelf holes",
+     "why": "Must only not touch.", "oblong": oblong(3.4, ["pcb_hole", "laser_pos"]), "holes": "8 x M3",
+     "tool": "5.5 mm nut driver, PH2"},
+    {"id": "J26", "parts": [f"mdd3a_{i}" for i in range(1, 5)] + [f"standoffs_mdd3a_{i}" for i in range(1, 5)],
+     "class": "FLOAT", "datum": "Standoffs in oblong wall holes (long in x)", "why": "Must only not touch.",
+     "oblong": oblong(3.4, ["pcb_hole", "laser_pos"]), "holes": "16 x M3", "tool": "5.5 mm nut driver, PH1"},
+    {"id": "J27", "parts": ["bec", "switch_motor", "switch_control"], "class": "FLOAT",
+     "datum": "BEC on 2 screws in oblong holes; switches snap into cut-outs 0.3 over", "why": "Must only not touch.",
+     "oblong": oblong(3.4, ["pcb_hole", "laser_pos"]), "holes": "2 x M3; 2 cut-outs", "tool": "PH1"},
+]
+
+# ---------------------------------------------------------------- build order (each part's step; tools; notes)
+STEPS = [
+    (1, "Body: rocker blocks set by the rod, pinned, shafts in",
+     ["tray", "wall_doubler", "rocker_block", "rocker_shaft"],
+     "8 mm rod, 2.8 drill, 3H7 and 8H7 reamers, 2.5 mm key, 13 mm spanner"),
+    (2, "Floor: tray dowels, drive board, servo supply; wire the drive board now",
+     ["pin_tray", "standoffs_drive", "drive_board", "bec"], "Small hammer, 5.5 mm nut driver, PH2"),
+    (3, "Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors)",
+     ["standoffs_shelf", "elec_shelf", "standoffs_brain", "brain"], "5.5 mm nut driver, PH2"),
+    (4, "Motor drivers on the walls, switches in the rear wall",
+     ["standoffs_mdd3a_1", "standoffs_mdd3a_2", "standoffs_mdd3a_3", "standoffs_mdd3a_4",
+      "mdd3a_1", "mdd3a_2", "mdd3a_3", "mdd3a_4", "switch_motor", "switch_control"], "5.5 mm nut driver, PH1"),
+    (5, "Deck, differential bracket, hatch posts", ["deck", "diff_bracket", "hatch_posts"], "2.5 mm key, 5.5 mm spanner"),
+    (6, "Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig",
+     ["rocker", "rocker_doubler", "bearing_rocker_a", "bearing_rocker_b", "head_R", "head_doubler_R",
+      "bearing_head_a_R", "bearing_head_b_R", "horn_ball", "pin_knee_rear", "spacer_knee_rear"],
+     "16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"),
+    (7, "Balance bar and links, set level", ["diff_bar", "link", "bar_ball", "sensor_cap_diff"],
+     "5.5 mm spanner, gauge block, 1.5 mm key"),
+    (8, "Front arms and knee actuators",
+     ["front_arm", "front_doubler", "bearing_front_a", "bearing_front_b", "bogie_bolt", "pin_knee_front",
+      "pin_damper_top", "actuator", "actuator_rod"], "16H7 and 8H7 reamers, 3 mm key, 7 and 13 mm spanners"),
+    (9, "Bogies, their heads (jig-reamed), dampers, bogie angle sensor",
+     ["bogie", "bogie_doubler", "bearing_bogie_a", "bearing_bogie_b", "head_M", "head_F", "head_doubler_M",
+      "head_doubler_F", "bearing_head_a_M", "bearing_head_b_M", "bearing_head_a_F", "bearing_head_b_F",
+      "pin_damper_bottom", "damper", "damper_rod", "sensor_cap_bogie"],
+     "16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner"),
+    (10, "Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin",
+     ["motor_R", "motor_M", "motor_F", "motor_shaft_R", "motor_shaft_M", "motor_shaft_F", "knuckle_R", "knuckle_M",
+      "knuckle_F", "kingpin_R", "kingpin_M", "kingpin_F", "kingpin_nut_R", "kingpin_nut_M", "kingpin_nut_F"],
+     "8H7 and 12H8 reamers, printed jig, 2.5 mm key, 13 mm spanner"),
+    (11, "Hubs", ["hub_R", "hub_M", "hub_F"], "1.5 mm key"),
+    (12, "Steering: standoffs, servo plate and servo, set with the centring pin",
+     ["standoffs_R", "standoffs_F", "servo_plate_R", "servo_plate_F", "servo_R", "servo_F", "horn_R", "horn_F"],
+     "Printed centring pin, 2.5 mm key, PH2"),
+    (13, "Wheels", ["wheel_R", "wheel_M", "wheel_F"], "2.5 mm key"),
+    (14, "Batteries: tray in on its dowels, hatch on", ["battery_tray", "motor_pack", "control_pack", "tray_handle",
+                                                        "deck_hatch"], "Thumb screws"),
+]
+
+# ---------------------------------------------------------------- left / right codes (owner decision 6)
+CODES = [
+    ("E6-BLK", "Rocker bearing block", "dowels pinned on assembly, so each block is side-matched"),
+    ("E6-RA", "Rear arm", "head dowels offset 4 mm in x on the right part"),
+    ("E6-FA", "Front arm", "doubler clock dowel at 60 deg (left) / 120 deg (right)"),
+    ("E6-BG", "Bogie", "head dowels offset 4 mm in x on the right part"),
+    ("E6-HD-R / -M / -F", "Corner heads", "dowels follow their arm; the bend direction differs left and right"),
+    ("E6-KN", "Knuckles", "cable arrow etched on the outer face; same part left and right, turned over"),
+    ("E6-DB", "Doublers", "clock dowel follows its arm"),
+    ("E6-SP", "Servo plate", "mirror part: the servo body points to the robot's centre"),
+]
+
+
+def side_code(code, side):
+    return f"{code}-{side}"
+
+
+def base(n):
+    for s in ("_Rt", "_L"):
+        if n.endswith(s):
+            return n[: -len(s)]
+    return n
+
+
+def coverage(names):
+    bases = sorted({base(n) for n in names})
+    in_joint = {p for j in JOINTS for p in j["parts"]}
+    stepped = {p: s for s, _, ps, _ in STEPS for p in ps}
+    return {"parts": len(bases), "no_joint": [b for b in bases if b not in in_joint],
+            "no_step": [b for b in bases if b not in stepped], "step_of": stepped}
+
+
+def checks(access):
+    kp = [j["pair"] for j in JOINTS if "pair" in j]
+    budgets = {j["id"]: round(sum(j["budget"].values()), 3) for j in JOINTS if "budget" in j}
+    out = {
+        "every_part_in_a_joint": None, "every_part_in_a_step": None,
+        "head_clock_ok": all(p["clock_deg"] <= T["kingpin_tilt_max"] for p in kp),
+        "as5600_centring_ok": all(v <= T["as5600_offset"] for v in budgets.values()),
+        "servo_slot_takes_case_tol": next(j for j in JOINTS if j["id"] == "J13")["oblong"]["takes_up_mm"]
+        >= T["servo_case"],
+        "access_ok": bool(access) and all(a["ok_at_fit"] for a in access),
+    }
+    return out, budgets
+
+
+def md_table(rows, head):
+    s = "| " + " | ".join(head) + " |\n|" + "---|" * len(head) + "\n"
+    return s + "".join("| " + " | ".join(str(c) for c in r) + " |\n" for r in rows)
+
+
+def main():
+    pm = json.loads((OUT / "rover2_parts_map.json").read_text(encoding="utf-8"))
+    cov = coverage(pm)
+    acc_f = OUT / "rover2_access.json"
+    access = json.loads(acc_f.read_text(encoding="utf-8"))["screws"] if acc_f.exists() else []
+    ck, budgets = checks(access)
+    ck["every_part_in_a_joint"] = not cov["no_joint"]
+    ck["every_part_in_a_step"] = not cov["no_step"]
+    res = {"tolerances": TOL, "dowel": {"d": DOWEL_D, "pilot": DOWEL_PILOT, "slot_w": SLOT_W},
+           "clamp_holes": {"M3": CLAMP_HOLE_M3, "M4": CLAMP_HOLE_M4}, "joints": JOINTS,
+           "steps": [{"step": s, "what": w, "parts": p, "tools": t} for s, w, p, t in STEPS], "codes": CODES,
+           "coverage": {k: v for k, v in cov.items() if k != "step_of"}, "sensor_budgets_mm": budgets,
+           "access": access, "checks": ck, "all_ok": all(ck.values())}
+    (OUT / "rover2_datums.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+
+    L = ["# Explorer 6: datums, fits and build order for hand assembly",
+         "",
+         "Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do not edit by hand.",
+         "",
+         "## Owner decisions",
+         "",
+         "1. Critical joints are located by 3 mm dowel pins; the screws only clamp, in 3.4 mm clearance holes (Design).",
+         "2. Dowel holes are laser-cut 2.8 mm, then each mating pair is clamped and reamed 3H7 together by hand. Parts "
+         "become matched pairs, etched with their code.",
+         "3. On bent parts the second critical feature is reamed after bending, through a printed jig referenced from "
+         "the first: the bend error drops out.",
+         "4. The rocker blocks are set in line by an 8 mm ground rod through both, then pinned on assembly.",
+         "5. The steering servo plate sits on oversize holes and is set with a printed centring pin.",
+         "6. Left and right parts carry offset dowel patterns and an etched code.",
+         "",
+         "## Tolerances used",
+         "",
+         md_table([(k, v, lab) for k, (v, lab) in TOL.items()], ["Item", "Value", "Label"]),
+         "## Joints",
+         "",
+         md_table([(j["id"], j["class"], ", ".join(j["parts"][:4]) + (" ..." if len(j["parts"]) > 4 else ""),
+                    j["datum"], j["why"]) for j in JOINTS], ["Id", "Class", "Parts", "Datum", "Why"]),
+         "## Dowel and slot sizes (Calculated)",
+         "",
+         f"Dowel {DOWEL_D} mm m6 (ISO 8734), pilot {DOWEL_PILOT} mm, clocking slot width {SLOT_W:.2f} mm (laser).",
+         "",
+         md_table([(j["id"], j["pair"]["spacing_mm"], j["pair"]["slot_mm"], j["pair"]["clock_play_mm"],
+                    j["pair"]["clock_deg"], j["pair"]["shift_at_feature_mm"]) for j in JOINTS if "pair" in j],
+                  ["Joint", "Dowel spacing mm", "Slot mm", "Clock play mm", "Turn deg", "Kingpin shift mm"]),
+         "## Oblong holes for float joints (Calculated: clearance + 2 x worst-case mismatch)",
+         "",
+         md_table([(j["id"], j["oblong"]["width_mm"], j["oblong"]["length_mm"], j["oblong"]["takes_up_mm"],
+                    " + ".join(j["oblong"]["from"])) for j in JOINTS if "oblong" in j],
+                  ["Joint", "Width mm", "Length mm", "Takes up mm", "From"]),
+         "## Angle-sensor centring (Calculated, worst case)",
+         "",
+         md_table([(k, v, T["as5600_offset"], "OK" if v <= T["as5600_offset"] else "OVER") for k, v in budgets.items()],
+                  ["Joint", "Offset mm", "Allowed mm (Supplier-published)", "Result"]),
+         "## Build order",
+         "",
+         md_table([(s, w, t) for s, w, _, t in STEPS], ["Step", "What", "Tools"]),
+         "## Screw access (Calculated by access_check.py from the CAD)",
+         "",
+         "A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, against every part already "
+         "fitted at that step (at fit) and against the finished robot (in service).",
+         "",
+         md_table([(a["joint"], a["screw"], a["step"], a["clear_at_fit_mm"], a["blocked_at_fit_by"] or "-",
+                    a["clear_in_service_mm"], a["blocked_in_service_by"] or "-") for a in access],
+                  ["Joint", "Screw", "Step", "Clear at fit mm", "Blocked by", "Clear in service mm", "Blocked by"])
+         if access else "Not run yet.\n",
+         "## Service: what comes off first (Calculated from the access check)",
+         "",
+         md_table(sorted({(a["joint"], base(a["blocked_in_service_by"])) for a in access if not a["ok_in_service"]}),
+                  ["Joint", "Remove first"])
+         if any(not a["ok_in_service"] for a in access) else "Nothing.\n",
+         "## Left / right part codes",
+         "",
+         md_table([(c + "-L / -R", n, how) for c, n, how in CODES], ["Code", "Part", "How it cannot go on wrong"]),
+         "## Checks",
+         "",
+         md_table([(k, "OK" if v else "FAIL") for k, v in ck.items()], ["Check", "Result"]),
+         ]
+    DOC.write_text("\n".join(L), encoding="utf-8")
+    print(json.dumps({"coverage": res["coverage"], "checks": ck, "budgets": budgets}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
