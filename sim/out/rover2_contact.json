@@ -2,12 +2,12 @@
  "cases": {
   "flat": {
    "loads_n": [
-    15.41,
-    15.41,
-    15.41,
-    15.41,
-    15.41,
-    15.41
+    15.51,
+    15.51,
+    15.51,
+    15.51,
+    15.51,
+    15.51
    ],
    "min_share": 1.0,
    "lightest": "rear-left",
@@ -23,12 +23,12 @@
   },
   "front-left on a 150 mm block": {
    "loads_n": [
-    16.98,
-    21.32,
-    8.4,
-    14.89,
-    15.43,
-    15.43
+    17.09,
+    21.45,
+    8.45,
+    14.99,
+    15.53,
+    15.53
    ],
    "min_share": 0.545,
    "lightest": "front-left",
@@ -44,15 +44,15 @@
   },
   "both front wheels on the 150 mm kerb": {
    "loads_n": [
-    16.46,
-    21.35,
-    8.41,
-    16.46,
-    21.35,
-    8.41
+    16.58,
+    21.48,
+    8.47,
+    16.58,
+    21.48,
+    8.47
    ],
    "min_share": 0.546,
-   "lightest": "front-left",
+   "lightest": "front-right",
    "bogie_deg": [
     35.2,
     35.2
@@ -65,15 +65,15 @@
   },
   "front and middle wheels on the kerb, rear below": {
    "loads_n": [
-    18.61,
-    13.81,
-    13.81,
-    18.61,
-    13.81,
-    13.81
+    18.75,
+    13.89,
+    13.89,
+    18.75,
+    13.89,
+    13.89
    ],
-   "min_share": 0.896,
-   "lightest": "middle-right",
+   "min_share": 0.895,
+   "lightest": "middle-left",
    "bogie_deg": [
     0.0,
     0.0
@@ -86,14 +86,14 @@
   },
   "rear-left on a 150 mm block": {
    "loads_n": [
-    12.48,
-    17.14,
-    17.14,
-    16.07,
-    14.81,
-    14.81
+    12.55,
+    17.25,
+    17.25,
+    16.17,
+    14.91,
+    14.91
    ],
-   "min_share": 0.81,
+   "min_share": 0.809,
    "lightest": "rear-left",
    "bogie_deg": [
     0.0,
@@ -107,12 +107,12 @@
   },
   "middle-left over a 100 mm ditch": {
    "loads_n": [
-    14.08,
-    19.9,
-    11.78,
-    15.86,
-    15.42,
-    15.42
+    14.17,
+    20.03,
+    11.85,
+    15.96,
+    15.52,
+    15.52
    ],
    "min_share": 0.764,
    "lightest": "front-left",
@@ -128,12 +128,12 @@
   },
   "both front wheels in a 100 mm ditch": {
    "loads_n": [
-    14.54,
-    11.78,
-    19.91,
-    14.54,
-    11.78,
-    19.91
+    14.62,
+    11.86,
+    20.04,
+    14.62,
+    11.86,
+    20.04
    ],
    "min_share": 0.765,
    "lightest": "middle-right",
@@ -149,12 +149,12 @@
   },
   "cross-axle: front-left up 100 mm": {
    "loads_n": [
-    16.53,
-    18.88,
-    11.17,
-    15.03,
-    15.42,
-    15.42
+    16.64,
+    19.0,
+    11.24,
+    15.14,
+    15.52,
+    15.52
    ],
    "min_share": 0.725,
    "lightest": "front-left",
@@ -170,12 +170,12 @@
   },
   "diagonal: front-left and rear-right up 100 mm": {
    "loads_n": [
-    16.97,
-    18.36,
-    10.87,
-    13.12,
-    16.57,
-    16.57
+    17.08,
+    18.48,
+    10.94,
+    13.2,
+    16.68,
+    16.68
    ],
    "min_share": 0.705,
    "lightest": "front-left",
@@ -191,12 +191,12 @@
   },
   "20 deg uphill": {
    "loads_n": [
-    17.93,
-    17.93,
-    7.58,
-    17.93,
-    17.93,
-    7.58
+    18.07,
+    18.03,
+    7.62,
+    18.07,
+    18.03,
+    7.62
    ],
    "min_share": 0.523,
    "lightest": "front-left",
@@ -212,12 +212,12 @@
   },
   "20 deg downhill": {
    "loads_n": [
-    11.91,
-    9.36,
-    22.16,
-    11.91,
-    9.36,
-    22.16
+    11.97,
+    9.43,
+    22.32,
+    11.97,
+    9.43,
+    22.32
    ],
    "min_share": 0.647,
    "lightest": "middle-left",
@@ -233,14 +233,14 @@
   },
   "20 deg side slope": {
    "loads_n": [
-    10.92,
-    10.92,
-    10.92,
-    18.05,
-    18.05,
-    18.05
+    10.98,
+    10.98,
+    10.98,
+    18.17,
+    18.17,
+    18.17
    ],
-   "min_share": 0.754,
+   "min_share": 0.753,
    "lightest": "rear-left",
    "bogie_deg": [
     0.0,
@@ -254,12 +254,12 @@
   },
   "20 deg side slope, front-left up 100 mm": {
    "loads_n": [
-    11.83,
-    13.12,
-    7.77,
-    18.09,
-    18.04,
-    18.04
+    11.9,
+    13.19,
+    7.81,
+    18.22,
+    18.16,
+    18.16
    ],
    "min_share": 0.536,
    "lightest": "front-left",
@@ -275,12 +275,12 @@
   },
   "20 deg uphill, both front wheels on the kerb": {
    "loads_n": [
-    19.69,
-    25.97,
-    -2.21,
-    19.69,
-    25.97,
-    -2.21
+    19.85,
+    26.1,
+    -2.23,
+    19.85,
+    26.1,
+    -2.23
    ],
    "min_share": -0.153,
    "lightest": "front-left",
@@ -307,7 +307,7 @@
   },
   "rear at the kerb": {
    "ok": true,
-   "min_share": 0.677
+   "min_share": 0.676
   }
  },
  "kerb_on_slope_max_deg": 13.6,
@@ -333,11 +333,11 @@
   }
  },
  "dampers": {
-  "c_min_nms_rad": 0.868,
-  "c_max_nms_rad": 0.41,
+  "c_min_nms_rad": 0.874,
+  "c_max_nms_rad": 0.413,
   "window_ok": false,
-  "chosen_nms_rad": 0.868,
-  "linear_ns_m": 964.5,
+  "chosen_nms_rad": 0.874,
+  "linear_ns_m": 970.7,
   "stroke_mm": 49.1,
   "arm_mm": 30.0,
   "drop_speed_with_chosen_mps": 0.3,
@@ -345,11 +345,11 @@
  },
  "assumptions": {
   "mass_kg": {
-   "value": 9.4248,
+   "value": 9.4852,
    "source": "Calculated (CP-R1, sim/rover2_check.py)"
   },
   "com_z_mm": {
-   "value": 163.7,
+   "value": 164.1,
    "source": "Calculated (CP-R1)"
   },
   "pivot_above_floor_mm": {

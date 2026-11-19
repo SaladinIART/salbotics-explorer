@@ -1,11 +1,11 @@
 {
  "inputs": {
   "rover_g": {
-   "value": 9425.1,
+   "value": 9486.0,
    "source": "Calculated (CP-R7 CAD, cad/rover/out/rover2_checks.json)"
   },
   "module_g": {
-   "value": 867.1,
+   "value": 860.9,
    "source": "Calculated (CP-R14 concept CAD)"
   },
   "stroke_mm": {
@@ -113,67 +113,67 @@
    "source": "Calculated (CP-R14 concept CAD)"
   },
   "com_x_mm": {
-   "value": -3.6,
+   "value": -2.7,
    "source": "Calculated (CP-R14 concept CAD)"
   }
  },
  "energy": {
-  "mass_kg": 10.292,
+  "mass_kg": 10.347,
   "takeoff_speed_mps": 0.99,
-  "work_j": 11.11,
-  "stored_j": 17.09,
-  "rate_n_mm": 4.44,
-  "end_force_n": 151.4,
-  "peak_force_n": 418.1,
+  "work_j": 11.17,
+  "stored_j": 17.18,
+  "rate_n_mm": 4.47,
+  "end_force_n": 152.3,
+  "peak_force_n": 420.3,
   "preload_mm": 34.1
  },
  "springs": {
   "wire_d_mm": 3.0,
   "coil_d_mm": 36.0,
-  "per_spring_rate_n_mm": 2.22,
-  "per_spring_peak_n": 209.1,
+  "per_spring_rate_n_mm": 2.23,
+  "per_spring_peak_n": 210.2,
   "active_coils": 7.7,
-  "shear_mpa": 795.0,
+  "shear_mpa": 799.0,
   "shear_allowed_mpa": 900.0,
   "stress_ok": true,
-  "solid_mm": 29.2,
-  "cocked_mm": 34.2,
-  "fired_mm": 94.2,
-  "free_mm": 128.3,
+  "solid_mm": 29.0,
+  "cocked_mm": 34.0,
+  "fired_mm": 94.0,
+  "free_mm": 128.1,
   "room_in_tray_mm": 61.0,
-  "top_plate_above_base_mm": 94.2,
-  "tower_above_deck_mm": 33.2,
+  "top_plate_above_base_mm": 94.0,
+  "tower_above_deck_mm": 33.0,
   "note": "Calculated: the carriage rises 60 mm when cocked, so the top plate sits a stroke plus the fired spring above the base; what does not fit inside the tray stands on the deck as a tower",
   "first_guess": {
-   "active_coils": 83.4,
-   "free_mm": 398.1
+   "active_coils": 82.9,
+   "free_mm": 396.2
   }
  },
  "cam": {
   "lift_mm_per_rad": 10.42,
-  "torque_peak_nm": 5.44,
-  "torque_peak_kgcm": 55.5,
+  "torque_peak_nm": 5.47,
+  "torque_peak_kgcm": 55.8,
   "motor_stall_kgcm": 70.0,
-  "margin": 1.26,
+  "margin": 1.25,
   "wind_time_s": 5.5
  },
  "pitch": {
-  "foot_off_com_mm": -1.4,
-  "spin_rad_s": 0.05,
+  "foot_off_com_mm": -2.3,
+  "spin_rad_s": 0.09,
   "flight_s": 0.202,
-  "pitch_at_landing_deg": 0.6
+  "pitch_at_landing_deg": 1.0
  },
  "landing": {
   "landing_speed_mps": 1.47,
-  "peak_force_n": 1734.0,
-  "peak_g": 17.2,
-  "per_wheel_n": 289.0,
-  "x_static": 17.2,
-  "knee_actuator_n": 1444.0,
+  "peak_force_n": 1738.0,
+  "peak_g": 17.1,
+  "per_wheel_n": 290.0,
+  "x_static": 17.1,
+  "knee_actuator_n": 1449.0,
   "knee_rated_dynamic_n": 200.0,
   "knee_rated_static_n": 250.0,
   "knee_ok": false,
-  "pivot_bearing_n": 433.0,
+  "pivot_bearing_n": 435.0,
   "bearing_c0_n": 590.0,
   "bearing_ok": true,
   "rear_arm_stress_mpa": 65.0,
@@ -183,10 +183,10 @@
  },
  "finger_hazard": true,
  "findings": [
-  "stores 17.09 J, over the 10 J finger rule: needs a guard, a 'cock only to fire' rule and an unwind command",
-  "the springs need a tower 23.2 mm above the deck (concept CAD)",
-  "the cam, lever and motor do not fit the freed bay: they run into battery_tray, brain, control_pack, deck_hatch, drive_board, elec_shelf, hatch_posts, motor_pack, pin_tray, standoffs_drive, tray_handle (concept CAD): the packs would have to move as well",
-  "landing puts about 1444 N on each knee actuator (L16: 250 N static): the knees need a mechanical lock or end stop",
+  "stores 17.18 J, over the 10 J finger rule: needs a guard, a 'cock only to fire' rule and an unwind command",
+  "the springs need a tower 22.2 mm above the deck (concept CAD)",
+  "the cam, lever and motor do not fit the freed bay: they run into battery_tray, brain, control_pack, deck_hatch, drive_board, elec_shelf, fast_body_J24, hatch_posts, motor_pack, pin_tray, standoffs_drive, tray_handle (concept CAD): the packs would have to move as well",
+  "landing puts about 1449 N on each knee actuator (L16: 250 N static): the knees need a mechanical lock or end stop",
   "a straight-up hop lands where it took off: the wheels are back in the same ruts, so it frees the rover only if the hop is angled or the wheels drive the moment they land"
  ],
  "worth_fitting": false,

@@ -164,6 +164,51 @@
 "kind": "Control switch",
 "joint": null
 },
+"fast_body_J01": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_body_J02": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_body_J20": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_body_J26": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_body_J17": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_body_J16": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_body_J24": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_body_J25": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_body_J21": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
 "rocker_L": {
 "stage": 1,
 "kind": "Rear arm",
@@ -314,6 +359,56 @@
 "kind": "Standoffs",
 "joint": null
 },
+"fast_rocker_J03_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J03_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J06_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J06_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J08_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J08_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J13_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J13_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J14_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J14_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
 "front_arm_L": {
 "stage": 1,
 "kind": "Front arm",
@@ -382,6 +477,46 @@
 "pin_damper_top_Rt": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"fast_front_J04_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_front_J04_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_front_J14_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_front_J14_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_front_J15_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_front_J15_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_front_J05_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_front_J05_Rt": {
+"stage": 1,
+"kind": "Fasteners",
 "joint": null
 },
 "bogie_L": {
@@ -634,6 +769,76 @@
 "kind": "Standoffs",
 "joint": null
 },
+"fast_bogie_J05_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J05_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J07_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J07_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J08_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J08_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J09_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J09_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J13_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J13_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J15_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J15_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J10_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J10_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
 "knuckle_R_L": {
 "stage": 1,
 "kind": "Knuckle",
@@ -704,6 +909,16 @@
 "kind": "Kingpin",
 "joint": null
 },
+"fast_kn_R_J10_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_kn_R_J10_Rt": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
 "knuckle_F_L": {
 "stage": 1,
 "kind": "Knuckle",
@@ -772,6 +987,16 @@
 "kingpin_nut_F_Rt": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": null
+},
+"fast_kn_F_J10_L": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_kn_F_J10_Rt": {
+"stage": 1,
+"kind": "Fasteners",
 "joint": null
 },
 "diff_bar": {

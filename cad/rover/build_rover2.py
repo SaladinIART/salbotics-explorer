@@ -31,7 +31,8 @@ import FreeCAD as App
 import Part
 
 import bought_parts as BP  # noqa: E402  (same folder)
-import electronics_layout as ELY  # noqa: E402  (same folder)
+import electronics_layout as ELY
+import fasteners as FS  # noqa: E402  (same folder)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -131,8 +132,10 @@ IN = {
        "12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x "
        "12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 "
        "body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), tray 1.5 mm 5052, 3 mm locating dowels"),
-    "allowances_g": ({"wiring": SA["wiring_g"], "fasteners": SA["fasteners_g"]},
-                     "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors)"),
+    "allowances_g": ({"wiring": SA["wiring_g"], "fasteners_not_drawn": 60.0},
+                     "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors; CP-E4 drew "
+                     "the bolts, nuts, washers, dowels and e-clips: 60 g left for rivnuts, hub and wheel screws, M2 "
+                     "sensor-cap screws, cable clips)"),
     # CP-R7 (D-029): rocker knees, bogie dampers, angle sensors
     "actuator": ({"closed": 118.0, "stroke": 50.0, "w_plane": 20.0, "w_y": 18.0, "house_l": 53.0, "tube_d": 12.0,
                   "rod_d": 9.0, "eye_w": 10.0, "eye_t": 8.0, "hole_d": 4.25, "rear_hole_to_housing": 4.2,
@@ -220,7 +223,7 @@ Z_SPLATE = Z_HEAD + AT + STANDOFF                             # servo plate unde
 HEAD_HW = 28.0                                                # head half width in x (Design: hole rule)
 HEAD_Y1 = Y_W + 30.0                                          # head's outer end
 HEAD_UP = 200.0                                               # head vertical leg top (z)
-HD = {"hx": 28.0, "hy": 26.0, "so_x": 18.0, "so_y": 16.0, "lock_x": 10.0}   # doubler, standoff, lock holes (Design)
+HD = {"hx": 28.0, "hy": 26.0, "so_x": 18.0, "so_y": 16.0, "lock_x": 13.0}   # doubler, standoff, lock holes (Design; CP-E4: lock 10 -> 13, clear of the bearings)
 KN = {"hx": 20.0, "drop_hx": 25.0, "y_out": Y_W + 15.0, "z_bot": Z_AX - 30.0}
 Y_DROP = Y_W - WW / 2 - 5.0 - AT                              # knuckle drop plate inner face = motor face (203)
 ARM_BOLT_Z = {"R": 178.0, "M": 170.0, "F": 170.0}             # head-to-arm bolts (z), 2 per head at x +/-12
@@ -384,8 +387,9 @@ def servo_plate_local():
     s = box(-SPLATE["hx"], -SPLATE["hy"], 0, 2 * SPLATE["hx"], 2 * SPLATE["hy"], AT)
     s = s.cut(box(-SPLATE["cut_hx"], -SPLATE["cut_hy"], -1, 2 * SPLATE["cut_hx"], 2 * SPLATE["cut_hy"], AT + 2))
     so = SRV["spline_off"]                                    # plate centred on the servo body; kingpin at u = -so
-    holes = [(-so + sx * HD["so_x"], sy * HD["so_y"], M3) for sx in (-1, 1) for sy in (-1, 1)]
-    holes += [(sx * SRV["ear_hole_pitch"] / 2, 0.0, 4.5) for sx in (-1, 1)]
+    holes = [(-so + sx * HD["so_x"], sy * HD["so_y"], 4.3) for sx in (-1, 1) for sy in (-1, 1)]   # CP-E3: set by a pin
+    holes += [(sx * SRV["ear_hole_pitch"] / 2, sy * SRV["ear_hole_dy"] / 2, 3.3) for sx in (-1, 1)
+              for sy in (-1, 1)]                              # CP-E4: the 4 ear holes, tapped M4 (3.3 drill)
     return flat_plate("servo_plate", holes2d(s, holes, AT), AT, "alu", 4, holes)
 
 
@@ -603,6 +607,159 @@ def bogie_sensor_cap():
 CAP_R = 13.0                                                  # clears the damper pin's nut at 17.5 mm
 
 
+# ---------------------------------------------------------------- CP-E4: fasteners (fasteners.py draws them)
+MAGNET_PTS = [(X_BOG, Y_BOGIE + 2 * AT, Z_BOG), (X_DIFF, 0.0, Z_BAR + AT)]   # left bogie and the bar (A2 within 30)
+
+
+def make_kit():
+    """Every drawn fastener, left side at rest (the body both sides). Groups: body, rocker, front, bogie, kn_R, kn_F."""
+    K = FS.Kit()
+    zf, E = Z_FLOOR + ST, P["elec"]
+    # ---- body: rocker blocks (into the 10 mm block, tapped), the stub-shaft nut and e-clip, both sides
+    for sy in (1, -1):
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                K.screw("body", "J01", (sx * 13.0, sy * (HW_B - 2 * ST), Z_ROCK + sz * 13.0), (0, sy, 0), 3, 2 * ST,
+                        end="alu", eng_avail=BLOCK["y"], own=("tray", "wall_doubler", "rocker_block"),
+                        clear_in=("tray", "wall_doubler"), what="rocker block to wall")
+        K.nut("body", "J02", (0.0, sy * (HW_B - 2 * ST), Z_ROCK), (0, -sy, 0), 8,
+              own=("rocker_shaft", "wall_doubler"), what="stub shaft nut, inside the wall")
+        K.eclip("body", "J02", (0.0, sy * (Y_FRONT + 2 * AT + BRG["fl_t"] + 0.1), Z_ROCK), (0, sy, 0), 7,
+                own=("rocker_shaft",), what="stub shaft e-clip over the front arm bearing")
+        for x in LIP_X:                                      # deck on M3 rivnuts in the lips (oblong across)
+            K.screw("body", "J20", (x, sy * LIP_Y, Z_TOP + ST), (0, 0, -1), 3, ST + 0.8, head="button", end="rivnut",
+                    eng_avail=5.0, own=("deck", "tray"), what="deck to tray lip")
+        for i, x0 in enumerate(E["mdd3a"]["x"]):
+            n = i + 1 if sy > 0 else i + 3
+            y_mdd = sy * (HW_B - ST - E["mdd3a"]["standoff"] - E["mdd3a"]["t"])
+            for hx in (-1, 1):
+                for hz in (-1, 1):
+                    q = (x0 + hx * E["mdd3a"]["holes"][0] / 2, E["mdd3a"]["z"] + hz * E["mdd3a"]["holes"][1] / 2)
+                    own = (f"mdd3a_{n}", f"standoffs_mdd3a_{n}", "tray")
+                    K.screw("body", "J26", (q[0], y_mdd, q[1]), (0, sy, 0), 3, E["mdd3a"]["t"], head="button",
+                            end="standoff", eng_avail=3.0, own=own, washer_head=False, what="motor driver to standoff")
+                    K.screw("body", "J26", (q[0], sy * HW_B, q[1]), (0, -sy, 0), 3, ST, head="button", end="standoff",
+                            eng_avail=3.0, own=own, washer_head=False, what="standoff to the side wall")
+    # ---- differential bracket (from under the deck, tapped) and the bar's pivot bolt (from below, nyloc on the bar)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            K.screw("body", "J17", (X_DIFF + sx * 12.0, sy * 12.0, Z_TOP), (0, 0, 1), 3, ST, head="button", end="alu",
+                    eng_avail=DIFF_BRK_H, own=("deck", "diff_bracket"), what="differential bracket to deck")
+    K.screw("body", "J16", (X_DIFF, 0.0, Z_TOP), (0, 0, 1), 4, ST + DIFF_BRK_H + 2.0 + AT, end="nyloc",
+            own=("deck", "diff_bracket", "diff_bar", "sensor_cap_diff"), what="balance-bar pivot bolt", a2=True)
+    # ---- floor boards: screws up into the standoffs from under the floor, and down through each board
+    zd = zf + E["drive"]["standoff"]
+    zs = zf + E["shelf"]["standoff"]
+    zc = zs + E["shelf"]["t"] + E["carrier"]["standoff"]
+    sets = [("J24", [(E["drive"]["x"] + sx * E["drive"]["holes"][0] / 2, sy * E["drive"]["holes"][1] / 2)
+                     for sx in (-1, 1) for sy in (-1, 1)], Z_FLOOR, ST, zd + 1.6, 1.6, 4.0,
+             ("drive_board", "standoffs_drive", "tray"), "drive board"),
+            ("J25", [(x, sy * E["shelf"]["leg_y"]) for x in E["shelf"]["leg_x"] for sy in (-1, 1)], Z_FLOOR, ST,
+             zs + E["shelf"]["t"], E["shelf"]["t"], 6.0, ("elec_shelf", "standoffs_shelf", "tray"), "shelf"),
+            ("J25", [(E["carrier"]["x"] + sx * E["carrier"]["holes"][0] / 2, sy * E["carrier"]["holes"][1] / 2)
+                     for sx in (-1, 1) for sy in (-1, 1)], zs, E["shelf"]["t"], zc + 1.6, 1.6, 4.0,
+             ("brain", "standoffs_brain", "elec_shelf"), "brain carrier")]
+    for j, pts, z_lo, t_lo, z_hi, t_hi, eng, own, what in sets:
+        for x, y in pts:
+            K.screw("body", j, (x, y, z_lo), (0, 0, 1), 3, t_lo, head="button", end="standoff", eng_avail=eng, own=own,
+                    what=f"{what} standoff, from below")
+            K.screw("body", j, (x, y, z_hi), (0, 0, -1), 3, t_hi, head="button", end="standoff", eng_avail=eng, own=own,
+                    washer_head=False, what=f"{what} to standoff")
+    ht = E["hatch"]
+    for x, y in EL_INFO["hatch_screws"]:
+        K.screw("body", "J21", (x, y, Z_TOP + ST + ht["t"]), (0, 0, -1), 4, ht["t"] + ST, head="button", end="rivnut",
+                eng_avail=6.0, washer_head=False, own=("deck_hatch", "deck"), what="hatch thumb screw (DIN 464 M4)")
+    # ---- arms: doublers (countersunk, tapped into the arm), heads (bolt + nyloc), knee and damper pins (e-clips)
+    for grp, j, y_out, c, angs, own in (("rocker", "J03", Y_ROCK + 2 * AT, (0.0, Z_ROCK), (200, 270, 340),
+                                         ("rocker", "rocker_doubler")),
+                                        ("front", "J04", Y_FRONT + 2 * AT, (0.0, Z_ROCK), FRONT_DBL_ANG,
+                                         ("front_arm", "front_doubler")),
+                                        ("bogie", "J05", Y_BOGIE + 2 * AT, (X_BOG, Z_BOG), (30, 150, 270),
+                                         ("bogie", "bogie_doubler"))):
+        for a in angs:
+            r = math.radians(a)
+            p = (c[0] + 14.0 * math.cos(r), y_out, c[1] + 14.0 * math.sin(r))
+            K.screw(grp, j, p, (0, -1, 0), 3, AT, head="csk", end="alu", eng_avail=AT + 2.0, own=own,
+                    clear_in=(own[1],), what="doubler to arm (countersunk)",
+                    a2=any(math.dist(p, m) < 30 for m in MAGNET_PTS))
+    for grp, j, c, y_out, arm in (("rocker", "J06", "R", Y_ROCK + 2 * AT, "rocker"),
+                                  ("bogie", "J07", "M", Y_BOGIE + 2 * AT, "bogie"),
+                                  ("bogie", "J07", "F", Y_BOGIE + 2 * AT, "bogie")):
+        for dx in (-12.0, 12.0):
+            K.screw(grp, j, (X_AX[c] + dx, y_out, ARM_BOLT_Z[c]), (0, -1, 0), 3, 2 * AT, end="nyloc",
+                    own=(f"head_{c}", arm), clear_in=(f"head_{c}", arm), what=f"corner head {c} to arm")
+    for grp, c, steered in (("rocker", "R", True), ("bogie", "M", False), ("bogie", "F", True)):
+        kx = X_AX[c]
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                p = (kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HD_DBL)
+                own = (f"head_doubler_{c}", f"head_{c}") + ((f"standoffs_{c}",) if steered else ())
+                K.screw(grp, "J08", p, (0, 0, 1), 3, 2 * AT, head="csk", end="standoff" if steered else "nyloc",
+                        eng_avail=6.0, own=own, clear_in=(f"head_doubler_{c}", f"head_{c}"),
+                        what=f"head doubler {c} (countersunk from below)")
+        if not steered:                                      # the middle corner is locked: 2 bolts through the knuckle
+            for sx in (-1, 1):
+                K.screw(grp, "J09", (kx + sx * HD["lock_x"], Y_W, Z_KN_TOP), (0, 0, 1), 3, 3 * AT + 2.0, end="nyloc",
+                        own=(f"knuckle_{c}", f"head_doubler_{c}", f"head_{c}"),
+                        what="middle corner lock bolt (2 mm spacer)")
+        else:
+            zp = Z_SPLATE + AT
+            cx = kx + (1 if c == "R" else -1) * SRV["spline_off"]
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    K.screw(grp, "J13", (kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], zp), (0, 0, -1), 3, AT,
+                            head="button", end="standoff", eng_avail=6.0, own=(f"servo_plate_{c}", f"standoffs_{c}"),
+                            what=f"servo plate {c} to standoff")
+                    K.screw(grp, "J13", (cx + sx * SRV["ear_hole_pitch"] / 2, Y_W + sy * SRV["ear_hole_dy"] / 2,
+                                         zp + SRV["ear_t"]), (0, 0, -1), 4, SRV["ear_t"], end="alu",
+                            eng_avail=AT + 3.0, own=(f"servo_{c}", f"servo_plate_{c}"),
+                            what=f"servo {c} ear (servo plate tapped M4)")
+    for grp, j, pt, y0, y1, own in (("rocker", "J14", A_PT, Y_ROCK - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0,
+                                     ("pin_knee_rear", "rocker", "spacer_knee_rear", "actuator")),
+                                    ("front", "J14", K_PT, Y_FRONT - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0,
+                                     ("pin_knee_front", "front_arm", "actuator_rod")),
+                                    ("front", "J15", PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 2.0,
+                                     ("pin_damper_top", "front_arm", "damper")),
+                                    ("bogie", "J15", PB_PT, Y_BAND_C - DMP["body_d"] / 2 - 1.0, Y_BOGIE + 2 * AT + 2.0,
+                                     ("pin_damper_bottom", "bogie", "bogie_doubler", "damper_rod"))):
+        for y in (y0 + 0.2, y1 - 0.8):
+            K.eclip(grp, j, (pt[0], y, pt[1]), (0, 1, 0), 3.2, own=own, what="pin e-clip")
+    # ---- bogie bolt: head inside the front arm, nut outside it; the bogie kept on it by an e-clip
+    K._put("front", "J05", FS._cyl((X_BOG, Y_FRONT, Z_BOG), (0, -1, 0), FS.SHCS[8][0] / 2, FS.SHCS[8][1]))
+    K.nut("front", "J05", (X_BOG, Y_FRONT + AT, Z_BOG), (0, 1, 0), 8, own=("bogie_bolt", "front_arm"),
+          what="bogie bolt nut")
+    K.rows[-1]["a2"] = True
+    K.eclip("front", "J05", (X_BOG, Y_BOGIE + 2 * AT + BRG["fl_t"] + 0.1, Z_BOG), (0, 1, 0), 6,
+            own=("bogie_bolt", "sensor_cap_bogie"), what="bogie e-clip")
+    K.rows[-1]["a2"] = True
+    K.rows.append({"joint": "J05", "group": "front", "what": "bogie pivot bolt (drawn as bogie_bolt)",
+                   "item": "ISO 4762 M8 x 50", "stack_mm": None, "end": "nut", "engagement_mm": None, "ok": True,
+                   "a2": True, "own": ["bogie_bolt", "front_arm"], "head_p": [X_BOG, Y_FRONT, Z_BOG], "axis": [0, 1, 0],
+                   "nut": None, "washers": 0, "washer": None})
+    # ---- motors on the knuckles: 6 button screws, no washer (the face holes are 3 mm deep)
+    zm = Z_AX + MOT["shaft_offset"]
+    for grp, c in (("kn_R", "R"), ("bogie", "M"), ("kn_F", "F")):
+        for i in range(MOT["face_holes"]):
+            a = math.radians(30 + 60 * i)
+            K.screw(grp, "J10", (X_AX[c] + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP + AT,
+                                 zm + MOT["face_circle_d"] / 2 * math.sin(a)), (0, -1, 0), 3, AT, head="button",
+                    end="steel", eng_avail=MOT["hole_depth"], washer_head=False, own=(f"knuckle_{c}", f"motor_{c}"),
+                    clear_in=(f"knuckle_{c}",), what=f"motor {c} to knuckle")
+    return K
+
+
+KIT = make_kit()
+
+
+def kit_cuts(parts):
+    """Cut the CP-E3 clearance holes (3.4 / 4.5) through the parts each screw clamps (parts keyed by name)."""
+    for names, cutter in KIT.cuts:
+        for n in names:
+            if n in parts:
+                parts[n] = parts[n].cut(cutter)
+    return parts
+
+
 # ---------------------------------------------------------------- one side (left; the right is its mirror)
 def left_side():
     """Groups, each a rigid set: rocker (rear arm and its corner head), front (front arm, bogie bolt), bogie (bogie,
@@ -623,7 +780,7 @@ def left_side():
     front["bearing_front_a"], front["bearing_front_b"] = bearings((0, 0, Z_ROCK), "y", Y_FRONT, 2 * AT)
     front["bogie_bolt"] = cyl((X_BOG, Y_FRONT - 4.0, Z_BOG), (0, 1, 0), M8 / 2, Y_BOGIE + 2 * AT + 6.0 - (Y_FRONT - 4.0))
     front["pin_knee_front"] = pin(K_PT, Y_FRONT - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
-    front["pin_damper_top"] = pin(PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 1.0)
+    front["pin_damper_top"] = pin(PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 2.0)   # CP-E4: +1 for its e-clip
 
     bogie = {"bogie": to_xz(bogie_local(), Y_BOGIE, AT)}
     db = doubler_local("bogie_doubler", X_BOG, Z_BOG, (30, 150, 270), 2, lug=PB_PT)
@@ -636,7 +793,13 @@ def left_side():
     bogie.update({f"{k}_M": v for k, v in kn_m.items()})          # middle corner locked: rides with the bogie
     arm_f, kn_f = corner("F", Y_BOGIE + AT, True)
     bogie.update({f"{k}_F": v for k, v in arm_f.items()})
-    return rocker, front, bogie, {f"{k}_R": v for k, v in kn_r.items()}, {f"{k}_F": v for k, v in kn_f.items()}
+    kn_r, kn_f = {f"{k}_R": v for k, v in kn_r.items()}, {f"{k}_F": v for k, v in kn_f.items()}
+    out = []
+    for g, d in (("rocker", rocker), ("front", front), ("bogie", bogie), ("kn_R", kn_r), ("kn_F", kn_f)):
+        d = kit_cuts(d)                                       # CP-E4: clearance holes, then the fasteners themselves
+        d.update({f"fast_{g}_{j}": v for j, v in KIT.groups.get(g, {}).items() for v in [Part.makeCompound(v)]})
+        out.append(d)
+    return tuple(out)
 
 
 def pose_side(rocker, front, bogie, kn_r, kn_f, phi=0.0, knee=0.0, beta=0.0, sig=0.0):
@@ -670,7 +833,43 @@ def body_parts():
         b[f"rocker_shaft_{side}"] = f(shaft)
     b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + ST, 36.0, 36.0, DIFF_BRK_H)
     b.update(EL_PARTS)                                        # CP-E2: boards, drivers, packs, tray, hatch, switches
+    for n in list(b):                                         # CP-E4: clearance and oblong holes, then the fasteners
+        for names, cutter in KIT.cuts + BODY_SLOTS:
+            if base_name_side(n) in names and b[n].BoundBox.intersect(cutter.BoundBox):
+                b[n] = b[n].cut(cutter)
+    b.update({f"fast_body_{j}": Part.makeCompound(v) for j, v in KIT.groups.get("body", {}).items()})
     return b
+
+
+def base_name_side(n):
+    return n[:-2] if n.endswith("_L") else n[:-3] if n.endswith("_Rt") else n
+
+
+def _body_slots():
+    """CP-E3 oblong holes in the body parts (float joints): (part names, cutter)."""
+    E, out = P["elec"], []
+    up = (0, 0, 1)
+    for x in LIP_X:                                           # deck: across the robot (two bends to take up)
+        for sy in (1, -1):
+            out.append((("deck",), FS.stadium((x, sy * LIP_Y, Z_TOP - 1), up, 3.4, 4.8, (0, 1, 0), ST + 2)))
+    for x, y in FLOOR_HOLES[:8]:                              # drive standoffs, shelf legs: along x
+        out.append((("tray",), FS.stadium((x, y, Z_FLOOR - 1), up, 3.4, 3.8, (1, 0, 0), ST + 2)))
+    c = E["carrier"]
+    zs = Z_FLOOR + ST + E["shelf"]["standoff"]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            out.append((("elec_shelf",), FS.stadium((c["x"] + sx * c["holes"][0] / 2, sy * c["holes"][1] / 2, zs - 1),
+                                                    up, 3.4, 3.8, (1, 0, 0), E["shelf"]["t"] + 2)))
+    for x, sy, z in EL_INFO["wall_holes"]:                    # motor drivers: along x
+        out.append((("tray",), FS.stadium((x, sy * (HW_B + 1), z), (0, -sy, 0), 3.4, 3.8, (1, 0, 0), ST + 2)))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            out.append((("deck",), FS.stadium((X_DIFF + sx * 12.0, sy * 12.0, Z_TOP - 1), up, 3.4, 3.8, (1, 0, 0),
+                                              ST + 2)))
+    return out
+
+
+BODY_SLOTS = _body_slots()
 
 
 # ---------------------------------------------------------------- poses
@@ -697,6 +896,7 @@ def diff_parts(phi_l):
     bar.rotate(V(X_DIFF, 0, 0), V(0, 0, 1), math.degrees(psi))
     # printed cap on the bar over its bolt (AS5600 inside; the magnet on the fixed bolt's top)
     cap = cyl((X_DIFF, 0, Z_BAR + AT), (0, 0, 1), 15.0, 10.0)     # holds the 20 x 13.5 board (24.1 diagonal)
+    cap = cap.cut(cyl((X_DIFF, 0, Z_BAR + AT - 1), (0, 0, 1), 5.5, 8.0))   # CP-E4: pocket over the pivot's nyloc
     out, lens = {"diff_bar": bar, "sensor_cap_diff": cap}, []
     for sg, tag in ((1, "L"), (-1, "Rt")):
         end = V(X_DIFF - sg * Y_LINK * math.sin(psi), sg * Y_LINK * math.cos(psi), Z_LINK)
@@ -1150,7 +1350,7 @@ def flat_knuckle():
 
 # ---------------------------------------------------------------- masses
 STEEL_PARTS = ("tray", "deck", "wall_doubler", "rocker_shaft", "kingpin", "bogie_bolt", "motor_shaft", "pin_",
-               "spacer_")
+               "spacer_", "fast_")
 EL_BOUGHT_G = {"mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
                "hatch_posts": 4.0}   # Assumption (CP-E2): no masses published; the boards' own masses as before
 
@@ -1212,7 +1412,7 @@ def masses(all_parts):
         groups[k] = groups.get(k, 0.0) + m
     allow = P["allowances_g"]
     zs = {"dampers": Z_BOG, "belly lift": Z_FLOOR - 10.0, "angle sensors": Z_ROCK, "wiring": Z_FLOOR + 30.0,
-          "fasteners": 150.0}
+          "fasteners_not_drawn": 150.0}
     t2, mz2 = tot + sum(allow.values()), mz + sum(g * zs[k] for k, g in allow.items())
     return {"cad_g": round(tot, 1), "by_part_g": {k: round(v, 1) for k, v in sorted(groups.items())},
             "com_cad_mm": [round(mx / tot, 1), round(my / tot, 1), round(mz / tot, 1)],
@@ -1229,7 +1429,7 @@ EL_TOUCH = {("rocker_block", "rocker_shaft"),                 # the stub shaft i
 def elec_checks(body):
     """CP-E2: no two body-group parts overlap (beyond the touching pairs above), the gaps that matter, and the tray's
     straight lift-out path (hatch off) is clear of everything else."""
-    names = list(body)
+    names = [n for n in body if not n.startswith("fast_")]  # CP-E4 fasteners: fastener_checks()
 
     def m(n, k):                                              # "tray" and "deck" mean the body parts themselves
         return n == k if k in ("tray", "deck") else n.startswith(k)
@@ -1266,6 +1466,98 @@ def elec_checks(body):
                     "carrier sits on its own shelf so the drive board's connectors are reached with the shelf off"}
 
 
+# ---------------------------------------------------------------- CP-E4: dowels (side-specific) and fastener checks
+def _r(c, a, r=14.0):
+    return (c[0] + r * math.cos(math.radians(a)), c[1] + r * math.sin(math.radians(a)))
+
+
+# joint, round-in parts, slot-in parts (or None: both round), (left points, right points) as (x, z), y face, depth,
+# slot direction ("x", "z" or "radial" about centre)
+DOWELS = [
+    ("J01", ("rocker_block", "tray", "wall_doubler"), None,
+     ([(-19.0, Z_ROCK), (19.0, Z_ROCK)], [(-19.0, Z_ROCK + 4.0), (19.0, Z_ROCK + 4.0)]), HW_B - 2 * ST, BLOCK["y"] + 2 * ST,
+     +1, None),
+    ("J03", ("rocker",), ("rocker_doubler",), ([_r((0.0, Z_ROCK), 90)], [_r((0.0, Z_ROCK), 130)]), Y_ROCK + 2 * AT,
+     2 * AT, -1, ("radial", (0.0, Z_ROCK))),
+    ("J04", ("front_arm",), ("front_doubler",), ([_r((0.0, Z_ROCK), 120)], [_r((0.0, Z_ROCK), 0)]), Y_FRONT + 2 * AT,
+     2 * AT, -1, ("radial", (0.0, Z_ROCK))),
+    ("J05", ("bogie",), ("bogie_doubler",), ([_r((X_BOG, Z_BOG), 90)], [_r((X_BOG, Z_BOG), 210)]), Y_BOGIE + 2 * AT,
+     2 * AT, -1, ("radial", (X_BOG, Z_BOG))),
+]
+for _c, _arm, _y in (("R", "rocker", Y_ROCK + 2 * AT), ("M", "bogie", Y_BOGIE + 2 * AT), ("F", "bogie", Y_BOGIE + 2 * AT)):
+    _kx, _z = X_AX[_c], ARM_BOLT_Z[_c]                        # round first, then the slot (in the head, along the pair)
+    DOWELS.append((f"J0{6 if _c == 'R' else 7}", (f"head_{_c}", _arm), (f"head_{_c}",),
+                   ([(_kx - 12.0, _z + 9.0), (_kx + 12.0, _z + 9.0)], [(_kx - 12.0, _z + 9.0), (_kx + 10.0, _z + 12.0)]),
+                   _y, 2 * AT, -1, ("pair", None)))
+
+
+def add_dowels(allp):
+    """Dowels for both sides (the right pattern differs: a left part cannot go on the right), with their reamed holes
+    (3.0) and clocking slots (3.10 x 3.6) cut. Returns the hardware rows."""
+    rows = []
+    for j, rnd, slot, (pl, pr), y_face, depth, sgn, sdir in DOWELS:
+        for side, sy, pts in (("L", 1, pl), ("Rt", -1, pr)):
+            solids = []
+            for i, (x, z) in enumerate(pts):
+                yf = sy * y_face
+                d = (0, sgn * sy, 0)
+                pos = (x, yf, z)
+                is_slot = slot is not None and i == len(pts) - 1
+                start = (x, yf - d[1] * 1.0, z)
+                round_cut = FS._cyl(start, d, 1.5, depth + 2.0)
+                if is_slot:
+                    if sdir[0] == "radial":
+                        a = V(x - sdir[1][0], 0, z - sdir[1][1]).normalize()
+                    else:
+                        a = V(pts[1][0] - pts[0][0], 0, pts[1][1] - pts[0][1]).normalize()
+                    slot_cut = FS.stadium(start, d, 3.10, 3.6, (a.x, a.y, a.z), depth + 2.0)
+                for n in rnd + (slot or ()):
+                    key = n if n == "tray" else f"{n}_{side}"
+                    if key not in allp:
+                        continue
+                    cut = slot_cut if (is_slot and n in slot) else round_cut
+                    if is_slot and n in slot and n in rnd and n != slot[0]:
+                        cut = round_cut
+                    allp[key] = allp[key].cut(cut)
+                L = max(x_ for x_ in FS.DOWEL_L if x_ <= depth)
+                solids.append(FS._cyl((x, yf + d[1] * (depth - L) / 2, z), d, 1.5, L))
+                rows.append({"joint": j, "group": side, "what": "dowel (slot)" if is_slot else "dowel (round)",
+                             "item": f"ISO 8734 3 x {L} m6", "side": side, "ok": True, "a2": False,
+                             "own": list(rnd + (slot or ())), "head_p": [round(x, 2), yf, round(z, 2)], "axis": list(d),
+                             "end": "dowel", "stack_mm": depth, "engagement_mm": None, "nut": None, "washers": 0,
+                             "washer": None})
+            allp[f"fast_dowel_{j}_{side}"] = Part.makeCompound(solids)
+    return rows
+
+
+def fastener_checks(allp, rows):
+    """Every drawn fastener against every part it does not belong to (shared volume over 0.05 mm3), at rest."""
+    own = {}
+    for r in rows:
+        own.setdefault(r["joint"], set()).update(r["own"])
+    hits = []
+    others = {n: s for n, s in allp.items() if not n.startswith("fast_")}
+    fasts = {n: s for n, s in allp.items() if n.startswith("fast_")}
+    for fn, fs in fasts.items():
+        j = next(t for t in fn.split("_") if t.startswith("J") and t[1:].isdigit())
+        mine = own.get(j, set())
+        for n, s in others.items():
+            b = base_name_side(n)
+            if b in mine or not fs.BoundBox.intersect(s.BoundBox):
+                continue
+            v = fs.common(s).Volume
+            if v > 0.05:
+                hits.append({"fastener": fn, "part": n, "mm3": round(v, 2)})
+    names = list(fasts)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if fasts[a].BoundBox.intersect(fasts[b].BoundBox):
+                v = fasts[a].common(fasts[b]).Volume
+                if v > 0.05:
+                    hits.append({"fastener": a, "part": b, "mm3": round(v, 2)})
+    return hits
+
+
 # ---------------------------------------------------------------- assembly map and knee poses (for the pictures)
 STAGES = [  # (stage, name prefixes, what the builder sees)
     (1, ("tray", "wall_doubler", "rocker_block", "rocker_shaft"), "body"),
@@ -1279,7 +1571,7 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
     (6, ("head", "bearing_head", "knuckle", "kingpin", "motor", "hub"), "corners"),
     (7, ("servo", "horn_R", "horn_F", "standoffs", "wheel"), "servos and wheels"),
 ]
-KIND = {"tray": "Body tray", "wall_doubler": "Wall doubler", "rocker_block": "Rocker bearing block",
+KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler", "rocker_block": "Rocker bearing block",
         "rocker_shaft": "Rocker stub shaft", "drive_board": "Drive board",
         "elec_shelf": "Electronics shelf", "standoffs_drive": "Standoffs", "standoffs_shelf": "Standoffs",
         "standoffs_brain": "Standoffs", "standoffs_mdd3a": "Standoffs", "mdd3a": "Motor driver (MDD3A)",
@@ -1340,6 +1632,8 @@ def main():
         allp[f"{k}_L"] = v
         allp[f"{k}_Rt"] = mirror_y(v)
     allp.update(dparts)
+    hw_rows = [dict(r, side="both" if r["group"] == "body" else "L+Rt") for r in KIT.rows] + add_dowels(allp)
+    f_hits = fastener_checks(allp, hw_rows)
 
     sw = sweep(body, sides)
     st = steer_sweep(rocker, bogie, kn_r, kn_f)
@@ -1384,6 +1678,8 @@ def main():
         "ridge_cleared_under_pivot": lift["raise"]["ridge_case"]["rise_at_pivot_mm"] >= P["ridge_clear_mm"],
         "electronics_no_clash": not ebox["clashes"],
         "battery_tray_lifts_out": not ebox["lift_path_hits"],
+        "fasteners_no_clash": not f_hits,
+        "fastener_lengths_ok": all(r["ok"] for r in hw_rows),
     }
     res = {
         "inputs": {k: {"value": v[0], "source": v[1]} for k, v in IN.items()},
@@ -1418,6 +1714,7 @@ def main():
                                  "bar ends on the link length at rest (an approximate linkage, Calculated here)"},
         "knee_lift": lift,
         "electronics": ebox,
+        "fasteners": {"rows": hw_rows, "clashes": f_hits, "drawn": len(hw_rows)},
         "damper": damper,
         "mass": ms,
         "flats": flats,

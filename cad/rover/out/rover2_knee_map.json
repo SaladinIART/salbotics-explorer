@@ -149,6 +149,51 @@
 "kind": "Control switch",
 "joint": "lower"
 },
+"lower__fast_body_J01": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_body_J02": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_body_J20": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_body_J26": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_body_J17": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_body_J16": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_body_J24": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_body_J25": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_body_J21": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
 "lower__diff_bar": {
 "stage": 1,
 "kind": "Differential bar",
@@ -254,6 +299,31 @@
 "kind": "Standoffs",
 "joint": "lower"
 },
+"lower__fast_rocker_J03": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_rocker_J06": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_rocker_J08": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_rocker_J13": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_rocker_J14": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
 "lower__front_arm": {
 "stage": 1,
 "kind": "Front arm",
@@ -287,6 +357,26 @@
 "lower__pin_damper_top": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
+"joint": "lower"
+},
+"lower__fast_front_J04": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_front_J14": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_front_J15": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_front_J05": {
+"stage": 1,
+"kind": "Fasteners",
 "joint": "lower"
 },
 "lower__bogie": {
@@ -414,6 +504,41 @@
 "kind": "Standoffs",
 "joint": "lower"
 },
+"lower__fast_bogie_J05": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_bogie_J07": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_bogie_J08": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_bogie_J09": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_bogie_J13": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_bogie_J15": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_bogie_J10": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
 "lower__knuckle_R": {
 "stage": 1,
 "kind": "Knuckle",
@@ -449,6 +574,11 @@
 "kind": "Kingpin",
 "joint": "lower"
 },
+"lower__fast_kn_R_J10": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
 "lower__knuckle_F": {
 "stage": 1,
 "kind": "Knuckle",
@@ -482,6 +612,11 @@
 "lower__kingpin_nut_F": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": "lower"
+},
+"lower__fast_kn_F_J10": {
+"stage": 1,
+"kind": "Fasteners",
 "joint": "lower"
 },
 "lower__actuator": {
@@ -654,6 +789,51 @@
 "kind": "Control switch",
 "joint": "rest"
 },
+"rest__fast_body_J01": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_body_J02": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_body_J20": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_body_J26": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_body_J17": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_body_J16": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_body_J24": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_body_J25": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_body_J21": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
 "rest__diff_bar": {
 "stage": 1,
 "kind": "Differential bar",
@@ -759,6 +939,31 @@
 "kind": "Standoffs",
 "joint": "rest"
 },
+"rest__fast_rocker_J03": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_rocker_J06": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_rocker_J08": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_rocker_J13": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_rocker_J14": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
 "rest__front_arm": {
 "stage": 1,
 "kind": "Front arm",
@@ -792,6 +997,26 @@
 "rest__pin_damper_top": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
+"joint": "rest"
+},
+"rest__fast_front_J04": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_front_J14": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_front_J15": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_front_J05": {
+"stage": 1,
+"kind": "Fasteners",
 "joint": "rest"
 },
 "rest__bogie": {
@@ -919,6 +1144,41 @@
 "kind": "Standoffs",
 "joint": "rest"
 },
+"rest__fast_bogie_J05": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_bogie_J07": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_bogie_J08": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_bogie_J09": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_bogie_J13": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_bogie_J15": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_bogie_J10": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
 "rest__knuckle_R": {
 "stage": 1,
 "kind": "Knuckle",
@@ -954,6 +1214,11 @@
 "kind": "Kingpin",
 "joint": "rest"
 },
+"rest__fast_kn_R_J10": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
 "rest__knuckle_F": {
 "stage": 1,
 "kind": "Knuckle",
@@ -987,6 +1252,11 @@
 "rest__kingpin_nut_F": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": "rest"
+},
+"rest__fast_kn_F_J10": {
+"stage": 1,
+"kind": "Fasteners",
 "joint": "rest"
 },
 "rest__actuator": {
@@ -1159,6 +1429,51 @@
 "kind": "Control switch",
 "joint": "raise"
 },
+"raise__fast_body_J01": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_body_J02": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_body_J20": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_body_J26": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_body_J17": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_body_J16": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_body_J24": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_body_J25": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_body_J21": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
 "raise__diff_bar": {
 "stage": 1,
 "kind": "Differential bar",
@@ -1264,6 +1579,31 @@
 "kind": "Standoffs",
 "joint": "raise"
 },
+"raise__fast_rocker_J03": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_rocker_J06": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_rocker_J08": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_rocker_J13": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_rocker_J14": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
 "raise__front_arm": {
 "stage": 1,
 "kind": "Front arm",
@@ -1297,6 +1637,26 @@
 "raise__pin_damper_top": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
+"joint": "raise"
+},
+"raise__fast_front_J04": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_front_J14": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_front_J15": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_front_J05": {
+"stage": 1,
+"kind": "Fasteners",
 "joint": "raise"
 },
 "raise__bogie": {
@@ -1424,6 +1784,41 @@
 "kind": "Standoffs",
 "joint": "raise"
 },
+"raise__fast_bogie_J05": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_bogie_J07": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_bogie_J08": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_bogie_J09": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_bogie_J13": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_bogie_J15": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_bogie_J10": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
 "raise__knuckle_R": {
 "stage": 1,
 "kind": "Knuckle",
@@ -1459,6 +1854,11 @@
 "kind": "Kingpin",
 "joint": "raise"
 },
+"raise__fast_kn_R_J10": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
 "raise__knuckle_F": {
 "stage": 1,
 "kind": "Knuckle",
@@ -1492,6 +1892,11 @@
 "raise__kingpin_nut_F": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": "raise"
+},
+"raise__fast_kn_F_J10": {
+"stage": 1,
+"kind": "Fasteners",
 "joint": "raise"
 },
 "raise__actuator": {

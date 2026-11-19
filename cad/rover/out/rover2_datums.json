@@ -61,7 +61,7 @@
    "class": "FIX-ROD",
    "datum": "8 mm ground rod through both block bores across the body; then 2 dowels per block drilled 2.8 and reamed 3H7 through block, wall and doubler (pinned on assembly)",
    "why": "Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg.",
-   "holes": "4 x M3 in 3.4 (block tapped M3); block 2 dowels at x -19 / +19 (left) or -15 / +23 (right), z 195",
+   "holes": "4 x M3 in 3.4 (block tapped M3); 2 dowels 3 x 12 at x -19 / +19, z 195 (left) or z 199 (right)",
    "tool": "8 mm silver-steel rod 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"
   },
   {
@@ -128,14 +128,14 @@
    "class": "FIX-DOWEL",
    "datum": "Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair",
    "why": "Puts the rear kingpin where the steering geometry expects it.",
-   "holes": "2 x M3 in 3.4 at x +/-12; dowels at x -18 / +18 (left), -14 / +22 (right)",
+   "holes": "2 x M3 in 3.4 at x +/-12; dowels 3 x 8 at (x -12, z +9) round and (x +12, z +9) slot (left), (-12, +9) and (+10, +12) (right), from the bolt line",
    "pair": {
-    "spacing_mm": 36.0,
+    "spacing_mm": 22.2,
     "slot_mm": "3.10 x 3.6",
     "clock_play_mm": 0.15,
-    "clock_deg": 0.239,
-    "shift_at_feature_mm": 0.146,
-    "lever_mm": 35.0
+    "clock_deg": 0.387,
+    "shift_at_feature_mm": 0.263,
+    "lever_mm": 38.9
    },
    "tool": "3H7 reamer, 2.5 mm key"
   },
@@ -149,14 +149,14 @@
    "class": "FIX-DOWEL",
    "datum": "As J06, on the bogie",
    "why": "Middle and front kingpin positions.",
-   "holes": "2 x M3 in 3.4; dowels at x -18 / +18 (left), -14 / +22 (right)",
+   "holes": "2 x M3 in 3.4; dowels as J06",
    "pair": {
-    "spacing_mm": 36.0,
+    "spacing_mm": 22.2,
     "slot_mm": "3.10 x 3.6",
     "clock_play_mm": 0.15,
-    "clock_deg": 0.239,
-    "shift_at_feature_mm": 0.125,
-    "lever_mm": 30.0
+    "clock_deg": 0.387,
+    "shift_at_feature_mm": 0.212,
+    "lever_mm": 31.4
    },
    "tool": "3H7 reamer, 2.5 mm key"
   },
@@ -621,7 +621,8 @@
     "bearing_head_b_R",
     "horn_ball",
     "pin_knee_rear",
-    "spacer_knee_rear"
+    "spacer_knee_rear",
+    "standoffs_R"
    ],
    "tools": "16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
   },
@@ -671,7 +672,8 @@
     "pin_damper_bottom",
     "damper",
     "damper_rod",
-    "sensor_cap_bogie"
+    "sensor_cap_bogie",
+    "standoffs_F"
    ],
    "tools": "16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner"
   },
@@ -709,10 +711,8 @@
   },
   {
    "step": 12,
-   "what": "Steering: standoffs, servo plate and servo, set with the centring pin",
+   "what": "Steering: servo plate and servo, set with the centring pin (standoffs went on with the heads)",
    "parts": [
-    "standoffs_R",
-    "standoffs_F",
     "servo_plate_R",
     "servo_plate_F",
     "servo_R",
@@ -754,17 +754,17 @@
   [
    "E6-RA",
    "Rear arm",
-   "head dowels offset 4 mm in x on the right part"
+   "head slot dowel at (+10, +12) on the right part, (+12, +9) on the left"
   ],
   [
    "E6-FA",
    "Front arm",
-   "doubler clock dowel at 60 deg (left) / 120 deg (right)"
+   "doubler clock dowel at 120 deg (left) / 0 deg (right)"
   ],
   [
    "E6-BG",
    "Bogie",
-   "head dowels offset 4 mm in x on the right part"
+   "head dowels as the rear arm; doubler clock dowel at 90 deg (left) / 210 deg (right)"
   ],
   [
    "E6-HD-R / -M / -F",
@@ -779,7 +779,7 @@
   [
    "E6-DB",
    "Doublers",
-   "clock dowel follows its arm"
+   "clock slot follows its arm (rear arm 90 / 130 deg)"
   ],
   [
    "E6-SP",
@@ -1812,7 +1812,8 @@
   "head_clock_ok": true,
   "as5600_centring_ok": true,
   "servo_slot_takes_case_tol": true,
-  "access_ok": true
+  "access_ok": true,
+  "every_drawn_fastener_reachable": true
  },
  "all_ok": true
 }

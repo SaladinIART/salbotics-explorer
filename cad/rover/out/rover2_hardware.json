@@ -1,0 +1,306 @@
+{
+ "drawn": [
+  {
+   "item": "ISO 10511 M3",
+   "qty": 24,
+   "of_which_a2": 0,
+   "spares": 3,
+   "unit_rm": 0.1,
+   "total_rm": 2.7
+  },
+  {
+   "item": "ISO 10511 M4",
+   "qty": 1,
+   "of_which_a2": 1,
+   "spares": 2,
+   "unit_rm": 0.15,
+   "total_rm": 0.52
+  },
+  {
+   "item": "ISO 10642 M3 x 10",
+   "qty": 18,
+   "of_which_a2": 6,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 4.6
+  },
+  {
+   "item": "ISO 10642 M3 x 14",
+   "qty": 24,
+   "of_which_a2": 0,
+   "spares": 3,
+   "unit_rm": 0.2,
+   "total_rm": 5.4
+  },
+  {
+   "item": "ISO 4032 M8",
+   "qty": 4,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 0.5,
+   "total_rm": 3.5
+  },
+  {
+   "item": "ISO 4762 M3 x 12",
+   "qty": 8,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 2.0
+  },
+  {
+   "item": "ISO 4762 M3 x 14",
+   "qty": 12,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 2.8
+  },
+  {
+   "item": "ISO 4762 M3 x 20",
+   "qty": 4,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.2
+  },
+  {
+   "item": "ISO 4762 M4 x 25",
+   "qty": 1,
+   "of_which_a2": 1,
+   "spares": 2,
+   "unit_rm": 0.3,
+   "total_rm": 1.05
+  },
+  {
+   "item": "ISO 4762 M4 x 8",
+   "qty": 16,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.3,
+   "total_rm": 5.4
+  },
+  {
+   "item": "ISO 4762 M8 x 50",
+   "qty": 2,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 1.5,
+   "total_rm": 7.5
+  },
+  {
+   "item": "ISO 6799 e-clip 3.2",
+   "qty": 16,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 3.6
+  },
+  {
+   "item": "ISO 6799 e-clip 6",
+   "qty": 2,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.0
+  },
+  {
+   "item": "ISO 6799 e-clip 7",
+   "qty": 2,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 0.8
+  },
+  {
+   "item": "ISO 7089 3 washer",
+   "qty": 92,
+   "of_which_a2": 0,
+   "spares": 10,
+   "unit_rm": 0.05,
+   "total_rm": 5.1
+  },
+  {
+   "item": "ISO 7089 4 washer",
+   "qty": 18,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 0.05,
+   "total_rm": 1.05
+  },
+  {
+   "item": "ISO 7089 8 washer",
+   "qty": 4,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 0.05,
+   "total_rm": 0.35
+  },
+  {
+   "item": "ISO 7380-1 M3 x 10",
+   "qty": 16,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 3.6
+  },
+  {
+   "item": "ISO 7380-1 M3 x 4",
+   "qty": 32,
+   "of_which_a2": 0,
+   "spares": 4,
+   "unit_rm": 0.2,
+   "total_rm": 7.2
+  },
+  {
+   "item": "ISO 7380-1 M3 x 5",
+   "qty": 12,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 2.8
+  },
+  {
+   "item": "ISO 7380-1 M3 x 6",
+   "qty": 64,
+   "of_which_a2": 0,
+   "spares": 7,
+   "unit_rm": 0.2,
+   "total_rm": 14.2
+  },
+  {
+   "item": "ISO 7380-1 M4 x 8",
+   "qty": 2,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.3,
+   "total_rm": 1.2
+  },
+  {
+   "item": "ISO 8734 3 x 12 m6",
+   "qty": 4,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.6,
+   "total_rm": 3.6
+  },
+  {
+   "item": "ISO 8734 3 x 8 m6",
+   "qty": 18,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.6,
+   "total_rm": 12.0
+  }
+ ],
+ "not_drawn": [
+  {
+   "item": "M3 rivnut, steel (deck lips)",
+   "qty": 12,
+   "where": "J20 deck screws",
+   "spares": 2,
+   "unit_rm": 0.4,
+   "total_rm": 5.6
+  },
+  {
+   "item": "M4 rivnut, steel (deck, hatch thumb screws)",
+   "qty": 2,
+   "where": "J21",
+   "spares": 2,
+   "unit_rm": 0.4,
+   "total_rm": 1.6
+  },
+  {
+   "item": "DIN 464 M4 x 10 knurled thumb screw",
+   "qty": 2,
+   "where": "J21 (drawn as a button head)",
+   "spares": 2,
+   "unit_rm": 0.3,
+   "total_rm": 1.2
+  },
+  {
+   "item": "M3 set screw (hub, D-shaft)",
+   "qty": 6,
+   "where": "J11, supplied with the hub (Assumption)",
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.6
+  },
+  {
+   "item": "M3 x 8 wheel retaining screw",
+   "qty": 6,
+   "where": "J12, into the hub's end (Assumption)",
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.6
+  },
+  {
+   "item": "M2 x 6 screw (AS5600 board in its cap), A2",
+   "qty": 4,
+   "where": "J18 / J19",
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.2
+  },
+  {
+   "item": "2 mm spacer washer M3 (middle-corner lock)",
+   "qty": 4,
+   "where": "J09",
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.2
+  },
+  {
+   "item": "M3 F-F standoff 8 mm (drive board)",
+   "qty": 4,
+   "where": "J24 (drawn)",
+   "spares": 2,
+   "unit_rm": 0.5,
+   "total_rm": 3.0
+  },
+  {
+   "item": "M3 F-F standoff 35 mm (shelf)",
+   "qty": 4,
+   "where": "J25 (drawn)",
+   "spares": 2,
+   "unit_rm": 0.5,
+   "total_rm": 3.0
+  },
+  {
+   "item": "M3 F-F standoff 10 mm (brain carrier)",
+   "qty": 4,
+   "where": "J25 (drawn)",
+   "spares": 2,
+   "unit_rm": 0.5,
+   "total_rm": 3.0
+  },
+  {
+   "item": "M3 F-F standoff 6 mm (motor drivers)",
+   "qty": 16,
+   "where": "J26 (drawn)",
+   "spares": 2,
+   "unit_rm": 0.5,
+   "total_rm": 9.0
+  },
+  {
+   "item": "M3 F-F standoff 20 mm (servo plates)",
+   "qty": 8,
+   "where": "J13 (drawn)",
+   "spares": 2,
+   "unit_rm": 0.5,
+   "total_rm": 5.0
+  },
+  {
+   "item": "Tray handle: clipped over the tray walls, no screws (Design)",
+   "qty": 0,
+   "where": "J23",
+   "total_rm": 0.0
+  }
+ ],
+ "total_rm": 130.17,
+ "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
+ "pieces_drawn": 396,
+ "a2_pieces": 18,
+ "lengths_ok": true,
+ "clashes": []
+}

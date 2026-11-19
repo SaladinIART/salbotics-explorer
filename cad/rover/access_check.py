@@ -11,6 +11,7 @@ distance to the first part it meets.
 from __future__ import annotations
 
 import json
+import re
 import math
 import sys
 from pathlib import Path
@@ -127,8 +128,9 @@ def main():
     for sc in screws():
         mine = own(sc["joint"])
         st = max(step_of[p] for p in mine if p in step_of)
-        fit = [(n, s) for n, b, s in objs if b not in mine and (step_of.get(b, 99) < st or b in sc["also"])]
-        serv = [(n, s) for n, b, s in objs if b not in mine]
+        oth = [(n, b, s) for n, b, s in objs if b not in mine and f"_{sc['joint']}" not in n]   # not its own fasteners
+        fit = [(n, s) for n, b, s in oth if step_of.get(b, 99) < st or b in sc["also"]]
+        serv = [(n, s) for n, b, s in oth]
         best = None
         for p, d in [(sc["p"], sc["d"])] + sc["alts"]:
             cf, wf = clear_len(p, d, fit)
@@ -141,8 +143,47 @@ def main():
                      "ok_at_fit": cf >= NEED, "clear_in_service_mm": cs, "blocked_in_service_by": ws,
                      "ok_in_service": cs >= NEED})
         print(rows[-1]["joint"], rows[-1]["screw"], cf, wf, "|", cs, ws)
+    frows = fastener_access(objs, step_of)
     (HERE / "out" / "rover2_access.json").write_text(json.dumps({"key": {"r": KEY_R, "l": KEY_L, "need": NEED},
-                                                                 "screws": rows}, indent=1), encoding="utf-8")
+                                                                 "screws": rows, "fasteners": frows}, indent=1),
+                                                     encoding="utf-8")
+
+
+SPANNER = {3: 5.5, 4: 7.0, 8: 13.0}
+
+
+def fastener_access(objs, step_of):
+    """CP-E4: every drawn screw (left side and body) gets the straight key check from its head, and every nut a
+    nut-driver check (a socket 1.5 x across flats wide, 20 mm along the axis from the nut), against the parts fitted
+    before its step (not its own joint's parts or fasteners). Bench sub-assemblies (datums.BENCH): nothing around."""
+    chk = json.loads((HERE / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
+    out = []
+    for r in chk["fasteners"]["rows"]:
+        if r.get("side") == "Rt" or not r["item"].startswith("ISO") or r["end"] in ("dowel", "clip"):
+            continue
+        if r["item"].startswith(("ISO 4032", "ISO 10511")) or r["stack_mm"] is None:
+            continue
+        mine = set(r["own"])
+        st = max([step_of.get(p, 0) for p in mine] + [1])
+        oth = [(n, b, s) for n, b, s in objs if b not in mine and f"_{r['joint']}" not in n]
+        bench = next((why for j, w, why in D.BENCH if r["joint"] == j and r["what"].startswith(w)), None)
+        fit = [] if bench else [(n, s) for n, b, s in oth if step_of.get(b, 99) < st]
+        d = tuple(r["axis"])
+        p = tuple(r["head_p"][i] - d[i] * 4.0 for i in range(3))   # past the head
+        back = tuple(-x for x in d)
+        cf, wf = clear_len(p, back, fit)
+        row = {"joint": r["joint"], "what": r["what"], "item": r["item"], "step": "bench" if bench else st,
+               "key_clear_mm": cf,
+               "key_blocked_by": wf, "key_ok": cf >= NEED}
+        if r["nut"]:
+            size = int(re.search(r"M(\d+)", r["item"]).group(1))
+            pn = V(*r["head_p"]) + V(*d) * (r["stack_mm"] + 1.0)          # short nut driver socket, 20 mm, along the axis
+            sock = Part.makeCylinder(0.75 * SPANNER[size], 20.0, pn, V(*d))
+            hit = [n for n, s in fit if s.BoundBox.intersect(sock.BoundBox) and sock.common(s).Volume > 0.05]
+            row.update({"nut_driver_ok": not hit, "nut_driver_blocked_by": hit[:3]})
+        out.append(row)
+        print("F", row)
+    return out
 
 
 OUT_FC = HERE / "out" / "rover2.FCStd"

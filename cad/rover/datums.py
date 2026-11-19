@@ -87,7 +87,7 @@ JOINTS = [
      "datum": "8 mm ground rod through both block bores across the body; then 2 dowels per block drilled 2.8 and "
               "reamed 3H7 through block, wall and doubler (pinned on assembly)",
      "why": "Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg.",
-     "holes": "4 x M3 in 3.4 (block tapped M3); block 2 dowels at x -19 / +19 (left) or -15 / +23 (right), z 195",
+     "holes": "4 x M3 in 3.4 (block tapped M3); 2 dowels 3 x 12 at x -19 / +19, z 195 (left) or z 199 (right)",
      "tool": "8 mm silver-steel rod 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"},
     {"id": "J02", "parts": ["rocker_shaft", "rocker_block"], "class": "FIX-SEAT",
      "datum": "8H7 bore reamed in the block (with the rod in place of the shaft), shaft h6, held by its nut",
@@ -111,11 +111,12 @@ JOINTS = [
     {"id": "J06", "parts": ["head_R", "rocker"], "class": "FIX-DOWEL",
      "datum": "Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair",
      "why": "Puts the rear kingpin where the steering geometry expects it.",
-     "holes": "2 x M3 in 3.4 at x +/-12; dowels at x -18 / +18 (left), -14 / +22 (right)", "pair": dowel_pair(36.0, 35.0),
+     "holes": "2 x M3 in 3.4 at x +/-12; dowels 3 x 8 at (x -12, z +9) round and (x +12, z +9) slot (left), "
+              "(-12, +9) and (+10, +12) (right), from the bolt line", "pair": dowel_pair(22.2, 38.9),
      "tool": "3H7 reamer, 2.5 mm key"},
     {"id": "J07", "parts": ["head_M", "head_F", "bogie"], "class": "FIX-DOWEL",
      "datum": "As J06, on the bogie", "why": "Middle and front kingpin positions.",
-     "holes": "2 x M3 in 3.4; dowels at x -18 / +18 (left), -14 / +22 (right)", "pair": dowel_pair(36.0, 30.0),
+     "holes": "2 x M3 in 3.4; dowels as J06", "pair": dowel_pair(22.2, 31.4),
      "tool": "3H7 reamer, 2.5 mm key"},
     {"id": "J08", "parts": ["head_doubler_R", "head_doubler_M", "head_doubler_F", "bearing_head_a_R", "bearing_head_b_R",
                             "bearing_head_a_M", "bearing_head_b_M", "bearing_head_a_F", "bearing_head_b_F",
@@ -218,7 +219,7 @@ STEPS = [
     (5, "Deck, differential bracket, hatch posts", ["deck", "diff_bracket", "hatch_posts"], "2.5 mm key, 5.5 mm spanner"),
     (6, "Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig",
      ["rocker", "rocker_doubler", "bearing_rocker_a", "bearing_rocker_b", "head_R", "head_doubler_R",
-      "bearing_head_a_R", "bearing_head_b_R", "horn_ball", "pin_knee_rear", "spacer_knee_rear"],
+      "bearing_head_a_R", "bearing_head_b_R", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "standoffs_R"],
      "16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"),
     (7, "Balance bar and links, set level", ["diff_bar", "link", "bar_ball", "sensor_cap_diff"],
      "5.5 mm spanner, gauge block, 1.5 mm key"),
@@ -228,30 +229,38 @@ STEPS = [
     (9, "Bogies, their heads (jig-reamed), dampers, bogie angle sensor",
      ["bogie", "bogie_doubler", "bearing_bogie_a", "bearing_bogie_b", "head_M", "head_F", "head_doubler_M",
       "head_doubler_F", "bearing_head_a_M", "bearing_head_b_M", "bearing_head_a_F", "bearing_head_b_F",
-      "pin_damper_bottom", "damper", "damper_rod", "sensor_cap_bogie"],
+      "pin_damper_bottom", "damper", "damper_rod", "sensor_cap_bogie", "standoffs_F"],
      "16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner"),
     (10, "Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin",
      ["motor_R", "motor_M", "motor_F", "motor_shaft_R", "motor_shaft_M", "motor_shaft_F", "knuckle_R", "knuckle_M",
       "knuckle_F", "kingpin_R", "kingpin_M", "kingpin_F", "kingpin_nut_R", "kingpin_nut_M", "kingpin_nut_F"],
      "8H7 and 12H8 reamers, printed jig, 2.5 mm key, 13 mm spanner"),
     (11, "Hubs", ["hub_R", "hub_M", "hub_F"], "1.5 mm key"),
-    (12, "Steering: standoffs, servo plate and servo, set with the centring pin",
-     ["standoffs_R", "standoffs_F", "servo_plate_R", "servo_plate_F", "servo_R", "servo_F", "horn_R", "horn_F"],
+    (12, "Steering: servo plate and servo, set with the centring pin (standoffs went on with the heads)",
+     ["servo_plate_R", "servo_plate_F", "servo_R", "servo_F", "horn_R", "horn_F"],
      "Printed centring pin, 2.5 mm key, PH2"),
     (13, "Wheels", ["wheel_R", "wheel_M", "wheel_F"], "2.5 mm key"),
     (14, "Batteries: tray in on its dowels, hatch on", ["battery_tray", "motor_pack", "control_pack", "tray_handle",
                                                         "deck_hatch"], "Thumb screws"),
 ]
 
+# Sub-assemblies made on the bench before they go in (CP-E4 access check): (joint, what starts with, why)
+BENCH = [("J17", "differential bracket", "bracket screwed to the deck before the deck goes on: the brain carrier is "
+                                         "under these screws afterwards"),
+         ("J16", "balance-bar pivot", "pivot bolt threadlocked into the tapped bracket on the bench; its nyloc on top "
+                                      "of the bar is tightened at step 7"),
+         ("J25", "brain carrier standoff, from below", "standoffs screwed to the shelf on the bench: the drive board "
+                                                       "is under these screws once the shelf is in")]
+
 # ---------------------------------------------------------------- left / right codes (owner decision 6)
 CODES = [
     ("E6-BLK", "Rocker bearing block", "dowels pinned on assembly, so each block is side-matched"),
-    ("E6-RA", "Rear arm", "head dowels offset 4 mm in x on the right part"),
-    ("E6-FA", "Front arm", "doubler clock dowel at 60 deg (left) / 120 deg (right)"),
-    ("E6-BG", "Bogie", "head dowels offset 4 mm in x on the right part"),
+    ("E6-RA", "Rear arm", "head slot dowel at (+10, +12) on the right part, (+12, +9) on the left"),
+    ("E6-FA", "Front arm", "doubler clock dowel at 120 deg (left) / 0 deg (right)"),
+    ("E6-BG", "Bogie", "head dowels as the rear arm; doubler clock dowel at 90 deg (left) / 210 deg (right)"),
     ("E6-HD-R / -M / -F", "Corner heads", "dowels follow their arm; the bend direction differs left and right"),
     ("E6-KN", "Knuckles", "cable arrow etched on the outer face; same part left and right, turned over"),
-    ("E6-DB", "Doublers", "clock dowel follows its arm"),
+    ("E6-DB", "Doublers", "clock slot follows its arm (rear arm 90 / 130 deg)"),
     ("E6-SP", "Servo plate", "mirror part: the servo body points to the robot's centre"),
 ]
 
@@ -268,7 +277,7 @@ def base(n):
 
 
 def coverage(names):
-    bases = sorted({base(n) for n in names})
+    bases = sorted({base(n) for n in names if not n.startswith("fast_")})   # fasteners: listed by their joint
     in_joint = {p for j in JOINTS for p in j["parts"]}
     stepped = {p: s for s, _, ps, _ in STEPS for p in ps}
     return {"parts": len(bases), "no_joint": [b for b in bases if b not in in_joint],
@@ -298,8 +307,11 @@ def main():
     pm = json.loads((OUT / "rover2_parts_map.json").read_text(encoding="utf-8"))
     cov = coverage(pm)
     acc_f = OUT / "rover2_access.json"
-    access = json.loads(acc_f.read_text(encoding="utf-8"))["screws"] if acc_f.exists() else []
+    acc = json.loads(acc_f.read_text(encoding="utf-8")) if acc_f.exists() else {}
+    access, f_access = acc.get("screws", []), acc.get("fasteners", [])
     ck, budgets = checks(access)
+    ck["every_drawn_fastener_reachable"] = bool(f_access) and all(
+        a["key_ok"] and a.get("nut_driver_ok", True) for a in f_access)
     ck["every_part_in_a_joint"] = not cov["no_joint"]
     ck["every_part_in_a_step"] = not cov["no_step"]
     res = {"tolerances": TOL, "dowel": {"d": DOWEL_D, "pilot": DOWEL_PILOT, "slot_w": SLOT_W},
@@ -364,6 +376,12 @@ def main():
          md_table(sorted({(a["joint"], base(a["blocked_in_service_by"])) for a in access if not a["ok_in_service"]}),
                   ["Joint", "Remove first"])
          if any(not a["ok_in_service"] for a in access) else "Nothing.\n",
+         "## Bench sub-assemblies (from the CP-E4 access check)",
+         "",
+         md_table([(j, w, why) for j, w, why in BENCH], ["Joint", "What", "Why on the bench"]),
+         f"Every drawn screw ({len(f_access)} on the left side and the body) has a straight key path from its head, and "
+         "every nut a nut-driver path, at its step (Calculated: `access_check.py`, table in `out/rover2_access.json`).",
+         "",
          "## Left / right part codes",
          "",
          md_table([(c + "-L / -R", n, how) for c, n, how in CODES], ["Code", "Part", "How it cannot go on wrong"]),

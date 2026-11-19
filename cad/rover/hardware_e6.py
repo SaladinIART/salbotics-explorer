@@ -1,0 +1,136 @@
+"""Explorer 6 hardware list (CP-E4): every drawn bolt, nut, washer, dowel and e-clip, counted from the CAD, plus the
+small parts that are not drawn, with spares and prices.
+
+    python cad/rover/hardware_e6.py
+Reads cad/rover/out/rover2_checks.json ("fasteners"); writes cad/rover/out/rover2_hardware.json and
+product/rover/E6_HARDWARE.md (an internal design page). Prices are Assumptions (local hardware-shop retail per piece,
+not seen yet); A2 stainless where a part sits within 30 mm of an angle-sensor magnet (steel would pull the field).
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+DOC = ROOT / "product" / "rover" / "E6_HARDWARE.md"
+
+PRICE_RM = [  # (regex on the item, RM each): Assumption, local retail, zinc-plated 8.8 / A2 +50 %
+    (r"M3 x", 0.20), (r"M4 x", 0.30), (r"M8 x", 1.50), (r"ISO 4032 M3|ISO 10511 M3", 0.10),
+    (r"ISO 4032 M4|ISO 10511 M4", 0.15), (r"ISO 4032 M8|ISO 10511 M8", 0.50), (r"ISO 7089", 0.05),
+    (r"ISO 8734", 0.60), (r"ISO 6799", 0.20), (r"rivnut", 0.40), (r"standoff", 0.50), (r"spacer", 0.20),
+    (r"set screw|M2", 0.20), (r"thumb", 1.50)]
+PRICE_SOURCE = "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %"
+SPARES = 0.10                     # Design: 10 % spares, at least 2 of each
+
+NOT_DRAWN = [  # (item, qty per robot, where) -- Design / Assumption, listed so the kit is complete
+    ("M3 rivnut, steel (deck lips)", 12, "J20 deck screws"),
+    ("M4 rivnut, steel (deck, hatch thumb screws)", 2, "J21"),
+    ("DIN 464 M4 x 10 knurled thumb screw", 2, "J21 (drawn as a button head)"),
+    ("M3 set screw (hub, D-shaft)", 6, "J11, supplied with the hub (Assumption)"),
+    ("M3 x 8 wheel retaining screw", 6, "J12, into the hub's end (Assumption)"),
+    ("M2 x 6 screw (AS5600 board in its cap), A2", 4, "J18 / J19"),
+    ("2 mm spacer washer M3 (middle-corner lock)", 4, "J09"),
+    ("M3 F-F standoff 8 mm (drive board)", 4, "J24 (drawn)"),
+    ("M3 F-F standoff 35 mm (shelf)", 4, "J25 (drawn)"),
+    ("M3 F-F standoff 10 mm (brain carrier)", 4, "J25 (drawn)"),
+    ("M3 F-F standoff 6 mm (motor drivers)", 16, "J26 (drawn)"),
+    ("M3 F-F standoff 20 mm (servo plates)", 8, "J13 (drawn)"),
+    ("Tray handle: clipped over the tray walls, no screws (Design)", 0, "J23"),
+]
+
+
+def price(item):
+    for rx, p in PRICE_RM:
+        if re.search(rx, item):
+            return p
+    raise KeyError(item)
+
+
+def main():
+    chk = json.loads((HERE / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
+    rows = chk["fasteners"]["rows"]
+    count, a2 = Counter(), Counter()
+    for r in rows:
+        k = 2 if r["side"] == "L+Rt" else 1
+        items = [r["item"]] + ([r["nut"]] if r["nut"] else []) + [r["washer"]] * r["washers"]
+        for it in items:
+            if it is None:
+                continue
+            it = it.replace(" (A2)", "")
+            if it.startswith("ISO 7089"):
+                it = f"ISO 7089 {it.split()[-1]} washer"
+            count[it] += k
+            if r["a2"]:
+                a2[it] += k
+    lines = []
+    for it in sorted(count):
+        n = count[it]
+        spare = max(2, math.ceil(n * SPARES))
+        p = price(it)
+        n_a2 = a2.get(it, 0)
+        cost = round((n + spare) * p + n_a2 * p * 0.5, 2)
+        lines.append({"item": it, "qty": n, "of_which_a2": n_a2, "spares": spare, "unit_rm": p, "total_rm": cost})
+    extra = []
+    for it, n, where in NOT_DRAWN:
+        if n == 0:
+            extra.append({"item": it, "qty": 0, "where": where, "total_rm": 0.0})
+            continue
+        spare = max(2, math.ceil(n * SPARES))
+        p = price(it)
+        extra.append({"item": it, "qty": n, "where": where, "spares": spare, "unit_rm": p,
+                      "total_rm": round((n + spare) * p, 2)})
+    total = round(sum(x["total_rm"] for x in lines + extra), 2)
+    res = {"drawn": lines, "not_drawn": extra, "total_rm": total, "price_source": PRICE_SOURCE,
+           "pieces_drawn": sum(x["qty"] for x in lines), "a2_pieces": sum(a2.values()),
+           "lengths_ok": all(r["ok"] for r in rows), "clashes": chk["fasteners"]["clashes"]}
+    (HERE / "out" / "rover2_hardware.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+
+    def tab(rs, head, keys):
+        s = "| " + " | ".join(head) + " |\n|" + "---|" * len(head) + "\n"
+        return s + "".join("| " + " | ".join(str(r.get(k, "")) for k in keys) + " |\n" for r in rs)
+
+    by_joint = {}
+    for r in rows:
+        by_joint.setdefault((r["joint"], r["what"], r["item"]), [0, r["engagement_mm"], r["stack_mm"], r["end"]])
+        by_joint[(r["joint"], r["what"], r["item"])][0] += 2 if r["side"] == "L+Rt" else 1
+    jt = [{"j": j, "w": w, "i": i, "n": v[0], "s": v[2], "e": v[3], "g": v[1] if v[1] is not None else "-"}
+          for (j, w, i), v in sorted(by_joint.items())]
+    L = ["# Explorer 6: hardware list",
+         "",
+         "Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4). Do not edit by hand.",
+         "",
+         f"Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: {res['pieces_drawn']} "
+         f"pieces per robot, {res['a2_pieces']} of them A2 stainless (within 30 mm of an angle-sensor magnet). "
+         f"Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least "
+         f"1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face "
+         f"(its holes are 3 mm deep, so its screws are M3 x 6 with no washer). Nuts on moving joints are nylon-insert "
+         f"(ISO 10511).",
+         "",
+         f"Hardware total about RM {total:.2f} with 10 % spares ({PRICE_SOURCE}).",
+         "",
+         "## Bought list (drawn parts)",
+         "",
+         tab(lines, ["Item", "Qty", "Of which A2", "Spares", "RM each", "RM"],
+             ["item", "qty", "of_which_a2", "spares", "unit_rm", "total_rm"]),
+         "## Not drawn, but in the kit",
+         "",
+         tab(extra, ["Item", "Qty", "Where", "RM"], ["item", "qty", "where", "total_rm"]),
+         "## Per joint (Calculated)",
+         "",
+         tab(jt, ["Joint", "What", "Item", "Qty", "Stack mm", "End", "Engagement mm"], ["j", "w", "i", "n", "s", "e", "g"]),
+         ]
+    DOC.write_text("\n".join(L), encoding="utf-8")
+    bom = ROOT / "product" / "rover" / "rover2_bom.csv"         # the parts list's fastener line follows this total
+    t = bom.read_text(encoding="utf-8")
+    t2 = re.sub(r'^("Fasteners, dowels[^"]*",body,1,)[^,]+,', lambda m: f"{m.group(1)}{total:.2f},", t, flags=re.M)
+    if t2 != t:
+        bom.write_text(t2, encoding="utf-8")
+    print(json.dumps({k: v for k, v in res.items() if k not in ("drawn", "not_drawn")}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

@@ -64,8 +64,8 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 
 | Joint | Dowel spacing mm | Slot mm | Clock play mm | Turn deg | Kingpin shift mm |
 |---|---|---|---|---|---|
-| J06 | 36.0 | 3.10 x 3.6 | 0.15 | 0.239 | 0.146 |
-| J07 | 36.0 | 3.10 x 3.6 | 0.15 | 0.239 | 0.125 |
+| J06 | 22.2 | 3.10 x 3.6 | 0.15 | 0.387 | 0.263 |
+| J07 | 22.2 | 3.10 x 3.6 | 0.15 | 0.387 | 0.212 |
 
 ## Oblong holes for float joints (Calculated: clearance + 2 x worst-case mismatch)
 
@@ -102,7 +102,7 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 | 9 | Bogies, their heads (jig-reamed), dampers, bogie angle sensor | 16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner |
 | 10 | Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin | 8H7 and 12H8 reamers, printed jig, 2.5 mm key, 13 mm spanner |
 | 11 | Hubs | 1.5 mm key |
-| 12 | Steering: standoffs, servo plate and servo, set with the centring pin | Printed centring pin, 2.5 mm key, PH2 |
+| 12 | Steering: servo plate and servo, set with the centring pin (standoffs went on with the heads) | Printed centring pin, 2.5 mm key, PH2 |
 | 13 | Wheels | 2.5 mm key |
 | 14 | Batteries: tray in on its dowels, hatch on | Thumb screws |
 
@@ -211,17 +211,27 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J10 | wheel_M |
 | J10 | wheel_R |
 
+## Bench sub-assemblies (from the CP-E4 access check)
+
+| Joint | What | Why on the bench |
+|---|---|---|
+| J17 | differential bracket | bracket screwed to the deck before the deck goes on: the brain carrier is under these screws afterwards |
+| J16 | balance-bar pivot | pivot bolt threadlocked into the tapped bracket on the bench; its nyloc on top of the bar is tightened at step 7 |
+| J25 | brain carrier standoff, from below | standoffs screwed to the shelf on the bench: the drive board is under these screws once the shelf is in |
+
+Every drawn screw (146 on the left side and the body) has a straight key path from its head, and every nut a nut-driver path, at its step (Calculated: `access_check.py`, table in `out/rover2_access.json`).
+
 ## Left / right part codes
 
 | Code | Part | How it cannot go on wrong |
 |---|---|---|
 | E6-BLK-L / -R | Rocker bearing block | dowels pinned on assembly, so each block is side-matched |
-| E6-RA-L / -R | Rear arm | head dowels offset 4 mm in x on the right part |
-| E6-FA-L / -R | Front arm | doubler clock dowel at 60 deg (left) / 120 deg (right) |
-| E6-BG-L / -R | Bogie | head dowels offset 4 mm in x on the right part |
+| E6-RA-L / -R | Rear arm | head slot dowel at (+10, +12) on the right part, (+12, +9) on the left |
+| E6-FA-L / -R | Front arm | doubler clock dowel at 120 deg (left) / 0 deg (right) |
+| E6-BG-L / -R | Bogie | head dowels as the rear arm; doubler clock dowel at 90 deg (left) / 210 deg (right) |
 | E6-HD-R / -M / -F-L / -R | Corner heads | dowels follow their arm; the bend direction differs left and right |
 | E6-KN-L / -R | Knuckles | cable arrow etched on the outer face; same part left and right, turned over |
-| E6-DB-L / -R | Doublers | clock dowel follows its arm |
+| E6-DB-L / -R | Doublers | clock slot follows its arm (rear arm 90 / 130 deg) |
 | E6-SP-L / -R | Servo plate | mirror part: the servo body points to the robot's centre |
 
 ## Checks
@@ -234,3 +244,4 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | as5600_centring_ok | OK |
 | servo_slot_takes_case_tol | OK |
 | access_ok | OK |
+| every_drawn_fastener_reachable | OK |

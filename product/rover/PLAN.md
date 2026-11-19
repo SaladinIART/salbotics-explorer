@@ -1988,10 +1988,39 @@ Hand-assembly rules:
     engagement checked.
   - Spanner and hex-key access checked for each joint.
   - A hardware list (sizes, counts, stainless A2 where near the angle-sensor magnets); the BOM updated.
+- Result:
+  - `cad/rover/fasteners.py` draws ISO 4762 / 7380-1 / 10642 screws, ISO 4032 / 10511 nuts, ISO 7089 washers,
+    ISO 8734 dowels and ISO 6799 e-clips. `build_rover2.py` places 183 sets (396 pieces per robot) in their motion
+    groups, so they ride in the 315-pose sweep (still no clash), and cuts the CP-E3 holes in the 3D CAD: 3.4 / 4.5
+    clearance on the dowelled joints, 3.0 reamed dowel holes and 3.10 x 3.6 clocking slots (left and right patterns
+    differ), oblong deck, floor, shelf, wall and bracket holes, 4.3 servo-plate holes.
+  - Lengths from the stack (Calculated); engagement rule (Design): 1.0 x d in 4 mm aluminium with threadlocker,
+    0.8 x d in board standoffs, 0.6 x d in the motor's steel face. Every length fits; no fastener hits a part it does
+    not belong to (static check over every pair).
+  - Findings, fixed:
+    - the middle-corner lock bolts hit the head bearings: lock holes moved 10 -> 13 mm from the kingpin;
+    - head-doubler screws from below would hit the turning knuckle: now countersunk (ISO 10642);
+    - the motor face holes are 3 mm deep: M3 x 6 button heads with no washer (2.0 mm in the steel face);
+    - the bogie e-clip cut into the angle sensor's cap: size 7 -> 6 (12.3 mm across);
+    - the servo plate had 2 ear holes for the servo's 4: now 4, tapped M4, screws from the top (no nut can be
+      reached under the plate);
+    - the damper top pin +1 mm for its e-clip; the balance-bar sensor cap has a pocket over the pivot's nyloc;
+    - the doubler screws are countersunk and tapped into the arms (a nut inside would rub the rocker block).
+  - Access (`access_check.py`, Calculated): a straight key from every screw head and a 20 mm nut driver on every nut,
+    at its build step: all clear. Three bench sub-assemblies came out of it (listed in E6_ASSEMBLY_DATUMS.md): the
+    balance-bar bracket and its pivot bolt on the deck before the deck goes on, and the brain carrier's standoffs on
+    the shelf before the shelf goes in. The servo standoffs now go on with the corner heads (steps 6 and 9).
+  - `cad/rover/hardware_e6.py` writes `product/rover/E6_HARDWARE.md`: 396 drawn pieces, 18 of them A2 (within 30 mm
+    of a magnet), plus the rivnuts, standoffs, hub and sensor screws that are not drawn; about RM 130 with 10 % spares
+    (Assumption prices). The parts list has its own fastener line now (one robot RM 4,567.31).
+  - Mass 9.49 kg (Calculated: the drawn fasteners replace the 250 g allowance, 60 g kept for what is not drawn);
+    knee actuator 84.6 N of 200 N, motor margin x1.76, run time 6.9 h. 484 tests pass.
+  - Not done here: the flat-pattern DXFs picked up the lock-hole and servo-plate changes, but not yet the 3.4
+    clearance, dowel, slot and oblong holes (those are only in the 3D CAD); CP-E5 regenerates the flats with them.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-19)
+- Model used: opus-5-5 medium
 
 ### CP-E5: Fits, tolerances and real bends
 - Goal: the CAD holds the fits a shop must make.
@@ -2090,7 +2119,7 @@ Hand-assembly rules:
 | CP-E1 | Bought parts as their real shapes (done) | opus-5-5 medium | 120k |
 | CP-E2 | Electronics and battery layout (done) | opus-5-5 high | 110k |
 | CP-E3 | Datum and fit plan for hand assembly (done) | opus-5-5 high | 90k |
-| CP-E4 | Every fastener (slots where joints float) | sonnet-5-5 high | 100k |
+| CP-E4 | Every fastener (slots where joints float) (done) | sonnet-5-5 high | 100k |
 | CP-E5 | Fits, tolerances and real bends | opus-5-5 medium | 90k |
 | CP-E6 | Wiring | opus-5-5 medium | 110k |
 | CP-E7 | Covers, fenders and bumpers (FDM) | sonnet-5-5 high | 90k |
