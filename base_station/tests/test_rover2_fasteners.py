@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CAD = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
 HW = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_hardware.json").read_text(encoding="utf-8"))
 ACC = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_access.json").read_text(encoding="utf-8"))
-STD = ("ISO 4762", "ISO 7380-1", "ISO 10642", "ISO 4032", "ISO 10511", "ISO 7089", "ISO 8734", "ISO 6799")
+STD = ("ISO 4762", "ISO 7380-1", "ISO 10642", "ISO 7379", "ISO 4032", "ISO 10511", "ISO 7089", "ISO 8734", "ISO 6799")
 
 
 def test_fasteners_drawn_and_checked():

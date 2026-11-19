@@ -157,6 +157,15 @@ IN = {
     "damper_arm_mm": (17.5, "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"),
     "damper_rate_nms_rad": (CON["dampers"]["chosen_nms_rad"],
                             "Calculated (CP-R2): the soft-landing rate, owner choice D-029"),
+    "shoulder_bolt": ({"d": 8.0, "thread": 6.0, "thread_l": 11.0, "dk": 13.0, "k": 5.5, "s": 4.0,
+                       "kingpin_l": 12.0, "bogie_l": 40.0, "nut_m": 5.2, "nut_s": 10.0, "washer6": (12.0, 1.6)},
+                      "Supplier-published: ISO 7379 shoulder bolt d 8 (shoulder f9, thread M6 x 11, head 13 x 5.5, 4 mm "
+                      "socket), ISO 4032 M6 nut 10 AF x 5.2, ISO 7089 6 washer 12 x 1.6; Owner (CP-E5): shoulder bolts "
+                      "for the kingpins (8 x 12) and the bogie pivots (8 x 40, A2 by the magnet)"),
+    "inner_stack": ({"spacer_od": 10.0, "flange_side": 0.9, "pair_shim": 0.2, "knee_spacer": 0.8, "kingpin_top": 1.0},
+                    "Design (CP-E5): inner-ring spacers (8.1 bore, 10 OD: they touch only the inner rings) set every "
+                    "running gap; the shims between each bearing pair and under the kingpin head are chosen on assembly "
+                    "(DIN 988 8 x 14 shims), see E6_FITS.md"),
     "as5600": ({"board_l": 20.0, "board_w": 13.5, "board_t": 1.6, "wall": 1.5, "board_y": 10.5},
                "Supplier-published (listing): small AS5600 breakout 20 x 13.5 mm, 2 x M3 on 15 mm; Design: 1.5 mm walls, "
                "board 10.5 mm in from the cap's open face (magnet 2.5 mm on the bolt end 6 mm out, about 1 mm air gap); "
@@ -215,7 +224,8 @@ KL = P["knee_lever"]
 K_PT = (KL["r"] * math.cos(math.radians(KL["angle_deg"])), Z_ROCK + KL["r"] * math.sin(math.radians(KL["angle_deg"])))
 
 # corner stack (z): knuckle top 138-142, washer, head doubler 143-147, head 147-151, standoffs 151-171, servo plate
-Z_KN_TOP = RW * 2 + 8.0                                       # knuckle top plate underside (8 mm over the tyre)
+Z_KN_TOP = RW * 2 + 12.0                                      # knuckle top plate underside (CP-E5: 12 over the tyre,
+                                                              # room for the kingpin's M6 thread and nut, was 8)
 Z_HD_DBL = Z_KN_TOP + AT + 2.0                               # 2 mm thrust washer
 Z_HEAD = Z_HD_DBL + AT                                        # head horizontal leg underside (147)
 STANDOFF = 20.0
@@ -226,7 +236,7 @@ HEAD_UP = 200.0                                               # head vertical le
 HD = {"hx": 28.0, "hy": 26.0, "so_x": 18.0, "so_y": 16.0, "lock_x": 13.0}   # doubler, standoff, lock holes (Design; CP-E4: lock 10 -> 13, clear of the bearings)
 KN = {"hx": 20.0, "drop_hx": 25.0, "y_out": Y_W + 15.0, "z_bot": Z_AX - 30.0}
 Y_DROP = Y_W - WW / 2 - 5.0 - AT                              # knuckle drop plate inner face = motor face (203)
-ARM_BOLT_Z = {"R": 178.0, "M": 170.0, "F": 170.0}             # head-to-arm bolts (z), 2 per head at x +/-12
+ARM_BOLT_Z = {"R": 178.0, "M": 174.0, "F": 174.0}             # head-to-arm bolts (z), 2 per head at x +/-12 (CP-E5: M, F 170 -> 174, 12 mm off the raised bend)
 SPLATE = {"hx": 38.0, "hy": 26.0, "cut_hx": 21.0, "cut_hy": 10.5}
 # knee actuator pin on the rear arm: on the arm's centreline (pivot to the rear head bolts) at x = a_x
 A_PT = (KL["a_x"], Z_ROCK + (ARM_BOLT_Z["R"] - Z_ROCK) * KL["a_x"] / X_AX["R"])
@@ -486,7 +496,7 @@ def knuckle(kx):
     top = box(kx - KN["hx"], Y_DROP, Z_KN_TOP, 2 * KN["hx"], KN["y_out"] - Y_DROP, AT)
     drop = box(kx - KN["drop_hx"], Y_DROP, KN["z_bot"], 2 * KN["drop_hx"], AT, Z_KN_TOP + AT - KN["z_bot"])
     s = top.fuse(drop).removeSplitter()
-    cuts = [cyl((kx, Y_W, Z_KN_TOP - 1), (0, 0, 1), M8 / 2, AT + 2)]
+    cuts = [cyl((kx, Y_W, Z_KN_TOP - 1), (0, 0, 1), 3.0, AT + 2)]   # CP-E5: 6H7 for the kingpin's M6 thread
     cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_KN_TOP - 1), (0, 0, 1), M3 / 2, AT + 2) for sx in (-1, 1)]
     zc = Z_AX + MOT["shaft_offset"]
     cuts.append(cyl((kx, Y_DROP - 1, Z_AX), (0, 1, 0), (MOT["boss_d"] + 1) / 2, AT + 2))
@@ -510,10 +520,41 @@ def hub(kx):
     return BP.hub(P["hub"], MOT, kx, Y_DROP, Y_W - WW / 2, Y_W, Z_AX)
 
 
+SB, IS = P["shoulder_bolt"], P["inner_stack"]
+
+
+def shoulder_bolt(p, axis, l_sh):
+    """ISO 7379: head, then the 8 mm shoulder (l_sh) from the head face, then the M6 thread. p = the head face."""
+    ax = V(*axis)
+    q = V(*p)
+    head = Part.makeCylinder(SB["dk"] / 2, SB["k"], q - ax * SB["k"], ax)
+    head = head.cut(Part.makeCylinder(SB["s"] * 0.577, 3.0, q - ax * SB["k"], ax))   # the socket (round here)
+    sh = Part.makeCylinder(SB["d"] / 2, l_sh, q, ax)
+    th = Part.makeCylinder(SB["thread"] / 2 * 0.95, SB["thread_l"], q + ax * l_sh, ax)
+    return head.fuse([sh, th]).removeSplitter()
+
+
+def inner_ring(c, axis, a, b):
+    """An inner-ring spacer or shim (8.1 bore, 10 OD) from a to b along the axis through c."""
+    i = {"y": 1, "z": 2}[axis]
+    p, ax = list(c), [0, 0, 0]
+    p[i], ax[i] = a, 1
+    return cyl(tuple(p), tuple(ax), IS["spacer_od"] / 2, b - a).cut(cyl(tuple(p), tuple(ax), 4.05, b - a))
+
+
 def kingpin(kx):
-    pin = cyl((kx, Y_W, Z_KN_TOP - 4.0), (0, 0, 1), M8 / 2, Z_SPLATE - 8.0 - (Z_KN_TOP - 4.0))
-    nut = cyl((kx, Y_W, Z_KN_TOP - 4.0), (0, 0, 1), 6.5, 4.0)
-    return pin, nut
+    """CP-E5: an ISO 7379 8 x 12 shoulder bolt, head up on the upper bearing's inner ring (over a shim), shoulder down
+    through both bearings onto the knuckle top, M6 thread through the knuckle's 6H7 hole, nut and washer below."""
+    z_b_top = Z_HD_DBL + 2 * AT + BRG["fl_t"]                  # upper bearing's top face
+    z_head = z_b_top + IS["kingpin_top"]
+    pin = shoulder_bolt((kx, Y_W, z_head), (0, 0, -1), SB["kingpin_l"])
+    wd, wt = SB["washer6"]
+    z0 = Z_KN_TOP                                            # knuckle top plate underside
+    nut = cyl((kx, Y_W, z0 - wt), (0, 0, 1), wd / 2, wt).fuse(
+        FS._hex((kx, Y_W, z0 - wt), (0, 0, -1), SB["nut_s"], SB["nut_m"])).removeSplitter()
+    spacers = Part.makeCompound([inner_ring((kx, Y_W, 0), "z", Z_KN_TOP + AT, Z_HD_DBL - BRG["fl_t"]),
+                                 inner_ring((kx, Y_W, 0), "z", z_b_top, z_head)])
+    return pin, nut, spacers
 
 
 def bearings(c, axis, face0, span):
@@ -540,6 +581,7 @@ def servo_parts(kx, side_sign):
     z_face = zs - SRV["ear_from_spline_face"]                 # spline face (below the plate, through the cut-out)
     body = BP.servo(SRV, kx, cx, Y_W, z_face, side_sign)
     horn = cyl((kx, Y_W, z_face - 7.0), (0, 0, 1), 10.0, 3.0).fuse(cyl((kx, Y_W, z_face - 4.0), (0, 0, 1), 3.0, 4.0))
+    horn = horn.fuse(FS._hex((kx, Y_W, z_face - 7.0), (0, 0, -1), SB["s"], 2.5))   # CP-E5: 4 mm hex into the socket
     plate = servo_plate_local().copy()
     if side_sign < 0:
         plate = plate.mirror(V(0, 0, 0), V(1, 0, 0))
@@ -560,9 +602,9 @@ def corner(c, y_face, steered):
     if steered:
         arm.update(servo_parts(kx, 1 if c == "R" else -1))
     can, shaft = motor(kx)
-    pin, nut = kingpin(kx)
+    pin, nut, spc = kingpin(kx)
     knk = {"knuckle": knuckle(kx), "motor": can, "motor_shaft": shaft, "hub": hub(kx), "wheel": wheel(kx),
-           "kingpin": pin, "kingpin_nut": nut}
+           "kingpin": pin, "kingpin_nut": nut, "spacer_kingpin": spc}
     return arm, knk
 
 
@@ -601,7 +643,9 @@ def bogie_sensor_cap():
     bolt, which is fixed to the front arm: the board turns with the bogie around the magnet."""
     y0 = Y_BOGIE + 2 * AT
     # CP-E1: the board's long side square to the damper arm, so the cap stays clear of the damper pin's nut
-    return BP.sensor_cap(P["as5600"], (X_BOG, Z_BOG), y0, math.degrees(math.atan2(_u[1], _u[0])), 16.0)
+    # CP-E5: the magnet sits on the shoulder bolt's head now: the board 14 mm in, the cap 17.5 deep (1 mm air gap)
+    b = dict(P["as5600"], board_y=Y_FRONT + AT + P["shoulder_bolt"]["bogie_l"] + P["shoulder_bolt"]["k"] + 2.5 + 2.0 - y0)
+    return BP.sensor_cap(b, (X_BOG, Z_BOG), y0, math.degrees(math.atan2(_u[1], _u[0])), b["board_y"] + 1.6 + 1.5)
 
 
 CAP_R = 13.0                                                  # clears the damper pin's nut at 17.5 mm
@@ -725,17 +769,15 @@ def make_kit():
         for y in (y0 + 0.2, y1 - 0.8):
             K.eclip(grp, j, (pt[0], y, pt[1]), (0, 1, 0), 3.2, own=own, what="pin e-clip")
     # ---- bogie bolt: head inside the front arm, nut outside it; the bogie kept on it by an e-clip
-    K._put("front", "J05", FS._cyl((X_BOG, Y_FRONT, Z_BOG), (0, -1, 0), FS.SHCS[8][0] / 2, FS.SHCS[8][1]))
-    K.nut("front", "J05", (X_BOG, Y_FRONT + AT, Z_BOG), (0, 1, 0), 8, own=("bogie_bolt", "front_arm"),
-          what="bogie bolt nut")
-    K.rows[-1]["a2"] = True
-    K.eclip("front", "J05", (X_BOG, Y_BOGIE + 2 * AT + BRG["fl_t"] + 0.1, Z_BOG), (0, 1, 0), 6,
-            own=("bogie_bolt", "sensor_cap_bogie"), what="bogie e-clip")
-    K.rows[-1]["a2"] = True
-    K.rows.append({"joint": "J05", "group": "front", "what": "bogie pivot bolt (drawn as bogie_bolt)",
-                   "item": "ISO 4762 M8 x 50", "stack_mm": None, "end": "nut", "engagement_mm": None, "ok": True,
-                   "a2": True, "own": ["bogie_bolt", "front_arm"], "head_p": [X_BOG, Y_FRONT, Z_BOG], "axis": [0, 1, 0],
-                   "nut": None, "washers": 0, "washer": None})
+    # ---- CP-E5: the shoulder bolts are drawn as parts (bogie_bolt, kingpin); listed here for the hardware list
+    base = {"stack_mm": None, "end": "nut", "engagement_mm": None, "ok": True, "washers": 0, "washer": None,
+            "head_p": [X_BOG, Y_FRONT + AT + P["shoulder_bolt"]["bogie_l"], Z_BOG], "axis": [0, -1, 0]}
+    K.rows.append(dict(base, joint="J05", group="front", what="bogie pivot shoulder bolt (drawn as bogie_bolt)",
+                       item="ISO 7379 8 x 40 (A2)", a2=True, own=["bogie_bolt", "front_arm"], nut="ISO 4032 M6"))
+    for c, grp in (("R", "kn_R"), ("M", "bogie"), ("F", "kn_F")):
+        K.rows.append(dict(base, joint="J09", group=grp, what=f"kingpin {c} shoulder bolt (drawn as kingpin)",
+                           item="ISO 7379 8 x 12", a2=False, own=[f"kingpin_{c}", f"knuckle_{c}"], nut="ISO 4032 M6",
+                           washers=1, washer="ISO 7089 6", head_p=[X_AX[c], Y_W, 0.0], axis=[0, 0, -1]))
     # ---- motors on the knuckles: 6 button screws, no washer (the face holes are 3 mm deep)
     zm = Z_AX + MOT["shaft_offset"]
     for grp, c in (("kn_R", "R"), ("bogie", "M"), ("kn_F", "F")):
@@ -778,7 +820,14 @@ def left_side():
     fd = doubler_local("front_doubler", 0.0, Z_ROCK, FRONT_DBL_ANG, 2)
     front["front_doubler"] = to_xz(fd, Y_FRONT + AT, AT)
     front["bearing_front_a"], front["bearing_front_b"] = bearings((0, 0, Z_ROCK), "y", Y_FRONT, 2 * AT)
-    front["bogie_bolt"] = cyl((X_BOG, Y_FRONT - 4.0, Z_BOG), (0, 1, 0), M8 / 2, Y_BOGIE + 2 * AT + 6.0 - (Y_FRONT - 4.0))
+    # CP-E5: ISO 7379 8 x 40 (A2): head out by the magnet, shoulder through the bogie bearings and a sleeve onto the
+    # front arm's outer face, M6 thread through the arm's 6H7 hole, nut inside (threadlocker)
+    y_b_out = Y_BOGIE + 2 * AT + BRG["fl_t"]
+    y_head = Y_FRONT + AT + SB["bogie_l"]
+    front["bogie_bolt"] = shoulder_bolt((X_BOG, y_head, Z_BOG), (0, -1, 0), SB["bogie_l"])
+    front["bogie_sleeve"] = Part.makeCompound([inner_ring((X_BOG, 0, Z_BOG), "y", Y_FRONT + AT, Y_BOGIE - BRG["fl_t"]),
+                                               inner_ring((X_BOG, 0, Z_BOG), "y", y_b_out, y_head)])
+    front["bogie_nut"] = FS._hex((X_BOG, Y_FRONT, Z_BOG), (0, -1, 0), SB["nut_s"], SB["nut_m"])
     front["pin_knee_front"] = pin(K_PT, Y_FRONT - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
     front["pin_damper_top"] = pin(PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 2.0)   # CP-E4: +1 for its e-clip
 
@@ -832,6 +881,10 @@ def body_parts():
         b[f"rocker_block_{side}"] = f(blk)
         b[f"rocker_shaft_{side}"] = f(shaft)
     b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + ST, 36.0, 36.0, DIFF_BRK_H)
+    # CP-E5: inner-ring spacers on each stub shaft: block -> rear arm bearing, and between the rear and front arm pairs
+    sp = Part.makeCompound([inner_ring((0, 0, Z_ROCK), "y", HW_B + BLOCK["y"], Y_ROCK - BRG["fl_t"]),
+                            inner_ring((0, 0, Z_ROCK), "y", Y_ROCK + 2 * AT + BRG["fl_t"], Y_FRONT - BRG["fl_t"])])
+    b["spacer_shaft_L"], b["spacer_shaft_Rt"] = sp, mirror_y(sp)
     b.update(EL_PARTS)                                        # CP-E2: boards, drivers, packs, tray, hatch, switches
     for n in list(b):                                         # CP-E4: clearance and oblong holes, then the fasteners
         for names, cutter in KIT.cuts + BODY_SLOTS:
@@ -1350,7 +1403,7 @@ def flat_knuckle():
 
 # ---------------------------------------------------------------- masses
 STEEL_PARTS = ("tray", "deck", "wall_doubler", "rocker_shaft", "kingpin", "bogie_bolt", "motor_shaft", "pin_",
-               "spacer_", "fast_")
+               "spacer_", "fast_", "bogie_sleeve", "bogie_nut")
 EL_BOUGHT_G = {"mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
                "hatch_posts": 4.0}   # Assumption (CP-E2): no masses published; the boards' own masses as before
 

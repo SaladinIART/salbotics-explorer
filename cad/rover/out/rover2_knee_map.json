@@ -29,6 +29,11 @@
 "kind": "Differential bracket",
 "joint": "lower"
 },
+"lower__spacer_shaft_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "lower"
+},
 "lower__drive_board": {
 "stage": 1,
 "kind": "Drive board",
@@ -349,6 +354,16 @@
 "kind": "Bogie",
 "joint": "lower"
 },
+"lower__bogie_sleeve": {
+"stage": 1,
+"kind": "Bogie",
+"joint": "lower"
+},
+"lower__bogie_nut": {
+"stage": 1,
+"kind": "Bogie",
+"joint": "lower"
+},
 "lower__pin_knee_front": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
@@ -370,11 +385,6 @@
 "joint": "lower"
 },
 "lower__fast_front_J15": {
-"stage": 1,
-"kind": "Fasteners",
-"joint": "lower"
-},
-"lower__fast_front_J05": {
 "stage": 1,
 "kind": "Fasteners",
 "joint": "lower"
@@ -462,6 +472,11 @@
 "lower__kingpin_nut_M": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": "lower"
+},
+"lower__spacer_kingpin_M": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
 "joint": "lower"
 },
 "lower__head_F": {
@@ -574,6 +589,11 @@
 "kind": "Kingpin",
 "joint": "lower"
 },
+"lower__spacer_kingpin_R": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "lower"
+},
 "lower__fast_kn_R_J10": {
 "stage": 1,
 "kind": "Fasteners",
@@ -612,6 +632,11 @@
 "lower__kingpin_nut_F": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": "lower"
+},
+"lower__spacer_kingpin_F": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
 "joint": "lower"
 },
 "lower__fast_kn_F_J10": {
@@ -667,6 +692,11 @@
 "rest__diff_bracket": {
 "stage": 1,
 "kind": "Differential bracket",
+"joint": "rest"
+},
+"rest__spacer_shaft_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
 "joint": "rest"
 },
 "rest__drive_board": {
@@ -989,6 +1019,16 @@
 "kind": "Bogie",
 "joint": "rest"
 },
+"rest__bogie_sleeve": {
+"stage": 1,
+"kind": "Bogie",
+"joint": "rest"
+},
+"rest__bogie_nut": {
+"stage": 1,
+"kind": "Bogie",
+"joint": "rest"
+},
 "rest__pin_knee_front": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
@@ -1010,11 +1050,6 @@
 "joint": "rest"
 },
 "rest__fast_front_J15": {
-"stage": 1,
-"kind": "Fasteners",
-"joint": "rest"
-},
-"rest__fast_front_J05": {
 "stage": 1,
 "kind": "Fasteners",
 "joint": "rest"
@@ -1102,6 +1137,11 @@
 "rest__kingpin_nut_M": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": "rest"
+},
+"rest__spacer_kingpin_M": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
 "joint": "rest"
 },
 "rest__head_F": {
@@ -1214,6 +1254,11 @@
 "kind": "Kingpin",
 "joint": "rest"
 },
+"rest__spacer_kingpin_R": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "rest"
+},
 "rest__fast_kn_R_J10": {
 "stage": 1,
 "kind": "Fasteners",
@@ -1252,6 +1297,11 @@
 "rest__kingpin_nut_F": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": "rest"
+},
+"rest__spacer_kingpin_F": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
 "joint": "rest"
 },
 "rest__fast_kn_F_J10": {
@@ -1307,6 +1357,11 @@
 "raise__diff_bracket": {
 "stage": 1,
 "kind": "Differential bracket",
+"joint": "raise"
+},
+"raise__spacer_shaft_L": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
 "joint": "raise"
 },
 "raise__drive_board": {
@@ -1629,6 +1684,16 @@
 "kind": "Bogie",
 "joint": "raise"
 },
+"raise__bogie_sleeve": {
+"stage": 1,
+"kind": "Bogie",
+"joint": "raise"
+},
+"raise__bogie_nut": {
+"stage": 1,
+"kind": "Bogie",
+"joint": "raise"
+},
 "raise__pin_knee_front": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
@@ -1650,11 +1715,6 @@
 "joint": "raise"
 },
 "raise__fast_front_J15": {
-"stage": 1,
-"kind": "Fasteners",
-"joint": "raise"
-},
-"raise__fast_front_J05": {
 "stage": 1,
 "kind": "Fasteners",
 "joint": "raise"
@@ -1742,6 +1802,11 @@
 "raise__kingpin_nut_M": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": "raise"
+},
+"raise__spacer_kingpin_M": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
 "joint": "raise"
 },
 "raise__head_F": {
@@ -1854,6 +1919,11 @@
 "kind": "Kingpin",
 "joint": "raise"
 },
+"raise__spacer_kingpin_R": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "raise"
+},
 "raise__fast_kn_R_J10": {
 "stage": 1,
 "kind": "Fasteners",
@@ -1892,6 +1962,11 @@
 "raise__kingpin_nut_F": {
 "stage": 1,
 "kind": "Kingpin",
+"joint": "raise"
+},
+"raise__spacer_kingpin_F": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
 "joint": "raise"
 },
 "raise__fast_kn_F_J10": {

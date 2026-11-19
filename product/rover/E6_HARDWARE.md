@@ -2,9 +2,9 @@
 
 Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4). Do not edit by hand.
 
-Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 396 pieces per robot, 18 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep, so its screws are M3 x 6 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
+Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 410 pieces per robot, 14 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep, so its screws are M3 x 6 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
-Hardware total about RM 130.17 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
+Hardware total about RM 351.62 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
 
 ## Bought list (drawn parts)
 
@@ -14,19 +14,21 @@ Hardware total about RM 130.17 with 10 % spares (Assumption: local hardware-shop
 | ISO 10511 M4 | 1 | 1 | 2 | 0.15 | 0.52 |
 | ISO 10642 M3 x 10 | 18 | 6 | 2 | 0.2 | 4.6 |
 | ISO 10642 M3 x 14 | 24 | 0 | 3 | 0.2 | 5.4 |
-| ISO 4032 M8 | 4 | 2 | 2 | 0.5 | 3.5 |
+| ISO 4032 M6 | 8 | 2 | 2 | 0.2 | 2.2 |
+| ISO 4032 M8 | 2 | 0 | 2 | 0.5 | 2.0 |
 | ISO 4762 M3 x 12 | 8 | 0 | 2 | 0.2 | 2.0 |
 | ISO 4762 M3 x 14 | 12 | 0 | 2 | 0.2 | 2.8 |
 | ISO 4762 M3 x 20 | 4 | 0 | 2 | 0.2 | 1.2 |
 | ISO 4762 M4 x 25 | 1 | 1 | 2 | 0.3 | 1.05 |
 | ISO 4762 M4 x 8 | 16 | 0 | 2 | 0.3 | 5.4 |
-| ISO 4762 M8 x 50 | 2 | 2 | 2 | 1.5 | 7.5 |
 | ISO 6799 e-clip 3.2 | 16 | 0 | 2 | 0.2 | 3.6 |
-| ISO 6799 e-clip 6 | 2 | 2 | 2 | 0.2 | 1.0 |
 | ISO 6799 e-clip 7 | 2 | 0 | 2 | 0.2 | 0.8 |
 | ISO 7089 3 washer | 92 | 0 | 10 | 0.05 | 5.1 |
 | ISO 7089 4 washer | 18 | 2 | 2 | 0.05 | 1.05 |
-| ISO 7089 8 washer | 4 | 2 | 2 | 0.05 | 0.35 |
+| ISO 7089 6 washer | 6 | 0 | 2 | 0.05 | 0.4 |
+| ISO 7089 8 washer | 2 | 0 | 2 | 0.05 | 0.2 |
+| ISO 7379 8 x 12 | 6 | 0 | 2 | 8.0 | 64.0 |
+| ISO 7379 8 x 40 | 2 | 2 | 2 | 8.0 | 40.0 |
 | ISO 7380-1 M3 x 10 | 16 | 0 | 2 | 0.2 | 3.6 |
 | ISO 7380-1 M3 x 4 | 32 | 0 | 4 | 0.2 | 7.2 |
 | ISO 7380-1 M3 x 5 | 12 | 0 | 2 | 0.2 | 2.8 |
@@ -52,6 +54,12 @@ Hardware total about RM 130.17 with 10 % spares (Assumption: local hardware-shop
 | M3 F-F standoff 6 mm (motor drivers) | 16 | J26 (drawn) | 9.0 |
 | M3 F-F standoff 20 mm (servo plates) | 8 | J13 (drawn) | 5.0 |
 | Tray handle: clipped over the tray walls, no screws (Design) | 0 | J23 | 0.0 |
+| Inner-ring spacer 8.1 x 10 x 0.9 (drawn; block side and kingpins) | 8 | CP-E5 stacks | 15.0 |
+| Inner-ring spacer 8.1 x 10 x 0.8 (drawn; the knee) | 2 | CP-E5 stacks | 6.0 |
+| Bogie pivot sleeve 8.1 x 10 x 26.9 and head spacer 2.9 (drawn) | 4 | CP-E5 stacks | 9.0 |
+| DIN 988 8 x 14 shim set 0.1 / 0.2 / 0.3 / 0.5 / 1.0 (bearing pairs, kingpin heads) | 1 | CP-E5, set on assembly | 15.0 |
+| Loctite 641 bearing retainer, 10 ml | 1 | 16H7 seats (owner, CP-E5) | 40.0 |
+| Loctite 243 threadlocker, 10 ml | 1 | tapped aluminium, bogie pivot nuts | 40.0 |
 
 ## Per joint (Calculated)
 
@@ -65,9 +73,7 @@ Hardware total about RM 130.17 with 10 % spares (Assumption: local hardware-shop
 | J03 | dowel (slot) | ISO 8734 3 x 8 m6 | 2 | 8.0 | dowel | - |
 | J04 | doubler to arm (countersunk) | ISO 10642 M3 x 10 | 6 | 4.0 | alu | 4.14 |
 | J04 | dowel (slot) | ISO 8734 3 x 8 m6 | 2 | 8.0 | dowel | - |
-| J05 | bogie bolt nut | ISO 4032 M8 | 2 | None | nut | - |
-| J05 | bogie e-clip | ISO 6799 e-clip 6 | 2 | None | clip | - |
-| J05 | bogie pivot bolt (drawn as bogie_bolt) | ISO 4762 M8 x 50 | 2 | None | nut | - |
+| J05 | bogie pivot shoulder bolt (drawn as bogie_bolt) | ISO 7379 8 x 40 (A2) | 2 | None | nut | - |
 | J05 | doubler to arm (countersunk) | ISO 10642 M3 x 10 | 6 | 4.0 | alu | 4.14 |
 | J05 | dowel (slot) | ISO 8734 3 x 8 m6 | 2 | 8.0 | dowel | - |
 | J06 | corner head R to arm | ISO 4762 M3 x 14 | 4 | 8.0 | nyloc | - |
@@ -80,6 +86,9 @@ Hardware total about RM 130.17 with 10 % spares (Assumption: local hardware-shop
 | J08 | head doubler F (countersunk from below) | ISO 10642 M3 x 14 | 8 | 8.0 | standoff | 4.14 |
 | J08 | head doubler M (countersunk from below) | ISO 10642 M3 x 14 | 8 | 8.0 | nyloc | - |
 | J08 | head doubler R (countersunk from below) | ISO 10642 M3 x 14 | 8 | 8.0 | standoff | 4.14 |
+| J09 | kingpin F shoulder bolt (drawn as kingpin) | ISO 7379 8 x 12 | 2 | None | nut | - |
+| J09 | kingpin M shoulder bolt (drawn as kingpin) | ISO 7379 8 x 12 | 2 | None | nut | - |
+| J09 | kingpin R shoulder bolt (drawn as kingpin) | ISO 7379 8 x 12 | 2 | None | nut | - |
 | J09 | middle corner lock bolt (2 mm spacer) | ISO 4762 M3 x 20 | 4 | 14.0 | nyloc | - |
 | J10 | motor F to knuckle | ISO 7380-1 M3 x 6 | 12 | 4.0 | steel | 2.0 |
 | J10 | motor M to knuckle | ISO 7380-1 M3 x 6 | 12 | 4.0 | steel | 2.0 |

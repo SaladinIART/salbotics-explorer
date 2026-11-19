@@ -68,7 +68,8 @@
    "id": "J02",
    "parts": [
     "rocker_shaft",
-    "rocker_block"
+    "rocker_block",
+    "spacer_shaft"
    ],
    "class": "FIX-SEAT",
    "datum": "8H7 bore reamed in the block (with the rod in place of the shaft), shaft h6, held by its nut",
@@ -111,13 +112,15 @@
     "bogie_doubler",
     "bearing_bogie_a",
     "bearing_bogie_b",
-    "bogie_bolt"
+    "bogie_bolt",
+    "bogie_sleeve",
+    "bogie_nut"
    ],
    "class": "FIX-SEAT",
-   "datum": "Seat co-reamed through bogie and doubler (1 clocking dowel); the bogie bolt's shank in an 8H7 hole in the front arm, clamped by its nut (a ground-shank shoulder bolt, CP-E4)",
+   "datum": "Seat co-reamed through bogie and doubler (1 clocking dowel); the bogie bolt's shank in an 8H7 hole in the front arm: an ISO 7379 8 x 40 shoulder bolt (CP-E5), its M6 thread in a 6H7 hole, an 8.1 x 10 sleeve from the arm to the inner ring, nut inside with threadlocker",
    "why": "Keeps the middle and front wheels parallel to the rear one.",
-   "holes": "16H7 seat; 8H7 in the front arm; 3 x M3 in 3.4",
-   "tool": "16H7 and 8H7 reamers, 13 mm spanner"
+   "holes": "16H7 seat; 6H7 in the front arm; 3 x M3 in 3.4",
+   "tool": "16H7 and 6H7 reamers, 10 mm spanner, 4 mm hex key"
   },
   {
    "id": "J06",
@@ -193,13 +196,16 @@
     "kingpin_F",
     "kingpin_nut_R",
     "kingpin_nut_M",
-    "kingpin_nut_F"
+    "kingpin_nut_F",
+    "spacer_kingpin_R",
+    "spacer_kingpin_M",
+    "spacer_kingpin_F"
    ],
    "class": "FIX-JIG",
-   "datum": "After bending, the knuckle's kingpin bore (laser 0.5 under) is reamed 8H7 square to the motor face, through a printed jig that plugs the 12 mm boss hole",
+   "datum": "After bending, the knuckle's kingpin hole (laser 0.5 under) is reamed 6H7 square to the motor face, through a printed jig that plugs the 12 mm boss hole; the ISO 7379 8 x 12 shoulder bolt's M6 thread locates in it (CP-E5)",
    "why": "Same bend error as the head, here between the kingpin and the wheel axle: camber.",
-   "holes": "8H7 kingpin bore; 2 lock holes",
-   "tool": "Printed jig, 8H7 reamer, 13 mm spanner"
+   "holes": "6H7 kingpin hole; 2 lock holes",
+   "tool": "Printed jig, 6H7 reamer, 10 mm spanner, 4 mm hex key"
   },
   {
    "id": "J10",
@@ -554,7 +560,8 @@
     "tray",
     "wall_doubler",
     "rocker_block",
-    "rocker_shaft"
+    "rocker_shaft",
+    "spacer_shaft"
    ],
    "tools": "8 mm rod, 2.8 drill, 3H7 and 8H7 reamers, 2.5 mm key, 13 mm spanner"
   },
@@ -639,7 +646,7 @@
   },
   {
    "step": 8,
-   "what": "Front arms and knee actuators",
+   "what": "Front arms, knee actuators, bogie pivot bolt and sleeve",
    "parts": [
     "front_arm",
     "front_doubler",
@@ -649,9 +656,11 @@
     "pin_knee_front",
     "pin_damper_top",
     "actuator",
-    "actuator_rod"
+    "actuator_rod",
+    "bogie_sleeve",
+    "bogie_nut"
    ],
-   "tools": "16H7 and 8H7 reamers, 3 mm key, 7 and 13 mm spanners"
+   "tools": "16H7 and 6H7 reamers, 3 mm key, 7 and 10 mm spanners"
   },
   {
    "step": 9,
@@ -695,9 +704,12 @@
     "kingpin_F",
     "kingpin_nut_R",
     "kingpin_nut_M",
-    "kingpin_nut_F"
+    "kingpin_nut_F",
+    "spacer_kingpin_R",
+    "spacer_kingpin_M",
+    "spacer_kingpin_F"
    ],
-   "tools": "8H7 and 12H8 reamers, printed jig, 2.5 mm key, 13 mm spanner"
+   "tools": "6H7 and 12H8 reamers, printed jig, 2.5 mm key, 4 mm key, 10 mm spanner"
   },
   {
    "step": 11,
@@ -788,7 +800,7 @@
   ]
  ],
  "coverage": {
-  "parts": 99,
+  "parts": 105,
   "no_joint": [],
   "no_step": []
  },
@@ -901,9 +913,9 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 27.7,
-   "blocked_in_service_by": "head_M_L",
-   "ok_in_service": true
+   "clear_in_service_mm": 23.7,
+   "blocked_in_service_by": "bogie_L",
+   "ok_in_service": false
   },
   {
    "joint": "J04",

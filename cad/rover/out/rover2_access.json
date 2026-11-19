@@ -109,9 +109,9 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 27.7,
-   "blocked_in_service_by": "head_M_L",
-   "ok_in_service": true
+   "clear_in_service_mm": 23.7,
+   "blocked_in_service_by": "bogie_L",
+   "ok_in_service": false
   },
   {
    "joint": "J04",

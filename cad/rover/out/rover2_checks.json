@@ -452,8 +452,37 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 0.868,
+   "value": 0.874,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
+  },
+  "shoulder_bolt": {
+   "value": {
+    "d": 8.0,
+    "thread": 6.0,
+    "thread_l": 11.0,
+    "dk": 13.0,
+    "k": 5.5,
+    "s": 4.0,
+    "kingpin_l": 12.0,
+    "bogie_l": 40.0,
+    "nut_m": 5.2,
+    "nut_s": 10.0,
+    "washer6": [
+     12.0,
+     1.6
+    ]
+   },
+   "source": "Supplier-published: ISO 7379 shoulder bolt d 8 (shoulder f9, thread M6 x 11, head 13 x 5.5, 4 mm socket), ISO 4032 M6 nut 10 AF x 5.2, ISO 7089 6 washer 12 x 1.6; Owner (CP-E5): shoulder bolts for the kingpins (8 x 12) and the bogie pivots (8 x 40, A2 by the magnet)"
+  },
+  "inner_stack": {
+   "value": {
+    "spacer_od": 10.0,
+    "flange_side": 0.9,
+    "pair_shim": 0.2,
+    "knee_spacer": 0.8,
+    "kingpin_top": 1.0
+   },
+   "source": "Design (CP-E5): inner-ring spacers (8.1 bore, 10 OD: they touch only the inner rings) set every running gap; the shims between each bearing pair and under the kingpin head are chosen on assembly (DIN 988 8 x 14 shims), see E6_FITS.md"
   },
   "as5600": {
    "value": {
@@ -680,7 +709,7 @@
  "static_gaps_mm": {
   "thrust_washer_knuckle_to_head_doubler": 2.0,
   "knee_bearing_flange_gap": 0.8,
-  "kingpin_nut_to_tyre": 4.03,
+  "kingpin_nut_to_tyre": 5.23,
   "knuckle_top_to_tyre": 5.0,
   "motor_to_tyre": 3.0,
   "middle_motor_inner_end_y": 137.9
@@ -815,7 +844,7 @@
      -1.8,
      144.3,
      2.5,
-     58.1
+     58.2
     ],
     [
      0.2,
@@ -827,7 +856,7 @@
      2.2,
      139.9,
      -3.1,
-     60.3
+     60.4
     ],
     [
      4.2,
@@ -887,7 +916,7 @@
      22.2,
      120.2,
      -32.2,
-     81.8
+     81.9
     ],
     [
      23.6,
@@ -3842,7 +3871,7 @@
     "head_p": [
      -22.0,
      163.0,
-     170.0
+     174.0
     ],
     "axis": [
      0,
@@ -3871,7 +3900,7 @@
     "head_p": [
      2.0,
      163.0,
-     170.0
+     174.0
     ],
     "axis": [
      0,
@@ -3900,7 +3929,7 @@
     "head_p": [
      238.0,
      163.0,
-     170.0
+     174.0
     ],
     "axis": [
      0,
@@ -3929,7 +3958,7 @@
     "head_p": [
      262.0,
      163.0,
-     170.0
+     174.0
     ],
     "axis": [
      0,
@@ -3959,7 +3988,7 @@
     "head_p": [
      -258.0,
      226.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -3989,7 +4018,7 @@
     "head_p": [
      -258.0,
      258.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4019,7 +4048,7 @@
     "head_p": [
      -222.0,
      226.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4049,7 +4078,7 @@
     "head_p": [
      -222.0,
      258.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4078,7 +4107,7 @@
     "head_p": [
      -258.0,
      226.0,
-     176.0
+     180.0
     ],
     "axis": [
      0,
@@ -4107,7 +4136,7 @@
     "head_p": [
      -254.4,
      237.0,
-     178.5
+     182.5
     ],
     "axis": [
      0,
@@ -4136,7 +4165,7 @@
     "head_p": [
      -258.0,
      258.0,
-     176.0
+     180.0
     ],
     "axis": [
      0,
@@ -4165,7 +4194,7 @@
     "head_p": [
      -254.4,
      247.0,
-     178.5
+     182.5
     ],
     "axis": [
      0,
@@ -4194,7 +4223,7 @@
     "head_p": [
      -222.0,
      226.0,
-     176.0
+     180.0
     ],
     "axis": [
      0,
@@ -4223,7 +4252,7 @@
     "head_p": [
      -204.9,
      237.0,
-     178.5
+     182.5
     ],
     "axis": [
      0,
@@ -4252,7 +4281,7 @@
     "head_p": [
      -222.0,
      258.0,
-     176.0
+     180.0
     ],
     "axis": [
      0,
@@ -4281,7 +4310,7 @@
     "head_p": [
      -204.9,
      247.0,
-     178.5
+     182.5
     ],
     "axis": [
      0,
@@ -4310,7 +4339,7 @@
     "head_p": [
      -28.0,
      226.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4339,7 +4368,7 @@
     "head_p": [
      -28.0,
      258.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4368,7 +4397,7 @@
     "head_p": [
      8.0,
      226.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4397,7 +4426,7 @@
     "head_p": [
      8.0,
      258.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4427,7 +4456,7 @@
     "head_p": [
      -23.0,
      242.0,
-     138.0
+     142.0
     ],
     "axis": [
      0,
@@ -4457,7 +4486,7 @@
     "head_p": [
      3.0,
      242.0,
-     138.0
+     142.0
     ],
     "axis": [
      0,
@@ -4487,7 +4516,7 @@
     "head_p": [
      232.0,
      226.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4517,7 +4546,7 @@
     "head_p": [
      232.0,
      258.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4547,7 +4576,7 @@
     "head_p": [
      268.0,
      226.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4577,7 +4606,7 @@
     "head_p": [
      268.0,
      258.0,
-     144.0
+     148.0
     ],
     "axis": [
      0,
@@ -4606,7 +4635,7 @@
     "head_p": [
      232.0,
      226.0,
-     176.0
+     180.0
     ],
     "axis": [
      0,
@@ -4635,7 +4664,7 @@
     "head_p": [
      214.9,
      237.0,
-     178.5
+     182.5
     ],
     "axis": [
      0,
@@ -4664,7 +4693,7 @@
     "head_p": [
      232.0,
      258.0,
-     176.0
+     180.0
     ],
     "axis": [
      0,
@@ -4693,7 +4722,7 @@
     "head_p": [
      214.9,
      247.0,
-     178.5
+     182.5
     ],
     "axis": [
      0,
@@ -4722,7 +4751,7 @@
     "head_p": [
      268.0,
      226.0,
-     176.0
+     180.0
     ],
     "axis": [
      0,
@@ -4751,7 +4780,7 @@
     "head_p": [
      264.4,
      237.0,
-     178.5
+     182.5
     ],
     "axis": [
      0,
@@ -4780,7 +4809,7 @@
     "head_p": [
      268.0,
      258.0,
-     176.0
+     180.0
     ],
     "axis": [
      0,
@@ -4809,7 +4838,7 @@
     "head_p": [
      264.4,
      247.0,
-     178.5
+     182.5
     ],
     "axis": [
      0,
@@ -5066,90 +5095,119 @@
     "side": "L+Rt"
    },
    {
-    "joint": "J05",
-    "group": "front",
-    "what": "bogie bolt nut",
-    "item": "ISO 4032 M8",
     "stack_mm": null,
     "end": "nut",
     "engagement_mm": null,
     "ok": true,
+    "washers": 0,
+    "washer": null,
+    "head_p": [
+     120.0,
+     167.0,
+     145.0
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "joint": "J05",
+    "group": "front",
+    "what": "bogie pivot shoulder bolt (drawn as bogie_bolt)",
+    "item": "ISO 7379 8 x 40 (A2)",
     "a2": true,
     "own": [
      "bogie_bolt",
      "front_arm"
     ],
-    "head_p": [
-     120.0,
-     127.0,
-     145.0
-    ],
-    "axis": [
-     0,
-     1,
-     0
-    ],
-    "nut": null,
+    "nut": "ISO 4032 M6",
+    "side": "L+Rt"
+   },
+   {
+    "stack_mm": null,
+    "end": "nut",
+    "engagement_mm": null,
+    "ok": true,
     "washers": 1,
-    "washer": "ISO 7089 8",
-    "side": "L+Rt"
-   },
-   {
-    "joint": "J05",
-    "group": "front",
-    "what": "bogie e-clip",
-    "item": "ISO 6799 e-clip 6",
-    "stack_mm": null,
-    "end": "clip",
-    "engagement_mm": null,
-    "ok": true,
-    "a2": true,
-    "own": [
-     "bogie_bolt",
-     "sensor_cap_bogie"
-    ],
+    "washer": "ISO 7089 6",
     "head_p": [
-     120.0,
-     164.2,
-     145.0
+     -240.0,
+     242.0,
+     0.0
     ],
     "axis": [
      0,
-     1,
-     0
+     0,
+     -1
     ],
-    "nut": null,
-    "washers": 0,
-    "washer": null,
+    "joint": "J09",
+    "group": "kn_R",
+    "what": "kingpin R shoulder bolt (drawn as kingpin)",
+    "item": "ISO 7379 8 x 12",
+    "a2": false,
+    "own": [
+     "kingpin_R",
+     "knuckle_R"
+    ],
+    "nut": "ISO 4032 M6",
     "side": "L+Rt"
    },
    {
-    "joint": "J05",
-    "group": "front",
-    "what": "bogie pivot bolt (drawn as bogie_bolt)",
-    "item": "ISO 4762 M8 x 50",
     "stack_mm": null,
     "end": "nut",
     "engagement_mm": null,
     "ok": true,
-    "a2": true,
-    "own": [
-     "bogie_bolt",
-     "front_arm"
-    ],
+    "washers": 1,
+    "washer": "ISO 7089 6",
     "head_p": [
-     120.0,
-     123.0,
-     145.0
+     -10.0,
+     242.0,
+     0.0
     ],
     "axis": [
      0,
-     1,
-     0
+     0,
+     -1
     ],
-    "nut": null,
-    "washers": 0,
-    "washer": null,
+    "joint": "J09",
+    "group": "bogie",
+    "what": "kingpin M shoulder bolt (drawn as kingpin)",
+    "item": "ISO 7379 8 x 12",
+    "a2": false,
+    "own": [
+     "kingpin_M",
+     "knuckle_M"
+    ],
+    "nut": "ISO 4032 M6",
+    "side": "L+Rt"
+   },
+   {
+    "stack_mm": null,
+    "end": "nut",
+    "engagement_mm": null,
+    "ok": true,
+    "washers": 1,
+    "washer": "ISO 7089 6",
+    "head_p": [
+     250.0,
+     242.0,
+     0.0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "joint": "J09",
+    "group": "kn_F",
+    "what": "kingpin F shoulder bolt (drawn as kingpin)",
+    "item": "ISO 7379 8 x 12",
+    "a2": false,
+    "own": [
+     "kingpin_F",
+     "knuckle_F"
+    ],
+    "nut": "ISO 4032 M6",
     "side": "L+Rt"
    },
    {
@@ -6104,7 +6162,7 @@
     "head_p": [
      -22.0,
      163.0,
-     179.0
+     183.0
     ],
     "axis": [
      0,
@@ -6134,7 +6192,7 @@
     "head_p": [
      2.0,
      163.0,
-     179.0
+     183.0
     ],
     "axis": [
      0,
@@ -6164,7 +6222,7 @@
     "head_p": [
      -22.0,
      -163.0,
-     179.0
+     183.0
     ],
     "axis": [
      0,
@@ -6194,7 +6252,7 @@
     "head_p": [
      0.0,
      -163.0,
-     182.0
+     186.0
     ],
     "axis": [
      0,
@@ -6224,7 +6282,7 @@
     "head_p": [
      238.0,
      163.0,
-     179.0
+     183.0
     ],
     "axis": [
      0,
@@ -6254,7 +6312,7 @@
     "head_p": [
      262.0,
      163.0,
-     179.0
+     183.0
     ],
     "axis": [
      0,
@@ -6284,7 +6342,7 @@
     "head_p": [
      238.0,
      -163.0,
-     179.0
+     183.0
     ],
     "axis": [
      0,
@@ -6314,7 +6372,7 @@
     "head_p": [
      260.0,
      -163.0,
-     182.0
+     186.0
     ],
     "axis": [
      0,
@@ -6330,12 +6388,12 @@
    }
   ],
   "clashes": [],
-  "drawn": 183
+  "drawn": 184
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 0.868,
-  "rate_linear_ns_m": 2834.0,
+  "rate_nms_rad": 0.874,
+  "rate_linear_ns_m": 2854.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -6348,7 +6406,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 9226.0,
+  "cad_g": 9227.8,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -6363,9 +6421,11 @@
    "bearing_rocker_a": 8.0,
    "bearing_rocker_b": 8.0,
    "bec": 30.0,
-   "bogie": 249.9,
-   "bogie_bolt": 39.5,
+   "bogie": 251.2,
+   "bogie_bolt": 46.6,
    "bogie_doubler": 23.8,
+   "bogie_nut": 7.1,
+   "bogie_sleeve": 12.6,
    "brain": 150.0,
    "control_pack": 130.0,
    "damper": 60.0,
@@ -6399,7 +6459,6 @@
    "fast_dowel_J06": 1.8,
    "fast_dowel_J07": 1.8,
    "fast_front_J04": 3.4,
-   "fast_front_J05": 36.7,
    "fast_front_J14": 0.6,
    "fast_front_J15": 0.6,
    "fast_kn_F_J10": 6.5,
@@ -6412,14 +6471,14 @@
    "front_arm": 160.5,
    "front_doubler": 22.0,
    "hatch_posts": 4.0,
-   "head": 544.0,
+   "head": 529.5,
    "head_doubler": 172.3,
    "horn": 20.0,
    "horn_ball": 8.0,
    "hub": 44.1,
-   "kingpin": 71.0,
-   "kingpin_nut": 25.0,
-   "knuckle": 446.9,
+   "kingpin": 73.7,
+   "kingpin_nut": 29.7,
+   "knuckle": 461.3,
    "link": 5.8,
    "mdd3a_1": 25.0,
    "mdd3a_2": 25.0,
@@ -6441,7 +6500,9 @@
    "sensor_cap_diff": 12.0,
    "servo": 220.0,
    "servo_plate": 128.6,
+   "spacer_kingpin": 2.4,
    "spacer_knee_rear": 13.0,
+   "spacer_shaft": 0.7,
    "standoffs": 20.5,
    "standoffs_brain": 2.6,
    "standoffs_drive": 2.1,
@@ -6458,19 +6519,19 @@
    "wheel": 780.0
   },
   "com_cad_mm": [
-   -0.3,
+   -0.4,
    -0.2,
-   163.5
+   164.0
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 9486.0,
-  "com_z_with_allowances_mm": 164.1,
-  "com_x_with_allowances_mm": -0.3,
-  "cp_r1_total_g": 9424.8,
-  "cp_r1_com_z_mm": 163.7
+  "total_g": 9487.8,
+  "com_z_with_allowances_mm": 164.5,
+  "com_x_with_allowances_mm": -0.4,
+  "cp_r1_total_g": 9485.7,
+  "cp_r1_com_z_mm": 164.5
  },
  "flats": {
   "wall_doubler": {
@@ -6574,9 +6635,9 @@
    "qty_per_rover": 2,
    "size_mm": [
     300.0,
-    65.0
+    69.0
    ],
-   "mass_g": 125.4,
+   "mass_g": 126.1,
    "holes": 9,
    "min_hole_to_edge_mm": 4.4,
    "ok": true
@@ -6640,13 +6701,13 @@
    "material": "4 mm aluminium 5052",
    "qty_per_rover": 2,
    "flat_mm": [
-    200.8,
+    196.8,
     56.0
    ],
-   "mass_g": 98.9,
+   "mass_g": 96.5,
    "window_to_bend_mm": 12.0,
    "holes": 9,
-   "min_hole_to_bend_mm": 20.4,
+   "min_hole_to_bend_mm": 16.4,
    "min_hole_to_edge_mm": 8.4,
    "ok": true
   },
@@ -6654,10 +6715,10 @@
    "material": "4 mm aluminium 5052",
    "qty_per_rover": 4,
    "flat_mm": [
-    157.8,
+    153.8,
     56.0
    ],
-   "mass_g": 84.0,
+   "mass_g": 81.6,
    "window_to_bend_mm": 12.0,
    "holes": 9,
    "min_hole_to_bend_mm": 12.4,
@@ -6669,10 +6730,10 @@
    "material": "4 mm aluminium 5052",
    "qty_per_rover": 6,
    "flat_mm": [
-    148.8,
+    152.8,
     50.0
    ],
-   "mass_g": 72.3,
+   "mass_g": 74.5,
    "holes": 10,
    "min_hole_to_bend_mm": 22.0,
    "min_hole_to_edge_mm": 5.4,

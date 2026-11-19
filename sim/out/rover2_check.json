@@ -33,9 +33,11 @@
    "bearing_rocker_a": 8.0,
    "bearing_rocker_b": 8.0,
    "bec": 30.0,
-   "bogie": 249.9,
-   "bogie_bolt": 39.5,
+   "bogie": 251.2,
+   "bogie_bolt": 46.6,
    "bogie_doubler": 23.8,
+   "bogie_nut": 7.1,
+   "bogie_sleeve": 12.6,
    "brain": 150.0,
    "control_pack": 130.0,
    "damper": 60.0,
@@ -69,7 +71,6 @@
    "fast_dowel_J06": 1.8,
    "fast_dowel_J07": 1.8,
    "fast_front_J04": 3.4,
-   "fast_front_J05": 36.7,
    "fast_front_J14": 0.6,
    "fast_front_J15": 0.6,
    "fast_kn_F_J10": 6.5,
@@ -82,14 +83,14 @@
    "front_arm": 160.5,
    "front_doubler": 22.0,
    "hatch_posts": 4.0,
-   "head": 544.0,
+   "head": 529.5,
    "head_doubler": 172.3,
    "horn": 20.0,
    "horn_ball": 8.0,
    "hub": 44.1,
-   "kingpin": 71.0,
-   "kingpin_nut": 25.0,
-   "knuckle": 446.9,
+   "kingpin": 73.7,
+   "kingpin_nut": 29.7,
+   "knuckle": 461.3,
    "link": 5.8,
    "mdd3a_1": 25.0,
    "mdd3a_2": 25.0,
@@ -111,7 +112,9 @@
    "sensor_cap_diff": 12.0,
    "servo": 220.0,
    "servo_plate": 128.6,
+   "spacer_kingpin": 2.4,
    "spacer_knee_rear": 13.0,
+   "spacer_shaft": 0.7,
    "standoffs": 20.5,
    "standoffs_brain": 2.6,
    "standoffs_drive": 2.1,
@@ -129,8 +132,8 @@
    "wiring (allowance)": 200.0,
    "fasteners_not_drawn (allowance)": 60.0
   },
-  "total_g": 9485.2,
-  "com_z_mm": 164.1,
+  "total_g": 9487.0,
+  "com_z_mm": 164.5,
   "body_steel_g": 2697.2,
   "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"
  },
@@ -157,7 +160,7 @@
    },
    "middle": {
     "ok": true,
-    "drive_force_n": 10.2,
+    "drive_force_n": 10.19,
     "torque_nm": 0.663,
     "wheel_normals_n": [
      22.5,
@@ -167,17 +170,17 @@
    },
    "rear": {
     "ok": true,
-    "drive_force_n": 8.56,
-    "torque_nm": 0.556,
+    "drive_force_n": 8.59,
+    "torque_nm": 0.558,
     "wheel_normals_n": [
-     15.7,
+     15.8,
      28.0,
      10.5
     ]
    }
   },
   "kerb_torque_nm": 0.696,
-  "slope_torque_nm": 0.439,
+  "slope_torque_nm": 0.44,
   "required_stall_kgcm": 14.2,
   "wheel_rpm_at_top_speed": 73.5,
   "required_no_load_rpm": 104.9,
@@ -238,13 +241,13 @@
   "run_time_h": 6.9
  },
  "tipping": {
-  "side_deg": 55.9,
+  "side_deg": 55.8,
   "nose_down_deg": 56.7,
   "nose_up_deg": 55.6,
   "lowest_deg": 55.6
  },
  "budget": {
-  "one_robot_parts_rm": 4567.31,
+  "one_robot_parts_rm": 4788.76,
   "plan_total_rm": "[removed]",
   "within_budget": null,
   "two_rovers_fit": null,

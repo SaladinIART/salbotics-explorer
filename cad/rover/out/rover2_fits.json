@@ -1,0 +1,183 @@
+{
+ "tolerances": {
+  "sheet_4mm": [
+   0.15,
+   "Assumption: 4 mm 5052 sheet thickness +/-0.15 (EN 485-4 class; ask the supplier)"
+  ],
+  "spacer": [
+   0.05,
+   "Assumption: turned or bought spacer length +/-0.05"
+  ],
+  "shim": [
+   0.01,
+   "Supplier-published: DIN 988 shim thickness, about +/-0.01 on the thin sizes"
+  ],
+  "flush": [
+   0.03,
+   "Assumption: a bearing's inner and outer ring faces flush within 0.03"
+  ],
+  "shoulder_l": [
+   0.25,
+   "Supplier-published: ISO 7379 shoulder length +/-0.25"
+  ],
+  "pin_eye": [
+   0.05,
+   "Assumption: the actuator / damper eye bore 4.25 +/-0.05 (Supplier drawing gives no tolerance)"
+  ],
+  "gap_min": [
+   0.2,
+   "Design: a running gap must stay at least 0.2 mm in the worst case"
+  ]
+ },
+ "fits": [
+  {
+   "fit": "Bearing OD in the arm seat",
+   "hole": "16H7 (reamed)",
+   "shaft": "16 bearing OD (P0)",
+   "clear_min_um": 0,
+   "clear_max_um": 26,
+   "kind": "clearance",
+   "use": "8 seats x 2 bearings: rear and front arms, bogies; 6 corner heads. With Loctite 641 (owner)."
+  },
+  {
+   "fit": "Bearing bore on the stub shaft",
+   "hole": "8 bearing bore (P0)",
+   "shaft": "8h6 silver steel",
+   "clear_min_um": -8,
+   "clear_max_um": 9,
+   "kind": "transition",
+   "use": "Fixed shaft, the outer ring turns: a transition fit is right; the spacers clamp the inner rings."
+  },
+  {
+   "fit": "Bearing bore on the shoulder bolt",
+   "hole": "8 bearing bore (P0)",
+   "shaft": "8f9 shoulder (ISO 7379)",
+   "clear_min_um": 5,
+   "clear_max_um": 49,
+   "kind": "clearance",
+   "use": "Kingpins and bogie pivots: the nut clamps the inner rings, so the clearance does not let them creep."
+  },
+  {
+   "fit": "Stub shaft in the rocker block",
+   "hole": "8H7 (reamed with the rod in place)",
+   "shaft": "8h6",
+   "clear_min_um": 0,
+   "clear_max_um": 24,
+   "kind": "clearance",
+   "use": "Slide fit, held by its nut inside the wall (CP-E4)."
+  },
+  {
+   "fit": "Kingpin / bogie-pivot thread in its hole",
+   "hole": "6H7 (reamed)",
+   "shaft": "M6 major diameter (6g: 5.794..5.974)",
+   "clear_min_um": 26,
+   "clear_max_um": 218,
+   "kind": "clearance",
+   "use": "Locates the knuckle on the kingpin and the bogie pivot on the front arm; clamped by the nut."
+  },
+  {
+   "fit": "Dowel in a match-reamed hole",
+   "hole": "3H7",
+   "shaft": "3m6 (ISO 8734)",
+   "clear_min_um": -8,
+   "clear_max_um": 8,
+   "kind": "transition",
+   "use": "Transition: tapped home with a small hammer; comes out with a drift."
+  },
+  {
+   "fit": "Motor boss in the knuckle",
+   "hole": "12H8 (reamed)",
+   "shaft": "12 boss (Assumption: h9)",
+   "clear_min_um": 0,
+   "clear_max_um": 70,
+   "kind": "clearance",
+   "use": "Wheel toe and camber (CP-E3 J10). Pololu gives no boss tolerance: measure."
+  },
+  {
+   "fit": "Knee and damper pins in the eyes",
+   "hole": "4.25 eye (Supplier drawing)",
+   "shaft": "4h8 pin",
+   "clear_min_um": 200,
+   "clear_max_um": 318,
+   "kind": "clearance",
+   "use": "Clevis pins with e-clips; the play is the eye's own (Supplier-published 4.25)."
+  }
+ ],
+ "stacks": [
+  {
+   "gap": "Rocker block to the rear arm's bearing flange",
+   "parts": "inner spacer 0.9; ring faces flush",
+   "nominal_mm": 0.9,
+   "worst_mm": 0.82,
+   "ok": true,
+   "held_by": "the 0.9 inner spacer (ring to ring only)",
+   "fix": null
+  },
+  {
+   "gap": "Rear arm to front arm bearing flanges (the 0.8 mm knee gap)",
+   "parts": "inner spacer 0.8; two ring faces flush",
+   "nominal_mm": 0.8,
+   "worst_mm": 0.69,
+   "ok": true,
+   "held_by": "the 0.8 inner spacer",
+   "fix": null
+  },
+  {
+   "gap": "Knuckle top to the corner head's lower bearing flange",
+   "parts": "inner spacer 0.9; ring faces flush",
+   "nominal_mm": 0.9,
+   "worst_mm": 0.82,
+   "ok": true,
+   "held_by": "the 0.9 inner spacer",
+   "fix": null
+  },
+  {
+   "gap": "Front arm to the bogie's inner bearing flange",
+   "parts": "sleeve 26.9 (turned)",
+   "nominal_mm": 26.9,
+   "worst_mm": 26.82,
+   "ok": true,
+   "held_by": "the sleeve on the bogie pivot",
+   "fix": null
+  },
+  {
+   "gap": "Inner rings of a bearing pair in a 4 + 4 mm seat (fit-up)",
+   "parts": "two 4 mm plates, two bearings",
+   "nominal_mm": 0.2,
+   "worst_mm": [
+    -0.1,
+    0.74
+   ],
+   "ok": true,
+   "held_by": "a DIN 988 shim picked on assembly",
+   "fix": "Measure the plate pair: shim = pair - 7.8 mm (0.1 .. 0.5). Below 7.8 mm (thin plates) the upper flange stands off up to 0.1 mm; the retaining compound holds it, and the running gaps above do not change (they ride on the inner rings)."
+  },
+  {
+   "gap": "Kingpin inner stack under the shoulder-bolt head (clamp)",
+   "parts": "0.9 + 5 + shim + 5 + top shim vs the 12 mm shoulder",
+   "nominal_mm": 0.1,
+   "worst_mm": [
+    -0.44,
+    0.4
+   ],
+   "ok": true,
+   "held_by": "the top shim, picked on assembly",
+   "fix": "Fit without the top shim, measure how far the shoulder stands below the upper inner ring, then shim so the head clamps the rings (the stack 0..0.3 longer than the shoulder)."
+  }
+ ],
+ "static_gaps_mm": {
+  "thrust_washer_knuckle_to_head_doubler": 2.0,
+  "knee_bearing_flange_gap": 0.8,
+  "kingpin_nut_to_tyre": 5.23,
+  "knuckle_top_to_tyre": 5.0,
+  "motor_to_tyre": 3.0,
+  "middle_motor_inner_end_y": 137.9
+ },
+ "checks": {
+  "bearing_seat_is_slide_fit": true,
+  "running_gaps_worst_case_ok": true,
+  "kingpin_nut_clears_tyre": true,
+  "every_input_labelled": true
+ },
+ "all_ok": true
+}

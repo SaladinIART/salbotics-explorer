@@ -2029,8 +2029,63 @@ Hand-assembly rules:
   - Bend radii and bend reliefs in the CAD (not square), and the flat patterns regenerated.
   - A tolerance stack for each running gap (the 0.8 mm flange gap, the 2 mm thrust washers): the worst case keeps
     the gap.
+- Owner decisions (grilling, 2026-11-19):
+  - The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 12, bogie pivots 8 x 40) and 8 mm ground
+    silver-steel stub shafts (h6).
+  - Bearing seats 16H7, reamed, with a low-strength retaining compound (Loctite 641).
+  - CP-E5 split in two: CP-E5a (fits and stacks, below) now; CP-E5b (real bends and the laser files) next.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 90k (approximate)
+- Status: CP-E5a done (2026-11-19); CP-E5b todo
+- Model used: CP-E5a opus-5-5 medium
+
+### CP-E5a: Fits and running gaps
+- Goal: the bearings run on ground pins, and every running gap holds in the worst case.
+- Acceptance criteria: the fit table (ISO 286 / ISO 492); shoulder-bolt kingpins and bogie pivots in the CAD; a
+  worst-case stack for each running gap; the clash sweep and the access check still clear.
+- Result:
+  - `cad/rover/fits.py` writes `product/rover/E6_FITS.md`. Fits (Calculated):
+    - bearing OD in 16H7: 0 to 26 um clearance;
+    - bearing bore on the 8h6 stub shaft: transition;
+    - bearing bore on the 8f9 shoulder: 5 to 49 um, with the inner rings clamped by the nut;
+    - 6H7 holes locate the M6 threads;
+    - 3H7 / m6 dowels.
+  - Kingpins: ISO 7379 8 x 12 shoulder bolts, head up on the upper inner ring (over a shim picked on assembly),
+    shoulder down onto the knuckle, M6 thread through a 6H7 hole, nut and washer under the knuckle. The steering
+    horn drives the bolt's 4 mm hex socket (and the CP-E3 centring pin uses the same socket).
+  - Bogie pivots: ISO 7379 8 x 40 (A2), the head out by the magnet. The shoulder runs through the bearings and a
+    26.9 mm sleeve onto the front arm; the M6 thread goes through a 6H7 hole, with a nut inside (threadlocker).
+    The AS5600 board moved out to 14 mm (cap 17.5 deep), keeping a 1 mm air gap.
+  - Inner-ring spacers (8.1 x 10, touching only the inner rings) set every running gap. Worst case (Calculated):
+    - block to the rear-arm flange: 0.82 mm;
+    - the knee gap: 0.69 mm;
+    - knuckle to the head bearing: 0.82 mm;
+    - front arm to the bogie flange: 26.8 mm.
+    All are above the 0.2 mm rule (Design).
+  - Set on assembly:
+    - each bearing pair's inner-ring shim (the 4 + 4 mm plate pair can be 0.1 mm short of the rings, worst case);
+    - the kingpin top shim (shoulder length +/-0.25, Supplier-published).
+  - Findings, fixed:
+    - the M6 thread and nut needed room over the tyre: the knuckle top is now 12 mm over the tyre (was 8);
+      kingpin nut to tyre 5.2 mm;
+    - raising the corner stack put the middle and front head bolts 8.4 mm from the head's bend: moved up
+      170 -> 174 (rule 12 mm).
+  - Hardware list: shoulder bolts, M6 nuts, spacers, a DIN 988 shim set, Loctite 641 and 243 added; about RM 352
+    with spares (Assumption prices). One robot's parts RM 4,788.76.
+  - Mass 9.49 kg; knee 84.6 N of 200 N; motor margin x1.76; run time 6.9 h; 315 poses clear; every screw and nut
+    reachable. 488 tests pass.
+
+### CP-E5b: Real bends and the laser files
+- Goal: the bent parts carry their real bend radii and reliefs, and the laser files carry every hole the 3D CAD has.
+- Acceptance criteria:
+  - Bend radii (inner r from the shop's tooling, Assumption until quoted) and bend reliefs in the 3D tray, deck,
+    heads and knuckles (not square corners).
+  - The flat-pattern DXFs regenerated from one hole schedule. They must carry the CP-E3 / E4 / E5a holes: 3.4 / 4.5
+    clearance, 2.8 dowel pilots, 3.10 clocking slots, oblong holes, 6H7 / 16H7 pilots 0.5 under, tapped-hole drills,
+    and different left and right parts where the dowel patterns differ.
+  - Hole-to-bend and hole-to-edge rules re-checked; the flat masses within 3 % of the CAD.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 80k (approximate)
 - Status: todo
 - Model used: —
 
@@ -2120,7 +2175,8 @@ Hand-assembly rules:
 | CP-E2 | Electronics and battery layout (done) | opus-5-5 high | 110k |
 | CP-E3 | Datum and fit plan for hand assembly (done) | opus-5-5 high | 90k |
 | CP-E4 | Every fastener (slots where joints float) (done) | sonnet-5-5 high | 100k |
-| CP-E5 | Fits, tolerances and real bends | opus-5-5 medium | 90k |
+| CP-E5a | Fits and running gaps (done) | opus-5-5 medium | 80k |
+| CP-E5b | Real bends and the laser files | opus-5-5 medium | 80k |
 | CP-E6 | Wiring | opus-5-5 medium | 110k |
 | CP-E7 | Covers, fenders and bumpers (FDM) | sonnet-5-5 high | 90k |
 | CP-E8 | Printed consolidation study (AlSi10Mg) | opus-5-5 high | 90k |

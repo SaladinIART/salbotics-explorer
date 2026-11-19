@@ -33,12 +33,20 @@
    "total_rm": 5.4
   },
   {
-   "item": "ISO 4032 M8",
-   "qty": 4,
+   "item": "ISO 4032 M6",
+   "qty": 8,
    "of_which_a2": 2,
    "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 2.2
+  },
+  {
+   "item": "ISO 4032 M8",
+   "qty": 2,
+   "of_which_a2": 0,
+   "spares": 2,
    "unit_rm": 0.5,
-   "total_rm": 3.5
+   "total_rm": 2.0
   },
   {
    "item": "ISO 4762 M3 x 12",
@@ -81,28 +89,12 @@
    "total_rm": 5.4
   },
   {
-   "item": "ISO 4762 M8 x 50",
-   "qty": 2,
-   "of_which_a2": 2,
-   "spares": 2,
-   "unit_rm": 1.5,
-   "total_rm": 7.5
-  },
-  {
    "item": "ISO 6799 e-clip 3.2",
    "qty": 16,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.2,
    "total_rm": 3.6
-  },
-  {
-   "item": "ISO 6799 e-clip 6",
-   "qty": 2,
-   "of_which_a2": 2,
-   "spares": 2,
-   "unit_rm": 0.2,
-   "total_rm": 1.0
   },
   {
    "item": "ISO 6799 e-clip 7",
@@ -129,12 +121,36 @@
    "total_rm": 1.05
   },
   {
-   "item": "ISO 7089 8 washer",
-   "qty": 4,
-   "of_which_a2": 2,
+   "item": "ISO 7089 6 washer",
+   "qty": 6,
+   "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.05,
-   "total_rm": 0.35
+   "total_rm": 0.4
+  },
+  {
+   "item": "ISO 7089 8 washer",
+   "qty": 2,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.05,
+   "total_rm": 0.2
+  },
+  {
+   "item": "ISO 7379 8 x 12",
+   "qty": 6,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 8.0,
+   "total_rm": 64.0
+  },
+  {
+   "item": "ISO 7379 8 x 40",
+   "qty": 2,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 8.0,
+   "total_rm": 40.0
   },
   {
    "item": "ISO 7380-1 M3 x 10",
@@ -295,12 +311,60 @@
    "qty": 0,
    "where": "J23",
    "total_rm": 0.0
+  },
+  {
+   "item": "Inner-ring spacer 8.1 x 10 x 0.9 (drawn; block side and kingpins)",
+   "qty": 8,
+   "where": "CP-E5 stacks",
+   "spares": 2,
+   "unit_rm": 1.5,
+   "total_rm": 15.0
+  },
+  {
+   "item": "Inner-ring spacer 8.1 x 10 x 0.8 (drawn; the knee)",
+   "qty": 2,
+   "where": "CP-E5 stacks",
+   "spares": 2,
+   "unit_rm": 1.5,
+   "total_rm": 6.0
+  },
+  {
+   "item": "Bogie pivot sleeve 8.1 x 10 x 26.9 and head spacer 2.9 (drawn)",
+   "qty": 4,
+   "where": "CP-E5 stacks",
+   "spares": 2,
+   "unit_rm": 1.5,
+   "total_rm": 9.0
+  },
+  {
+   "item": "DIN 988 8 x 14 shim set 0.1 / 0.2 / 0.3 / 0.5 / 1.0 (bearing pairs, kingpin heads)",
+   "qty": 1,
+   "where": "CP-E5, set on assembly",
+   "spares": 0,
+   "unit_rm": 15.0,
+   "total_rm": 15.0
+  },
+  {
+   "item": "Loctite 641 bearing retainer, 10 ml",
+   "qty": 1,
+   "where": "16H7 seats (owner, CP-E5)",
+   "spares": 0,
+   "unit_rm": 40.0,
+   "total_rm": 40.0
+  },
+  {
+   "item": "Loctite 243 threadlocker, 10 ml",
+   "qty": 1,
+   "where": "tapped aluminium, bogie pivot nuts",
+   "spares": 0,
+   "unit_rm": 40.0,
+   "total_rm": 40.0
   }
  ],
- "total_rm": 130.17,
+ "total_rm": 351.62,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
- "pieces_drawn": 396,
- "a2_pieces": 18,
+ "pieces_drawn": 410,
+ "a2_pieces": 14,
  "lengths_ok": true,
  "clashes": []
 }
