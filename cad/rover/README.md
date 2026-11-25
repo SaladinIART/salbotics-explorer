@@ -134,7 +134,8 @@ on flat-bar struts. It checks the masses and that nothing overlaps `out/offroad.
 The six-wheel rocker-bogie rover, drawn from the CP-R1 layout (`sim/out/rover2_check.json`). Writes
 `out/rover2.FCStd`, `out/rover2.step`, `out/rover2_checks.json` and the flat patterns in `out/quote2/` (layer CUT,
 layer BEND). Re-run `python sim/rover2_check.py` and `python sim/rover2_contact.py` afterwards: they take the CAD's
-mass.
+mass. Then `python sim/rover2_loads.py` (CP-M1): the 3 g load cases of every structural part and the mass baseline
+for the weight reduction (`sim/out/rover2_loads.json`).
 
 ![rover 2A](out/rover2.png)
 

@@ -2213,3 +2213,130 @@ Hand-assembly rules:
 | CP-E12 | Sums, manual and pages updated | sonnet-5-5 medium | 70k |
 | | **Total** | | **about 1.21M** |
 
+
+## Explorer 6 weight reduction M (D-033, 2026-11-25): aluminium body and topology-guided lightening (CP-M1..M7)
+
+Owner (grill, 2026-11-25): Explorer 6 is too heavy (9.43 kg Calculated; about 7.1 kg when the steel body was
+chosen in D-028).
+- **Target:** 7.5 kg.
+- **Body:** tray, deck, hatch and wall doublers in **2 mm 5052-H32 aluminium** (was 1.5 mm mild steel).
+- **Method:** a **2D density topology study** of each plate in its own plane, turned into laser-cuttable pockets
+  (minimum webs, corner radii, the hole rules), then a **CalculiX 3D FEA check** of every part. Tools already on
+  the PC (FreeCAD 1.1: CalculiX, gmsh, scipy); no downloads.
+- **Load rule:** the worst simulated case with every wheel load scaled to **3 g** (bumps and drops, Assumption);
+  stress at most **yield / 2**; each part bends at most **1 mm**.
+- **Bought parts unchanged:** if the result misses 7.5 kg, a sourced shortlist of lighter motors and wheels (mass,
+  torque, cost) for the owner to decide.
+- **Order:** CP-M runs **before CP-E6** (wiring, covers and drawings depend on the body and the pockets).
+
+### CP-M1: Load cases and mass baseline
+- Goal: every structural part has labelled 3 g load cases and a mass baseline, ready for the FEA and the topology
+  study.
+- Acceptance criteria:
+  - `sim/rover2_loads.py` -> `sim/out/rover2_loads.json`: the load rule, the material table (yield, E, density,
+    allowable stress; Supplier-published), the wheel, corner, arm, differential and body loads per case.
+  - Arm loads follow the CP-R2 cases (x 3) with full free bodies (pivot, knee actuator and differential link
+    forces); corner parts get vertical, drive (motor stall), side and steering (servo stall) cases.
+  - Mass baseline per part with material and thickness, what each later CP may lighten, and the gap to 7.5 kg.
+  - Tests: every case balances (forces and moments), the 1 g flat case matches CP-R2, the knee force matches the
+    CAD, the masses match the CAD.
+- Results (`sim/rover2_loads.py`, `sim/out/rover2_loads.json`, `base_station/tests/test_rover2_loads.py`, 7 tests):
+  - **Wheel at 3 g** (Calculated): the worst standing wheel load of any case is 27.9 N, so 83.7 N on every corner.
+    Drive 37.7 N (the 70:1 motor's stall, below grip), side 41.9 N (Assumption: half the vertical), servo stall
+    1.08 N.m (Supplier-published 11 kg.cm).
+  - **Arms:** the 13 CP-R2 cases x 3 are worked at the contact sim's own pose (the rocker and bogie angles), each
+    part in its own frame, the right side mirrored onto the left parts. Two mass models: masses where they are, and
+    every mass at the body as CP-R2 does. The second closes exactly (rocker torques equal, bogies free, CP-R2's loads
+    reproduced); the first leaves up to 19 % rocker-torque mismatch, which is the corners' own masses. Parts are
+    designed to the worse of the two. Every free body balances (0.05 N, 0.01 N.m).
+  - **Envelope at 3 g:** pivots rear arm 191 N, front arm 275 N, bogie 115 N; differential link 27 N; damper 0.48
+    N.m (the corners' own masses).
+  - **Knee:** the lumped flat case gives 176.2 N against the CAD's 176.7 N (3 x 58.9 at rest), within 0.3 %. The
+    knee pins are designed to 252 N (3 x the CAD's worst knee position).
+  - **Finding for the owner:** at 3 g the knee actuator carries up to 207 N, 1.03 x the L16's 200 N dynamic rating
+    (Supplier-published). At 7.5 kg it scales to about 165 N. The bench test (CP-R12) should check its holding force.
+  - **Mass baseline:** 9,432 g, gap 1,932 g. The 2 mm 5052 body saves about 1,452 g (Calculated estimate, 83 % of
+    the steel panels' bending stiffness), giving about 7,981 g. The pockets must then remove about 481 g, 13.1 % of
+    the 3,678 g of aluminium in scope.
+  - Materials (Supplier-published, allowable = yield / 2): 5052-H32 193 -> 96.5 MPa, 6061-T6 276 -> 138 MPa,
+    S235 class steel 235 -> 117.5 MPa.
+  - Tests 499 pass.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 150k (approximate)
+- Status: done (2026-11-25)
+- Model used: opus-5-5 medium
+
+### CP-M2: Aluminium body
+- Goal: the tray, deck, hatch and wall doublers in 2 mm 5052, with every check passing.
+- Acceptance criteria:
+  - Bend radius, K factor and hole rules for 2 mm 5052 (labelled); the rivnuts and nuts that go into the body
+    re-checked for the thinner, softer sheet; pivot stack and clearances re-run.
+  - Full rebuild chain clean: 315 poses clear, every fastener reachable, flats within the rules, tests pass.
+  - Mass and the new body mass in the sums.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 300k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-M3: FEA harness
+- Goal: a repeatable CalculiX check of any part under its CP-M1 load cases.
+- Acceptance criteria:
+  - `cad/rover/fea.py`: gmsh mesh of the part from the CAD, loads and supports on its named holes, CalculiX static
+    run, worst von Mises stress and deflection per case against the rule, a coloured picture.
+  - A mesh-convergence check on one part; a hand-sum check on one simple plate (within 15 %).
+  - Baseline for every structural part: stress and deflection margins, showing where metal can go.
+- Recommended model: opus-5-5 high
+- Token estimate: about 350k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-M4: 2D topology study
+- Goal: a density map per plate telling where to cut.
+- Acceptance criteria:
+  - `cad/rover/topo2d.py`: SIMP density study per plate in its plane (scipy), keep-out rings around holes, edges
+    and bends, the CP-M1 cases together; density pictures for each plate.
+  - Volume fraction chosen per part from its CP-M3 margin.
+- Recommended model: opus-5-5 high
+- Token estimate: about 300k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-M5: Pockets, part 1: heads, head doublers, knuckles
+- Goal: the corner parts lightened from their density maps and proven by FEA.
+- Acceptance criteria:
+  - Pockets drawn in the CAD (minimum web width, corner radius, hole-to-edge and hole-to-bend rules), laser files
+    regenerated, FEA within the rule, all build checks pass.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 300k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-M6: Pockets, part 2: arms, bogies, doublers, servo plates, blocks, bar and body
+- Goal: the rest of the structure lightened the same way.
+- Acceptance criteria: as CP-M5, for the rockers, front arms, bogies, their doublers, servo plates, rocker blocks,
+  the differential bar and the body walls and deck.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 300k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-M7: Close-out
+- Goal: everything downstream agrees with the lighter robot.
+- Acceptance criteria:
+  - All sims, the BOM, the quote and the docs re-run; mass against 7.5 kg; the motor margin and run time.
+  - If 7.5 kg is missed: a sourced shortlist of lighter motors and wheels for the owner.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 200k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-M1 | Load cases and mass baseline (done) | sonnet-5-5 medium | 150k |
+| CP-M2 | Aluminium body | opus-5-5 medium | 300k |
+| CP-M3 | FEA harness | opus-5-5 high | 350k |
+| CP-M4 | 2D topology study | opus-5-5 high | 300k |
+| CP-M5 | Pockets: heads, head doublers, knuckles | opus-5-5 medium | 300k |
+| CP-M6 | Pockets: arms, bogies, doublers, plates, blocks, bar, body | sonnet-5-5 medium | 300k |
+| CP-M7 | Close-out | sonnet-5-5 medium | 200k |
+| | **Total** | | **about 2.2M** |
