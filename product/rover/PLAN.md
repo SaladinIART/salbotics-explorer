@@ -2312,10 +2312,54 @@ chosen in D-028).
     run, worst von Mises stress and deflection per case against the rule, a coloured picture.
   - A mesh-convergence check on one part; a hand-sum check on one simple plate (within 15 %).
   - Baseline for every structural part: stress and deflection margins, showing where metal can go.
+- Results (`cad/rover/fea.py` under FreeCAD's python -> `cad/rover/out/rover2_fea.json`, pictures in
+  `cad/rover/out/fea/`, `base_station/tests/test_rover2_fea.py`, 8 tests):
+  - **Method** (Calculated, linear elastic): the part and its doubler fused, gmsh 10-node tetrahedra (3 mm, 1 mm at
+    holes; body 10 mm, 2 mm smallest), CalculiX 2.22. Supports held rigidly on their holes and the faces the mating
+    part touches; each load spread over its holes and touching faces as a rigid joint, own weight as gravity. Every
+    case is built from unit solves (6 per joint, 3 for gravity), so 52 cases cost about 15 solves. Stress is judged
+    more than one plate thickness from the held and loaded patches and from the edges of bonded doublers (rigid
+    patches and bonded corners are modelling artefacts); the peak is listed too.
+  - **Hand sum:** a 100 x 20 x 4 mm 5052 cantilever with 50 N: stress at mid length 46.96 vs 46.88 MPa (+0.2 %), tip
+    deflection 2.18 vs 2.22 mm (-2 %).
+  - **Convergence** (rear-corner bogie, its two worst cases): 4 / 3 / 2 mm elements give 44.5 / 44.9 / 44.7 MPa and
+    1.137 / 1.138 / 1.139 mm (changes under 0.5 %).
+  - **Baseline at 3 g** (Calculated; allowable 96.5 MPa for 5052, 138 MPa for 6061; deflection 1 mm):
+
+    | Part | Stress, MPa | Deflection, mm | Verdict | Low-stress volume |
+    |---|---|---|---|---|
+    | Head, rear corner (on the rear arm) | 225.8 | 9.14 | fails both | 65 % |
+    | Head, bogie corners | 169.9 | 3.33 | fails both | 74 % |
+    | Front arm | 109.6 | 3.23 | fails both | 28 % |
+    | Knuckle | 97.0 | 2.94 | fails both (stress just over) | 50 % |
+    | Rear arm | 83.7 | 12.03 | fails deflection | 34 % |
+    | Bogie | 44.9 | 1.33 | fails deflection | 38 % |
+    | Body (tray, deck, doublers, blocks) | 32.9 | 0.67 | passes (estimate, coarse mesh) | 100 % |
+    | Differential bar | 15.5 | 0.10 | passes | 100 % |
+    | Rocker bearing block (6061) | 6.4 | 0.002 | passes | 100 % |
+    | Servo plate | 1.1 | 0.000 | passes | 100 % |
+
+  - **Why they fail** (each checked by a hand sum):
+    - The heads have a large window, leaving two rails about 10 mm wide to carry the wheel load about 120 mm
+      out from the arm bolts. The side case at 3 g is the worst.
+    - The knee actuator sits 28 mm (rear arm) and 17 mm (front arm) outboard of the 4 mm plates. Its push of up to
+      about 150 N bends each arm about its weak axis: about 4.2 N.m on the rear arm, giving about 11 mm at its tip
+      by hand against 12 mm by FEA.
+    - The bogie and knuckle are the same story at a smaller size.
+  - **Finding for the owner:** under the D-033 rule (3 g, yield / 2, 1 mm), six of the ten parts must get **stiffer**,
+    not lighter. Where metal can go: the body, bar, blocks and servo plates (all far inside the rule), and the low-
+    stress share of each part once it is stiffened. Options, for a decision before CP-M4:
+    - close the head window, or give the head a flange;
+    - put the knee actuator in double shear, in the plane of the plates;
+    - add a bent flange to the arms;
+    - and/or set a deflection limit per part (for example span / 250) in place of a flat 1 mm.
+  - The knuckle solid in the CAD carries an invalid face flag from its bend. The harness heals it (same volume);
+    CP-M5's rebuild should fix it at the source.
+  - Tests 507 pass.
 - Recommended model: opus-5-5 high
 - Token estimate: about 350k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-26)
+- Model used: opus-5-5 medium
 
 ### CP-M4: 2D topology study
 - Goal: a density map per plate telling where to cut.
@@ -2361,7 +2405,7 @@ chosen in D-028).
 |---|---|---|---|
 | CP-M1 | Load cases and mass baseline (done) | sonnet-5-5 medium | 150k |
 | CP-M2 | Aluminium body (done) | opus-5-5 medium | 300k |
-| CP-M3 | FEA harness | opus-5-5 high | 350k |
+| CP-M3 | FEA harness (done) | opus-5-5 high | 350k |
 | CP-M4 | 2D topology study | opus-5-5 high | 300k |
 | CP-M5 | Pockets: heads, head doublers, knuckles | opus-5-5 medium | 300k |
 | CP-M6 | Pockets: arms, bogies, doublers, plates, blocks, bar, body | sonnet-5-5 medium | 300k |

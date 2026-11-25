@@ -137,6 +137,12 @@ layer BEND). Re-run `python sim/rover2_check.py` and `python sim/rover2_contact.
 mass. Then `python sim/rover2_loads.py` (CP-M1): the 3 g load cases of every structural part and the mass baseline
 for the weight reduction (`sim/out/rover2_loads.json`).
 
+FEA (CP-M3): `"D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/fea.py` meshes each structural part (gmsh,
+10-node tetrahedra), solves it in CalculiX under every 3 g case of `rover2_loads.json` and writes
+`out/rover2_fea.json` with one picture per part in `out/fea/` (about 1 h for every part; `--parts bogie,rocker` for
+some, `--hand` for the hand-sum plate, `--converge` for the mesh-convergence check). Scratch files go to
+`D:/tmp/rover2_fea`. Re-run it after `rover2_loads.py` whenever a part or a load changes.
+
 ![rover 2A](out/rover2.png)
 
 - **Size:** 620 x 544 x 282 mm (horn top); track 484 mm (474 at CP-R6, widened in D-029), axles at x -240 / -10 / +250 mm from the rocker pivots.

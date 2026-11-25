@@ -1,0 +1,794 @@
+"""Explorer 6 FEA harness (CP-M3, D-033): CalculiX static checks of the structural parts under the CP-M1 load cases.
+
+Run with FreeCAD's python (it has FreeCAD, numpy, scipy, matplotlib; gmsh.exe and ccx.exe sit next to it):
+
+    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/fea.py            # every part (about 30 min)
+    ... fea.py --parts bogie,rocker      # some parts
+    ... fea.py --hand                    # the hand-sum plate check only
+    ... fea.py --converge                # the mesh-convergence check (bogie) only
+
+Reads out/rover2.FCStd (the robot at rest) and sim/out/rover2_loads.json; writes out/rover2_fea.json and one picture
+per part in out/fea/. Scratch files (meshes, CalculiX decks and results) go to D:/tmp/rover2_fea.
+
+Method (Calculated, first order, linear elastic, small deflection):
+- The part is fused with the parts bonded to it (doublers), meshed by gmsh in 10-node tetrahedra and solved by
+  CalculiX, one step per load case.
+- The support is held rigidly on its holes and on the faces the mating part touches (bolt bores, bearing bores,
+  clamped faces). Each load is spread over its holes and touching faces as a rigid joint would spread it: the same
+  force and moment, shared out in proportion to each node's lever (`distribute`). Own weight is gravity on the mesh.
+- Von Mises stress is judged away from the held and loaded patches (more than one plate thickness from them):
+  the peak right at a rigid patch is a modelling artefact (a real bolt or bearing is not rigid). The peak is reported
+  as well.
+- Rule (Owner, D-033): stress at most yield / 2, each part bends at most 1 mm.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+OUT = HERE / "out"
+PICS = OUT / "fea"
+LOADS = ROOT / "sim" / "out" / "rover2_loads.json"
+RESULT = OUT / "rover2_fea.json"
+FCSTD = OUT / "rover2.FCStd"
+WORK = Path(os.environ.get("ROVER2_FEA_WORK", "D:/tmp/rover2_fea"))
+BIN = Path("D:/Program Files/FreeCAD 1.1/bin")
+GMSH = BIN / "gmsh.exe"
+CCX = BIN / "ccx.exe"
+
+NM = 1000.0  # N.m -> N.mm
+HEALED = set()  # CAD solids that needed shape healing before meshing
+
+# Mesh and judging inputs (labelled). Mid-side nodes sit on straight edges (no inverted curved elements);
+# a hole is then a many-sided polygon, which changes its stiffness very little.
+MESH = {
+    "size_mm": (3.0, "Assumption: 10-node tetrahedra up to 3 mm on 4 mm plate, down to 1 mm at holes and bends "
+                     "(the convergence check shows the result settles)"),
+    "min_size_mm": (1.0, "Assumption: smallest element"),
+    "body_size_mm": (10.0, "Assumption: the large 2 mm body is meshed up to 10 mm across the sheet, 2 mm smallest, "
+                           "no extra refinement at holes (one quadratic element through 2 mm reads bending a little "
+                           "stiff and hole edges coarse: read the body's numbers as an estimate)"),
+    "curvature_per_turn": (8, "Assumption: about 8 elements around a hole (fewer on the smallest holes, limited by "
+                              "the smallest element)"),
+    "away_from_patch": (1.0, "Assumption: stress judged more than 1 plate thickness from a held or loaded patch "
+                             "(Saint-Venant)"),
+    "low_stress_share": (0.25, "Calculated: share of the part's volume below a quarter of the allowable in every case: "
+                               "where the topology study (CP-M4) can take metal"),
+}
+
+
+# --------------------------------------------------------------------------------------------- pure helpers (tested)
+def distribute(X, force_n, moment_nm, point_mm):
+    """Spread a force (N) and moment (N.m) acting at point_mm over the nodes X (n, 3) as a rigid joint would.
+
+    Each node gets F/n plus w x r (r from the node set's centroid), with w chosen so the moments add up exactly.
+    Returns (n, 3) nodal forces in N. The sum of forces is F and the sum of moments about point_mm is M.
+    """
+    X = np.asarray(X, float)
+    F = np.asarray(force_n, float)
+    c = X.mean(axis=0)
+    r = X - c
+    Mc = np.asarray(moment_nm, float) * NM + np.cross(np.asarray(point_mm, float) - c, F)
+    I = np.einsum("ni,ni->", r, r) * np.eye(3) - r.T @ r
+    w = np.linalg.pinv(I) @ Mc
+    return F / len(X) + np.cross(w, r)
+
+
+def von_mises(S):
+    """S (n, 6) = sxx, syy, szz, sxy, syz, szx -> (n,) von Mises stress."""
+    S = np.asarray(S, float)
+    sx, sy, sz, txy, tyz, tzx = S.T
+    return np.sqrt(0.5 * ((sx - sy) ** 2 + (sy - sz) ** 2 + (sz - sx) ** 2) + 3 * (txy ** 2 + tyz ** 2 + tzx ** 2))
+
+
+def tet10_order(corners, mids):
+    """Permutation that puts gmsh's 6 mid-side nodes in CalculiX (Abaqus) order.
+
+    corners (4, 3), mids (6, 3) -> list of 6 indices into mids for the edges 01, 12, 20, 03, 13, 23.
+    """
+    edges = [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)]
+    out = []
+    for a, b in edges:
+        m = 0.5 * (corners[a] + corners[b])
+        out.append(int(np.argmin(np.linalg.norm(mids - m, axis=1))))
+    if sorted(out) != list(range(6)):
+        raise ValueError("tet10 mid-side nodes do not match the edges")
+    return out
+
+
+def read_msh22(path):
+    """gmsh ASCII 2.2 -> (node ids (n,), coords (n, 3), tet10 connectivity (m, 10) in gmsh order, as node ids)."""
+    lines = Path(path).read_text().splitlines()
+    i = lines.index("$Nodes")
+    n = int(lines[i + 1])
+    nd = np.array([l.split() for l in lines[i + 2:i + 2 + n]], float)
+    j = lines.index("$Elements")
+    m = int(lines[j + 1])
+    tets = []
+    for l in lines[j + 2:j + 2 + m]:
+        p = l.split()
+        if p[1] == "11":
+            nt = int(p[2])
+            tets.append([int(v) for v in p[3 + nt:3 + nt + 10]])
+    return nd[:, 0].astype(int), nd[:, 1:4], np.array(tets, int)
+
+
+def read_frd(path):
+    """CalculiX .frd -> list of steps, each {"U": {node: (3,)}, "S": {node: (6,)}} (in the order they were written)."""
+    steps, cur, block, want = [], None, None, None
+    with open(path, "r") as fh:
+        for line in fh:
+            key = line[:5]
+            if line.startswith(" -4  DISP"):
+                cur = {"U": {}, "S": {}}
+                steps.append(cur)
+                block, want = "U", 3
+            elif line.startswith(" -4  STRESS"):
+                if cur is None or cur["S"]:
+                    cur = {"U": {}, "S": {}}
+                    steps.append(cur)
+                block, want = "S", 6
+            elif line.startswith(" -4"):
+                block = None
+            elif key.startswith(" -3"):
+                block = None
+            elif block and line.startswith(" -1"):
+                node = int(line[3:13])
+                vals = [float(line[13 + 12 * k:25 + 12 * k]) for k in range(want)]
+                cur[block][node] = vals
+    return steps
+
+
+# --------------------------------------------------------------------------------------------- parts and their joints
+def _h(x, y, z, d):
+    return ((x, y, z), d)
+
+
+# Each part: the CAD objects fused into it, material, plate thickness, the support and the load joints (by the
+# 'at' label in rover2_loads.json; matched by the first key that appears in the label).
+PARTS = {
+    "knuckle": {
+        "objs": ["knuckle_R_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "R", "knuckle"),
+        "support": {"holes": [_h(-240, 242, 144, 6.0), _h(-253, 242, 144, 3.2), _h(-227, 242, 144, 3.2)],
+                    "mates": ["kingpin_R_L", "kingpin_nut_R_L", "spacer_kingpin_R_L"]},
+        "joints": {
+            "motor boss": {"holes": [_h(-253.4, 210, 64.2, 3.4), _h(-253.4, 210, 79.8, 3.4), _h(-240, 210, 56.5, 3.4),
+                                     _h(-240, 210, 87.5, 3.4), _h(-226.6, 210, 64.2, 3.4), _h(-226.6, 210, 79.8, 3.4)]},
+            # the motor face covers the whole drop plate: the 6 screws carry the load (no face patch, else no metal
+            # would be left to judge)
+            "servo torque into the kingpin": "support",
+        },
+    },
+    "head_rear": {
+        "objs": ["head_R_L", "head_doubler_R_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "R", "head"),
+        "support": {"holes": [_h(-252, 118, 178, 3.4), _h(-228, 118, 178, 3.4), _h(-252, 118, 185, 3.0)],
+                    "mates": ["rocker_L"]},
+        "joints": {
+            "kingpin bearing seat": {"holes": [_h(-240, 242, 152, 16.0)],
+                                     "mates": ["bearing_head_a_R_L", "bearing_head_b_R_L"]},
+            "servo reaction": {"holes": [_h(-258, 226, 152, 3.4), _h(-258, 258, 152, 3.4), _h(-222, 226, 152, 3.4),
+                                         _h(-222, 258, 152, 3.4)], "mates": ["standoffs_R_L"]},
+        },
+    },
+    "head_bogie": {
+        "objs": ["head_F_L", "head_doubler_F_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "F", "head"),
+        "support": {"holes": [_h(238, 161, 174, 3.4), _h(262, 161, 174, 3.4), _h(238, 161, 181, 3.0)],
+                    "mates": ["bogie_L"]},
+        "joints": {
+            "kingpin bearing seat": {"holes": [_h(250, 242, 152, 16.0)],
+                                     "mates": ["bearing_head_a_F_L", "bearing_head_b_F_L"]},
+            "servo reaction": {"holes": [_h(232, 226, 152, 3.4), _h(232, 258, 152, 3.4), _h(268, 226, 152, 3.4),
+                                         _h(268, 258, 152, 3.4)], "mates": ["standoffs_F_L"]},
+        },
+    },
+    "servo_plate": {
+        "objs": ["servo_plate_R_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "R", "servo_plate"),
+        "support": {"holes": [_h(-258, 226, 178, 4.3), _h(-258, 258, 178, 4.3), _h(-222, 226, 178, 4.3),
+                              _h(-222, 258, 178, 4.3)], "mates": ["standoffs_R_L"]},
+        "joints": {
+            "servo ear screws": {"holes": [_h(-254.4, 237, 178, 3.3), _h(-254.4, 247, 178, 3.3),
+                                           _h(-204.9, 237, 178, 3.3), _h(-204.9, 247, 178, 3.3)]},
+        },
+    },
+    "rocker": {
+        "objs": ["rocker_L", "rocker_doubler_L"], "mat": "5052-H32", "t": 4.0, "source": ("arm", "rocker"),
+        "support": {"holes": [_h(0, 116, 195, 16.0)], "mates": ["bearing_rocker_a_L", "bearing_rocker_b_L"]},
+        "joints": {
+            "head bolts": {"holes": [_h(-252, 114, 178, 3.4), _h(-228, 114, 178, 3.4), _h(-252, 114, 185, 3.0),
+                                     _h(-228, 114, 185, 3.0)], "mates": ["head_R_L"]},
+            "knee actuator pin": {"holes": [_h(-170, 114, 183, 4.2)], "mates": ["pin_knee_rear_L", "spacer_knee_rear_L"]},
+            "differential link": {"holes": [_h(0, 114, 264, 3.2)], "mates": ["horn_ball_L"]},
+        },
+    },
+    "front_arm": {
+        "objs": ["front_arm_L", "front_doubler_L"], "mat": "5052-H32", "t": 4.0, "source": ("arm", "front_arm"),
+        "support": {"holes": [_h(0, 127, 195, 16.0)]},
+        "joints": {
+            "bogie pivot": {"holes": [_h(120, 125, 145, 6.0)], "mates": ["bogie_bolt_L", "bogie_sleeve_L", "bogie_nut_L"]},
+            "knee actuator pin": {"holes": [_h(-41.8, 125, 244.8, 4.2)], "mates": ["pin_knee_front_L"]},
+        },
+    },
+    "bogie": {
+        "objs": ["bogie_L", "bogie_doubler_L"], "mat": "5052-H32", "t": 4.0, "source": ("arm", "bogie"),
+        "support": {"holes": [_h(120, 159, 145, 16.0)], "mates": ["bearing_bogie_a_L", "bearing_bogie_b_L"]},
+        "joints": {
+            "corner M head bolts": {"holes": [_h(-22, 157, 174, 3.4), _h(2, 157, 174, 3.4), _h(-22, 157, 181, 3.0),
+                                              _h(2, 157, 181, 3.0)], "mates": ["head_M_L"]},
+            "corner F head bolts": {"holes": [_h(238, 157, 174, 3.4), _h(262, 157, 174, 3.4), _h(238, 157, 181, 3.0),
+                                              _h(262, 157, 181, 3.0)], "mates": ["head_F_L"]},
+        },
+    },
+    "rocker_block": {
+        "objs": ["rocker_block_L"], "mat": "6061-T6", "t": 10.0, "source": ("block",),
+        "support": {"holes": [_h(-13, 105, 182, 2.5), _h(-13, 105, 208, 2.5), _h(13, 105, 182, 2.5),
+                              _h(13, 105, 208, 2.5), _h(-19, 105, 195, 3.0), _h(19, 105, 195, 3.0)], "mates": ["tray"]},
+        "joints": {
+            "stub shaft": {"holes": [_h(0, 105, 195, 7.98)], "mates": ["rocker_shaft_L"]},
+        },
+    },
+    "diff_bar": {
+        "objs": ["diff_bar"], "mat": "5052-H32", "t": 4.0, "source": ("bar",),
+        "support": {"holes": [_h(60, 0, 256, 4.2)]},
+        "joints": {
+            "right link on the bar end": {"holes": [_h(60, -108, 256, 3.2)]},
+            "link on the bar end": {"holes": [_h(60, 108, 256, 3.2)]},
+        },
+    },
+    "body": {
+        "objs": ["tray", "deck", "wall_doubler_L", "wall_doubler_Rt", "rocker_block_L", "rocker_block_Rt",
+                 "diff_bracket"],
+        "mat": "5052-H32", "t": 2.0, "source": ("body",), "size_key": "body_size_mm",
+        "support": {"holes": [_h(0, 105, 195, 7.98), _h(0, -105, 195, 7.98)],
+                    "mates": ["rocker_shaft_L", "rocker_shaft_Rt"]},
+        "joints": {
+            "contents": {"plane": [(2, 167.0)]},
+            "link": {"near": [((60.0, 0.0, 252.0), 14.0)]},
+        },
+    },
+}
+
+
+def cases_for(name, L):
+    """-> list of (case name, [load dicts {at, point_mm, force_n, moment_nm, gravity?}]) for one part."""
+    src = PARTS[name]["source"]
+    out = []
+    if src[0] == "corner":
+        _, c, part = src
+        for case, parts in L["corner_cases"]["corners"][c].items():
+            if part in parts and "loads" in parts[part]:
+                out.append((case, parts[part]["loads"]))
+        return out
+    for model, key in (("masses where they are", "arm_cases"), ("masses at the body", "arm_cases_lumped")):
+        for case, v in L[key].items():
+            if src[0] == "arm":
+                for side in ("left", "right"):
+                    loads = v["sides"][side][src[1]]["loads"]
+                    out.append((f"{case} / {side} / {model}", loads))
+            elif src[0] == "block":
+                for side in ("left", "right"):
+                    bi = v["sides"][side]["body_in"]
+                    out.append((f"{case} / {side} / {model}", [bi["stub_shaft_rear"], bi["stub_shaft_front"]]))
+            elif src[0] == "bar":
+                loads = [l for l in v["body"]["loads"] if "link" in l["at"]]
+                out.append((f"{case} / {model}", loads))
+            elif src[0] == "body":
+                links = [l for l in v["body"]["loads"] if "link" in l["at"]]
+                cw = {"at": "contents", "point_mm": [0.0, 0.0, 167.0], "force_n": v["body"]["contents_weight_n"],
+                      "moment_nm": [0, 0, 0]}
+                # the links act on the bar; the bar's pivot passes their sum to the deck bracket
+                out.append((f"{case} / {model}", [cw] + [dict(l, at="link " + l["at"]) for l in links]))
+    return out
+
+
+def joint_for(name, at):
+    if "own weight" in at:
+        return "gravity"
+    for key, spec in PARTS[name]["joints"].items():
+        if key in at:
+            return PARTS[name]["support"] if spec == "support" else spec
+    raise KeyError(f"{name}: no joint for load '{at}'")
+
+
+# --------------------------------------------------------------------------------------------- FreeCAD side
+def part_shape(doc, objs):
+    import Part  # noqa: F401
+    shapes = []
+    for n in objs:
+        o = doc.getObject(n) or (doc.getObjectsByLabel(n) or [None])[0]
+        if o is None:
+            raise KeyError(n)
+        sh = o.Shape.copy()
+        if not sh.isValid():  # e.g. the knuckle's bend leaves a reversed face flag; healing keeps the volume
+            v0 = sh.Volume
+            sh.fix(1e-4, 1e-4, 1e-3)
+            if not sh.isValid() or abs(sh.Volume / v0 - 1) > 1e-4:
+                raise RuntimeError(f"{n}: invalid solid that healing cannot repair")
+            HEALED.add(n)
+        shapes.append(sh)
+    s = shapes[0]
+    for t in shapes[1:]:
+        s = s.fuse(t)
+    s = s.removeSplitter()
+    if len(s.Solids) != 1:
+        raise RuntimeError(f"{objs}: fused into {len(s.Solids)} solids (parts must touch to be bonded)")
+    return s.Solids[0]
+
+
+def cylinders(shape):
+    import Part
+    out = []
+    for f in shape.Faces:
+        su = f.Surface
+        if not isinstance(su, Part.Cylinder) or su.Radius > 16:
+            continue
+        a = np.array([su.Axis.x, su.Axis.y, su.Axis.z])
+        a /= np.linalg.norm(a)
+        p0 = np.array([su.Center.x, su.Center.y, su.Center.z])
+        pts = np.array([[v.X, v.Y, v.Z] for v in f.Vertexes] or [[p0[0], p0[1], p0[2]]])
+        u0, u1, v0, v1 = f.ParameterRange
+        q = f.valueAt((u0 + u1) / 2, (v0 + v1) / 2)
+        pts = np.vstack([pts, [q.x, q.y, q.z]])
+        ax = (pts - p0) @ a
+        out.append({"r": su.Radius, "a": a, "p0": p0, "lo": ax.min(), "hi": ax.max()})
+    return out
+
+
+def select(spec, X, bnd, cyl, doc):
+    """Node indices (into X) for a joint spec: holes, faces touching mates, a plane, or nodes near a point."""
+    idx = set()
+    missing = []
+    for (pt, d) in spec.get("holes", []):
+        pt = np.asarray(pt, float)
+        hit = 0
+        for c in cyl:
+            if abs(c["r"] - d / 2) > 0.1:
+                continue
+            v = pt - c["p0"]
+            s = v @ c["a"]
+            if np.linalg.norm(v - s * c["a"]) > 0.6 or not (c["lo"] - 6 <= s <= c["hi"] + 6):
+                continue
+            w = X - c["p0"]
+            sa = w @ c["a"]
+            rad = np.linalg.norm(w - np.outer(sa, c["a"]), axis=1)
+            sel = np.where((np.abs(rad - c["r"]) < 0.04 * c["r"] + 0.01) & (sa > c["lo"] - 0.01) & (sa < c["hi"] + 0.01))[0]
+            idx.update(sel.tolist())
+            hit += len(sel)
+        if hit == 0:
+            raise RuntimeError(f"hole {tuple(pt)} d{d} not found")
+    for n in spec.get("mates", []):
+        o = doc.getObject(n)
+        if o is None:
+            missing.append(n)
+            continue
+        import FreeCAD as App
+        sh = o.Shape
+        bb = sh.BoundBox
+        cand = [i for i in bnd if bb.XMin - 0.2 <= X[i, 0] <= bb.XMax + 0.2 and bb.YMin - 0.2 <= X[i, 1] <= bb.YMax + 0.2
+                and bb.ZMin - 0.2 <= X[i, 2] <= bb.ZMax + 0.2]
+        for i in cand:
+            if sh.isInside(App.Vector(*X[i]), 0.02, True):
+                idx.add(i)
+    for (axis, val) in spec.get("plane", []):
+        idx.update(np.where(np.abs(X[:, axis] - val) < 0.01)[0].tolist())
+    for (pt, rad) in spec.get("near", []):
+        b = np.array(sorted(bnd))
+        dd = np.linalg.norm(X[b] - np.asarray(pt), axis=1)
+        idx.update(b[dd < rad].tolist())
+    if not idx:
+        raise RuntimeError(f"joint {spec} selects no nodes")
+    return np.array(sorted(idx)), missing
+
+
+def bond_edges(doc, objs, X, bnd):
+    """Boundary nodes lying on the surfaces of two of the fused parts at once: the edge of a bonded interface."""
+    if len(objs) < 2:
+        return set()
+    import FreeCAD as App
+    shapes = [doc.getObject(n).Shape for n in objs]
+    bl = np.array(sorted(bnd))
+    on = []
+    for sh in shapes:
+        bb = sh.BoundBox
+        m = ((X[bl, 0] > bb.XMin - 0.1) & (X[bl, 0] < bb.XMax + 0.1) & (X[bl, 1] > bb.YMin - 0.1)
+             & (X[bl, 1] < bb.YMax + 0.1) & (X[bl, 2] > bb.ZMin - 0.1) & (X[bl, 2] < bb.ZMax + 0.1))
+        hit = set()
+        for i in bl[m]:
+            if sh.isInside(App.Vector(*X[i]), 0.02, True):
+                hit.add(int(i))
+        on.append(hit)
+    out = set()
+    for a in range(len(on)):
+        for b in range(a + 1, len(on)):
+            out |= on[a] & on[b]
+    return out
+
+
+# --------------------------------------------------------------------------------------------- mesh, solve, read
+def mesh(shape, tag, size, min_size=None, curvature=None):
+    WORK.mkdir(parents=True, exist_ok=True)
+    brep = WORK / f"{tag}.brep"
+    msh = WORK / f"{tag}.msh"
+    shape.exportBrep(str(brep))
+    base = [str(GMSH), str(brep), "-3", "-order", "2", "-format", "msh22", "-o", str(msh),
+            "-clmax", str(size), "-clmin", str(min_size or min(MESH["min_size_mm"][0], size / 2)),
+            "-setnumber", "Mesh.MeshSizeFromCurvature",
+            str(MESH["curvature_per_turn"][0] if curvature is None else curvature),
+            "-setnumber", "Mesh.SecondOrderLinear", "1", "-v", "2"]
+    # gmsh settings tried in turn: Delaunay; then the MeshAdapt surface mesher; then with OCC healing of tiny edges
+    tries = [["-setnumber", "Mesh.Algorithm3D", "1"],
+             ["-setnumber", "Mesh.Algorithm3D", "1", "-setnumber", "Mesh.Algorithm", "1"],
+             ["-setnumber", "Mesh.Algorithm3D", "1", "-setnumber", "Geometry.OCCFixSmallEdges", "1",
+              "-setnumber", "Geometry.OCCFixSmallFaces", "1"]]
+    for k, extra in enumerate(tries):
+        with open(WORK / f"{tag}.gmsh.log", "w") as log:
+            r = subprocess.run(base + extra, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                               timeout=900)
+        if r.returncode == 0:
+            break
+        if k == len(tries) - 1:
+            raise RuntimeError(f"gmsh could not mesh {tag}: see {WORK / (tag + '.gmsh.log')}")
+    ids, X, tets = read_msh22(msh)
+    pos = {nid: k for k, nid in enumerate(ids)}
+    T = np.vectorize(pos.get)(tets)
+    perm = tet10_order(X[T[0, :4]], X[T[0, 4:]])
+    T = np.hstack([T[:, :4], T[:, 4:][:, perm]])
+    # check the order on a sample
+    for e in T[:: max(1, len(T) // 50)]:
+        if tet10_order(X[e[:4]], X[e[4:]]) != list(range(6)):
+            raise RuntimeError("mixed tet10 node orders")
+    return X, T
+
+
+def boundary(T):
+    """Boundary faces (corner triples, as indices) and boundary node set (corner and mid-side)."""
+    fc = [(0, 1, 2, 4, 5, 6), (0, 1, 3, 4, 8, 7), (0, 2, 3, 6, 9, 7), (1, 2, 3, 5, 9, 8)]
+    F = np.vstack([T[:, list(f)] for f in fc])
+    key = np.sort(F[:, :3], axis=1)
+    _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+    B = F[cnt[inv.ravel()] == 1]
+    return B[:, :3], set(np.unique(B).tolist())
+
+
+def volumes(X, T):
+    a, b, c, d = (X[T[:, k]] for k in range(4))
+    return np.abs(np.einsum("ij,ij->i", np.cross(b - a, c - a), d - a)) / 6.0
+
+
+def write_deck(path, X, T, fixed, steps, mat):
+    E = mat["e_gpa"] * 1000.0
+    rho = mat["density_g_cm3"] * 1e-9
+    with open(path, "w") as f:
+        f.write("*HEADING\nExplorer 6 FEA (cad/rover/fea.py)\n*NODE, NSET=NALL\n")
+        for i, p in enumerate(X):
+            f.write(f"{i + 1},{p[0]:.6f},{p[1]:.6f},{p[2]:.6f}\n")
+        f.write("*ELEMENT, TYPE=C3D10, ELSET=EALL\n")
+        for k, e in enumerate(T):
+            f.write(f"{k + 1}," + ",".join(str(v + 1) for v in e) + "\n")
+        f.write("*NSET, NSET=FIX\n")
+        for k in range(0, len(fixed), 12):
+            f.write(",".join(str(v + 1) for v in fixed[k:k + 12]) + "\n")
+        f.write("*BOUNDARY\nFIX,1,3\n")
+        f.write(f"*MATERIAL, NAME=M\n*ELASTIC\n{E:.1f},{mat['nu']}\n*DENSITY\n{rho:.4e}\n")
+        f.write("*SOLID SECTION, ELSET=EALL, MATERIAL=M\n")
+        for st in steps:
+            f.write("*STEP\n*STATIC\n*CLOAD, OP=NEW\n")
+            for i, fv in st["cload"].items():
+                for d in range(3):
+                    if abs(fv[d]) > 1e-12:
+                        f.write(f"{i + 1},{d + 1},{fv[d]:.6e}\n")
+            g, gdir = st["grav"]
+            f.write(f"*DLOAD, OP=NEW\nEALL,GRAV,{g:.6e},{gdir[0]:.6f},{gdir[1]:.6f},{gdir[2]:.6f}\n")
+            f.write("*NODE FILE\nU\n*EL FILE\nS\n*END STEP\n")
+
+
+def solve(tag, X, T, fixed, steps, mat):
+    """Write the CalculiX deck, run it, return [(U (n, 3), S (n, 6))] per step."""
+    deck = WORK / f"{tag}.inp"
+    write_deck(deck, X, T, fixed, steps, mat)
+    env = dict(os.environ, OMP_NUM_THREADS="8", CCX_NPROC_EQUATION_SOLVER="8")
+    logp = WORK / f"{tag}.ccx.log"
+    with open(logp, "w") as log:
+        r = subprocess.run([str(CCX), "-i", tag], cwd=str(WORK), stdout=log, stderr=subprocess.STDOUT,
+                           stdin=subprocess.DEVNULL, env=env, timeout=3600)
+    txt = logp.read_text(errors="replace")
+    if r.returncode != 0 or "*ERROR" in txt:
+        raise RuntimeError(f"ccx failed for {tag}:\n{txt[-2000:]}")
+    res = read_frd(WORK / f"{tag}.frd")
+    if len(res) != len(steps):
+        raise RuntimeError(f"{tag}: {len(res)} result steps for {len(steps)} load steps")
+    n = len(X)
+    out = []
+    for s in res:
+        U = np.zeros((n, 3))
+        S = np.zeros((n, 6))
+        for k, v in s["U"].items():
+            U[k - 1] = v
+        for k, v in s["S"].items():
+            S[k - 1] = v
+        out.append((U, S))
+    (WORK / f"{tag}.frd").unlink(missing_ok=True)  # large; the numbers are kept in the JSON
+    return out
+
+
+# --------------------------------------------------------------------------------------------- one part
+def build_units(name, X, bnd, cyl, doc, L, only=None):
+    """Unit load steps and, per case, the factors that combine them (linear superposition).
+
+    Each joint gets 6 unit steps (1 N along x, y, z and 1 N.mm about x, y, z at the joint's centroid, spread by
+    `distribute`); own weight gets 3 (unit gravity along x, y, z). A case is then sum(factor x unit result), which is
+    exact for a linear model and needs far fewer solves than one per case.
+    -> fixed nodes, unit steps, cases [(name, {unit index: factor}, applied force)], patch nodes, notes.
+    """
+    sup, miss = select(PARTS[name]["support"], X, bnd, cyl, doc)
+    patch = set(sup.tolist())
+    notes = [f"mate {m} not in the CAD (skipped)" for m in miss]
+    joints = {}
+    units = []
+    cases = []
+    E = np.eye(3)
+
+    def unit_index(key, comp):
+        return joints[key]["first"] + comp
+
+    for case, loads in cases_for(name, L):
+        if only and case not in only:
+            continue
+        f = {}
+        for ld in loads:
+            F = np.asarray(ld["force_n"], float)
+            M = np.asarray(ld.get("moment_nm", [0, 0, 0]), float)
+            j = joint_for(name, ld["at"])
+            if j is PARTS[name]["support"]:
+                notes.append(f"'{ld['at']}' acts on the support itself (goes straight to the support)")
+                continue
+            key = "gravity" if j == "gravity" else json.dumps(j, sort_keys=True, default=str)
+            if key not in joints:
+                if key == "gravity":
+                    joints[key] = {"first": len(units)}
+                    for k in range(3):
+                        units.append({"case": f"unit gravity {k}", "cload": {}, "grav": (1.0, tuple(E[k]))})
+                else:
+                    nodes, m2 = select(j, X, bnd, cyl, doc)
+                    notes += [f"mate {m} not in the CAD (skipped)" for m in m2]
+                    c = X[nodes].mean(axis=0)
+                    joints[key] = {"first": len(units), "nodes": nodes, "c": c}
+                    patch.update(nodes.tolist())
+                    for k in range(6):
+                        Fu = E[k] if k < 3 else np.zeros(3)
+                        Mu = np.zeros(3) if k < 3 else E[k - 3] / NM
+                        fv = distribute(X[nodes], Fu, Mu, c)
+                        units.append({"case": f"unit {k} {ld['at']}", "cload": dict(zip(nodes.tolist(), fv)),
+                                      "grav": (0.0, (0.0, 0.0, -1.0))})
+            if key == "gravity":
+                for k in range(3):
+                    f[unit_index(key, k)] = f.get(unit_index(key, k), 0.0) + F[k]  # divided by the mass later
+            else:
+                c = joints[key]["c"]
+                Mc = M * NM + np.cross(np.asarray(ld["point_mm"], float) - c, F)
+                for k in range(3):
+                    f[unit_index(key, k)] = f.get(unit_index(key, k), 0.0) + F[k]
+                    f[unit_index(key, 3 + k)] = f.get(unit_index(key, 3 + k), 0.0) + Mc[k]
+        applied = sum((np.asarray(l["force_n"], float) for l in loads), np.zeros(3))
+        cases.append((case, f, [round(float(x), 2) for x in applied]))
+    grav_units = set(range(joints["gravity"]["first"], joints["gravity"]["first"] + 3)) if "gravity" in joints else set()
+    return sup, units, cases, patch, sorted(set(notes)), grav_units
+
+
+def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
+    from scipy.spatial import cKDTree
+    t0 = time.time()
+    spec = PARTS[name]
+    mat = L["materials"][spec["mat"]]
+    size = size or MESH[spec.get("size_key", "size_mm")][0]
+    tag = tag or name
+    shape = part_shape(doc, spec["objs"])
+    cyl = cylinders(shape)
+    coarse = spec.get("size_key") == "body_size_mm" and size == MESH["body_size_mm"][0]
+    X, T = mesh(shape, tag, size, *((2.0, 0) if coarse else ()))
+    tri, bnd = boundary(T)
+    vol = volumes(X, T)
+    mass_t = vol.sum() * mat["density_g_cm3"] * 1e-9
+    fixed, units, case_list, patch, notes, grav_units = build_units(name, X, bnd, cyl, doc, L, only)
+    notes += [f"{n}: the CAD solid was invalid (a bend face flag) and was healed, same volume" for n in spec["objs"]
+              if n in HEALED]
+    res = solve(tag, X, T, fixed, units, mat)
+    excl = MESH["away_from_patch"][0] * spec["t"]
+    bond = bond_edges(doc, spec["objs"], X, bnd)
+    if bond:
+        notes.append(f"{len(bond)} nodes on the edges where the fused parts meet are not judged: the model bonds "
+                     "them, so it has a sharp re-entrant corner there that the real bolted parts do not")
+    pidx = np.array(sorted(patch | bond))
+    dist = cKDTree(X[pidx]).query(X)[0]
+    away = dist > excl
+    if away.sum() < 0.05 * len(X):  # joints cover most of a small part: judge closer in (labelled in the notes)
+        excl = 0.5 * excl
+        away = dist > excl
+        notes.append(f"stress judged beyond {excl} mm of the joints (the joints cover most of the part)")
+    allow = mat["allowable_mpa"]
+    cases = {}
+    env_el = np.zeros(len(T))
+    worst = None
+    for case, fac, applied in case_list:
+        U = np.zeros_like(res[0][0])
+        S = np.zeros_like(res[0][1])
+        for k, v in fac.items():
+            if v == 0.0:
+                continue
+            w = v / mass_t if k in grav_units else v
+            U += w * res[k][0]
+            S += w * res[k][1]
+        vm = von_mises(S)
+        umag = np.linalg.norm(U, axis=1)
+        c = {"vm_away_mpa": round(float(vm[away].max()), 1), "vm_peak_mpa": round(float(vm.max()), 1),
+             "u_max_mm": round(float(umag.max()), 3), "applied_n": applied}
+        k_at = int(np.argmax(np.where(away, vm, -1)))
+        c["vm_away_at_mm"] = [round(float(v), 1) for v in X[k_at]]
+        k_u = int(np.argmax(umag))
+        c["u_max_at_mm"] = [round(float(v), 1) for v in X[k_u]]
+        c["u_max_vector_mm"] = [round(float(v), 3) for v in U[k_u]]
+        cases[case] = c
+        env_el = np.maximum(env_el, vm[T[:, :4]].mean(axis=1))
+        score = max(c["vm_away_mpa"] / allow, c["u_max_mm"] / 1.0)
+        if worst is None or score > worst[0]:
+            worst = (score, case, vm, U)
+    wc = worst[1]
+    low = float(vol[env_el < MESH["low_stress_share"][0] * allow].sum() / vol.sum())
+    vmax = max(c["vm_away_mpa"] for c in cases.values())
+    umax = max(c["u_max_mm"] for c in cases.values())
+    out = {
+        "objects": spec["objs"], "material": spec["mat"], "allowable_mpa": allow, "plate_t_mm": spec["t"],
+        "mesh": {"size_mm": size, "nodes": int(len(X)), "elements": int(len(T)), "unit_solves": len(units)},
+        "fe_mass_g": round(mass_t * 1e6, 1),
+        "support": PARTS[name]["support"], "n_cases": len(cases),
+        "worst_case": wc, "vm_away_max_mpa": vmax, "vm_peak_max_mpa": max(c["vm_peak_mpa"] for c in cases.values()),
+        "u_max_mm": umax,
+        "stress_margin": round(allow / vmax, 2) if vmax > 0 else None,
+        "deflection_margin": round(1.0 / umax, 2) if umax > 0 else None,
+        "low_stress_volume_share": round(low, 3),
+        "ok": bool(vmax <= allow and umax <= 1.0),
+        "notes": notes, "run_s": round(time.time() - t0, 1), "cases": cases,
+    }
+    if picture:
+        PICS.mkdir(parents=True, exist_ok=True)
+        out["picture"] = str((PICS / f"{name}.png").relative_to(HERE)).replace("\\", "/")
+        draw(PICS / f"{name}.png", X, tri, worst[2], allow, f"{name}, colours for the governing case: {wc}", vmax, umax)
+    return out
+
+
+def draw(path, X, tri, vm, allow, title, vmax, umax):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+    fig = plt.figure(figsize=(9, 6.5), dpi=110)
+    ax = fig.add_subplot(111, projection="3d")
+    P = X[tri]
+    val = vm[tri].mean(axis=1)
+    cmap = plt.get_cmap("turbo")
+    norm = matplotlib.colors.Normalize(0, allow)
+    pc = Poly3DCollection(P, facecolors=cmap(norm(np.clip(val, 0, allow))), edgecolors="none")
+    ax.add_collection3d(pc)
+    lo, hi = X.min(axis=0), X.max(axis=0)
+    span = np.maximum(hi - lo, 0.15 * (hi - lo).max())
+    c = (lo + hi) / 2
+    ax.set_xlim(c[0] - span[0] / 2, c[0] + span[0] / 2)
+    ax.set_ylim(c[1] - span[1] / 2, c[1] + span[1] / 2)
+    ax.set_zlim(c[2] - span[2] / 2, c[2] + span[2] / 2)
+    ax.set_box_aspect(tuple(span))
+    thin = int(np.argmin(hi - lo))  # look at the plate face on (thinnest direction), a little from above
+    ax.view_init(*{0: (20, 0), 1: (20, -90), 2: (70, -90)}[thin])
+    ax.set_axis_off()
+    sm = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
+    fig.colorbar(sm, ax=ax, shrink=0.6, label=f"von Mises stress, MPa (scale ends at the allowable {allow} MPa)")
+    ax.set_title(f"{title}\nworst of all cases: {vmax} MPa away from the joints, {umax} mm deflection (Calculated)",
+                 fontsize=9)
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------------------------- checks
+def hand_check(L):
+    """Cantilever plate 100 x 20 x 4 mm, 5052, held on one end, 50 N down on the other: beam theory vs FEA."""
+    import Part
+    mat = L["materials"]["5052-H32"]
+    Lb, b, t, F = 100.0, 20.0, 4.0, 50.0
+    shape = Part.makeBox(Lb, b, t)
+    X, T = mesh(shape, "hand_plate", 2.0)
+    fixed = np.where(np.abs(X[:, 0]) < 1e-6)[0]
+    endn = np.where(np.abs(X[:, 0] - Lb) < 1e-6)[0]
+    fv = distribute(X[endn], [0, 0, -F], [0, 0, 0], X[endn].mean(axis=0))
+    steps = [{"case": "end load", "cload": dict(zip(endn, fv)), "grav": (0.0, (0, 0, -1))}]
+    (U, S), = solve("hand_plate", X, T, fixed, steps, mat)
+    E = mat["e_gpa"] * 1000
+    I = b * t ** 3 / 12
+    x = Lb / 2
+    s_hand = F * (Lb - x) * (t / 2) / I
+    mid = np.where((np.abs(X[:, 0] - x) < 0.6) & (np.abs(X[:, 2] - t) < 1e-6) & (np.abs(X[:, 1] - b / 2) < 6))[0]
+    s_fea = float(np.abs(S[mid, 0]).mean())
+    d_hand = F * Lb ** 3 / (3 * E * I)
+    d_fea = float(-U[endn, 2].mean())
+    return {
+        "_label": "Calculated: a cantilever plate (beam theory: stress = M c / I at mid length, tip deflection = "
+                  "F L^3 / 3 E I) against the same harness",
+        "plate_mm": [Lb, b, t], "force_n": F, "material": "5052-H32",
+        "stress_mid_hand_mpa": round(s_hand, 2), "stress_mid_fea_mpa": round(s_fea, 2),
+        "stress_error": round(s_fea / s_hand - 1, 3),
+        "tip_deflection_hand_mm": round(d_hand, 3), "tip_deflection_fea_mm": round(d_fea, 3),
+        "deflection_error": round(d_fea / d_hand - 1, 3),
+        "ok": bool(abs(s_fea / s_hand - 1) <= 0.15 and abs(d_fea / d_hand - 1) <= 0.15),
+    }
+
+
+def convergence(doc, L, part="bogie", sizes=(4.0, 3.0, 2.0), prev=None):
+    only = None
+    if prev and part in prev.get("parts", {}):
+        pc = prev["parts"][part]["cases"]
+        only = sorted(pc, key=lambda k: -pc[k]["vm_away_mpa"])[:2]
+    rows = []
+    for s in sizes:
+        r = run_part(part, doc, L, size=s, only=only, picture=False, tag=f"conv_{part}_{s}")
+        rows.append({"size_mm": s, "nodes": r["mesh"]["nodes"], "vm_away_max_mpa": r["vm_away_max_mpa"],
+                     "vm_peak_max_mpa": r["vm_peak_max_mpa"], "u_max_mm": r["u_max_mm"]})
+    a, b = rows[-2], rows[-1]
+    ch_s = abs(a["vm_away_max_mpa"] / b["vm_away_max_mpa"] - 1)
+    ch_u = abs(a["u_max_mm"] / b["u_max_mm"] - 1)
+    return {"_label": "Calculated: the same part and worst cases at three element sizes",
+            "part": part, "cases": only, "rows": rows,
+            "change_last_step_stress": round(ch_s, 3), "change_last_step_deflection": round(ch_u, 3),
+            "ok": bool(ch_s <= 0.10 and ch_u <= 0.05)}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--parts", default="")
+    ap.add_argument("--hand", action="store_true")
+    ap.add_argument("--converge", action="store_true")
+    a = ap.parse_args(argv)
+    import FreeCAD as App
+    L = json.loads(LOADS.read_text(encoding="utf-8"))
+    prev = json.loads(RESULT.read_text(encoding="utf-8")) if RESULT.exists() else {}
+    res = dict(prev)
+    res.setdefault("parts", {})
+    res["rule"] = {k: L["rule"][k] for k in ("g_factor", "safety_factor", "max_deflection_mm")}
+    res["mesh_inputs"] = {k: {"value": v[0], "source": v[1]} for k, v in MESH.items()}
+    res["_note"] = ("Calculated (CalculiX 2.22, gmsh 4.15, 10-node tetrahedra, linear elastic) under the CP-M1 3 g "
+                    "load cases (sim/out/rover2_loads.json). Supports rigid on their holes and touching faces; loads "
+                    "spread as rigid joints. Stress judged away from those patches; the peak at them is listed too.")
+    only_aux = a.hand or a.converge
+    doc = App.openDocument(str(FCSTD))
+    if a.hand:
+        res["hand_check"] = hand_check(L)
+        print("hand", res["hand_check"])
+    if a.converge:
+        res["convergence"] = convergence(doc, L, prev=prev)
+        print("converge", res["convergence"])
+    if not only_aux:
+        names = [n for n in a.parts.split(",") if n] or list(PARTS)
+        for n in names:
+            print("part", n, flush=True)
+            r = run_part(n, doc, L)
+            res["parts"][n] = r
+            print(f"  {n}: vm {r['vm_away_max_mpa']} / {r['allowable_mpa']} MPa (peak {r['vm_peak_max_mpa']}), "
+                  f"u {r['u_max_mm']} mm, low-stress {r['low_stress_volume_share']}, {r['run_s']} s, "
+                  f"{r['mesh']['nodes']} nodes, worst '{r['worst_case']}'", flush=True)
+            RESULT.write_text(json.dumps(res, indent=1), encoding="utf-8")
+    parts = res.get("parts", {})
+    res["all_ok"] = bool(parts and all(p["ok"] for p in parts.values())
+                         and res.get("hand_check", {}).get("ok", False) and res.get("convergence", {}).get("ok", False))
+    RESULT.write_text(json.dumps(res, indent=1), encoding="utf-8")
+    App.closeDocument(doc.Name)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
