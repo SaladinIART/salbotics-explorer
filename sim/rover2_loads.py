@@ -76,7 +76,7 @@ for m in MATERIALS.values():
     m["allowable_mpa"] = round(m["yield_mpa"] / RULE["safety_factor"][0], 1)
 
 # ---------------------------------------------------------------- geometry (mirrors cad/rover/build_rover2.py)
-AT, ST = P["alu_t_mm"], P["steel_t_mm"]
+AT, ST = P["alu_t_mm"], P["body_t_mm"]
 RW, WW = P["wheel_d_mm"] / 2, P["wheel_w_mm"]
 LAY = CAD["layout_mm"]
 X_AX = LAY["axles_x"]
@@ -389,10 +389,10 @@ def corner_cases():
 
 # ---------------------------------------------------------------- mass baseline
 SCOPE = {  # part -> (material, thickness mm, CP that may lighten it)
-    "tray": ("mild steel", ST, "CP-M2 (2 mm 5052), then CP-M6 pockets"),
-    "deck": ("mild steel", ST, "CP-M2 (2 mm 5052), then CP-M6 pockets"),
-    "deck_hatch": ("5052-H32", 2.0, "CP-M2 (re-checked), CP-M6"),
-    "wall_doubler": ("mild steel", ST, "CP-M2 (2 mm 5052)"),
+    "tray": ("5052-H32", ST, "CP-M2 (2 mm 5052, done), then CP-M6 pockets"),
+    "deck": ("5052-H32", ST, "CP-M2 (2 mm 5052, done), then CP-M6 pockets"),
+    "deck_hatch": ("5052-H32", 2.0, "CP-M6"),
+    "wall_doubler": ("5052-H32", ST, "CP-M2 (2 mm 5052, done)"),
     "head": ("5052-H32", AT, "CP-M5"), "head_doubler": ("5052-H32", AT, "CP-M5"),
     "knuckle": ("5052-H32", AT, "CP-M5"),
     "rocker": ("5052-H32", AT, "CP-M6"), "front_arm": ("5052-H32", AT, "CP-M6"), "bogie": ("5052-H32", AT, "CP-M6"),
@@ -402,6 +402,8 @@ SCOPE = {  # part -> (material, thickness mm, CP that may lighten it)
     "elec_shelf": ("5052-H32", None, "CP-M6"), "battery_tray": ("5052-H32", 1.5, "CP-M6"),
     "diff_bracket": ("5052-H32", None, "CP-M6"),
 }
+BASELINE_D033 = {"total_g": 9432.4, "body_steel_g": 2665.1,
+                 "_label": "Calculated (CP-M1, commit 3d9ab06): the CAD before CP-M2, 1.5 mm mild steel body"}
 
 
 def baseline():
@@ -410,24 +412,18 @@ def baseline():
         if k in SCOPE:
             mat, t, cp = SCOPE[k]
             parts[k] = {"mass_g": g, "material": mat, "t_mm": t, "lightened_by": cp}
-    steel = sum(MASS[k] for k in ("tray", "deck", "wall_doubler"))
-    ratio = (2.0 * MATERIALS["5052-H32"]["density_g_cm3"]) / (ST * MATERIALS["mild steel"]["density_g_cm3"])
-    alu_body = steel * ratio
+    body = sum(MASS[k] for k in ("tray", "deck", "wall_doubler"))
     target = RULE["target_mass_kg"][0] * 1000
-    pockets_in_scope = sum(v["mass_g"] for k, v in parts.items() if k not in ("tray", "deck", "wall_doubler"))
+    alu = sum(v["mass_g"] for v in parts.values())
     return {"total_g": round(TOTAL_G, 1), "target_g": target, "gap_g": round(TOTAL_G - target, 1),
-            "in_scope": parts,
-            "body_steel_g": round(steel, 1),
-            "body_alu_2mm_g_estimate": round(alu_body, 1),
-            "body_saving_g_estimate": round(steel - alu_body, 1),
-            "after_body_g_estimate": round(TOTAL_G - (steel - alu_body), 1),
-            "left_for_pockets_g": round(TOTAL_G - (steel - alu_body) - target, 1),
-            "aluminium_in_scope_g": round(pockets_in_scope + alu_body, 1),
-            "pocket_share_needed": round((TOTAL_G - (steel - alu_body) - target) / (pockets_in_scope + alu_body), 3),
-            "stiffness_2mm_alu_vs_1p5_steel": round((MATERIALS["5052-H32"]["e_gpa"] * 2.0 ** 3)
-                                                     / (MATERIALS["mild steel"]["e_gpa"] * ST ** 3), 3),
-            "_label": "Calculated: CAD masses (cad/rover/out/rover2_checks.json); the aluminium body is a thickness x "
-                      "density estimate before CP-M2 redraws it"}
+            "in_scope": parts, "body_g": round(body, 1), "before_cp_m2": BASELINE_D033,
+            "saved_since_cp_m1_g": round(BASELINE_D033["total_g"] - TOTAL_G, 1),
+            "aluminium_in_scope_g": round(alu, 1),
+            "pocket_share_needed": round(max(0.0, TOTAL_G - target) / alu, 3),
+            "stiffness_body_vs_1p5_steel": round((MATERIALS["5052-H32"]["e_gpa"] * ST ** 3)
+                                                  / (MATERIALS["mild steel"]["e_gpa"] * 1.5 ** 3), 3),
+            "_label": "Calculated: CAD masses (cad/rover/out/rover2_checks.json); the pockets (CP-M5 / M6) must "
+                      "remove gap_g, pocket_share_needed of the aluminium in scope"}
 
 
 def run():
@@ -496,6 +492,6 @@ if __name__ == "__main__":
           f"{e['bogie_pivot_n']} N; damper moment {e['damper_moment_nm']} N.m; rocker torque mismatch "
           f"{e['rocker_torque_mismatch_share']}; knee pins designed to {e['actuator_design_n']} N (lumped check "
           f"{e['lumped_flat_actuator_n']} vs CAD {e['cad_rest_actuator_3g_n']} N)")
-    print(f"Mass {b['total_g']} g, target {b['target_g']} g, gap {b['gap_g']} g; aluminium body saves about "
-          f"{b['body_saving_g_estimate']} g -> {b['after_body_g_estimate']} g; pockets must remove "
-          f"{b['left_for_pockets_g']} g = {100 * b['pocket_share_needed']:.1f} % of the aluminium in scope")
+    print(f"Mass {b['total_g']} g (body {b['body_g']} g; {b['saved_since_cp_m1_g']} g saved since CP-M1), target "
+          f"{b['target_g']} g, gap {b['gap_g']} g = {100 * b['pocket_share_needed']:.1f} % of the "
+          f"{b['aluminium_in_scope_g']} g of aluminium in scope")

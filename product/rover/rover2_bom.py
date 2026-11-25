@@ -64,7 +64,7 @@ def run():
             "motors_share_of_parts": round(groups.get("drive", 0) / one, 3),
             "rates": {k: {"value": v[0], "source": v[1]} for k, v in RATES.items()},
             "_note": "Prototype prices (1 robot, retail, mostly single units). The floor price uses them; batch "
-                     "prices, cheaper motors (if the bench comparison passes) and the steel and aluminium quotes "
+                     "prices, cheaper motors (if the bench comparison passes) and the aluminium sheet and plate quotes "
                      "(CP-R11) will lower it."}
 
 

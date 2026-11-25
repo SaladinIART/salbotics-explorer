@@ -1,12 +1,12 @@
 # Chapter 1: Build the Explorer 6
 
 **What you will have at the end:** the Explorer 6's mechanism, assembled and turning freely by hand:
-- a steel body;
+- an aluminium body;
 - two rockers, each split at its pivot into a rear arm and a front arm with a knee actuator between them;
 - two bogies with oil dampers;
 - six corner modules, four of them steered, on 130 mm wheels.
 
-**Size and mass:** 620 x 544 x 282 mm and 9.4 kg (Calculated, CAD).
+**Size and mass:** 620 x 544 x 282 mm and 8.0 kg (Calculated, CAD).
 **Time:** about 6 hours (Assumption).
 **Tools:** 2.5 mm and 3 mm hex keys, 5.5 mm and 13 mm spanners, a small file, thread-locker (medium strength), and a
 vice or a bearing press for the 16 mm bearings.
@@ -44,16 +44,16 @@ vice or a bearing press for the 16 mm bearings.
 | Tightest arc | 0.39 m from the turn centre to the middle axle | Calculated (the 60° lock) |
 | Turn on the spot | corners at about 47° (front) and 44° (rear) | Calculated |
 | Kerb, straight on | 150 mm (the geometry allows 213 mm) | Calculated (sizing) |
-| Tipping | lowest 56° | Calculated (sizing) |
+| Tipping | lowest 57° | Calculated (sizing) |
 | Knees | body +29 mm / -34 mm from driving height | Calculated (CAD) |
-| Knee actuator force | 84 N needed at most, 200 N rated | Calculated (CAD) / Supplier-published |
-| Mass | 9.4 kg | Calculated (CAD) |
+| Knee actuator force | 71 N needed at most, 200 N rated | Calculated (CAD) / Supplier-published |
+| Mass | 8.0 kg | Calculated (CAD) |
 
 ## 1.2 Parts
 
 | Part | Material | Qty |
 |---|---|---|
-| Body tray, deck, 2 wall doublers | 1.5 mm mild steel, laser cut and bent | 1 set |
+| Body tray, deck, 2 wall doublers | 2 mm aluminium 5052, laser cut and bent | 1 set |
 | Bearing blocks | 10 mm aluminium | 2 |
 | Rear arms, front arms, bogies and their doublers | 4 mm aluminium | 2 each |
 | Corner heads (2 rear, 4 middle and front) and knuckles | 4 mm aluminium 5052, bent | 6 + 6 |
@@ -72,7 +72,7 @@ vice or a bearing press for the 16 mm bearings.
 
 Every picture is drawn from the CAD: the new parts of each step are coloured, the parts already fitted are grey.
 
-**Step 1: body.** Bolt the two bearing blocks to the tray's side walls through the steel doublers inside (4 x M3
+**Step 1: body.** Bolt the two bearing blocks to the tray's side walls through the aluminium doublers inside (4 x M3
 each). Press the 8 mm stub shafts into the blocks.
 
 ![Step 1](img/e6_step1_body.png)

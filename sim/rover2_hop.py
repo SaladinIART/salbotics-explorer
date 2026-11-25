@@ -47,7 +47,7 @@ A = {
     "wire_uts_mpa": (2000.0, "Supplier-published: music wire about 3.5 mm, about 2,000 MPa"),
     "allow_shear_frac": (0.45, "Design: allowed shear 45 % of UTS (static, set springs)"),
     "solid_margin_mm": (5.0, "Design: cocked length at least 5 mm over solid"),
-    "tray_inside_mm": (CAD["inputs"]["body_h_mm"]["value"] - 2 * CAD["inputs"]["steel_t_mm"]["value"],
+    "tray_inside_mm": (CAD["inputs"]["body_h_mm"]["value"] - 2 * CAD["inputs"]["body_t_mm"]["value"],
                        "Calculated: tray height less floor and deck"),
     "plates_mm": (16.0, "Design: base plate, carriage and top plate, 4 mm aluminium, plus 4 mm of nuts"),
     "cam_turn_deg": (330.0, "Design: the snail cam lifts over 330 deg, then drops over 30 deg"),

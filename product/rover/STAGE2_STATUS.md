@@ -15,7 +15,7 @@ Snapshot, 2026-11-18. Internal page: it uses internal names and checkpoint numbe
 - **Two robots, one brain:** the ESP32-S3 carrier, the phone, the firmware and the FYP guide are shared (D-027).
 - **Budget:** reported, not gated, while the concepts are made to work. Cost is cut afterwards (D-029 note).
 - **Explorer 6 (rover 2A):**
-  - body: 1.5 mm steel, a 484 mm track, steering lock +/-60 deg (D-028, D-029);
+  - body: 2 mm aluminium (D-033, was 1.5 mm steel), a 484 mm track, steering lock +/-60 deg (D-028, D-029);
   - belly lift: a knee in each rocker, on L16 actuators with pots, driving at mid-stroke;
   - dampers with the springs removed (D-029);
   - no hop module for now (D-030);
@@ -31,8 +31,8 @@ Snapshot, 2026-11-18. Internal page: it uses internal names and checkpoint numbe
 
 | What | The sums say | Why it matters |
 |---|---|---|
-| Explorer 6 mass | 9.43 kg | motor margin x1.77, run time 7.0 h, tipping 56 deg |
-| Knee actuator force | 84.1 N of 200 N | the L16 class (D-029 correction) |
+| Explorer 6 mass | 7.98 kg (target 7.5, D-033) | motor margin x2.09, run time 7.5 h, tipping 57 deg |
+| Knee actuator force | 71.2 N of 200 N | the L16 class (D-029 correction) |
 | Knee stroke time | 6.25 s | the knee estimate and the inchworm's roll speed |
 | Servo scale | 11.1 us per deg | corner angles: spin 47 / 44 deg |
 | Bogie damper | 2,700 N.s/m at a 17.5 mm arm | soft landing off a kerb |

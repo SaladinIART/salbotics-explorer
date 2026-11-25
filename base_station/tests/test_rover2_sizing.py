@@ -66,12 +66,13 @@ def test_grip_threshold_of_a_rocker_bogie():
     assert R.max_step(G, ZC, 0.6) * 1000 >= R.A["step_mm"]
 
 
-def test_mass_budget_adds_up_and_the_body_dominates():
+def test_mass_budget_adds_up_and_the_aluminium_body_is_lighter():
     m = OUT["mass"]
     assert abs(sum(m["parts_g"].values()) - m["total_g"]) < 0.5
-    assert m["body_steel_g"] > max(v for k, v in m["parts_g"].items() if k not in ("tray", "deck", "wall_doubler"))
-    # the 1.5 mm steel body is the biggest single item (CP-R6 CAD mass once drawn)
-    assert OUT["mass_body_2mm"]["extra_g"] > 500
+    assert m["body_g"] == round(sum(m["parts_g"][k] for k in ("tray", "deck", "wall_doubler")), 1)
+    # D-033 (CP-M2): the 2 mm 5052 body; D-028's 1.5 mm steel one was over a kilogram heavier in the CP-R1 estimate
+    assert OUT["mass_body_steel_1p5"]["extra_g"] > 1000
+    assert OUT["assumptions"]["body_t_mm"]["value"] == 2.0
 
 
 def test_motor_choice_states_its_gap():

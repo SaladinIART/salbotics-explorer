@@ -44,9 +44,9 @@
    "value": 80.0,
    "source": "Design (CP-R1)"
   },
-  "steel_t_mm": {
-   "value": 1.5,
-   "source": "Owner (D-028): 1.5 mm mild steel body"
+  "body_t_mm": {
+   "value": 2.0,
+   "source": "Owner (D-033, CP-M2): 2 mm 5052-H32 aluminium body: tray, deck, hatch and wall doublers (was 1.5 mm mild steel, D-028)"
   },
   "alu_t_mm": {
    "value": 4.0,
@@ -60,13 +60,13 @@
    "value": 2.7,
    "source": "Supplier-published: 2.70 g/cm3"
   },
-  "steel_bend_r_mm": {
-   "value": 1.5,
-   "source": "Assumption: inner bend radius = thickness for 1.5 mm mild steel (the shop's tooling)"
+  "body_bend_r_mm": {
+   "value": 2.0,
+   "source": "Assumption: 2 mm 5052-H32 bends at an inner radius of 1 x thickness (as the 4 mm parts; the shop confirms with QUOTE2_REQUEST.md)"
   },
-  "steel_k": {
-   "value": 0.38,
-   "source": "Assumption: K factor as the kit's 2 mm steel (rover.json)"
+  "body_k": {
+   "value": 0.4,
+   "source": "Assumption: K factor for air-bent 5052 at r = t (as the 4 mm parts)"
   },
   "alu_bend_r_mm": {
    "value": 4.0,
@@ -81,8 +81,8 @@
    "source": "Design (rover.json rule): hole edge at least 2 x thickness + bend radius from the bend tangent"
   },
   "hole_to_edge_rule": {
-   "value": "1 t cut, 2 t bent steel",
-   "source": "Design: hole edge at least 1 x thickness from a free edge on cut plates, 2 x on the bent steel (rover.json)"
+   "value": "1 t cut, 2 t body",
+   "source": "Design: hole edge at least 1 x thickness from a free edge on cut plates, 2 x on the thin bent body sheet (rover.json)"
   },
   "motor": {
    "value": {
@@ -249,7 +249,7 @@
       -8.0,
       138.0
      ],
-     "leg_y": 60.0,
+     "leg_y": 59.0,
      "windows": [
       [
        -45.0,
@@ -363,7 +363,7 @@
      "opening_hy": 50.0,
      "overlap": 8.0,
      "t": 2.0,
-     "deck_t": 1.5,
+     "deck_t": 2.0,
      "screw_x": -101.5,
      "screw_y": 54.0,
      "post_y": 20.0
@@ -389,7 +389,7 @@
      ]
     }
    },
-   "source": "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts 12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x 12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), tray 1.5 mm 5052, 3 mm locating dowels"
+   "source": "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts 12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x 12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), battery tray 1.5 mm 5052, 3 mm locating dowels"
   },
   "allowances_g": {
    "value": {
@@ -452,7 +452,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 0.874,
+   "value": 0.735,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -535,22 +535,22 @@
   ],
   "body_half_width": 100.0,
   "tray_floor_z": 165.0,
-  "deck_top_z": 246.5,
+  "deck_top_z": 247.0,
   "overall_mm": [
    620.0,
    544.0,
-   281.5
+   282.0
   ],
   "pivot_stack_y": [
    [
-    "tray wall (1.5 mm steel)",
-    98.5,
+    "tray wall (2 mm 5052)",
+    98.0,
     100.0
    ],
    [
-    "steel doubler inside the wall",
-    97.0,
-    98.5
+    "aluminium doubler inside the wall",
+    96.0,
+    98.0
    ],
    [
     "bearing block (10 mm aluminium)",
@@ -715,7 +715,7 @@
   "middle_motor_inner_end_y": 137.9
  },
  "differential": {
-  "bar_yaw_at_stop_deg": -12.5,
+  "bar_yaw_at_stop_deg": -12.6,
   "link_len_rest_mm": [
    60.0,
    60.0
@@ -774,155 +774,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 84.1,
+   "force_max_n": 71.2,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.38,
-   "per_side_weight_n": 46.3,
+   "margin": 2.81,
+   "per_side_weight_n": 39.1,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     50.7
+     42.9
     ],
     [
      -19.8,
      164.6,
      26.3,
-     51.2
+     43.4
     ],
     [
      -17.8,
      162.4,
      23.8,
-     51.8
+     43.8
     ],
     [
      -15.8,
      160.1,
      21.2,
-     52.4
+     44.3
     ],
     [
      -13.8,
      157.9,
      18.6,
-     53.0
+     44.9
     ],
     [
      -11.8,
      155.6,
      16.0,
-     53.7
+     45.4
     ],
     [
      -9.8,
      153.3,
      13.4,
-     54.4
+     46.0
     ],
     [
      -7.8,
      151.1,
      10.7,
-     55.1
+     46.7
     ],
     [
      -5.8,
      148.8,
      8.0,
-     56.0
+     47.3
     ],
     [
      -3.8,
      146.6,
      5.3,
-     56.9
+     48.1
     ],
     [
      -1.8,
      144.3,
      2.5,
-     57.8
+     48.9
     ],
     [
      0.2,
      142.1,
      -0.3,
-     58.9
+     49.8
     ],
     [
      2.2,
      139.9,
      -3.1,
-     60.0
+     50.8
     ],
     [
      4.2,
      137.8,
      -5.9,
-     61.3
+     51.8
     ],
     [
      6.2,
      135.7,
      -8.8,
-     62.6
+     53.0
     ],
     [
      8.2,
      133.6,
      -11.6,
-     64.2
+     54.3
     ],
     [
      10.2,
      131.5,
      -14.5,
-     65.8
+     55.7
     ],
     [
      12.2,
      129.5,
      -17.4,
-     67.7
+     57.3
     ],
     [
      14.2,
      127.5,
      -20.4,
-     69.8
+     59.1
     ],
     [
      16.2,
      125.6,
      -23.3,
-     72.2
+     61.1
     ],
     [
      18.2,
      123.7,
      -26.3,
-     74.9
+     63.3
     ],
     [
      20.2,
      121.9,
      -29.2,
-     77.9
+     65.9
     ],
     [
      22.2,
      120.2,
      -32.2,
-     81.4
+     68.9
     ],
     [
      23.6,
      119.0,
      -34.3,
-     84.1
+     71.2
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -934,15 +934,15 @@
   "gaps_mm": {
    "drive_board_to_battery_tray": 18.0,
    "drive_board_to_elec_shelf": 11.6,
-   "brain_to_deck": 15.9,
+   "brain_to_deck": 15.4,
    "brain_to_diff_bracket": 18.1,
-   "mdd3a_1_to_elec_shelf": 12.9,
-   "mdd3a_1_to_drive_board": 25.5,
-   "mdd3a_3_to_drive_board": 25.5,
-   "switch_motor_to_battery_tray": 24.9,
-   "tray_handle_to_deck": 25.4,
+   "mdd3a_1_to_elec_shelf": 12.4,
+   "mdd3a_1_to_drive_board": 24.9,
+   "mdd3a_3_to_drive_board": 24.9,
+   "switch_motor_to_battery_tray": 24.5,
+   "tray_handle_to_deck": 24.9,
    "bec_to_drive_board": 6.0,
-   "standoffs_shelf_to_drive_board": 2.2
+   "standoffs_shelf_to_drive_board": 1.2
   },
   "note": "Calculated (CP-E2): the tray and both packs come straight up through the hatch opening; the carrier sits on its own shelf so the drive board's connectors are reached with the shelf off"
  },
@@ -952,10 +952,10 @@
     "joint": "J01",
     "group": "body",
     "what": "rocker block to wall",
-    "item": "ISO 4762 M3 x 12",
-    "stack_mm": 3.0,
+    "item": "ISO 4762 M3 x 14",
+    "stack_mm": 4.0,
     "end": "alu",
-    "engagement_mm": 8.5,
+    "engagement_mm": 9.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -965,7 +965,7 @@
     ],
     "head_p": [
      -13.0,
-     97.0,
+     96.0,
      182.0
     ],
     "axis": [
@@ -982,10 +982,10 @@
     "joint": "J01",
     "group": "body",
     "what": "rocker block to wall",
-    "item": "ISO 4762 M3 x 12",
-    "stack_mm": 3.0,
+    "item": "ISO 4762 M3 x 14",
+    "stack_mm": 4.0,
     "end": "alu",
-    "engagement_mm": 8.5,
+    "engagement_mm": 9.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -995,7 +995,7 @@
     ],
     "head_p": [
      -13.0,
-     97.0,
+     96.0,
      208.0
     ],
     "axis": [
@@ -1012,10 +1012,10 @@
     "joint": "J01",
     "group": "body",
     "what": "rocker block to wall",
-    "item": "ISO 4762 M3 x 12",
-    "stack_mm": 3.0,
+    "item": "ISO 4762 M3 x 14",
+    "stack_mm": 4.0,
     "end": "alu",
-    "engagement_mm": 8.5,
+    "engagement_mm": 9.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -1025,7 +1025,7 @@
     ],
     "head_p": [
      13.0,
-     97.0,
+     96.0,
      182.0
     ],
     "axis": [
@@ -1042,10 +1042,10 @@
     "joint": "J01",
     "group": "body",
     "what": "rocker block to wall",
-    "item": "ISO 4762 M3 x 12",
-    "stack_mm": 3.0,
+    "item": "ISO 4762 M3 x 14",
+    "stack_mm": 4.0,
     "end": "alu",
-    "engagement_mm": 8.5,
+    "engagement_mm": 9.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -1055,7 +1055,7 @@
     ],
     "head_p": [
      13.0,
-     97.0,
+     96.0,
      208.0
     ],
     "axis": [
@@ -1084,7 +1084,7 @@
     ],
     "head_p": [
      0.0,
-     97.0,
+     96.0,
      195.0
     ],
     "axis": [
@@ -1130,7 +1130,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -1141,8 +1141,8 @@
     ],
     "head_p": [
      -148.75,
-     90.0,
-     246.5
+     88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -1150,7 +1150,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -1159,7 +1159,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -1170,8 +1170,8 @@
     ],
     "head_p": [
      -87.25,
-     90.0,
-     246.5
+     88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -1179,7 +1179,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -1188,7 +1188,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -1199,8 +1199,8 @@
     ],
     "head_p": [
      -25.75,
-     90.0,
-     246.5
+     88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -1208,7 +1208,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -1217,7 +1217,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -1228,8 +1228,8 @@
     ],
     "head_p": [
      35.75,
-     90.0,
-     246.5
+     88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -1237,7 +1237,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -1246,7 +1246,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -1257,8 +1257,8 @@
     ],
     "head_p": [
      97.25,
-     90.0,
-     246.5
+     88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -1266,7 +1266,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -1275,7 +1275,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -1286,8 +1286,8 @@
     ],
     "head_p": [
      158.75,
-     90.0,
-     246.5
+     88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -1295,7 +1295,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -1316,7 +1316,7 @@
     ],
     "head_p": [
      56.71,
-     90.9,
+     90.4,
      183.41
     ],
     "axis": [
@@ -1333,10 +1333,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -1376,7 +1376,7 @@
     ],
     "head_p": [
      56.71,
-     90.9,
+     90.4,
      226.59
     ],
     "axis": [
@@ -1393,10 +1393,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -1436,7 +1436,7 @@
     ],
     "head_p": [
      93.29,
-     90.9,
+     90.4,
      183.41
     ],
     "axis": [
@@ -1453,10 +1453,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -1496,7 +1496,7 @@
     ],
     "head_p": [
      93.29,
-     90.9,
+     90.4,
      226.59
     ],
     "axis": [
@@ -1513,10 +1513,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -1556,7 +1556,7 @@
     ],
     "head_p": [
      106.71,
-     90.9,
+     90.4,
      183.41
     ],
     "axis": [
@@ -1573,10 +1573,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -1616,7 +1616,7 @@
     ],
     "head_p": [
      106.71,
-     90.9,
+     90.4,
      226.59
     ],
     "axis": [
@@ -1633,10 +1633,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -1676,7 +1676,7 @@
     ],
     "head_p": [
      143.29,
-     90.9,
+     90.4,
      183.41
     ],
     "axis": [
@@ -1693,10 +1693,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -1736,7 +1736,7 @@
     ],
     "head_p": [
      143.29,
-     90.9,
+     90.4,
      226.59
     ],
     "axis": [
@@ -1753,10 +1753,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -1783,10 +1783,10 @@
     "joint": "J01",
     "group": "body",
     "what": "rocker block to wall",
-    "item": "ISO 4762 M3 x 12",
-    "stack_mm": 3.0,
+    "item": "ISO 4762 M3 x 14",
+    "stack_mm": 4.0,
     "end": "alu",
-    "engagement_mm": 8.5,
+    "engagement_mm": 9.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -1796,7 +1796,7 @@
     ],
     "head_p": [
      -13.0,
-     -97.0,
+     -96.0,
      182.0
     ],
     "axis": [
@@ -1813,10 +1813,10 @@
     "joint": "J01",
     "group": "body",
     "what": "rocker block to wall",
-    "item": "ISO 4762 M3 x 12",
-    "stack_mm": 3.0,
+    "item": "ISO 4762 M3 x 14",
+    "stack_mm": 4.0,
     "end": "alu",
-    "engagement_mm": 8.5,
+    "engagement_mm": 9.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -1826,7 +1826,7 @@
     ],
     "head_p": [
      -13.0,
-     -97.0,
+     -96.0,
      208.0
     ],
     "axis": [
@@ -1843,10 +1843,10 @@
     "joint": "J01",
     "group": "body",
     "what": "rocker block to wall",
-    "item": "ISO 4762 M3 x 12",
-    "stack_mm": 3.0,
+    "item": "ISO 4762 M3 x 14",
+    "stack_mm": 4.0,
     "end": "alu",
-    "engagement_mm": 8.5,
+    "engagement_mm": 9.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -1856,7 +1856,7 @@
     ],
     "head_p": [
      13.0,
-     -97.0,
+     -96.0,
      182.0
     ],
     "axis": [
@@ -1873,10 +1873,10 @@
     "joint": "J01",
     "group": "body",
     "what": "rocker block to wall",
-    "item": "ISO 4762 M3 x 12",
-    "stack_mm": 3.0,
+    "item": "ISO 4762 M3 x 14",
+    "stack_mm": 4.0,
     "end": "alu",
-    "engagement_mm": 8.5,
+    "engagement_mm": 9.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -1886,7 +1886,7 @@
     ],
     "head_p": [
      13.0,
-     -97.0,
+     -96.0,
      208.0
     ],
     "axis": [
@@ -1915,7 +1915,7 @@
     ],
     "head_p": [
      0.0,
-     -97.0,
+     -96.0,
      195.0
     ],
     "axis": [
@@ -1961,7 +1961,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -1972,8 +1972,8 @@
     ],
     "head_p": [
      -148.75,
-     -90.0,
-     246.5
+     -88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -1981,7 +1981,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -1990,7 +1990,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -2001,8 +2001,8 @@
     ],
     "head_p": [
      -87.25,
-     -90.0,
-     246.5
+     -88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -2010,7 +2010,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -2019,7 +2019,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -2030,8 +2030,8 @@
     ],
     "head_p": [
      -25.75,
-     -90.0,
-     246.5
+     -88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -2039,7 +2039,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -2048,7 +2048,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -2059,8 +2059,8 @@
     ],
     "head_p": [
      35.75,
-     -90.0,
-     246.5
+     -88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -2068,7 +2068,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -2077,7 +2077,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -2088,8 +2088,8 @@
     ],
     "head_p": [
      97.25,
-     -90.0,
-     246.5
+     -88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -2097,7 +2097,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -2106,7 +2106,7 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.3,
+    "stack_mm": 2.8,
     "end": "rivnut",
     "engagement_mm": 3.2,
     "ok": true,
@@ -2117,8 +2117,8 @@
     ],
     "head_p": [
      158.75,
-     -90.0,
-     246.5
+     -88.4,
+     247.0
     ],
     "axis": [
      0,
@@ -2126,7 +2126,7 @@
      -1
     ],
     "nut": null,
-    "washers": 1,
+    "washers": 0,
     "washer": "ISO 7089 3",
     "side": "both"
    },
@@ -2147,7 +2147,7 @@
     ],
     "head_p": [
      56.71,
-     -90.9,
+     -90.4,
      183.41
     ],
     "axis": [
@@ -2164,10 +2164,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -2207,7 +2207,7 @@
     ],
     "head_p": [
      56.71,
-     -90.9,
+     -90.4,
      226.59
     ],
     "axis": [
@@ -2224,10 +2224,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -2267,7 +2267,7 @@
     ],
     "head_p": [
      93.29,
-     -90.9,
+     -90.4,
      183.41
     ],
     "axis": [
@@ -2284,10 +2284,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -2327,7 +2327,7 @@
     ],
     "head_p": [
      93.29,
-     -90.9,
+     -90.4,
      226.59
     ],
     "axis": [
@@ -2344,10 +2344,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -2387,7 +2387,7 @@
     ],
     "head_p": [
      106.71,
-     -90.9,
+     -90.4,
      183.41
     ],
     "axis": [
@@ -2404,10 +2404,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -2447,7 +2447,7 @@
     ],
     "head_p": [
      106.71,
-     -90.9,
+     -90.4,
      226.59
     ],
     "axis": [
@@ -2464,10 +2464,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -2507,7 +2507,7 @@
     ],
     "head_p": [
      143.29,
-     -90.9,
+     -90.4,
      183.41
     ],
     "axis": [
@@ -2524,10 +2524,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -2567,7 +2567,7 @@
     ],
     "head_p": [
      143.29,
-     -90.9,
+     -90.4,
      226.59
     ],
     "axis": [
@@ -2584,10 +2584,10 @@
     "joint": "J26",
     "group": "body",
     "what": "standoff to the side wall",
-    "item": "ISO 7380-1 M3 x 4",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 5",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 2.5,
+    "engagement_mm": 3.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -2615,9 +2615,9 @@
     "group": "body",
     "what": "differential bracket to deck",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 1.5,
+    "stack_mm": 2.0,
     "end": "alu",
-    "engagement_mm": 4.0,
+    "engagement_mm": 3.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -2644,9 +2644,9 @@
     "group": "body",
     "what": "differential bracket to deck",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 1.5,
+    "stack_mm": 2.0,
     "end": "alu",
-    "engagement_mm": 4.0,
+    "engagement_mm": 3.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -2673,9 +2673,9 @@
     "group": "body",
     "what": "differential bracket to deck",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 1.5,
+    "stack_mm": 2.0,
     "end": "alu",
-    "engagement_mm": 4.0,
+    "engagement_mm": 3.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -2702,9 +2702,9 @@
     "group": "body",
     "what": "differential bracket to deck",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 1.5,
+    "stack_mm": 2.0,
     "end": "alu",
-    "engagement_mm": 4.0,
+    "engagement_mm": 3.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -2731,7 +2731,7 @@
     "group": "body",
     "what": "balance-bar pivot bolt",
     "item": "ISO 4762 M4 x 25",
-    "stack_mm": 12.5,
+    "stack_mm": 13.0,
     "end": "nyloc",
     "engagement_mm": null,
     "ok": true,
@@ -2761,10 +2761,10 @@
     "joint": "J24",
     "group": "body",
     "what": "drive board standoff, from below",
-    "item": "ISO 7380-1 M3 x 5",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 6",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 3.0,
+    "engagement_mm": 3.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -2805,7 +2805,7 @@
     "head_p": [
      -15.0,
      -40.0,
-     176.1
+     176.6
     ],
     "axis": [
      0,
@@ -2821,10 +2821,10 @@
     "joint": "J24",
     "group": "body",
     "what": "drive board standoff, from below",
-    "item": "ISO 7380-1 M3 x 5",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 6",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 3.0,
+    "engagement_mm": 3.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -2865,7 +2865,7 @@
     "head_p": [
      -15.0,
      40.0,
-     176.1
+     176.6
     ],
     "axis": [
      0,
@@ -2881,10 +2881,10 @@
     "joint": "J24",
     "group": "body",
     "what": "drive board standoff, from below",
-    "item": "ISO 7380-1 M3 x 5",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 6",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 3.0,
+    "engagement_mm": 3.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -2925,7 +2925,7 @@
     "head_p": [
      145.0,
      -40.0,
-     176.1
+     176.6
     ],
     "axis": [
      0,
@@ -2941,10 +2941,10 @@
     "joint": "J24",
     "group": "body",
     "what": "drive board standoff, from below",
-    "item": "ISO 7380-1 M3 x 5",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 6",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 3.0,
+    "engagement_mm": 3.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -2985,7 +2985,7 @@
     "head_p": [
      145.0,
      40.0,
-     176.1
+     176.6
     ],
     "axis": [
      0,
@@ -3001,10 +3001,10 @@
     "joint": "J25",
     "group": "body",
     "what": "shelf standoff, from below",
-    "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 8",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 4.0,
+    "engagement_mm": 5.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -3014,7 +3014,7 @@
     ],
     "head_p": [
      -8.0,
-     -60.0,
+     -59.0,
      165.0
     ],
     "axis": [
@@ -3044,8 +3044,8 @@
     ],
     "head_p": [
      -8.0,
-     -60.0,
-     203.5
+     -59.0,
+     204.0
     ],
     "axis": [
      0,
@@ -3061,8 +3061,38 @@
     "joint": "J25",
     "group": "body",
     "what": "shelf standoff, from below",
+    "item": "ISO 7380-1 M3 x 8",
+    "stack_mm": 2.0,
+    "end": "standoff",
+    "engagement_mm": 5.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "elec_shelf",
+     "standoffs_shelf",
+     "tray"
+    ],
+    "head_p": [
+     -8.0,
+     59.0,
+     165.0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "nut": null,
+    "washers": 1,
+    "washer": "ISO 7089 3",
+    "side": "both"
+   },
+   {
+    "joint": "J25",
+    "group": "body",
+    "what": "shelf to standoff",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 1.5,
+    "stack_mm": 2.0,
     "end": "standoff",
     "engagement_mm": 4.0,
     "ok": true,
@@ -3074,38 +3104,8 @@
     ],
     "head_p": [
      -8.0,
-     60.0,
-     165.0
-    ],
-    "axis": [
-     0,
-     0,
-     1
-    ],
-    "nut": null,
-    "washers": 1,
-    "washer": "ISO 7089 3",
-    "side": "both"
-   },
-   {
-    "joint": "J25",
-    "group": "body",
-    "what": "shelf to standoff",
-    "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.0,
-    "end": "standoff",
-    "engagement_mm": 4.0,
-    "ok": true,
-    "a2": false,
-    "own": [
-     "elec_shelf",
-     "standoffs_shelf",
-     "tray"
-    ],
-    "head_p": [
-     -8.0,
-     60.0,
-     203.5
+     59.0,
+     204.0
     ],
     "axis": [
      0,
@@ -3121,10 +3121,10 @@
     "joint": "J25",
     "group": "body",
     "what": "shelf standoff, from below",
-    "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 8",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 4.0,
+    "engagement_mm": 5.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -3134,7 +3134,7 @@
     ],
     "head_p": [
      138.0,
-     -60.0,
+     -59.0,
      165.0
     ],
     "axis": [
@@ -3164,8 +3164,8 @@
     ],
     "head_p": [
      138.0,
-     -60.0,
-     203.5
+     -59.0,
+     204.0
     ],
     "axis": [
      0,
@@ -3181,10 +3181,10 @@
     "joint": "J25",
     "group": "body",
     "what": "shelf standoff, from below",
-    "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 1.5,
+    "item": "ISO 7380-1 M3 x 8",
+    "stack_mm": 2.0,
     "end": "standoff",
-    "engagement_mm": 4.0,
+    "engagement_mm": 5.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -3194,7 +3194,7 @@
     ],
     "head_p": [
      138.0,
-     60.0,
+     59.0,
      165.0
     ],
     "axis": [
@@ -3224,8 +3224,8 @@
     ],
     "head_p": [
      138.0,
-     60.0,
-     203.5
+     59.0,
+     204.0
     ],
     "axis": [
      0,
@@ -3255,7 +3255,7 @@
     "head_p": [
      -5.0,
      -40.0,
-     201.5
+     202.0
     ],
     "axis": [
      0,
@@ -3285,7 +3285,7 @@
     "head_p": [
      -5.0,
      -40.0,
-     215.1
+     215.6
     ],
     "axis": [
      0,
@@ -3315,7 +3315,7 @@
     "head_p": [
      -5.0,
      40.0,
-     201.5
+     202.0
     ],
     "axis": [
      0,
@@ -3345,7 +3345,7 @@
     "head_p": [
      -5.0,
      40.0,
-     215.1
+     215.6
     ],
     "axis": [
      0,
@@ -3375,7 +3375,7 @@
     "head_p": [
      135.0,
      -40.0,
-     201.5
+     202.0
     ],
     "axis": [
      0,
@@ -3405,7 +3405,7 @@
     "head_p": [
      135.0,
      -40.0,
-     215.1
+     215.6
     ],
     "axis": [
      0,
@@ -3435,7 +3435,7 @@
     "head_p": [
      135.0,
      40.0,
-     201.5
+     202.0
     ],
     "axis": [
      0,
@@ -3465,7 +3465,7 @@
     "head_p": [
      135.0,
      40.0,
-     215.1
+     215.6
     ],
     "axis": [
      0,
@@ -3482,9 +3482,9 @@
     "group": "body",
     "what": "hatch thumb screw (DIN 464 M4)",
     "item": "ISO 7380-1 M4 x 8",
-    "stack_mm": 3.5,
+    "stack_mm": 4.0,
     "end": "rivnut",
-    "engagement_mm": 4.5,
+    "engagement_mm": 4.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -3494,7 +3494,7 @@
     "head_p": [
      -101.5,
      54.0,
-     248.5
+     249.0
     ],
     "axis": [
      0,
@@ -3511,9 +3511,9 @@
     "group": "body",
     "what": "hatch thumb screw (DIN 464 M4)",
     "item": "ISO 7380-1 M4 x 8",
-    "stack_mm": 3.5,
+    "stack_mm": 4.0,
     "end": "rivnut",
-    "engagement_mm": 4.5,
+    "engagement_mm": 4.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -3523,7 +3523,7 @@
     "head_p": [
      -101.5,
      -54.0,
-     248.5
+     249.0
     ],
     "axis": [
      0,
@@ -5736,7 +5736,7 @@
     "joint": "J01",
     "group": "L",
     "what": "dowel (round)",
-    "item": "ISO 8734 3 x 12 m6",
+    "item": "ISO 8734 3 x 14 m6",
     "side": "L",
     "ok": true,
     "a2": false,
@@ -5747,7 +5747,7 @@
     ],
     "head_p": [
      -19.0,
-     97.0,
+     96.0,
      195.0
     ],
     "axis": [
@@ -5756,7 +5756,7 @@
      0
     ],
     "end": "dowel",
-    "stack_mm": 13.0,
+    "stack_mm": 14.0,
     "engagement_mm": null,
     "nut": null,
     "washers": 0,
@@ -5766,7 +5766,7 @@
     "joint": "J01",
     "group": "L",
     "what": "dowel (round)",
-    "item": "ISO 8734 3 x 12 m6",
+    "item": "ISO 8734 3 x 14 m6",
     "side": "L",
     "ok": true,
     "a2": false,
@@ -5777,7 +5777,7 @@
     ],
     "head_p": [
      19.0,
-     97.0,
+     96.0,
      195.0
     ],
     "axis": [
@@ -5786,7 +5786,7 @@
      0
     ],
     "end": "dowel",
-    "stack_mm": 13.0,
+    "stack_mm": 14.0,
     "engagement_mm": null,
     "nut": null,
     "washers": 0,
@@ -5796,7 +5796,7 @@
     "joint": "J01",
     "group": "Rt",
     "what": "dowel (round)",
-    "item": "ISO 8734 3 x 12 m6",
+    "item": "ISO 8734 3 x 14 m6",
     "side": "Rt",
     "ok": true,
     "a2": false,
@@ -5807,7 +5807,7 @@
     ],
     "head_p": [
      -19.0,
-     -97.0,
+     -96.0,
      199.0
     ],
     "axis": [
@@ -5816,7 +5816,7 @@
      0
     ],
     "end": "dowel",
-    "stack_mm": 13.0,
+    "stack_mm": 14.0,
     "engagement_mm": null,
     "nut": null,
     "washers": 0,
@@ -5826,7 +5826,7 @@
     "joint": "J01",
     "group": "Rt",
     "what": "dowel (round)",
-    "item": "ISO 8734 3 x 12 m6",
+    "item": "ISO 8734 3 x 14 m6",
     "side": "Rt",
     "ok": true,
     "a2": false,
@@ -5837,7 +5837,7 @@
     ],
     "head_p": [
      19.0,
-     -97.0,
+     -96.0,
      199.0
     ],
     "axis": [
@@ -5846,7 +5846,7 @@
      0
     ],
     "end": "dowel",
-    "stack_mm": 13.0,
+    "stack_mm": 14.0,
     "engagement_mm": null,
     "nut": null,
     "washers": 0,
@@ -6392,8 +6392,8 @@
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 0.874,
-  "rate_linear_ns_m": 2854.0,
+  "rate_nms_rad": 0.735,
+  "rate_linear_ns_m": 2400.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -6406,7 +6406,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 9172.4,
+  "cad_g": 7719.7,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -6430,21 +6430,21 @@
    "control_pack": 130.0,
    "damper": 60.0,
    "damper_rod": 0.0,
-   "deck": 757.3,
+   "deck": 346.0,
    "deck_hatch": 95.6,
    "diff_bar": 49.7,
    "diff_bracket": 17.5,
    "drive_board": 80.0,
    "elec_shelf": 83.4,
-   "fast_body_J01": 8.8,
+   "fast_body_J01": 9.4,
    "fast_body_J02": 21.1,
    "fast_body_J16": 5.1,
    "fast_body_J17": 2.6,
-   "fast_body_J20": 7.9,
+   "fast_body_J20": 6.5,
    "fast_body_J21": 2.6,
-   "fast_body_J24": 4.5,
-   "fast_body_J25": 9.5,
-   "fast_body_J26": 15.1,
+   "fast_body_J24": 4.7,
+   "fast_body_J25": 9.8,
+   "fast_body_J26": 15.7,
    "fast_bogie_J05": 3.4,
    "fast_bogie_J07": 16.9,
    "fast_bogie_J08": 18.9,
@@ -6452,7 +6452,7 @@
    "fast_bogie_J10": 6.5,
    "fast_bogie_J13": 22.5,
    "fast_bogie_J15": 0.6,
-   "fast_dowel_J01": 2.7,
+   "fast_dowel_J01": 3.1,
    "fast_dowel_J03": 0.9,
    "fast_dowel_J04": 0.9,
    "fast_dowel_J05": 0.9,
@@ -6492,10 +6492,10 @@
    "pin_knee_front": 6.4,
    "pin_knee_rear": 8.6,
    "pin_tray": 0.3,
-   "rocker": 257.1,
+   "rocker": 257.3,
    "rocker_block": 130.5,
    "rocker_doubler": 22.0,
-   "rocker_shaft": 33.9,
+   "rocker_shaft": 34.7,
    "sensor_cap_bogie": 24.0,
    "sensor_cap_diff": 12.0,
    "servo": 220.0,
@@ -6513,25 +6513,25 @@
    "standoffs_shelf": 9.0,
    "switch_control": 6.0,
    "switch_motor": 20.0,
-   "tray": 1851.6,
+   "tray": 839.1,
    "tray_handle": 12.0,
-   "wall_doubler": 56.2,
+   "wall_doubler": 25.8,
    "wheel": 780.0
   },
   "com_cad_mm": [
-   -0.5,
+   -1.5,
    -0.2,
-   163.9
+   154.4
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 9432.4,
-  "com_z_with_allowances_mm": 164.5,
-  "com_x_with_allowances_mm": -0.4,
-  "cp_r1_total_g": 9487.0,
-  "cp_r1_com_z_mm": 164.5
+  "total_g": 7979.7,
+  "com_z_with_allowances_mm": 155.4,
+  "com_x_with_allowances_mm": -1.4,
+  "cp_r1_total_g": 7979.1,
+  "cp_r1_com_z_mm": 155.4
  },
  "flats": {
   "rocker_L": {
@@ -6542,10 +6542,10 @@
    ],
    "flat_mm": [
     280.0,
-    123.5
+    124.0
    ],
-   "mass_g": 128.7,
-   "cad_mass_g": 128.5,
+   "mass_g": 128.8,
+   "cad_mass_g": 128.7,
    "flat_vs_cad": 0.001,
    "holes": 11,
    "reamed": [
@@ -6565,10 +6565,10 @@
    ],
    "flat_mm": [
     280.0,
-    123.5
+    124.0
    ],
-   "mass_g": 128.7,
-   "cad_mass_g": 128.5,
+   "mass_g": 128.8,
+   "cad_mass_g": 128.7,
    "flat_vs_cad": 0.001,
    "holes": 11,
    "reamed": [
@@ -6830,7 +6830,7 @@
    "ok": true
   },
   "wall_doubler": {
-   "material": "1.5 mm mild steel",
+   "material": "2.0 mm aluminium 5052",
    "qty_per_rover": 2,
    "instances": [
     "wall_doubler_L",
@@ -6840,8 +6840,8 @@
     50.0,
     50.0
    ],
-   "mass_g": 28.3,
-   "cad_mass_g": 28.1,
+   "mass_g": 13.0,
+   "cad_mass_g": 12.9,
    "flat_vs_cad": 0.006,
    "holes": 5,
    "reamed": [],
@@ -6921,42 +6921,42 @@
    "ok": true
   },
   "tray": {
-   "material": "1.5 mm mild steel",
+   "material": "2.0 mm aluminium 5052",
    "qty_per_rover": 1,
    "instances": [
     "tray"
    ],
    "flat_mm": [
-    522.0,
-    385.0
+    520.3,
+    381.6
    ],
-   "mass_g": 1845.7,
-   "cad_mass_g": 1851.6,
-   "flat_vs_cad": -0.003,
+   "mass_g": 836.0,
+   "cad_mass_g": 839.1,
+   "flat_vs_cad": -0.004,
    "holes": 54,
    "reamed": [],
-   "min_hole_to_edge_mm": 5.86,
-   "min_hole_to_bend_mm": 5.94,
+   "min_hole_to_edge_mm": 4.4,
+   "min_hole_to_bend_mm": 6.4,
    "bends": 6,
    "ok": true
   },
   "deck": {
-   "material": "1.5 mm mild steel",
+   "material": "2.0 mm aluminium 5052",
    "qty_per_rover": 1,
    "instances": [
     "deck"
    ],
    "flat_mm": [
     367.5,
-    222.5
+    221.8
    ],
-   "mass_g": 754.9,
-   "cad_mass_g": 757.3,
-   "flat_vs_cad": -0.003,
+   "mass_g": 344.8,
+   "cad_mass_g": 346.0,
+   "flat_vs_cad": -0.004,
    "holes": 32,
    "reamed": [],
    "min_hole_to_edge_mm": 8.75,
-   "min_hole_to_bend_mm": 6.61,
+   "min_hole_to_bend_mm": 7.71,
    "bends": 2,
    "ok": true
   },

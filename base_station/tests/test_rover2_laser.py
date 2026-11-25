@@ -44,7 +44,7 @@ def test_reamed_holes_are_pilots_and_assembly_holes_left_out():
     assert 2.75 in kn and 5.75 in kn                              # 6H7 kingpin hole at 5.5, 12H8 boss at 11.5
     assert 1.5 not in radii("tray") and 1.5 not in radii("wall_doubler")   # rocker-block dowels: drilled on assembly
     deck = radii("deck")
-    assert 3.0 in deck                                            # M4 rivnut holes stay 6.0 (steel: no reaming)
+    assert 3.0 in deck                                            # M4 rivnut holes stay 6.0 (the body sheet is not reamed)
 
 
 def test_every_flat_is_quoted():

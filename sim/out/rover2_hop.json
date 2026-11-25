@@ -1,11 +1,11 @@
 {
  "inputs": {
   "rover_g": {
-   "value": 9432.4,
+   "value": 7979.7,
    "source": "Calculated (CP-R7 CAD, cad/rover/out/rover2_checks.json)"
   },
   "module_g": {
-   "value": 859.7,
+   "value": 807.2,
    "source": "Calculated (CP-R14 concept CAD)"
   },
   "stroke_mm": {
@@ -53,7 +53,7 @@
    "source": "Design: cocked length at least 5 mm over solid"
   },
   "tray_inside_mm": {
-   "value": 77.0,
+   "value": 76.0,
    "source": "Calculated: tray height less floor and deck"
   },
   "plates_mm": {
@@ -113,80 +113,80 @@
    "source": "Calculated (CP-R14 concept CAD)"
   },
   "com_x_mm": {
-   "value": -2.8,
+   "value": -4.1,
    "source": "Calculated (CP-R14 concept CAD)"
   }
  },
  "energy": {
-  "mass_kg": 10.292,
+  "mass_kg": 8.787,
   "takeoff_speed_mps": 0.99,
-  "work_j": 11.11,
-  "stored_j": 17.09,
-  "rate_n_mm": 4.44,
-  "end_force_n": 151.4,
-  "peak_force_n": 418.1,
+  "work_j": 9.48,
+  "stored_j": 14.59,
+  "rate_n_mm": 3.79,
+  "end_force_n": 129.3,
+  "peak_force_n": 357.0,
   "preload_mm": 34.1
  },
  "springs": {
-  "wire_d_mm": 3.0,
-  "coil_d_mm": 36.0,
-  "per_spring_rate_n_mm": 2.22,
-  "per_spring_peak_n": 209.1,
-  "active_coils": 7.7,
-  "shear_mpa": 795.0,
+  "wire_d_mm": 2.5,
+  "coil_d_mm": 27.0,
+  "per_spring_rate_n_mm": 1.9,
+  "per_spring_peak_n": 178.5,
+  "active_coils": 10.3,
+  "shear_mpa": 890.0,
   "shear_allowed_mpa": 900.0,
   "stress_ok": true,
-  "solid_mm": 29.2,
-  "cocked_mm": 34.2,
-  "fired_mm": 94.2,
-  "free_mm": 128.3,
-  "room_in_tray_mm": 61.0,
-  "top_plate_above_base_mm": 94.2,
-  "tower_above_deck_mm": 33.2,
+  "solid_mm": 30.9,
+  "cocked_mm": 35.9,
+  "fired_mm": 95.9,
+  "free_mm": 130.0,
+  "room_in_tray_mm": 60.0,
+  "top_plate_above_base_mm": 95.9,
+  "tower_above_deck_mm": 35.9,
   "note": "Calculated: the carriage rises 60 mm when cocked, so the top plate sits a stroke plus the fired spring above the base; what does not fit inside the tray stands on the deck as a tower",
   "first_guess": {
-   "active_coils": 83.4,
-   "free_mm": 398.1
+   "active_coils": 97.7,
+   "free_mm": 448.2
   }
  },
  "cam": {
   "lift_mm_per_rad": 10.42,
-  "torque_peak_nm": 5.44,
-  "torque_peak_kgcm": 55.5,
+  "torque_peak_nm": 4.65,
+  "torque_peak_kgcm": 47.4,
   "motor_stall_kgcm": 70.0,
-  "margin": 1.26,
+  "margin": 1.48,
   "wind_time_s": 5.5
  },
  "pitch": {
-  "foot_off_com_mm": -2.2,
-  "spin_rad_s": 0.09,
+  "foot_off_com_mm": -0.9,
+  "spin_rad_s": 0.03,
   "flight_s": 0.202,
-  "pitch_at_landing_deg": 1.0
+  "pitch_at_landing_deg": 0.4
  },
  "landing": {
   "landing_speed_mps": 1.47,
-  "peak_force_n": 1734.0,
-  "peak_g": 17.2,
-  "per_wheel_n": 289.0,
-  "x_static": 17.2,
-  "knee_actuator_n": 1444.0,
+  "peak_force_n": 1595.0,
+  "peak_g": 18.5,
+  "per_wheel_n": 266.0,
+  "x_static": 18.5,
+  "knee_actuator_n": 1317.0,
   "knee_rated_dynamic_n": 200.0,
   "knee_rated_static_n": 250.0,
   "knee_ok": false,
-  "pivot_bearing_n": 433.0,
+  "pivot_bearing_n": 399.0,
   "bearing_c0_n": 590.0,
   "bearing_ok": true,
-  "rear_arm_stress_mpa": 65.0,
+  "rear_arm_stress_mpa": 60.0,
   "arm_ok": true,
   "electronics_ok": true,
   "note": "Calculated: six tyres as one spring, no damping (the dampers act on the bogies only); worst case"
  },
  "finger_hazard": true,
  "findings": [
-  "stores 17.09 J, over the 10 J finger rule: needs a guard, a 'cock only to fire' rule and an unwind command",
-  "the springs need a tower 22.0 mm above the deck (concept CAD)",
+  "stores 14.59 J, over the 10 J finger rule: needs a guard, a 'cock only to fire' rule and an unwind command",
+  "the springs need a tower 23.7 mm above the deck (concept CAD)",
   "the cam, lever and motor do not fit the freed bay: they run into battery_tray, brain, control_pack, deck_hatch, drive_board, elec_shelf, fast_body_J24, hatch_posts, motor_pack, pin_tray, standoffs_drive, tray_handle (concept CAD): the packs would have to move as well",
-  "landing puts about 1444 N on each knee actuator (L16: 250 N static): the knees need a mechanical lock or end stop",
+  "landing puts about 1317 N on each knee actuator (L16: 250 N static): the knees need a mechanical lock or end stop",
   "a straight-up hop lands where it took off: the wheels are back in the same ruts, so it frees the rover only if the hop is angled or the wheels drive the moment they land"
  ],
  "worth_fitting": false,

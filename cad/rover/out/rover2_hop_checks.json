@@ -42,7 +42,7 @@
   }
  },
  "geometry": {
-  "top_plate_z": 264.5,
+  "top_plate_z": 266.7,
   "cam_d_mm": 84.0,
   "lever_pivot_x": -100.0,
   "cam_x": -70.0
@@ -52,7 +52,7 @@
   "hop_base/battery_tray": 5156.46,
   "hop_base/motor_pack": 6737.5,
   "hop_base/pin_tray": 9.19,
-  "hop_base/fast_body_J24": 27.14,
+  "hop_base/fast_body_J24": 31.67,
   "hop_rods/drive_board": 151.8,
   "hop_rods/elec_shelf": 201.06,
   "hop_rods/brain": 151.8,
@@ -70,11 +70,11 @@
   "hop_motor/control_pack": 1761.5
  },
  "fits_inside": false,
- "tower_above_deck_mm": 22.0,
+ "tower_above_deck_mm": 23.7,
  "pad_below_floor_cocked_mm": 6.0,
- "module_g": 859.7,
+ "module_g": 807.2,
  "foot_x_mm": -5.0,
- "com_x_with_module_mm": -2.8,
- "rover_with_module_g": 10292.1,
+ "com_x_with_module_mm": -4.1,
+ "rover_with_module_g": 8786.9,
  "note": "Envelope fit study, cocked state; the tray and deck get windows in this variant only"
 }

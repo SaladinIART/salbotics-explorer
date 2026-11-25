@@ -3,7 +3,7 @@
     python sim/rover2_check.py   -> sim/out/rover2_check.json and a printed summary
 
 What it answers:
-1. Mass budget and centre of mass (every part labelled), with the owner's 1.5 mm steel body (D-028) and, for comparison, 2 mm.
+1. Mass budget and centre of mass (every part labelled), with the owner's 2 mm aluminium body (D-033) and, for comparison, D-028's 1.5 mm steel.
 2. Rocker-bogie geometry: wheel size, wheel spacing and bogie pivot height that climb the owner's 150 mm kerb straight
    on with all six wheels on the ground, from a quasi-static model (below).
 3. Torque per wheel for the kerb, a 20 deg grass slope and steering; which 12 V gearmotor does it at 0.5 m/s.
@@ -41,7 +41,9 @@ ASSUMPTIONS = {
     "top_speed_mps": (0.5, "Owner: about 0.5 m/s on the flat"),
     "kerb_speed_mps": (0.15, "Owner: 0.1-0.2 m/s over kerbs"),
     "slope_deg": (20.0, "Owner (D-026, kept): slopes to 20 deg"),
-    "body_t_mm": (1.5, "Owner: 1.5 mm mild steel body (D-028, CP-R6; was 2 mm in D-027)"),
+    "body_t_mm": (2.0, "Owner (D-033, CP-M2): 2 mm 5052-H32 aluminium body (was 1.5 mm mild steel, D-028; 2 mm steel, "
+                       "D-027)"),
+    "body_material": ("aluminium", "Owner (D-033): 5052-H32 tray, deck, hatch and wall doublers"),
     "link_t_mm": (4.0, "Owner: 3-4 mm aluminium rockers and bogies (D-027); 4 mm taken"),
     "budget_rm": (None, "Owner (2026-11-17, after CP-R11): no budget limit while the concept is made to work; the cost is reported, not gated (was [removed], [removed] D-027, [removed] D-029, [removed])"),
     # --- ground ---
@@ -376,7 +378,7 @@ def belly_clear(g, h, zc):
 
 
 # ---------------------------------------------------------------- mass budget
-def mass_budget(g, body_t_mm):
+def mass_budget(g, body_t_mm, body_density=None):
     r_mm, L_mm = g["r"] * 1000, g["L"] * 1000
     zb_mm = g["zb"] * 1000
     piv_mm = g["zu"] * 1000 + 30                       # rocker pivots 30 mm above the tray floor (Design)
@@ -384,14 +386,15 @@ def mass_budget(g, body_t_mm):
     w, hgt = A["body_width_mm"], A["body_height_mm"]
     tray_area = span * w + 2 * span * hgt + 2 * w * hgt       # mm2: floor and four sides
     deck_area = span * w
-    st = A["steel_density"] / 1000 * body_t_mm * A["lightening"]
+    dens = A["alu_density"] if body_density is None else body_density   # D-033: aluminium body
+    st = dens / 1000 * body_t_mm * A["lightening"]
     al = A["alu_density"] / 1000 * A["link_t_mm"] * A["lightening"]
     rocker_area = 2 * (g["xb"] * 1000 + 40) * 40               # two rockers, 40 mm deep
     bogie_area = 2 * (g["b"] * 1000 + 40) * 40
     zu = g["zu"] * 1000
     parts = {
-        "tray (steel)": (tray_area * st, zu + hgt / 3),
-        "deck (steel)": (deck_area * st, zu + hgt),
+        "tray": (tray_area * st, zu + hgt / 3),
+        "deck": (deck_area * st, zu + hgt),
         "rockers (aluminium)": (rocker_area * al, (piv_mm + zb_mm) / 2),
         "bogies (aluminium)": (bogie_area * al, r_mm + g["e"] * 500),
         "motors x6": (6 * A["motor_g"], r_mm),
@@ -415,7 +418,7 @@ def mass_budget(g, body_t_mm):
     m = sum(v[0] for v in parts.values())
     z = sum(v[0] * v[1] for v in parts.values()) / m
     return {"parts_g": {k: round(v[0], 1) for k, v in parts.items()}, "total_g": round(m, 1), "com_z_mm": round(z, 1),
-            "body_steel_g": round(parts["tray (steel)"][0] + parts["deck (steel)"][0], 1)}
+            "body_g": round(parts["tray"][0] + parts["deck"][0], 1)}
 
 
 # ---------------------------------------------------------------- the design search
@@ -533,7 +536,7 @@ def _first_budget_sketch():
     """A first split of the [removed] (Assumption prices; CP-R3 sources every line)."""
     lines = {"6 gearmotors with encoders (12 V)": 6 * 45, "6 wheels 140 mm": 6 * 25, "4 steering servos": 4 * 35,
              "bearings, shafts, rod ends": 120, "2 dampers": 60, "3 angle sensors": 45, "belly-lift motor and parts": 60,
-             "3S2P pack, BMS, charger": 160, "steel body (laser cut, bent, 1 robot)": 250,
+             "3S2P pack, BMS, charger": 160, "aluminium body (laser cut, bent, 1 robot)": 250,
              "aluminium linkage (laser or water cut)": 250, "drive board PCB and parts (5 boards made)": 450,
              "wiring, connectors, fasteners": 120}
     one = sum(lines.values())
@@ -556,7 +559,7 @@ def cad_mass():
     parts = dict(m["by_part_g"])
     parts.update({f"{k} (allowance)": v for k, v in m["allowances_g"].items()})
     return {"parts_g": parts, "total_g": round(sum(parts.values()), 1), "com_z_mm": m["com_z_with_allowances_mm"],
-            "body_steel_g": round(sum(parts[k] for k in ("tray", "deck", "wall_doubler")), 1),
+            "body_g": round(sum(parts[k] for k in ("tray", "deck", "wall_doubler")), 1),
             "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"}
 
 
@@ -565,7 +568,7 @@ def run():
     g = geometry(best["d_mm"], best["a_mm"], best["b_mm"], best["e_mm"], best["zu_mm"])
     mb_est = mass_budget(g, A["body_t_mm"])
     mb = cad_mass() or mb_est                                 # the CAD's mass once CP-R6 has drawn the rover
-    mb2 = mass_budget(g, 2.0)
+    mb_steel = mass_budget(g, 1.5, A["steel_density"])          # D-028's 1.5 mm steel body, for comparison
     dn = drive_needs(g, mb)
     zc = mb["com_z_mm"] / 1000
     res = {
@@ -582,8 +585,10 @@ def run():
                         "grass_mu_0.6": round(max_step(g, zc, A["mu_grass"]) * 1000, 1)},
         "mass": mb,
         "mass_estimate_cp_r1": {"total_g": mb_est["total_g"], "com_z_mm": mb_est["com_z_mm"]},
-        "mass_body_2mm": {"total_g": mb2["total_g"], "body_steel_g": mb2["body_steel_g"],
-                          "extra_g": round(mb2["total_g"] - mb_est["total_g"], 1)},
+        "mass_body_steel_1p5": {"total_g": mb_steel["total_g"], "body_g": mb_steel["body_g"],
+                                "extra_g": round(mb_steel["total_g"] - mb_est["total_g"], 1),
+                                "_label": "Calculated (CP-R1 estimate): the D-028 1.5 mm steel body against the D-033 "
+                                          "2 mm aluminium one"},
         "drive": dn,
         "battery": battery(g, mb, dn["choice"]),
         "tipping": tipping(g, mb),
@@ -605,8 +610,8 @@ def main():
           f"bogie pivot {g['bogie_pivot_above_axle_mm']} mm above the axles, tray floor {g['tray_floor_z_mm']} mm, "
           f"{g['overall_length_mm']} x {g['overall_width_mm']} mm, top wheel share {g['top_wheel_share_at_step']}")
     print(f"Step: {res['max_step_mm']} (target {A['step_mm']:.0f} mm met: {res['target_met']})")
-    print(f"Mass {m['total_g'] / 1000:.2f} kg (steel body {m['body_steel_g']:.0f} g; 2 mm would add "
-          f"{res['mass_body_2mm']['extra_g']:.0f} g), CoM {m['com_z_mm']} mm")
+    print(f"Mass {m['total_g'] / 1000:.2f} kg (aluminium body {m['body_g']:.0f} g; the 1.5 mm steel one added "
+          f"{res['mass_body_steel_1p5']['extra_g']:.0f} g in the estimate), CoM {m['com_z_mm']} mm")
     print(f"Kerb torque {d['kerb_torque_nm']} N.m, slope {d['slope_torque_nm']} N.m, need stall {d['required_stall_kgcm']} "
           f"kg.cm, no-load {d['required_no_load_rpm']} rpm -> {d['choice']['name'] if d['choice'] else 'NONE'}")
     print(f"Servo {d['steer_torque_kgcm']} kg.cm (x{d['servo_margin']}); battery {res['battery']}; tipping {res['tipping']}")

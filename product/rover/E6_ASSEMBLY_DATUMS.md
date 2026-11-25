@@ -114,7 +114,7 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 |---|---|---|---|---|---|---|
 | J01 | block screw x-13 z-13 | 1 | 60.0 | - | 35.0 | standoffs_shelf |
 | J01 | block screw x-13 z+13 | 1 | 60.0 | - | 60.0 | - |
-| J01 | block screw x+13 z-13 | 1 | 60.0 | - | 44.5 | drive_board |
+| J01 | block screw x+13 z-13 | 1 | 60.0 | - | 43.5 | drive_board |
 | J01 | block screw x+13 z+13 | 1 | 60.0 | - | 60.0 | - |
 | J03 | doubler screw 200 deg | 6 | 60.0 | - | 2.7 | front_arm_L |
 | J03 | doubler screw 270 deg | 6 | 60.0 | - | 2.7 | front_arm_L |
@@ -178,21 +178,21 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J24 | drive board screw x-15 y+40 | 2 | 60.0 | - | 25.1 | elec_shelf |
 | J24 | drive board screw x145 y-40 | 2 | 60.0 | - | 25.1 | elec_shelf |
 | J24 | drive board screw x145 y+40 | 2 | 60.0 | - | 25.1 | elec_shelf |
-| J25 | shelf screw x-8 y-60 | 3 | 60.0 | - | 41.1 | deck |
-| J25 | shelf screw x-8 y+60 | 3 | 60.0 | - | 41.1 | deck |
-| J25 | shelf screw x138 y-60 | 3 | 60.0 | - | 41.1 | deck |
-| J25 | shelf screw x138 y+60 | 3 | 60.0 | - | 41.1 | deck |
-| J25 | carrier screw x-5 y-40 | 3 | 60.0 | - | 29.5 | deck |
-| J25 | carrier screw x-5 y+40 | 3 | 60.0 | - | 29.5 | deck |
-| J25 | carrier screw x135 y-40 | 3 | 60.0 | - | 29.5 | deck |
-| J25 | carrier screw x135 y+40 | 3 | 60.0 | - | 29.5 | deck |
-| J26 | driver x75 screw -1-1 | 4 | 41.2 | drive_board | 41.2 | drive_board |
-| J26 | driver x75 screw -1+1 | 4 | 56.0 | brain | 56.0 | brain |
-| J26 | driver x75 screw +1-1 | 4 | 41.2 | drive_board | 41.2 | drive_board |
-| J26 | driver x75 screw +1+1 | 4 | 40.1 | brain | 40.1 | brain |
-| J26 | driver x125 screw -1-1 | 4 | 41.2 | drive_board | 41.2 | drive_board |
-| J26 | driver x125 screw -1+1 | 4 | 40.1 | brain | 40.1 | brain |
-| J26 | driver x125 screw +1-1 | 4 | 29.4 | standoffs_shelf | 29.4 | standoffs_shelf |
+| J25 | shelf screw x-8 y-60 | 3 | 60.0 | - | 40.7 | deck |
+| J25 | shelf screw x-8 y+60 | 3 | 60.0 | - | 40.7 | deck |
+| J25 | shelf screw x138 y-60 | 3 | 60.0 | - | 40.7 | deck |
+| J25 | shelf screw x138 y+60 | 3 | 60.0 | - | 40.7 | deck |
+| J25 | carrier screw x-5 y-40 | 3 | 60.0 | - | 29.1 | deck |
+| J25 | carrier screw x-5 y+40 | 3 | 60.0 | - | 29.1 | deck |
+| J25 | carrier screw x135 y-40 | 3 | 60.0 | - | 29.1 | deck |
+| J25 | carrier screw x135 y+40 | 3 | 60.0 | - | 29.1 | deck |
+| J26 | driver x75 screw -1-1 | 4 | 40.7 | drive_board | 40.7 | drive_board |
+| J26 | driver x75 screw -1+1 | 4 | 55.5 | brain | 55.5 | brain |
+| J26 | driver x75 screw +1-1 | 4 | 40.7 | drive_board | 40.7 | drive_board |
+| J26 | driver x75 screw +1+1 | 4 | 39.5 | brain | 39.5 | brain |
+| J26 | driver x125 screw -1-1 | 4 | 40.7 | drive_board | 40.7 | drive_board |
+| J26 | driver x125 screw -1+1 | 4 | 39.5 | brain | 39.5 | brain |
+| J26 | driver x125 screw +1-1 | 4 | 29.9 | standoffs_shelf | 29.9 | standoffs_shelf |
 | J26 | driver x125 screw +1+1 | 4 | 60.0 | - | 60.0 | - |
 | J21 | hatch thumb screw y+54 | 14 | 60.0 | - | 60.0 | - |
 | J21 | hatch thumb screw y-54 | 14 | 60.0 | - | 60.0 | - |

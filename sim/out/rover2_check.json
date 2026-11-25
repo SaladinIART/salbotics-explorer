@@ -42,21 +42,21 @@
    "control_pack": 130.0,
    "damper": 60.0,
    "damper_rod": 0.0,
-   "deck": 757.3,
+   "deck": 346.0,
    "deck_hatch": 95.6,
    "diff_bar": 49.7,
    "diff_bracket": 17.5,
    "drive_board": 80.0,
    "elec_shelf": 83.4,
-   "fast_body_J01": 8.8,
+   "fast_body_J01": 9.4,
    "fast_body_J02": 21.1,
    "fast_body_J16": 5.1,
    "fast_body_J17": 2.6,
-   "fast_body_J20": 7.9,
+   "fast_body_J20": 6.5,
    "fast_body_J21": 2.6,
-   "fast_body_J24": 4.5,
-   "fast_body_J25": 9.5,
-   "fast_body_J26": 15.1,
+   "fast_body_J24": 4.7,
+   "fast_body_J25": 9.8,
+   "fast_body_J26": 15.7,
    "fast_bogie_J05": 3.4,
    "fast_bogie_J07": 16.9,
    "fast_bogie_J08": 18.9,
@@ -64,7 +64,7 @@
    "fast_bogie_J10": 6.5,
    "fast_bogie_J13": 22.5,
    "fast_bogie_J15": 0.6,
-   "fast_dowel_J01": 2.7,
+   "fast_dowel_J01": 3.1,
    "fast_dowel_J03": 0.9,
    "fast_dowel_J04": 0.9,
    "fast_dowel_J05": 0.9,
@@ -104,10 +104,10 @@
    "pin_knee_front": 6.4,
    "pin_knee_rear": 8.6,
    "pin_tray": 0.3,
-   "rocker": 257.1,
+   "rocker": 257.3,
    "rocker_block": 130.5,
    "rocker_doubler": 22.0,
-   "rocker_shaft": 33.9,
+   "rocker_shaft": 34.7,
    "sensor_cap_bogie": 24.0,
    "sensor_cap_diff": 12.0,
    "servo": 220.0,
@@ -125,63 +125,64 @@
    "standoffs_shelf": 9.0,
    "switch_control": 6.0,
    "switch_motor": 20.0,
-   "tray": 1851.6,
+   "tray": 839.1,
    "tray_handle": 12.0,
-   "wall_doubler": 56.2,
+   "wall_doubler": 25.8,
    "wheel": 780.0,
    "wiring (allowance)": 200.0,
    "fasteners_not_drawn (allowance)": 60.0
   },
-  "total_g": 9431.6,
-  "com_z_mm": 164.5,
-  "body_steel_g": 2665.1,
+  "total_g": 7979.1,
+  "com_z_mm": 155.4,
+  "body_g": 1210.9,
   "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"
  },
  "mass_estimate_cp_r1": {
-  "total_g": 7084.2,
-  "com_z_mm": 152.1
+  "total_g": 5795.6,
+  "com_z_mm": 139.7
  },
- "mass_body_2mm": {
-  "total_g": 7877.5,
-  "body_steel_g": 3173.4,
-  "extra_g": 793.3
+ "mass_body_steel_1p5": {
+  "total_g": 7084.2,
+  "body_g": 2380.1,
+  "extra_g": 1288.6,
+  "_label": "Calculated (CP-R1 estimate): the D-028 1.5 mm steel body against the D-033 2 mm aluminium one"
  },
  "drive": {
   "kerb": {
    "front": {
     "ok": true,
-    "drive_force_n": 10.64,
-    "torque_nm": 0.692,
+    "drive_force_n": 9.0,
+    "torque_nm": 0.585,
     "wheel_normals_n": [
-     16.7,
-     19.0,
-     13.9
+     14.2,
+     16.1,
+     11.8
     ]
    },
    "middle": {
     "ok": true,
-    "drive_force_n": 10.13,
-    "torque_nm": 0.659,
+    "drive_force_n": 8.81,
+    "torque_nm": 0.573,
     "wheel_normals_n": [
-     22.4,
-     18.9,
-     13.8
+     18.7,
+     15.9,
+     11.6
     ]
    },
    "rear": {
     "ok": true,
-    "drive_force_n": 8.54,
-    "torque_nm": 0.555,
+    "drive_force_n": 6.6,
+    "torque_nm": 0.429,
     "wheel_normals_n": [
-     15.7,
-     27.9,
-     10.4
+     12.9,
+     23.5,
+     9.2
     ]
    }
   },
-  "kerb_torque_nm": 0.692,
-  "slope_torque_nm": 0.437,
-  "required_stall_kgcm": 14.1,
+  "kerb_torque_nm": 0.585,
+  "slope_torque_nm": 0.37,
+  "required_stall_kgcm": 11.9,
   "wheel_rpm_at_top_speed": 73.5,
   "required_no_load_rpm": 104.9,
   "gearmotors": [
@@ -190,7 +191,7 @@
     "rpm_at_pack": 185.0,
     "stall_kgcm_at_pack": 19.4,
     "top_speed_mps": 0.88,
-    "torque_margin": 1.38,
+    "torque_margin": 1.63,
     "fast_enough": true,
     "strong_enough": true
    },
@@ -199,7 +200,7 @@
     "rpm_at_pack": 138.8,
     "stall_kgcm_at_pack": 25.0,
     "top_speed_mps": 0.66,
-    "torque_margin": 1.77,
+    "torque_margin": 2.09,
     "fast_enough": true,
     "strong_enough": true
    },
@@ -208,7 +209,7 @@
     "rpm_at_pack": 92.5,
     "stall_kgcm_at_pack": 31.4,
     "top_speed_mps": 0.44,
-    "torque_margin": 2.23,
+    "torque_margin": 2.64,
     "fast_enough": false,
     "strong_enough": true
    },
@@ -217,7 +218,7 @@
     "rpm_at_pack": 70.3,
     "stall_kgcm_at_pack": 41.6,
     "top_speed_mps": 0.33,
-    "torque_margin": 2.95,
+    "torque_margin": 3.49,
     "fast_enough": false,
     "strong_enough": true
    }
@@ -227,27 +228,27 @@
    "rpm_at_pack": 138.8,
    "stall_kgcm_at_pack": 25.0,
    "top_speed_mps": 0.66,
-   "torque_margin": 1.77,
+   "torque_margin": 2.09,
    "fast_enough": true,
    "strong_enough": true
   },
   "gap": null,
-  "steer_torque_kgcm": 2.1,
-  "servo_margin": 4.5
+  "steer_torque_kgcm": 1.77,
+  "servo_margin": 5.3
  },
  "battery": {
-  "avg_motor_pack_w": 6.4,
+  "avg_motor_pack_w": 5.9,
   "pack_wh_usable": 44.4,
-  "run_time_h": 7.0
+  "run_time_h": 7.5
  },
  "tipping": {
-  "side_deg": 55.8,
-  "nose_down_deg": 56.7,
-  "nose_up_deg": 55.6,
-  "lowest_deg": 55.6
+  "side_deg": 57.3,
+  "nose_down_deg": 58.1,
+  "nose_up_deg": 57.1,
+  "lowest_deg": 57.1
  },
  "budget": {
-  "one_robot_parts_rm": 4788.76,
+  "one_robot_parts_rm": 4787.86,
   "plan_total_rm": "[removed]",
   "within_budget": null,
   "two_rovers_fit": null,
@@ -275,8 +276,12 @@
    "source": "Owner (D-026, kept): slopes to 20 deg"
   },
   "body_t_mm": {
-   "value": 1.5,
-   "source": "Owner: 1.5 mm mild steel body (D-028, CP-R6; was 2 mm in D-027)"
+   "value": 2.0,
+   "source": "Owner (D-033, CP-M2): 2 mm 5052-H32 aluminium body (was 1.5 mm mild steel, D-028; 2 mm steel, D-027)"
+  },
+  "body_material": {
+   "value": "aluminium",
+   "source": "Owner (D-033): 5052-H32 tray, deck, hatch and wall doublers"
   },
   "link_t_mm": {
    "value": 4.0,

@@ -2273,10 +2273,37 @@ chosen in D-028).
     re-checked for the thinner, softer sheet; pivot stack and clearances re-run.
   - Full rebuild chain clean: 315 poses clear, every fastener reachable, flats within the rules, tests pass.
   - Mass and the new body mass in the sums.
+- Results:
+  - **Inputs:** `body_t_mm` 2.0 (Owner, D-033; replaces `steel_t_mm`); `body_bend_r_mm` 2.0 and `body_k` 0.40
+    (Assumptions: 1 x t, as the 4 mm 5052 parts; the shop confirms through `QUOTE2_REQUEST.md`). The tray, deck and
+    wall doublers are aluminium in the masses and the flats; the body sheet is not reamed (rivnut and clearance holes
+    only); hole rules: 2 t + r from a bend, 2 t from a free edge on the thin body sheet.
+  - **CP-R1 sizing** (`sim/rover2_check.py`) uses the aluminium body too; the design search picks the same geometry.
+    For comparison it reports D-028's 1.5 mm steel body (1,289 g heavier in its estimate).
+  - **Fixes the thicker sheet needed:**
+    - the hatch input had the deck at a fixed 1.5 mm (a 1,994 mm3 clash): now the body thickness;
+    - the tray lip screw line was 7 mm past a 1.5 mm bend: now derived from the rules (2 t + r from the bend, 2 t from
+      the lip's free edge: 6.4 and 4.4 mm in the flat);
+    - deck-to-lip screws (J20): no washer under the button head, M3 x 6 into the rivnut (3.2 mm of thread);
+    - motor driver standoffs (J26): the F-F standoffs are threaded through; the wall-side M3 x 5 takes 3.0 mm of the
+      6 mm, the driver's M3 x 4 takes 2.4;
+    - the shelf standoffs moved from y +/-60 to +/-59 so the hex key reaches the motor driver screws again (24.8 ->
+      over 25 mm straight, the wall's inner face moved 0.5 mm in).
+  - **Rivnuts:** M3 and M4 aluminium flat-head rivnuts for 2 mm sheet (Assumption: grip from the maker's table).
+  - **Quote and BOM:** the quote request now asks for a 2 mm 5052 body set and the 4 / 10 mm parts (every part is
+    aluminium); the BOM line is "Aluminium body set" at the same RM 250 Assumption until the shops reply.
+  - **Results (Calculated):** mass **9.43 -> 7.98 kg** (body 2,665 -> 1,211 g); 315 poses clear; every fastener
+    reachable; 24 flats within the rules; motor margin x1.77 -> **x2.09**; run time 7.0 -> **7.5 h**; tipping 55.6 ->
+    57.1 deg; knee actuator 84.1 -> 71.2 N of 200 N; at 3 g (CP-M1 re-run) the knee carries 173 N, inside the
+    200 N rating now; the pockets must still remove 480 g (13.1 % of the 3,676 g of aluminium in scope).
+  - The manual (chapter 1, the FYP experiments), the status page and the CAD README carry the new numbers. The CAD's
+    damper note keeps the CP-R2 rate from before this change (2,838 N.s/m; CP-R2 now gives a softer one): it is
+    refreshed on the next CAD rebuild (CP-M5) and changes no geometry.
+  - Tests 499 pass.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 300k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-25)
+- Model used: opus-5-5 medium
 
 ### CP-M3: FEA harness
 - Goal: a repeatable CalculiX check of any part under its CP-M1 load cases.
@@ -2333,7 +2360,7 @@ chosen in D-028).
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
 | CP-M1 | Load cases and mass baseline (done) | sonnet-5-5 medium | 150k |
-| CP-M2 | Aluminium body | opus-5-5 medium | 300k |
+| CP-M2 | Aluminium body (done) | opus-5-5 medium | 300k |
 | CP-M3 | FEA harness | opus-5-5 high | 350k |
 | CP-M4 | 2D topology study | opus-5-5 high | 300k |
 | CP-M5 | Pockets: heads, head doublers, knuckles | opus-5-5 medium | 300k |

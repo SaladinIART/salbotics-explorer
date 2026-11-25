@@ -2,9 +2,9 @@
 
 Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4). Do not edit by hand.
 
-Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 410 pieces per robot, 14 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep, so its screws are M3 x 6 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
+Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 398 pieces per robot, 14 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep, so its screws are M3 x 6 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
-Hardware total about RM 351.62 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
+Hardware total about RM 350.72 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
 
 ## Bought list (drawn parts)
 
@@ -16,33 +16,33 @@ Hardware total about RM 351.62 with 10 % spares (Assumption: local hardware-shop
 | ISO 10642 M3 x 14 | 24 | 0 | 3 | 0.2 | 5.4 |
 | ISO 4032 M6 | 8 | 2 | 2 | 0.2 | 2.2 |
 | ISO 4032 M8 | 2 | 0 | 2 | 0.5 | 2.0 |
-| ISO 4762 M3 x 12 | 8 | 0 | 2 | 0.2 | 2.0 |
-| ISO 4762 M3 x 14 | 12 | 0 | 2 | 0.2 | 2.8 |
+| ISO 4762 M3 x 14 | 20 | 0 | 2 | 0.2 | 4.4 |
 | ISO 4762 M3 x 20 | 4 | 0 | 2 | 0.2 | 1.2 |
 | ISO 4762 M4 x 25 | 1 | 1 | 2 | 0.3 | 1.05 |
 | ISO 4762 M4 x 8 | 16 | 0 | 2 | 0.3 | 5.4 |
 | ISO 6799 e-clip 3.2 | 16 | 0 | 2 | 0.2 | 3.6 |
 | ISO 6799 e-clip 7 | 2 | 0 | 2 | 0.2 | 0.8 |
-| ISO 7089 3 washer | 92 | 0 | 10 | 0.05 | 5.1 |
+| ISO 7089 3 washer | 80 | 0 | 8 | 0.05 | 4.4 |
 | ISO 7089 4 washer | 18 | 2 | 2 | 0.05 | 1.05 |
 | ISO 7089 6 washer | 6 | 0 | 2 | 0.05 | 0.4 |
 | ISO 7089 8 washer | 2 | 0 | 2 | 0.05 | 0.2 |
 | ISO 7379 8 x 12 | 6 | 0 | 2 | 8.0 | 64.0 |
 | ISO 7379 8 x 40 | 2 | 2 | 2 | 8.0 | 40.0 |
 | ISO 7380-1 M3 x 10 | 16 | 0 | 2 | 0.2 | 3.6 |
-| ISO 7380-1 M3 x 4 | 32 | 0 | 4 | 0.2 | 7.2 |
-| ISO 7380-1 M3 x 5 | 12 | 0 | 2 | 0.2 | 2.8 |
+| ISO 7380-1 M3 x 4 | 16 | 0 | 2 | 0.2 | 3.6 |
+| ISO 7380-1 M3 x 5 | 24 | 0 | 3 | 0.2 | 5.4 |
 | ISO 7380-1 M3 x 6 | 64 | 0 | 7 | 0.2 | 14.2 |
+| ISO 7380-1 M3 x 8 | 4 | 0 | 2 | 0.2 | 1.2 |
 | ISO 7380-1 M4 x 8 | 2 | 0 | 2 | 0.3 | 1.2 |
-| ISO 8734 3 x 12 m6 | 4 | 0 | 2 | 0.6 | 3.6 |
+| ISO 8734 3 x 14 m6 | 4 | 0 | 2 | 0.6 | 3.6 |
 | ISO 8734 3 x 8 m6 | 18 | 0 | 2 | 0.6 | 12.0 |
 
 ## Not drawn, but in the kit
 
 | Item | Qty | Where | RM |
 |---|---|---|---|
-| M3 rivnut, steel (deck lips) | 12 | J20 deck screws | 5.6 |
-| M4 rivnut, steel (deck, hatch thumb screws) | 2 | J21 | 1.6 |
+| M3 rivnut, aluminium, flat head, grip to 2.5 mm (tray lips, 2 mm 5052; Assumption: pick the grip from the maker's table) | 12 | J20 deck screws | 5.6 |
+| M4 rivnut, aluminium, flat head, grip to 2.5 mm (2 mm 5052 deck, hatch thumb screws) | 2 | J21 | 1.6 |
 | DIN 464 M4 x 10 knurled thumb screw | 2 | J21 (drawn as a button head) | 1.2 |
 | M3 set screw (hub, D-shaft) | 6 | J11, supplied with the hub (Assumption) | 1.6 |
 | M3 x 8 wheel retaining screw | 6 | J12, into the hub's end (Assumption) | 1.6 |
@@ -65,8 +65,8 @@ Hardware total about RM 351.62 with 10 % spares (Assumption: local hardware-shop
 
 | Joint | What | Item | Qty | Stack mm | End | Engagement mm |
 |---|---|---|---|---|---|---|
-| J01 | dowel (round) | ISO 8734 3 x 12 m6 | 4 | 13.0 | dowel | - |
-| J01 | rocker block to wall | ISO 4762 M3 x 12 | 8 | 3.0 | alu | 8.5 |
+| J01 | dowel (round) | ISO 8734 3 x 14 m6 | 4 | 14.0 | dowel | - |
+| J01 | rocker block to wall | ISO 4762 M3 x 14 | 8 | 4.0 | alu | 9.5 |
 | J02 | stub shaft e-clip over the front arm bearing | ISO 6799 e-clip 7 | 2 | None | clip | - |
 | J02 | stub shaft nut, inside the wall | ISO 4032 M8 | 2 | None | nut | - |
 | J03 | doubler to arm (countersunk) | ISO 10642 M3 x 10 | 6 | 4.0 | alu | 4.14 |
@@ -99,15 +99,15 @@ Hardware total about RM 351.62 with 10 % spares (Assumption: local hardware-shop
 | J13 | servo plate R to standoff | ISO 7380-1 M3 x 10 | 8 | 4.0 | standoff | 5.5 |
 | J14 | pin e-clip | ISO 6799 e-clip 3.2 | 8 | None | clip | - |
 | J15 | pin e-clip | ISO 6799 e-clip 3.2 | 8 | None | clip | - |
-| J16 | balance-bar pivot bolt | ISO 4762 M4 x 25 | 1 | 12.5 | nyloc | - |
-| J17 | differential bracket to deck | ISO 7380-1 M3 x 6 | 4 | 1.5 | alu | 4.0 |
-| J20 | deck to tray lip | ISO 7380-1 M3 x 6 | 12 | 2.3 | rivnut | 3.2 |
-| J21 | hatch thumb screw (DIN 464 M4) | ISO 7380-1 M4 x 8 | 2 | 3.5 | rivnut | 4.5 |
-| J24 | drive board standoff, from below | ISO 7380-1 M3 x 5 | 4 | 1.5 | standoff | 3.0 |
+| J16 | balance-bar pivot bolt | ISO 4762 M4 x 25 | 1 | 13.0 | nyloc | - |
+| J17 | differential bracket to deck | ISO 7380-1 M3 x 6 | 4 | 2.0 | alu | 3.5 |
+| J20 | deck to tray lip | ISO 7380-1 M3 x 6 | 12 | 2.8 | rivnut | 3.2 |
+| J21 | hatch thumb screw (DIN 464 M4) | ISO 7380-1 M4 x 8 | 2 | 4.0 | rivnut | 4.0 |
+| J24 | drive board standoff, from below | ISO 7380-1 M3 x 6 | 4 | 2.0 | standoff | 3.5 |
 | J24 | drive board to standoff | ISO 7380-1 M3 x 5 | 4 | 1.6 | standoff | 3.4 |
 | J25 | brain carrier standoff, from below | ISO 7380-1 M3 x 6 | 4 | 2.0 | standoff | 3.5 |
 | J25 | brain carrier to standoff | ISO 7380-1 M3 x 5 | 4 | 1.6 | standoff | 3.4 |
-| J25 | shelf standoff, from below | ISO 7380-1 M3 x 6 | 4 | 1.5 | standoff | 4.0 |
+| J25 | shelf standoff, from below | ISO 7380-1 M3 x 8 | 4 | 2.0 | standoff | 5.5 |
 | J25 | shelf to standoff | ISO 7380-1 M3 x 6 | 4 | 2.0 | standoff | 4.0 |
 | J26 | motor driver to standoff | ISO 7380-1 M3 x 4 | 16 | 1.6 | standoff | 2.4 |
-| J26 | standoff to the side wall | ISO 7380-1 M3 x 4 | 16 | 1.5 | standoff | 2.5 |
+| J26 | standoff to the side wall | ISO 7380-1 M3 x 5 | 16 | 2.0 | standoff | 3.0 |

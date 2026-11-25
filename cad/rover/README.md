@@ -140,10 +140,10 @@ for the weight reduction (`sim/out/rover2_loads.json`).
 ![rover 2A](out/rover2.png)
 
 - **Size:** 620 x 544 x 282 mm (horn top); track 484 mm (474 at CP-R6, widened in D-029), axles at x -240 / -10 / +250 mm from the rocker pivots.
-- **Body:** 1.5 mm steel tray 368 x 200 x 80 mm with 18 mm lips inward for the deck bolts and two windows per side,
+- **Body:** 2 mm 5052 aluminium tray (D-033, CP-M2; was 1.5 mm steel) 368 x 200 x 80 mm with 18 mm lips inward for the deck bolts and two windows per side,
   and a 1.5 mm deck with 12 mm side flanges and two windows. The drive board, brain and both packs sit inside.
 - **Rockers:** 4 mm aluminium plates on F688 bearings (two per pivot, in the plate plus a 4 mm doubler), turning on
-  an 8 mm stub shaft. Each shaft sits in a 10 mm aluminium block bolted through the tray wall and a steel doubler.
+  an 8 mm stub shaft. Each shaft sits in a 10 mm aluminium block bolted through the tray wall and an aluminium doubler.
   A horn on each rocker rises above the deck to the differential link.
 - **Bogies:** 4 mm plates on the same bearing arrangement, on an M8 bolt through the rocker's front end. A 6 mm spacer
   keeps them clear of the rocker shaft's end.
@@ -164,7 +164,7 @@ Checks (`out/rover2_checks.json`, all pass):
 - **Steering:** the turning knuckle, wheel and motor clear their own head by 6 mm.
 - **Spin turn:** needs 46.5 deg at the front corners and 45.4 deg at the rear.
 - **Flat patterns:**
-  - 14 flat patterns keep the hole rules: 2t + r from a bend, and 1 t from a free edge (2 t on the bent steel).
+  - 14 flat patterns keep the hole rules: 2t + r from a bend, and 1 t from a free edge (2 t on the bent 2 mm body).
   - The tray and deck flats weigh within 1.1 % of the CAD.
 - **Mass:** 8.24 kg drawn, plus CP-R1's allowances (dampers, belly lift, angle sensors, wiring, fasteners) makes
   8.98 kg. The CoM is 0.8 mm ahead of the rocker pivots and 159 mm up. CP-R1 estimated 7.08 kg; the corners

@@ -1,5 +1,5 @@
 {
- "one_robot_parts_rm": 4788.76,
+ "one_robot_parts_rm": 4787.86,
  "by_group_rm": {
   "drive": 1868.52,
   "steering": 100.74,
@@ -8,7 +8,7 @@
   "lift": 812.36,
   "electronics": 679.06,
   "power": 139.2,
-  "body": 961.62
+  "body": 960.72
  },
  "plans_rm": {
   "two rovers (owner, 2026-11-15)": {
@@ -40,7 +40,7 @@
  },
  "plan_total_rm": "[removed]",
  "two_rovers_fit": null,
- "one_robot_parts_with_generic_motors_rm": 3793.36,
+ "one_robot_parts_with_generic_motors_rm": 3792.46,
  "floor_price_with_generic_motors_rm": "[removed]",
  "budget_rm": null,
  "within_budget": null,
@@ -58,5 +58,5 @@
    "source": "Assumption"
   }
  },
- "_note": "Prototype prices (1 robot, retail, mostly single units). The floor price uses them; batch prices, cheaper motors (if the bench comparison passes) and the steel and aluminium quotes (CP-R11) will lower it."
+ "_note": "Prototype prices (1 robot, retail, mostly single units). The floor price uses them; batch prices, cheaper motors (if the bench comparison passes) and the aluminium sheet and plate quotes (CP-R11) will lower it."
 }

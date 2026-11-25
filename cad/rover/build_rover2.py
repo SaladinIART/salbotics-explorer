@@ -1,4 +1,4 @@
-"""Rover 2A main CAD (CP-R6, D-027 / D-028): the 1.5 mm steel body, the aluminium rockers and bogies on ball
+"""Rover 2A main CAD (CP-R6, D-027 / D-028; CP-M2, D-033): the 2 mm 5052 aluminium body, the aluminium rockers and bogies on ball
 bearings, the differential bar over the deck and the 4 steered corners (the 2 middle wheels on the same parts, locked).
 
     "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2.py
@@ -62,19 +62,21 @@ IN = {
     "body_len_frac": (SA["body_len_frac"], "Design (CP-R1): body 75 % of the axle length, centred"),
     "body_w_mm": (SA["body_width_mm"], "Design (CP-R1)"),
     "body_h_mm": (SA["body_height_mm"], "Design (CP-R1)"),
-    "steel_t_mm": (SA["body_t_mm"], "Owner (D-028): 1.5 mm mild steel body"),
+    "body_t_mm": (SA["body_t_mm"], "Owner (D-033, CP-M2): 2 mm 5052-H32 aluminium body: tray, deck, hatch and "
+                                   "wall doublers (was 1.5 mm mild steel, D-028)"),
     "alu_t_mm": (SA["link_t_mm"], "Owner (D-027): 4 mm aluminium rockers and bogies"),
     "steel_density": (SA["steel_density"], "Supplier-published: 7.85 g/cm3"),
     "alu_density": (SA["alu_density"], "Supplier-published: 2.70 g/cm3"),
-    "steel_bend_r_mm": (1.5, "Assumption: inner bend radius = thickness for 1.5 mm mild steel (the shop's tooling)"),
-    "steel_k": (0.38, "Assumption: K factor as the kit's 2 mm steel (rover.json)"),
+    "body_bend_r_mm": (2.0, "Assumption: 2 mm 5052-H32 bends at an inner radius of 1 x thickness (as the 4 mm "
+                            "parts; the shop confirms with QUOTE2_REQUEST.md)"),
+    "body_k": (0.40, "Assumption: K factor for air-bent 5052 at r = t (as the 4 mm parts)"),
     "alu_bend_r_mm": (4.0, "Assumption: 5052-H32 aluminium bends at an inner radius of 1 x thickness; 6061-T6 must not "
                             "be bent: bent parts are 5052, flat parts may be either"),
     "alu_k": (0.40, "Assumption: K factor for air-bent 4 mm 5052"),
     "hole_to_bend_rule": ("2 t + r", "Design (rover.json rule): hole edge at least 2 x thickness + bend radius from the "
                                       "bend tangent"),
-    "hole_to_edge_rule": ("1 t cut, 2 t bent steel", "Design: hole edge at least 1 x thickness from a free edge on cut "
-                                                     "plates, 2 x on the bent steel (rover.json)"),
+    "hole_to_edge_rule": ("1 t cut, 2 t body", "Design: hole edge at least 1 x thickness from a free edge on cut "
+                                               "plates, 2 x on the thin bent body sheet (rover.json)"),
     "motor": ({"d": 36.8, "len": 24.0 + 30.7 + 15.4, "gear_d": 36.8, "gear_len": 24.0, "can_d": 34.0, "can_len": 30.7,
                "enc_d": 34.8, "enc_len": 15.4, "shaft_offset": 7.0, "shaft_d": 6.0, "shaft_flat": 5.4, "shaft_len": 22.0,
                "boss_d": 12.0, "boss_h": 6.0, "face_holes": 6, "face_circle_d": 31.0, "hole_depth": 3.0,
@@ -113,7 +115,7 @@ IN = {
                     "masses CP-R1 Assumptions. Drawn by electronics_layout.py from IN['elec']"),
     "elec": ({
         "drive": {"x": 65.0, "standoff": 8.0, "holes": (160.0, 80.0), "step_hole_centre": (150.0, -100.0)},
-        "shelf": {"x": (-15.0, 145.0), "hy": 66.0, "t": 2.0, "standoff": 35.0, "leg_x": (-8.0, 138.0), "leg_y": 60.0,
+        "shelf": {"x": (-15.0, 145.0), "hy": 66.0, "t": 2.0, "standoff": 35.0, "leg_x": (-8.0, 138.0), "leg_y": 59.0,
                   "windows": [(-45.0, 0.0, 40.0, 70.0), (45.0, 0.0, 40.0, 70.0)]},
         "carrier": {"x": 65.0, "standoff": 10.0, "holes": (140.0, 80.0), "step_hole_centre": (120.0, -100.0),
                     "devkit": {"dx": -2.0, "dy": 0.0, "l": 28.0, "w": 69.0, "h": 13.3},
@@ -125,14 +127,14 @@ IN = {
         "holder": {"w": 41.0, "l": 77.0, "h": 21.0},
         "bms3s": (56.0, 21.0, 4.0), "bms2s": (45.0, 16.0, 4.0),
         "handle": {"w": 16.0, "t": 4.0, "gap": 6.0, "leg_down": 14.0},
-        "hatch": {"opening_x": (-170.0, -33.0), "opening_hy": 50.0, "overlap": 8.0, "t": 2.0, "deck_t": 1.5,
+        "hatch": {"opening_x": (-170.0, -33.0), "opening_hy": 50.0, "overlap": 8.0, "t": 2.0, "deck_t": SA["body_t_mm"],
                   "screw_x": -101.5, "screw_y": 54.0, "post_y": 20.0},
         "switches": {"motor": (-65.0, 225.0, (16.0, 26.0), 26.0), "control": (65.0, 225.0, (15.0, 21.0), 20.0)},   # CP-E5b: 230 -> 225, 7 mm off the wall top
     }, "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the "
        "carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts "
        "12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x "
        "12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 "
-       "body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), tray 1.5 mm 5052, 3 mm locating dowels"),
+       "body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), battery tray 1.5 mm 5052, 3 mm locating dowels"),
     "allowances_g": ({"wiring": SA["wiring_g"], "fasteners_not_drawn": 60.0},
                      "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors; CP-E4 drew "
                      "the bolts, nuts, washers, dowels and e-clips: 60 g left for rivnuts, hub and wheel screws, M2 "
@@ -178,7 +180,7 @@ IN = {
 }
 P = {k: v[0] for k, v in IN.items()}
 
-ST, AT = P["steel_t_mm"], P["alu_t_mm"]
+ST, AT = P["body_t_mm"], P["alu_t_mm"]                       # ST: the body sheet (2 mm 5052 since CP-M2)
 RW, WW = P["wheel_d_mm"] / 2, P["wheel_w_mm"]
 MOT, SRV, BRG = P["motor"], P["servo"], P["bearing"]
 STEEL, ALU = P["steel_density"] / 1000.0, P["alu_density"] / 1000.0           # g/mm3
@@ -388,7 +390,7 @@ def wall_doubler_local():
     s = box(-25.0, Z_ROCK - 25.0, 0, 50.0, 50.0, ST)
     holes = [(0.0, Z_ROCK, M8 + 1.0)] + [(sx * BLOCK["bolt"], Z_ROCK + sz * BLOCK["bolt"], M3)
                                          for sx in (-1, 1) for sz in (-1, 1)]
-    return flat_plate("wall_doubler", holes2d(s, holes, ST), ST, "steel", 2, holes)
+    return flat_plate("wall_doubler", holes2d(s, holes, ST), ST, "alu", 2, holes)
 
 
 def head_doubler_local():
@@ -423,7 +425,7 @@ def tray():
     lip_l = box(XB0 + LIP_NOTCH, HW_B - LIP, Z_TOP - t, L_BODY - 2 * LIP_NOTCH, LIP - t, t)   # CP-E5b: clear of the ends
     ends = [box(x, -END_HW, Z_FLOOR, t, 2 * END_HW, P["body_h_mm"]) for x in (XB0, XB1 - t)]
     s = floor.fuse([side_l, lip_l, mirror_y(side_l), mirror_y(lip_l)] + ends).removeSplitter()
-    ro, r = P["steel_bend_r_mm"] + t, P["steel_bend_r_mm"]
+    ro, r = P["body_bend_r_mm"] + t, P["body_bend_r_mm"]
     s = s.cut([box(x, sy * END_HW if sy > 0 else -(HW_B - ro), Z_FLOOR - 1, ro + 1, HW_B - ro - END_HW, t + 2)
                for x in (XB0 - 1, XB1 - ro) for sy in (1, -1)])   # CP-E5b: bend reliefs at the end-wall bends
     bl = []
@@ -452,10 +454,12 @@ def tray():
 
 
 LIP_NOTCH = ST + 0.5                                          # CP-E5b: the lips stop short of the end walls
-END_HW = HW_B - (P["steel_bend_r_mm"] + ST) - 1.5                # end walls clear the side bends (CP-E5b: the relief
+END_HW = HW_B - (P["body_bend_r_mm"] + ST) - 1.5                # end walls clear the side bends (CP-E5b: the relief
                                                               # between them at least t = 1.5 wide, was 1.0)
 LIP_X = [XB0 + 30.0 + i * (L_BODY - 60.0) / 5 for i in range(6)]
-LIP_Y = HW_B - ST - 1.5 * 1 - 7.0                             # lip bolt line (7 mm past the bend tangent)
+LIP_Y = HW_B - ST - P["body_bend_r_mm"] - (2 * ST + P["body_bend_r_mm"]) - M3 / 2   # lip bolt line: the hole-to-bend
+                                                              # rule (2 t + r) past the bend tangent; 2 t from the lip's free
+                                                              # edge (CP-M2: was a fixed 7 mm for 1.5 mm steel)
 # CP-E2: boards, packs and the battery tray (electronics_layout.py); BOARD_AT kept for the hop study's overrides
 BOARD_AT = {"drive_board": (65.0, 0.0, Z_FLOOR + ST + 8.0), "brain": (65.0, 0.0, Z_FLOOR + ST + 47.0),
             "motor_pack": (-101.5, 0.0, Z_FLOOR + ST), "control_pack": (-101.5, 0.0, Z_FLOOR + ST + 22.5)}
@@ -468,7 +472,7 @@ def deck():
     top = box(XB0, -HW_D, Z_TOP, L_BODY, 2 * HW_D, t)
     fl = box(XB0, HW_D - t, Z_TOP - DECK_FL + t, L_BODY, t, DECK_FL - t)
     s = top.fuse([fl, mirror_y(fl)]).removeSplitter()
-    s, BENDS_OK["deck"] = FE.bend(s, [("x", (0, sy * HW_D, Z_TOP + t), (0, sy * (HW_D - t), Z_TOP), P["steel_bend_r_mm"],
+    s, BENDS_OK["deck"] = FE.bend(s, [("x", (0, sy * HW_D, Z_TOP + t), (0, sy * (HW_D - t), Z_TOP), P["body_bend_r_mm"],
                                        None) for sy in (1, -1)], t)          # CP-E5b: real bends
     cuts = [cyl((x, sy * LIP_Y, Z_TOP - 1), (0, 0, 1), M3 / 2, t + 2) for x in LIP_X for sy in (1, -1)]
     cuts += [cyl((x, y, Z_TOP - 1), (0, 0, 1), d / 2, t + 2) for x, y, d in DECK_HOLES]
@@ -698,7 +702,8 @@ def make_kit():
                 own=("rocker_shaft",), what="stub shaft e-clip over the front arm bearing")
         for x in LIP_X:                                      # deck on M3 rivnuts in the lips (oblong across)
             K.screw("body", "J20", (x, sy * LIP_Y, Z_TOP + ST), (0, 0, -1), 3, ST + 0.8, head="button", end="rivnut",
-                    eng_avail=5.0, own=("deck", "tray"), what="deck to tray lip")
+                    eng_avail=5.0, own=("deck", "tray"), washer_head=False, what="deck to tray lip")   # CP-M2: no
+                                                              # washer: the button head bears on the 2 mm deck
         for i, x0 in enumerate(E["mdd3a"]["x"]):
             n = i + 1 if sy > 0 else i + 3
             y_mdd = sy * (HW_B - ST - E["mdd3a"]["standoff"] - E["mdd3a"]["t"])
@@ -709,7 +714,9 @@ def make_kit():
                     K.screw("body", "J26", (q[0], y_mdd, q[1]), (0, sy, 0), 3, E["mdd3a"]["t"], head="button",
                             end="standoff", eng_avail=3.0, own=own, washer_head=False, what="motor driver to standoff")
                     K.screw("body", "J26", (q[0], sy * HW_B, q[1]), (0, -sy, 0), 3, ST, head="button", end="standoff",
-                            eng_avail=3.0, own=own, washer_head=False, what="standoff to the side wall")
+                            eng_avail=E["mdd3a"]["standoff"] - 2.5, own=own, washer_head=False,
+                            what="standoff to the side wall")   # CP-M2: the F-F standoff is threaded through; the
+                                                              # driver's M3 x 4 takes 2.4 of its 6 mm, the wall side 3.0
     # ---- differential bracket (from under the deck, tapped) and the bar's pivot bolt (from below, nyloc on the bar)
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -1216,6 +1223,7 @@ def ba(r, k, t):
 
 
 # ---------------------------------------------------------------- CP-E5b: laser files from the 3D parts
+BODY_FLATS = ("tray", "deck", "wall_doubler")                  # the 2 mm 5052 body sheet (CP-M2, D-033)
 PLATES = [  # flat name, instances in the CAD, material, thickness, holes drilled on assembly (left out of the file)
     ("rocker", ["rocker_L", "rocker_Rt"], "alu", AT, None),
     ("front_arm", ["front_arm_L", "front_arm_Rt"], "alu", AT, None),
@@ -1224,7 +1232,7 @@ PLATES = [  # flat name, instances in the CAD, material, thickness, holes drille
     ("front_doubler", ["front_doubler_L", "front_doubler_Rt"], "alu", AT, None),
     ("bogie_doubler", ["bogie_doubler_L", "bogie_doubler_Rt"], "alu", AT, None),
     ("rocker_block", ["rocker_block_L", "rocker_block_Rt"], "alu", BLOCK["y"], 3.0),
-    ("wall_doubler", ["wall_doubler_L", "wall_doubler_Rt"], "steel", ST, 3.0),
+    ("wall_doubler", ["wall_doubler_L", "wall_doubler_Rt"], "alu", ST, 3.0),
     ("head_doubler", [f"head_doubler_{c}_{sd}" for c in "RMF" for sd in ("L", "Rt")], "alu", AT, None),
     ("servo_plate", [f"servo_plate_{c}_{sd}" for c in "RF" for sd in ("L", "Rt")], "alu", AT, None),
     ("diff_bar", ["diff_bar"], "alu", AT, None),
@@ -1242,7 +1250,7 @@ def _uv_plate(n, sy):
 def _instances_bent():
     """(flat name, instance, material, t, outline, flanges [(normal, point, uv)], bend strips) for each bent part."""
     out = []
-    r_s, k_s, r_a, k_a = P["steel_bend_r_mm"], P["steel_k"], P["alu_bend_r_mm"], P["alu_k"]
+    r_s, k_s, r_a, k_a = P["body_bend_r_mm"], P["body_k"], P["alu_bend_r_mm"], P["alu_k"]
     # tray
     t, ro, b = ST, r_s + ST, ba(r_s, k_s, ST)
     L2, fx, fy = L_BODY / 2, L_BODY / 2 - ro, HW_B - ro
@@ -1263,11 +1271,11 @@ def _instances_bent():
     fl.append(((1, 0, 0), (XB1, 0, 0), lambda q: (fx + b + (q.z - Z_FLOOR - ro), q.y)))
     st = [("v", fy, fy + b), ("v", -fy - b, -fy), ("v", v_s1, v_s1 + b), ("v", -v_s1 - b, -v_s1),
           ("u", fx, fx + b), ("u", -fx - b, -fx)]
-    out.append(("tray", "tray", "steel", t, ol, fl, st, 3.0))
+    out.append(("tray", "tray", "alu", t, ol, fl, st, 3.0))
     # deck
     fyd = HW_D - ro
     hv = fyd + b + DECK_FL - ro
-    out.append(("deck", "deck", "steel", ST, [(-L2, -hv), (L2, -hv), (L2, hv), (-L2, hv)],
+    out.append(("deck", "deck", "alu", ST, [(-L2, -hv), (L2, -hv), (L2, hv), (-L2, hv)],
                 [((0, 0, 1), (0, 0, Z_TOP + ST), lambda q: (q.x - xc, q.y))],
                 [("v", fyd, fyd + b), ("v", -fyd - b, -fyd)], None))
     # corner heads and knuckles
@@ -1323,7 +1331,7 @@ def laser_files(allp):
         items.append((name, k, mat, t, ol, feats, strips, allp[k].Volume * (STEEL if mat == "steel" else ALU), skip))
     groups = {}
     for name, k, mat, t, ol, feats, strips, m3d, skip in items:
-        feats, reamed = FE.pilot(feats, skip, ream=mat != "steel")   # steel: rivnut and clearance holes only
+        feats, reamed = FE.pilot(feats, skip, ream=name not in BODY_FLATS)   # body: rivnut and clearance holes only
         sig = FE.signature(("p", ol), feats)
         groups.setdefault(name, {}).setdefault(sig, []).append((k, mat, t, ol, feats, strips, m3d, reamed))
     res = {}
@@ -1349,15 +1357,16 @@ def laser_files(allp):
                         d.line((min(us), x), (max(us), x), "BEND")
             d.write(QOUT / f"{fname}_flat.dxf")
             steel = mat == "steel"
-            r = P["steel_bend_r_mm"] if steel else P["alu_bend_r_mm"]
+            body = name in BODY_FLATS
+            r = P["body_bend_r_mm"] if body else P["alu_bend_r_mm"]
             edge = FE.to_edge(ol, feats)
             tb = FE.to_bend(feats, strips) if strips else None
             area = FE.shoelace(ol) - sum(FE.area(f) for f in feats)
             mass = area * t * (STEEL if steel else ALU)
             us, vs = [q[0] for q in ol], [q[1] for q in ol]
-            e_rule = (2 if steel else 1) * (AT if name == "rocker_block" else t)   # the 10 mm block: the 4 mm rule
+            e_rule = (2 if body else 1) * (AT if name == "rocker_block" else t)   # the 10 mm block: the 4 mm rule
             ok = edge >= e_rule - 1e-6 and (tb is None or tb >= 2 * t + r - 1e-6)
-            res[fname] = {"material": f"{t} mm {'mild steel' if steel else 'aluminium' + (' 5052' if strips else '')}",
+            res[fname] = {"material": f"{t} mm {'mild steel' if steel else 'aluminium' + (' 5052' if strips or body else '')}",
                           "qty_per_rover": len(ins), "instances": [x[0] for x in ins],
                           "flat_mm": [round(max(us) - min(us), 1), round(max(vs) - min(vs), 1)],
                           "mass_g": round(mass, 1), "cad_mass_g": round(m3d, 1),
@@ -1368,7 +1377,7 @@ def laser_files(allp):
 
 
 # ---------------------------------------------------------------- masses
-STEEL_PARTS = ("tray", "deck", "wall_doubler", "rocker_shaft", "kingpin", "bogie_bolt", "motor_shaft", "pin_",
+STEEL_PARTS = ("rocker_shaft", "kingpin", "bogie_bolt", "motor_shaft", "pin_",
                "spacer_", "fast_", "bogie_sleeve", "bogie_nut")
 EL_BOUGHT_G = {"mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
                "hatch_posts": 4.0}   # Assumption (CP-E2): no masses published; the boards' own masses as before
@@ -1378,7 +1387,7 @@ def density(name):
     if name.startswith(("servo_plate", "motor_shaft")):
         return STEEL if name.startswith("motor_shaft") else ALU
     if name.startswith(("battery_tray", "deck_hatch")):
-        return ALU                                               # 5052 (CP-E2): tray 1.5, hatch 2 mm; not the steel body
+        return ALU                                               # 5052 (CP-E2): tray 1.5, hatch 2 mm
     if name.startswith(("bearing", "servo", "motor", "wheel", "horn", "bar_ball", "drive_board", "brain",
                         "control_pack", "actuator", "damper", "sensor_cap") + tuple(EL_BOUGHT_G)):
         return None                                              # bought: listed mass
@@ -1700,7 +1709,7 @@ def main():
                       "overall_mm": [round(v, 1) for v in (lambda b: (b.XLength, b.YLength, b.ZMax))(
                           Part.makeCompound(list(allp.values())).optimalBoundingBox())],  # exact (fillets inflate BoundBox)
                       "pivot_stack_y": [  # (name, y from, y to): the left rocker pivot, body wall outward
-                          ["tray wall (1.5 mm steel)", HW_B - ST, HW_B], ["steel doubler inside the wall", HW_B - 2 * ST, HW_B - ST],
+                          [f"tray wall ({ST:g} mm 5052)", HW_B - ST, HW_B], ["aluminium doubler inside the wall", HW_B - 2 * ST, HW_B - ST],
                           ["bearing block (10 mm aluminium)", HW_B, HW_B + BLOCK["y"]],
                           ["2 mm washer", HW_B + BLOCK["y"], Y_ROCK], ["rear arm (4 mm)", Y_ROCK, Y_ROCK + AT],
                           ["rear arm doubler", Y_ROCK + AT, Y_ROCK + 2 * AT], ["3 mm spacer", Y_ROCK + 2 * AT, Y_FRONT],
