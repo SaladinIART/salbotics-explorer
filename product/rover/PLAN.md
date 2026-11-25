@@ -2361,6 +2361,22 @@ chosen in D-028).
 - Status: done (2026-11-26)
 - Model used: opus-5-5 medium
 
+### CP-M3b: Stiffen the failing parts (D-034)
+- Goal: the heads, arms, bogies and knuckles pass the 3 g rule with a deflection limit of span / 250 per part.
+- Acceptance criteria:
+  - `fea.py`: each part's span (support to farthest load point, Design) and limit span / 250 in the json; the
+    verdict uses it; stress stays at yield / 2.
+  - Heads: the window closed or flanged; arms: the knee actuator in the plane of the plates (double shear) and/or a
+    bent flange; bogie and knuckle stiffened the same way; all within the hole, bend and web rules.
+  - CAD rebuild clean (315 poses clear, fasteners reachable, flats within the rules); the knuckle solid valid at the
+    source.
+  - FEA re-run: all ten parts pass; the mass added is reported (Calculated) with the new gap to 7.5 kg.
+  - Tests pass.
+- Recommended model: opus-5-5 high
+- Token estimate: about 400k (approximate)
+- Status: todo
+- Model used: —
+
 ### CP-M4: 2D topology study
 - Goal: a density map per plate telling where to cut.
 - Acceptance criteria:
@@ -2406,8 +2422,9 @@ chosen in D-028).
 | CP-M1 | Load cases and mass baseline (done) | sonnet-5-5 medium | 150k |
 | CP-M2 | Aluminium body (done) | opus-5-5 medium | 300k |
 | CP-M3 | FEA harness (done) | opus-5-5 high | 350k |
+| CP-M3b | Stiffen the failing parts (D-034) | opus-5-5 high | 400k |
 | CP-M4 | 2D topology study | opus-5-5 high | 300k |
 | CP-M5 | Pockets: heads, head doublers, knuckles | opus-5-5 medium | 300k |
 | CP-M6 | Pockets: arms, bogies, doublers, plates, blocks, bar, body | sonnet-5-5 medium | 300k |
 | CP-M7 | Close-out | sonnet-5-5 medium | 200k |
-| | **Total** | | **about 2.2M** |
+| | **Total** | | **about 2.6M** |
