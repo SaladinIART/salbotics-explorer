@@ -2362,20 +2362,29 @@ chosen in D-028).
 - Model used: opus-5-5 medium
 
 ### CP-M3b: Stiffen the failing parts (D-034)
-- Goal: the heads, arms, bogies and knuckles pass the 3 g rule with a deflection limit of span / 250 per part.
+- Goal: the heads, arms, bogies and knuckles pass the 3 g rule (yield / 2, flat 1 mm: D-034 as amended).
 - Acceptance criteria:
-  - `fea.py`: each part's span (support to farthest load point, Design) and limit span / 250 in the json; the
-    verdict uses it; stress stays at yield / 2.
   - Heads: the window closed or flanged; arms: the knee actuator in the plane of the plates (double shear) and/or a
     bent flange; bogie and knuckle stiffened the same way; all within the hole, bend and web rules.
   - CAD rebuild clean (315 poses clear, fasteners reachable, flats within the rules); the knuckle solid valid at the
     source.
   - FEA re-run: all ten parts pass; the mass added is reported (Calculated) with the new gap to 7.5 kg.
   - Tests pass.
+- Progress (2026-11-26, run 1, not committed: the CAD work sits in the working tree):
+  - **Heads: fixed.** A U channel (web, two side walls, tabs bolted to the arm in two rows, 80 wide, window closed):
+    30 / 26 MPa and 0.14 / 0.07 mm at 3 g (Calculated), so now far inside the rule; CP-M5 can pocket them hard.
+  - **Knuckle:** 72 wide and flanged: 2.94 -> 1.45 mm, but 139 MPa at the corner where the flanges stop short of the
+    main bend (reliefs).
+  - **Arms (flanges on 4 mm plate):** rear arm 12.0 -> 3.5 mm, bogie 1.7 mm, front arm 2.0 mm; stress 150-250 MPa at
+    the flange-end reliefs. The moments peak at the pivots, where the flanges must stop (hubs, doublers, the front arm
+    on the same shaft), so open flanged plates do not converge.
+  - Mass 7.98 -> 9.31 kg (heads +580 g, knuckles +370 g, arms and pads +300 g); knee actuator at 3 g 202 N (1.01 x
+    rating). Build checks pass (315 poses, fasteners) except two flats (relief within 12 mm of a bend).
+  - Owner decision needed on the arm and knuckle concept before going on.
 - Recommended model: opus-5-5 high
 - Token estimate: about 400k (approximate)
-- Status: todo
-- Model used: —
+- Status: in-progress (blocked on the owner)
+- Model used: opus-5-5 medium (run 1)
 
 ### CP-M4: 2D topology study
 - Goal: a density map per plate telling where to cut.
