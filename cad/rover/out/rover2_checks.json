@@ -452,7 +452,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 0.842,
+   "value": 0.947,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -775,155 +775,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 81.5,
+   "force_max_n": 89.1,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.45,
-   "per_side_weight_n": 44.8,
+   "margin": 2.24,
+   "per_side_weight_n": 49.0,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     49.1
+     53.7
     ],
     [
      -19.8,
      164.6,
      26.3,
-     49.7
+     54.3
     ],
     [
      -17.8,
      162.4,
      23.8,
-     50.2
+     54.9
     ],
     [
      -15.8,
      160.1,
      21.2,
-     50.8
+     55.5
     ],
     [
      -13.8,
      157.9,
      18.6,
-     51.4
+     56.2
     ],
     [
      -11.8,
      155.6,
      16.0,
-     52.0
+     56.9
     ],
     [
      -9.8,
      153.3,
      13.4,
-     52.7
+     57.6
     ],
     [
      -7.8,
      151.1,
      10.7,
-     53.4
+     58.4
     ],
     [
      -5.8,
      148.8,
      8.0,
-     54.2
+     59.3
     ],
     [
      -3.8,
      146.6,
      5.3,
-     55.1
+     60.2
     ],
     [
      -1.8,
      144.3,
      2.5,
-     56.0
+     61.2
     ],
     [
      0.2,
      142.1,
      -0.3,
-     57.0
+     62.4
     ],
     [
      2.2,
      139.9,
      -3.1,
-     58.1
+     63.6
     ],
     [
      4.2,
      137.8,
      -5.9,
-     59.4
+     64.9
     ],
     [
      6.2,
      135.7,
      -8.8,
-     60.7
+     66.4
     ],
     [
      8.2,
      133.6,
      -11.6,
-     62.2
+     68.0
     ],
     [
      10.2,
      131.5,
      -14.5,
-     63.8
+     69.8
     ],
     [
      12.2,
      129.5,
      -17.4,
-     65.6
+     71.7
     ],
     [
      14.2,
      127.5,
      -20.4,
-     67.7
+     74.0
     ],
     [
      16.2,
      125.6,
      -23.3,
-     70.0
+     76.5
     ],
     [
      18.2,
      123.7,
      -26.3,
-     72.5
+     79.3
     ],
     [
      20.2,
      121.9,
      -29.2,
-     75.5
+     82.5
     ],
     [
      22.2,
      120.2,
      -32.2,
-     78.9
+     86.2
     ],
     [
      23.6,
      119.0,
      -34.3,
-     81.5
+     89.1
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -5908,6 +5908,550 @@
     "side": "L+Rt"
    },
    {
+    "joint": "J16",
+    "group": "rocker",
+    "what": "rocker tube joint",
+    "item": "ISO 7380-1 M4 x 35",
+    "stack_mm": 27.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "rocker_sw_a",
+     "rocker_tube",
+     "rocker",
+     "rocker_root"
+    ],
+    "head_p": [
+     -71.11,
+     108.0,
+     179.94
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "rocker",
+    "what": "rocker tube joint",
+    "item": "ISO 7380-1 M4 x 35",
+    "stack_mm": 27.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "rocker_sw_a",
+     "rocker_tube",
+     "rocker",
+     "rocker_root"
+    ],
+    "head_p": [
+     -89.07,
+     108.0,
+     178.67
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "rocker",
+    "what": "rocker tube joint",
+    "item": "ISO 7380-1 M4 x 35",
+    "stack_mm": 23.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "rocker_sw_b",
+     "rocker_tube",
+     "rocker"
+    ],
+    "head_p": [
+     -184.83,
+     112.0,
+     171.88
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "rocker",
+    "what": "rocker tube joint",
+    "item": "ISO 7380-1 M4 x 35",
+    "stack_mm": 23.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "rocker_sw_b",
+     "rocker_tube",
+     "rocker"
+    ],
+    "head_p": [
+     -186.24,
+     112.0,
+     191.83
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "front",
+    "what": "front_arm tube joint (countersunk)",
+    "item": "ISO 10642 M4 x 35",
+    "stack_mm": 27.0,
+    "end": "nut",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "front_sw_a",
+     "front_arm_tube",
+     "front_arm",
+     "front_doubler"
+    ],
+    "head_p": [
+     38.38,
+     104.0,
+     164.92
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 4032 M4",
+    "washers": 1,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "front",
+    "what": "front_arm tube joint (countersunk)",
+    "item": "ISO 10642 M4 x 35",
+    "stack_mm": 27.0,
+    "end": "nut",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "front_sw_a",
+     "front_arm_tube",
+     "front_arm",
+     "front_doubler"
+    ],
+    "head_p": [
+     53.69,
+     104.0,
+     170.46
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 4032 M4",
+    "washers": 1,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "front",
+    "what": "front_arm tube joint (countersunk)",
+    "item": "ISO 10642 M4 x 30",
+    "stack_mm": 23.0,
+    "end": "nut",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "front_sw_b",
+     "front_arm_tube",
+     "front_arm"
+    ],
+    "head_p": [
+     87.77,
+     104.0,
+     144.35
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 4032 M4",
+    "washers": 1,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "front",
+    "what": "front_arm tube joint (countersunk)",
+    "item": "ISO 10642 M4 x 30",
+    "stack_mm": 23.0,
+    "end": "nut",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "front_sw_b",
+     "front_arm_tube",
+     "front_arm"
+    ],
+    "head_p": [
+     102.15,
+     104.0,
+     150.27
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 4032 M4",
+    "washers": 1,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "bogie",
+    "what": "bogie_m tube joint",
+    "item": "ISO 7380-1 M4 x 40",
+    "stack_mm": 28.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "bogie_sw_ma",
+     "bogie_tube_m",
+     "bogie"
+    ],
+    "head_p": [
+     78.78,
+     155.0,
+     143.95
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "bogie",
+    "what": "bogie_m tube joint",
+    "item": "ISO 7380-1 M4 x 40",
+    "stack_mm": 28.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "bogie_sw_ma",
+     "bogie_tube_m",
+     "bogie"
+    ],
+    "head_p": [
+     83.14,
+     155.0,
+     163.47
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "bogie",
+    "what": "bogie_m tube joint",
+    "item": "ISO 7380-1 M4 x 40",
+    "stack_mm": 28.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "bogie_sw_mb",
+     "bogie_tube_m",
+     "bogie"
+    ],
+    "head_p": [
+     43.65,
+     155.0,
+     151.79
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "bogie",
+    "what": "bogie_m tube joint",
+    "item": "ISO 7380-1 M4 x 40",
+    "stack_mm": 28.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "bogie_sw_mb",
+     "bogie_tube_m",
+     "bogie"
+    ],
+    "head_p": [
+     48.0,
+     155.0,
+     171.31
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "bogie",
+    "what": "bogie_f tube joint",
+    "item": "ISO 7380-1 M4 x 40",
+    "stack_mm": 28.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "bogie_sw_fa",
+     "bogie_tube_f",
+     "bogie"
+    ],
+    "head_p": [
+     161.22,
+     155.0,
+     143.95
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "bogie",
+    "what": "bogie_f tube joint",
+    "item": "ISO 7380-1 M4 x 40",
+    "stack_mm": 28.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "bogie_sw_fa",
+     "bogie_tube_f",
+     "bogie"
+    ],
+    "head_p": [
+     156.86,
+     155.0,
+     163.47
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "bogie",
+    "what": "bogie_f tube joint",
+    "item": "ISO 7380-1 M4 x 40",
+    "stack_mm": 28.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "bogie_sw_fb",
+     "bogie_tube_f",
+     "bogie"
+    ],
+    "head_p": [
+     196.35,
+     155.0,
+     151.79
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "bogie",
+    "what": "bogie_f tube joint",
+    "item": "ISO 7380-1 M4 x 40",
+    "stack_mm": 28.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "bogie_sw_fb",
+     "bogie_tube_f",
+     "bogie"
+    ],
+    "head_p": [
+     192.0,
+     155.0,
+     171.31
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "rocker",
+    "what": "rear arm root doubler",
+    "item": "ISO 7380-1 M4 x 20",
+    "stack_mm": 12.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "rocker_root",
+     "rocker",
+     "rocker_doubler"
+    ],
+    "head_p": [
+     -45.04,
+     108.0,
+     179.78
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J16",
+    "group": "rocker",
+    "what": "rear arm root doubler",
+    "item": "ISO 7380-1 M4 x 20",
+    "stack_mm": 12.0,
+    "end": "nyloc",
+    "engagement_mm": null,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "rocker_root",
+     "rocker",
+     "rocker_doubler"
+    ],
+    "head_p": [
+     -55.01,
+     108.0,
+     179.07
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "nut": "ISO 10511 M4",
+    "washers": 2,
+    "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
     "joint": "J01",
     "group": "L",
     "what": "dowel (round)",
@@ -6563,12 +7107,12 @@
    }
   ],
   "clashes": [],
-  "drawn": 190
+  "drawn": 208
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 0.842,
-  "rate_linear_ns_m": 2749.0,
+  "rate_nms_rad": 0.947,
+  "rate_linear_ns_m": 3092.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -6581,7 +7125,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 8879.1,
+  "cad_g": 9732.1,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -6596,11 +7140,19 @@
    "bearing_rocker_a": 8.0,
    "bearing_rocker_b": 8.0,
    "bec": 30.0,
-   "bogie": 320.9,
+   "bogie": 318.2,
    "bogie_bolt": 46.6,
    "bogie_doubler": 23.8,
    "bogie_nut": 7.1,
    "bogie_sleeve": 12.6,
+   "bogie_sw_fa": 16.6,
+   "bogie_sw_fb": 16.6,
+   "bogie_sw_ma": 16.6,
+   "bogie_sw_mb": 16.6,
+   "bogie_tsp_f": 7.8,
+   "bogie_tsp_m": 7.8,
+   "bogie_tube_f": 66.4,
+   "bogie_tube_m": 66.4,
    "brain": 150.0,
    "control_pack": 130.0,
    "damper": 60.0,
@@ -6627,6 +7179,7 @@
    "fast_bogie_J10": 7.4,
    "fast_bogie_J13": 22.5,
    "fast_bogie_J15": 0.6,
+   "fast_bogie_J16": 89.2,
    "fast_dowel_J01": 3.1,
    "fast_dowel_J03": 0.9,
    "fast_dowel_J04": 0.9,
@@ -6636,6 +7189,7 @@
    "fast_front_J04": 3.4,
    "fast_front_J14": 0.6,
    "fast_front_J15": 0.6,
+   "fast_front_J16": 31.5,
    "fast_kn_F_J10": 7.4,
    "fast_kn_R_J10": 7.4,
    "fast_rocker_J03": 3.4,
@@ -6643,8 +7197,13 @@
    "fast_rocker_J08": 5.7,
    "fast_rocker_J13": 22.5,
    "fast_rocker_J14": 0.6,
-   "front_arm": 161.2,
-   "front_doubler": 22.0,
+   "fast_rocker_J16": 59.3,
+   "front_arm": 159.8,
+   "front_arm_tsp": 5.4,
+   "front_arm_tube": 84.6,
+   "front_doubler": 75.9,
+   "front_sw_a": 21.8,
+   "front_sw_b": 20.0,
    "hatch_posts": 4.0,
    "head": 1099.2,
    "head_doubler": 172.3,
@@ -6667,16 +7226,21 @@
    "pin_knee_front": 6.4,
    "pin_knee_rear": 8.6,
    "pin_tray": 0.3,
-   "rocker": 333.7,
+   "rocker": 331.6,
    "rocker_block": 130.5,
-   "rocker_doubler": 22.0,
+   "rocker_doubler": 72.6,
+   "rocker_root": 60.8,
    "rocker_shaft": 34.7,
+   "rocker_sw_a": 13.8,
+   "rocker_sw_b": 13.1,
+   "rocker_tsp": 5.4,
+   "rocker_tube": 143.2,
    "sensor_cap_bogie": 24.0,
    "sensor_cap_diff": 12.0,
    "servo": 220.0,
    "servo_plate": 128.6,
    "spacer_kingpin": 2.4,
-   "spacer_knee_rear": 13.0,
+   "spacer_knee_rear": 5.1,
    "spacer_shaft": 0.7,
    "standoffs": 20.5,
    "standoffs_brain": 2.6,
@@ -6694,19 +7258,19 @@
    "wheel": 780.0
   },
   "com_cad_mm": [
-   -3.8,
+   -1.9,
    -0.2,
-   154.0
+   155.4
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 9139.1,
-  "com_z_with_allowances_mm": 154.9,
-  "com_x_with_allowances_mm": -3.7,
-  "cp_r1_total_g": 9142.1,
-  "cp_r1_com_z_mm": 154.9
+  "total_g": 9992.1,
+  "com_z_with_allowances_mm": 156.2,
+  "com_x_with_allowances_mm": -1.8,
+  "cp_r1_total_g": 10283.8,
+  "cp_r1_com_z_mm": 156.8
  },
  "flats": {
   "rocker_L": {
@@ -6719,10 +7283,10 @@
     302.0,
     128.0
    ],
-   "mass_g": 167.0,
-   "cad_mass_g": 166.9,
+   "mass_g": 166.0,
+   "cad_mass_g": 165.8,
    "flat_vs_cad": 0.001,
-   "holes": 13,
+   "holes": 19,
    "reamed": [
     3.0,
     16.0
@@ -6742,10 +7306,10 @@
     302.0,
     128.0
    ],
-   "mass_g": 167.0,
-   "cad_mass_g": 166.9,
+   "mass_g": 166.0,
+   "cad_mass_g": 165.8,
    "flat_vs_cad": 0.001,
-   "holes": 13,
+   "holes": 19,
    "reamed": [
     3.0,
     16.0
@@ -6765,10 +7329,10 @@
     192.8,
     130.8
    ],
-   "mass_g": 80.8,
-   "cad_mass_g": 80.6,
+   "mass_g": 80.1,
+   "cad_mass_g": 79.9,
    "flat_vs_cad": 0.002,
-   "holes": 8,
+   "holes": 12,
    "reamed": [
     3.0,
     6.0,
@@ -6789,10 +7353,10 @@
     192.8,
     130.8
    ],
-   "mass_g": 80.8,
-   "cad_mass_g": 80.6,
+   "mass_g": 80.1,
+   "cad_mass_g": 79.9,
    "flat_vs_cad": 0.002,
-   "holes": 8,
+   "holes": 12,
    "reamed": [
     3.0,
     6.0,
@@ -6813,10 +7377,10 @@
     336.0,
     79.0
    ],
-   "mass_g": 160.6,
-   "cad_mass_g": 160.5,
+   "mass_g": 159.3,
+   "cad_mass_g": 159.1,
    "flat_vs_cad": 0.001,
-   "holes": 18,
+   "holes": 26,
    "reamed": [
     3.0,
     16.0
@@ -6836,10 +7400,10 @@
     336.0,
     79.0
    ],
-   "mass_g": 160.6,
-   "cad_mass_g": 160.5,
+   "mass_g": 159.3,
+   "cad_mass_g": 159.1,
    "flat_vs_cad": 0.001,
-   "holes": 18,
+   "holes": 26,
    "reamed": [
     3.0,
     16.0
@@ -6856,13 +7420,13 @@
     "rocker_doubler_L"
    ],
    "flat_mm": [
-    40.0,
-    40.0
+    84.0,
+    52.3
    ],
-   "mass_g": 11.1,
-   "cad_mass_g": 11.0,
-   "flat_vs_cad": 0.011,
-   "holes": 5,
+   "mass_g": 36.4,
+   "cad_mass_g": 36.3,
+   "flat_vs_cad": 0.004,
+   "holes": 7,
    "reamed": [
     16.0
    ],
@@ -6878,17 +7442,17 @@
     "rocker_doubler_Rt"
    ],
    "flat_mm": [
-    40.0,
-    40.0
+    84.0,
+    52.3
    ],
-   "mass_g": 11.1,
-   "cad_mass_g": 11.0,
-   "flat_vs_cad": 0.011,
-   "holes": 5,
+   "mass_g": 36.4,
+   "cad_mass_g": 36.3,
+   "flat_vs_cad": 0.004,
+   "holes": 7,
    "reamed": [
     16.0
    ],
-   "min_hole_to_edge_mm": 4.19,
+   "min_hole_to_edge_mm": 4.27,
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "ok": true
@@ -6900,17 +7464,17 @@
     "front_doubler_L"
    ],
    "flat_mm": [
-    40.0,
-    40.0
+    90.2,
+    69.7
    ],
-   "mass_g": 11.1,
-   "cad_mass_g": 11.0,
-   "flat_vs_cad": 0.011,
-   "holes": 5,
+   "mass_g": 38.1,
+   "cad_mass_g": 37.9,
+   "flat_vs_cad": 0.003,
+   "holes": 8,
    "reamed": [
     16.0
    ],
-   "min_hole_to_edge_mm": 4.18,
+   "min_hole_to_edge_mm": 4.19,
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "ok": true
@@ -6922,17 +7486,17 @@
     "front_doubler_Rt"
    ],
    "flat_mm": [
-    40.0,
-    40.0
+    90.2,
+    69.7
    ],
-   "mass_g": 11.1,
-   "cad_mass_g": 11.0,
-   "flat_vs_cad": 0.011,
-   "holes": 5,
+   "mass_g": 38.1,
+   "cad_mass_g": 37.9,
+   "flat_vs_cad": 0.003,
+   "holes": 8,
    "reamed": [
     16.0
    ],
-   "min_hole_to_edge_mm": 4.19,
+   "min_hole_to_edge_mm": 4.29,
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "ok": true

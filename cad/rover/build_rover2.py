@@ -269,6 +269,80 @@ ARM_EDGE_FL = False  # D-035: the run-1 arm edge flanges are off
 ARM_FLANGES = {}    # plate name -> [(p, q, h, s0, s1, H)] (x-z), for the laser files
 # knee actuator pin on the rear arm: on the arm's centreline (pivot to the rear head bolts) at x = a_x
 A_PT = (KL["a_x"], Z_ROCK + (ARM_BOLT_Z["R"] - Z_ROCK) * KL["a_x"] / X_AX["R"])
+
+
+# ---------------------------------------------------------------- CP-M3c (D-035): box tube arms
+# 6061-T6 rectangular tube (Assumption: 40 x 15 x 2 is a stock metric size, to be confirmed by a supplier quote;
+# 40 x 20 x 2 is common) bolted on the arm plate's face with a 4 mm 5052 sandwich plate on the tube's far face at each
+# joint, M4 bolts through all three and 7 mm spacers inside the tube. Positions (s along the arm from its pivot, w
+# across it, + up) are set by the knee lever's swing (rear arm), the damper pin and the bogie bolt's nut (front arm),
+# the sensor cap and the corner heads (bogie), and the actuator band above and the body wall inboard.
+TUBE_SPC = {"od": 7.0, "id": 4.5}
+TUBE_ARMS = {
+    "rocker": {"group": "rocker", "p": (0.0, Z_ROCK), "q": (X_AX["R"], ARM_BOLT_Z["R"]), "s": (64.5, 196.0),
+               "sec": (40.0, 15.0, 2.0), "y0": Y_ROCK + AT, "side": 1, "plate": "rocker",
+               "joints": [{"name": "rocker_sw_a", "s": (64.5, 98.0), "w": (-20.0, 0.0),
+                           "bolts": [(72.0, -10.0), (90.0, -10.0)], "head_y": Y_ROCK - AT, "extra": ("rocker_root",)},
+                          {"name": "rocker_sw_b", "s": (179.0, 195.0), "w": (-20.0, 20.0),
+                           "bolts": [(186.0, -10.0), (186.0, 10.0)], "head_y": Y_ROCK, "extra": ()}]},
+    "front_arm": {"group": "front", "p": (0.0, Z_ROCK), "q": (X_BOG, Z_BOG), "s": (40.0, 118.0), "off": -9.0,
+                  "sec": (40.0, 15.0, 2.0), "y0": Y_FRONT, "side": -1, "plate": "front_arm",
+                  "joints": [{"name": "front_sw_a", "s": (40.0, 66.0), "w": (-29.0, 11.0),
+                              "bolts": [(47.0, -13.0), (59.0, -2.0)], "head_y": None, "extra": ("front_doubler",)},
+                             {"name": "front_sw_b", "s": (94.0, 118.0), "w": (-29.0, 11.0),
+                              "bolts": [(100.5, -13.0), (111.5, -2.0)], "head_y": None, "extra": ()}]},
+}
+for _k, _c in (("m", "M"), ("f", "F")):
+    TUBE_ARMS[f"bogie_{_k}"] = {
+        "group": "bogie", "p": (X_BOG, Z_BOG), "q": (X_AX[_c], ARM_BOLT_Z[_c]), "s": (30.0, 86.0),
+        "sec": (40.0, 20.0, 2.0), "y0": Y_BOGIE + AT, "side": 1, "plate": "bogie",
+        "joints": [{"name": f"bogie_sw_{_k}a", "s": (30.0, 50.0), "w": (-20.0, 20.0),
+                    "bolts": [(40.0, -10.0), (40.0, 10.0)], "head_y": Y_BOGIE, "extra": ()},
+                   {"name": f"bogie_sw_{_k}b", "s": (66.0, 86.0), "w": (-20.0, 20.0),
+                    "bolts": [(76.0, -10.0), (76.0, 10.0)], "head_y": Y_BOGIE, "extra": ()}]}
+ROCKER_ROOT = {"s": (38.0, 98.0), "hw": 24.0, "bolts": [(46.0, -12.0), (56.0, -12.0)]}   # inboard root doubler
+ROCKER_DBL_EXT = 62.5                                         # the outboard doubler runs out to s 62.5 (tube at 64.5)
+FRONT_DBL_EXT = 66.0                                          # the front arm's outboard doubler runs out to s 66
+# inboard tail doublers under the corner heads' pads, from s0 along the arm to the pad (the pads carry the heads' loads)
+TAILS = {}   # CP-M3c run 1, iteration 3 tried inboard tail doublers under the pads (+570 g); the bolted corner
+             # head stiffens the pad instead (the FEA now fuses it with the arm)
+
+
+def tube_name(key):
+    return {"bogie_m": "bogie_tube_m", "bogie_f": "bogie_tube_f"}.get(key, f"{key}_tube")
+
+
+def ln_frame(p, q):
+    """Unit vector along p -> q and the in-plane normal pointing up (+z), x-z plane."""
+    L = math.dist(p, q)
+    d = ((q[0] - p[0]) / L, (q[1] - p[1]) / L)
+    n = (-d[1], d[0]) if d[0] >= 0 else (d[1], -d[0])
+    return d, n
+
+
+def sw_pt(p, q, s, w):
+    d, n = ln_frame(p, q)
+    return (p[0] + s * d[0] + w * n[0], p[1] + s * d[1] + w * n[1])
+
+
+def strip2d(p, q, s0, s1, w0, w1, t):
+    """A rectangle (s0..s1 along p -> q, w0..w1 across it) t thick along local w (local plate frame)."""
+    pts = [sw_pt(p, q, a, b) for a, b in ((s0, w0), (s1, w0), (s1, w1), (s0, w1))]
+    face = Part.Face(Part.makePolygon([V(u, v, 0) for u, v in pts + pts[:1]]))
+    return face.extrude(V(0, 0, t))
+
+
+def tube_bolt_holes(plate):
+    """(x, z, d) clearance holes for the tube-joint bolts through a plate (an arm plate or a sandwich plate)."""
+    out = []
+    for ta in TUBE_ARMS.values():
+        for j in ta["joints"]:
+            if plate in (ta["plate"], j["name"]) or plate in j["extra"]:
+                out += [(*sw_pt(ta["p"], ta["q"], a, b), 4.5) for a, b in j["bolts"]]
+    if plate in ("rocker", "rocker_root", "rocker_doubler"):
+        ta = TUBE_ARMS["rocker"]
+        out += [(*sw_pt(ta["p"], ta["q"], a, b), 4.5) for a, b in ROCKER_ROOT["bolts"]]
+    return out
 # bogie damper: its bogie pin 17.5 mm from the bogie pivot, square to the front arm; the front-arm pin along the arm
 _u = ((0.0 - X_BOG), (Z_ROCK - Z_BOG))
 _ul = math.hypot(*_u)
@@ -426,6 +500,7 @@ def rocker_local():
     s = bar2d(p, rear, ROCKER_HW, AT).fuse([bar2d(p, (0.0, HORN_TOP), 10.0, AT), pad])
     holes = [(0.0, Z_ROCK, BRG["D"]), (0.0, Z_LINK, M3), (A_PT[0], A_PT[1], M4)] + ph
     holes += [(0.0 + 14.0 * math.cos(a), Z_ROCK + 14.0 * math.sin(a), M3_TAP) for a in (math.radians(d) for d in (200, 270, 340))]
+    holes += tube_bolt_holes("rocker")                       # CP-M3c: the tube joints and the root doubler
     s0, s1, H = ARM_FL["rocker"]
     t0, t1, Ht = ARM_FL_TOP["rocker"]
     s = flanged("rocker", s, holes, [(p, rear, ROCKER_HW, s0, s1, H), (p, rear, ROCKER_HW, t0, t1, Ht, True)])
@@ -443,6 +518,7 @@ def front_arm_local():
     s = bar2d(p, b, HUB_R, AT).fuse([bar2d(p, K_PT, 11.0, AT), bar2d(lug_root, PA_PT, 9.0, AT)])
     holes = [(0.0, Z_ROCK, BRG["D"]), (X_BOG, Z_BOG, 6.0), (K_PT[0], K_PT[1], M4), (PA_PT[0], PA_PT[1], M4)]   # 6H7 (CP-E5a)
     holes += [(14.0 * math.cos(math.radians(a)), Z_ROCK + 14.0 * math.sin(math.radians(a)), M3_TAP) for a in FRONT_DBL_ANG]
+    holes += tube_bolt_holes("front_arm")                    # CP-M3c
     s0, s1, H = ARM_FL["front_arm"]
     s = flanged("front_arm", s, holes, [(p, b, HUB_R, s0, s1, H)])
     return flat_plate("front_arm", s, AT, "alu", 2, holes)
@@ -456,6 +532,7 @@ def bogie_local():
     s = bar2d(b, m, HUB_R, AT).fuse([bar2d(b, f, HUB_R, AT), bar2d(b, PB_PT, 9.0, AT), pm, pf])
     holes = [(X_BOG, Z_BOG, BRG["D"]), (PB_PT[0], PB_PT[1], M4)] + hm + hf
     holes += [(X_BOG + 14.0 * math.cos(a), Z_BOG + 14.0 * math.sin(a), M3_TAP) for a in (math.radians(d) for d in (30, 150, 270))]
+    holes += tube_bolt_holes("bogie")                        # CP-M3c
     s0, s1, H = ARM_FL["bogie"]
     t0, t1, Ht = ARM_FL_TOP["bogie"]
     s = flanged("bogie", s, holes, [(b, m, HUB_R, s0, s1, H), (b, f, HUB_R, s0, s1, H),
@@ -463,10 +540,17 @@ def bogie_local():
     return flat_plate("bogie", s, AT, "alu", 2, holes)
 
 
-def doubler_local(name, cx, cz, angles, qty, lug=None):
+def doubler_local(name, cx, cz, angles, qty, lug=None, ext=None):
     s = cyl((cx, cz, 0), (0, 0, 1), DOUBLER_D / 2, AT)
     holes = [(cx, cz, BRG["D"])] + [(cx + 14.0 * math.cos(math.radians(a)), cz + 14.0 * math.sin(math.radians(a)), M3)
                                      for a in angles]
+    if ext:                                                   # CP-M3c: the doubler runs out along the arm
+        key, s1, hw = ext
+        ta = TUBE_ARMS[key]
+        s = s.fuse(strip2d(ta["p"], ta["q"], 0.0, s1, -hw, hw, AT)).removeSplitter()
+        holes += tube_bolt_holes(name)
+        if key == "front_arm":                                # the damper's top pin runs through the extension
+            holes.append((PA_PT[0], PA_PT[1], M4))
     if lug:                                                   # the damper pin goes through bogie and doubler
         s = s.fuse(bar2d((cx, cz), lug, 9.0, AT)).removeSplitter()
         holes.append((lug[0], lug[1], M4))
@@ -767,6 +851,52 @@ def along(p, q, s0, s1, w_plane, w_y, yc, rod_r=None):
     return s
 
 
+def tube_parts(key):
+    """CP-M3c: one tube arm's parts (robot frame): the tube, its sandwich plates and the spacers inside it."""
+    ta = TUBE_ARMS[key]
+    p, q, (s0, s1), (D, W, t) = ta["p"], ta["q"], ta["s"], ta["sec"]
+    y0, sd = ta["y0"], ta["side"]
+    ya, yb = (y0, y0 + W) if sd > 0 else (y0 - W, y0)
+    yc = (ya + yb) / 2
+    off = ta.get("off", 0.0)
+    pt, qt = sw_pt(p, q, 0.0, off), sw_pt(p, q, math.dist(p, q), off)
+    tube = along(pt, qt, s0, s1, D, W, yc).cut(along(pt, qt, s0 - 1.0, s1 + 1.0, D - 2 * t, W - 2 * t, yc))
+    out, spc = {}, []
+    if key == "rocker":                                       # the knee pin runs through both tube walls
+        tube = tube.cut(cyl((A_PT[0], ya - 1.0, A_PT[1]), (0, 1, 0), M4 / 2, W + 2.0))
+    for j in ta["joints"]:
+        js0, js1 = j["s"]
+        w0, w1 = j["w"]
+        holes = tube_bolt_holes(j["name"])
+        loc = holes2d(strip2d(p, q, js0, js1, w0, w1, AT), holes, AT)
+        flat_plate(j["name"], loc, AT, "alu", 2, holes)
+        out[j["name"]] = to_xz(loc, yb if sd > 0 else ya - AT, AT)
+        for a, b in j["bolts"]:
+            x, z = sw_pt(p, q, a, b)
+            spc.append(cyl((x, ya + t, z), (0, 1, 0), TUBE_SPC["od"] / 2, W - 2 * t).cut(
+                cyl((x, ya + t - 1, z), (0, 1, 0), TUBE_SPC["id"] / 2, W - 2 * t + 2)))
+    nm = tube_name(key)
+    out[nm] = tube
+    out[nm.replace("_tube", "_tsp")] = Part.makeCompound(spc)
+    if key == "rocker":
+        rr = ROCKER_ROOT
+        holes = tube_bolt_holes("rocker_root")
+        loc = holes2d(strip2d(p, q, rr["s"][0], rr["s"][1], -rr["hw"], rr["hw"], AT), holes, AT)
+        flat_plate("rocker_root", loc, AT, "alu", 2, holes)
+        out["rocker_root"] = to_xz(loc, Y_ROCK - AT, AT)
+    for tn, (k, c, ts0, hw) in TAILS.items():
+        if k != key:
+            continue
+        kx = X_AX[c]
+        holes = tube_bolt_holes(tn) + [(kx + dx, z, M3) for dx in (-HEAD_BOLT_DX, HEAD_BOLT_DX) for z in HEAD_ROWS(c)]
+        loc = arm_pad(c)[0] if ts0 is None else strip2d(p, q, ts0, math.dist(p, q), -hw, hw, AT).fuse(arm_pad(c)[0])
+        loc = loc.removeSplitter()
+        loc = holes2d(loc, holes, AT)
+        flat_plate(tn, loc, AT, "alu", 2, holes)
+        out[tn] = to_xz(loc, ta["y0"] - 2 * AT, AT)
+    return out
+
+
 def actuator_parts(a, k):
     """L16 between the rear-arm pin a and the front-arm pin k (x-z, posed): body from the rear eye, rod to the front."""
     body, rod, L = BP.actuator(a, k, Y_BAND_C, ACT)
@@ -932,6 +1062,26 @@ def make_kit():
                                  zm + MOT["face_circle_d"] / 2 * math.sin(a)), (0, -1, 0), 3, KT, head="button",
                     end="steel", eng_avail=MOT["hole_depth"], washer_head=False, own=(f"knuckle_{c}", f"motor_{c}"),
                     clear_in=(f"knuckle_{c}",), what=f"motor {c} to knuckle")
+    # ---- CP-M3c: tube joints (M4, nyloc; the front arm's countersunk from the inner sandwich plate, plain nut outside)
+    for key, ta in TUBE_ARMS.items():
+        grp, tn, W = ta["group"], tube_name(key), ta["sec"][1]
+        for jn in ta["joints"]:
+            parts = (jn["name"], tn, ta["plate"]) + jn["extra"]
+            stack = 2 * AT + W + AT * len(jn["extra"])
+            for a, b in jn["bolts"]:
+                x, z = sw_pt(ta["p"], ta["q"], a, b)
+                if jn["head_y"] is None:                      # front arm: from the inner sandwich plate's face
+                    K.screw(grp, "J16", (x, ta["y0"] - W - AT, z), (0, 1, 0), 4, stack, head="csk", end="nut",
+                            own=parts, clear_in=parts, what=f"{key} tube joint (countersunk)")
+                else:
+                    K.screw(grp, "J16", (x, jn["head_y"], z), (0, 1, 0), 4, stack, head="button", end="nyloc",
+                            own=parts, clear_in=parts, what=f"{key} tube joint")
+    ta = TUBE_ARMS["rocker"]
+    for a, b in ROCKER_ROOT["bolts"]:
+        x, z = sw_pt(ta["p"], ta["q"], a, b)
+        own = ("rocker_root", "rocker", "rocker_doubler")
+        K.screw("rocker", "J16", (x, Y_ROCK - AT, z), (0, 1, 0), 4, 3 * AT, head="button", end="nyloc", own=own,
+                clear_in=own, what="rear arm root doubler")
     return K
 
 
@@ -952,17 +1102,22 @@ def left_side():
     """Groups, each a rigid set: rocker (rear arm and its corner head), front (front arm, bogie bolt), bogie (bogie,
     middle corner, front corner head), knuckles R and F. Knee and damper parts are made per pose."""
     rocker = {"rocker": to_xz(rocker_local(), Y_ROCK, AT)}
-    d = doubler_local("rocker_doubler", 0.0, Z_ROCK, (200, 270, 340), 2)
+    d = doubler_local("rocker_doubler", 0.0, Z_ROCK, (200, 270, 340), 2, ext=("rocker", ROCKER_DBL_EXT, ROCKER_ROOT["hw"]))
     rocker["rocker_doubler"] = to_xz(d, Y_ROCK + AT, AT)
     rocker["bearing_rocker_a"], rocker["bearing_rocker_b"] = bearings((0, 0, Z_ROCK), "y", Y_ROCK, 2 * AT)
     rocker["horn_ball"] = BP.ball_stud(P["rod_end"], (0, Y_LINK, Z_LINK), (0, -1, 0), Y_ROCK - Y_LINK)
     rocker["pin_knee_rear"] = pin(A_PT, Y_ROCK - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
-    rocker["spacer_knee_rear"] = pin(A_PT, Y_ROCK + AT, Y_BAND_C - ACT["w_y"] / 2 - 0.5, 4.0)
+    _yt = TUBE_ARMS["rocker"]["y0"]                           # CP-M3c: a crush spacer inside the tube, a short one
+    _W, _t = TUBE_ARMS["rocker"]["sec"][1:]                   # from the tube to the actuator's eye
+    rocker["spacer_knee_rear"] = Part.makeCompound([
+        pin(A_PT, _yt + _t, _yt + _W - _t, 3.5).cut(pin(A_PT, _yt, _yt + _W, 2.1)),
+        pin(A_PT, _yt + _W, Y_BAND_C - ACT["w_y"] / 2 - 0.5, 4.0).cut(pin(A_PT, _yt + _W - 1, Y_BAND_C, 2.1))])
+    rocker.update(tube_parts("rocker"))
     arm_r, kn_r = corner("R", Y_ROCK + AT, True)
     rocker.update({f"{k}_R": v for k, v in arm_r.items()})
 
     front = {"front_arm": to_xz(front_arm_local(), Y_FRONT, AT)}
-    fd = doubler_local("front_doubler", 0.0, Z_ROCK, FRONT_DBL_ANG, 2)
+    fd = doubler_local("front_doubler", 0.0, Z_ROCK, FRONT_DBL_ANG, 2, ext=("front_arm", FRONT_DBL_EXT, 24.0))
     front["front_doubler"] = to_xz(fd, Y_FRONT + AT, AT)
     front["bearing_front_a"], front["bearing_front_b"] = bearings((0, 0, Z_ROCK), "y", Y_FRONT, 2 * AT)
     # CP-E5: ISO 7379 8 x 40 (A2): head out by the magnet, shoulder through the bogie bearings and a sleeve onto the
@@ -973,6 +1128,7 @@ def left_side():
     front["bogie_sleeve"] = Part.makeCompound([inner_ring((X_BOG, 0, Z_BOG), "y", Y_FRONT + AT, Y_BOGIE - BRG["fl_t"]),
                                                inner_ring((X_BOG, 0, Z_BOG), "y", y_b_out, y_head)])
     front["bogie_nut"] = FS._hex((X_BOG, Y_FRONT, Z_BOG), (0, -1, 0), SB["nut_s"], SB["nut_m"])
+    front.update(tube_parts("front_arm"))
     front["pin_knee_front"] = pin(K_PT, Y_FRONT - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
     front["pin_damper_top"] = pin(PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 2.0)   # CP-E4: +1 for its e-clip
 
@@ -982,6 +1138,8 @@ def left_side():
     bogie["bearing_bogie_a"], bogie["bearing_bogie_b"] = bearings((X_BOG, 0, Z_BOG), "y", Y_BOGIE, 2 * AT)
     bogie["pin_damper_bottom"] = pin(PB_PT, Y_BAND_C - DMP["body_d"] / 2 - 1.0, Y_BOGIE + 2 * AT + 2.0)
     bogie["sensor_cap_bogie"] = bogie_sensor_cap()
+    bogie.update(tube_parts("bogie_m"))
+    bogie.update(tube_parts("bogie_f"))
     arm_m, kn_m = corner("M", Y_BOGIE + AT, False)
     bogie.update({f"{k}_M": v for k, v in arm_m.items()})
     bogie.update({f"{k}_M": v for k, v in kn_m.items()})          # middle corner locked: rides with the bogie

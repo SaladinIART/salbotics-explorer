@@ -20,6 +20,10 @@ Method (Calculated, first order, linear elastic, small deflection):
   the peak right at a rigid patch is a modelling artefact (a real bolt or bearing is not rigid). The peak is reported
   as well.
 - Rule (Owner, D-033): stress at most yield / 2, each part bends at most 1 mm.
+- CP-M3c (D-035): the tube arms are judged as bolted assemblies: the arm plate, its doublers, tubes, sandwich plates
+  and the corner head bolted on its pad (the head stiffens the pad; its own weight is then counted twice, a few
+  newtons at 3 g). A tube is bonded to the plate only at its bolts (`unbond`); the 6061 tube is judged at the 5052
+  limit (conservative).
 """
 from __future__ import annotations
 
@@ -203,18 +207,24 @@ PARTS = {
         },
     },
     "rocker": {
-        "objs": ["rocker_L", "rocker_doubler_L"], "mat": "5052-H32", "t": 4.0, "source": ("arm", "rocker"),
+        "objs": ["rocker_L", "rocker_doubler_L", "rocker_root_L", "rocker_tube_L", "rocker_sw_a_L", "rocker_sw_b_L",
+                 "rocker_tsp_L", "head_R_L"],
+        "unbond": [("rocker_tube_L", 116.0, 1)],   # CP-M3c (D-035): 40 x 15 x 2 6061-T6 tube, judged at the 5052 limit
+        "mat": "5052-H32", "t": 4.0, "source": ("arm", "rocker"),
         "support": {"holes": [_h(0, 116, 195, 16.0)], "mates": ["bearing_rocker_a_L", "bearing_rocker_b_L"]},
         "joints": {
             "head bolts": {"holes": [_h(-256, 114, 178, 3.4), _h(-224, 114, 178, 3.4), _h(-256, 114, 202, 3.4),
                                      _h(-224, 114, 202, 3.4), _h(-256, 114, 190, 3.0), _h(-224, 114, 190, 3.0)],
                            "mates": ["head_R_L"]},
-            "knee actuator pin": {"holes": [_h(-170, 114, 183, 4.2)], "mates": ["pin_knee_rear_L", "spacer_knee_rear_L"]},
+            "knee actuator pin": {"holes": [_h(-170, 114, 183, 4.2), _h(-170, 130, 183, 4.2)],
+                                  "mates": ["pin_knee_rear_L", "spacer_knee_rear_L"]},
             "differential link": {"holes": [_h(0, 114, 264, 3.2)], "mates": ["horn_ball_L"]},
         },
     },
     "front_arm": {
-        "objs": ["front_arm_L", "front_doubler_L"], "mat": "5052-H32", "t": 4.0, "source": ("arm", "front_arm"),
+        "objs": ["front_arm_L", "front_doubler_L", "front_arm_tube_L", "front_sw_a_L", "front_sw_b_L", "front_arm_tsp_L"],
+        "unbond": [("front_arm_tube_L", 123.0, -1)],
+        "mat": "5052-H32", "t": 4.0, "source": ("arm", "front_arm"),
         "support": {"holes": [_h(0, 127, 195, 16.0)]},
         "joints": {
             "bogie pivot": {"holes": [_h(120, 125, 145, 6.0)], "mates": ["bogie_bolt_L", "bogie_sleeve_L", "bogie_nut_L"]},
@@ -222,7 +232,11 @@ PARTS = {
         },
     },
     "bogie": {
-        "objs": ["bogie_L", "bogie_doubler_L"], "mat": "5052-H32", "t": 4.0, "source": ("arm", "bogie"),
+        "objs": ["bogie_L", "bogie_doubler_L", "bogie_tube_m_L", "bogie_tube_f_L", "bogie_sw_ma_L", "bogie_sw_mb_L",
+                 "bogie_sw_fa_L", "bogie_sw_fb_L", "bogie_tsp_m_L", "bogie_tsp_f_L", "head_M_L",
+                 "head_F_L"],
+        "unbond": [("bogie_tube_m_L", 159.0, 1), ("bogie_tube_f_L", 159.0, 1)],
+        "mat": "5052-H32", "t": 4.0, "source": ("arm", "bogie"),
         "support": {"holes": [_h(120, 159, 145, 16.0)], "mates": ["bearing_bogie_a_L", "bearing_bogie_b_L"]},
         "joints": {
             "corner M head bolts": {"holes": [_h(-26, 157, 174, 3.4), _h(6, 157, 174, 3.4), _h(-26, 157, 198, 3.4),
@@ -305,8 +319,32 @@ def joint_for(name, at):
 
 
 # --------------------------------------------------------------------------------------------- FreeCAD side
-def part_shape(doc, objs):
+def unbond(sh, y0, sgn, r_keep=4.5):
+    """CP-M3c: a tube lying on an arm plate is bolted to it only at its joints. Cut a 0.3 mm layer off the tube's
+    contact face (at y0, the tube on the sgn side) except a washer-sized disc around each small y-axis hole (the bolts
+    and the knee pin), so the fused model bonds the two only there."""
+    import Part
+    import FreeCAD as App
+    bb = sh.BoundBox
+    ys = y0 if sgn > 0 else y0 - 0.3
+    slab = Part.makeBox(bb.XLength + 2, 0.3, bb.ZLength + 2, App.Vector(bb.XMin - 1, ys, bb.ZMin - 1))
+    keep = []
+    for f in sh.Faces:
+        su = f.Surface
+        if isinstance(su, Part.Cylinder) and su.Radius < 3.0 and abs(abs(su.Axis.y) - 1) < 1e-6:
+            keep.append(Part.makeCylinder(r_keep, 0.3, App.Vector(su.Center.x, ys, su.Center.z), App.Vector(0, 1, 0)))
+    uniq = {}
+    for k in keep:
+        c = k.BoundBox.Center
+        uniq[(round(c.x, 1), round(c.z, 1))] = k
+    if uniq:
+        slab = slab.cut(Part.makeCompound(list(uniq.values())))
+    return sh.cut(slab), len(uniq)
+
+
+def part_shape(doc, objs, unbonds=()):
     import Part  # noqa: F401
+    ub = {n: (y0, sg) for n, y0, sg in unbonds}
     shapes = []
     for n in objs:
         o = doc.getObject(n) or (doc.getObjectsByLabel(n) or [None])[0]
@@ -319,6 +357,8 @@ def part_shape(doc, objs):
             if not sh.isValid() or abs(sh.Volume / v0 - 1) > 1e-4:
                 raise RuntimeError(f"{n}: invalid solid that healing cannot repair")
             HEALED.add(n)
+        if n in ub:
+            sh, _nk = unbond(sh, *ub[n])
         shapes.append(sh)
     s = shapes[0]
     for t in shapes[1:]:
@@ -596,7 +636,7 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
     mat = L["materials"][spec["mat"]]
     size = size or MESH[spec.get("size_key", "size_mm")][0]
     tag = tag or name
-    shape = part_shape(doc, spec["objs"])
+    shape = part_shape(doc, spec["objs"], spec.get("unbond", ()))
     cyl = cylinders(shape)
     coarse = spec.get("size_key") == "body_size_mm" and size == MESH["body_size_mm"][0]
     X, T = mesh(shape, tag, size, *((2.0, 0) if coarse else ()))

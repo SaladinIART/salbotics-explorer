@@ -289,6 +289,56 @@
 "kind": "Pin, bolt, ball joint",
 "joint": null
 },
+"rocker_sw_a_L": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_sw_a_Rt": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_sw_b_L": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_sw_b_Rt": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_tube_L": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_tube_Rt": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_tsp_L": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_tsp_Rt": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_root_L": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
+"rocker_root_Rt": {
+"stage": 3,
+"kind": "Rear arm",
+"joint": null
+},
 "head_R_L": {
 "stage": 6,
 "kind": "Corner head",
@@ -419,6 +469,16 @@
 "kind": "Fasteners",
 "joint": null
 },
+"fast_rocker_J16_L": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_rocker_J16_Rt": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
 "front_arm_L": {
 "stage": 4,
 "kind": "Front arm",
@@ -489,6 +549,46 @@
 "kind": "Bogie",
 "joint": null
 },
+"front_sw_a_L": {
+"stage": 6,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"front_sw_a_Rt": {
+"stage": 6,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"front_sw_b_L": {
+"stage": 6,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"front_sw_b_Rt": {
+"stage": 6,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"front_arm_tube_L": {
+"stage": 4,
+"kind": "Front arm",
+"joint": null
+},
+"front_arm_tube_Rt": {
+"stage": 4,
+"kind": "Front arm",
+"joint": null
+},
+"front_arm_tsp_L": {
+"stage": 4,
+"kind": "Front arm",
+"joint": null
+},
+"front_arm_tsp_Rt": {
+"stage": 4,
+"kind": "Front arm",
+"joint": null
+},
 "pin_knee_front_L": {
 "stage": 4,
 "kind": "Pin, bolt, ball joint",
@@ -535,6 +635,16 @@
 "joint": null
 },
 "fast_front_J15_Rt": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_front_J16_L": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_front_J16_Rt": {
 "stage": 6,
 "kind": "Fasteners",
 "joint": null
@@ -597,6 +707,86 @@
 "sensor_cap_bogie_Rt": {
 "stage": 5,
 "kind": "Angle sensor cap",
+"joint": null
+},
+"bogie_sw_ma_L": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_sw_ma_Rt": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_sw_mb_L": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_sw_mb_Rt": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_tube_m_L": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_tube_m_Rt": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_tsp_m_L": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_tsp_m_Rt": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_sw_fa_L": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_sw_fa_Rt": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_sw_fb_L": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_sw_fb_Rt": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_tube_f_L": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_tube_f_Rt": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_tsp_f_L": {
+"stage": 5,
+"kind": "Bogie",
+"joint": null
+},
+"bogie_tsp_f_Rt": {
+"stage": 5,
+"kind": "Bogie",
 "joint": null
 },
 "head_M_L": {
@@ -865,6 +1055,16 @@
 "joint": null
 },
 "fast_bogie_J10_Rt": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J16_L": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_bogie_J16_Rt": {
 "stage": 6,
 "kind": "Fasteners",
 "joint": null

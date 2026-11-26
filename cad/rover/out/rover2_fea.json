@@ -3,18 +3,28 @@
   "bogie": {
    "objects": [
     "bogie_L",
-    "bogie_doubler_L"
+    "bogie_doubler_L",
+    "bogie_tube_m_L",
+    "bogie_tube_f_L",
+    "bogie_sw_ma_L",
+    "bogie_sw_mb_L",
+    "bogie_sw_fa_L",
+    "bogie_sw_fb_L",
+    "bogie_tsp_m_L",
+    "bogie_tsp_f_L",
+    "head_M_L",
+    "head_F_L"
    ],
    "material": "5052-H32",
    "allowable_mpa": 96.5,
    "plate_t_mm": 4.0,
    "mesh": {
     "size_mm": 3.0,
-    "nodes": 88472,
-    "elements": 48419,
+    "nodes": 194955,
+    "elements": 104970,
     "unit_solves": 15
    },
-   "fe_mass_g": 205.9,
+   "fe_mass_g": 600.9,
    "support": {
     "holes": [
      [
@@ -32,1317 +42,1317 @@
     ]
    },
    "n_cases": 52,
-   "worst_case": "20 deg side slope, front-left up 100 mm / left / masses at the body",
-   "vm_away_max_mpa": 187.0,
-   "vm_peak_max_mpa": 187.0,
-   "u_max_mm": 1.704,
-   "stress_margin": 0.52,
-   "deflection_margin": 0.59,
-   "low_stress_volume_share": 0.666,
+   "worst_case": "both front wheels on the 150 mm kerb / left / masses at the body",
+   "vm_away_max_mpa": 64.0,
+   "vm_peak_max_mpa": 111.6,
+   "u_max_mm": 1.801,
+   "stress_margin": 1.51,
+   "deflection_margin": 0.56,
+   "low_stress_volume_share": 0.951,
    "ok": false,
    "notes": [
-    "126 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not"
+    "3475 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not"
    ],
-   "run_s": 445.6,
+   "run_s": 911.8,
    "cases": {
     "flat / left / masses where they are": {
-     "vm_away_mpa": 51.8,
-     "vm_peak_mpa": 51.8,
-     "u_max_mm": 0.455,
+     "vm_away_mpa": 20.5,
+     "vm_peak_mpa": 40.5,
+     "u_max_mm": 0.5,
      "applied_n": [
       0.0,
       0.0,
-      36.09
+      43.65
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.014,
-      -0.451,
-      0.057
+      -0.097,
+      -0.154,
+      0.466
      ]
     },
     "flat / right / masses where they are": {
-     "vm_away_mpa": 51.8,
-     "vm_peak_mpa": 51.8,
-     "u_max_mm": 0.455,
+     "vm_away_mpa": 20.5,
+     "vm_peak_mpa": 40.5,
+     "u_max_mm": 0.5,
      "applied_n": [
       0.0,
       0.0,
-      36.09
+      43.65
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.014,
-      -0.451,
-      0.057
+      -0.097,
+      -0.154,
+      0.466
      ]
     },
     "front-left on a 150 mm block / left / masses where they are": {
-     "vm_away_mpa": 105.7,
-     "vm_peak_mpa": 105.7,
-     "u_max_mm": 1.117,
+     "vm_away_mpa": 44.4,
+     "vm_peak_mpa": 73.2,
+     "u_max_mm": 1.171,
      "applied_n": [
-      19.23,
+      23.47,
       0.0,
-      27.22
+      33.24
      ],
      "vm_away_at_mm": [
-      97.3,
+      29.4,
       155.0,
-      138.5
+      185.7
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -48.5,
+      272.0,
+      155.3
      ],
      "u_max_vector_mm": [
-      0.026,
-      1.116,
-      0.029
+      0.781,
+      0.741,
+      0.462
      ]
     },
     "front-left on a 150 mm block / right / masses where they are": {
-     "vm_away_mpa": 52.0,
-     "vm_peak_mpa": 52.0,
-     "u_max_mm": 0.456,
+     "vm_away_mpa": 20.6,
+     "vm_peak_mpa": 40.6,
+     "u_max_mm": 0.502,
      "applied_n": [
       0.0,
       0.0,
-      36.21
+      43.77
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.014,
-      -0.452,
-      0.057
+      -0.098,
+      -0.154,
+      0.467
      ]
     },
     "both front wheels on the 150 mm kerb / left / masses where they are": {
-     "vm_away_mpa": 106.1,
-     "vm_peak_mpa": 106.1,
-     "u_max_mm": 1.12,
+     "vm_away_mpa": 44.5,
+     "vm_peak_mpa": 73.4,
+     "u_max_mm": 1.175,
      "applied_n": [
-      19.33,
+      23.56,
       0.0,
-      27.37
+      33.36
      ],
      "vm_away_at_mm": [
-      97.3,
+      29.4,
       155.0,
-      138.5
+      185.7
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -48.5,
+      272.0,
+      155.3
      ],
      "u_max_vector_mm": [
-      0.026,
-      1.119,
-      0.03
+      0.783,
+      0.743,
+      0.463
      ]
     },
     "both front wheels on the 150 mm kerb / right / masses where they are": {
-     "vm_away_mpa": 106.1,
-     "vm_peak_mpa": 106.1,
-     "u_max_mm": 1.12,
+     "vm_away_mpa": 44.5,
+     "vm_peak_mpa": 73.4,
+     "u_max_mm": 1.175,
      "applied_n": [
-      19.33,
+      23.56,
       0.0,
-      27.37
+      33.36
      ],
      "vm_away_at_mm": [
-      97.3,
+      29.4,
       155.0,
-      138.5
+      185.7
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -48.5,
+      272.0,
+      155.3
      ],
      "u_max_vector_mm": [
-      0.026,
-      1.119,
-      0.03
+      0.783,
+      0.743,
+      0.463
      ]
     },
     "front and middle wheels on the kerb, rear below / left / masses where they are": {
-     "vm_away_mpa": 43.3,
-     "vm_peak_mpa": 43.3,
-     "u_max_mm": 0.38,
+     "vm_away_mpa": 17.2,
+     "vm_peak_mpa": 33.8,
+     "u_max_mm": 0.418,
      "applied_n": [
       0.0,
       0.0,
-      28.23
+      35.13
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.011,
-      -0.377,
-      0.047
+      -0.082,
+      -0.129,
+      0.39
      ]
     },
     "front and middle wheels on the kerb, rear below / right / masses where they are": {
-     "vm_away_mpa": 43.3,
-     "vm_peak_mpa": 43.3,
-     "u_max_mm": 0.38,
+     "vm_away_mpa": 17.2,
+     "vm_peak_mpa": 33.8,
+     "u_max_mm": 0.418,
      "applied_n": [
       0.0,
       0.0,
-      28.23
+      35.13
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.011,
-      -0.377,
-      0.047
+      -0.082,
+      -0.129,
+      0.39
      ]
     },
     "rear-left on a 150 mm block / left / masses where they are": {
-     "vm_away_mpa": 62.6,
-     "vm_peak_mpa": 62.6,
-     "u_max_mm": 0.548,
+     "vm_away_mpa": 24.8,
+     "vm_peak_mpa": 48.9,
+     "u_max_mm": 0.603,
      "applied_n": [
       0.0,
       0.0,
-      45.99
+      54.33
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.017,
-      -0.544,
-      0.07
+      -0.117,
+      -0.186,
+      0.562
      ]
     },
     "rear-left on a 150 mm block / right / masses where they are": {
-     "vm_away_mpa": 46.9,
-     "vm_peak_mpa": 46.9,
-     "u_max_mm": 0.412,
+     "vm_away_mpa": 18.6,
+     "vm_peak_mpa": 36.8,
+     "u_max_mm": 0.455,
      "applied_n": [
       0.0,
       0.0,
-      31.59
+      38.91
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.012,
-      -0.409,
-      0.052
+      -0.089,
+      -0.14,
+      0.423
      ]
     },
     "middle-left over a 100 mm ditch / left / masses where they are": {
-     "vm_away_mpa": 86.2,
-     "vm_peak_mpa": 86.2,
-     "u_max_mm": 0.679,
+     "vm_away_mpa": 31.5,
+     "vm_peak_mpa": 53.6,
+     "u_max_mm": 0.776,
      "applied_n": [
-      14.67,
+      17.65,
       0.0,
-      35.19
+      42.37
      ],
      "vm_away_at_mm": [
-      97.3,
+      28.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -46.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.017,
-      0.677,
-      0.049
+      0.399,
+      0.388,
+      0.541
      ]
     },
     "middle-left over a 100 mm ditch / right / masses where they are": {
-     "vm_away_mpa": 51.9,
-     "vm_peak_mpa": 51.9,
-     "u_max_mm": 0.455,
+     "vm_away_mpa": 20.6,
+     "vm_peak_mpa": 40.6,
+     "u_max_mm": 0.501,
      "applied_n": [
       0.0,
       0.0,
-      36.15
+      43.71
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.014,
-      -0.452,
-      0.057
+      -0.098,
+      -0.154,
+      0.467
      ]
     },
     "both front wheels in a 100 mm ditch / left / masses where they are": {
-     "vm_away_mpa": 77.8,
-     "vm_peak_mpa": 77.8,
-     "u_max_mm": 0.63,
+     "vm_away_mpa": 29.5,
+     "vm_peak_mpa": 56.3,
+     "u_max_mm": 0.712,
      "applied_n": [
-      -14.7,
+      -17.68,
       0.0,
-      35.27
+      42.42
      ],
      "vm_away_at_mm": [
-      142.7,
+      212.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      288.0,
-      159.0,
-      160.0
+      286.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      -0.016,
-      0.629,
-      0.043
+      -0.374,
+      0.366,
+      0.484
      ]
     },
     "both front wheels in a 100 mm ditch / right / masses where they are": {
-     "vm_away_mpa": 77.8,
-     "vm_peak_mpa": 77.8,
-     "u_max_mm": 0.63,
+     "vm_away_mpa": 29.5,
+     "vm_peak_mpa": 56.3,
+     "u_max_mm": 0.712,
      "applied_n": [
-      -14.7,
+      -17.68,
       0.0,
-      35.27
+      42.42
      ],
      "vm_away_at_mm": [
-      142.7,
+      212.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      288.0,
-      159.0,
-      160.0
+      286.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      -0.016,
-      0.629,
-      0.043
+      -0.374,
+      0.366,
+      0.484
      ]
     },
     "cross-axle: front-left up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 80.1,
-     "vm_peak_mpa": 80.1,
-     "u_max_mm": 0.633,
+     "vm_away_mpa": 29.4,
+     "vm_peak_mpa": 49.9,
+     "u_max_mm": 0.722,
      "applied_n": [
-      13.14,
+      15.98,
       0.0,
-      31.53
+      38.36
      ],
      "vm_away_at_mm": [
-      97.3,
+      28.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -46.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.016,
-      0.632,
-      0.045
+      0.372,
+      0.361,
+      0.503
      ]
     },
     "cross-axle: front-left up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 51.9,
-     "vm_peak_mpa": 51.9,
-     "u_max_mm": 0.455,
+     "vm_away_mpa": 20.6,
+     "vm_peak_mpa": 40.6,
+     "u_max_mm": 0.501,
      "applied_n": [
       0.0,
       0.0,
-      36.15
+      43.71
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.014,
-      -0.452,
-      0.057
+      -0.098,
+      -0.154,
+      0.467
      ]
     },
     "diagonal: front-left and rear-right up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 75.4,
-     "vm_peak_mpa": 75.4,
-     "u_max_mm": 0.598,
+     "vm_away_mpa": 27.9,
+     "vm_peak_mpa": 47.1,
+     "u_max_mm": 0.682,
      "applied_n": [
-      11.96,
+      14.75,
       0.0,
-      28.71
+      35.39
      ],
      "vm_away_at_mm": [
-      97.3,
+      28.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -46.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.015,
-      0.596,
-      0.042
+      0.352,
+      0.341,
+      0.474
      ]
     },
     "diagonal: front-left and rear-right up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 59.1,
-     "vm_peak_mpa": 59.1,
-     "u_max_mm": 0.518,
+     "vm_away_mpa": 23.4,
+     "vm_peak_mpa": 46.1,
+     "u_max_mm": 0.569,
      "applied_n": [
       0.0,
       0.0,
-      42.75
+      50.79
      ],
      "vm_away_at_mm": [
-      33.9,
+      48.8,
       155.0,
-      175.8
+      173.2
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.016,
-      -0.513,
-      0.065
+      -0.111,
+      -0.175,
+      0.53
      ]
     },
     "20 deg uphill / left / masses where they are": {
-     "vm_away_mpa": 76.8,
-     "vm_peak_mpa": 76.8,
-     "u_max_mm": 0.586,
+     "vm_away_mpa": 31.0,
+     "vm_peak_mpa": 51.4,
+     "u_max_mm": 0.677,
      "applied_n": [
-      9.05,
+      11.38,
       0.0,
-      24.88
+      31.24
      ],
      "vm_away_at_mm": [
-      34.2,
-      159.0,
-      174.1
+      28.0,
+      155.0,
+      186.0
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -44.5,
+      272.0,
+      152.4
      ],
      "u_max_vector_mm": [
-      0.015,
-      0.585,
-      0.031
+      0.319,
+      0.313,
+      0.509
      ]
     },
     "20 deg uphill / right / masses where they are": {
-     "vm_away_mpa": 76.8,
-     "vm_peak_mpa": 76.8,
-     "u_max_mm": 0.586,
+     "vm_away_mpa": 31.0,
+     "vm_peak_mpa": 51.4,
+     "u_max_mm": 0.677,
      "applied_n": [
-      9.05,
+      11.38,
       0.0,
-      24.88
+      31.24
      ],
      "vm_away_at_mm": [
-      34.2,
-      159.0,
-      174.1
+      28.0,
+      155.0,
+      186.0
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -44.5,
+      272.0,
+      152.4
      ],
      "u_max_vector_mm": [
-      0.015,
-      0.585,
-      0.031
+      0.319,
+      0.313,
+      0.509
      ]
     },
     "20 deg downhill / left / masses where they are": {
-     "vm_away_mpa": 96.5,
-     "vm_peak_mpa": 96.5,
-     "u_max_mm": 0.737,
+     "vm_away_mpa": 38.7,
+     "vm_peak_mpa": 69.6,
+     "u_max_mm": 0.845,
      "applied_n": [
-      -14.77,
+      -17.57,
       0.0,
-      40.6
+      48.25
      ],
      "vm_away_at_mm": [
-      205.8,
-      159.0,
-      174.1
+      212.0,
+      155.0,
+      186.0
      ],
      "u_max_at_mm": [
-      288.0,
-      159.0,
-      160.0
+      286.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      -0.018,
-      0.736,
-      0.041
+      -0.406,
+      0.403,
+      0.622
      ]
     },
     "20 deg downhill / right / masses where they are": {
-     "vm_away_mpa": 96.5,
-     "vm_peak_mpa": 96.5,
-     "u_max_mm": 0.737,
+     "vm_away_mpa": 38.7,
+     "vm_peak_mpa": 69.6,
+     "u_max_mm": 0.845,
      "applied_n": [
-      -14.77,
+      -17.57,
       0.0,
-      40.6
+      48.25
      ],
      "vm_away_at_mm": [
-      205.8,
-      159.0,
-      174.1
+      212.0,
+      155.0,
+      186.0
      ],
      "u_max_at_mm": [
-      288.0,
-      159.0,
-      160.0
+      286.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      -0.018,
-      0.736,
-      0.041
+      -0.406,
+      0.403,
+      0.622
      ]
     },
     "20 deg side slope / left / masses where they are": {
-     "vm_away_mpa": 73.2,
-     "vm_peak_mpa": 73.2,
-     "u_max_mm": 0.535,
+     "vm_away_mpa": 27.0,
+     "vm_peak_mpa": 52.8,
+     "u_max_mm": 0.641,
      "applied_n": [
       0.0,
-      5.01,
-      13.75
+      7.07,
+      19.39
      ],
      "vm_away_at_mm": [
-      34.2,
-      159.0,
-      174.1
+      48.8,
+      155.0,
+      173.2
      ],
      "u_max_at_mm": [
-      -8.5,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.009,
-      -0.533,
-      0.046
+      -0.01,
+      -0.078,
+      0.636
      ]
     },
     "20 deg side slope / right / masses where they are": {
-     "vm_away_mpa": 47.9,
-     "vm_peak_mpa": 55.9,
-     "u_max_mm": 0.416,
+     "vm_away_mpa": 15.6,
+     "vm_peak_mpa": 22.9,
+     "u_max_mm": 0.518,
      "applied_n": [
       0.0,
-      -19.65,
-      54.01
+      -22.81,
+      62.65
      ],
      "vm_away_at_mm": [
-      96.6,
-      159.0,
-      138.4
+      83.9,
+      155.0,
+      165.4
      ],
      "u_max_at_mm": [
-      -48.0,
-      155.0,
+      -50.0,
+      272.0,
       160.0
      ],
      "u_max_vector_mm": [
-      0.009,
-      -0.414,
-      0.042
+      -0.351,
+      -0.381,
+      0.011
      ]
     },
     "20 deg side slope, front-left up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 106.4,
-     "vm_peak_mpa": 106.4,
-     "u_max_mm": 0.815,
+     "vm_away_mpa": 35.8,
+     "vm_peak_mpa": 67.0,
+     "u_max_mm": 0.985,
      "applied_n": [
-      4.37,
-      4.14,
-      10.5
+      6.44,
+      6.1,
+      15.46
      ],
      "vm_away_at_mm": [
-      97.3,
+      28.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -46.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.018,
-      0.813,
-      0.05
+      0.472,
+      0.489,
+      0.713
      ]
     },
     "20 deg side slope, front-left up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 47.9,
-     "vm_peak_mpa": 55.9,
-     "u_max_mm": 0.416,
+     "vm_away_mpa": 15.6,
+     "vm_peak_mpa": 22.9,
+     "u_max_mm": 0.518,
      "applied_n": [
       0.0,
-      -19.65,
-      54.01
+      -22.79,
+      62.59
      ],
      "vm_away_at_mm": [
-      96.6,
-      159.0,
-      138.4
+      83.9,
+      155.0,
+      165.4
      ],
      "u_max_at_mm": [
-      -48.0,
-      155.0,
+      -50.0,
+      272.0,
       160.0
      ],
      "u_max_vector_mm": [
-      0.009,
-      -0.414,
-      0.042
+      -0.351,
+      -0.381,
+      0.011
      ]
     },
     "flat / left / masses at the body": {
-     "vm_away_mpa": 99.0,
-     "vm_peak_mpa": 99.0,
-     "u_max_mm": 0.865,
-     "applied_n": [
-      0.0,
-      0.0,
-      91.38
-     ],
-     "vm_away_at_mm": [
-      205.8,
-      155.0,
-      174.1
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.028,
-      -0.857,
-      0.114
-     ]
-    },
-    "flat / right / masses at the body": {
-     "vm_away_mpa": 99.0,
-     "vm_peak_mpa": 99.0,
-     "u_max_mm": 0.865,
-     "applied_n": [
-      0.0,
-      0.0,
-      91.38
-     ],
-     "vm_away_at_mm": [
-      205.8,
-      155.0,
-      174.1
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.028,
-      -0.857,
-      0.114
-     ]
-    },
-    "front-left on a 150 mm block / left / masses at the body": {
-     "vm_away_mpa": 170.2,
-     "vm_peak_mpa": 170.2,
-     "u_max_mm": 1.701,
-     "applied_n": [
-      51.13,
-      0.0,
-      72.38
-     ],
-     "vm_away_at_mm": [
-      97.3,
-      155.0,
-      138.5
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
-     ],
-     "u_max_vector_mm": [
-      0.041,
-      1.699,
-      0.077
-     ]
-    },
-    "front-left on a 150 mm block / right / masses at the body": {
-     "vm_away_mpa": 99.1,
-     "vm_peak_mpa": 99.1,
-     "u_max_mm": 0.866,
-     "applied_n": [
-      0.0,
-      0.0,
-      91.5
-     ],
-     "vm_away_at_mm": [
-      205.8,
-      155.0,
-      174.1
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.028,
-      -0.858,
-      0.114
-     ]
-    },
-    "both front wheels on the 150 mm kerb / left / masses at the body": {
-     "vm_away_mpa": 170.6,
-     "vm_peak_mpa": 170.6,
-     "u_max_mm": 1.704,
-     "applied_n": [
-      51.23,
-      0.0,
-      72.53
-     ],
-     "vm_away_at_mm": [
-      97.3,
-      155.0,
-      138.5
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
-     ],
-     "u_max_vector_mm": [
-      0.041,
-      1.702,
-      0.077
-     ]
-    },
-    "both front wheels on the 150 mm kerb / right / masses at the body": {
-     "vm_away_mpa": 170.6,
-     "vm_peak_mpa": 170.6,
-     "u_max_mm": 1.704,
-     "applied_n": [
-      51.23,
-      0.0,
-      72.53
-     ],
-     "vm_away_at_mm": [
-      97.3,
-      155.0,
-      138.5
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
-     ],
-     "u_max_vector_mm": [
-      0.041,
-      1.702,
-      0.077
-     ]
-    },
-    "front and middle wheels on the kerb, rear below / left / masses at the body": {
-     "vm_away_mpa": 90.5,
-     "vm_peak_mpa": 90.5,
-     "u_max_mm": 0.79,
-     "applied_n": [
-      0.0,
-      0.0,
-      83.52
-     ],
-     "vm_away_at_mm": [
-      205.8,
-      155.0,
-      174.1
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.026,
-      -0.783,
-      0.104
-     ]
-    },
-    "front and middle wheels on the kerb, rear below / right / masses at the body": {
-     "vm_away_mpa": 90.5,
-     "vm_peak_mpa": 90.5,
-     "u_max_mm": 0.79,
-     "applied_n": [
-      0.0,
-      0.0,
-      83.52
-     ],
-     "vm_away_at_mm": [
-      205.8,
-      155.0,
-      174.1
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.026,
-      -0.783,
-      0.104
-     ]
-    },
-    "rear-left on a 150 mm block / left / masses at the body": {
-     "vm_away_mpa": 109.7,
-     "vm_peak_mpa": 109.7,
-     "u_max_mm": 0.958,
-     "applied_n": [
-      0.0,
-      0.0,
-      101.28
-     ],
-     "vm_away_at_mm": [
-      205.8,
-      155.0,
-      174.1
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.031,
-      -0.949,
-      0.126
-     ]
-    },
-    "rear-left on a 150 mm block / right / masses at the body": {
-     "vm_away_mpa": 94.1,
-     "vm_peak_mpa": 94.1,
-     "u_max_mm": 0.822,
-     "applied_n": [
-      0.0,
-      0.0,
-      86.88
-     ],
-     "vm_away_at_mm": [
-      205.8,
-      155.0,
-      174.1
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.027,
-      -0.815,
-      0.108
-     ]
-    },
-    "middle-left over a 100 mm ditch / left / masses at the body": {
-     "vm_away_mpa": 144.2,
-     "vm_peak_mpa": 144.2,
-     "u_max_mm": 1.205,
-     "applied_n": [
-      35.93,
-      0.0,
-      86.24
-     ],
-     "vm_away_at_mm": [
-      97.3,
-      155.0,
-      138.5
-     ],
-     "u_max_at_mm": [
-      288.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      -0.015,
-      -1.201,
-      0.099
-     ]
-    },
-    "middle-left over a 100 mm ditch / right / masses at the body": {
-     "vm_away_mpa": 99.0,
-     "vm_peak_mpa": 99.0,
-     "u_max_mm": 0.865,
-     "applied_n": [
-      0.0,
-      0.0,
-      91.44
-     ],
-     "vm_away_at_mm": [
-      205.8,
-      155.0,
-      174.1
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.028,
-      -0.857,
-      0.114
-     ]
-    },
-    "both front wheels in a 100 mm ditch / left / masses at the body": {
-     "vm_away_mpa": 142.5,
-     "vm_peak_mpa": 142.5,
-     "u_max_mm": 1.215,
-     "applied_n": [
-      -35.96,
-      0.0,
-      86.32
-     ],
-     "vm_away_at_mm": [
-      142.7,
-      155.0,
-      138.5
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.014,
-      -1.211,
-      0.099
-     ]
-    },
-    "both front wheels in a 100 mm ditch / right / masses at the body": {
-     "vm_away_mpa": 142.5,
-     "vm_peak_mpa": 142.5,
-     "u_max_mm": 1.215,
-     "applied_n": [
-      -35.96,
-      0.0,
-      86.32
-     ],
-     "vm_away_at_mm": [
-      142.7,
-      155.0,
-      138.5
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.014,
-      -1.211,
-      0.099
-     ]
-    },
-    "cross-axle: front-left up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 138.1,
-     "vm_peak_mpa": 138.1,
-     "u_max_mm": 1.154,
-     "applied_n": [
-      34.41,
-      0.0,
-      82.58
-     ],
-     "vm_away_at_mm": [
-      97.3,
-      155.0,
-      138.5
-     ],
-     "u_max_at_mm": [
-      288.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      -0.014,
-      -1.15,
-      0.095
-     ]
-    },
-    "cross-axle: front-left up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 99.0,
-     "vm_peak_mpa": 99.0,
-     "u_max_mm": 0.865,
-     "applied_n": [
-      0.0,
-      0.0,
-      91.44
-     ],
-     "vm_away_at_mm": [
-      205.8,
-      155.0,
-      174.1
-     ],
-     "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      0.028,
-      -0.857,
-      0.114
-     ]
-    },
-    "diagonal: front-left and rear-right up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 133.4,
-     "vm_peak_mpa": 133.4,
-     "u_max_mm": 1.115,
-     "applied_n": [
-      33.23,
-      0.0,
-      79.76
-     ],
-     "vm_away_at_mm": [
-      97.3,
-      155.0,
-      138.5
-     ],
-     "u_max_at_mm": [
-      288.0,
-      159.0,
-      204.0
-     ],
-     "u_max_vector_mm": [
-      -0.014,
-      -1.111,
-      0.092
-     ]
-    },
-    "diagonal: front-left and rear-right up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 106.2,
-     "vm_peak_mpa": 106.2,
-     "u_max_mm": 0.928,
+     "vm_away_mpa": 40.3,
+     "vm_peak_mpa": 77.2,
+     "u_max_mm": 0.945,
      "applied_n": [
       0.0,
       0.0,
       98.04
      ],
      "vm_away_at_mm": [
-      205.8,
+      133.7,
       155.0,
-      174.1
+      168.6
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.03,
-      -0.919,
-      0.122
+      -0.184,
+      -0.29,
+      0.88
+     ]
+    },
+    "flat / right / masses at the body": {
+     "vm_away_mpa": 40.3,
+     "vm_peak_mpa": 77.2,
+     "u_max_mm": 0.945,
+     "applied_n": [
+      0.0,
+      0.0,
+      98.04
+     ],
+     "vm_away_at_mm": [
+      133.7,
+      155.0,
+      168.6
+     ],
+     "u_max_at_mm": [
+      -50.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.184,
+      -0.29,
+      0.88
+     ]
+    },
+    "front-left on a 150 mm block / left / masses at the body": {
+     "vm_away_mpa": 63.8,
+     "vm_peak_mpa": 109.1,
+     "u_max_mm": 1.797,
+     "applied_n": [
+      54.85,
+      0.0,
+      77.66
+     ],
+     "vm_away_at_mm": [
+      29.4,
+      155.0,
+      185.7
+     ],
+     "u_max_at_mm": [
+      -48.5,
+      272.0,
+      155.3
+     ],
+     "u_max_vector_mm": [
+      1.186,
+      1.125,
+      0.747
+     ]
+    },
+    "front-left on a 150 mm block / right / masses at the body": {
+     "vm_away_mpa": 40.4,
+     "vm_peak_mpa": 77.3,
+     "u_max_mm": 0.946,
+     "applied_n": [
+      0.0,
+      0.0,
+      98.16
+     ],
+     "vm_away_at_mm": [
+      133.7,
+      155.0,
+      168.6
+     ],
+     "u_max_at_mm": [
+      -50.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.184,
+      -0.291,
+      0.881
+     ]
+    },
+    "both front wheels on the 150 mm kerb / left / masses at the body": {
+     "vm_away_mpa": 64.0,
+     "vm_peak_mpa": 109.3,
+     "u_max_mm": 1.801,
+     "applied_n": [
+      54.94,
+      0.0,
+      77.78
+     ],
+     "vm_away_at_mm": [
+      29.4,
+      155.0,
+      185.7
+     ],
+     "u_max_at_mm": [
+      -48.5,
+      272.0,
+      155.3
+     ],
+     "u_max_vector_mm": [
+      1.188,
+      1.127,
+      0.748
+     ]
+    },
+    "both front wheels on the 150 mm kerb / right / masses at the body": {
+     "vm_away_mpa": 64.0,
+     "vm_peak_mpa": 109.3,
+     "u_max_mm": 1.801,
+     "applied_n": [
+      54.94,
+      0.0,
+      77.78
+     ],
+     "vm_away_at_mm": [
+      29.4,
+      155.0,
+      185.7
+     ],
+     "u_max_at_mm": [
+      -48.5,
+      272.0,
+      155.3
+     ],
+     "u_max_vector_mm": [
+      1.188,
+      1.127,
+      0.748
+     ]
+    },
+    "front and middle wheels on the kerb, rear below / left / masses at the body": {
+     "vm_away_mpa": 36.8,
+     "vm_peak_mpa": 70.5,
+     "u_max_mm": 0.863,
+     "applied_n": [
+      0.0,
+      0.0,
+      89.52
+     ],
+     "vm_away_at_mm": [
+      133.7,
+      155.0,
+      168.6
+     ],
+     "u_max_at_mm": [
+      -50.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.168,
+      -0.265,
+      0.804
+     ]
+    },
+    "front and middle wheels on the kerb, rear below / right / masses at the body": {
+     "vm_away_mpa": 36.8,
+     "vm_peak_mpa": 70.5,
+     "u_max_mm": 0.863,
+     "applied_n": [
+      0.0,
+      0.0,
+      89.52
+     ],
+     "vm_away_at_mm": [
+      133.7,
+      155.0,
+      168.6
+     ],
+     "u_max_at_mm": [
+      -50.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.168,
+      -0.265,
+      0.804
+     ]
+    },
+    "rear-left on a 150 mm block / left / masses at the body": {
+     "vm_away_mpa": 44.7,
+     "vm_peak_mpa": 85.6,
+     "u_max_mm": 1.048,
+     "applied_n": [
+      0.0,
+      0.0,
+      108.72
+     ],
+     "vm_away_at_mm": [
+      133.7,
+      155.0,
+      168.6
+     ],
+     "u_max_at_mm": [
+      -50.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.204,
+      -0.322,
+      0.976
+     ]
+    },
+    "rear-left on a 150 mm block / right / masses at the body": {
+     "vm_away_mpa": 38.4,
+     "vm_peak_mpa": 73.5,
+     "u_max_mm": 0.899,
+     "applied_n": [
+      0.0,
+      0.0,
+      93.3
+     ],
+     "vm_away_at_mm": [
+      133.7,
+      155.0,
+      168.6
+     ],
+     "u_max_at_mm": [
+      -50.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.175,
+      -0.276,
+      0.838
+     ]
+    },
+    "middle-left over a 100 mm ditch / left / masses at the body": {
+     "vm_away_mpa": 47.7,
+     "vm_peak_mpa": 86.7,
+     "u_max_mm": 1.252,
+     "applied_n": [
+      38.57,
+      0.0,
+      92.57
+     ],
+     "vm_away_at_mm": [
+      28.0,
+      155.0,
+      186.0
+     ],
+     "u_max_at_mm": [
+      -46.7,
+      272.0,
+      153.5
+     ],
+     "u_max_vector_mm": [
+      0.634,
+      0.616,
+      0.887
+     ]
+    },
+    "middle-left over a 100 mm ditch / right / masses at the body": {
+     "vm_away_mpa": 40.3,
+     "vm_peak_mpa": 77.2,
+     "u_max_mm": 0.945,
+     "applied_n": [
+      0.0,
+      0.0,
+      98.1
+     ],
+     "vm_away_at_mm": [
+      133.7,
+      155.0,
+      168.6
+     ],
+     "u_max_at_mm": [
+      -50.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.184,
+      -0.291,
+      0.881
+     ]
+    },
+    "both front wheels in a 100 mm ditch / left / masses at the body": {
+     "vm_away_mpa": 47.8,
+     "vm_peak_mpa": 98.1,
+     "u_max_mm": 1.244,
+     "applied_n": [
+      -38.59,
+      0.0,
+      92.63
+     ],
+     "vm_away_at_mm": [
+      212.0,
+      155.0,
+      186.0
+     ],
+     "u_max_at_mm": [
+      286.7,
+      272.0,
+      153.5
+     ],
+     "u_max_vector_mm": [
+      -0.639,
+      0.625,
+      0.864
+     ]
+    },
+    "both front wheels in a 100 mm ditch / right / masses at the body": {
+     "vm_away_mpa": 47.8,
+     "vm_peak_mpa": 98.1,
+     "u_max_mm": 1.244,
+     "applied_n": [
+      -38.59,
+      0.0,
+      92.63
+     ],
+     "vm_away_at_mm": [
+      212.0,
+      155.0,
+      186.0
+     ],
+     "u_max_at_mm": [
+      286.7,
+      272.0,
+      153.5
+     ],
+     "u_max_vector_mm": [
+      -0.639,
+      0.625,
+      0.864
+     ]
+    },
+    "cross-axle: front-left up 100 mm / left / masses at the body": {
+     "vm_away_mpa": 45.6,
+     "vm_peak_mpa": 83.0,
+     "u_max_mm": 1.198,
+     "applied_n": [
+      36.9,
+      0.0,
+      88.56
+     ],
+     "vm_away_at_mm": [
+      28.0,
+      155.0,
+      186.0
+     ],
+     "u_max_at_mm": [
+      -46.7,
+      272.0,
+      153.5
+     ],
+     "u_max_vector_mm": [
+      0.606,
+      0.589,
+      0.849
+     ]
+    },
+    "cross-axle: front-left up 100 mm / right / masses at the body": {
+     "vm_away_mpa": 40.3,
+     "vm_peak_mpa": 77.2,
+     "u_max_mm": 0.945,
+     "applied_n": [
+      0.0,
+      0.0,
+      98.1
+     ],
+     "vm_away_at_mm": [
+      133.7,
+      155.0,
+      168.6
+     ],
+     "u_max_at_mm": [
+      -50.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.184,
+      -0.291,
+      0.881
+     ]
+    },
+    "diagonal: front-left and rear-right up 100 mm / left / masses at the body": {
+     "vm_away_mpa": 44.1,
+     "vm_peak_mpa": 80.2,
+     "u_max_mm": 1.158,
+     "applied_n": [
+      35.67,
+      0.0,
+      85.6
+     ],
+     "vm_away_at_mm": [
+      28.0,
+      155.0,
+      186.0
+     ],
+     "u_max_at_mm": [
+      -46.7,
+      272.0,
+      153.5
+     ],
+     "u_max_vector_mm": [
+      0.586,
+      0.57,
+      0.82
+     ]
+    },
+    "diagonal: front-left and rear-right up 100 mm / right / masses at the body": {
+     "vm_away_mpa": 43.2,
+     "vm_peak_mpa": 82.8,
+     "u_max_mm": 1.014,
+     "applied_n": [
+      0.0,
+      0.0,
+      105.18
+     ],
+     "vm_away_at_mm": [
+      133.7,
+      155.0,
+      168.6
+     ],
+     "u_max_at_mm": [
+      -50.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.197,
+      -0.312,
+      0.944
      ]
     },
     "20 deg uphill / left / masses at the body": {
-     "vm_away_mpa": 132.0,
-     "vm_peak_mpa": 132.0,
-     "u_max_mm": 0.949,
+     "vm_away_mpa": 46.5,
+     "vm_peak_mpa": 80.3,
+     "u_max_mm": 1.128,
      "applied_n": [
-      27.96,
+      29.97,
       0.0,
-      76.83
+      82.35
      ],
      "vm_away_at_mm": [
-      97.3,
+      28.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -46.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.024,
-      0.945,
-      0.085
+      0.516,
+      0.508,
+      0.865
      ]
     },
     "20 deg uphill / right / masses at the body": {
-     "vm_away_mpa": 132.0,
-     "vm_peak_mpa": 132.0,
-     "u_max_mm": 0.949,
+     "vm_away_mpa": 46.5,
+     "vm_peak_mpa": 80.3,
+     "u_max_mm": 1.128,
      "applied_n": [
-      27.96,
+      29.97,
       0.0,
-      76.83
+      82.35
      ],
      "vm_away_at_mm": [
-      97.3,
+      28.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -46.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.024,
-      0.945,
-      0.085
+      0.516,
+      0.508,
+      0.865
      ]
     },
     "20 deg downhill / left / masses at the body": {
-     "vm_away_mpa": 157.0,
-     "vm_peak_mpa": 157.0,
-     "u_max_mm": 1.151,
+     "vm_away_mpa": 56.2,
+     "vm_peak_mpa": 109.9,
+     "u_max_mm": 1.348,
      "applied_n": [
-      -33.68,
+      -36.16,
       0.0,
-      92.55
+      99.36
      ],
      "vm_away_at_mm": [
-      142.7,
+      212.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      288.0,
-      159.0,
-      160.0
+      286.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      -0.029,
-      1.146,
-      0.103
+      -0.63,
+      0.625,
+      1.015
      ]
     },
     "20 deg downhill / right / masses at the body": {
-     "vm_away_mpa": 157.0,
-     "vm_peak_mpa": 157.0,
-     "u_max_mm": 1.151,
+     "vm_away_mpa": 56.2,
+     "vm_peak_mpa": 109.9,
+     "u_max_mm": 1.348,
      "applied_n": [
-      -33.68,
+      -36.16,
       0.0,
-      92.55
+      99.36
      ],
      "vm_away_at_mm": [
-      142.7,
+      212.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      288.0,
-      159.0,
-      160.0
+      286.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      -0.029,
-      1.146,
-      0.103
+      -0.63,
+      0.625,
+      1.015
      ]
     },
     "20 deg side slope / left / masses at the body": {
-     "vm_away_mpa": 125.5,
-     "vm_peak_mpa": 125.5,
-     "u_max_mm": 0.749,
+     "vm_away_mpa": 43.4,
+     "vm_peak_mpa": 80.3,
+     "u_max_mm": 1.036,
      "applied_n": [
       0.0,
-      23.92,
-      65.7
+      25.66,
+      70.5
      ],
      "vm_away_at_mm": [
-      97.3,
+      191.2,
       155.0,
-      138.5
+      173.2
      ],
      "u_max_at_mm": [
-      28.0,
-      159.0,
-      204.0
+      -46.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.023,
-      -0.745,
-      0.07
+      0.14,
+      0.218,
+      1.003
      ]
     },
     "20 deg side slope / right / masses at the body": {
-     "vm_away_mpa": 90.3,
-     "vm_peak_mpa": 90.3,
-     "u_max_mm": 1.024,
+     "vm_away_mpa": 36.2,
+     "vm_peak_mpa": 71.5,
+     "u_max_mm": 1.113,
      "applied_n": [
       0.0,
-      -38.56,
-      105.96
+      -41.4,
+      113.76
      ],
      "vm_away_at_mm": [
-      144.9,
+      133.7,
       155.0,
-      161.8
+      168.6
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.017,
-      -1.02,
-      0.087
+      -0.677,
+      -0.778,
+      0.419
      ]
     },
     "20 deg side slope, front-left up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 187.0,
-     "vm_peak_mpa": 187.0,
-     "u_max_mm": 1.499,
+     "vm_away_mpa": 54.3,
+     "vm_peak_mpa": 111.6,
+     "u_max_mm": 1.689,
      "applied_n": [
-      24.36,
-      23.05,
-      58.46
+      26.1,
+      24.7,
+      62.64
      ],
      "vm_away_at_mm": [
-      97.3,
+      28.0,
       155.0,
-      138.5
+      186.0
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      160.0
+      -48.5,
+      272.0,
+      155.3
      ],
      "u_max_vector_mm": [
-      0.033,
-      1.496,
-      0.102
+      0.941,
+      0.963,
+      1.02
      ]
     },
     "20 deg side slope, front-left up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 90.3,
-     "vm_peak_mpa": 90.3,
-     "u_max_mm": 1.024,
+     "vm_away_mpa": 36.2,
+     "vm_peak_mpa": 71.5,
+     "u_max_mm": 1.113,
      "applied_n": [
       0.0,
-      -38.56,
-      105.96
+      -41.38,
+      113.7
      ],
      "vm_away_at_mm": [
-      144.9,
+      133.7,
       155.0,
-      161.8
+      168.6
      ],
      "u_max_at_mm": [
-      -48.0,
-      159.0,
-      204.0
+      -50.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.017,
-      -1.02,
-      0.087
+      -0.677,
+      -0.777,
+      0.419
      ]
     }
    },
@@ -1351,18 +1361,24 @@
   "rocker": {
    "objects": [
     "rocker_L",
-    "rocker_doubler_L"
+    "rocker_doubler_L",
+    "rocker_root_L",
+    "rocker_tube_L",
+    "rocker_sw_a_L",
+    "rocker_sw_b_L",
+    "rocker_tsp_L",
+    "head_R_L"
    ],
    "material": "5052-H32",
    "allowable_mpa": 96.5,
    "plate_t_mm": 4.0,
    "mesh": {
     "size_mm": 3.0,
-    "nodes": 73899,
-    "elements": 39762,
+    "nodes": 151252,
+    "elements": 81923,
     "unit_solves": 21
    },
-   "fe_mass_g": 221.3,
+   "fe_mass_g": 532.8,
    "support": {
     "holes": [
      [
@@ -1381,1316 +1397,1316 @@
    },
    "n_cases": 52,
    "worst_case": "20 deg side slope / right / masses at the body",
-   "vm_away_max_mpa": 151.8,
-   "vm_peak_max_mpa": 185.9,
-   "u_max_mm": 3.541,
-   "stress_margin": 0.64,
-   "deflection_margin": 0.28,
-   "low_stress_volume_share": 0.553,
+   "vm_away_max_mpa": 69.4,
+   "vm_peak_max_mpa": 132.8,
+   "u_max_mm": 1.619,
+   "stress_margin": 1.39,
+   "deflection_margin": 0.62,
+   "low_stress_volume_share": 0.986,
    "ok": false,
    "notes": [
-    "127 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not"
+    "3575 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not"
    ],
-   "run_s": 377.1,
+   "run_s": 877.2,
    "cases": {
     "flat / left / masses where they are": {
-     "vm_away_mpa": 54.0,
-     "vm_peak_mpa": 54.0,
-     "u_max_mm": 0.907,
+     "vm_away_mpa": 16.9,
+     "vm_peak_mpa": 37.8,
+     "u_max_mm": 0.548,
      "applied_n": [
-      -59.02,
-      0.0,
-      -11.6
-     ],
-     "vm_away_at_mm": [
-      -194.3,
-      112.0,
-      194.7
-     ],
-     "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
-     ],
-     "u_max_vector_mm": [
-      -0.003,
-      -0.906,
-      0.042
-     ]
-    },
-    "flat / right / masses where they are": {
-     "vm_away_mpa": 54.0,
-     "vm_peak_mpa": 54.0,
-     "u_max_mm": 0.907,
-     "applied_n": [
-      -59.02,
-      0.0,
-      -11.6
-     ],
-     "vm_away_at_mm": [
-      -194.3,
-      112.0,
-      194.7
-     ],
-     "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
-     ],
-     "u_max_vector_mm": [
-      -0.003,
-      -0.906,
-      0.042
-     ]
-    },
-    "front-left on a 150 mm block / left / masses where they are": {
-     "vm_away_mpa": 63.2,
-     "vm_peak_mpa": 63.2,
-     "u_max_mm": 0.7,
-     "applied_n": [
-      -57.12,
-      0.0,
-      -8.28
-     ],
-     "vm_away_at_mm": [
-      -194.7,
-      116.0,
-      194.7
-     ],
-     "u_max_at_mm": [
-      -269.2,
-      116.0,
-      208.0
-     ],
-     "u_max_vector_mm": [
-      0.001,
-      -0.698,
-      0.049
-     ]
-    },
-    "front-left on a 150 mm block / right / masses where they are": {
-     "vm_away_mpa": 49.2,
-     "vm_peak_mpa": 49.2,
-     "u_max_mm": 0.865,
-     "applied_n": [
-      -52.23,
+      -71.45,
       0.0,
       -13.71
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.003,
-      -0.865,
-      0.033
+      -0.104,
+      -0.162,
+      0.513
+     ]
+    },
+    "flat / right / masses where they are": {
+     "vm_away_mpa": 16.9,
+     "vm_peak_mpa": 37.8,
+     "u_max_mm": 0.548,
+     "applied_n": [
+      -71.45,
+      0.0,
+      -13.71
+     ],
+     "vm_away_at_mm": [
+      -184.0,
+      112.0,
+      170.0
+     ],
+     "u_max_at_mm": [
+      -280.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.104,
+      -0.162,
+      0.513
+     ]
+    },
+    "front-left on a 150 mm block / left / masses where they are": {
+     "vm_away_mpa": 24.6,
+     "vm_peak_mpa": 51.1,
+     "u_max_mm": 0.616,
+     "applied_n": [
+      -68.57,
+      0.0,
+      -10.29
+     ],
+     "vm_away_at_mm": [
+      -202.0,
+      112.0,
+      204.8
+     ],
+     "u_max_at_mm": [
+      -279.6,
+      272.0,
+      157.5
+     ],
+     "u_max_vector_mm": [
+      0.09,
+      0.048,
+      0.607
+     ]
+    },
+    "front-left on a 150 mm block / right / masses where they are": {
+     "vm_away_mpa": 15.4,
+     "vm_peak_mpa": 34.4,
+     "u_max_mm": 0.497,
+     "applied_n": [
+      -64.25,
+      0.0,
+      -15.88
+     ],
+     "vm_away_at_mm": [
+      -184.0,
+      112.0,
+      170.0
+     ],
+     "u_max_at_mm": [
+      -280.0,
+      272.0,
+      172.0
+     ],
+     "u_max_vector_mm": [
+      -0.11,
+      -0.17,
+      0.454
      ]
     },
     "both front wheels on the 150 mm kerb / left / masses where they are": {
-     "vm_away_mpa": 58.5,
-     "vm_peak_mpa": 58.5,
-     "u_max_mm": 0.684,
+     "vm_away_mpa": 22.8,
+     "vm_peak_mpa": 47.4,
+     "u_max_mm": 0.557,
      "applied_n": [
-      -51.39,
+      -62.58,
       0.0,
-      -10.87
+      -12.85
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -202.0,
       112.0,
-      194.7
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.001,
-      -0.683,
-      0.04
+      0.077,
+      -0.025,
+      0.551
      ]
     },
     "both front wheels on the 150 mm kerb / right / masses where they are": {
-     "vm_away_mpa": 58.5,
-     "vm_peak_mpa": 58.5,
-     "u_max_mm": 0.684,
+     "vm_away_mpa": 22.8,
+     "vm_peak_mpa": 47.4,
+     "u_max_mm": 0.557,
      "applied_n": [
-      -51.39,
+      -62.58,
       0.0,
-      -10.87
+      -12.85
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -202.0,
       112.0,
-      194.7
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.001,
-      -0.683,
-      0.04
+      0.077,
+      -0.025,
+      0.551
      ]
     },
     "front and middle wheels on the kerb, rear below / left / masses where they are": {
-     "vm_away_mpa": 80.8,
-     "vm_peak_mpa": 80.8,
-     "u_max_mm": 0.995,
+     "vm_away_mpa": 39.0,
+     "vm_peak_mpa": 73.6,
+     "u_max_mm": 0.897,
      "applied_n": [
-      -31.13,
+      -38.98,
       0.0,
-      -1.13
+      -2.95
      ],
      "vm_away_at_mm": [
-      -193.1,
-      116.0,
-      166.0
+      -202.0,
+      112.0,
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      160.0
+      -276.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.011,
-      0.994,
-      0.049
+      0.512,
+      0.399,
+      0.618
      ]
     },
     "front and middle wheels on the kerb, rear below / right / masses where they are": {
-     "vm_away_mpa": 80.8,
-     "vm_peak_mpa": 80.8,
-     "u_max_mm": 0.995,
+     "vm_away_mpa": 39.0,
+     "vm_peak_mpa": 73.6,
+     "u_max_mm": 0.897,
      "applied_n": [
-      -31.13,
+      -38.98,
       0.0,
-      -1.13
+      -2.95
      ],
      "vm_away_at_mm": [
-      -193.1,
-      116.0,
-      166.0
+      -202.0,
+      112.0,
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      160.0
+      -276.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.011,
-      0.994,
-      0.049
+      0.512,
+      0.399,
+      0.618
      ]
     },
     "rear-left on a 150 mm block / left / masses where they are": {
-     "vm_away_mpa": 42.4,
-     "vm_peak_mpa": 42.4,
-     "u_max_mm": 1.078,
+     "vm_away_mpa": 14.3,
+     "vm_peak_mpa": 29.5,
+     "u_max_mm": 0.583,
      "applied_n": [
-      -52.51,
+      -65.44,
       0.0,
-      -19.45
+      -21.64
      ],
      "vm_away_at_mm": [
-      -195.3,
+      -186.2,
       112.0,
-      196.5
+      194.1
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.015,
-      -1.078,
-      -0.015
+      -0.35,
+      -0.363,
+      0.293
      ]
     },
     "rear-left on a 150 mm block / right / masses where they are": {
-     "vm_away_mpa": 59.6,
-     "vm_peak_mpa": 59.6,
-     "u_max_mm": 0.897,
+     "vm_away_mpa": 18.7,
+     "vm_peak_mpa": 42.2,
+     "u_max_mm": 0.621,
      "applied_n": [
-      -67.68,
+      -80.64,
       0.0,
-      -0.43
+      -2.03
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.001,
-      -0.895,
-      0.06
+      -0.078,
+      -0.124,
+      0.603
      ]
     },
     "middle-left over a 100 mm ditch / left / masses where they are": {
-     "vm_away_mpa": 45.7,
-     "vm_peak_mpa": 45.7,
-     "u_max_mm": 1.028,
+     "vm_away_mpa": 15.1,
+     "vm_peak_mpa": 33.5,
+     "u_max_mm": 0.545,
      "applied_n": [
-      -56.12,
+      -68.94,
       0.0,
-      -16.57
+      -18.68
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -185.4,
       112.0,
-      194.7
+      193.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.006,
-      -1.028,
-      0.028
+      -0.237,
+      -0.273,
+      0.408
      ]
     },
     "middle-left over a 100 mm ditch / right / masses where they are": {
-     "vm_away_mpa": 58.1,
-     "vm_peak_mpa": 58.1,
-     "u_max_mm": 0.945,
+     "vm_away_mpa": 18.2,
+     "vm_peak_mpa": 40.8,
+     "u_max_mm": 0.594,
      "applied_n": [
-      -64.86,
+      -77.71,
       0.0,
-      -8.94
+      -10.91
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.003,
-      -0.943,
-      0.049
+      -0.1,
+      -0.157,
+      0.564
      ]
     },
     "both front wheels in a 100 mm ditch / left / masses where they are": {
-     "vm_away_mpa": 49.6,
-     "vm_peak_mpa": 49.6,
-     "u_max_mm": 1.043,
+     "vm_away_mpa": 16.5,
+     "vm_peak_mpa": 36.7,
+     "u_max_mm": 0.582,
      "applied_n": [
-      -62.71,
+      -75.87,
       0.0,
-      -12.44
+      -14.47
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -185.4,
       112.0,
-      194.7
+      193.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.005,
-      -1.042,
-      0.041
+      -0.232,
+      -0.259,
+      0.467
      ]
     },
     "both front wheels in a 100 mm ditch / right / masses where they are": {
-     "vm_away_mpa": 49.6,
-     "vm_peak_mpa": 49.6,
-     "u_max_mm": 1.043,
+     "vm_away_mpa": 16.5,
+     "vm_peak_mpa": 36.7,
+     "u_max_mm": 0.582,
      "applied_n": [
-      -62.71,
+      -75.87,
       0.0,
-      -12.44
+      -14.47
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -185.4,
       112.0,
-      194.7
+      193.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.005,
-      -1.042,
-      0.041
+      -0.232,
+      -0.259,
+      0.467
      ]
     },
     "cross-axle: front-left up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 60.6,
-     "vm_peak_mpa": 60.6,
-     "u_max_mm": 0.768,
+     "vm_away_mpa": 21.7,
+     "vm_peak_mpa": 47.0,
+     "u_max_mm": 0.587,
      "applied_n": [
-      -58.22,
+      -70.02,
       0.0,
-      -9.05
+      -11.03
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -202.0,
       112.0,
-      194.7
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.0,
-      -0.767,
-      0.047
+      0.034,
+      -0.055,
+      0.584
      ]
     },
     "cross-axle: front-left up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 50.5,
-     "vm_peak_mpa": 50.5,
-     "u_max_mm": 0.876,
+     "vm_away_mpa": 15.8,
+     "vm_peak_mpa": 35.3,
+     "u_max_mm": 0.511,
      "applied_n": [
-      -54.11,
+      -66.23,
       0.0,
-      -13.22
+      -15.39
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.003,
-      -0.876,
-      0.035
+      -0.108,
+      -0.167,
+      0.47
      ]
     },
     "diagonal: front-left and rear-right up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 64.3,
-     "vm_peak_mpa": 64.3,
-     "u_max_mm": 0.744,
+     "vm_away_mpa": 23.1,
+     "vm_peak_mpa": 50.2,
+     "u_max_mm": 0.647,
      "applied_n": [
-      -63.4,
+      -75.49,
       0.0,
-      -1.62
+      -3.33
      ],
      "vm_away_at_mm": [
-      -194.7,
-      116.0,
-      194.7
+      -202.0,
+      112.0,
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.001,
-      -0.742,
-      0.06
+      0.062,
+      -0.021,
+      0.643
      ]
     },
     "diagonal: front-left and rear-right up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 41.3,
-     "vm_peak_mpa": 41.6,
-     "u_max_mm": 1.047,
+     "vm_away_mpa": 14.2,
+     "vm_peak_mpa": 29.7,
+     "u_max_mm": 0.549,
      "applied_n": [
-      -51.91,
+      -64.7,
       0.0,
-      -18.56
+      -20.78
      ],
      "vm_away_at_mm": [
-      -195.3,
+      -186.2,
       112.0,
-      196.5
+      194.1
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.013,
-      -1.046,
-      -0.02
+      -0.297,
+      -0.323,
+      0.33
      ]
     },
     "20 deg uphill / left / masses where they are": {
-     "vm_away_mpa": 81.9,
-     "vm_peak_mpa": 81.9,
-     "u_max_mm": 0.891,
+     "vm_away_mpa": 38.5,
+     "vm_peak_mpa": 73.6,
+     "u_max_mm": 0.847,
      "applied_n": [
-      -31.23,
+      -39.84,
       0.0,
-      1.72
+      0.37
      ],
      "vm_away_at_mm": [
-      -193.1,
-      116.0,
-      166.0
+      -202.0,
+      112.0,
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      160.0
+      -274.5,
+      272.0,
+      152.4
      ],
      "u_max_vector_mm": [
-      0.01,
-      0.89,
-      0.048
+      0.404,
+      0.337,
+      0.663
      ]
     },
     "20 deg uphill / right / masses where they are": {
-     "vm_away_mpa": 81.9,
-     "vm_peak_mpa": 81.9,
-     "u_max_mm": 0.891,
+     "vm_away_mpa": 38.5,
+     "vm_peak_mpa": 73.6,
+     "u_max_mm": 0.847,
      "applied_n": [
-      -31.23,
+      -39.84,
       0.0,
-      1.72
+      0.37
      ],
      "vm_away_at_mm": [
-      -193.1,
-      116.0,
-      166.0
+      -202.0,
+      112.0,
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      160.0
+      -274.5,
+      272.0,
+      152.4
      ],
      "u_max_vector_mm": [
-      0.01,
-      0.89,
-      0.048
+      0.404,
+      0.337,
+      0.663
      ]
     },
     "20 deg downhill / left / masses where they are": {
-     "vm_away_mpa": 45.0,
-     "vm_peak_mpa": 45.0,
-     "u_max_mm": 1.041,
+     "vm_away_mpa": 15.1,
+     "vm_peak_mpa": 29.6,
+     "u_max_mm": 0.579,
      "applied_n": [
-      -65.81,
+      -79.44,
       0.0,
-      -17.36
+      -19.42
      ],
      "vm_away_at_mm": [
-      -195.3,
+      -186.2,
       112.0,
-      196.5
+      194.1
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.005,
-      -1.04,
-      0.037
+      -0.306,
+      -0.332,
+      0.362
      ]
     },
     "20 deg downhill / right / masses where they are": {
-     "vm_away_mpa": 45.0,
-     "vm_peak_mpa": 45.0,
-     "u_max_mm": 1.041,
+     "vm_away_mpa": 15.1,
+     "vm_peak_mpa": 29.6,
+     "u_max_mm": 0.579,
      "applied_n": [
-      -65.81,
+      -79.44,
       0.0,
-      -17.36
+      -19.42
      ],
      "vm_away_at_mm": [
-      -195.3,
+      -186.2,
       112.0,
-      196.5
+      194.1
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.005,
-      -1.04,
-      0.037
+      -0.306,
+      -0.332,
+      0.362
      ]
     },
     "20 deg side slope / left / masses where they are": {
-     "vm_away_mpa": 63.0,
-     "vm_peak_mpa": 63.0,
-     "u_max_mm": 0.616,
+     "vm_away_mpa": 21.1,
+     "vm_peak_mpa": 46.9,
+     "u_max_mm": 0.708,
      "applied_n": [
-      -20.86,
-      0.83,
-      -4.31
+      -30.04,
+      1.93,
+      -5.82
      ],
      "vm_away_at_mm": [
-      -13.3,
-      112.0,
-      178.4
+      -71.1,
+      122.1,
+      183.4
      ],
      "u_max_at_mm": [
-      -241.0,
-      116.0,
-      154.0
+      -276.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      -0.001,
-      0.614,
-      0.057
+      0.074,
+      0.16,
+      0.686
      ]
     },
     "20 deg side slope / right / masses where they are": {
-     "vm_away_mpa": 79.8,
-     "vm_peak_mpa": 91.6,
-     "u_max_mm": 1.534,
+     "vm_away_mpa": 26.4,
+     "vm_peak_mpa": 42.5,
+     "u_max_mm": 0.839,
      "applied_n": [
-      -89.93,
-      -8.15,
-      -17.47
+      -104.26,
+      -9.8,
+      -19.96
      ],
      "vm_away_at_mm": [
-      -14.8,
+      -13.2,
       112.0,
-      178.2
+      191.5
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
+      -280.0,
+      272.0,
       160.0
      ],
      "u_max_vector_mm": [
-      0.02,
-      -1.534,
-      -0.022
+      -0.522,
+      -0.655,
+      -0.036
      ]
     },
     "20 deg side slope, front-left up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 79.6,
-     "vm_peak_mpa": 79.6,
-     "u_max_mm": 0.894,
+     "vm_away_mpa": 25.7,
+     "vm_peak_mpa": 57.9,
+     "u_max_mm": 0.875,
      "applied_n": [
-      -22.84,
-      1.79,
-      -0.73
+      -31.58,
+      2.95,
+      -2.02
      ],
      "vm_away_at_mm": [
-      -13.3,
+      -202.0,
       112.0,
-      178.4
+      204.8
      ],
      "u_max_at_mm": [
-      -243.7,
-      116.0,
-      154.3
+      -276.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      0.001,
-      0.891,
-      0.07
+      0.22,
+      0.297,
+      0.793
      ]
     },
     "20 deg side slope, front-left up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 79.7,
-     "vm_peak_mpa": 91.3,
-     "u_max_mm": 1.532,
+     "vm_away_mpa": 26.3,
+     "vm_peak_mpa": 42.4,
+     "u_max_mm": 0.836,
      "applied_n": [
-      -89.3,
-      -8.09,
-      -18.06
+      -103.52,
+      -9.72,
+      -20.51
      ],
      "vm_away_at_mm": [
-      -14.8,
+      -13.2,
       112.0,
-      178.2
+      191.5
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
+      -280.0,
+      272.0,
       160.0
      ],
      "u_max_vector_mm": [
-      0.02,
-      -1.531,
-      -0.022
+      -0.52,
+      -0.653,
+      -0.039
      ]
     },
     "flat / left / masses at the body": {
-     "vm_away_mpa": 118.5,
-     "vm_peak_mpa": 121.4,
-     "u_max_mm": 2.334,
+     "vm_away_mpa": 36.3,
+     "vm_peak_mpa": 80.8,
+     "u_max_mm": 1.184,
      "applied_n": [
-      -156.76,
+      -168.19,
       0.0,
-      -29.88
+      -32.06
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.018,
-      -2.333,
-      -0.069
+      -0.301,
+      -0.459,
+      1.049
      ]
     },
     "flat / right / masses at the body": {
-     "vm_away_mpa": 118.5,
-     "vm_peak_mpa": 121.4,
-     "u_max_mm": 2.334,
+     "vm_away_mpa": 36.3,
+     "vm_peak_mpa": 80.8,
+     "u_max_mm": 1.184,
      "applied_n": [
-      -156.76,
+      -168.19,
       0.0,
-      -29.88
+      -32.06
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.018,
-      -2.333,
-      -0.069
+      -0.301,
+      -0.459,
+      1.049
      ]
     },
     "front-left on a 150 mm block / left / masses at the body": {
-     "vm_away_mpa": 125.6,
-     "vm_peak_mpa": 125.6,
-     "u_max_mm": 1.809,
+     "vm_away_mpa": 47.0,
+     "vm_peak_mpa": 98.4,
+     "u_max_mm": 1.157,
      "applied_n": [
-      -145.06,
+      -155.64,
       0.0,
-      -28.58
+      -30.65
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -202.0,
       112.0,
-      194.7
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.006,
-      -1.807,
-      -0.073
+      0.1,
+      -0.16,
+      1.142
      ]
     },
     "front-left on a 150 mm block / right / masses at the body": {
-     "vm_away_mpa": 113.8,
-     "vm_peak_mpa": 120.3,
-     "u_max_mm": 2.293,
+     "vm_away_mpa": 34.8,
+     "vm_peak_mpa": 77.4,
+     "u_max_mm": 1.136,
      "applied_n": [
-      -149.98,
+      -160.98,
       0.0,
-      -31.33
+      -33.59
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.018,
-      -2.292,
-      -0.071
+      -0.306,
+      -0.466,
+      0.99
      ]
     },
     "both front wheels on the 150 mm kerb / left / masses at the body": {
-     "vm_away_mpa": 121.0,
-     "vm_peak_mpa": 122.0,
-     "u_max_mm": 1.795,
+     "vm_away_mpa": 45.2,
+     "vm_peak_mpa": 94.7,
+     "u_max_mm": 1.102,
      "applied_n": [
-      -139.33,
+      -149.65,
       0.0,
-      -30.07
+      -32.13
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -202.0,
       112.0,
-      194.7
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.006,
-      -1.793,
-      -0.075
+      0.079,
+      -0.179,
+      1.085
      ]
     },
     "both front wheels on the 150 mm kerb / right / masses at the body": {
-     "vm_away_mpa": 121.0,
-     "vm_peak_mpa": 122.0,
-     "u_max_mm": 1.795,
+     "vm_away_mpa": 45.2,
+     "vm_peak_mpa": 94.7,
+     "u_max_mm": 1.102,
      "applied_n": [
-      -139.33,
+      -149.65,
       0.0,
-      -30.07
+      -32.13
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -202.0,
       112.0,
-      194.7
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.006,
-      -1.793,
-      -0.075
+      0.079,
+      -0.179,
+      1.085
      ]
     },
     "front and middle wheels on the kerb, rear below / left / masses at the body": {
-     "vm_away_mpa": 141.3,
-     "vm_peak_mpa": 141.3,
-     "u_max_mm": 1.005,
+     "vm_away_mpa": 69.4,
+     "vm_peak_mpa": 132.8,
+     "u_max_mm": 1.435,
      "applied_n": [
-      -97.24,
+      -104.5,
       0.0,
-      -26.64
+      -28.42
      ],
      "vm_away_at_mm": [
-      -193.9,
+      -202.0,
       112.0,
-      196.6
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      160.0
+      -278.5,
+      272.0,
+      155.3
      ],
      "u_max_vector_mm": [
-      -0.018,
-      1.002,
-      -0.077
+      0.794,
+      0.492,
+      1.09
      ]
     },
     "front and middle wheels on the kerb, rear below / right / masses at the body": {
-     "vm_away_mpa": 141.3,
-     "vm_peak_mpa": 141.3,
-     "u_max_mm": 1.005,
+     "vm_away_mpa": 69.4,
+     "vm_peak_mpa": 132.8,
+     "u_max_mm": 1.435,
      "applied_n": [
-      -97.24,
+      -104.5,
       0.0,
-      -26.64
+      -28.42
      ],
      "vm_away_at_mm": [
-      -193.9,
+      -202.0,
       112.0,
-      196.6
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      160.0
+      -278.5,
+      272.0,
+      155.3
      ],
      "u_max_vector_mm": [
-      -0.018,
-      1.002,
-      -0.077
+      0.794,
+      0.492,
+      1.09
      ]
     },
     "rear-left on a 150 mm block / left / masses at the body": {
-     "vm_away_mpa": 113.5,
-     "vm_peak_mpa": 113.8,
-     "u_max_mm": 2.988,
+     "vm_away_mpa": 38.7,
+     "vm_peak_mpa": 85.0,
+     "u_max_mm": 1.548,
      "applied_n": [
-      -161.83,
+      -173.55,
       0.0,
-      -31.72
+      -34.06
      ],
      "vm_away_at_mm": [
-      -195.3,
+      -186.2,
       112.0,
-      196.5
+      194.1
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.037,
-      -2.988,
-      -0.053
+      -0.96,
+      -0.921,
+      0.791
      ]
     },
     "rear-left on a 150 mm block / right / masses at the body": {
-     "vm_away_mpa": 124.1,
-     "vm_peak_mpa": 124.1,
-     "u_max_mm": 2.323,
+     "vm_away_mpa": 38.2,
+     "vm_peak_mpa": 85.2,
+     "u_max_mm": 1.245,
      "applied_n": [
-      -165.42,
+      -177.38,
       0.0,
-      -20.3
+      -21.93
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.009,
-      -2.321,
-      0.08
+      -0.274,
+      -0.421,
+      1.139
      ]
     },
     "middle-left over a 100 mm ditch / left / masses at the body": {
-     "vm_away_mpa": 110.9,
-     "vm_peak_mpa": 116.0,
-     "u_max_mm": 2.645,
+     "vm_away_mpa": 35.6,
+     "vm_peak_mpa": 80.6,
+     "u_max_mm": 1.298,
      "applied_n": [
-      -160.31,
+      -172.04,
       0.0,
-      -30.51
+      -32.75
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -185.4,
       112.0,
-      194.7
+      193.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.027,
-      -2.644,
-      -0.064
+      -0.589,
+      -0.666,
+      0.946
      ]
     },
     "middle-left over a 100 mm ditch / right / masses at the body": {
-     "vm_away_mpa": 122.6,
-     "vm_peak_mpa": 122.6,
-     "u_max_mm": 2.372,
+     "vm_away_mpa": 37.7,
+     "vm_peak_mpa": 83.8,
+     "u_max_mm": 1.226,
      "applied_n": [
-      -162.61,
+      -174.45,
       0.0,
-      -27.81
+      -29.84
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.019,
-      -2.371,
-      -0.068
+      -0.296,
+      -0.454,
+      1.099
      ]
     },
     "both front wheels in a 100 mm ditch / left / masses at the body": {
-     "vm_away_mpa": 115.1,
-     "vm_peak_mpa": 117.2,
-     "u_max_mm": 2.701,
+     "vm_away_mpa": 37.0,
+     "vm_peak_mpa": 83.8,
+     "u_max_mm": 1.34,
      "applied_n": [
-      -166.84,
+      -178.9,
       0.0,
-      -28.45
+      -30.56
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -185.4,
       112.0,
-      194.7
+      193.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.028,
-      -2.7,
-      -0.062
+      -0.597,
+      -0.669,
+      0.995
      ]
     },
     "both front wheels in a 100 mm ditch / right / masses at the body": {
-     "vm_away_mpa": 115.1,
-     "vm_peak_mpa": 117.2,
-     "u_max_mm": 2.701,
+     "vm_away_mpa": 37.0,
+     "vm_peak_mpa": 83.8,
+     "u_max_mm": 1.34,
      "applied_n": [
-      -166.84,
+      -178.9,
       0.0,
-      -28.45
+      -30.56
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -185.4,
       112.0,
-      194.7
+      193.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.028,
-      -2.7,
-      -0.062
+      -0.597,
+      -0.669,
+      0.995
      ]
     },
     "cross-axle: front-left up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 123.7,
-     "vm_peak_mpa": 123.7,
-     "u_max_mm": 1.975,
+     "vm_away_mpa": 42.6,
+     "vm_peak_mpa": 92.6,
+     "u_max_mm": 1.147,
      "applied_n": [
-      -149.16,
+      -160.06,
       0.0,
-      -29.02
+      -31.08
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -202.0,
       112.0,
-      194.7
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.01,
-      -1.973,
-      -0.072
+      -0.02,
+      -0.25,
+      1.119
      ]
     },
     "cross-axle: front-left up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 115.1,
-     "vm_peak_mpa": 120.6,
-     "u_max_mm": 2.304,
+     "vm_away_mpa": 35.3,
+     "vm_peak_mpa": 78.4,
+     "u_max_mm": 1.149,
      "applied_n": [
-      -151.86,
+      -162.97,
       0.0,
-      -31.03
+      -33.28
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.0,
       112.0,
-      194.7
+      170.0
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.018,
-      -2.303,
-      -0.071
+      -0.304,
+      -0.464,
+      1.006
      ]
     },
     "diagonal: front-left and rear-right up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 127.4,
-     "vm_peak_mpa": 127.4,
-     "u_max_mm": 1.949,
+     "vm_away_mpa": 44.0,
+     "vm_peak_mpa": 95.8,
+     "u_max_mm": 1.198,
      "applied_n": [
-      -154.35,
+      -165.52,
       0.0,
-      -23.25
+      -24.99
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -202.0,
       112.0,
-      194.7
+      204.8
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.003,
-      -1.948,
-      0.079
+      0.008,
+      -0.217,
+      1.179
      ]
     },
     "diagonal: front-left and rear-right up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 106.7,
-     "vm_peak_mpa": 112.2,
-     "u_max_mm": 2.828,
+     "vm_away_mpa": 36.5,
+     "vm_peak_mpa": 79.6,
+     "u_max_mm": 1.404,
      "applied_n": [
-      -159.35,
+      -170.97,
       0.0,
-      -32.48
+      -34.84
      ],
      "vm_away_at_mm": [
-      -195.3,
+      -186.2,
       112.0,
-      196.5
+      194.1
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.032,
-      -2.827,
-      -0.061
+      -0.777,
+      -0.803,
+      0.85
      ]
     },
     "20 deg uphill / left / masses at the body": {
-     "vm_away_mpa": 139.8,
-     "vm_peak_mpa": 139.8,
-     "u_max_mm": 1.191,
+     "vm_away_mpa": 66.1,
+     "vm_peak_mpa": 128.7,
+     "u_max_mm": 1.349,
      "applied_n": [
-      -106.22,
+      -114.14,
       0.0,
-      -21.26
+      -22.61
      ],
      "vm_away_at_mm": [
-      -193.9,
+      -202.0,
       112.0,
-      196.6
+      204.8
      ],
      "u_max_at_mm": [
-      -228.3,
-      112.0,
-      208.0
+      -276.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      -0.003,
-      -1.189,
-      -0.08
+      0.579,
+      0.366,
+      1.162
      ]
     },
     "20 deg uphill / right / masses at the body": {
-     "vm_away_mpa": 139.8,
-     "vm_peak_mpa": 139.8,
-     "u_max_mm": 1.191,
+     "vm_away_mpa": 66.1,
+     "vm_peak_mpa": 128.7,
+     "u_max_mm": 1.349,
      "applied_n": [
-      -106.22,
+      -114.14,
       0.0,
-      -21.26
+      -22.61
      ],
      "vm_away_at_mm": [
-      -193.9,
+      -202.0,
       112.0,
-      196.6
+      204.8
      ],
      "u_max_at_mm": [
-      -228.3,
-      112.0,
-      208.0
+      -276.7,
+      272.0,
+      153.5
      ],
      "u_max_vector_mm": [
-      -0.003,
-      -1.189,
-      -0.08
+      0.579,
+      0.366,
+      1.162
      ]
     },
     "20 deg downhill / left / masses at the body": {
-     "vm_away_mpa": 113.7,
-     "vm_peak_mpa": 113.7,
-     "u_max_mm": 2.914,
+     "vm_away_mpa": 38.7,
+     "vm_peak_mpa": 82.6,
+     "u_max_mm": 1.499,
      "applied_n": [
-      -174.52,
+      -186.95,
       0.0,
-      -28.74
+      -30.9
      ],
      "vm_away_at_mm": [
-      -195.3,
+      -186.2,
       112.0,
-      196.5
+      194.1
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.022,
-      -2.913,
-      0.062
+      -0.864,
+      -0.863,
+      0.868
      ]
     },
     "20 deg downhill / right / masses at the body": {
-     "vm_away_mpa": 113.7,
-     "vm_peak_mpa": 113.7,
-     "u_max_mm": 2.914,
+     "vm_away_mpa": 38.7,
+     "vm_peak_mpa": 82.6,
+     "u_max_mm": 1.499,
      "applied_n": [
-      -174.52,
+      -186.95,
       0.0,
-      -28.74
+      -30.9
      ],
      "vm_away_at_mm": [
-      -195.3,
+      -186.2,
       112.0,
-      196.5
+      194.1
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      -0.022,
-      -2.913,
-      0.062
+      -0.864,
+      -0.863,
+      0.868
      ]
     },
     "20 deg side slope / left / masses at the body": {
-     "vm_away_mpa": 122.7,
-     "vm_peak_mpa": 122.7,
-     "u_max_mm": 1.164,
+     "vm_away_mpa": 42.5,
+     "vm_peak_mpa": 95.4,
+     "u_max_mm": 1.289,
      "applied_n": [
-      -112.71,
-      11.96,
-      -21.48
+      -120.94,
+      12.83,
+      -23.05
      ],
      "vm_away_at_mm": [
-      -194.3,
+      -184.8,
       112.0,
-      194.7
+      169.6
      ],
      "u_max_at_mm": [
-      -278.0,
-      116.0,
-      208.0
+      -278.5,
+      272.0,
+      155.3
      ],
      "u_max_vector_mm": [
-      0.002,
-      -1.159,
-      0.105
+      0.147,
+      0.232,
+      1.26
      ]
     },
     "20 deg side slope / right / masses at the body": {
-     "vm_away_mpa": 151.8,
-     "vm_peak_mpa": 185.9,
-     "u_max_mm": 3.541,
+     "vm_away_mpa": 50.9,
+     "vm_peak_mpa": 83.4,
+     "u_max_mm": 1.619,
      "applied_n": [
-      -181.78,
-      -19.28,
-      -34.65
+      -195.16,
+      -20.7,
+      -37.2
      ],
      "vm_away_at_mm": [
-      -14.8,
+      -13.2,
       112.0,
-      178.2
+      191.5
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.034,
-      -3.54,
-      -0.081
+      -0.973,
+      -1.23,
+      0.398
      ]
     },
     "20 deg side slope, front-left up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 130.8,
-     "vm_peak_mpa": 130.8,
-     "u_max_mm": 1.267,
+     "vm_away_mpa": 50.4,
+     "vm_peak_mpa": 110.4,
+     "u_max_mm": 1.504,
      "applied_n": [
-      -108.3,
-      12.92,
-      -19.5
+      -116.17,
+      13.86,
+      -20.84
      ],
      "vm_away_at_mm": [
-      -194.7,
-      116.0,
-      194.7
+      -202.0,
+      112.0,
+      204.8
      ],
      "u_max_at_mm": [
-      -243.7,
-      116.0,
-      154.3
+      -278.5,
+      272.0,
+      155.3
      ],
      "u_max_vector_mm": [
-      0.003,
-      1.263,
-      0.104
+      0.426,
+      0.465,
+      1.366
      ]
     },
     "20 deg side slope, front-left up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 151.7,
-     "vm_peak_mpa": 185.7,
-     "u_max_mm": 3.535,
+     "vm_away_mpa": 50.8,
+     "vm_peak_mpa": 83.2,
+     "u_max_mm": 1.615,
      "applied_n": [
-      -181.15,
-      -19.22,
-      -34.79
+      -194.42,
+      -20.63,
+      -37.32
      ],
      "vm_away_at_mm": [
-      -14.8,
+      -13.2,
       112.0,
-      178.2
+      191.5
      ],
      "u_max_at_mm": [
-      -278.0,
-      112.0,
-      208.0
+      -280.0,
+      272.0,
+      172.0
      ],
      "u_max_vector_mm": [
-      0.034,
-      -3.534,
-      -0.081
+      -0.972,
+      -1.228,
+      0.395
      ]
     }
    },
@@ -2699,18 +2715,22 @@
   "front_arm": {
    "objects": [
     "front_arm_L",
-    "front_doubler_L"
+    "front_doubler_L",
+    "front_arm_tube_L",
+    "front_sw_a_L",
+    "front_sw_b_L",
+    "front_arm_tsp_L"
    ],
    "material": "5052-H32",
    "allowable_mpa": 96.5,
    "plate_t_mm": 4.0,
    "mesh": {
     "size_mm": 3.0,
-    "nodes": 28942,
-    "elements": 15073,
+    "nodes": 56876,
+    "elements": 30709,
     "unit_solves": 15
    },
-   "fe_mass_g": 103.8,
+   "fe_mass_g": 180.1,
    "support": {
     "holes": [
      [
@@ -2725,156 +2745,181 @@
    },
    "n_cases": 52,
    "worst_case": "rear-left on a 150 mm block / left / masses at the body",
-   "vm_away_max_mpa": 252.7,
-   "vm_peak_max_mpa": 252.7,
-   "u_max_mm": 1.964,
-   "stress_margin": 0.38,
-   "deflection_margin": 0.51,
-   "low_stress_volume_share": 0.243,
+   "vm_away_max_mpa": 112.1,
+   "vm_peak_max_mpa": 262.9,
+   "u_max_mm": 0.816,
+   "stress_margin": 0.86,
+   "deflection_margin": 1.23,
+   "low_stress_volume_share": 0.8,
    "ok": false,
    "notes": [
-    "110 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not"
+    "1835 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not"
    ],
-   "run_s": 78.5,
+   "run_s": 190.3,
    "cases": {
     "flat / left / masses where they are": {
-     "vm_away_mpa": 90.5,
-     "vm_peak_mpa": 90.5,
-     "u_max_mm": 0.63,
+     "vm_away_mpa": 46.9,
+     "vm_peak_mpa": 100.7,
+     "u_max_mm": 0.278,
      "applied_n": [
-      51.36,
+      64.0,
       0.0,
-      54.76
+      68.02
      ],
      "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
+      100.6,
+      127.0,
+      148.7
      ],
      "u_max_at_mm": [
-      120.5,
+      126.0,
       127.0,
-      125.0
+      125.9
      ],
      "u_max_vector_mm": [
-      0.018,
-      0.626,
-      0.062
+      0.001,
+      0.277,
+      0.023
      ]
     },
     "flat / right / masses where they are": {
-     "vm_away_mpa": 90.5,
-     "vm_peak_mpa": 90.5,
-     "u_max_mm": 0.63,
+     "vm_away_mpa": 46.9,
+     "vm_peak_mpa": 100.7,
+     "u_max_mm": 0.278,
      "applied_n": [
-      51.36,
+      64.0,
       0.0,
-      54.76
+      68.02
      ],
      "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
+      100.6,
+      127.0,
+      148.7
      ],
      "u_max_at_mm": [
-      120.5,
+      126.0,
       127.0,
-      125.0
+      125.9
      ],
      "u_max_vector_mm": [
-      0.018,
-      0.626,
-      0.062
+      0.001,
+      0.277,
+      0.023
      ]
     },
     "front-left on a 150 mm block / left / masses where they are": {
-     "vm_away_mpa": 77.1,
-     "vm_peak_mpa": 79.5,
-     "u_max_mm": 0.481,
+     "vm_away_mpa": 43.9,
+     "vm_peak_mpa": 84.9,
+     "u_max_mm": 0.209,
      "applied_n": [
-      58.94,
+      73.01,
       0.0,
-      53.0
+      66.07
      ],
      "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
+      107.5,
+      127.0,
+      148.9
      ],
      "u_max_at_mm": [
-      117.7,
+      123.3,
       127.0,
-      125.1
+      125.3
      ],
      "u_max_vector_mm": [
-      0.022,
-      0.477,
-      0.057
+      0.004,
+      0.208,
+      0.023
      ]
     },
     "front-left on a 150 mm block / right / masses where they are": {
-     "vm_away_mpa": 90.7,
-     "vm_peak_mpa": 90.7,
-     "u_max_mm": 0.631,
+     "vm_away_mpa": 47.0,
+     "vm_peak_mpa": 100.9,
+     "u_max_mm": 0.279,
      "applied_n": [
-      51.56,
+      64.21,
       0.0,
-      54.98
+      68.24
      ],
      "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
+      100.6,
+      127.0,
+      148.7
      ],
      "u_max_at_mm": [
-      120.5,
+      126.0,
       127.0,
-      125.0
+      125.9
      ],
      "u_max_vector_mm": [
-      0.018,
-      0.628,
-      0.062
+      0.001,
+      0.278,
+      0.023
      ]
     },
     "both front wheels on the 150 mm kerb / left / masses where they are": {
-     "vm_away_mpa": 77.4,
-     "vm_peak_mpa": 79.8,
-     "u_max_mm": 0.483,
+     "vm_away_mpa": 44.0,
+     "vm_peak_mpa": 85.1,
+     "u_max_mm": 0.21,
      "applied_n": [
-      59.33,
+      73.28,
       0.0,
-      53.35
+      66.33
      ],
      "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
+      107.5,
+      127.0,
+      148.9
      ],
      "u_max_at_mm": [
-      117.7,
+      123.3,
       127.0,
-      125.1
+      125.3
      ],
      "u_max_vector_mm": [
-      0.022,
-      0.479,
-      0.058
+      0.004,
+      0.209,
+      0.023
      ]
     },
     "both front wheels on the 150 mm kerb / right / masses where they are": {
-     "vm_away_mpa": 77.4,
-     "vm_peak_mpa": 79.8,
-     "u_max_mm": 0.483,
+     "vm_away_mpa": 44.0,
+     "vm_peak_mpa": 85.1,
+     "u_max_mm": 0.21,
      "applied_n": [
-      59.33,
+      73.28,
       0.0,
-      53.35
+      66.33
      ],
      "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
+      107.5,
+      127.0,
+      148.9
+     ],
+     "u_max_at_mm": [
+      123.3,
+      127.0,
+      125.3
+     ],
+     "u_max_vector_mm": [
+      0.004,
+      0.209,
+      0.023
+     ]
+    },
+    "front and middle wheels on the kerb, rear below / left / masses where they are": {
+     "vm_away_mpa": 38.9,
+     "vm_peak_mpa": 86.2,
+     "u_max_mm": 0.106,
+     "applied_n": [
+      66.42,
+      0.0,
+      51.68
+     ],
+     "vm_away_at_mm": [
+      106.8,
+      127.0,
+      148.2
      ],
      "u_max_at_mm": [
       117.7,
@@ -2882,124 +2927,249 @@
       125.1
      ],
      "u_max_vector_mm": [
-      0.022,
-      0.479,
-      0.058
-     ]
-    },
-    "front and middle wheels on the kerb, rear below / left / masses where they are": {
-     "vm_away_mpa": 67.6,
-     "vm_peak_mpa": 67.6,
-     "u_max_mm": 0.336,
-     "applied_n": [
-      51.11,
-      0.0,
-      39.84
-     ],
-     "vm_away_at_mm": [
-      95.0,
-      127.0,
-      145.2
-     ],
-     "u_max_at_mm": [
-      130.3,
-      127.0,
-      162.1
-     ],
-     "u_max_vector_mm": [
-      0.019,
-      -0.333,
-      0.043
+      0.006,
+      0.104,
+      0.018
      ]
     },
     "front and middle wheels on the kerb, rear below / right / masses where they are": {
-     "vm_away_mpa": 67.6,
-     "vm_peak_mpa": 67.6,
-     "u_max_mm": 0.336,
+     "vm_away_mpa": 38.9,
+     "vm_peak_mpa": 86.2,
+     "u_max_mm": 0.106,
      "applied_n": [
-      51.11,
+      66.42,
       0.0,
-      39.84
+      51.68
      ],
      "vm_away_at_mm": [
-      95.0,
+      106.8,
       127.0,
-      145.2
+      148.2
      ],
      "u_max_at_mm": [
-      130.3,
+      117.7,
       127.0,
-      162.1
+      125.1
      ],
      "u_max_vector_mm": [
-      0.019,
-      -0.333,
-      0.043
+      0.006,
+      0.104,
+      0.018
      ]
     },
     "rear-left on a 150 mm block / left / masses where they are": {
-     "vm_away_mpa": 136.0,
-     "vm_peak_mpa": 136.0,
-     "u_max_mm": 1.062,
+     "vm_away_mpa": 64.4,
+     "vm_peak_mpa": 150.9,
+     "u_max_mm": 0.471,
      "applied_n": [
-      34.13,
+      41.47,
+      0.0,
+      73.07
+     ],
+     "vm_away_at_mm": [
+      101.4,
+      127.0,
+      148.3
+     ],
+     "u_max_at_mm": [
+      131.1,
+      127.0,
+      128.4
+     ],
+     "u_max_vector_mm": [
+      -0.007,
+      0.47,
+      0.024
+     ]
+    },
+    "rear-left on a 150 mm block / right / masses where they are": {
+     "vm_away_mpa": 42.6,
+     "vm_peak_mpa": 91.5,
+     "u_max_mm": 0.253,
+     "applied_n": [
+      55.87,
+      0.0,
+      59.36
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.001,
+      0.252,
+      0.021
+     ]
+    },
+    "middle-left over a 100 mm ditch / left / masses where they are": {
+     "vm_away_mpa": 51.1,
+     "vm_peak_mpa": 116.7,
+     "u_max_mm": 0.338,
+     "applied_n": [
+      59.12,
+      0.0,
+      70.37
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      128.7,
+      127.0,
+      127.0
+     ],
+     "u_max_vector_mm": [
+      -0.001,
+      0.337,
+      0.024
+     ]
+    },
+    "middle-left over a 100 mm ditch / right / masses where they are": {
+     "vm_away_mpa": 46.9,
+     "vm_peak_mpa": 100.8,
+     "u_max_mm": 0.278,
+     "applied_n": [
+      64.11,
+      0.0,
+      68.13
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.001,
+      0.277,
+      0.023
+     ]
+    },
+    "both front wheels in a 100 mm ditch / left / masses where they are": {
+     "vm_away_mpa": 51.3,
+     "vm_peak_mpa": 116.8,
+     "u_max_mm": 0.339,
+     "applied_n": [
+      54.3,
+      0.0,
+      68.11
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      128.7,
+      127.0,
+      127.0
+     ],
+     "u_max_vector_mm": [
+      -0.002,
+      0.338,
+      0.023
+     ]
+    },
+    "both front wheels in a 100 mm ditch / right / masses where they are": {
+     "vm_away_mpa": 51.3,
+     "vm_peak_mpa": 116.8,
+     "u_max_mm": 0.339,
+     "applied_n": [
+      54.3,
+      0.0,
+      68.11
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      128.7,
+      127.0,
+      127.0
+     ],
+     "u_max_vector_mm": [
+      -0.002,
+      0.338,
+      0.023
+     ]
+    },
+    "cross-axle: front-left up 100 mm / left / masses where they are": {
+     "vm_away_mpa": 44.7,
+     "vm_peak_mpa": 86.7,
+     "u_max_mm": 0.228,
+     "applied_n": [
+      70.45,
+      0.0,
+      66.67
+     ],
+     "vm_away_at_mm": [
+      107.5,
+      127.0,
+      148.9
+     ],
+     "u_max_at_mm": [
+      123.3,
+      127.0,
+      125.3
+     ],
+     "u_max_vector_mm": [
+      0.003,
+      0.227,
+      0.023
+     ]
+    },
+    "cross-axle: front-left up 100 mm / right / masses where they are": {
+     "vm_away_mpa": 46.9,
+     "vm_peak_mpa": 100.8,
+     "u_max_mm": 0.278,
+     "applied_n": [
+      64.11,
+      0.0,
+      68.13
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.001,
+      0.277,
+      0.023
+     ]
+    },
+    "diagonal: front-left and rear-right up 100 mm / left / masses where they are": {
+     "vm_away_mpa": 41.8,
+     "vm_peak_mpa": 81.1,
+     "u_max_mm": 0.214,
+     "applied_n": [
+      64.29,
       0.0,
       60.7
      ],
      "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      128.7,
+      107.5,
       127.0,
-      127.0
-     ],
-     "u_max_vector_mm": [
-      0.007,
-      1.06,
-      0.076
-     ]
-    },
-    "rear-left on a 150 mm block / right / masses where they are": {
-     "vm_away_mpa": 81.3,
-     "vm_peak_mpa": 81.3,
-     "u_max_mm": 0.566,
-     "applied_n": [
-      43.64,
-      0.0,
-      46.54
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      120.5,
-      127.0,
-      125.0
-     ],
-     "u_max_vector_mm": [
-      0.015,
-      0.563,
-      0.055
-     ]
-    },
-    "middle-left over a 100 mm ditch / left / masses where they are": {
-     "vm_away_mpa": 104.6,
-     "vm_peak_mpa": 104.6,
-     "u_max_mm": 0.763,
-     "applied_n": [
-      48.32,
-      0.0,
-      57.31
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
+      148.9
      ],
      "u_max_at_mm": [
       123.3,
@@ -3007,274 +3177,149 @@
       125.3
      ],
      "u_max_vector_mm": [
-      0.015,
-      0.76,
-      0.067
-     ]
-    },
-    "middle-left over a 100 mm ditch / right / masses where they are": {
-     "vm_away_mpa": 90.6,
-     "vm_peak_mpa": 90.6,
-     "u_max_mm": 0.63,
-     "applied_n": [
-      51.46,
-      0.0,
-      54.87
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      120.5,
-      127.0,
-      125.0
-     ],
-     "u_max_vector_mm": [
-      0.018,
-      0.627,
-      0.062
-     ]
-    },
-    "both front wheels in a 100 mm ditch / left / masses where they are": {
-     "vm_away_mpa": 103.6,
-     "vm_peak_mpa": 103.6,
-     "u_max_mm": 0.762,
-     "applied_n": [
-      43.41,
-      0.0,
-      55.04
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      123.3,
-      127.0,
-      125.3
-     ],
-     "u_max_vector_mm": [
-      0.014,
-      0.759,
-      0.065
-     ]
-    },
-    "both front wheels in a 100 mm ditch / right / masses where they are": {
-     "vm_away_mpa": 103.6,
-     "vm_peak_mpa": 103.6,
-     "u_max_mm": 0.762,
-     "applied_n": [
-      43.41,
-      0.0,
-      55.04
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      123.3,
-      127.0,
-      125.3
-     ],
-     "u_max_vector_mm": [
-      0.014,
-      0.759,
-      0.065
-     ]
-    },
-    "cross-axle: front-left up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 79.9,
-     "vm_peak_mpa": 81.7,
-     "u_max_mm": 0.522,
-     "applied_n": [
-      56.82,
-      0.0,
-      53.57
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      117.7,
-      127.0,
-      125.1
-     ],
-     "u_max_vector_mm": [
-      0.02,
-      0.518,
-      0.058
-     ]
-    },
-    "cross-axle: front-left up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 90.6,
-     "vm_peak_mpa": 90.6,
-     "u_max_mm": 0.63,
-     "applied_n": [
-      51.46,
-      0.0,
-      54.87
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      120.5,
-      127.0,
-      125.0
-     ],
-     "u_max_vector_mm": [
-      0.018,
-      0.627,
-      0.062
-     ]
-    },
-    "diagonal: front-left and rear-right up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 74.2,
-     "vm_peak_mpa": 75.6,
-     "u_max_mm": 0.485,
-     "applied_n": [
-      50.95,
-      0.0,
-      47.89
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      117.7,
-      127.0,
-      125.1
-     ],
-     "u_max_vector_mm": [
-      0.019,
-      0.481,
-      0.054
+      0.003,
+      0.213,
+      0.021
      ]
     },
     "diagonal: front-left and rear-right up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 121.2,
-     "vm_peak_mpa": 121.2,
-     "u_max_mm": 0.917,
+     "vm_away_mpa": 57.5,
+     "vm_peak_mpa": 135.3,
+     "u_max_mm": 0.406,
      "applied_n": [
-      42.73,
+      52.13,
       0.0,
-      60.65
+      73.56
      ],
      "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
+      101.4,
+      127.0,
+      148.3
      ],
      "u_max_at_mm": [
-      126.0,
+      128.7,
       127.0,
-      125.9
+      127.0
      ],
      "u_max_vector_mm": [
-      0.012,
-      0.914,
-      0.073
+      -0.004,
+      0.405,
+      0.025
      ]
     },
     "20 deg uphill / left / masses where they are": {
-     "vm_away_mpa": 64.4,
-     "vm_peak_mpa": 64.4,
-     "u_max_mm": 0.3,
+     "vm_away_mpa": 37.2,
+     "vm_peak_mpa": 79.2,
+     "u_max_mm": 0.13,
      "applied_n": [
-      47.72,
+      61.98,
       0.0,
-      38.79
+      50.62
      ],
      "vm_away_at_mm": [
-      95.1,
-      123.0,
-      145.1
+      106.8,
+      127.0,
+      148.2
      ],
      "u_max_at_mm": [
-      115.0,
+      120.5,
       127.0,
-      125.6
+      125.0
      ],
      "u_max_vector_mm": [
-      0.019,
-      0.296,
-      0.043
+      0.005,
+      0.128,
+      0.018
      ]
     },
     "20 deg uphill / right / masses where they are": {
-     "vm_away_mpa": 64.4,
-     "vm_peak_mpa": 64.4,
-     "u_max_mm": 0.3,
+     "vm_away_mpa": 37.2,
+     "vm_peak_mpa": 79.2,
+     "u_max_mm": 0.13,
      "applied_n": [
-      47.72,
+      61.98,
       0.0,
-      38.79
+      50.62
      ],
      "vm_away_at_mm": [
-      95.1,
-      123.0,
-      145.1
+      106.8,
+      127.0,
+      148.2
      ],
      "u_max_at_mm": [
-      115.0,
+      120.5,
       127.0,
-      125.6
+      125.0
      ],
      "u_max_vector_mm": [
-      0.019,
-      0.296,
-      0.043
+      0.005,
+      0.128,
+      0.018
      ]
     },
     "20 deg downhill / left / masses where they are": {
-     "vm_away_mpa": 125.9,
-     "vm_peak_mpa": 125.9,
-     "u_max_mm": 0.971,
+     "vm_away_mpa": 60.1,
+     "vm_peak_mpa": 140.7,
+     "u_max_mm": 0.432,
      "applied_n": [
-      35.02,
+      43.26,
       0.0,
-      57.87
+      70.41
      ],
      "vm_away_at_mm": [
-      95.1,
+      101.4,
       127.0,
-      143.1
+      148.3
      ],
      "u_max_at_mm": [
-      126.0,
+      131.1,
       127.0,
-      125.9
+      128.4
      ],
      "u_max_vector_mm": [
-      0.008,
-      0.969,
-      0.071
+      -0.006,
+      0.431,
+      0.024
      ]
     },
     "20 deg downhill / right / masses where they are": {
-     "vm_away_mpa": 125.9,
-     "vm_peak_mpa": 125.9,
-     "u_max_mm": 0.971,
+     "vm_away_mpa": 60.1,
+     "vm_peak_mpa": 140.7,
+     "u_max_mm": 0.432,
      "applied_n": [
-      35.02,
+      43.26,
       0.0,
-      57.87
+      70.41
      ],
      "vm_away_at_mm": [
-      95.1,
+      101.4,
       127.0,
-      143.1
+      148.3
+     ],
+     "u_max_at_mm": [
+      131.1,
+      127.0,
+      128.4
+     ],
+     "u_max_vector_mm": [
+      -0.006,
+      0.431,
+      0.024
+     ]
+    },
+    "20 deg side slope / left / masses where they are": {
+     "vm_away_mpa": 65.3,
+     "vm_peak_mpa": 143.0,
+     "u_max_mm": 0.417,
+     "applied_n": [
+      23.04,
+      4.84,
+      24.41
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
      ],
      "u_max_at_mm": [
       126.0,
@@ -3282,24 +3327,549 @@
       125.9
      ],
      "u_max_vector_mm": [
-      0.008,
-      0.969,
-      0.071
+      -0.004,
+      0.416,
+      0.024
      ]
     },
-    "20 deg side slope / left / masses where they are": {
-     "vm_away_mpa": 130.1,
-     "vm_peak_mpa": 130.1,
-     "u_max_mm": 0.937,
+    "20 deg side slope / right / masses where they are": {
+     "vm_away_mpa": 42.8,
+     "vm_peak_mpa": 71.8,
+     "u_max_mm": 0.154,
      "applied_n": [
-      13.66,
-      2.92,
-      14.61
+      97.26,
+      -20.58,
+      103.44
      ],
      "vm_away_at_mm": [
-      95.1,
+      -20.1,
       123.0,
-      143.1
+      201.8
+     ],
+     "u_max_at_mm": [
+      -52.6,
+      127.0,
+      242.9
+     ],
+     "u_max_vector_mm": [
+      0.033,
+      0.148,
+      0.028
+     ]
+    },
+    "20 deg side slope, front-left up 100 mm / left / masses where they are": {
+     "vm_away_mpa": 63.0,
+     "vm_peak_mpa": 125.9,
+     "u_max_mm": 0.35,
+     "applied_n": [
+      23.53,
+      3.88,
+      21.28
+     ],
+     "vm_away_at_mm": [
+      107.5,
+      127.0,
+      148.9
+     ],
+     "u_max_at_mm": [
+      123.3,
+      127.0,
+      125.3
+     ],
+     "u_max_vector_mm": [
+      -0.001,
+      0.35,
+      0.023
+     ]
+    },
+    "20 deg side slope, front-left up 100 mm / right / masses where they are": {
+     "vm_away_mpa": 42.7,
+     "vm_peak_mpa": 71.7,
+     "u_max_mm": 0.154,
+     "applied_n": [
+      97.15,
+      -20.56,
+      103.33
+     ],
+     "vm_away_at_mm": [
+      -20.1,
+      123.0,
+      201.8
+     ],
+     "u_max_at_mm": [
+      -52.6,
+      127.0,
+      242.9
+     ],
+     "u_max_vector_mm": [
+      0.033,
+      0.147,
+      0.028
+     ]
+    },
+    "flat / left / masses at the body": {
+     "vm_away_mpa": 88.7,
+     "vm_peak_mpa": 190.5,
+     "u_max_mm": 0.524,
+     "applied_n": [
+      168.19,
+      0.0,
+      179.12
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.006,
+      0.522,
+      0.051
+     ]
+    },
+    "flat / right / masses at the body": {
+     "vm_away_mpa": 88.7,
+     "vm_peak_mpa": 190.5,
+     "u_max_mm": 0.524,
+     "applied_n": [
+      168.19,
+      0.0,
+      179.12
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.006,
+      0.522,
+      0.051
+     ]
+    },
+    "front-left on a 150 mm block / left / masses at the body": {
+     "vm_away_mpa": 85.8,
+     "vm_peak_mpa": 165.7,
+     "u_max_mm": 0.407,
+     "applied_n": [
+      188.58,
+      0.0,
+      176.74
+     ],
+     "vm_away_at_mm": [
+      107.5,
+      127.0,
+      148.9
+     ],
+     "u_max_at_mm": [
+      123.3,
+      127.0,
+      125.3
+     ],
+     "u_max_vector_mm": [
+      0.012,
+      0.403,
+      0.049
+     ]
+    },
+    "front-left on a 150 mm block / right / masses at the body": {
+     "vm_away_mpa": 88.8,
+     "vm_peak_mpa": 190.8,
+     "u_max_mm": 0.525,
+     "applied_n": [
+      168.39,
+      0.0,
+      179.34
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.006,
+      0.522,
+      0.051
+     ]
+    },
+    "both front wheels on the 150 mm kerb / left / masses at the body": {
+     "vm_away_mpa": 85.9,
+     "vm_peak_mpa": 166.0,
+     "u_max_mm": 0.407,
+     "applied_n": [
+      188.83,
+      0.0,
+      177.0
+     ],
+     "vm_away_at_mm": [
+      107.5,
+      127.0,
+      148.9
+     ],
+     "u_max_at_mm": [
+      123.3,
+      127.0,
+      125.3
+     ],
+     "u_max_vector_mm": [
+      0.012,
+      0.404,
+      0.05
+     ]
+    },
+    "both front wheels on the 150 mm kerb / right / masses at the body": {
+     "vm_away_mpa": 85.9,
+     "vm_peak_mpa": 166.0,
+     "u_max_mm": 0.407,
+     "applied_n": [
+      188.83,
+      0.0,
+      177.0
+     ],
+     "vm_away_at_mm": [
+      107.5,
+      127.0,
+      148.9
+     ],
+     "u_max_at_mm": [
+      123.3,
+      127.0,
+      125.3
+     ],
+     "u_max_vector_mm": [
+      0.012,
+      0.404,
+      0.05
+     ]
+    },
+    "front and middle wheels on the kerb, rear below / left / masses at the body": {
+     "vm_away_mpa": 80.8,
+     "vm_peak_mpa": 179.7,
+     "u_max_mm": 0.264,
+     "applied_n": [
+      205.39,
+      0.0,
+      160.48
+     ],
+     "vm_away_at_mm": [
+      106.8,
+      127.0,
+      148.2
+     ],
+     "u_max_at_mm": [
+      -52.6,
+      127.0,
+      242.9
+     ],
+     "u_max_vector_mm": [
+      0.057,
+      0.254,
+      0.047
+     ]
+    },
+    "front and middle wheels on the kerb, rear below / right / masses at the body": {
+     "vm_away_mpa": 80.8,
+     "vm_peak_mpa": 179.7,
+     "u_max_mm": 0.264,
+     "applied_n": [
+      205.39,
+      0.0,
+      160.48
+     ],
+     "vm_away_at_mm": [
+      106.8,
+      127.0,
+      148.2
+     ],
+     "u_max_at_mm": [
+      -52.6,
+      127.0,
+      242.9
+     ],
+     "u_max_vector_mm": [
+      0.057,
+      0.254,
+      0.047
+     ]
+    },
+    "rear-left on a 150 mm block / left / masses at the body": {
+     "vm_away_mpa": 112.1,
+     "vm_peak_mpa": 262.9,
+     "u_max_mm": 0.816,
+     "applied_n": [
+      96.83,
+      0.0,
+      167.27
+     ],
+     "vm_away_at_mm": [
+      101.4,
+      127.0,
+      148.3
+     ],
+     "u_max_at_mm": [
+      131.1,
+      127.0,
+      128.4
+     ],
+     "u_max_vector_mm": [
+      -0.01,
+      0.815,
+      0.048
+     ]
+    },
+    "rear-left on a 150 mm block / right / masses at the body": {
+     "vm_away_mpa": 84.4,
+     "vm_peak_mpa": 181.3,
+     "u_max_mm": 0.499,
+     "applied_n": [
+      160.06,
+      0.0,
+      170.46
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.006,
+      0.497,
+      0.048
+     ]
+    },
+    "middle-left over a 100 mm ditch / left / masses at the body": {
+     "vm_away_mpa": 95.0,
+     "vm_peak_mpa": 216.6,
+     "u_max_mm": 0.626,
+     "applied_n": [
+      143.65,
+      0.0,
+      175.76
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      128.7,
+      127.0,
+      127.0
+     ],
+     "u_max_vector_mm": [
+      0.001,
+      0.623,
+      0.05
+     ]
+    },
+    "middle-left over a 100 mm ditch / right / masses at the body": {
+     "vm_away_mpa": 88.8,
+     "vm_peak_mpa": 190.6,
+     "u_max_mm": 0.525,
+     "applied_n": [
+      168.29,
+      0.0,
+      179.23
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.006,
+      0.522,
+      0.051
+     ]
+    },
+    "both front wheels in a 100 mm ditch / left / masses at the body": {
+     "vm_away_mpa": 95.1,
+     "vm_peak_mpa": 216.8,
+     "u_max_mm": 0.626,
+     "applied_n": [
+      143.69,
+      0.0,
+      175.85
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      128.7,
+      127.0,
+      127.0
+     ],
+     "u_max_vector_mm": [
+      0.001,
+      0.624,
+      0.05
+     ]
+    },
+    "both front wheels in a 100 mm ditch / right / masses at the body": {
+     "vm_away_mpa": 95.1,
+     "vm_peak_mpa": 216.8,
+     "u_max_mm": 0.626,
+     "applied_n": [
+      143.69,
+      0.0,
+      175.85
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      128.7,
+      127.0,
+      127.0
+     ],
+     "u_max_vector_mm": [
+      0.001,
+      0.624,
+      0.05
+     ]
+    },
+    "cross-axle: front-left up 100 mm / left / masses at the body": {
+     "vm_away_mpa": 86.6,
+     "vm_peak_mpa": 167.1,
+     "u_max_mm": 0.44,
+     "applied_n": [
+      183.65,
+      0.0,
+      178.03
+     ],
+     "vm_away_at_mm": [
+      107.5,
+      127.0,
+      148.9
+     ],
+     "u_max_at_mm": [
+      123.3,
+      127.0,
+      125.3
+     ],
+     "u_max_vector_mm": [
+      0.01,
+      0.437,
+      0.05
+     ]
+    },
+    "cross-axle: front-left up 100 mm / right / masses at the body": {
+     "vm_away_mpa": 88.8,
+     "vm_peak_mpa": 190.6,
+     "u_max_mm": 0.525,
+     "applied_n": [
+      168.29,
+      0.0,
+      179.23
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.006,
+      0.522,
+      0.051
+     ]
+    },
+    "diagonal: front-left and rear-right up 100 mm / left / masses at the body": {
+     "vm_away_mpa": 83.7,
+     "vm_peak_mpa": 161.5,
+     "u_max_mm": 0.425,
+     "applied_n": [
+      177.47,
+      0.0,
+      172.05
+     ],
+     "vm_away_at_mm": [
+      107.5,
+      127.0,
+      148.9
+     ],
+     "u_max_at_mm": [
+      123.3,
+      127.0,
+      125.3
+     ],
+     "u_max_vector_mm": [
+      0.01,
+      0.422,
+      0.048
+     ]
+    },
+    "diagonal: front-left and rear-right up 100 mm / right / masses at the body": {
+     "vm_away_mpa": 102.6,
+     "vm_peak_mpa": 241.6,
+     "u_max_mm": 0.722,
+     "applied_n": [
+      125.14,
+      0.0,
+      175.28
+     ],
+     "vm_away_at_mm": [
+      101.4,
+      127.0,
+      148.3
+     ],
+     "u_max_at_mm": [
+      128.7,
+      127.0,
+      127.0
+     ],
+     "u_max_vector_mm": [
+      -0.004,
+      0.72,
+      0.05
+     ]
+    },
+    "20 deg uphill / left / masses at the body": {
+     "vm_away_mpa": 79.2,
+     "vm_peak_mpa": 168.6,
+     "u_max_mm": 0.274,
+     "applied_n": [
+      192.63,
+      0.0,
+      160.76
+     ],
+     "vm_away_at_mm": [
+      106.8,
+      127.0,
+      148.2
      ],
      "u_max_at_mm": [
       120.5,
@@ -3308,698 +3878,23 @@
      ],
      "u_max_vector_mm": [
       0.015,
-      0.934,
-      0.074
-     ]
-    },
-    "20 deg side slope / right / masses where they are": {
-     "vm_away_mpa": 36.4,
-     "vm_peak_mpa": 82.1,
-     "u_max_mm": 0.356,
-     "applied_n": [
-      82.73,
-      -17.57,
-      88.16
-     ],
-     "vm_away_at_mm": [
-      -20.1,
-      123.0,
-      201.8
-     ],
-     "u_max_at_mm": [
-      133.3,
-      123.0,
-      130.1
-     ],
-     "u_max_vector_mm": [
-      0.003,
-      -0.355,
-      0.024
-     ]
-    },
-    "20 deg side slope, front-left up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 117.0,
-     "vm_peak_mpa": 117.0,
-     "u_max_mm": 0.791,
-     "applied_n": [
-      13.68,
-      2.06,
-      11.86
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      117.7,
-      127.0,
-      125.1
-     ],
-     "u_max_vector_mm": [
-      0.018,
-      0.787,
-      0.069
-     ]
-    },
-    "20 deg side slope, front-left up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 36.4,
-     "vm_peak_mpa": 82.1,
-     "u_max_mm": 0.356,
-     "applied_n": [
-      82.73,
-      -17.57,
-      88.16
-     ],
-     "vm_away_at_mm": [
-      -20.1,
-      123.0,
-      201.8
-     ],
-     "u_max_at_mm": [
-      133.3,
-      123.0,
-      130.1
-     ],
-     "u_max_vector_mm": [
-      0.003,
-      -0.355,
-      0.024
-     ]
-    },
-    "flat / left / masses at the body": {
-     "vm_away_mpa": 186.0,
-     "vm_peak_mpa": 186.0,
-     "u_max_mm": 1.289,
-     "applied_n": [
-      156.76,
-      0.0,
-      166.95
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      120.5,
-      127.0,
-      125.0
-     ],
-     "u_max_vector_mm": [
-      0.046,
-      1.28,
-      0.141
-     ]
-    },
-    "flat / right / masses at the body": {
-     "vm_away_mpa": 186.0,
-     "vm_peak_mpa": 186.0,
-     "u_max_mm": 1.289,
-     "applied_n": [
-      156.76,
-      0.0,
-      166.95
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      120.5,
-      127.0,
-      125.0
-     ],
-     "u_max_vector_mm": [
-      0.046,
-      1.28,
-      0.141
-     ]
-    },
-    "front-left on a 150 mm block / left / masses at the body": {
-     "vm_away_mpa": 166.3,
-     "vm_peak_mpa": 173.5,
-     "u_max_mm": 1.017,
-     "applied_n": [
-      175.76,
-      0.0,
-      164.75
-     ],
-     "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
-     ],
-     "u_max_at_mm": [
-      117.7,
-      127.0,
-      125.1
-     ],
-     "u_max_vector_mm": [
-      0.053,
-      1.007,
-      0.132
-     ]
-    },
-    "front-left on a 150 mm block / right / masses at the body": {
-     "vm_away_mpa": 186.3,
-     "vm_peak_mpa": 186.3,
-     "u_max_mm": 1.29,
-     "applied_n": [
-      156.97,
-      0.0,
-      167.17
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      120.5,
-      127.0,
-      125.0
-     ],
-     "u_max_vector_mm": [
-      0.046,
-      1.282,
-      0.141
-     ]
-    },
-    "both front wheels on the 150 mm kerb / left / masses at the body": {
-     "vm_away_mpa": 166.6,
-     "vm_peak_mpa": 173.9,
-     "u_max_mm": 1.019,
-     "applied_n": [
-      176.15,
-      0.0,
-      165.09
-     ],
-     "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
-     ],
-     "u_max_at_mm": [
-      117.7,
-      127.0,
-      125.1
-     ],
-     "u_max_vector_mm": [
-      0.053,
-      1.009,
-      0.132
-     ]
-    },
-    "both front wheels on the 150 mm kerb / right / masses at the body": {
-     "vm_away_mpa": 166.6,
-     "vm_peak_mpa": 173.9,
-     "u_max_mm": 1.019,
-     "applied_n": [
-      176.15,
-      0.0,
-      165.09
-     ],
-     "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
-     ],
-     "u_max_at_mm": [
-      117.7,
-      127.0,
-      125.1
-     ],
-     "u_max_vector_mm": [
-      0.053,
-      1.009,
-      0.132
-     ]
-    },
-    "front and middle wheels on the kerb, rear below / left / masses at the body": {
-     "vm_away_mpa": 151.8,
-     "vm_peak_mpa": 151.8,
-     "u_max_mm": 0.741,
-     "applied_n": [
-      191.63,
-      0.0,
-      149.72
-     ],
-     "vm_away_at_mm": [
-      95.0,
-      127.0,
-      145.2
-     ],
-     "u_max_at_mm": [
-      130.3,
-      127.0,
-      162.1
-     ],
-     "u_max_vector_mm": [
-      0.046,
-      -0.73,
-      0.116
-     ]
-    },
-    "front and middle wheels on the kerb, rear below / right / masses at the body": {
-     "vm_away_mpa": 151.8,
-     "vm_peak_mpa": 151.8,
-     "u_max_mm": 0.741,
-     "applied_n": [
-      191.63,
-      0.0,
-      149.72
-     ],
-     "vm_away_at_mm": [
-      95.0,
-      127.0,
-      145.2
-     ],
-     "u_max_at_mm": [
-      130.3,
-      127.0,
-      162.1
-     ],
-     "u_max_vector_mm": [
-      0.046,
-      -0.73,
-      0.116
-     ]
-    },
-    "rear-left on a 150 mm block / left / masses at the body": {
-     "vm_away_mpa": 252.7,
-     "vm_peak_mpa": 252.7,
-     "u_max_mm": 1.964,
-     "applied_n": [
-      90.2,
-      0.0,
-      155.83
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      128.7,
-      127.0,
-      127.0
-     ],
-     "u_max_vector_mm": [
-      0.02,
-      1.958,
-      0.152
-     ]
-    },
-    "rear-left on a 150 mm block / right / masses at the body": {
-     "vm_away_mpa": 176.9,
-     "vm_peak_mpa": 176.9,
-     "u_max_mm": 1.225,
-     "applied_n": [
-      149.04,
-      0.0,
-      158.73
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      120.5,
-      127.0,
-      125.0
-     ],
-     "u_max_vector_mm": [
-      0.044,
-      1.217,
-      0.134
-     ]
-    },
-    "middle-left over a 100 mm ditch / left / masses at the body": {
-     "vm_away_mpa": 208.6,
-     "vm_peak_mpa": 208.6,
-     "u_max_mm": 1.521,
-     "applied_n": [
-      133.82,
-      0.0,
-      163.73
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      123.3,
-      127.0,
-      125.3
-     ],
-     "u_max_vector_mm": [
-      0.038,
-      1.513,
-      0.145
-     ]
-    },
-    "middle-left over a 100 mm ditch / right / masses at the body": {
-     "vm_away_mpa": 186.2,
-     "vm_peak_mpa": 186.2,
-     "u_max_mm": 1.289,
-     "applied_n": [
-      156.87,
-      0.0,
-      167.06
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      120.5,
-      127.0,
-      125.0
-     ],
-     "u_max_vector_mm": [
-      0.046,
-      1.281,
-      0.141
-     ]
-    },
-    "both front wheels in a 100 mm ditch / left / masses at the body": {
-     "vm_away_mpa": 208.8,
-     "vm_peak_mpa": 208.8,
-     "u_max_mm": 1.522,
-     "applied_n": [
-      133.92,
-      0.0,
-      163.87
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      123.3,
-      127.0,
-      125.3
-     ],
-     "u_max_vector_mm": [
-      0.038,
-      1.515,
-      0.145
-     ]
-    },
-    "both front wheels in a 100 mm ditch / right / masses at the body": {
-     "vm_away_mpa": 208.8,
-     "vm_peak_mpa": 208.8,
-     "u_max_mm": 1.522,
-     "applied_n": [
-      133.92,
-      0.0,
-      163.87
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      123.3,
-      127.0,
-      125.3
-     ],
-     "u_max_vector_mm": [
-      0.038,
-      1.515,
-      0.145
-     ]
-    },
-    "cross-axle: front-left up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 168.2,
-     "vm_peak_mpa": 177.0,
-     "u_max_mm": 1.093,
-     "applied_n": [
-      171.27,
-      0.0,
-      166.02
-     ],
-     "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
-     ],
-     "u_max_at_mm": [
-      117.7,
-      127.0,
-      125.1
-     ],
-     "u_max_vector_mm": [
-      0.051,
-      1.084,
-      0.134
-     ]
-    },
-    "cross-axle: front-left up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 186.2,
-     "vm_peak_mpa": 186.2,
-     "u_max_mm": 1.289,
-     "applied_n": [
-      156.87,
-      0.0,
-      167.06
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      120.5,
-      127.0,
-      125.0
-     ],
-     "u_max_vector_mm": [
-      0.046,
-      1.281,
-      0.141
-     ]
-    },
-    "diagonal: front-left and rear-right up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 162.4,
-     "vm_peak_mpa": 171.0,
-     "u_max_mm": 1.056,
-     "applied_n": [
-      165.41,
-      0.0,
-      160.33
-     ],
-     "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
-     ],
-     "u_max_at_mm": [
-      117.7,
-      127.0,
-      125.1
-     ],
-     "u_max_vector_mm": [
-      0.05,
-      1.047,
-      0.129
-     ]
-    },
-    "diagonal: front-left and rear-right up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 232.1,
-     "vm_peak_mpa": 232.1,
-     "u_max_mm": 1.746,
-     "applied_n": [
-      116.64,
-      0.0,
-      163.38
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      126.0,
-      127.0,
-      125.9
-     ],
-     "u_max_vector_mm": [
-      0.031,
-      1.739,
-      0.151
-     ]
-    },
-    "20 deg uphill / left / masses at the body": {
-     "vm_away_mpa": 149.7,
-     "vm_peak_mpa": 151.2,
-     "u_max_mm": 0.705,
-     "applied_n": [
-      179.79,
-      0.0,
-      150.02
-     ],
-     "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
-     ],
-     "u_max_at_mm": [
-      115.0,
-      127.0,
-      125.6
-     ],
-     "u_max_vector_mm": [
-      0.055,
-      0.694,
-      0.114
+      0.27,
+      0.044
      ]
     },
     "20 deg uphill / right / masses at the body": {
-     "vm_away_mpa": 149.7,
-     "vm_peak_mpa": 151.2,
-     "u_max_mm": 0.705,
+     "vm_away_mpa": 79.2,
+     "vm_peak_mpa": 168.6,
+     "u_max_mm": 0.274,
      "applied_n": [
-      179.79,
+      192.63,
       0.0,
-      150.02
+      160.76
      ],
      "vm_away_at_mm": [
-      8.8,
-      123.0,
-      178.0
-     ],
-     "u_max_at_mm": [
-      115.0,
+      106.8,
       127.0,
-      125.6
-     ],
-     "u_max_vector_mm": [
-      0.055,
-      0.694,
-      0.114
-     ]
-    },
-    "20 deg downhill / left / masses at the body": {
-     "vm_away_mpa": 240.5,
-     "vm_peak_mpa": 240.5,
-     "u_max_mm": 1.842,
-     "applied_n": [
-      101.04,
-      0.0,
-      157.5
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      126.0,
-      127.0,
-      125.9
-     ],
-     "u_max_vector_mm": [
-      0.025,
-      1.836,
-      0.148
-     ]
-    },
-    "20 deg downhill / right / masses at the body": {
-     "vm_away_mpa": 240.5,
-     "vm_peak_mpa": 240.5,
-     "u_max_mm": 1.842,
-     "applied_n": [
-      101.04,
-      0.0,
-      157.5
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      126.0,
-      127.0,
-      125.9
-     ],
-     "u_max_vector_mm": [
-      0.025,
-      1.836,
-      0.148
-     ]
-    },
-    "20 deg side slope / left / masses at the body": {
-     "vm_away_mpa": 231.2,
-     "vm_peak_mpa": 232.7,
-     "u_max_mm": 1.875,
-     "applied_n": [
-      112.71,
-      23.91,
-      120.03
-     ],
-     "vm_away_at_mm": [
-      95.1,
-      123.0,
-      143.1
-     ],
-     "u_max_at_mm": [
-      123.3,
-      127.0,
-      125.3
-     ],
-     "u_max_vector_mm": [
-      0.04,
-      1.868,
-      0.158
-     ]
-    },
-    "20 deg side slope / right / masses at the body": {
-     "vm_away_mpa": 79.9,
-     "vm_peak_mpa": 134.9,
-     "u_max_mm": 0.6,
-     "applied_n": [
-      181.78,
-      -38.57,
-      193.59
-     ],
-     "vm_away_at_mm": [
-      -20.1,
-      123.0,
-      201.8
-     ],
-     "u_max_at_mm": [
-      130.3,
-      127.0,
-      162.1
-     ],
-     "u_max_vector_mm": [
-      0.027,
-      -0.594,
-      0.079
-     ]
-    },
-    "20 deg side slope, front-left up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 209.4,
-     "vm_peak_mpa": 222.5,
-     "u_max_mm": 1.627,
-     "applied_n": [
-      121.24,
-      23.05,
-      117.52
-     ],
-     "vm_away_at_mm": [
-      8.3,
-      123.0,
-      179.3
+      148.2
      ],
      "u_max_at_mm": [
       120.5,
@@ -4007,19 +3902,94 @@
       125.0
      ],
      "u_max_vector_mm": [
-      0.046,
-      1.619,
-      0.149
+      0.015,
+      0.27,
+      0.044
      ]
     },
-    "20 deg side slope, front-left up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 79.9,
-     "vm_peak_mpa": 134.9,
-     "u_max_mm": 0.6,
+    "20 deg downhill / left / masses at the body": {
+     "vm_away_mpa": 106.6,
+     "vm_peak_mpa": 250.5,
+     "u_max_mm": 0.765,
      "applied_n": [
-      181.78,
-      -38.57,
-      193.59
+      108.41,
+      0.0,
+      169.05
+     ],
+     "vm_away_at_mm": [
+      101.4,
+      127.0,
+      148.3
+     ],
+     "u_max_at_mm": [
+      131.1,
+      127.0,
+      128.4
+     ],
+     "u_max_vector_mm": [
+      -0.007,
+      0.763,
+      0.049
+     ]
+    },
+    "20 deg downhill / right / masses at the body": {
+     "vm_away_mpa": 106.6,
+     "vm_peak_mpa": 250.5,
+     "u_max_mm": 0.765,
+     "applied_n": [
+      108.41,
+      0.0,
+      169.05
+     ],
+     "vm_away_at_mm": [
+      101.4,
+      127.0,
+      148.3
+     ],
+     "u_max_at_mm": [
+      131.1,
+      127.0,
+      128.4
+     ],
+     "u_max_vector_mm": [
+      -0.007,
+      0.763,
+      0.049
+     ]
+    },
+    "20 deg side slope / left / masses at the body": {
+     "vm_away_mpa": 105.9,
+     "vm_peak_mpa": 235.2,
+     "u_max_mm": 0.758,
+     "applied_n": [
+      120.94,
+      25.66,
+      128.8
+     ],
+     "vm_away_at_mm": [
+      100.6,
+      127.0,
+      148.7
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      -0.001,
+      0.756,
+      0.049
+     ]
+    },
+    "20 deg side slope / right / masses at the body": {
+     "vm_away_mpa": 85.9,
+     "vm_peak_mpa": 144.1,
+     "u_max_mm": 0.309,
+     "applied_n": [
+      195.16,
+      -41.41,
+      207.84
      ],
      "vm_away_at_mm": [
       -20.1,
@@ -4027,14 +3997,64 @@
       201.8
      ],
      "u_max_at_mm": [
-      130.3,
+      -52.6,
       127.0,
-      162.1
+      242.9
      ],
      "u_max_vector_mm": [
-      0.027,
-      -0.594,
-      0.079
+      0.067,
+      0.296,
+      0.056
+     ]
+    },
+    "20 deg side slope, front-left up 100 mm / left / masses at the body": {
+     "vm_away_mpa": 101.0,
+     "vm_peak_mpa": 207.5,
+     "u_max_mm": 0.65,
+     "applied_n": [
+      129.89,
+      24.7,
+      125.92
+     ],
+     "vm_away_at_mm": [
+      107.5,
+      127.0,
+      148.9
+     ],
+     "u_max_at_mm": [
+      126.0,
+      127.0,
+      125.9
+     ],
+     "u_max_vector_mm": [
+      0.004,
+      0.649,
+      0.049
+     ]
+    },
+    "20 deg side slope, front-left up 100 mm / right / masses at the body": {
+     "vm_away_mpa": 85.9,
+     "vm_peak_mpa": 144.0,
+     "u_max_mm": 0.309,
+     "applied_n": [
+      195.05,
+      -41.38,
+      207.73
+     ],
+     "vm_away_at_mm": [
+      -20.1,
+      123.0,
+      201.8
+     ],
+     "u_max_at_mm": [
+      -52.6,
+      127.0,
+      242.9
+     ],
+     "u_max_vector_mm": [
+      0.067,
+      0.296,
+      0.056
      ]
     }
    },
