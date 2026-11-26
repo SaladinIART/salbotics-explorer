@@ -158,7 +158,7 @@ def _h(x, y, z, d):
 # 'at' label in rover2_loads.json; matched by the first key that appears in the label).
 PARTS = {
     "knuckle": {
-        "objs": ["knuckle_R_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "R", "knuckle"),
+        "objs": ["knuckle_R_L"], "mat": "5052-H32", "t": 6.0, "source": ("corner", "R", "knuckle"),
         "support": {"holes": [_h(-240, 242, 144, 6.0), _h(-253, 242, 144, 3.2), _h(-227, 242, 144, 3.2)],
                     "mates": ["kingpin_R_L", "kingpin_nut_R_L", "spacer_kingpin_R_L"]},
         "joints": {
@@ -171,7 +171,8 @@ PARTS = {
     },
     "head_rear": {
         "objs": ["head_R_L", "head_doubler_R_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "R", "head"),
-        "support": {"holes": [_h(-252, 118, 178, 3.4), _h(-228, 118, 178, 3.4), _h(-252, 118, 185, 3.0)],
+        "support": {"holes": [_h(-256, 118, 178, 3.4), _h(-224, 118, 178, 3.4), _h(-256, 118, 202, 3.4),
+                              _h(-224, 118, 202, 3.4), _h(-256, 118, 190, 3.0)],
                     "mates": ["rocker_L"]},
         "joints": {
             "kingpin bearing seat": {"holes": [_h(-240, 242, 152, 16.0)],
@@ -182,7 +183,8 @@ PARTS = {
     },
     "head_bogie": {
         "objs": ["head_F_L", "head_doubler_F_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "F", "head"),
-        "support": {"holes": [_h(238, 161, 174, 3.4), _h(262, 161, 174, 3.4), _h(238, 161, 181, 3.0)],
+        "support": {"holes": [_h(234, 161, 174, 3.4), _h(266, 161, 174, 3.4), _h(234, 161, 198, 3.4),
+                              _h(266, 161, 198, 3.4), _h(234, 161, 186, 3.0)],
                     "mates": ["bogie_L"]},
         "joints": {
             "kingpin bearing seat": {"holes": [_h(250, 242, 152, 16.0)],
@@ -204,8 +206,9 @@ PARTS = {
         "objs": ["rocker_L", "rocker_doubler_L"], "mat": "5052-H32", "t": 4.0, "source": ("arm", "rocker"),
         "support": {"holes": [_h(0, 116, 195, 16.0)], "mates": ["bearing_rocker_a_L", "bearing_rocker_b_L"]},
         "joints": {
-            "head bolts": {"holes": [_h(-252, 114, 178, 3.4), _h(-228, 114, 178, 3.4), _h(-252, 114, 185, 3.0),
-                                     _h(-228, 114, 185, 3.0)], "mates": ["head_R_L"]},
+            "head bolts": {"holes": [_h(-256, 114, 178, 3.4), _h(-224, 114, 178, 3.4), _h(-256, 114, 202, 3.4),
+                                     _h(-224, 114, 202, 3.4), _h(-256, 114, 190, 3.0), _h(-224, 114, 190, 3.0)],
+                           "mates": ["head_R_L"]},
             "knee actuator pin": {"holes": [_h(-170, 114, 183, 4.2)], "mates": ["pin_knee_rear_L", "spacer_knee_rear_L"]},
             "differential link": {"holes": [_h(0, 114, 264, 3.2)], "mates": ["horn_ball_L"]},
         },
@@ -222,10 +225,12 @@ PARTS = {
         "objs": ["bogie_L", "bogie_doubler_L"], "mat": "5052-H32", "t": 4.0, "source": ("arm", "bogie"),
         "support": {"holes": [_h(120, 159, 145, 16.0)], "mates": ["bearing_bogie_a_L", "bearing_bogie_b_L"]},
         "joints": {
-            "corner M head bolts": {"holes": [_h(-22, 157, 174, 3.4), _h(2, 157, 174, 3.4), _h(-22, 157, 181, 3.0),
-                                              _h(2, 157, 181, 3.0)], "mates": ["head_M_L"]},
-            "corner F head bolts": {"holes": [_h(238, 157, 174, 3.4), _h(262, 157, 174, 3.4), _h(238, 157, 181, 3.0),
-                                              _h(262, 157, 181, 3.0)], "mates": ["head_F_L"]},
+            "corner M head bolts": {"holes": [_h(-26, 157, 174, 3.4), _h(6, 157, 174, 3.4), _h(-26, 157, 198, 3.4),
+                                              _h(6, 157, 198, 3.4), _h(-26, 157, 186, 3.0), _h(6, 157, 186, 3.0)],
+                                    "mates": ["head_M_L"]},
+            "corner F head bolts": {"holes": [_h(234, 157, 174, 3.4), _h(266, 157, 174, 3.4), _h(234, 157, 198, 3.4),
+                                              _h(266, 157, 198, 3.4), _h(234, 157, 186, 3.0), _h(266, 157, 186, 3.0)],
+                                    "mates": ["head_F_L"]},
         },
     },
     "rocker_block": {

@@ -161,7 +161,7 @@ IN = {
     "damper_rate_nms_rad": (CON["dampers"]["chosen_nms_rad"],
                             "Calculated (CP-R2): the soft-landing rate, owner choice D-029"),
     "shoulder_bolt": ({"d": 8.0, "thread": 6.0, "thread_l": 11.0, "dk": 13.0, "k": 5.5, "s": 4.0,
-                       "kingpin_l": 12.0, "bogie_l": 40.0, "nut_m": 5.2, "nut_s": 10.0, "washer6": (12.0, 1.6)},
+                       "kingpin_l": 12.0, "bogie_l": 40.0, "nut_m": 5.2, "nut_thin_m": 3.2, "nut_s": 10.0, "washer6": (12.0, 1.6)},
                       "Supplier-published: ISO 7379 shoulder bolt d 8 (shoulder f9, thread M6 x 11, head 13 x 5.5, 4 mm "
                       "socket), ISO 4032 M6 nut 10 AF x 5.2, ISO 7089 6 washer 12 x 1.6; Owner (CP-E5): shoulder bolts "
                       "for the kingpins (8 x 12) and the bogie pivots (8 x 40, A2 by the magnet)"),
@@ -228,20 +228,45 @@ KL = P["knee_lever"]
 K_PT = (KL["r"] * math.cos(math.radians(KL["angle_deg"])), Z_ROCK + KL["r"] * math.sin(math.radians(KL["angle_deg"])))
 
 # corner stack (z): knuckle top 138-142, washer, head doubler 143-147, head 147-151, standoffs 151-171, servo plate
-Z_KN_TOP = RW * 2 + 12.0                                      # knuckle top plate underside (CP-E5: 12 over the tyre,
+KT = 6.0                                                      # CP-M3b (D-035): knuckle from 6 mm 5052, no flanges
+KR = 6.0                                                      # its inner bend radius (Assumption: 1 x thickness)
+Z_KN_TOP = RW * 2 + 12.0 + AT - KT                            # knuckle top plate underside (top face kept at 142) (CP-E5: 12 over the tyre,
                                                               # room for the kingpin's M6 thread and nut, was 8)
-Z_HD_DBL = Z_KN_TOP + AT + 2.0                               # 2 mm thrust washer
+Z_HD_DBL = Z_KN_TOP + KT + 2.0                               # 2 mm thrust washer
 Z_HEAD = Z_HD_DBL + AT                                        # head horizontal leg underside (147)
 STANDOFF = 20.0
 Z_SPLATE = Z_HEAD + AT + STANDOFF                             # servo plate underside (171)
-HEAD_HW = 28.0                                                # head half width in x (Design: hole rule)
+HEAD_HW = 40.0                                                # head half width in x (CP-M3b, D-034: the side walls'
+                                                              # bends 12 mm (2 t + r) past the standoff holes; was 28)
 HEAD_Y1 = Y_W + 30.0                                          # head's outer end
-HEAD_UP = 200.0                                               # head vertical leg top (z)
+HEAD_ROW2 = 24.0                                              # CP-M3b: second row of head bolts, 24 mm above the first
+HEAD_BOLT_DX = 16.0                                           # CP-M3b: head bolts at x +/-16 (12 mm from the tab bends)
+HEAD_TAB = {"z0": 160.0, "x_in": 10.0}                        # CP-M3b: the wall tabs: bottom z, inner edge |x|
+HEAD_WALL_LOW = 20.0                                          # CP-M3b: wall height over the bearing end (4 mm under
+                                                              # the servo plate)
+HEAD_WALL_TAPER = 60.0                                        # CP-M3b: the wall top falls over 60 mm from the root
 HD = {"hx": 28.0, "hy": 26.0, "so_x": 18.0, "so_y": 16.0, "lock_x": 13.0}   # doubler, standoff, lock holes (Design; CP-E4: lock 10 -> 13, clear of the bearings)
-KN = {"hx": 20.0, "drop_hx": 25.0, "y_out": Y_W + 15.0, "z_bot": Z_AX - 30.0}
-Y_DROP = Y_W - WW / 2 - 5.0 - AT                              # knuckle drop plate inner face = motor face (203)
+KN = {"hw": 30.0, "y_out": Y_W + 15.0, "z_bot": Z_AX - 30.0}  # CP-M3b: 60 wide (was 40 / 50), 6 mm, no flanges
+Y_DROP = Y_W - WW / 2 - 4.0 - KT                              # knuckle drop plate inner face = motor face (203)
 ARM_BOLT_Z = {"R": 178.0, "M": 174.0, "F": 174.0}             # head-to-arm bolts (z), 2 per head at x +/-12 (CP-E5: M, F 170 -> 174, 12 mm off the raised bend)
 SPLATE = {"hx": 38.0, "hy": 26.0, "cut_hx": 21.0, "cut_hy": 10.5}
+
+
+def head_up(c):
+    """Top of the head's tabs and walls at the root (z): 6 mm over the second bolt row."""
+    return ARM_BOLT_Z[c] + HEAD_ROW2 + 6.0
+
+
+HEAD_ROWS = lambda c: (ARM_BOLT_Z[c], ARM_BOLT_Z[c] + HEAD_ROW2)   # noqa: E731
+ROCKER_HW = 24.0                                              # CP-M3b: rear arm 48 deep (was 40): its flange bend
+                                                              # 12 mm (2 t + r) from the knee pin hole
+ARM_PAD = {"hx": 38.0}                                        # CP-M3b: the arm's pad under each head (x half width)
+# CP-M3b (D-034): bent flanges along the arms' lower edges, outboard: (start, end) along the bar from the pivot, height
+ARM_FL = {"rocker": (15.0, 192.0, 20.0), "front_arm": (15.0, 105.0, 18.0), "bogie": (22.0, 88.0, 20.0)}
+ARM_FL_TOP = {"rocker": (70.0, 192.0, 16.0), "bogie": (30.0, 88.0, 16.0)}   # upper-edge flanges (16: 3 mm clear of the
+                                                              # actuator band on the rear arm)
+ARM_EDGE_FL = False  # D-035: the run-1 arm edge flanges are off
+ARM_FLANGES = {}    # plate name -> [(p, q, h, s0, s1, H)] (x-z), for the laser files
 # knee actuator pin on the rear arm: on the arm's centreline (pivot to the rear head bolts) at x = a_x
 A_PT = (KL["a_x"], Z_ROCK + (ARM_BOLT_Z["R"] - Z_ROCK) * KL["a_x"] / X_AX["R"])
 # bogie damper: its bogie pin 17.5 mm from the bogie pivot, square to the front arm; the front-arm pin along the arm
@@ -334,15 +359,77 @@ def flat_plate(name, local, t, mat, qty, holes):
     return local
 
 
+def edge_flange(name, p, q, h, s0, s1, H, upper=False):
+    """CP-M3b (D-034): a bent flange on the lower edge of the bar p -> q (half width h), from s0 to s1 mm along it,
+    H tall outboard (local w < 0 is outboard, see to_xz), square corner; 3 mm bend-relief notches at its ends.
+    Returns (flange solid, relief cuts) in the local plate frame and records the flat strip for the laser file."""
+    L = math.hypot(q[0] - p[0], q[1] - p[1])
+    d = ((q[0] - p[0]) / L, (q[1] - p[1]) / L)
+    n = (-d[1], d[0])
+    sg = 1.0 if n[1] < 0 else -1.0                             # across-bar sign of the lower edge
+    if upper:
+        sg = -sg
+    a = math.degrees(math.atan2(d[1], d[0]))
+    ro = P["alu_bend_r_mm"] + AT
+
+    def place(sh):
+        sh.rotate(V(0, 0, 0), V(0, 0, 1), a)
+        sh.translate(V(p[0], p[1], 0))
+        return sh
+    y0 = h - AT if sg > 0 else -h
+    fl = place(Part.makeBox(s1 - s0, AT, H, V(s0, y0, AT - H)))
+    cuts = []                                                 # 4 mm reliefs with round ends (no sharp notch root)
+    for sc in (s0 - 2.0, s1 + 2.0):
+        a_ = h - ro + 1.0                                     # the round end's centre, across the bar
+        r_ = Part.makeBox(4.0, ro + 1.0, AT + 2, V(sc - 2.0, a_, -1)).fuse(cyl((sc, a_, -1), (0, 0, 1), 2.0, AT + 2))
+        if sg < 0:
+            r_ = r_.mirror(V(0, 0, 0), V(0, 1, 0))
+        cuts.append(place(r_))
+    b = ba(P["alu_bend_r_mm"], P["alu_k"], AT)
+
+    def pt(s, c):
+        return (p[0] + s * d[0] + sg * c * n[0], p[1] + s * d[1] + sg * c * n[1])
+    flat = [pt(s0, h - ro), pt(s1, h - ro), pt(s1, h - 2 * ro + b + H), pt(s0, h - 2 * ro + b + H)]
+    bend = [pt(s0, h - ro), pt(s1, h - ro), pt(s1, h - ro + b), pt(s0, h - ro + b)]
+    ARM_FLANGES.setdefault(name, []).append({"flat": flat, "bend": bend})
+    return fl, cuts
+
+
+def arm_pad(c):
+    """CP-M3b: the arm's pad under a corner head: x +/-38, from the tabs' bottom to their top; two rows of bolts."""
+    kx = X_AX[c]
+    pad = box(kx - ARM_PAD["hx"], HEAD_TAB["z0"], 0, 2 * ARM_PAD["hx"], head_up(c) - HEAD_TAB["z0"], AT)
+    holes = [(kx + dx, z, M3) for dx in (-HEAD_BOLT_DX, HEAD_BOLT_DX) for z in HEAD_ROWS(c)]
+    return pad, holes
+
+
+def flanged(name, s, holes, flanges):
+    """Plate s (local) with its holes, then the lower-edge flanges [(p, q, h, s0, s1, H)] and their reliefs."""
+    s = holes2d(s.removeSplitter(), holes, AT)
+    ARM_FLANGES.pop(name, None)
+    if not ARM_EDGE_FL:                                       # D-035: the arms become box tubes (CP-M3c)
+        return s
+    fls, cuts = [], []
+    for f in flanges:
+        a, c = edge_flange(name, *f)
+        fls.append(a)
+        cuts += c
+    return s.cut(cuts).fuse(fls).removeSplitter()
+
+
 def rocker_local():
     """Rear arm (D-029): pivot hub, the arm to the rear corner, the horn up to the differential link, the knee
-    actuator's pin hole. The front arm is a separate plate on the same shaft."""
+    actuator's pin hole. The front arm is a separate plate on the same shaft. CP-M3b: a pad for the head's two bolt
+    rows and a flange along the lower edge (D-034)."""
     p, rear = (0.0, Z_ROCK), (X_AX["R"], ARM_BOLT_Z["R"])
-    s = bar2d(p, rear, HUB_R, AT).fuse([bar2d(p, (0.0, HORN_TOP), 10.0, AT)])
-    holes = [(0.0, Z_ROCK, BRG["D"]), (0.0, Z_LINK, M3), (A_PT[0], A_PT[1], M4)]
-    holes += [(X_AX["R"] + dx, ARM_BOLT_Z["R"], M3) for dx in (-12.0, 12.0)]
+    pad, ph = arm_pad("R")
+    s = bar2d(p, rear, ROCKER_HW, AT).fuse([bar2d(p, (0.0, HORN_TOP), 10.0, AT), pad])
+    holes = [(0.0, Z_ROCK, BRG["D"]), (0.0, Z_LINK, M3), (A_PT[0], A_PT[1], M4)] + ph
     holes += [(0.0 + 14.0 * math.cos(a), Z_ROCK + 14.0 * math.sin(a), M3_TAP) for a in (math.radians(d) for d in (200, 270, 340))]
-    return flat_plate("rocker", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
+    s0, s1, H = ARM_FL["rocker"]
+    t0, t1, Ht = ARM_FL_TOP["rocker"]
+    s = flanged("rocker", s, holes, [(p, rear, ROCKER_HW, s0, s1, H), (p, rear, ROCKER_HW, t0, t1, Ht, True)])
+    return flat_plate("rocker", s, AT, "alu", 2, holes)
 
 
 FRONT_DBL_ANG = (60, 180, 300)
@@ -356,17 +443,24 @@ def front_arm_local():
     s = bar2d(p, b, HUB_R, AT).fuse([bar2d(p, K_PT, 11.0, AT), bar2d(lug_root, PA_PT, 9.0, AT)])
     holes = [(0.0, Z_ROCK, BRG["D"]), (X_BOG, Z_BOG, 6.0), (K_PT[0], K_PT[1], M4), (PA_PT[0], PA_PT[1], M4)]   # 6H7 (CP-E5a)
     holes += [(14.0 * math.cos(math.radians(a)), Z_ROCK + 14.0 * math.sin(math.radians(a)), M3_TAP) for a in FRONT_DBL_ANG]
-    return flat_plate("front_arm", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
+    s0, s1, H = ARM_FL["front_arm"]
+    s = flanged("front_arm", s, holes, [(p, b, HUB_R, s0, s1, H)])
+    return flat_plate("front_arm", s, AT, "alu", 2, holes)
 
 
 def bogie_local():
     b = (X_BOG, Z_BOG)
-    s = bar2d(b, (X_AX["M"], ARM_BOLT_Z["M"]), HUB_R, AT).fuse([bar2d(b, (X_AX["F"], ARM_BOLT_Z["F"]), HUB_R, AT),
-                                                               bar2d(b, PB_PT, 9.0, AT)])
-    holes = [(X_BOG, Z_BOG, BRG["D"]), (PB_PT[0], PB_PT[1], M4)]
-    holes += [(X_AX[c] + dx, ARM_BOLT_Z[c], M3) for c in ("M", "F") for dx in (-12.0, 12.0)]
+    m, f = (X_AX["M"], ARM_BOLT_Z["M"]), (X_AX["F"], ARM_BOLT_Z["F"])
+    pm, hm = arm_pad("M")
+    pf, hf = arm_pad("F")
+    s = bar2d(b, m, HUB_R, AT).fuse([bar2d(b, f, HUB_R, AT), bar2d(b, PB_PT, 9.0, AT), pm, pf])
+    holes = [(X_BOG, Z_BOG, BRG["D"]), (PB_PT[0], PB_PT[1], M4)] + hm + hf
     holes += [(X_BOG + 14.0 * math.cos(a), Z_BOG + 14.0 * math.sin(a), M3_TAP) for a in (math.radians(d) for d in (30, 150, 270))]
-    return flat_plate("bogie", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 2, holes)
+    s0, s1, H = ARM_FL["bogie"]
+    t0, t1, Ht = ARM_FL_TOP["bogie"]
+    s = flanged("bogie", s, holes, [(b, m, HUB_R, s0, s1, H), (b, f, HUB_R, s0, s1, H),
+                                    (b, m, HUB_R, t0, t1, Ht, True), (b, f, HUB_R, t0, t1, Ht, True)])
+    return flat_plate("bogie", s, AT, "alu", 2, holes)
 
 
 def doubler_local(name, cx, cz, angles, qty, lug=None):
@@ -490,50 +584,64 @@ DECK_HOLES += [(x, y, 6.0) for x, y in EL_INFO["hatch_screws"]]   # M4 rivnuts f
 DECK_HOLES += [(x, y, M3) for x in (-160.0, -140.0, 140.0, 160.0) for y in (-60.0, -40.0, 40.0, 60.0)]  # sensor grid
 
 
-def head(y_face, kx, zb):
-    """Bent L: the vertical leg on the arm's outer face (y_face), the horizontal leg out over the wheel (5052)."""
-    up = box(kx - HEAD_HW, y_face, Z_HEAD, 2 * HEAD_HW, AT, HEAD_UP - Z_HEAD)
-    hz = box(kx - HEAD_HW, y_face, Z_HEAD, 2 * HEAD_HW, HEAD_Y1 - y_face, AT)
-    s = up.fuse(hz).removeSplitter()
-    s, BENDS_OK[f"head_{kx:.0f}"] = FE.bend(s, [("x", (0, y_face, Z_HEAD), (0, y_face + AT, Z_HEAD + AT),
-                                                  P["alu_bend_r_mm"], None)], AT)   # CP-E5b: real bend
-    cuts = [cyl((kx + dx, y_face - 1, zb), (0, 1, 0), M3 / 2, AT + 2) for dx in (-12.0, 12.0)]
+def _yz_wall(x0, pts):
+    """A wall in a y-z plane: the polygon pts [(y, z)] extruded AT along +x from x0."""
+    w = Part.makePolygon([V(x0, y, z) for y, z in pts] + [V(x0, *pts[0])])
+    return Part.Face(w).extrude(V(AT, 0, 0))
+
+
+def head(y_face, c):
+    """CP-M3b (D-034): a U-channel head (5052, one blank): the web over the wheel (kingpin bearing seat), two side
+    walls bent up along its edges, and on each wall's root a tab bent inward onto the arm's outer face (y_face),
+    bolted through the arm in two rows. Replaces CP-E5's L head (its window and flat vertical leg failed the 3 g
+    rule)."""
+    kx = X_AX[c]
+    r = P["alu_bend_r_mm"]
+    ro = r + AT
+    zt, z0, low = head_up(c), HEAD_TAB["z0"], Z_HEAD + HEAD_WALL_LOW
+    y_w0 = y_face + 12.0                                      # the web starts past the tab bends
+    web = box(kx - HEAD_HW, y_w0, Z_HEAD, 2 * HEAD_HW, HEAD_Y1 - y_w0, AT)
+    prof = [(y_face, z0), (y_w0, z0), (y_w0, Z_HEAD), (HEAD_Y1, Z_HEAD), (HEAD_Y1, low),
+            (y_face + ro + HEAD_WALL_TAPER, low), (y_face + ro, zt), (y_face, zt)]
+    parts = []
+    for sx in (-1, 1):
+        x0 = kx + HEAD_HW - AT if sx > 0 else kx - HEAD_HW
+        parts.append(_yz_wall(x0, prof))
+        xa, xb = sorted((kx + sx * HEAD_TAB["x_in"], kx + sx * HEAD_HW))
+        parts.append(box(xa, y_face, z0, xb - xa, AT, zt - z0))
+    s = web.fuse(parts).removeSplitter()
+    bl = []
+    for sx in (-1, 1):
+        xo, xi = kx + sx * HEAD_HW, kx + sx * (HEAD_HW - AT)
+        bl.append(("y", (xo, 0, Z_HEAD), (xi, 0, Z_HEAD + AT), r, None))
+        bl.append(("z", (xo, y_face, 0), (xi, y_face + AT, 0), r, None))
+    s, BENDS_OK[f"head_{kx:.0f}"] = FE.bend(s, bl, AT)
+    cuts = [cyl((kx + dx, y_face - 1, z), (0, 1, 0), M3 / 2, AT + 2)
+            for dx in (-HEAD_BOLT_DX, HEAD_BOLT_DX) for z in HEAD_ROWS(c)]
     cuts.append(cyl((kx, Y_W, Z_HEAD - 1), (0, 0, 1), BRG["D"] / 2, AT + 2))
     cuts += [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD - 1), (0, 0, 1), M3 / 2, AT + 2)
              for sx in (-1, 1) for sy in (-1, 1)]
     cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_HEAD - 1), (0, 0, 1), M3 / 2, AT + 2) for sx in (-1, 1)]
-    w0, w1 = head_window(y_face)
-    cuts.append(box(kx - HEAD_WIN_HW, w0, Z_HEAD - 1, 2 * HEAD_WIN_HW, w1 - w0, AT + 2))
     return s.cut(cuts)
 
 
-HEAD_WIN_HW = 12.0                                            # head window half width (16 mm side rails)
-
-
-def head_window(y_face):
-    """Lightening window in the head's horizontal leg: 12 mm (the bend rule) past the bend tangent, to 4 mm short of
-    the bearing doubler."""
-    return y_face + (P["alu_bend_r_mm"] + AT) + 12.0, Y_W - HD["hy"] - 4.0
-
-
 def knuckle(kx):
-    """Bent L: top plate over the tyre (kingpin), drop plate inboard of the wheel carrying the motor face (5052)."""
-    top = box(kx - KN["hx"], Y_DROP, Z_KN_TOP, 2 * KN["hx"], KN["y_out"] - Y_DROP, AT)
-    drop = box(kx - KN["drop_hx"], Y_DROP, KN["z_bot"], 2 * KN["drop_hx"], AT, Z_KN_TOP + AT - KN["z_bot"])
+    """Bent part (5052): top plate over the tyre (kingpin), drop plate inboard of the wheel carrying the motor face.
+    CP-M3b (D-035): 6 mm plate, 60 wide, one bend, no flanges (the 4 mm flanged knuckle failed at its reliefs)."""
+    hw = KN["hw"]
+    zb, zt = KN["z_bot"], Z_KN_TOP + KT
+    top = box(kx - hw, Y_DROP, Z_KN_TOP, 2 * hw, KN["y_out"] - Y_DROP, KT)
+    drop = box(kx - hw, Y_DROP, zb, 2 * hw, KT, zt - zb)
     s = top.fuse(drop).removeSplitter()
-    ro = P["alu_bend_r_mm"] + AT
-    s = s.cut([box(kx + sx * KN["hx"] if sx > 0 else kx - KN["drop_hx"] - 1, Y_DROP - 1, Z_KN_TOP + AT - 2 * ro,
-                   KN["drop_hx"] - KN["hx"] + 1, AT + 2, 2 * ro + 1) for sx in (1, -1)])   # CP-E5b: bend relief
-    s, BENDS_OK[f"knuckle_{kx:.0f}"] = FE.bend(s, [("x", (0, Y_DROP, Z_KN_TOP + AT), (0, Y_DROP + AT, Z_KN_TOP),
-                                                     P["alu_bend_r_mm"], None)], AT)
-    cuts = [cyl((kx, Y_W, Z_KN_TOP - 1), (0, 0, 1), 3.0, AT + 2)]   # CP-E5: 6H7 for the kingpin's M6 thread
-    cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_KN_TOP - 1), (0, 0, 1), M3 / 2, AT + 2) for sx in (-1, 1)]
+    s, BENDS_OK[f"knuckle_{kx:.0f}"] = FE.bend(s, [("x", (0, Y_DROP, zt), (0, Y_DROP + KT, Z_KN_TOP), KR, None)], KT)
+    cuts = [cyl((kx, Y_W, Z_KN_TOP - 1), (0, 0, 1), 3.0, KT + 2)]   # CP-E5: 6H7 for the kingpin's M6 thread
+    cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_KN_TOP - 1), (0, 0, 1), M3 / 2, KT + 2) for sx in (-1, 1)]
     zc = Z_AX + MOT["shaft_offset"]
-    cuts.append(cyl((kx, Y_DROP - 1, Z_AX), (0, 1, 0), MOT["boss_d"] / 2, AT + 2))   # 12H8 (CP-E3 J10, E5b)
+    cuts.append(cyl((kx, Y_DROP - 1, Z_AX), (0, 1, 0), MOT["boss_d"] / 2, KT + 2))   # 12H8 (CP-E3 J10, E5b)
     for i in range(MOT["face_holes"]):
         a = math.radians(30 + 60 * i)
         cuts.append(cyl((kx + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP - 1, zc + MOT["face_circle_d"] / 2 * math.sin(a)),
-                        (0, 1, 0), M3 / 2, AT + 2))
+                        (0, 1, 0), M3 / 2, KT + 2))
     return s.cut(cuts)
 
 
@@ -547,7 +655,10 @@ def wheel(kx):
 
 
 def hub(kx):
-    return BP.hub(P["hub"], MOT, kx, Y_DROP, Y_W - WW / 2, Y_W, Z_AX)
+    # CP-M3b: the collar slides 2.2 mm further out on the shaft, clear of the motor screws' button heads (ISO 7380
+    # M3 k 1.65) on the 6 mm knuckle's outer face
+    h = dict(P["hub"], boss_gap=max(P["hub"]["boss_gap"], KT + 1.65 + 0.5 - MOT["boss_h"]))
+    return BP.hub(h, MOT, kx, Y_DROP, Y_W - WW / 2, Y_W, Z_AX)
 
 
 SB, IS = P["shoulder_bolt"], P["inner_stack"]
@@ -581,8 +692,8 @@ def kingpin(kx):
     wd, wt = SB["washer6"]
     z0 = Z_KN_TOP                                            # knuckle top plate underside
     nut = cyl((kx, Y_W, z0 - wt), (0, 0, 1), wd / 2, wt).fuse(
-        FS._hex((kx, Y_W, z0 - wt), (0, 0, -1), SB["nut_s"], SB["nut_m"])).removeSplitter()
-    spacers = Part.makeCompound([inner_ring((kx, Y_W, 0), "z", Z_KN_TOP + AT, Z_HD_DBL - BRG["fl_t"]),
+        FS._hex((kx, Y_W, z0 - wt), (0, 0, -1), SB["nut_s"], SB["nut_thin_m"])).removeSplitter()   # ISO 4035 thin nut (CP-M3b)
+    spacers = Part.makeCompound([inner_ring((kx, Y_W, 0), "z", Z_KN_TOP + KT, Z_HD_DBL - BRG["fl_t"]),
                                  inner_ring((kx, Y_W, 0), "z", z_b_top, z_head)])
     return pin, nut, spacers
 
@@ -623,7 +734,7 @@ def servo_parts(kx, side_sign):
 
 def corner(c, y_face, steered):
     kx = X_AX[c]
-    arm = {"head": head(y_face, kx, ARM_BOLT_Z[c])}
+    arm = {"head": head(y_face, c)}
     hd = head_doubler_local().copy()
     hd.translate(V(kx, Y_W, Z_HD_DBL))
     arm["head_doubler"] = hd
@@ -762,9 +873,10 @@ def make_kit():
     for grp, j, c, y_out, arm in (("rocker", "J06", "R", Y_ROCK + 2 * AT, "rocker"),
                                   ("bogie", "J07", "M", Y_BOGIE + 2 * AT, "bogie"),
                                   ("bogie", "J07", "F", Y_BOGIE + 2 * AT, "bogie")):
-        for dx in (-12.0, 12.0):
-            K.screw(grp, j, (X_AX[c] + dx, y_out, ARM_BOLT_Z[c]), (0, -1, 0), 3, 2 * AT, end="nyloc",
-                    own=(f"head_{c}", arm), clear_in=(f"head_{c}", arm), what=f"corner head {c} to arm")
+        for dx in (-HEAD_BOLT_DX, HEAD_BOLT_DX):
+            for z in HEAD_ROWS(c):                            # CP-M3b: two rows through the head's tabs
+                K.screw(grp, j, (X_AX[c] + dx, y_out, z), (0, -1, 0), 3, 2 * AT, end="nyloc",
+                        own=(f"head_{c}", arm), clear_in=(f"head_{c}", arm), what=f"corner head {c} to arm")
     for grp, c, steered in (("rocker", "R", True), ("bogie", "M", False), ("bogie", "F", True)):
         kx = X_AX[c]
         for sx in (-1, 1):
@@ -776,7 +888,7 @@ def make_kit():
                         what=f"head doubler {c} (countersunk from below)")
         if not steered:                                      # the middle corner is locked: 2 bolts through the knuckle
             for sx in (-1, 1):
-                K.screw(grp, "J09", (kx + sx * HD["lock_x"], Y_W, Z_KN_TOP), (0, 0, 1), 3, 3 * AT + 2.0, end="nyloc",
+                K.screw(grp, "J09", (kx + sx * HD["lock_x"], Y_W, Z_KN_TOP), (0, 0, 1), 3, 2 * AT + KT + 2.0, end="nyloc",
                         own=(f"knuckle_{c}", f"head_doubler_{c}", f"head_{c}"),
                         what="middle corner lock bolt (2 mm spacer)")
         else:
@@ -809,15 +921,15 @@ def make_kit():
                        item="ISO 7379 8 x 40 (A2)", a2=True, own=["bogie_bolt", "front_arm"], nut="ISO 4032 M6"))
     for c, grp in (("R", "kn_R"), ("M", "bogie"), ("F", "kn_F")):
         K.rows.append(dict(base, joint="J09", group=grp, what=f"kingpin {c} shoulder bolt (drawn as kingpin)",
-                           item="ISO 7379 8 x 12", a2=False, own=[f"kingpin_{c}", f"knuckle_{c}"], nut="ISO 4032 M6",
+                           item="ISO 7379 8 x 12", a2=False, own=[f"kingpin_{c}", f"knuckle_{c}"], nut="ISO 4035 M6",
                            washers=1, washer="ISO 7089 6", head_p=[X_AX[c], Y_W, 0.0], axis=[0, 0, -1]))
     # ---- motors on the knuckles: 6 button screws, no washer (the face holes are 3 mm deep)
     zm = Z_AX + MOT["shaft_offset"]
     for grp, c in (("kn_R", "R"), ("bogie", "M"), ("kn_F", "F")):
         for i in range(MOT["face_holes"]):
             a = math.radians(30 + 60 * i)
-            K.screw(grp, "J10", (X_AX[c] + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP + AT,
-                                 zm + MOT["face_circle_d"] / 2 * math.sin(a)), (0, -1, 0), 3, AT, head="button",
+            K.screw(grp, "J10", (X_AX[c] + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP + KT,
+                                 zm + MOT["face_circle_d"] / 2 * math.sin(a)), (0, -1, 0), 3, KT, head="button",
                     end="steel", eng_avail=MOT["hole_depth"], washer_head=False, own=(f"knuckle_{c}", f"motor_{c}"),
                     clear_in=(f"knuckle_{c}",), what=f"motor {c} to knuckle")
     return K
@@ -1209,7 +1321,7 @@ def knee_lift(total_g):
 
 
 def static_gaps(kn_r, bogie):
-    return {"thrust_washer_knuckle_to_head_doubler": round(Z_HD_DBL - Z_KN_TOP - AT, 2),
+    return {"thrust_washer_knuckle_to_head_doubler": round(Z_HD_DBL - Z_KN_TOP - KT, 2),
             "knee_bearing_flange_gap": round(Y_FRONT - (Y_ROCK + 2 * AT) - 2 * BRG["fl_t"], 2),
             "kingpin_nut_to_tyre": gap(kn_r["kingpin_nut_R"], kn_r["wheel_R"]),
             "knuckle_top_to_tyre": gap(kn_r["knuckle_R"], kn_r["wheel_R"]),
@@ -1278,30 +1390,42 @@ def _instances_bent():
     out.append(("deck", "deck", "alu", ST, [(-L2, -hv), (L2, -hv), (L2, hv), (-L2, hv)],
                 [((0, 0, 1), (0, 0, Z_TOP + ST), lambda q: (q.x - xc, q.y))],
                 [("v", fyd, fyd + b), ("v", -fyd - b, -fyd)], None))
-    # corner heads and knuckles
+    # corner heads and knuckles (CP-M3b, D-034: U-channel heads with tabs, flanged knuckles)
     t, ro, b = AT, r_a + AT, ba(r_a, k_a, AT)
+    w = HEAD_HW - ro                                          # the web's flat half width
     for c in "RMF":
         kx = X_AX[c]
         y_face = Y_ROCK + AT if c == "R" else Y_BOGIE + AT
-        up = HEAD_UP - Z_HEAD - ro
-        L = up + b + HEAD_Y1 - y_face - ro
-        drop = Z_KN_TOP + AT - KN["z_bot"] - ro
-        Lk = drop + b + KN["y_out"] - Y_DROP - ro
+        zt, z0, low = head_up(c), HEAD_TAB["z0"], Z_HEAD + HEAD_WALL_LOW
+        y_w0 = y_face + 12.0
+
+        def vz(z):
+            return w + b + (z - Z_HEAD - ro)
+        u1 = y_face + ro - b                                  # the tab bends start here (flat u = y)
+        u0 = u1 - (HEAD_HW - HEAD_TAB["x_in"] - ro)
+        yt = y_face + ro + HEAD_WALL_TAPER
+        half = [(HEAD_Y1, vz(low)), (yt, vz(low)), (y_face + ro, vz(zt)), (u0, vz(zt)), (u0, vz(z0)), (y_w0, vz(z0))]
+        ol = [(HEAD_Y1, -vz(low))] + half + [(u, -v) for u, v in reversed(half)][:-1]
+        hs = [("v", w, w + b, [(y_w0, HEAD_Y1)]), ("v", -w - b, -w, [(y_w0, HEAD_Y1)]),
+              ("u", u1, u1 + b, [(vz(z0), vz(zt)), (-vz(zt), -vz(z0))])]
+        rok, bk = KR + KT, ba(KR, k_a, KT)                     # CP-M3b: the 6 mm knuckle, one bend
+        drop = Z_KN_TOP + KT - KN["z_bot"] - rok
+        Lk = drop + bk + KN["y_out"] - Y_DROP - rok
+        wk = KN["hw"]
+        kol = [(0, -wk), (0, wk), (Lk, wk), (Lk, -wk)]
+        ks = [("u", drop, drop + bk, [(-wk, wk)])]
         for sd, sy in (("L", 1), ("Rt", -1)):
-            out.append(("head_rocker" if c == "R" else "head_bogie", f"head_{c}_{sd}", "alu", t,
-                        [(0, -HEAD_HW), (L, -HEAD_HW), (L, HEAD_HW), (0, HEAD_HW)],
-                        [((0, -sy, 0), (0, sy * y_face, 0), lambda q, kx=kx: (HEAD_UP - q.z, q.x - kx)),
-                         ((0, 0, -1), (0, 0, Z_HEAD),
-                          lambda q, kx=kx, sy=sy, y_face=y_face, up=up: (up + b + (sy * q.y - y_face - ro), q.x - kx))],
-                        [("u", up, up + b)], None))
-            dh, hx = KN["drop_hx"], KN["hx"]
-            out.append(("knuckle", f"knuckle_{c}_{sd}", "alu", t,
-                        [(0, -dh), (drop - ro, -dh), (drop - ro, -hx), (Lk, -hx), (Lk, hx), (drop - ro, hx),
-                         (drop - ro, dh), (0, dh)],
+            out.append(("head_rocker" if c == "R" else "head_bogie", f"head_{c}_{sd}", "alu", t, ol,
+                        [((0, 0, -1), (0, 0, Z_HEAD), lambda q, kx=kx, sy=sy: (sy * q.y, q.x - kx)),
+                         ((0, -sy, 0), (0, sy * y_face, 0),
+                          lambda q, kx=kx, u1=u1, vz=vz: (u1 - ((HEAD_HW - abs(q.x - kx)) - ro),
+                                                          math.copysign(vz(q.z), q.x - kx)))],
+                        hs, None))
+            out.append(("knuckle", f"knuckle_{c}_{sd}", "alu", KT, kol,
                         [((0, -sy, 0), (0, sy * Y_DROP, 0), lambda q, kx=kx: (q.z - KN["z_bot"], q.x - kx)),
                          ((0, 0, -1), (0, 0, Z_KN_TOP),
-                          lambda q, kx=kx, sy=sy, drop=drop: (drop + b + (sy * q.y - Y_DROP - ro), q.x - kx))],
-                        [("u", drop, drop + b)], None))
+                          lambda q, kx=kx, sy=sy, drop=drop: (drop + bk + (sy * q.y - Y_DROP - rok), q.x - kx))],
+                        ks, None))
     return out
 
 
@@ -1321,8 +1445,11 @@ def laser_files(allp):
             uv = _uv_plate(n, -1 if k.endswith("_Rt") else 1)
             feats, _ = FE.face_features(sh, (n.x, n.y, n.z), face.CenterOfMass, uv)
             ol = [uv(q) for q in face.OuterWire.discretize(Deflection=0.02)]
+            strips = []
+            if name in ARM_FLANGES:                           # CP-M3b: the lower-edge flanges unfolded
+                ol, strips = FE.add_strips(ol, ARM_FLANGES[name])
             dens = STEEL if mat == "steel" else ALU
-            items.append((name, k, mat, t, ol, feats, [], sh.Volume * dens, skip))
+            items.append((name, k, mat, t, ol, feats, strips, sh.Volume * dens, skip))
     for name, k, mat, t, ol, fls, strips, skip in _instances_bent():
         feats = []
         for nrm, pt, uv in fls:
@@ -1348,13 +1475,21 @@ def laser_files(allp):
             d = QP.Dxf()
             d.polygon(ol)
             FE.write(d, feats)
-            for ax, a, b_ in strips:
-                us, vs = [q[0] for q in ol], [q[1] for q in ol]
+            us, vs = [q[0] for q in ol], [q[1] for q in ol]
+            for st in strips:
+                if st[0] == "poly":                           # CP-M3b: a slanted bend strip: its two long edges
+                    q = st[1]
+                    d.line(q[0], q[1], "BEND")
+                    d.line(q[3], q[2], "BEND")
+                    continue
+                ax, a, b_ = st[:3]
+                ext = st[3] if len(st) > 3 else [((min(vs), max(vs)) if ax == "u" else (min(us), max(us)))]
                 for x in (a, b_):
-                    if ax == "u":
-                        d.line((x, min(vs)), (x, max(vs)), "BEND")
-                    else:
-                        d.line((min(us), x), (max(us), x), "BEND")
+                    for lo, hi in ext:
+                        if ax == "u":
+                            d.line((x, lo), (x, hi), "BEND")
+                        else:
+                            d.line((lo, x), (hi, x), "BEND")
             d.write(QOUT / f"{fname}_flat.dxf")
             steel = mat == "steel"
             body = name in BODY_FLATS
@@ -1515,7 +1650,8 @@ DOWELS = [
 for _c, _arm, _y in (("R", "rocker", Y_ROCK + 2 * AT), ("M", "bogie", Y_BOGIE + 2 * AT), ("F", "bogie", Y_BOGIE + 2 * AT)):
     _kx, _z = X_AX[_c], ARM_BOLT_Z[_c]                        # round first, then the slot (in the head, along the pair)
     DOWELS.append((f"J0{6 if _c == 'R' else 7}", (f"head_{_c}", _arm), (f"head_{_c}",),
-                   ([(_kx - 12.0, _z + 7.0), (_kx + 12.0, _z + 7.0)], [(_kx - 12.0, _z + 7.0), (_kx + 9.0, _z + 10.0)]),
+                   ([(_kx - HEAD_BOLT_DX, _z + 12.0), (_kx + HEAD_BOLT_DX, _z + 12.0)],
+                    [(_kx - HEAD_BOLT_DX, _z + 12.0), (_kx + HEAD_BOLT_DX, _z + 15.0)]),   # CP-M3b: between the rows
                    _y, 2 * AT, -1, ("pair", None)))
 
 

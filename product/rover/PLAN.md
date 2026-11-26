@@ -2380,10 +2380,21 @@ chosen in D-028).
     rating). Build checks pass (315 poses, fasteners) except two flats (relief within 12 mm of a bend).
   - Owner decision needed on the arm and knuckle concept before going on.
   - Owner decision (D-035): box tube arms, 6061-T6, bolted sandwich joints, knee actuator offset kept.
+- Done (2026-11-26, run 2):
+  - Arm edge flanges off (`ARM_EDGE_FL = False`); the arm pads for the two-row head bolts kept. The arms are back to
+    flat 4 mm plates and still fail (CP-M3c replaces them); their rows in `rover2_fea.json` are from run 1.
+  - **Knuckle: 6 mm 5052, 60 wide, one bend, no flanges** (no room for a gusset: tyre inside the corner, head and
+    thrust washer over it). Top face kept at the same height (underside 2 mm lower); wheel gap 4 mm (motor 1 mm
+    inboard); kingpin nut now ISO 4035 M6 thin (3.2), the M6 x 11 thread still clears it; hub collar 2.2 mm further
+    out on the shaft, clear of the motor screw heads.
+  - FEA at 3 g (Calculated): knuckle 27.5 MPa (peak 41.3) / 0.72 mm; head_rear 29.5 / 0.14 mm; head_bogie
+    25.9 / 0.07 mm: all pass.
+  - Build checks all pass (315 poses, steering sweep, fasteners, flats incl. the knuckle 20.3 mm hole-to-bend).
+  - Mass 9.14 kg (Calculated; gap 1.64 kg to 7.5 kg); knee actuator at 3 g 198 N (0.99 x rating).
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 150k for the rest (approximate)
-- Status: in-progress
-- Model used: opus-5-5 medium (run 1)
+- Status: done
+- Model used: opus-5-5 medium (runs 1 and 2)
 
 ### CP-M3c: Box tube arms (D-035)
 - Goal: the rear arm, front arm and bogie pass the 3 g rule as 6061-T6 box tubes.

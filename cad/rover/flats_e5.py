@@ -168,12 +168,37 @@ def to_edge(outline_pts, feats):
     return round(m, 2)
 
 
+def add_strips(outline_pts, flanges):
+    """CP-M3b: a flat outline with each flange's unfolded strip added (2D union); -> (outline, bend strips as
+    ('poly', 4 points))."""
+    def face(pts):
+        if sum(pts[i][0] * pts[i - 1][1] - pts[i - 1][0] * pts[i][1] for i in range(len(pts))) > 0:
+            pts = list(reversed(pts))                         # one winding for all, so coplanar faces merge
+        return Part.Face(Part.makePolygon([V(u, v, 0) for u, v in pts] + [V(*pts[0], 0)]))
+    f = face(outline_pts)
+    for fl in flanges:
+        f = f.fuse(face(fl["flat"]))
+    f = f.removeSplitter()
+    big = max(f.Faces, key=lambda x: x.Area)
+    pts = [(q.x, q.y) for q in big.OuterWire.discretize(Deflection=0.02)]
+    return pts, [("poly", fl["bend"]) for fl in flanges]
+
+
 def to_bend(feats, strips):
-    """Smallest distance from a feature to a bend strip: strips = [(axis 'u'|'v', a, b)]."""
+    """Smallest distance from a feature to a bend strip: strips = [(axis 'u'|'v', a, b[, extents])] or
+    ('poly', points) for a slanted strip."""
     m = 1e9
+    for st in strips:
+        if st[0] == "poly":
+            poly = Part.makePolygon([V(u, v, 0) for u, v in st[1]] + [V(*st[1][0], 0)])
+            for f in feats:
+                if f[0] == "c":
+                    m = min(m, poly.distToShape(Part.Vertex(V(f[1][0], f[1][1], 0)))[0] - f[2] / 2)
+                else:
+                    m = min(m, poly.distToShape(Part.makePolygon([V(u, v, 0) for u, v in f[1]] + [V(*f[1][0], 0)]))[0])
     for f in feats:
         u0, v0, u1, v1 = bbox(f)
-        for ax, a, b in strips:
+        for ax, a, b in [s_[:3] for s_ in strips if s_[0] != "poly"]:
             lo, hi = (u0, u1) if ax == "u" else (v0, v1)
             if hi < a:
                 m = min(m, a - hi)

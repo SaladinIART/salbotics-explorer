@@ -45,8 +45,9 @@ def screws():
             r = math.radians(a)
             add(nm, f"doubler screw {a} deg", (c[0] + 14 * math.cos(r), y, c[1] + 14 * math.sin(r)), (0, 1, 0))
     for c, y in (("R", B.Y_ROCK + 2 * B.AT), ("M", B.Y_BOGIE + 2 * B.AT), ("F", B.Y_BOGIE + 2 * B.AT)):
-        for dx in (-12.0, 12.0):
-            add("J06" if c == "R" else "J07", f"head {c} screw x{dx:+.0f}", (B.X_AX[c] + dx, y, B.ARM_BOLT_Z[c]), (0, 1, 0))
+        for dx in (-B.HEAD_BOLT_DX, B.HEAD_BOLT_DX):
+            for z in B.HEAD_ROWS(c):                          # CP-M3b: two rows
+                add("J06" if c == "R" else "J07", f"head {c} screw x{dx:+.0f} z{z:.0f}", (B.X_AX[c] + dx, y, z), (0, 1, 0))
     zc = B.Z_AX + B.MOT["shaft_offset"]
     for c in ("R", "M", "F"):
         for i in range(6):
