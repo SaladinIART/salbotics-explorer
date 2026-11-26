@@ -2419,10 +2419,24 @@ chosen in D-028).
   - What is left: the arm ends (the pads under the heads) twist out of plane, and the tube cannot run into the pad
     because the head's tabs sit on that face; the front arm's 112 MPa is at one joint bolt (bonded-disc model).
     Knee actuator at 3 g 217 N (1.08 x rating). Owner decision needed before going on.
+  - Owner decision (D-036): the arms take a clearance rule instead of the flat 1 mm: every running gap keeps at
+    least 3 mm under the 3 g deflection; stress stays at yield / 2.
+- Progress (2026-11-26, run 2, commit after d09bc17):
+  - `fea.py`: tube nodes judged at 120 MPa (6061-T6), plate nodes at 96.5 MPa; `arm_clearance` = sweep gap minus
+    the peak 3 g deflection of every arm moving in that gap (conservative: the arm's largest deflection anywhere).
+  - Sweep gaps now measured on the whole arm structures (plate, doublers, tube, sandwich plates) plus five new
+    arm-to-arm gaps. Front arm: new 4 mm outboard doubler `front_dbl_b` under the bogie-end joint's nuts.
+  - FEA at 3 g (Calculated): stress passes on all three arms: rear arm 69.6 MPa plate / 13.7 tube (0.72 of the
+    limit), front arm 86.1 / 15.2 (0.89; the joint-bolt hot spot is gone), bogie 64.1 / 7.4 (0.67). Deflection
+    1.62 / 0.71 / 1.81 mm.
+  - Clearance rule, conservative method: fails on two gaps: damper to bogie 4.0 - 1.81 - 0.71 = 1.48 mm, and rear
+    arm tube to front arm 4.47 - 1.62 - 0.71 = 2.13 mm; all other gaps leave 3.07 mm or more. The peak deflections
+    are at the head tips, far from these gaps, so the next step is to use the deflection at each gap's own location.
+  - Build checks all pass (315 poses, no clash, fasteners, flats); mass 10.02 kg; knee actuator 217 N (1.09 x).
 - Recommended model: opus-5-5 medium
 - Token estimate: about 350k (approximate; run 1 used about 260k)
-- Status: in-progress (blocked on the owner)
-- Model used: opus-5-5 medium (run 1)
+- Status: in-progress
+- Model used: opus-5-5 medium (runs 1 and 2)
 
 ### CP-M3d: Tube cut list, laser files and full re-run
 - Goal: the tube arms are buildable and everything agrees.

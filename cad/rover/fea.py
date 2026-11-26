@@ -64,6 +64,11 @@ MESH = {
                            "stiff and hole edges coarse: read the body's numbers as an estimate)"),
     "curvature_per_turn": (8, "Assumption: about 8 elements around a hole (fewer on the smallest holes, limited by "
                               "the smallest element)"),
+    "tube_allowable_mpa": (120.0, "Design (D-035): 6061-T6 extruded tube, 240 MPa minimum yield (ASTM B221) / 2; "
+                                  "the tube's nodes are judged at this, the 5052 plates at theirs (one modulus, "
+                                  "68.9 vs 70.3 GPa, 2 % apart)"),
+    "clear_after_defl_mm": (3.0, "Owner (D-036): arms keep at least 3 mm of every running gap under the 3 g "
+                                 "deflection (sweep minimum gap minus the peak 3 g deflection of each arm moving in it)"),
     "away_from_patch": (1.0, "Assumption: stress judged more than 1 plate thickness from a held or loaded patch "
                              "(Saint-Venant)"),
     "low_stress_share": (0.25, "Calculated: share of the part's volume below a quarter of the allowable in every case: "
@@ -209,7 +214,8 @@ PARTS = {
     "rocker": {
         "objs": ["rocker_L", "rocker_doubler_L", "rocker_root_L", "rocker_tube_L", "rocker_sw_a_L", "rocker_sw_b_L",
                  "rocker_tsp_L", "head_R_L"],
-        "unbond": [("rocker_tube_L", 116.0, 1)],   # CP-M3c (D-035): 40 x 15 x 2 6061-T6 tube, judged at the 5052 limit
+        "unbond": [("rocker_tube_L", 116.0, 1)],   # CP-M3c (D-035): 40 x 15 x 2 6061-T6 tube
+        "tube": ["rocker_tube_L"], "defl": "clearance",
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "rocker"),
         "support": {"holes": [_h(0, 116, 195, 16.0)], "mates": ["bearing_rocker_a_L", "bearing_rocker_b_L"]},
         "joints": {
@@ -222,7 +228,9 @@ PARTS = {
         },
     },
     "front_arm": {
-        "objs": ["front_arm_L", "front_doubler_L", "front_arm_tube_L", "front_sw_a_L", "front_sw_b_L", "front_arm_tsp_L"],
+        "objs": ["front_arm_L", "front_doubler_L", "front_arm_tube_L", "front_sw_a_L", "front_sw_b_L", "front_arm_tsp_L",
+                 "front_dbl_b_L"],
+        "tube": ["front_arm_tube_L"], "defl": "clearance",
         "unbond": [("front_arm_tube_L", 123.0, -1)],
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "front_arm"),
         "support": {"holes": [_h(0, 127, 195, 16.0)]},
@@ -236,6 +244,7 @@ PARTS = {
                  "bogie_sw_fa_L", "bogie_sw_fb_L", "bogie_tsp_m_L", "bogie_tsp_f_L", "head_M_L",
                  "head_F_L"],
         "unbond": [("bogie_tube_m_L", 159.0, 1), ("bogie_tube_f_L", 159.0, 1)],
+        "tube": ["bogie_tube_m_L", "bogie_tube_f_L"], "defl": "clearance",
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "bogie"),
         "support": {"holes": [_h(120, 159, 145, 16.0)], "mates": ["bearing_bogie_a_L", "bearing_bogie_b_L"]},
         "joints": {
@@ -340,6 +349,28 @@ def unbond(sh, y0, sgn, r_keep=4.5):
     if uniq:
         slab = slab.cut(Part.makeCompound(list(uniq.values())))
     return sh.cut(slab), len(uniq)
+
+
+def tube_mask(doc, tubes, objs, X):
+    """CP-M3c: True for the mesh nodes in a 6061 tube (a node shared with a 5052 plate counts as plate)."""
+    import FreeCAD as App
+
+    def shp(n):
+        return (doc.getObject(n) or doc.getObjectsByLabel(n)[0]).Shape
+
+    m = np.zeros(len(X), bool)
+    others = [shp(n) for n in objs if n not in tubes]
+    for n in tubes:
+        sh = shp(n)
+        bb = sh.BoundBox
+        lo = np.array([bb.XMin, bb.YMin, bb.ZMin]) - 0.1
+        hi = np.array([bb.XMax, bb.YMax, bb.ZMax]) + 0.1
+        for i in np.where(np.all((X >= lo) & (X <= hi), axis=1))[0]:
+            v = App.Vector(*X[i])
+            if sh.isInside(v, 0.05, True) and not any(o.BoundBox.isInside(v) and o.isInside(v, 0.05, True)
+                                                       for o in others):
+                m[i] = True
+    return m
 
 
 def part_shape(doc, objs, unbonds=()):
@@ -660,6 +691,11 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
         away = dist > excl
         notes.append(f"stress judged beyond {excl} mm of the joints (the joints cover most of the part)")
     allow = mat["allowable_mpa"]
+    is_tube = tube_mask(doc, spec["tube"], spec["objs"], X) if spec.get("tube") else np.zeros(len(X), bool)
+    allow_n = np.where(is_tube, MESH["tube_allowable_mpa"][0], allow)
+    if is_tube.any():
+        notes.append(f"{int(is_tube.sum())} tube nodes judged at {MESH['tube_allowable_mpa'][0]} MPa (6061-T6), "
+                     f"the rest at {allow} MPa")
     cases = {}
     env_el = np.zeros(len(T))
     worst = None
@@ -678,18 +714,28 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
              "u_max_mm": round(float(umag.max()), 3), "applied_n": applied}
         k_at = int(np.argmax(np.where(away, vm, -1)))
         c["vm_away_at_mm"] = [round(float(v), 1) for v in X[k_at]]
+        ratio = np.where(away, vm / allow_n, -1.0)
+        k_r = int(np.argmax(ratio))
+        c["stress_ratio"] = round(float(ratio[k_r]), 3)
+        c["stress_ratio_at_mm"] = [round(float(v), 1) for v in X[k_r]]
+        c["stress_ratio_in"] = "tube" if is_tube[k_r] else "plate"
+        c["plate_vm_away_mpa"] = round(float(vm[away & ~is_tube].max()), 1)
+        if is_tube.any():
+            c["tube_vm_away_mpa"] = round(float(vm[away & is_tube].max()), 1)
         k_u = int(np.argmax(umag))
         c["u_max_at_mm"] = [round(float(v), 1) for v in X[k_u]]
         c["u_max_vector_mm"] = [round(float(v), 3) for v in U[k_u]]
         cases[case] = c
         env_el = np.maximum(env_el, vm[T[:, :4]].mean(axis=1))
-        score = max(c["vm_away_mpa"] / allow, c["u_max_mm"] / 1.0)
+        score = max(c["stress_ratio"], c["u_max_mm"] / 1.0)
         if worst is None or score > worst[0]:
             worst = (score, case, vm, U)
     wc = worst[1]
     low = float(vol[env_el < MESH["low_stress_share"][0] * allow].sum() / vol.sum())
     vmax = max(c["vm_away_mpa"] for c in cases.values())
     umax = max(c["u_max_mm"] for c in cases.values())
+    rmax = max(c["stress_ratio"] for c in cases.values())
+    clear_rule = spec.get("defl") == "clearance"
     out = {
         "objects": spec["objs"], "material": spec["mat"], "allowable_mpa": allow, "plate_t_mm": spec["t"],
         "mesh": {"size_mm": size, "nodes": int(len(X)), "elements": int(len(T)), "unit_solves": len(units)},
@@ -697,10 +743,14 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
         "support": PARTS[name]["support"], "n_cases": len(cases),
         "worst_case": wc, "vm_away_max_mpa": vmax, "vm_peak_max_mpa": max(c["vm_peak_mpa"] for c in cases.values()),
         "u_max_mm": umax,
-        "stress_margin": round(allow / vmax, 2) if vmax > 0 else None,
+        "stress_ratio_max": rmax, "plate_vm_away_max_mpa": max(c["plate_vm_away_mpa"] for c in cases.values()),
+        "tube_vm_away_max_mpa": max((c.get("tube_vm_away_mpa", 0.0) for c in cases.values()), default=0.0),
+        "stress_margin": round(1.0 / rmax, 2) if rmax > 0 else None,
+        "deflection_rule": "clearance (D-036, judged in main)" if clear_rule else "flat 1 mm",
         "deflection_margin": round(1.0 / umax, 2) if umax > 0 else None,
         "low_stress_volume_share": round(low, 3),
-        "ok": bool(vmax <= allow and umax <= 1.0),
+        "stress_ok": bool(rmax <= 1.0),
+        "ok": bool(rmax <= 1.0 and (clear_rule or umax <= 1.0)),
         "notes": notes, "run_s": round(time.time() - t0, 1), "cases": cases,
     }
     if picture:
@@ -793,6 +843,43 @@ def convergence(doc, L, part="bogie", sizes=(4.0, 3.0, 2.0), prev=None):
             "ok": bool(ch_s <= 0.10 and ch_u <= 0.05)}
 
 
+# D-036: each running gap of the pose sweep and the arms whose 3 g deflection can close it (the actuator and the
+# damper ride on the arms they are pinned to, so the arms they ride on count too)
+ARM_GAPS = {
+    "middle_motor_to_rocker": ("rocker", "bogie"), "rocker_to_body": ("rocker",),
+    "actuator_to_rear_head": ("rocker",), "rocker_tube_to_front_arm": ("rocker", "front_arm"),
+    "front_arm_tube_to_rocker": ("front_arm", "rocker"), "rocker_to_bogie": ("rocker", "bogie"),
+    "middle_motor_to_front_arm": ("front_arm", "bogie"), "front_arm_to_body": ("front_arm",),
+    "front_arm_tube_to_bogie": ("front_arm", "bogie"), "bogie_tube_to_front_arm": ("bogie", "front_arm"),
+    "bogie_to_body": ("bogie",), "actuator_to_bogie": ("bogie", "rocker", "front_arm"),
+    "damper_to_bogie": ("bogie", "front_arm"), "middle_motor_to_actuator": ("bogie", "rocker", "front_arm"),
+    "steer R": ("rocker",), "steer F": ("bogie",),
+}
+CHECKS = HERE / "out" / "rover2_checks.json"
+
+
+def arm_clearance(parts, chk):
+    """Gap left = sweep minimum gap - sum of the peak 3 g deflections of the arms moving in it; >= the D-036 rule."""
+    gaps = dict(chk["sweep"]["min_gaps_mm"])
+    gaps.update({f"steer {k}": v for k, v in chk["steer_sweep_min_gap_mm"].items()})
+    rule = MESH["clear_after_defl_mm"][0]
+    rows, arms = [], {}
+    for k, who in ARM_GAPS.items():
+        if k not in gaps or not all(w in parts for w in who):
+            continue
+        left = gaps[k] - sum(parts[w]["u_max_mm"] for w in who)
+        rows.append({"gap": k, "sweep_min_mm": gaps[k], "arms": list(who), "left_mm": round(left, 2)})
+        for w in who:
+            a = arms.setdefault(w, {"min_left_mm": 1e9, "governing": None})
+            if left < a["min_left_mm"]:
+                a["min_left_mm"], a["governing"] = round(left, 2), k
+    for a in arms.values():
+        a["ok"] = a["min_left_mm"] >= rule
+    return {"rule_mm": rule, "source": MESH["clear_after_defl_mm"][1], "rows": rows, "arms": arms,
+            "_label": "Calculated: sweep gaps (rover2_checks.json) less the FEA peak deflections; conservative (each "
+                      "arm's largest deflection anywhere on it, in any case, taken as closing every gap it is in)"}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--parts", default="")
@@ -828,6 +915,13 @@ def main(argv=None):
                   f"{r['mesh']['nodes']} nodes, worst '{r['worst_case']}'", flush=True)
             RESULT.write_text(json.dumps(res, indent=1), encoding="utf-8")
     parts = res.get("parts", {})
+    if CHECKS.exists():
+        res["arm_clearance"] = arm_clearance(parts, json.loads(CHECKS.read_text(encoding="utf-8")))
+        for n, r in res["arm_clearance"]["arms"].items():
+            if n in parts:
+                parts[n]["ok"] = bool(parts[n].get("stress_ok", False) and r["ok"])
+        print("arm clearance", json.dumps({n: (r["min_left_mm"], r["governing"]) for n, r in
+                                           res["arm_clearance"]["arms"].items()}), flush=True)
     res["all_ok"] = bool(parts and all(p["ok"] for p in parts.values())
                          and res.get("hand_check", {}).get("ok", False) and res.get("convergence", {}).get("ok", False))
     RESULT.write_text(json.dumps(res, indent=1), encoding="utf-8")

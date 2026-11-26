@@ -569,6 +569,16 @@
 "kind": "Pin, bolt, ball joint",
 "joint": null
 },
+"front_dbl_b_L": {
+"stage": 6,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"front_dbl_b_Rt": {
+"stage": 6,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
 "front_arm_tube_L": {
 "stage": 4,
 "kind": "Front arm",

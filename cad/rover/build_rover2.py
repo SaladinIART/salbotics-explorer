@@ -290,7 +290,7 @@ TUBE_ARMS = {
                   "joints": [{"name": "front_sw_a", "s": (40.0, 66.0), "w": (-29.0, 11.0),
                               "bolts": [(47.0, -13.0), (59.0, -2.0)], "head_y": None, "extra": ("front_doubler",)},
                              {"name": "front_sw_b", "s": (94.0, 118.0), "w": (-29.0, 11.0),
-                              "bolts": [(100.5, -13.0), (111.5, -2.0)], "head_y": None, "extra": ()}]},
+                              "bolts": [(100.5, -13.0), (111.5, -2.0)], "head_y": None, "extra": ("front_dbl_b",)}]},
 }
 for _k, _c in (("m", "M"), ("f", "F")):
     TUBE_ARMS[f"bogie_{_k}"] = {
@@ -303,6 +303,8 @@ for _k, _c in (("m", "M"), ("f", "F")):
 ROCKER_ROOT = {"s": (38.0, 98.0), "hw": 24.0, "bolts": [(46.0, -12.0), (56.0, -12.0)]}   # inboard root doubler
 ROCKER_DBL_EXT = 62.5                                         # the outboard doubler runs out to s 62.5 (tube at 64.5)
 FRONT_DBL_EXT = 66.0                                          # the front arm's outboard doubler runs out to s 66
+# CP-M3c run 2: outboard doubler under the bogie-end joint's nuts (the plate bent round that joint's bolts)
+FRONT_DBL_B = {"s": (84.0, 116.0), "w": (-29.0, 11.0)}
 # inboard tail doublers under the corner heads' pads, from s0 along the arm to the pad (the pads carry the heads' loads)
 TAILS = {}   # CP-M3c run 1, iteration 3 tried inboard tail doublers under the pads (+570 g); the bolted corner
              # head stiffens the pad instead (the FEA now fuses it with the arm)
@@ -875,6 +877,12 @@ def tube_parts(key):
             x, z = sw_pt(p, q, a, b)
             spc.append(cyl((x, ya + t, z), (0, 1, 0), TUBE_SPC["od"] / 2, W - 2 * t).cut(
                 cyl((x, ya + t - 1, z), (0, 1, 0), TUBE_SPC["id"] / 2, W - 2 * t + 2)))
+    if key == "front_arm":                                    # CP-M3c run 2: outboard doubler at the bogie-end joint
+        fb = FRONT_DBL_B
+        holes = tube_bolt_holes("front_dbl_b")
+        loc = holes2d(strip2d(p, q, fb["s"][0], fb["s"][1], fb["w"][0], fb["w"][1], AT), holes, AT)
+        flat_plate("front_dbl_b", loc, AT, "alu", 2, holes)
+        out["front_dbl_b"] = to_xz(loc, Y_FRONT + AT, AT)
     nm = tube_name(key)
     out[nm] = tube
     out[nm.replace("_tube", "_tsp")] = Part.makeCompound(spc)
@@ -1313,6 +1321,24 @@ def pose_clashes(body_l, dparts, R, F, B, KR, KF, act, dmp):
     return hit
 
 
+# D-036: the arm structures whose running gaps the 3 g deflection may close (S all, T the tube end only, away from
+# the shared pivots, where the stacked plates' axial gaps are clamped, not running)
+ARM_S = {"rocker": ("rocker", "rocker_doubler", "rocker_root", "rocker_tube", "rocker_sw_a", "rocker_sw_b"),
+         "front": ("front_arm", "front_doubler", "front_arm_tube", "front_sw_a", "front_sw_b", "front_dbl_b"),
+         "bogie": ("bogie", "bogie_doubler", "bogie_tube_m", "bogie_tube_f", "bogie_sw_ma", "bogie_sw_mb",
+                   "bogie_sw_fa", "bogie_sw_fb")}
+ARM_T = {"rocker": ("rocker_tube", "rocker_sw_a", "rocker_sw_b"),
+         "front": ("front_arm_tube", "front_sw_a", "front_sw_b", "front_dbl_b"),
+         "bogie": ("bogie_tube_m", "bogie_tube_f", "bogie_sw_ma", "bogie_sw_mb", "bogie_sw_fa", "bogie_sw_fb")}
+
+
+def cmp(g, names):
+    miss = [n for n in names if n not in g]
+    if miss:
+        raise KeyError(f"arm parts missing from the posed group: {miss}")
+    return Part.makeCompound([g[n] for n in names])
+
+
 def sweep(body, sides):
     """Left side posed over the stops and the knee's two ends; the right side is its mirror (the differential turns
     it the other way)."""
@@ -1327,7 +1353,9 @@ def sweep(body, sides):
     track = {"middle_motor_to_rocker": 1e9, "middle_motor_to_actuator": 1e9, "middle_motor_to_front_arm": 1e9,
              "front_wheel_to_middle_wheel": 1e9, "rear_wheel_to_middle_wheel": 1e9, "rocker_to_body": 1e9,
              "front_arm_to_body": 1e9, "bogie_to_body": 1e9, "corner_parts_to_body": 1e9, "actuator_to_bogie": 1e9,
-             "actuator_to_rear_head": 1e9, "damper_to_bogie": 1e9}
+             "actuator_to_rear_head": 1e9, "damper_to_bogie": 1e9, "rocker_tube_to_front_arm": 1e9,
+             "front_arm_tube_to_rocker": 1e9, "front_arm_tube_to_bogie": 1e9, "bogie_tube_to_front_arm": 1e9,
+             "rocker_to_bogie": 1e9}
     lens = {"actuator": [1e9, -1e9], "damper": [1e9, -1e9]}
     for phi in phis:
         dparts, _psi, _l = diff_parts(phi)
@@ -1343,16 +1371,25 @@ def sweep(body, sides):
                         bad.append({"rocker_deg": phi, "knee_deg": knee, "bogie_deg": beta, "steer_deg": sig,
                                     "clash": hit})
                     if sig == 0.0:
-                        for k, a, b in (("middle_motor_to_rocker", B["motor_M"], R["rocker"]),
+                        rs, rt = cmp(R, ARM_S["rocker"]), cmp(R, ARM_T["rocker"])
+                        fs, ft = cmp(F, ARM_S["front"]), cmp(F, ARM_T["front"])
+                        bs, bt = cmp(B, ARM_S["bogie"]), cmp(B, ARM_T["bogie"])
+                        bh = cmp(B, ARM_S["bogie"] + ("head_M", "head_F", "motor_M"))
+                        for k, a, b in (("middle_motor_to_rocker", B["motor_M"], rs),
                                         ("middle_motor_to_actuator", B["motor_M"], act["actuator"]),
-                                        ("middle_motor_to_front_arm", B["motor_M"], F["front_arm"]),
-                                        ("rocker_to_body", R["rocker"], body["tray"]),
-                                        ("front_arm_to_body", F["front_arm"], body["tray"]),
-                                        ("bogie_to_body", B["bogie"], body["tray"]),
+                                        ("middle_motor_to_front_arm", B["motor_M"], fs),
+                                        ("rocker_to_body", rs, body["tray"]),
+                                        ("front_arm_to_body", fs, body["tray"]),
+                                        ("bogie_to_body", bs, body["tray"]),
+                                        ("rocker_tube_to_front_arm", rt, fs),
+                                        ("front_arm_tube_to_rocker", ft, rs),
+                                        ("front_arm_tube_to_bogie", ft, bh),
+                                        ("bogie_tube_to_front_arm", bt, fs),
+                                        ("rocker_to_bogie", cmp(R, ARM_S["rocker"] + ("head_R",)), bh),
                                         ("actuator_to_bogie", act["actuator"], Part.makeCompound(
                                             [B["bogie"], B["head_M"], B["head_F"], B["sensor_cap_bogie"]])),
                                         ("actuator_to_rear_head", act["actuator"], R["head_R"]),
-                                        ("damper_to_bogie", dmp["damper"], B["bogie"])):
+                                        ("damper_to_bogie", dmp["damper"], bs)):
                             track[k] = min(track[k], gap(a, b))
                     if sig in (lim_s, -lim_s):
                         track["front_wheel_to_middle_wheel"] = min(track["front_wheel_to_middle_wheel"],

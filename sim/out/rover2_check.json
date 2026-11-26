@@ -82,7 +82,7 @@
    "fast_front_J04": 3.4,
    "fast_front_J14": 0.6,
    "fast_front_J15": 0.6,
-   "fast_front_J16": 31.5,
+   "fast_front_J16": 32.7,
    "fast_kn_F_J10": 7.4,
    "fast_kn_R_J10": 7.4,
    "fast_rocker_J03": 3.4,
@@ -94,6 +94,7 @@
    "front_arm": 159.8,
    "front_arm_tsp": 5.4,
    "front_arm_tube": 84.6,
+   "front_dbl_b": 27.0,
    "front_doubler": 75.9,
    "front_sw_a": 21.8,
    "front_sw_b": 20.0,
@@ -152,8 +153,8 @@
    "wiring (allowance)": 200.0,
    "fasteners_not_drawn (allowance)": 60.0
   },
-  "total_g": 9992.0,
-  "com_z_mm": 156.2,
+  "total_g": 10020.2,
+  "com_z_mm": 156.1,
   "body_g": 1210.9,
   "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"
  },
@@ -171,38 +172,38 @@
   "kerb": {
    "front": {
     "ok": true,
-    "drive_force_n": 11.27,
-    "torque_nm": 0.733,
+    "drive_force_n": 11.3,
+    "torque_nm": 0.735,
     "wheel_normals_n": [
-     17.7,
+     17.8,
      20.2,
      14.8
     ]
    },
    "middle": {
     "ok": true,
-    "drive_force_n": 11.01,
-    "torque_nm": 0.715,
+    "drive_force_n": 11.04,
+    "torque_nm": 0.718,
     "wheel_normals_n": [
-     23.5,
-     19.9,
+     23.6,
+     20.0,
      14.5
     ]
    },
    "rear": {
     "ok": true,
-    "drive_force_n": 8.35,
-    "torque_nm": 0.542,
+    "drive_force_n": 8.36,
+    "torque_nm": 0.543,
     "wheel_normals_n": [
      16.2,
-     29.5,
-     11.4
+     29.6,
+     11.5
     ]
    }
   },
-  "kerb_torque_nm": 0.733,
-  "slope_torque_nm": 0.463,
-  "required_stall_kgcm": 14.9,
+  "kerb_torque_nm": 0.735,
+  "slope_torque_nm": 0.464,
+  "required_stall_kgcm": 15.0,
   "wheel_rpm_at_top_speed": 73.5,
   "required_no_load_rpm": 104.9,
   "gearmotors": [
@@ -253,19 +254,19 @@
    "strong_enough": true
   },
   "gap": null,
-  "steer_torque_kgcm": 2.22,
+  "steer_torque_kgcm": 2.23,
   "servo_margin": 4.2
  },
  "battery": {
   "avg_motor_pack_w": 6.6,
   "pack_wh_usable": 44.4,
-  "run_time_h": 6.8
+  "run_time_h": 6.7
  },
  "tipping": {
   "side_deg": 57.2,
   "nose_down_deg": 58.0,
-  "nose_up_deg": 56.9,
-  "lowest_deg": 56.9
+  "nose_up_deg": 57.0,
+  "lowest_deg": 57.0
  },
  "budget": {
   "one_robot_parts_rm": 4787.86,

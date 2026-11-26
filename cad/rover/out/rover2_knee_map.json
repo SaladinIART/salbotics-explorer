@@ -404,6 +404,11 @@
 "kind": "Pin, bolt, ball joint",
 "joint": "lower"
 },
+"lower__front_dbl_b": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "lower"
+},
 "lower__front_arm_tube": {
 "stage": 1,
 "kind": "Front arm",
@@ -1169,6 +1174,11 @@
 "kind": "Pin, bolt, ball joint",
 "joint": "rest"
 },
+"rest__front_dbl_b": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "rest"
+},
 "rest__front_arm_tube": {
 "stage": 1,
 "kind": "Front arm",
@@ -1930,6 +1940,11 @@
 "joint": "raise"
 },
 "raise__front_sw_b": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "raise"
+},
+"raise__front_dbl_b": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
 "joint": "raise"
