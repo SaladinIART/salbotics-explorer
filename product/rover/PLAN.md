@@ -2403,10 +2403,26 @@ chosen in D-028).
     plates, 2-3 bolts, spacers inside); the knee actuator on the outer plate at today's offset.
   - `fea.py` handles the tube (6061-T6, limit 120 MPa) and the plates (96.5 MPa); all three arms pass, mass reported.
   - CAD rebuild clean: 315 poses clear, fasteners reachable.
+- Progress (2026-11-26, run 1, not committed: the CAD work sits in the working tree):
+  - Owner (same day): narrow tubes, the side-by-side stack unchanged. Rear arm 40 x 15 tube outboard (y 116-131,
+    s 64.5-196), front arm 40 x 15 inboard (y 108-123, 9 mm below the arm line, s 40-118), bogie 40 x 20 outboard
+    (y 159-179, s 30-86 on both bars); M4 joints (2 bolts each), 7 mm spacers; rear arm root doubler inboard and its
+    outboard doubler run out to s 62.5; front doubler run out to s 66. The FEA bonds a tube to its plate only at the
+    bolts (`unbond`). Build checks all pass (315 poses, fasteners, flats).
+  - FEA at 3 g (Calculated), four iterations:
+    | Iteration | Rear arm | Front arm | Bogie | Mass |
+    |---|---|---|---|---|
+    | flat plates (CP-M3b) | fails, 12 mm (CP-M3) | 110 MPa / 2.8 mm | 1.7 mm | 9.14 kg |
+    | 1 tubes | 62 MPa / 1.42 mm | 131 MPa / 2.80 mm | 73 MPa / 1.38 mm | 9.92 kg |
+    | 3 + front doubler, tube nearer the pivot, tail doublers under the pads | 52 / 1.24 | 111 / 0.88 | 52 / 1.04 | 10.28 kg |
+    | 4 tails off, head fused with the arm | 69 / 1.62 (head tip) | 112 / 0.82 | 64 / 1.80 (head tip) | 9.99 kg |
+  - What is left: the arm ends (the pads under the heads) twist out of plane, and the tube cannot run into the pad
+    because the head's tabs sit on that face; the front arm's 112 MPa is at one joint bolt (bonded-disc model).
+    Knee actuator at 3 g 217 N (1.08 x rating). Owner decision needed before going on.
 - Recommended model: opus-5-5 medium
-- Token estimate: about 350k (approximate)
-- Status: todo
-- Model used: —
+- Token estimate: about 350k (approximate; run 1 used about 260k)
+- Status: in-progress (blocked on the owner)
+- Model used: opus-5-5 medium (run 1)
 
 ### CP-M3d: Tube cut list, laser files and full re-run
 - Goal: the tube arms are buildable and everything agrees.
