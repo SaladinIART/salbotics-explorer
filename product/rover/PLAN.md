@@ -2361,15 +2361,13 @@ chosen in D-028).
 - Status: done (2026-11-26)
 - Model used: opus-5-5 medium
 
-### CP-M3b: Stiffen the failing parts (D-034)
-- Goal: the heads, arms, bogies and knuckles pass the 3 g rule (yield / 2, flat 1 mm: D-034 as amended).
+### CP-M3b: Stiffen the heads and knuckle (D-034, D-035)
+- Goal: the heads and the knuckle pass the 3 g rule (yield / 2, flat 1 mm: D-034 as amended).
 - Acceptance criteria:
-  - Heads: the window closed or flanged; arms: the knee actuator in the plane of the plates (double shear) and/or a
-    bent flange; bogie and knuckle stiffened the same way; all within the hole, bend and web rules.
-  - CAD rebuild clean (315 poses clear, fasteners reachable, flats within the rules); the knuckle solid valid at the
-    source.
-  - FEA re-run: all ten parts pass; the mass added is reported (Calculated) with the new gap to 7.5 kg.
-  - Tests pass.
+  - Heads: U channel, window closed (run 1); knuckle: gusset or thicker bend zone; within the hole, bend and web rules.
+  - The run-1 arm edge flanges removed (D-035); the arm pads for the two-row head bolts kept.
+  - CAD rebuild clean (315 poses clear, fasteners reachable, head and knuckle flats within the rules).
+  - FEA re-run for the heads and the knuckle: pass; the mass reported (Calculated). The arms are CP-M3c.
 - Progress (2026-11-26, run 1, not committed: the CAD work sits in the working tree):
   - **Heads: fixed.** A U channel (web, two side walls, tabs bolted to the arm in two rows, 80 wide, window closed):
     30 / 26 MPa and 0.14 / 0.07 mm at 3 g (Calculated), so now far inside the rule; CP-M5 can pocket them hard.
@@ -2381,10 +2379,33 @@ chosen in D-028).
   - Mass 7.98 -> 9.31 kg (heads +580 g, knuckles +370 g, arms and pads +300 g); knee actuator at 3 g 202 N (1.01 x
     rating). Build checks pass (315 poses, fasteners) except two flats (relief within 12 mm of a bend).
   - Owner decision needed on the arm and knuckle concept before going on.
-- Recommended model: opus-5-5 high
-- Token estimate: about 400k (approximate)
-- Status: in-progress (blocked on the owner)
+  - Owner decision (D-035): box tube arms, 6061-T6, bolted sandwich joints, knee actuator offset kept.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 150k for the rest (approximate)
+- Status: in-progress
 - Model used: opus-5-5 medium (run 1)
+
+### CP-M3c: Box tube arms (D-035)
+- Goal: the rear arm, front arm and bogie pass the 3 g rule as 6061-T6 box tubes.
+- Acceptance criteria:
+  - Each arm: a standard rectangular tube (lightest that passes) with bolted sandwich end plates (two 4 mm 5052
+    plates, 2-3 bolts, spacers inside); the knee actuator on the outer plate at today's offset.
+  - `fea.py` handles the tube (6061-T6, limit 120 MPa) and the plates (96.5 MPa); all three arms pass, mass reported.
+  - CAD rebuild clean: 315 poses clear, fasteners reachable.
+- Recommended model: opus-5-5 medium
+- Token estimate: about 350k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-M3d: Tube cut list, laser files and full re-run
+- Goal: the tube arms are buildable and everything agrees.
+- Acceptance criteria:
+  - Tube cut list with hole positions; sandwich plate laser files within the hole and edge rules; BOM updated.
+  - All build checks, sims (check, contact, loads) and the FEA for all parts re-run and pass.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: about 200k (approximate)
+- Status: todo
+- Model used: —
 
 ### CP-M4: 2D topology study
 - Goal: a density map per plate telling where to cut.
@@ -2431,9 +2452,11 @@ chosen in D-028).
 | CP-M1 | Load cases and mass baseline (done) | sonnet-5-5 medium | 150k |
 | CP-M2 | Aluminium body (done) | opus-5-5 medium | 300k |
 | CP-M3 | FEA harness (done) | opus-5-5 high | 350k |
-| CP-M3b | Stiffen the failing parts (D-034) | opus-5-5 high | 400k |
+| CP-M3b | Stiffen the heads and knuckle (D-034, D-035) | sonnet-5-5 medium | 400k (run 1) + 150k |
+| CP-M3c | Box tube arms (D-035) | opus-5-5 medium | 350k |
+| CP-M3d | Tube cut list, laser files, full re-run | sonnet-5-5 medium | 200k |
 | CP-M4 | 2D topology study | opus-5-5 high | 300k |
 | CP-M5 | Pockets: heads, head doublers, knuckles | opus-5-5 medium | 300k |
 | CP-M6 | Pockets: arms, bogies, doublers, plates, blocks, bar, body | sonnet-5-5 medium | 300k |
 | CP-M7 | Close-out | sonnet-5-5 medium | 200k |
-| | **Total** | | **about 2.6M** |
+| | **Total** | | **about 3.3M** |
