@@ -2433,10 +2433,19 @@ chosen in D-028).
     arm tube to front arm 4.47 - 1.62 - 0.71 = 2.13 mm; all other gaps leave 3.07 mm or more. The peak deflections
     are at the head tips, far from these gaps, so the next step is to use the deflection at each gap's own location.
   - Build checks all pass (315 poses, no clash, fasteners, flats); mass 10.02 kg; knee actuator 217 N (1.09 x).
+- Done (2026-11-27, run 3):
+  - The sweep keeps each arm gap's closest points for every pose within 5 mm of its minimum, mapped into each
+    arm's rest frame (`gap_points`); `fea.py` saves each arm's 3 g deflection envelope per node and takes the arm's
+    deflection at the gap itself (nodes within 10 mm of the closest points; Assumption). Steering gaps keep the peak.
+  - Clearance rule at 3 g (Calculated): all pass. Least left: damper to bogie 4.0 - 0.37 - 0.05 = 3.58 mm; front arm
+    to body 3.68 mm; rear arm tube to front arm 4.47 - 0.16 - 0.31 = 4.0 mm; steering 4.19 / 4.38 mm (peak method).
+  - Stress (unchanged from run 2): rear arm 0.72, front arm 0.89, bogie 0.67 of the limit. `rover2_fea.json` all_ok.
+  - Build checks all pass; mass 10.02 kg (Calculated; 2.52 kg over 7.5 kg, for the pockets CP-M4..M6 and the
+    lighter-parts shortlist); knee actuator at 3 g 217 N (1.09 x rating): carried to CP-M7.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 350k (approximate; run 1 used about 260k)
-- Status: in-progress
-- Model used: opus-5-5 medium (runs 1 and 2)
+- Status: done
+- Model used: opus-5-5 medium (runs 1-3)
 
 ### CP-M3d: Tube cut list, laser files and full re-run
 - Goal: the tube arms are buildable and everything agrees.

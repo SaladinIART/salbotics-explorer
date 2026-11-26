@@ -54,12 +54,12 @@
    "deflection_margin": 0.55,
    "low_stress_volume_share": 0.951,
    "stress_ok": true,
-   "ok": false,
+   "ok": true,
    "notes": [
     "3475 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not",
     "22271 tube nodes judged at 120.0 MPa (6061-T6), the rest at 96.5 MPa"
    ],
-   "run_s": 966.5,
+   "run_s": 961.4,
    "cases": {
     "flat / left / masses where they are": {
      "vm_away_mpa": 20.6,
@@ -1882,12 +1882,12 @@
    "deflection_margin": 0.62,
    "low_stress_volume_share": 0.986,
    "stress_ok": true,
-   "ok": false,
+   "ok": true,
    "notes": [
     "3575 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not",
     "24346 tube nodes judged at 120.0 MPa (6061-T6), the rest at 96.5 MPa"
    ],
-   "run_s": 924.9,
+   "run_s": 922.3,
    "cases": {
     "flat / left / masses where they are": {
      "vm_away_mpa": 16.9,
@@ -3705,12 +3705,12 @@
    "deflection_margin": 1.4,
    "low_stress_volume_share": 0.848,
    "stress_ok": true,
-   "ok": false,
+   "ok": true,
    "notes": [
     "1923 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not",
     "13583 tube nodes judged at 120.0 MPa (6061-T6), the rest at 96.5 MPa"
    ],
-   "run_s": 225.2,
+   "run_s": 222.7,
    "cases": {
     "flat / left / masses where they are": {
      "vm_away_mpa": 34.2,
@@ -9104,7 +9104,7 @@
   "deflection_error": -0.02,
   "ok": true
  },
- "all_ok": false,
+ "all_ok": true,
  "convergence": {
   "_label": "Calculated: the same part and worst cases at three element sizes",
   "part": "bogie",
@@ -9150,7 +9150,21 @@
      "rocker",
      "bogie"
     ],
-    "left_mm": 3.07
+    "left_mm": 5.63,
+    "left_peak_method_mm": 3.07,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      -21.8,
+      35.0
+     ],
+     "gap_mm": 6.5,
+     "local_u_mm": {
+      "rocker": 0.156,
+      "bogie": 0.714
+     }
+    }
    },
    {
     "gap": "rocker_to_body",
@@ -9158,7 +9172,20 @@
     "arms": [
      "rocker"
     ],
-    "left_mm": 6.38
+    "left_mm": 7.89,
+    "left_peak_method_mm": 6.38,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -10.0,
+      -21.8,
+      -55.0
+     ],
+     "gap_mm": 8.0,
+     "local_u_mm": {
+      "rocker": 0.107
+     }
+    }
    },
    {
     "gap": "actuator_to_rear_head",
@@ -9166,7 +9193,20 @@
     "arms": [
      "rocker"
     ],
-    "left_mm": 23.38
+    "left_mm": 24.18,
+    "left_peak_method_mm": 23.38,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      -21.8,
+      -55.0
+     ],
+     "gap_mm": 25.0,
+     "local_u_mm": {
+      "rocker": 0.817
+     }
+    }
    },
    {
     "gap": "rocker_tube_to_front_arm",
@@ -9175,7 +9215,21 @@
      "rocker",
      "front_arm"
     ],
-    "left_mm": 2.13
+    "left_mm": 4.0,
+    "left_peak_method_mm": 2.13,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -10.0,
+      23.6,
+      -55.0
+     ],
+     "gap_mm": 4.47,
+     "local_u_mm": {
+      "rocker": 0.16,
+      "front_arm": 0.31
+     }
+    }
    },
    {
     "gap": "front_arm_tube_to_rocker",
@@ -9184,7 +9238,21 @@
      "front_arm",
      "rocker"
     ],
-    "left_mm": 13.78
+    "left_mm": 15.99,
+    "left_peak_method_mm": 13.78,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      -21.8,
+      -55.0
+     ],
+     "gap_mm": 16.12,
+     "local_u_mm": {
+      "front_arm": 0.123,
+      "rocker": 0.002
+     }
+    }
    },
    {
     "gap": "rocker_to_bogie",
@@ -9193,7 +9261,21 @@
      "rocker",
      "bogie"
     ],
-    "left_mm": 3.07
+    "left_mm": 5.63,
+    "left_peak_method_mm": 3.07,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      -21.8,
+      35.0
+     ],
+     "gap_mm": 6.5,
+     "local_u_mm": {
+      "rocker": 0.156,
+      "bogie": 0.714
+     }
+    }
    },
    {
     "gap": "middle_motor_to_front_arm",
@@ -9202,7 +9284,21 @@
      "front_arm",
      "bogie"
     ],
-    "left_mm": 3.38
+    "left_mm": 5.38,
+    "left_peak_method_mm": 3.38,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      -21.8,
+      55.0
+     ],
+     "gap_mm": 5.9,
+     "local_u_mm": {
+      "front_arm": 0.005,
+      "bogie": 0.512
+     }
+    }
    },
    {
     "gap": "front_arm_to_body",
@@ -9210,7 +9306,20 @@
     "arms": [
      "front_arm"
     ],
-    "left_mm": 3.29
+    "left_mm": 3.68,
+    "left_peak_method_mm": 3.29,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      0.0,
+      -55.0
+     ],
+     "gap_mm": 4.0,
+     "local_u_mm": {
+      "front_arm": 0.322
+     }
+    }
    },
    {
     "gap": "front_arm_tube_to_bogie",
@@ -9219,7 +9328,21 @@
      "front_arm",
      "bogie"
     ],
-    "left_mm": 21.48
+    "left_mm": 23.44,
+    "left_peak_method_mm": 21.48,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      -21.8,
+      -20.0
+     ],
+     "gap_mm": 24.0,
+     "local_u_mm": {
+      "front_arm": 0.457,
+      "bogie": 0.105
+     }
+    }
    },
    {
     "gap": "bogie_tube_to_front_arm",
@@ -9228,7 +9351,21 @@
      "bogie",
      "front_arm"
     ],
-    "left_mm": 25.48
+    "left_mm": 27.45,
+    "left_peak_method_mm": 25.48,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      -21.8,
+      -20.0
+     ],
+     "gap_mm": 28.0,
+     "local_u_mm": {
+      "bogie": 0.132,
+      "front_arm": 0.416
+     }
+    }
    },
    {
     "gap": "bogie_to_body",
@@ -9236,7 +9373,20 @@
     "arms": [
      "bogie"
     ],
-    "left_mm": 53.19
+    "left_mm": 54.06,
+    "left_peak_method_mm": 53.19,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      0.0,
+      35.0
+     ],
+     "gap_mm": 55.0,
+     "local_u_mm": {
+      "bogie": 0.941
+     }
+    }
    },
    {
     "gap": "actuator_to_bogie",
@@ -9246,7 +9396,22 @@
      "rocker",
      "front_arm"
     ],
-    "left_mm": 22.92
+    "left_mm": 25.54,
+    "left_peak_method_mm": 22.92,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      23.6,
+      20.0
+     ],
+     "gap_mm": 27.06,
+     "local_u_mm": {
+      "bogie": 1.044,
+      "rocker": 0.162,
+      "front_arm": 0.31
+     }
+    }
    },
    {
     "gap": "damper_to_bogie",
@@ -9255,7 +9420,21 @@
      "bogie",
      "front_arm"
     ],
-    "left_mm": 1.48
+    "left_mm": 3.58,
+    "left_peak_method_mm": 1.48,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      -21.8,
+      35.0
+     ],
+     "gap_mm": 4.0,
+     "local_u_mm": {
+      "bogie": 0.367,
+      "front_arm": 0.048
+     }
+    }
    },
    {
     "gap": "middle_motor_to_actuator",
@@ -9265,7 +9444,22 @@
      "rocker",
      "front_arm"
     ],
-    "left_mm": 25.78
+    "left_mm": 28.29,
+    "left_peak_method_mm": 25.78,
+    "method": "local deflection",
+    "governing_pose": {
+     "pose_deg": [
+      -20.0,
+      23.6,
+      55.0
+     ],
+     "gap_mm": 29.92,
+     "local_u_mm": {
+      "bogie": 1.158,
+      "rocker": 0.162,
+      "front_arm": 0.31
+     }
+    }
    },
    {
     "gap": "steer R",
@@ -9273,7 +9467,10 @@
     "arms": [
      "rocker"
     ],
-    "left_mm": 4.38
+    "left_mm": 4.38,
+    "left_peak_method_mm": 4.38,
+    "method": "peak deflection",
+    "governing_pose": null
    },
    {
     "gap": "steer F",
@@ -9281,26 +9478,30 @@
     "arms": [
      "bogie"
     ],
-    "left_mm": 4.19
+    "left_mm": 4.19,
+    "left_peak_method_mm": 4.19,
+    "method": "peak deflection",
+    "governing_pose": null
    }
   ],
   "arms": {
    "rocker": {
-    "min_left_mm": 2.13,
+    "min_left_mm": 4.0,
     "governing": "rocker_tube_to_front_arm",
-    "ok": false
+    "ok": true
    },
    "bogie": {
-    "min_left_mm": 1.48,
+    "min_left_mm": 3.58,
     "governing": "damper_to_bogie",
-    "ok": false
+    "ok": true
    },
    "front_arm": {
-    "min_left_mm": 1.48,
+    "min_left_mm": 3.58,
     "governing": "damper_to_bogie",
-    "ok": false
+    "ok": true
    }
   },
-  "_label": "Calculated: sweep gaps (rover2_checks.json) less the FEA peak deflections; conservative (each arm's largest deflection anywhere on it, in any case, taken as closing every gap it is in)"
+  "local_rule": "Assumption: an arm's local deflection at a gap = the largest 3 g deflection (envelope of all cases) of its nodes within 10 mm of its node nearest each of the gap's two closest points",
+  "_label": "Calculated: sweep gaps (rover2_checks.json) less the FEA 3 g deflections of the arms in each gap, taken as closing it fully (direction ignored, every case's worst together)"
  }
 }

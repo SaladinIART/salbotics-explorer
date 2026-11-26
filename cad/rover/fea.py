@@ -698,6 +698,7 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
                      f"the rest at {allow} MPa")
     cases = {}
     env_el = np.zeros(len(T))
+    env_u = np.zeros(len(X))
     worst = None
     for case, fac, applied in case_list:
         U = np.zeros_like(res[0][0])
@@ -727,6 +728,7 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
         c["u_max_vector_mm"] = [round(float(v), 3) for v in U[k_u]]
         cases[case] = c
         env_el = np.maximum(env_el, vm[T[:, :4]].mean(axis=1))
+        env_u = np.maximum(env_u, umag)
         score = max(c["stress_ratio"], c["u_max_mm"] / 1.0)
         if worst is None or score > worst[0]:
             worst = (score, case, vm, U)
@@ -753,6 +755,9 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
         "ok": bool(rmax <= 1.0 and (clear_rule or umax <= 1.0)),
         "notes": notes, "run_s": round(time.time() - t0, 1), "cases": cases,
     }
+    if clear_rule:                                            # D-036: deflection envelope per node for the local check
+        WORK.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(WORK / f"{name}_env.npz", X=X, u=env_u)
     if picture:
         PICS.mkdir(parents=True, exist_ok=True)
         out["picture"] = str((PICS / f"{name}.png").relative_to(HERE)).replace("\\", "/")
@@ -858,17 +863,52 @@ ARM_GAPS = {
 CHECKS = HERE / "out" / "rover2_checks.json"
 
 
+LOCAL_R = (10.0, "Assumption: an arm's local deflection at a gap = the largest 3 g deflection (envelope of all "
+                  "cases) of its nodes within 10 mm of its node nearest each of the gap's two closest points")
+
+
+def local_u(env, pts):
+    from scipy.spatial import cKDTree
+    X, u = env
+    tr = cKDTree(X)
+    out = 0.0
+    for q in pts:
+        _d, i = tr.query(q)
+        out = max(out, float(u[tr.query_ball_point(X[i], LOCAL_R[0])].max()))
+    return out
+
+
 def arm_clearance(parts, chk):
-    """Gap left = sweep minimum gap - sum of the peak 3 g deflections of the arms moving in it; >= the D-036 rule."""
+    """Gap left = sweep gap - the 3 g deflections of the arms moving in it, >= the D-036 rule. With the arm's node
+    envelope (WORK/<arm>_env.npz) and the sweep's closest points, every pose near the minimum is judged with the
+    deflection at the gap itself; otherwise (and for the steering gaps) each arm's peak deflection anywhere."""
     gaps = dict(chk["sweep"]["min_gaps_mm"])
     gaps.update({f"steer {k}": v for k, v in chk["steer_sweep_min_gap_mm"].items()})
+    gp = chk["sweep"].get("gap_points", {})
+    envs = {}
+    for w in ("rocker", "front_arm", "bogie"):
+        fp = WORK / f"{w}_env.npz"
+        if fp.exists():
+            z = np.load(fp)
+            envs[w] = (z["X"], z["u"])
     rule = MESH["clear_after_defl_mm"][0]
     rows, arms = [], {}
     for k, who in ARM_GAPS.items():
         if k not in gaps or not all(w in parts for w in who):
             continue
-        left = gaps[k] - sum(parts[w]["u_max_mm"] for w in who)
-        rows.append({"gap": k, "sweep_min_mm": gaps[k], "arms": list(who), "left_mm": round(left, 2)})
+        peak = gaps[k] - sum(parts[w]["u_max_mm"] for w in who)
+        left, how, at = peak, "peak deflection", None
+        if gp.get(k) and all(w in envs for w in who):
+            left = 1e9
+            for r in gp[k]:
+                us = {w: local_u(envs[w], r["rest_pts_mm"][w]) for w in who}
+                lv = r["gap_mm"] - sum(us.values())
+                if lv < left:
+                    left, at = lv, {"pose_deg": r["pose_deg"], "gap_mm": r["gap_mm"],
+                                    "local_u_mm": {w: round(v, 3) for w, v in us.items()}}
+            how = "local deflection"
+        rows.append({"gap": k, "sweep_min_mm": gaps[k], "arms": list(who), "left_mm": round(left, 2),
+                     "left_peak_method_mm": round(peak, 2), "method": how, "governing_pose": at})
         for w in who:
             a = arms.setdefault(w, {"min_left_mm": 1e9, "governing": None})
             if left < a["min_left_mm"]:
@@ -876,8 +916,9 @@ def arm_clearance(parts, chk):
     for a in arms.values():
         a["ok"] = a["min_left_mm"] >= rule
     return {"rule_mm": rule, "source": MESH["clear_after_defl_mm"][1], "rows": rows, "arms": arms,
-            "_label": "Calculated: sweep gaps (rover2_checks.json) less the FEA peak deflections; conservative (each "
-                      "arm's largest deflection anywhere on it, in any case, taken as closing every gap it is in)"}
+            "local_rule": LOCAL_R[1],
+            "_label": "Calculated: sweep gaps (rover2_checks.json) less the FEA 3 g deflections of the arms in each "
+                      "gap, taken as closing it fully (direction ignored, every case's worst together)"}
 
 
 def main(argv=None):

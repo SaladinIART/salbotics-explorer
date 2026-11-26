@@ -1292,6 +1292,12 @@ def gap(a, b):
     return round(a.distToShape(b)[0], 2)
 
 
+def gap_pts(a, b):
+    """Gap and its two closest points (posed, robot frame)."""
+    d, pairs, _info = a.distToShape(b)
+    return round(d, 2), [pairs[0][0], pairs[0][1]]
+
+
 SWEEP_ALLOW = {("kingpin_R", "head_R"), ("kingpin_R", "head_doubler_R"), ("kingpin_R", "bearing_head_a_R"),
                ("kingpin_R", "bearing_head_b_R"), ("kingpin_F", "head_F"), ("kingpin_F", "head_doubler_F"),
                ("kingpin_F", "bearing_head_a_F"), ("kingpin_F", "bearing_head_b_F"), ("kingpin_R", "horn_R"),
@@ -1357,6 +1363,7 @@ def sweep(body, sides):
              "front_arm_tube_to_rocker": 1e9, "front_arm_tube_to_bogie": 1e9, "bogie_tube_to_front_arm": 1e9,
              "rocker_to_bogie": 1e9}
     lens = {"actuator": [1e9, -1e9], "damper": [1e9, -1e9]}
+    gpts = {}
     for phi in phis:
         dparts, _psi, _l = diff_parts(phi)
         for knee in knees:
@@ -1390,7 +1397,17 @@ def sweep(body, sides):
                                             [B["bogie"], B["head_M"], B["head_F"], B["sensor_cap_bogie"]])),
                                         ("actuator_to_rear_head", act["actuator"], R["head_R"]),
                                         ("damper_to_bogie", dmp["damper"], bs)):
-                            track[k] = min(track[k], gap(a, b))
+                            d, pts = gap_pts(a, b)
+                            track[k] = min(track[k], d)
+                            pr = rot((0, 0, Z_ROCK), (0, 1, 0), phi)
+                            pf = pr.multiply(knee_pl(knee))
+                            pb = pf.multiply(rot((X_BOG, 0, Z_BOG), (0, 1, 0), beta))
+                            rest = {}
+                            for an, pl in (("rocker", pr), ("front_arm", pf), ("bogie", pb)):
+                                inv = pl.inverse()
+                                rest[an] = [[round(v, 1) for v in inv.multVec(q)] for q in pts]
+                            gpts.setdefault(k, []).append({"pose_deg": [phi, knee, beta], "gap_mm": round(d, 2),
+                                                           "rest_pts_mm": rest})
                     if sig in (lim_s, -lim_s):
                         track["front_wheel_to_middle_wheel"] = min(track["front_wheel_to_middle_wheel"],
                                                                    gap(KF["wheel_F"], B["wheel_M"]))
@@ -1400,6 +1417,8 @@ def sweep(body, sides):
                                                             gap(KR["motor_R"], body["tray"]))
     return {"poses": poses, "rocker_deg": phis, "knee_deg": knees, "bogie_deg": betas, "steer_deg": sigmas,
             "clashing_poses": bad, "min_gaps_mm": {k: round(v, 2) for k, v in track.items()},
+            # D-036: the poses within 5 mm of each gap's minimum, with the closest points (rest frame of each arm)
+            "gap_points": {k: [r for r in v if r["gap_mm"] <= track[k] + 5.0] for k, v in gpts.items()},
             "length_range_mm": {k: [round(v[0], 1), round(v[1], 1)] for k, v in lens.items()}}
 
 
