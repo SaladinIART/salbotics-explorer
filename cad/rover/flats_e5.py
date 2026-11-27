@@ -168,6 +168,25 @@ def to_edge(outline_pts, feats):
     return round(m, 2)
 
 
+def _wire2d(f):
+    if f[0] == "c":
+        return Part.makeCircle(f[2] / 2, V(f[1][0], f[1][1], 0))
+    return Part.makePolygon([V(u, v, 0) for u, v in f[1]] + [V(*f[1][0], 0)])
+
+
+def min_web(outline_pts, feats, pockets):
+    """CP-M5: the narrowest web from any pocket to the outline or to any other feature (2D)."""
+    poly = Part.makePolygon([V(u, v, 0) for u, v in outline_pts] + [V(*outline_pts[0], 0)])
+    m = 1e9
+    for p in pockets:
+        wp = _wire2d(p)
+        m = min(m, poly.distToShape(wp)[0])
+        for f in feats:
+            if f is not p:
+                m = min(m, wp.distToShape(_wire2d(f))[0])
+    return round(m, 2)
+
+
 def add_strips(outline_pts, flanges):
     """CP-M3b: a flat outline with each flange's unfolded strip added (2D union); -> (outline, bend strips as
     ('poly', 4 points))."""

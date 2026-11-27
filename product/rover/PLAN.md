@@ -2493,8 +2493,17 @@ chosen in D-028).
     regenerated, FEA within the rule, all build checks pass.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 300k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: opus-5-5 high
+- Result (2026-11-27): pockets from the CP-M4 maps (`PK`, `rbox` in `build_rover2.py`): head web window (rear 79 x
+  39 mm, front/middle 36 x 39 mm, R 4), 2 slots 6 x 20 mm in each head doubler, 2 windows over the motor (9 mm rib
+  between) and 2 small slots under it in each knuckle drop plate. Rules (Design) checked on every laser file:
+  pocket web >= max(1.5 t, 4 mm) (`flats_e5.min_web`), pocket to bend >= 2 t + r, corners >= 3 mm; all pass
+  (heads 8.0 / 6, doubler 6.0 / 6, knuckle 9.0 / 9). FEA (Calculated, 3 g): knuckle 65.3 / 96.5 MPa, 0.975 mm
+  (1 mm rule: little left), rear head 32.0 MPa 0.17 mm, front/middle head 27.6 MPa 0.08 mm; all build checks pass.
+  Mass 10.02 -> 9.81 kg (Calculated; 2.31 kg over 7.5 kg). Wall pockets (about 2 g each in the map) and a 7 mm
+  slot past the bearing left out (too small for the web rule). `test_pockets.py` added; the topo test now checks
+  the share the study recorded. The 8 stale-doc tests stay for CP-M7.
 
 ### CP-M6: Pockets, part 2: arms, bogies, doublers, servo plates, blocks, bar and body
 - Goal: the rest of the structure lightened the same way.

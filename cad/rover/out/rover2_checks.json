@@ -41750,155 +41750,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 89.4,
+   "force_max_n": 87.5,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.24,
-   "per_side_weight_n": 49.1,
+   "margin": 2.29,
+   "per_side_weight_n": 48.1,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     53.9
+     52.8
     ],
     [
      -19.8,
      164.6,
      26.3,
-     54.4
+     53.3
     ],
     [
      -17.8,
      162.4,
      23.8,
-     55.0
+     53.9
     ],
     [
      -15.8,
      160.1,
      21.2,
-     55.7
+     54.5
     ],
     [
      -13.8,
      157.9,
      18.6,
-     56.3
+     55.1
     ],
     [
      -11.8,
      155.6,
      16.0,
-     57.0
+     55.8
     ],
     [
      -9.8,
      153.3,
      13.4,
-     57.8
+     56.6
     ],
     [
      -7.8,
      151.1,
      10.7,
-     58.6
+     57.4
     ],
     [
      -5.8,
      148.8,
      8.0,
-     59.5
+     58.2
     ],
     [
      -3.8,
      146.6,
      5.3,
-     60.4
+     59.1
     ],
     [
      -1.8,
      144.3,
      2.5,
-     61.4
+     60.1
     ],
     [
      0.2,
      142.1,
      -0.3,
-     62.5
+     61.2
     ],
     [
      2.2,
      139.9,
      -3.1,
-     63.7
+     62.4
     ],
     [
      4.2,
      137.8,
      -5.9,
-     65.1
+     63.7
     ],
     [
      6.2,
      135.7,
      -8.8,
-     66.5
+     65.2
     ],
     [
      8.2,
      133.6,
      -11.6,
-     68.2
+     66.7
     ],
     [
      10.2,
      131.5,
      -14.5,
-     70.0
+     68.5
     ],
     [
      12.2,
      129.5,
      -17.4,
-     72.0
+     70.5
     ],
     [
      14.2,
      127.5,
      -20.4,
-     74.2
+     72.6
     ],
     [
      16.2,
      125.6,
      -23.3,
-     76.7
+     75.1
     ],
     [
      18.2,
      123.7,
      -26.3,
-     79.5
+     77.9
     ],
     [
      20.2,
      121.9,
      -29.2,
-     82.8
+     81.0
     ],
     [
      22.2,
      120.2,
      -32.2,
-     86.5
+     84.7
     ],
     [
      23.6,
      119.0,
      -34.3,
-     89.4
+     87.5
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -48102,7 +48102,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 9760.3,
+  "cad_g": 9551.2,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -48183,14 +48183,14 @@
    "front_sw_a": 21.8,
    "front_sw_b": 20.0,
    "hatch_posts": 4.0,
-   "head": 1099.2,
-   "head_doubler": 172.3,
+   "head": 972.9,
+   "head_doubler": 157.7,
    "horn": 20.0,
    "horn_ball": 8.0,
    "hub": 42.8,
    "kingpin": 73.7,
    "kingpin_nut": 21.6,
-   "knuckle": 860.8,
+   "knuckle": 792.5,
    "link": 5.8,
    "mdd3a_1": 25.0,
    "mdd3a_2": 25.0,
@@ -48236,17 +48236,17 @@
    "wheel": 780.0
   },
   "com_cad_mm": [
-   -1.6,
+   -0.7,
    -0.2,
-   155.4
+   155.5
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 10020.3,
-  "com_z_with_allowances_mm": 156.1,
-  "com_x_with_allowances_mm": -1.6,
+  "total_g": 9811.2,
+  "com_z_with_allowances_mm": 156.3,
+  "com_x_with_allowances_mm": -0.7,
   "cp_r1_total_g": 10020.2,
   "cp_r1_com_z_mm": 156.1
  },
@@ -48272,6 +48272,9 @@
    "min_hole_to_edge_mm": 4.3,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_R": {
@@ -48295,6 +48298,9 @@
    "min_hole_to_edge_mm": 4.3,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "front_arm_L": {
@@ -48319,6 +48325,9 @@
    "min_hole_to_edge_mm": 4.74,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "front_arm_R": {
@@ -48343,6 +48352,9 @@
    "min_hole_to_edge_mm": 4.73,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "bogie_L": {
@@ -48366,6 +48378,9 @@
    "min_hole_to_edge_mm": 4.3,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "bogie_R": {
@@ -48389,6 +48404,9 @@
    "min_hole_to_edge_mm": 4.3,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_doubler_L": {
@@ -48411,6 +48429,9 @@
    "min_hole_to_edge_mm": 4.18,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_doubler_R": {
@@ -48433,6 +48454,9 @@
    "min_hole_to_edge_mm": 4.27,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "front_doubler_L": {
@@ -48455,6 +48479,9 @@
    "min_hole_to_edge_mm": 4.19,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "front_doubler_R": {
@@ -48477,6 +48504,9 @@
    "min_hole_to_edge_mm": 4.29,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "bogie_doubler_L": {
@@ -48499,6 +48529,9 @@
    "min_hole_to_edge_mm": 4.28,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "bogie_doubler_R": {
@@ -48521,6 +48554,9 @@
    "min_hole_to_edge_mm": 4.19,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_block": {
@@ -48544,6 +48580,9 @@
    "min_hole_to_edge_mm": 10.75,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "wall_doubler": {
@@ -48565,6 +48604,9 @@
    "min_hole_to_edge_mm": 10.3,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "head_doubler": {
@@ -48582,16 +48624,19 @@
     56.0,
     52.0
    ],
-   "mass_g": 28.8,
-   "cad_mass_g": 28.7,
+   "mass_g": 26.4,
+   "cad_mass_g": 26.3,
    "flat_vs_cad": 0.005,
-   "holes": 7,
+   "holes": 9,
    "reamed": [
     16.0
    ],
-   "min_hole_to_edge_mm": 8.3,
+   "min_hole_to_edge_mm": 6.0,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 2,
+   "min_pocket_web_mm": 6.0,
+   "pocket_web_rule_mm": 6.0,
    "ok": true
   },
   "servo_plate": {
@@ -48615,6 +48660,9 @@
    "min_hole_to_edge_mm": 7.5,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "diff_bar": {
@@ -48635,6 +48683,9 @@
    "min_hole_to_edge_mm": 7.9,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_root": {
@@ -48656,6 +48707,9 @@
    "min_hole_to_edge_mm": 5.76,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_sw_a_L": {
@@ -48676,6 +48730,9 @@
    "min_hole_to_edge_mm": 5.77,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_sw_a_R": {
@@ -48696,6 +48753,9 @@
    "min_hole_to_edge_mm": 5.75,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_sw_b_L": {
@@ -48716,6 +48776,9 @@
    "min_hole_to_edge_mm": 4.76,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_sw_b_R": {
@@ -48736,6 +48799,9 @@
    "min_hole_to_edge_mm": 4.75,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "front_sw_a_L": {
@@ -48756,6 +48822,9 @@
    "min_hole_to_edge_mm": 4.75,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "front_sw_a_R": {
@@ -48776,6 +48845,9 @@
    "min_hole_to_edge_mm": 4.76,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "front_sw_b": {
@@ -48797,6 +48869,9 @@
    "min_hole_to_edge_mm": 4.26,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "front_dbl_b": {
@@ -48818,6 +48893,9 @@
    "min_hole_to_edge_mm": 4.75,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "bogie_sw_ma": {
@@ -48839,6 +48917,9 @@
    "min_hole_to_edge_mm": 7.75,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "bogie_sw_mb": {
@@ -48860,6 +48941,9 @@
    "min_hole_to_edge_mm": 7.76,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "bogie_sw_fa": {
@@ -48881,6 +48965,9 @@
    "min_hole_to_edge_mm": 7.75,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "bogie_sw_fb": {
@@ -48902,6 +48989,9 @@
    "min_hole_to_edge_mm": 7.75,
    "min_hole_to_bend_mm": null,
    "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "tray": {
@@ -48922,6 +49012,9 @@
    "min_hole_to_edge_mm": 4.4,
    "min_hole_to_bend_mm": 6.4,
    "bends": 6,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "deck": {
@@ -48942,6 +49035,9 @@
    "min_hole_to_edge_mm": 8.75,
    "min_hole_to_bend_mm": 7.71,
    "bends": 2,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "head_rocker_L": {
@@ -48954,17 +49050,20 @@
     178.8,
     177.6
    ],
-   "mass_g": 217.4,
-   "cad_mass_g": 219.8,
-   "flat_vs_cad": -0.011,
-   "holes": 13,
+   "mass_g": 184.2,
+   "cad_mass_g": 186.7,
+   "flat_vs_cad": -0.013,
+   "holes": 14,
    "reamed": [
     3.0,
     16.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.3,
+   "min_hole_to_bend_mm": 12.0,
    "bends": 3,
+   "pockets": 1,
+   "min_pocket_web_mm": 8.0,
+   "pocket_web_rule_mm": 6.0,
    "ok": true
   },
   "head_rocker_R": {
@@ -48977,17 +49076,20 @@
     178.8,
     177.6
    ],
-   "mass_g": 217.4,
-   "cad_mass_g": 219.8,
-   "flat_vs_cad": -0.011,
-   "holes": 13,
+   "mass_g": 184.2,
+   "cad_mass_g": 186.7,
+   "flat_vs_cad": -0.013,
+   "holes": 14,
    "reamed": [
     3.0,
     16.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.3,
+   "min_hole_to_bend_mm": 12.0,
    "bends": 3,
+   "pockets": 1,
+   "min_pocket_web_mm": 8.0,
+   "pocket_web_rule_mm": 6.0,
    "ok": true
   },
   "knuckle": {
@@ -49005,17 +49107,20 @@
     150.2,
     60.0
    ],
-   "mass_g": 142.8,
-   "cad_mass_g": 143.5,
+   "mass_g": 131.4,
+   "cad_mass_g": 132.1,
    "flat_vs_cad": -0.005,
-   "holes": 10,
+   "holes": 14,
    "reamed": [
     6.0,
     12.0
    ],
-   "min_hole_to_edge_mm": 12.25,
-   "min_hole_to_bend_mm": 20.25,
+   "min_hole_to_edge_mm": 9.0,
+   "min_hole_to_bend_mm": 18.0,
    "bends": 1,
+   "pockets": 4,
+   "min_pocket_web_mm": 9.0,
+   "pocket_web_rule_mm": 9.0,
    "ok": true
   },
   "head_bogie_L": {
@@ -49029,17 +49134,20 @@
     135.8,
     169.6
    ],
-   "mass_g": 163.1,
-   "cad_mass_g": 164.9,
-   "flat_vs_cad": -0.011,
-   "holes": 13,
+   "mass_g": 148.1,
+   "cad_mass_g": 149.9,
+   "flat_vs_cad": -0.012,
+   "holes": 14,
    "reamed": [
     3.0,
     16.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.3,
+   "min_hole_to_bend_mm": 12.0,
    "bends": 3,
+   "pockets": 1,
+   "min_pocket_web_mm": 8.0,
+   "pocket_web_rule_mm": 6.0,
    "ok": true
   },
   "head_bogie_R": {
@@ -49053,17 +49161,20 @@
     135.8,
     169.6
    ],
-   "mass_g": 163.1,
-   "cad_mass_g": 164.9,
-   "flat_vs_cad": -0.011,
-   "holes": 13,
+   "mass_g": 148.1,
+   "cad_mass_g": 149.9,
+   "flat_vs_cad": -0.012,
+   "holes": 14,
    "reamed": [
     3.0,
     16.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.3,
+   "min_hole_to_bend_mm": 12.0,
    "bends": 3,
+   "pockets": 1,
+   "min_pocket_web_mm": 8.0,
+   "pocket_web_rule_mm": 6.0,
    "ok": true
   }
  },

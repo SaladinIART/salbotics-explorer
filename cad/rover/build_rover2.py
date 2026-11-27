@@ -250,6 +250,25 @@ KN = {"hw": 30.0, "y_out": Y_W + 15.0, "z_bot": Z_AX - 30.0}  # CP-M3b: 60 wide 
 Y_DROP = Y_W - WW / 2 - 4.0 - KT                              # knuckle drop plate inner face = motor face (203)
 ARM_BOLT_Z = {"R": 178.0, "M": 174.0, "F": 174.0}             # head-to-arm bolts (z), 2 per head at x +/-12 (CP-E5: M, F 170 -> 174, 12 mm off the raised bend)
 SPLATE = {"hx": 38.0, "hy": 26.0, "cut_hx": 21.0, "cut_hy": 10.5}
+# CP-M5 (D-033): pockets drawn from the CP-M4 density maps (cad/rover/out/topo). Rules (Design): the web round a
+# pocket is at least max(1.5 t, 4 mm) to any hole, edge or other pocket and at least 2 t + r to a bend; inside
+# corner radius at least 3 mm.
+POCKET_R = 4.0                                                # pocket corner radius (slots: half their width, 3 mm)
+POCKETED = ("head_rocker", "head_bogie", "head_doubler", "knuckle")   # flats whose pockets the web rule checks
+PK = {"head_y0": 20.0, "head_y1": 27.0, "head_hx": 19.5,       # head web window: y_face + 20 .. Y_W - 27, x +/-19.5
+      "dbl_y": 17.0, "dbl_w": 6.0, "dbl_x": 7.0,               # doubler slots: centre y +/-17, 6 wide, ends x +/-7
+      "kn_up": (33.5, 51.0), "kn_rib": 4.5, "kn_hx": 21.0,     # knuckle drop: windows over the motor (z - Z_AX),
+      "kn_lo": (-21.0, -12.0), "kn_lo_x0": 11.0}               # a 9 mm rib between; slots under it, x 11..21
+
+
+def pocket_web(t):
+    return max(1.5 * t, 4.0)
+
+
+def rbox(u0, u1, v0, v1, w0, h, r=POCKET_R):
+    """CP-M5: a pocket cutter: rounded rectangle u0..u1 x v0..v1 (local), from w0, h thick along w."""
+    b = Part.makeBox(u1 - u0, v1 - v0, h, V(u0, v0, w0))
+    return b.makeFillet(r, [e for e in b.Edges if abs(e.Vertexes[0].Point.z - e.Vertexes[1].Point.z) > 1e-6])
 
 
 def head_up(c):
@@ -578,7 +597,13 @@ def head_doubler_local():
     s = box(-HD["hx"], -HD["hy"], 0, 2 * HD["hx"], 2 * HD["hy"], AT)
     holes = [(0.0, 0.0, BRG["D"])] + [(sx * HD["so_x"], sy * HD["so_y"], M3) for sx in (-1, 1) for sy in (-1, 1)]
     holes += [(sx * HD["lock_x"], 0.0, M3) for sx in (-1, 1)]
-    return flat_plate("head_doubler", holes2d(s, holes, AT), AT, "alu", 6, holes)
+    s = holes2d(s, holes, AT)
+    h = PK["dbl_w"] / 2                                       # CP-M5: a slot each side of the bearing
+    for sy in (-1, 1):
+        sl = bar2d((-PK["dbl_x"], sy * PK["dbl_y"]), (PK["dbl_x"], sy * PK["dbl_y"]), h, AT + 2)
+        sl.translate(V(0, 0, -1))
+        s = s.cut(sl)
+    return flat_plate("head_doubler", s.removeSplitter(), AT, "alu", 6, holes)
 
 
 def servo_plate_local():
@@ -709,6 +734,8 @@ def head(y_face, c):
     cuts += [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD - 1), (0, 0, 1), M3 / 2, AT + 2)
              for sx in (-1, 1) for sy in (-1, 1)]
     cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_HEAD - 1), (0, 0, 1), M3 / 2, AT + 2) for sx in (-1, 1)]
+    cuts.append(rbox(kx - PK["head_hx"], kx + PK["head_hx"], y_face + PK["head_y0"], Y_W - PK["head_y1"],
+                     Z_HEAD - 1, AT + 2))                     # CP-M5: the web window (CP-M4 map)
     return s.cut(cuts)
 
 
@@ -729,6 +756,13 @@ def knuckle(kx):
         a = math.radians(30 + 60 * i)
         cuts.append(cyl((kx + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP - 1, zc + MOT["face_circle_d"] / 2 * math.sin(a)),
                         (0, 1, 0), M3 / 2, KT + 2))
+    for z0, z1, xa in ((*PK["kn_up"], PK["kn_rib"]), (*PK["kn_lo"], PK["kn_lo_x0"])):   # CP-M5 (CP-M4 map)
+        for sx in (-1, 1):
+            xs = sorted((kx + sx * xa, kx + sx * PK["kn_hx"]))
+            c = Part.makeBox(xs[1] - xs[0], KT + 2, z1 - z0, V(xs[0], Y_DROP - 1, Z_AX + z0))
+            c = c.makeFillet(POCKET_R, [e for e in c.Edges
+                                        if abs(e.Vertexes[0].Point.y - e.Vertexes[1].Point.y) > 1e-6])
+            cuts.append(c)
     return s.cut(cuts)
 
 
@@ -1749,13 +1783,18 @@ def laser_files(allp):
             us, vs = [q[0] for q in ol], [q[1] for q in ol]
             e_rule = (2 if body else 1) * (AT if name == "rocker_block" else t)   # the 10 mm block: the 4 mm rule
             ok = edge >= e_rule - 1e-6 and (tb is None or tb >= 2 * t + r - 1e-6)
+            pk = [f for f in feats if f[0] == "p" and FE.area(f) > 50.0] if name in POCKETED else []   # CP-M5: the
+            # pocket web rule (a pocket: a cut-out over 50 mm2, so not the 3.1 x 3.6 dowel slots)
+            web = FE.min_web(ol, feats, pk) if pk else None
+            ok = ok and (web is None or web >= pocket_web(t) - 1e-3)
             res[fname] = {"material": f"{t} mm {'mild steel' if steel else 'aluminium' + (' 5052' if strips or body else '')}",
                           "qty_per_rover": len(ins), "instances": [x[0] for x in ins],
                           "flat_mm": [round(max(us) - min(us), 1), round(max(vs) - min(vs), 1)],
                           "mass_g": round(mass, 1), "cad_mass_g": round(m3d, 1),
                           "flat_vs_cad": round(mass / m3d - 1, 3), "holes": len(feats),
                           "reamed": sorted(set(reamed)), "min_hole_to_edge_mm": edge,
-                          "min_hole_to_bend_mm": tb, "bends": len(strips), "ok": ok}
+                          "min_hole_to_bend_mm": tb, "bends": len(strips), "pockets": len(pk),
+                          "min_pocket_web_mm": web, "pocket_web_rule_mm": pocket_web(t) if pk else None, "ok": ok}
     return res
 
 
