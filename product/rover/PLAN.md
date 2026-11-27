@@ -2473,8 +2473,18 @@ chosen in D-028).
   - Volume fraction chosen per part from its CP-M3 margin.
 - Recommended model: opus-5-5 high
 - Token estimate: about 300k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: opus-5-5 high
+- Result (2026-11-27): `cad/rover/topo2d.py` (flat CST + DKT shell on each plate's mid-surface, bolted plates tied
+  hole to hole, SIMP p 3 with an OC step and a density filter, all CP-M1 cases at once, kept share = 1.15 x the
+  part's worst CP-M3 share, clamped 0.40..0.95); out `cad/rover/out/rover2_topo.json` and `out/topo/<part>.png`;
+  8 tests in `base_station/tests/test_topo2d.py` (element vs beam and Timoshenko plate, frame independence, ties,
+  OC step, every part studied). Cut per part, Calculated, worst-case stiffness loss of the cut design: knuckle
+  12.8 g x6 (x1.23), rear head 56.9 g x2 (x1.33), front/middle head 37.3 g x4 (x1.38), servo plate 3.5 g x6,
+  rocker 41.6 g x2 (x1.03), front arm 7.2 g x2, bogie 46.3 g x2 (x1.16), rocker block 0 (no free area),
+  diff bar 15.4 g (x2.9, so keep its pocket small), body 59.4 g (x1.003; diff bracket left out, a pad with no
+  holes). Total about 626 g per robot: pockets alone take 10.02 kg to about 9.4 kg, not 7.5 kg. The 1.9 kg left
+  needs lighter motors and wheels (shortlist for the owner) or a decision to accept a higher target.
 
 ### CP-M5: Pockets, part 1: heads, head doublers, knuckles
 - Goal: the corner parts lightened from their density maps and proven by FEA.
