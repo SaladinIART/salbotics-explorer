@@ -254,11 +254,16 @@ SPLATE = {"hx": 38.0, "hy": 26.0, "cut_hx": 21.0, "cut_hy": 10.5}
 # pocket is at least max(1.5 t, 4 mm) to any hole, edge or other pocket and at least 2 t + r to a bend; inside
 # corner radius at least 3 mm.
 POCKET_R = 4.0                                                # pocket corner radius (slots: half their width, 3 mm)
-POCKETED = ("head_rocker", "head_bogie", "head_doubler", "knuckle")   # flats whose pockets the web rule checks
+POCKETED = ("head_rocker", "head_bogie", "head_doubler", "knuckle", "rocker", "bogie", "diff_bar")   # flats whose
+                                                              # pockets the web rule checks (CP-M5, CP-M6)
 PK = {"head_y0": 20.0, "head_y1": 27.0, "head_hx": 19.5,       # head web window: y_face + 20 .. Y_W - 27, x +/-19.5
       "dbl_y": 17.0, "dbl_w": 6.0, "dbl_x": 7.0,               # doubler slots: centre y +/-17, 6 wide, ends x +/-7
       "kn_up": (33.5, 51.0), "kn_rib": 4.5, "kn_hx": 21.0,     # knuckle drop: windows over the motor (z - Z_AX),
-      "kn_lo": (-21.0, -12.0), "kn_lo_x0": 11.0}               # a 9 mm rib between; slots under it, x 11..21
+      "kn_lo": (-21.0, -12.0), "kn_lo_x0": 11.0,               # a 9 mm rib between; slots under it, x 11..21
+      # CP-M6: arm windows (s along the arm from its pivot, half width across): rear arm between the tube's root bolts
+      # (s 90) and the knee pin (s 170); each bogie leg between its tube joints' bolts (s 40, 76); the differential
+      # bar's two slots (centres y 12.1 .. 96.4 each side, 8 wide), clear of its 3 holes
+      "rocker_win": (99.0, 160.0, 18.0), "bogie_win": (49.0, 67.0, 14.0), "bar_slot": (12.1, 96.4, 4.0)}
 
 
 def pocket_web(t):
@@ -269,6 +274,15 @@ def rbox(u0, u1, v0, v1, w0, h, r=POCKET_R):
     """CP-M5: a pocket cutter: rounded rectangle u0..u1 x v0..v1 (local), from w0, h thick along w."""
     b = Part.makeBox(u1 - u0, v1 - v0, h, V(u0, v0, w0))
     return b.makeFillet(r, [e for e in b.Edges if abs(e.Vertexes[0].Point.z - e.Vertexes[1].Point.z) > 1e-6])
+
+
+def arm_window(p, q, s0, s1, hw, t=AT):
+    """CP-M6: a rounded window s0..s1 along the bar p -> q (local plate frame), hw either side of its line."""
+    d, _n = ln_frame(p, q)
+    c = rbox(0.0, s1 - s0, -hw, hw, -1.0, t + 2.0)
+    c.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(math.atan2(d[1], d[0])))
+    c.translate(V(p[0] + s0 * d[0], p[1] + s0 * d[1], 0))
+    return c
 
 
 def head_up(c):
@@ -526,6 +540,7 @@ def rocker_local():
     s0, s1, H = ARM_FL["rocker"]
     t0, t1, Ht = ARM_FL_TOP["rocker"]
     s = flanged("rocker", s, holes, [(p, rear, ROCKER_HW, s0, s1, H), (p, rear, ROCKER_HW, t0, t1, Ht, True)])
+    s = s.cut(arm_window(p, rear, *PK["rocker_win"])).removeSplitter()   # CP-M6 (CP-M4 map), behind the tube
     return flat_plate("rocker", s, AT, "alu", 2, holes)
 
 
@@ -559,6 +574,7 @@ def bogie_local():
     t0, t1, Ht = ARM_FL_TOP["bogie"]
     s = flanged("bogie", s, holes, [(b, m, HUB_R, s0, s1, H), (b, f, HUB_R, s0, s1, H),
                                     (b, m, HUB_R, t0, t1, Ht, True), (b, f, HUB_R, t0, t1, Ht, True)])
+    s = s.cut([arm_window(b, e, *PK["bogie_win"]) for e in (m, f)]).removeSplitter()   # CP-M6 (CP-M4 map)
     return flat_plate("bogie", s, AT, "alu", 2, holes)
 
 
@@ -620,7 +636,13 @@ def diff_bar_local():
     hl = Y_LINK                                               # round ends centred on the link holes: clear of the bogies
     s = bar2d((0.0, -hl), (0.0, hl), 10.0, AT)               # u = x, v = y (horizontal plate)
     holes = [(0.0, 0.0, M3 + 1.0), (0.0, -Y_LINK, M3), (0.0, Y_LINK, M3)]
-    return flat_plate("diff_bar", holes2d(s.removeSplitter(), holes, AT), AT, "alu", 1, holes)
+    s = holes2d(s.removeSplitter(), holes, AT)
+    a, b, h = PK["bar_slot"]                                  # CP-M6: two slots (CP-M4 map)
+    for sg in (-1, 1):
+        sl = bar2d((0.0, sg * a), (0.0, sg * b), h, AT + 2)
+        sl.translate(V(0, 0, -1))
+        s = s.cut(sl)
+    return flat_plate("diff_bar", s.removeSplitter(), AT, "alu", 1, holes)
 
 
 # ---------------------------------------------------------------- bent parts (square bends in the CAD)

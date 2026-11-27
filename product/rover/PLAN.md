@@ -2511,8 +2511,17 @@ chosen in D-028).
   the differential bar and the body walls and deck.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 300k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: opus-5-5 high
+- Result (2026-11-27): pockets where the CP-M4 maps cut most and the web rule leaves room: rear arm plate window
+  s 99..160 x +/-18 (behind the tube, between its root bolts and the knee pin), each bogie leg s 49..67 x +/-14
+  (between the tube joints' bolts), differential bar two 8 mm slots. All laser files keep the pocket web rule
+  (6.0 / 6). FEA (Calculated, 3 g): rear arm 64.8 / 96.5 MPa, bogie 62.7, bar 45.6 MPa 0.34 mm; every running gap
+  still >= 3.58 mm (D-036); all build checks pass. Mass 9.81 -> 9.73 kg (Calculated; 2.23 kg over 7.5 kg). Left
+  out (a few grams each in the maps, or no room for the web rule): front arm, servo plates, rocker blocks, the
+  arm doublers and tube plates, the head pads; body deck corners and tray end walls (about 20 g, left so the
+  electronics layout and sensor grid stay as checked). Pockets alone took 10.02 -> 9.73 kg; reaching 7.5 kg needs
+  lighter motors and wheels or a new target (owner decision).
 
 ### CP-M7: Close-out
 - Goal: everything downstream agrees with the lighter robot.
