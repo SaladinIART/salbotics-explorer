@@ -277,20 +277,21 @@ A_PT = (KL["a_x"], Z_ROCK + (ARM_BOLT_Z["R"] - Z_ROCK) * KL["a_x"] / X_AX["R"])
 # joint, M4 bolts through all three and 7 mm spacers inside the tube. Positions (s along the arm from its pivot, w
 # across it, + up) are set by the knee lever's swing (rear arm), the damper pin and the bogie bolt's nut (front arm),
 # the sensor cap and the corner heads (bogie), and the actuator band above and the body wall inboard.
+# CP-M3d: tube bolt centres at least 9 mm from a tube end (hole edge 1.5 x d, tube_cutlist rule).
 TUBE_SPC = {"od": 7.0, "id": 4.5}
 TUBE_ARMS = {
     "rocker": {"group": "rocker", "p": (0.0, Z_ROCK), "q": (X_AX["R"], ARM_BOLT_Z["R"]), "s": (64.5, 196.0),
                "sec": (40.0, 15.0, 2.0), "y0": Y_ROCK + AT, "side": 1, "plate": "rocker",
                "joints": [{"name": "rocker_sw_a", "s": (64.5, 98.0), "w": (-20.0, 0.0),
-                           "bolts": [(72.0, -10.0), (90.0, -10.0)], "head_y": Y_ROCK - AT, "extra": ("rocker_root",)},
+                           "bolts": [(73.5, -10.0), (90.0, -10.0)], "head_y": Y_ROCK - AT, "extra": ("rocker_root",)},
                           {"name": "rocker_sw_b", "s": (179.0, 195.0), "w": (-20.0, 20.0),
                            "bolts": [(186.0, -10.0), (186.0, 10.0)], "head_y": Y_ROCK, "extra": ()}]},
     "front_arm": {"group": "front", "p": (0.0, Z_ROCK), "q": (X_BOG, Z_BOG), "s": (40.0, 118.0), "off": -9.0,
                   "sec": (40.0, 15.0, 2.0), "y0": Y_FRONT, "side": -1, "plate": "front_arm",
                   "joints": [{"name": "front_sw_a", "s": (40.0, 66.0), "w": (-29.0, 11.0),
-                              "bolts": [(47.0, -13.0), (59.0, -2.0)], "head_y": None, "extra": ("front_doubler",)},
+                              "bolts": [(49.0, -13.0), (59.0, -2.0)], "head_y": None, "extra": ("front_doubler",)},
                              {"name": "front_sw_b", "s": (94.0, 118.0), "w": (-29.0, 11.0),
-                              "bolts": [(100.5, -13.0), (111.5, -2.0)], "head_y": None, "extra": ("front_dbl_b",)}]},
+                              "bolts": [(100.5, -13.0), (109.0, -2.0)], "head_y": None, "extra": ("front_dbl_b",)}]},
 }
 for _k, _c in (("m", "M"), ("f", "F")):
     TUBE_ARMS[f"bogie_{_k}"] = {
@@ -1563,6 +1564,39 @@ PLATES = [  # flat name, instances in the CAD, material, thickness, holes drille
     ("servo_plate", [f"servo_plate_{c}_{sd}" for c in "RF" for sd in ("L", "Rt")], "alu", AT, None),
     ("diff_bar", ["diff_bar"], "alu", AT, None),
 ]
+# CP-M3d (D-035): the tube arms' sandwich plates and doublers
+PLATES += [(n, [f"{n}_L", f"{n}_Rt"], "alu", AT, None) for n in
+           ("rocker_root", "rocker_sw_a", "rocker_sw_b", "front_sw_a", "front_sw_b", "front_dbl_b", "bogie_sw_ma",
+            "bogie_sw_mb", "bogie_sw_fa", "bogie_sw_fb")]
+
+
+def tube_cutlist():
+    """CP-M3d: the 6061-T6 tubes cut to length and drilled. Holes go through both 40 mm side walls (across the robot);
+    'along' is from the tube's pivot end, 'across' from its centre line (+ toward the arm's upper edge, Calculated
+    from the CAD's arm frame). Rule (Design): hole edge at least 1.5 x its diameter from a tube end, and clear of the
+    inner corner radius (wall t) across."""
+    out, ok = {}, True
+    for key, ta in TUBE_ARMS.items():
+        p, q, (s0, s1), (D, W, t) = ta["p"], ta["q"], ta["s"], ta["sec"]
+        off = ta.get("off", 0.0)
+        holes = [(a, b, 4.5) for j in ta["joints"] for a, b in j["bolts"]]
+        if key == "rocker":                                   # the knee actuator pin through both walls
+            u, nv = ln_frame(p, q)
+            dx, dz = A_PT[0] - p[0], A_PT[1] - p[1]
+            holes.append((dx * u[0] + dz * u[1], dx * nv[0] + dz * nv[1], M4))
+        rows = []
+        for a, b, d in sorted(holes):
+            al, ac = a - s0, b - off
+            e_end = min(al, s1 - s0 - al) - d / 2
+            e_side = D / 2 - t - abs(ac) - d / 2
+            good = e_end >= 1.5 * d - 1e-6 and e_side >= 0.0
+            ok &= good
+            rows.append({"along_mm": round(al, 1), "across_mm": round(ac, 1), "d_mm": d,
+                         "end_edge_mm": round(e_end, 1), "side_clear_mm": round(e_side, 1), "ok": good})
+        out[tube_name(key)] = {"section_mm": [D, W, t], "length_mm": round(s1 - s0, 1), "qty_per_rover": 2,
+                               "alloy": "6061-T6", "holes": rows,
+                               "mass_g": round(2 * (D + W - 2 * t) * t * (s1 - s0) * ALU, 1)}
+    return out, ok
 
 
 def _uv_plate(n, sy):
@@ -2019,6 +2053,7 @@ def main():
     _, psi20, lens20 = diff_parts(P["diff_stop_deg"])
 
     flats = laser_files(allp)                                 # CP-E5b: written from the 3D parts themselves
+    tubes, tubes_ok = tube_cutlist()
 
     ms = masses(allp)
     lift = knee_lift(ms["total_g"])
@@ -2038,6 +2073,7 @@ def main():
         "static_ok": sg["kingpin_nut_to_tyre"] >= rules and sg["knuckle_top_to_tyre"] >= rules,
         "middle_motor_outside_rocker": sg["middle_motor_inner_end_y"] > Y_ROCK + 2 * AT,
         "flats_ok": all(f["ok"] for f in flats.values()),
+        "tubes_ok": tubes_ok,
         "bends_drawn": all(BENDS_OK.values()),
         "flat_mass_within_3pct": all(abs(flats[k]["flat_vs_cad"]) <= 0.03 for k in ("tray", "deck")),
         "knee_no_dead_centre": KNEE_MONO,
@@ -2087,6 +2123,7 @@ def main():
         "damper": damper,
         "mass": ms,
         "flats": flats,
+        "tubes": tubes,
         "checks": checks,
         "all_ok": all(checks.values()),
     }

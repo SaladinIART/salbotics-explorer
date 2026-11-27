@@ -19,7 +19,7 @@ ROOT = HERE.parents[1]
 DOC = ROOT / "product" / "rover" / "E6_HARDWARE.md"
 
 PRICE_RM = [  # (regex on the item, RM each): Assumption, local retail, zinc-plated 8.8 / A2 +50 %
-    (r"ISO 7379", 8.00), (r"ISO 4032 M6", 0.20), (r"spacer 8.1|sleeve", 1.50), (r"DIN 988", 15.00),
+    (r"ISO 7379", 8.00), (r"ISO 4032 M6", 0.20), (r"ISO 4035 M6", 0.20), (r"spacer 8.1|sleeve", 1.50), (r"DIN 988", 15.00),
     (r"Loctite", 40.00), (r"M3 x", 0.20), (r"M4 x", 0.30), (r"M8 x", 1.50), (r"ISO 4032 M3|ISO 10511 M3", 0.10),
     (r"ISO 4032 M4|ISO 10511 M4", 0.15), (r"ISO 4032 M8|ISO 10511 M8", 0.50), (r"ISO 7089", 0.05),
     (r"ISO 8734", 0.60), (r"ISO 6799", 0.20), (r"rivnut", 0.40), (r"standoff", 0.50), (r"spacer", 0.20),

@@ -269,7 +269,7 @@
   "lowest_deg": 57.0
  },
  "budget": {
-  "one_robot_parts_rm": 4787.86,
+  "one_robot_parts_rm": 4875.92,
   "plan_total_rm": "[removed]",
   "within_budget": null,
   "two_rovers_fit": null,

@@ -2454,8 +2454,16 @@ chosen in D-028).
   - All build checks, sims (check, contact, loads) and the FEA for all parts re-run and pass.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-27)
+- Model used: opus-5-5 medium
+- Result: `tube_cutlist()` in build_rover2.py writes the 4 tubes (cut length, every hole along / across / d; rule: hole
+  edge >= 1.5 d from a tube end, clear of the corner radius) to rover2_checks.json "tubes" (check `tubes_ok`); the 10
+  sandwich plates / doublers got laser files (12 DXFs with L/R). First run failed 3 tube holes (centre 7-7.5 mm from an
+  end) and front_dbl_b (2.25 mm hole-to-edge): bolts moved (rear arm 72 -> 73.5, front arm 47 -> 49 and 111.5 -> 109).
+  Quote pack: tube table (EN/MS), shop names for the new plates, bend count from the CAD (the DXF line count gave 4 for
+  the 3-bend heads); BOM: tube set RM 60 (Assumption); ISO 4035 M6 priced. All build checks pass, sims re-run, FEA all
+  10 parts pass (arm clearance min 3.58 mm). Mass 10.02 kg. 8 tests still fail as before this CP (docs and baselines
+  not refreshed since CP-M1: bench sheets, E6 manual, fasteners, FEA baseline, mass baseline, stage-2 status) -> CP-M7.
 
 ### CP-M4: 2D topology study
 - Goal: a density map per plate telling where to cut.
