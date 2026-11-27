@@ -2594,8 +2594,13 @@ chosen in D-028).
   - Body FEA <= 96.5 MPa and 1 mm (attention at the differential bracket); build checks pass.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: opus-5-5 medium
+- Result (Calculated): deck 1.5 mm 5052, 259.8 g (was 346.0 g); laser file passes (hole-to-edge 8.75, hole-to-bend 7.71 mm).
+  Deck screws re-picked: J20 M3 x 6 into the lip rivnuts (3.7 mm engaged), J17 M3 x 6 (4.0 mm), J16 M4 x 25; all lengths pass.
+  Body FEA 40.3 / 96.5 MPa, 0.815 mm (was 41.3 MPa, 0.839 mm); worst case the flat tray floor, the differential bracket below it.
+  Rocker horns kept at their height; the bar sits 0.5 mm lower on the deck. Mass 9.72 kg (-86 g). Build checks pass.
+  4 document tests fail on purpose (CP-M13).
 
 ### CP-M12: Full re-run
 - Goal: every check agrees with the lighter robot.

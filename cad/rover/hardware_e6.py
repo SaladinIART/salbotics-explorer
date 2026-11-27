@@ -29,7 +29,7 @@ SPARES = 0.10                     # Design: 10 % spares, at least 2 of each
 
 NOT_DRAWN = [  # (item, qty per robot, where) -- Design / Assumption, listed so the kit is complete
     ("M3 rivnut, aluminium, flat head, grip to 2.5 mm (tray lips, 2 mm 5052; Assumption: pick the grip from the maker's table)", 12, "J20 deck screws"),
-    ("M4 rivnut, aluminium, flat head, grip to 2.5 mm (2 mm 5052 deck, hatch thumb screws)", 2, "J21"),
+    ("M4 rivnut, aluminium, flat head, grip 0.5 to 2.5 mm (1.5 mm 5052 deck, hatch thumb screws; Assumption: pick the grip from the maker's table)", 2, "J21"),
     ("DIN 464 M4 x 10 knurled thumb screw", 2, "J21 (drawn as a button head)"),
     ("M3 set screw (hub, D-shaft)", 6, "J11, supplied with the hub (Assumption)"),
     ("M3 x 8 wheel retaining screw", 6, "J12, into the hub's end (Assumption)"),

@@ -94,7 +94,7 @@ Z_TOP = P["tray_floor_z_mm"] + P["body_h_mm"]
 Z_LINK = Z_TOP + ST + 25.0 - 8.0                              # rod-end ball centres (horn and bar ends)
 Y_LINK = Y_ROCK - 4.0
 X_DIFF = 60.0
-Z_BAR = Z_TOP + ST + 5.0 + 2.0
+Z_BAR = Z_TOP + P["deck_t_mm"] + 5.0 + 2.0                  # CP-M11: on the 1.5 mm deck
 Y_DROP = Y_W - WW / 2 - 5.0 - AT                              # knuckle drop plate inner face (motor face)
 Z_KN_TOP = RW * 2 + 12.0
 Z_HD_DBL = Z_KN_TOP + AT + 2.0
@@ -390,7 +390,7 @@ def corner_cases():
 # ---------------------------------------------------------------- mass baseline
 SCOPE = {  # part -> (material, thickness mm, CP that may lighten it)
     "tray": ("5052-H32", ST, "CP-M2 (2 mm 5052, done), then CP-M6 pockets"),
-    "deck": ("5052-H32", ST, "CP-M2 (2 mm 5052, done), then CP-M6 pockets"),
+    "deck": ("5052-H32", P["deck_t_mm"], "CP-M2 (2 mm 5052), CP-M11 (1.5 mm, done)"),
     "deck_hatch": ("5052-H32", 2.0, "CP-M6"),
     "wall_doubler": ("5052-H32", ST, "CP-M2 (2 mm 5052, done)"),
     "head": ("5052-H32", 3.0, "CP-M10"), "head_doubler": ("5052-H32", 6.0, "CP-M10"),

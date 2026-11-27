@@ -266,16 +266,16 @@ PARTS = {
     },
     "diff_bar": {
         "objs": ["diff_bar"], "mat": "5052-H32", "t": 4.0, "source": ("bar",),
-        "support": {"holes": [_h(60, 0, 256, 4.2)]},
+        "support": {"holes": [_h(60, 0, 255.5, 4.2)]},
         "joints": {
-            "right link on the bar end": {"holes": [_h(60, -108, 256, 3.2)]},
-            "link on the bar end": {"holes": [_h(60, 108, 256, 3.2)]},
+            "right link on the bar end": {"holes": [_h(60, -108, 255.5, 3.2)]},
+            "link on the bar end": {"holes": [_h(60, 108, 255.5, 3.2)]},
         },
     },
     "body": {
         "objs": ["tray", "deck", "wall_doubler_L", "wall_doubler_Rt", "rocker_block_L", "rocker_block_Rt",
                  "diff_bracket"],
-        "mat": "5052-H32", "t": 2.0, "source": ("body",), "size_key": "body_size_mm",
+        "mat": "5052-H32", "t": 2.0, "source": ("body",), "size_key": "body_size_mm",   # deck 1.5 (CP-M11)
         "support": {"holes": [_h(0, 105, 195, 7.98), _h(0, -105, 195, 7.98)],
                     "mates": ["rocker_shaft_L", "rocker_shaft_Rt"]},
         "joints": {

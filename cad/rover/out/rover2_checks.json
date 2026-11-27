@@ -46,7 +46,11 @@
   },
   "body_t_mm": {
    "value": 2.0,
-   "source": "Owner (D-033, CP-M2): 2 mm 5052-H32 aluminium body: tray, deck, hatch and wall doublers (was 1.5 mm mild steel, D-028)"
+   "source": "Owner (D-033, CP-M2): 2 mm 5052-H32 aluminium body: tray, hatch and wall doublers (was 1.5 mm mild steel, D-028); the deck is 1.5 mm since CP-M11"
+  },
+  "deck_t_mm": {
+   "value": 1.5,
+   "source": "Owner (D-037, CP-M11): 1.5 mm 5052-H32 deck; the tray, hatch and wall doublers stay 2 mm"
   },
   "alu_t_mm": {
    "value": 4.0,
@@ -363,7 +367,7 @@
      "opening_hy": 50.0,
      "overlap": 8.0,
      "t": 2.0,
-     "deck_t": 2.0,
+     "deck_t": 1.5,
      "screw_x": -101.5,
      "screw_y": 54.0,
      "post_y": 20.0
@@ -452,7 +456,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 0.896,
+   "value": 0.903,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -536,7 +540,7 @@
   ],
   "body_half_width": 100.0,
   "tray_floor_z": 165.0,
-  "deck_top_z": 247.0,
+  "deck_top_z": 246.5,
   "overall_mm": [
    620.0,
    544.0,
@@ -41750,155 +41754,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 87.5,
+   "force_max_n": 86.7,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.29,
-   "per_side_weight_n": 48.1,
+   "margin": 2.31,
+   "per_side_weight_n": 47.7,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     52.7
+     52.3
     ],
     [
      -19.8,
      164.6,
      26.3,
-     53.3
+     52.8
     ],
     [
      -17.8,
      162.4,
      23.8,
-     53.9
+     53.4
     ],
     [
      -15.8,
      160.1,
      21.2,
-     54.5
+     54.0
     ],
     [
      -13.8,
      157.9,
      18.6,
-     55.1
+     54.6
     ],
     [
      -11.8,
      155.6,
      16.0,
-     55.8
+     55.3
     ],
     [
      -9.8,
      153.3,
      13.4,
-     56.6
+     56.1
     ],
     [
      -7.8,
      151.1,
      10.7,
-     57.4
+     56.8
     ],
     [
      -5.8,
      148.8,
      8.0,
-     58.2
+     57.7
     ],
     [
      -3.8,
      146.6,
      5.3,
-     59.1
+     58.6
     ],
     [
      -1.8,
      144.3,
      2.5,
-     60.1
+     59.6
     ],
     [
      0.2,
      142.1,
      -0.3,
-     61.2
+     60.7
     ],
     [
      2.2,
      139.9,
      -3.1,
-     62.4
+     61.9
     ],
     [
      4.2,
      137.8,
      -5.9,
-     63.7
+     63.1
     ],
     [
      6.2,
      135.7,
      -8.8,
-     65.1
+     64.6
     ],
     [
      8.2,
      133.6,
      -11.6,
-     66.7
+     66.1
     ],
     [
      10.2,
      131.5,
      -14.5,
-     68.5
+     67.9
     ],
     [
      12.2,
      129.5,
      -17.4,
-     70.4
+     69.8
     ],
     [
      14.2,
      127.5,
      -20.4,
-     72.6
+     72.0
     ],
     [
      16.2,
      125.6,
      -23.3,
-     75.1
+     74.4
     ],
     [
      18.2,
      123.7,
      -26.3,
-     77.9
+     77.2
     ],
     [
      20.2,
      121.9,
      -29.2,
-     81.0
+     80.3
     ],
     [
      22.2,
      120.2,
      -32.2,
-     84.6
+     83.9
     ],
     [
      23.6,
      119.0,
      -34.3,
-     87.5
+     86.7
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -41911,7 +41915,7 @@
    "drive_board_to_battery_tray": 18.0,
    "drive_board_to_elec_shelf": 11.6,
    "brain_to_deck": 15.4,
-   "brain_to_diff_bracket": 18.1,
+   "brain_to_diff_bracket": 17.6,
    "mdd3a_1_to_elec_shelf": 12.4,
    "mdd3a_1_to_drive_board": 24.9,
    "mdd3a_3_to_drive_board": 24.9,
@@ -42106,9 +42110,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -42118,7 +42122,7 @@
     "head_p": [
      -148.75,
      88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -42135,9 +42139,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -42147,7 +42151,7 @@
     "head_p": [
      -87.25,
      88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -42164,9 +42168,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -42176,7 +42180,7 @@
     "head_p": [
      -25.75,
      88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -42193,9 +42197,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -42205,7 +42209,7 @@
     "head_p": [
      35.75,
      88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -42222,9 +42226,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -42234,7 +42238,7 @@
     "head_p": [
      97.25,
      88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -42251,9 +42255,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -42263,7 +42267,7 @@
     "head_p": [
      158.75,
      88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -42937,9 +42941,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -42949,7 +42953,7 @@
     "head_p": [
      -148.75,
      -88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -42966,9 +42970,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -42978,7 +42982,7 @@
     "head_p": [
      -87.25,
      -88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -42995,9 +42999,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -43007,7 +43011,7 @@
     "head_p": [
      -25.75,
      -88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -43024,9 +43028,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -43036,7 +43040,7 @@
     "head_p": [
      35.75,
      -88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -43053,9 +43057,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -43065,7 +43069,7 @@
     "head_p": [
      97.25,
      -88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -43082,9 +43086,9 @@
     "group": "body",
     "what": "deck to tray lip",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.8,
+    "stack_mm": 2.3,
     "end": "rivnut",
-    "engagement_mm": 3.2,
+    "engagement_mm": 3.7,
     "ok": true,
     "a2": false,
     "own": [
@@ -43094,7 +43098,7 @@
     "head_p": [
      158.75,
      -88.4,
-     247.0
+     246.5
     ],
     "axis": [
      0,
@@ -43591,9 +43595,9 @@
     "group": "body",
     "what": "differential bracket to deck",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.0,
+    "stack_mm": 1.5,
     "end": "alu",
-    "engagement_mm": 3.5,
+    "engagement_mm": 4.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -43620,9 +43624,9 @@
     "group": "body",
     "what": "differential bracket to deck",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.0,
+    "stack_mm": 1.5,
     "end": "alu",
-    "engagement_mm": 3.5,
+    "engagement_mm": 4.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -43649,9 +43653,9 @@
     "group": "body",
     "what": "differential bracket to deck",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.0,
+    "stack_mm": 1.5,
     "end": "alu",
-    "engagement_mm": 3.5,
+    "engagement_mm": 4.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -43678,9 +43682,9 @@
     "group": "body",
     "what": "differential bracket to deck",
     "item": "ISO 7380-1 M3 x 6",
-    "stack_mm": 2.0,
+    "stack_mm": 1.5,
     "end": "alu",
-    "engagement_mm": 3.5,
+    "engagement_mm": 4.0,
     "ok": true,
     "a2": false,
     "own": [
@@ -43707,7 +43711,7 @@
     "group": "body",
     "what": "balance-bar pivot bolt",
     "item": "ISO 4762 M4 x 25",
-    "stack_mm": 13.0,
+    "stack_mm": 12.5,
     "end": "nyloc",
     "engagement_mm": null,
     "ok": true,
@@ -44458,9 +44462,9 @@
     "group": "body",
     "what": "hatch thumb screw (DIN 464 M4)",
     "item": "ISO 7380-1 M4 x 8",
-    "stack_mm": 4.0,
+    "stack_mm": 3.5,
     "end": "rivnut",
-    "engagement_mm": 4.0,
+    "engagement_mm": 4.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -44470,7 +44474,7 @@
     "head_p": [
      -101.5,
      54.0,
-     249.0
+     248.5
     ],
     "axis": [
      0,
@@ -44487,9 +44491,9 @@
     "group": "body",
     "what": "hatch thumb screw (DIN 464 M4)",
     "item": "ISO 7380-1 M4 x 8",
-    "stack_mm": 4.0,
+    "stack_mm": 3.5,
     "end": "rivnut",
-    "engagement_mm": 4.0,
+    "engagement_mm": 4.5,
     "ok": true,
     "a2": false,
     "own": [
@@ -44499,7 +44503,7 @@
     "head_p": [
      -101.5,
      -54.0,
-     249.0
+     248.5
     ],
     "axis": [
      0,
@@ -48088,8 +48092,8 @@
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 0.896,
-  "rate_linear_ns_m": 2926.0,
+  "rate_nms_rad": 0.903,
+  "rate_linear_ns_m": 2949.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -48102,7 +48106,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 9549.2,
+  "cad_g": 9463.0,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -48134,7 +48138,7 @@
    "control_pack": 130.0,
    "damper": 60.0,
    "damper_rod": 0.0,
-   "deck": 346.0,
+   "deck": 259.8,
    "deck_hatch": 95.6,
    "diff_bar": 34.1,
    "diff_bracket": 17.5,
@@ -48238,17 +48242,17 @@
   "com_cad_mm": [
    -0.1,
    -0.2,
-   152.6
+   151.7
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 9809.2,
-  "com_z_with_allowances_mm": 153.4,
+  "total_g": 9723.0,
+  "com_z_with_allowances_mm": 152.6,
   "com_x_with_allowances_mm": -0.1,
-  "cp_r1_total_g": 9727.1,
-  "cp_r1_com_z_mm": 155.8
+  "cp_r1_total_g": 9809.1,
+  "cp_r1_com_z_mm": 153.4
  },
  "flats": {
   "rocker_L": {
@@ -49018,18 +49022,18 @@
    "ok": true
   },
   "deck": {
-   "material": "2.0 mm aluminium 5052",
+   "material": "1.5 mm aluminium 5052",
    "qty_per_rover": 1,
    "instances": [
     "deck"
    ],
    "flat_mm": [
     367.5,
-    221.8
+    222.2
    ],
-   "mass_g": 344.8,
-   "cad_mass_g": 346.0,
-   "flat_vs_cad": -0.004,
+   "mass_g": 259.2,
+   "cad_mass_g": 259.8,
+   "flat_vs_cad": -0.003,
    "holes": 32,
    "reamed": [],
    "min_hole_to_edge_mm": 8.75,

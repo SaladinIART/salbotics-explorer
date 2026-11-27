@@ -50,6 +50,7 @@ CON = json.loads((ROOT / "sim" / "out" / "rover2_contact.json").read_text(encodi
 CA = {k: v["value"] for k, v in CON["assumptions"].items()}
 
 # ---------------------------------------------------------------- inputs (every number labelled)
+_DECK_T = 1.5                                                 # CP-M11 (D-037): the deck sheet, see "deck_t_mm"
 IN = {
     "wheel_d_mm": (GEO["wheel_d_mm"], "Calculated (CP-R1 layout)"),
     "wheel_w_mm": (SA["tyre_width_mm"], "Assumption (CP-R1): 130 mm crawler tyre about 50 mm wide"),
@@ -62,8 +63,9 @@ IN = {
     "body_len_frac": (SA["body_len_frac"], "Design (CP-R1): body 75 % of the axle length, centred"),
     "body_w_mm": (SA["body_width_mm"], "Design (CP-R1)"),
     "body_h_mm": (SA["body_height_mm"], "Design (CP-R1)"),
-    "body_t_mm": (SA["body_t_mm"], "Owner (D-033, CP-M2): 2 mm 5052-H32 aluminium body: tray, deck, hatch and "
-                                   "wall doublers (was 1.5 mm mild steel, D-028)"),
+    "body_t_mm": (SA["body_t_mm"], "Owner (D-033, CP-M2): 2 mm 5052-H32 aluminium body: tray, hatch and wall "
+                                   "doublers (was 1.5 mm mild steel, D-028); the deck is 1.5 mm since CP-M11"),
+    "deck_t_mm": (_DECK_T, "Owner (D-037, CP-M11): 1.5 mm 5052-H32 deck; the tray, hatch and wall doublers stay 2 mm"),
     "alu_t_mm": (SA["link_t_mm"], "Owner (D-027): 4 mm aluminium rockers and bogies"),
     "steel_density": (SA["steel_density"], "Supplier-published: 7.85 g/cm3"),
     "alu_density": (SA["alu_density"], "Supplier-published: 2.70 g/cm3"),
@@ -127,7 +129,7 @@ IN = {
         "holder": {"w": 41.0, "l": 77.0, "h": 21.0},
         "bms3s": (56.0, 21.0, 4.0), "bms2s": (45.0, 16.0, 4.0),
         "handle": {"w": 16.0, "t": 4.0, "gap": 6.0, "leg_down": 14.0},
-        "hatch": {"opening_x": (-170.0, -33.0), "opening_hy": 50.0, "overlap": 8.0, "t": 2.0, "deck_t": SA["body_t_mm"],
+        "hatch": {"opening_x": (-170.0, -33.0), "opening_hy": 50.0, "overlap": 8.0, "t": 2.0, "deck_t": _DECK_T,
                   "screw_x": -101.5, "screw_y": 54.0, "post_y": 20.0},
         "switches": {"motor": (-65.0, 225.0, (16.0, 26.0), 26.0), "control": (65.0, 225.0, (15.0, 21.0), 20.0)},   # CP-E5b: 230 -> 225, 7 mm off the wall top
     }, "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the "
@@ -181,6 +183,7 @@ IN = {
 P = {k: v[0] for k, v in IN.items()}
 
 ST, AT = P["body_t_mm"], P["alu_t_mm"]                       # ST: the body sheet (2 mm 5052 since CP-M2)
+DKT = P["deck_t_mm"]                                          # CP-M11: the 1.5 mm deck
 RW, WW = P["wheel_d_mm"] / 2, P["wheel_w_mm"]
 MOT, SRV, BRG = P["motor"], P["servo"], P["bearing"]
 STEEL, ALU = P["steel_density"] / 1000.0, P["alu_density"] / 1000.0           # g/mm3
@@ -204,7 +207,7 @@ Z_TOP = Z_FLOOR + P["body_h_mm"]                              # tray top (245)
 LIP = 18.0                                                    # tray lips bent inward (Design: room for the deck bolt)
 DECK_FL = 12.0                                                # deck side flanges, down (Design: stiffness, D-028)
 DECK_GAP = 0.5
-HW_D = HW_B + DECK_GAP + ST                                   # deck outer half width
+HW_D = HW_B + DECK_GAP + DKT                                  # deck outer half width
 
 BLOCK = {"x": 50.0, "y": 10.0, "z": 50.0, "bolt": 13.0}       # rocker bearing block, 10 mm aluminium plate (Design)
 Y_ROCK = HW_B + BLOCK["y"] + 2.0                              # rocker plate inner face (112): 2 mm washer
@@ -217,12 +220,13 @@ Y_BAND_C = Y_BAND0 + BAND_W / 2                               # band centre (140
 Y_BOGIE = Y_BAND0 + BAND_W + 4.0                              # bogie plate inner face (153)
 HUB_R = 20.0                                                  # hub and arm half width (Design: 40 mm deep arms)
 DOUBLER_D = 40.0                                              # 4 mm doubler discs at the bearing hubs (Design)
-HORN_TOP = Z_TOP + ST + 25.0                                  # rocker horn tip, above the deck
+HORN_TOP = Z_TOP + ST + 25.0                                  # rocker horn tip, above the deck (CP-M11: kept, so the
+                                                              # rockers do not change with the 1.5 mm deck)
 Z_LINK = HORN_TOP - 8.0                                       # rod-end ball centres (horn and bar ends)
 Y_LINK = Y_ROCK - 4.0                                         # the links run inside the horns
 X_DIFF = 60.0                                                 # differential bar pivot on the deck (Design)
 DIFF_BRK_H = 5.0                                              # CP-E1: bracket 5 tall (was 8), 2 mm washer, bar on top:
-Z_BAR = Z_TOP + ST + DIFF_BRK_H + 2.0                         # the ball studs stand 6 mm off the bar, cups clear it
+Z_BAR = Z_TOP + DKT + DIFF_BRK_H + 2.0                        # the ball studs stand 6 mm off the bar, cups clear it
 M4 = 4.2
 KL = P["knee_lever"]
 K_PT = (KL["r"] * math.cos(math.radians(KL["angle_deg"])), Z_ROCK + KL["r"] * math.sin(math.radians(KL["angle_deg"])))
@@ -697,7 +701,7 @@ FLOOR_HOLES = list(EL_INFO["floor_holes"])                  # drive board, shelf
 
 
 def deck():
-    t = ST
+    t = DKT                                                   # CP-M11: 1.5 mm
     top = box(XB0, -HW_D, Z_TOP, L_BODY, 2 * HW_D, t)
     fl = box(XB0, HW_D - t, Z_TOP - DECK_FL + t, L_BODY, t, DECK_FL - t)
     s = top.fuse([fl, mirror_y(fl)]).removeSplitter()
@@ -1008,9 +1012,9 @@ def make_kit():
         K.eclip("body", "J02", (0.0, sy * (Y_FRONT + 2 * AT + BRG["fl_t"] + 0.1), Z_ROCK), (0, sy, 0), 7,
                 own=("rocker_shaft",), what="stub shaft e-clip over the front arm bearing")
         for x in LIP_X:                                      # deck on M3 rivnuts in the lips (oblong across)
-            K.screw("body", "J20", (x, sy * LIP_Y, Z_TOP + ST), (0, 0, -1), 3, ST + 0.8, head="button", end="rivnut",
+            K.screw("body", "J20", (x, sy * LIP_Y, Z_TOP + DKT), (0, 0, -1), 3, DKT + 0.8, head="button", end="rivnut",
                     eng_avail=5.0, own=("deck", "tray"), washer_head=False, what="deck to tray lip")   # CP-M2: no
-                                                              # washer: the button head bears on the 2 mm deck
+                                                              # washer: the button head bears on the deck
         for i, x0 in enumerate(E["mdd3a"]["x"]):
             n = i + 1 if sy > 0 else i + 3
             y_mdd = sy * (HW_B - ST - E["mdd3a"]["standoff"] - E["mdd3a"]["t"])
@@ -1027,9 +1031,9 @@ def make_kit():
     # ---- differential bracket (from under the deck, tapped) and the bar's pivot bolt (from below, nyloc on the bar)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            K.screw("body", "J17", (X_DIFF + sx * 12.0, sy * 12.0, Z_TOP), (0, 0, 1), 3, ST, head="button", end="alu",
+            K.screw("body", "J17", (X_DIFF + sx * 12.0, sy * 12.0, Z_TOP), (0, 0, 1), 3, DKT, head="button", end="alu",
                     eng_avail=DIFF_BRK_H, own=("deck", "diff_bracket"), what="differential bracket to deck")
-    K.screw("body", "J16", (X_DIFF, 0.0, Z_TOP), (0, 0, 1), 4, ST + DIFF_BRK_H + 2.0 + AT, end="nyloc",
+    K.screw("body", "J16", (X_DIFF, 0.0, Z_TOP), (0, 0, 1), 4, DKT + DIFF_BRK_H + 2.0 + AT, end="nyloc",
             own=("deck", "diff_bracket", "diff_bar", "sensor_cap_diff"), what="balance-bar pivot bolt", a2=True)
     # ---- floor boards: screws up into the standoffs from under the floor, and down through each board
     zd = zf + E["drive"]["standoff"]
@@ -1051,7 +1055,7 @@ def make_kit():
                     washer_head=False, what=f"{what} to standoff")
     ht = E["hatch"]
     for x, y in EL_INFO["hatch_screws"]:
-        K.screw("body", "J21", (x, y, Z_TOP + ST + ht["t"]), (0, 0, -1), 4, ht["t"] + ST, head="button", end="rivnut",
+        K.screw("body", "J21", (x, y, Z_TOP + DKT + ht["t"]), (0, 0, -1), 4, ht["t"] + DKT, head="button", end="rivnut",
                 eng_avail=6.0, washer_head=False, own=("deck_hatch", "deck"), what="hatch thumb screw (DIN 464 M4)")
     # ---- arms: doublers (countersunk, tapped into the arm), heads (bolt + nyloc), knee and damper pins (e-clips)
     for grp, j, y_out, c, angs, own in (("rocker", "J03", Y_ROCK + 2 * AT, (0.0, Z_ROCK), (200, 270, 340),
@@ -1249,7 +1253,7 @@ def body_parts():
         b[f"wall_doubler_{side}"] = f(wd)
         b[f"rocker_block_{side}"] = f(blk)
         b[f"rocker_shaft_{side}"] = f(shaft)
-    b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + ST, 36.0, 36.0, DIFF_BRK_H)
+    b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + DKT, 36.0, 36.0, DIFF_BRK_H)
     # CP-E5: inner-ring spacers on each stub shaft: block -> rear arm bearing, and between the rear and front arm pairs
     sp = Part.makeCompound([inner_ring((0, 0, Z_ROCK), "y", HW_B + BLOCK["y"], Y_ROCK - BRG["fl_t"]),
                             inner_ring((0, 0, Z_ROCK), "y", Y_ROCK + 2 * AT + BRG["fl_t"], Y_FRONT - BRG["fl_t"])])
@@ -1273,7 +1277,7 @@ def _body_slots():
     up = (0, 0, 1)
     for x in LIP_X:                                           # deck: across the robot (two bends to take up)
         for sy in (1, -1):
-            out.append((("deck",), FS.stadium((x, sy * LIP_Y, Z_TOP - 1), up, 3.4, 4.8, (0, 1, 0), ST + 2)))
+            out.append((("deck",), FS.stadium((x, sy * LIP_Y, Z_TOP - 1), up, 3.4, 4.8, (0, 1, 0), DKT + 2)))
     for x, y in FLOOR_HOLES[:8]:                              # drive standoffs, shelf legs: along x
         out.append((("tray",), FS.stadium((x, y, Z_FLOOR - 1), up, 3.4, 3.8, (1, 0, 0), ST + 2)))
     c = E["carrier"]
@@ -1287,7 +1291,7 @@ def _body_slots():
     for sx in (-1, 1):
         for sy in (-1, 1):
             out.append((("deck",), FS.stadium((X_DIFF + sx * 12.0, sy * 12.0, Z_TOP - 1), up, 3.4, 3.8, (1, 0, 0),
-                                              ST + 2)))
+                                              DKT + 2)))
     return out
 
 
@@ -1607,7 +1611,7 @@ def ba(r, k, t):
 
 
 # ---------------------------------------------------------------- CP-E5b: laser files from the 3D parts
-BODY_FLATS = ("tray", "deck", "wall_doubler")                  # the 2 mm 5052 body sheet (CP-M2, D-033)
+BODY_FLATS = ("tray", "deck", "wall_doubler")                  # the 5052 body sheet: 2 mm, the deck 1.5 (CP-M11)
 PLATES = [  # flat name, instances in the CAD, material, thickness, holes drilled on assembly (left out of the file)
     ("rocker", ["rocker_L", "rocker_Rt"], "alu", AT, None),
     ("front_arm", ["front_arm_L", "front_arm_Rt"], "alu", AT, None),
@@ -1690,10 +1694,11 @@ def _instances_bent():
           ("u", fx, fx + b), ("u", -fx - b, -fx)]
     out.append(("tray", "tray", "alu", t, ol, fl, st, 3.0))
     # deck
+    ro, b = r_s + DKT, ba(r_s, k_s, DKT)                     # CP-M11: the 1.5 mm deck
     fyd = HW_D - ro
     hv = fyd + b + DECK_FL - ro
-    out.append(("deck", "deck", "alu", ST, [(-L2, -hv), (L2, -hv), (L2, hv), (-L2, hv)],
-                [((0, 0, 1), (0, 0, Z_TOP + ST), lambda q: (q.x - xc, q.y))],
+    out.append(("deck", "deck", "alu", DKT, [(-L2, -hv), (L2, -hv), (L2, hv), (-L2, hv)],
+                [((0, 0, 1), (0, 0, Z_TOP + DKT), lambda q: (q.x - xc, q.y))],
                 [("v", fyd, fyd + b), ("v", -fyd - b, -fyd)], None))
     # corner heads and knuckles (CP-M3b, D-034: U-channel heads with tabs, flanged knuckles)
     t, ro, b = HT, HR + HT, ba(HR, k_a, HT)                  # CP-M10: 3 mm heads
@@ -1919,7 +1924,7 @@ def elec_checks(body):
             v = sa.common(sb).Volume
             if v > 1.0:
                 clashes.append([a, b, round(v, 1)])
-    path = ELY.lift_path(body, Z_TOP + ST + 40.0)
+    path = ELY.lift_path(body, Z_TOP + DKT + 40.0)
     tray_set = ("battery_tray", "motor_pack", "control_pack", "tray_handle", "pin_tray", "deck_hatch", "hatch_posts")
     hits = []
     for n, sh in body.items():
@@ -2154,7 +2159,7 @@ def main():
         "layout_mm": {"axles_x": X_AX, "axle_z": Z_AX, "rocker_pivot": [0.0, round(Y_ROCK, 1), Z_ROCK],
                       "bogie_pivot": [X_BOG, round(Y_BOGIE, 1), Z_BOG], "wheel_y": Y_W,
                       "body_x": [round(XB0, 2), round(XB1, 2)], "body_half_width": HW_B, "tray_floor_z": Z_FLOOR,
-                      "deck_top_z": Z_TOP + ST,
+                      "deck_top_z": Z_TOP + DKT,
                       "overall_mm": [round(v, 1) for v in (lambda b: (b.XLength, b.YLength, b.ZMax))(
                           Part.makeCompound(list(allp.values())).optimalBoundingBox())],  # exact (fillets inflate BoundBox)
                       "pivot_stack_y": [  # (name, y from, y to): the left rocker pivot, body wall outward
