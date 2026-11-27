@@ -2577,8 +2577,15 @@ chosen in D-028).
   - Head FEA <= 96.5 MPa and 1 mm; build checks pass.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: opus-5-5 medium
+- Result (2026-11-28): heads 3 mm 5052, bend radius 3 mm (`HT`, `HR`). The kingpin bearing seat (doubler + head) has
+  to hold two 3.9 mm bearing rings, so a 4 + 3 mm seat clashed: the head doubler went to the 6 mm knuckle plate
+  (`DT`, seat 9 mm), no new sheet thickness; its CP-M5 slots dropped (the 9 mm pocket web does not fit). The stack
+  above the head rises 1 mm (servo plate at 172). Laser files pass (heads 142 / 114 g each, pocket web 8.0 / 4.5;
+  doubler 43 g). FEA (Calculated, 3 g): rear head 40.7 / 96.5 MPa, 0.21 mm; front / middle 33.9 MPa, 0.10 mm. All
+  build checks pass. Mass 9.81 kg with the 170 g wheels (+240 g; heads and doublers about -160 g, Calculated).
+  5 doc tests (bench sheet, manual x3, status page) carry the new numbers in CP-M13.
 
 ### CP-M11: 1.5 mm deck
 - Goal: the deck is cut from 1.5 mm sheet.

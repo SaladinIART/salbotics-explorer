@@ -393,7 +393,7 @@ SCOPE = {  # part -> (material, thickness mm, CP that may lighten it)
     "deck": ("5052-H32", ST, "CP-M2 (2 mm 5052, done), then CP-M6 pockets"),
     "deck_hatch": ("5052-H32", 2.0, "CP-M6"),
     "wall_doubler": ("5052-H32", ST, "CP-M2 (2 mm 5052, done)"),
-    "head": ("5052-H32", AT, "CP-M5"), "head_doubler": ("5052-H32", AT, "CP-M5"),
+    "head": ("5052-H32", 3.0, "CP-M10"), "head_doubler": ("5052-H32", 6.0, "CP-M10"),
     "knuckle": ("5052-H32", AT, "CP-M5"),
     "rocker": ("5052-H32", AT, "CP-M6"), "front_arm": ("5052-H32", AT, "CP-M6"), "bogie": ("5052-H32", AT, "CP-M6"),
     "rocker_doubler": ("5052-H32", AT, "CP-M6"), "front_doubler": ("5052-H32", AT, "CP-M6"),
@@ -404,6 +404,7 @@ SCOPE = {  # part -> (material, thickness mm, CP that may lighten it)
 }
 BASELINE_D033 = {"total_g": 9432.4, "body_steel_g": 2665.1,
                  "_label": "Calculated (CP-M1, commit 3d9ab06): the CAD before CP-M2, 1.5 mm mild steel body"}
+AFTER_POCKETS_G = 9727.2                                      # Calculated (CP-M6, commit 8c964a4)
 BASELINE_POCKETS = {"total_g": 10020.3,
                     "_label": "Calculated (CP-M4, commit f6511c9): the CAD before the pockets, after the CP-M3b/c "
                               "stiffening (thicker heads and knuckles, box tube arms)"}
@@ -422,7 +423,8 @@ def baseline():
             "in_scope": parts, "body_g": round(body, 1), "before_cp_m2": BASELINE_D033,
             "change_since_cp_m1_g": round(TOTAL_G - BASELINE_D033["total_g"], 1),
             "before_pockets": BASELINE_POCKETS,
-            "saved_by_pockets_g": round(BASELINE_POCKETS["total_g"] - TOTAL_G, 1),
+            "saved_by_pockets_g": round(BASELINE_POCKETS["total_g"] - AFTER_POCKETS_G, 1),
+            "change_since_pockets_g": round(TOTAL_G - AFTER_POCKETS_G, 1),     # D-037: wheels, heads, deck
             "aluminium_in_scope_g": round(alu, 1),
             "pocket_share_needed": round(max(0.0, TOTAL_G - target) / alu, 3),
             "stiffness_body_vs_1p5_steel": round((MATERIALS["5052-H32"]["e_gpa"] * ST ** 3)
@@ -499,6 +501,6 @@ if __name__ == "__main__":
           f"{e['rocker_torque_mismatch_share']}; knee pins designed to {e['actuator_design_n']} N (lumped check "
           f"{e['lumped_flat_actuator_n']} vs CAD {e['cad_rest_actuator_3g_n']} N)")
     print(f"Mass {b['total_g']} g (body {b['body_g']} g; {b['change_since_cp_m1_g']:+} g since CP-M1, "
-          f"{b['saved_by_pockets_g']} g saved by the pockets), target "
+          f"{b['saved_by_pockets_g']} g saved by the pockets, {b['change_since_pockets_g']:+} g since), target "
           f"{b['target_g']} g, gap {b['gap_g']} g = {100 * b['pocket_share_needed']:.1f} % of the "
           f"{b['aluminium_in_scope_g']} g of aluminium in scope")

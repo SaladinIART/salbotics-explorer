@@ -232,10 +232,15 @@ KT = 6.0                                                      # CP-M3b (D-035): 
 KR = 6.0                                                      # its inner bend radius (Assumption: 1 x thickness)
 Z_KN_TOP = RW * 2 + 12.0 + AT - KT                            # knuckle top plate underside (top face kept at 142) (CP-E5: 12 over the tyre,
                                                               # room for the kingpin's M6 thread and nut, was 8)
+HT = 3.0                                                      # CP-M10 (D-037): heads from 3 mm 5052 (was 4 mm)
+HR = 3.0                                                      # their inner bend radius (Assumption: 1 x thickness)
+DT = KT                                                       # CP-M10: head doubler from the 6 mm knuckle plate (was
+                                                              # 4 mm): the two 3.9 mm bearing rings need a 7.8 mm seat
+SEAT = DT + HT                                                # the kingpin bearing seat, doubler + head (9 mm)
 Z_HD_DBL = Z_KN_TOP + KT + 2.0                               # 2 mm thrust washer
-Z_HEAD = Z_HD_DBL + AT                                        # head horizontal leg underside (147)
+Z_HEAD = Z_HD_DBL + DT                                        # head horizontal leg underside (149)
 STANDOFF = 20.0
-Z_SPLATE = Z_HEAD + AT + STANDOFF                             # servo plate underside (171)
+Z_SPLATE = Z_HEAD + HT + STANDOFF                             # servo plate underside (172)
 HEAD_HW = 40.0                                                # head half width in x (CP-M3b, D-034: the side walls'
                                                               # bends 12 mm (2 t + r) past the standoff holes; was 28)
 HEAD_Y1 = Y_W + 30.0                                          # head's outer end
@@ -254,7 +259,7 @@ SPLATE = {"hx": 38.0, "hy": 26.0, "cut_hx": 21.0, "cut_hy": 10.5}
 # pocket is at least max(1.5 t, 4 mm) to any hole, edge or other pocket and at least 2 t + r to a bend; inside
 # corner radius at least 3 mm.
 POCKET_R = 4.0                                                # pocket corner radius (slots: half their width, 3 mm)
-POCKETED = ("head_rocker", "head_bogie", "head_doubler", "knuckle", "rocker", "bogie", "diff_bar")   # flats whose
+POCKETED = ("head_rocker", "head_bogie", "knuckle", "rocker", "bogie", "diff_bar")   # flats whose
                                                               # pockets the web rule checks (CP-M5, CP-M6)
 PK = {"head_y0": 20.0, "head_y1": 27.0, "head_hx": 19.5,       # head web window: y_face + 20 .. Y_W - 27, x +/-19.5
       "dbl_y": 17.0, "dbl_w": 6.0, "dbl_x": 7.0,               # doubler slots: centre y +/-17, 6 wide, ends x +/-7
@@ -610,16 +615,12 @@ def wall_doubler_local():
 
 
 def head_doubler_local():
-    s = box(-HD["hx"], -HD["hy"], 0, 2 * HD["hx"], 2 * HD["hy"], AT)
+    s = box(-HD["hx"], -HD["hy"], 0, 2 * HD["hx"], 2 * HD["hy"], DT)
     holes = [(0.0, 0.0, BRG["D"])] + [(sx * HD["so_x"], sy * HD["so_y"], M3) for sx in (-1, 1) for sy in (-1, 1)]
     holes += [(sx * HD["lock_x"], 0.0, M3) for sx in (-1, 1)]
-    s = holes2d(s, holes, AT)
-    h = PK["dbl_w"] / 2                                       # CP-M5: a slot each side of the bearing
-    for sy in (-1, 1):
-        sl = bar2d((-PK["dbl_x"], sy * PK["dbl_y"]), (PK["dbl_x"], sy * PK["dbl_y"]), h, AT + 2)
-        sl.translate(V(0, 0, -1))
-        s = s.cut(sl)
-    return flat_plate("head_doubler", s.removeSplitter(), AT, "alu", 6, holes)
+    s = holes2d(s, holes, DT)                                 # CP-M10: the CP-M5 slots dropped: at 6 mm the
+                                                              # pocket web rule needs 9 mm, the doubler has 6
+    return flat_plate("head_doubler", s.removeSplitter(), DT, "alu", 6, holes)
 
 
 def servo_plate_local():
@@ -718,10 +719,10 @@ DECK_HOLES += [(x, y, 6.0) for x, y in EL_INFO["hatch_screws"]]   # M4 rivnuts f
 DECK_HOLES += [(x, y, M3) for x in (-160.0, -140.0, 140.0, 160.0) for y in (-60.0, -40.0, 40.0, 60.0)]  # sensor grid
 
 
-def _yz_wall(x0, pts):
-    """A wall in a y-z plane: the polygon pts [(y, z)] extruded AT along +x from x0."""
+def _yz_wall(x0, pts, t=AT):
+    """A wall in a y-z plane: the polygon pts [(y, z)] extruded t along +x from x0."""
     w = Part.makePolygon([V(x0, y, z) for y, z in pts] + [V(x0, *pts[0])])
-    return Part.Face(w).extrude(V(AT, 0, 0))
+    return Part.Face(w).extrude(V(t, 0, 0))
 
 
 def head(y_face, c):
@@ -730,34 +731,34 @@ def head(y_face, c):
     bolted through the arm in two rows. Replaces CP-E5's L head (its window and flat vertical leg failed the 3 g
     rule)."""
     kx = X_AX[c]
-    r = P["alu_bend_r_mm"]
-    ro = r + AT
+    r = HR
+    ro = r + HT
     zt, z0, low = head_up(c), HEAD_TAB["z0"], Z_HEAD + HEAD_WALL_LOW
     y_w0 = y_face + 12.0                                      # the web starts past the tab bends
-    web = box(kx - HEAD_HW, y_w0, Z_HEAD, 2 * HEAD_HW, HEAD_Y1 - y_w0, AT)
+    web = box(kx - HEAD_HW, y_w0, Z_HEAD, 2 * HEAD_HW, HEAD_Y1 - y_w0, HT)
     prof = [(y_face, z0), (y_w0, z0), (y_w0, Z_HEAD), (HEAD_Y1, Z_HEAD), (HEAD_Y1, low),
             (y_face + ro + HEAD_WALL_TAPER, low), (y_face + ro, zt), (y_face, zt)]
     parts = []
     for sx in (-1, 1):
-        x0 = kx + HEAD_HW - AT if sx > 0 else kx - HEAD_HW
-        parts.append(_yz_wall(x0, prof))
+        x0 = kx + HEAD_HW - HT if sx > 0 else kx - HEAD_HW
+        parts.append(_yz_wall(x0, prof, HT))
         xa, xb = sorted((kx + sx * HEAD_TAB["x_in"], kx + sx * HEAD_HW))
-        parts.append(box(xa, y_face, z0, xb - xa, AT, zt - z0))
+        parts.append(box(xa, y_face, z0, xb - xa, HT, zt - z0))
     s = web.fuse(parts).removeSplitter()
     bl = []
     for sx in (-1, 1):
-        xo, xi = kx + sx * HEAD_HW, kx + sx * (HEAD_HW - AT)
-        bl.append(("y", (xo, 0, Z_HEAD), (xi, 0, Z_HEAD + AT), r, None))
-        bl.append(("z", (xo, y_face, 0), (xi, y_face + AT, 0), r, None))
-    s, BENDS_OK[f"head_{kx:.0f}"] = FE.bend(s, bl, AT)
-    cuts = [cyl((kx + dx, y_face - 1, z), (0, 1, 0), M3 / 2, AT + 2)
+        xo, xi = kx + sx * HEAD_HW, kx + sx * (HEAD_HW - HT)
+        bl.append(("y", (xo, 0, Z_HEAD), (xi, 0, Z_HEAD + HT), r, None))
+        bl.append(("z", (xo, y_face, 0), (xi, y_face + HT, 0), r, None))
+    s, BENDS_OK[f"head_{kx:.0f}"] = FE.bend(s, bl, HT)
+    cuts = [cyl((kx + dx, y_face - 1, z), (0, 1, 0), M3 / 2, HT + 2)
             for dx in (-HEAD_BOLT_DX, HEAD_BOLT_DX) for z in HEAD_ROWS(c)]
-    cuts.append(cyl((kx, Y_W, Z_HEAD - 1), (0, 0, 1), BRG["D"] / 2, AT + 2))
-    cuts += [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD - 1), (0, 0, 1), M3 / 2, AT + 2)
+    cuts.append(cyl((kx, Y_W, Z_HEAD - 1), (0, 0, 1), BRG["D"] / 2, HT + 2))
+    cuts += [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD - 1), (0, 0, 1), M3 / 2, HT + 2)
              for sx in (-1, 1) for sy in (-1, 1)]
-    cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_HEAD - 1), (0, 0, 1), M3 / 2, AT + 2) for sx in (-1, 1)]
+    cuts += [cyl((kx + sx * HD["lock_x"], Y_W, Z_HEAD - 1), (0, 0, 1), M3 / 2, HT + 2) for sx in (-1, 1)]
     cuts.append(rbox(kx - PK["head_hx"], kx + PK["head_hx"], y_face + PK["head_y0"], Y_W - PK["head_y1"],
-                     Z_HEAD - 1, AT + 2))                     # CP-M5: the web window (CP-M4 map)
+                     Z_HEAD - 1, HT + 2))                     # CP-M5: the web window (CP-M4 map)
     return s.cut(cuts)
 
 
@@ -829,7 +830,7 @@ def inner_ring(c, axis, a, b):
 def kingpin(kx):
     """CP-E5: an ISO 7379 8 x 12 shoulder bolt, head up on the upper bearing's inner ring (over a shim), shoulder down
     through both bearings onto the knuckle top, M6 thread through the knuckle's 6H7 hole, nut and washer below."""
-    z_b_top = Z_HD_DBL + 2 * AT + BRG["fl_t"]                  # upper bearing's top face
+    z_b_top = Z_HD_DBL + SEAT + BRG["fl_t"]                   # upper bearing's top face
     z_head = z_b_top + IS["kingpin_top"]
     pin = shoulder_bolt((kx, Y_W, z_head), (0, 0, -1), SB["kingpin_l"])
     wd, wt = SB["washer6"]
@@ -870,7 +871,7 @@ def servo_parts(kx, side_sign):
     if side_sign < 0:
         plate = plate.mirror(V(0, 0, 0), V(1, 0, 0))
     plate.translate(V(cx, Y_W, Z_SPLATE))
-    sos = [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD + AT), (0, 0, 1), 2.75, STANDOFF)
+    sos = [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD + HT), (0, 0, 1), 2.75, STANDOFF)
            for sx in (-1, 1) for sy in (-1, 1)]
     return {"servo": body, "horn": horn, "servo_plate": plate, "standoffs": Part.makeCompound(sos)}
 
@@ -881,7 +882,7 @@ def corner(c, y_face, steered):
     hd = head_doubler_local().copy()
     hd.translate(V(kx, Y_W, Z_HD_DBL))
     arm["head_doubler"] = hd
-    b = bearings((kx, Y_W, 0), "z", Z_HD_DBL, 2 * AT)
+    b = bearings((kx, Y_W, 0), "z", Z_HD_DBL, SEAT)
     arm["bearing_head_a"], arm["bearing_head_b"] = b
     if steered:
         arm.update(servo_parts(kx, 1 if c == "R" else -1))
@@ -1616,7 +1617,7 @@ PLATES = [  # flat name, instances in the CAD, material, thickness, holes drille
     ("bogie_doubler", ["bogie_doubler_L", "bogie_doubler_Rt"], "alu", AT, None),
     ("rocker_block", ["rocker_block_L", "rocker_block_Rt"], "alu", BLOCK["y"], 3.0),
     ("wall_doubler", ["wall_doubler_L", "wall_doubler_Rt"], "alu", ST, 3.0),
-    ("head_doubler", [f"head_doubler_{c}_{sd}" for c in "RMF" for sd in ("L", "Rt")], "alu", AT, None),
+    ("head_doubler", [f"head_doubler_{c}_{sd}" for c in "RMF" for sd in ("L", "Rt")], "alu", DT, None),
     ("servo_plate", [f"servo_plate_{c}_{sd}" for c in "RF" for sd in ("L", "Rt")], "alu", AT, None),
     ("diff_bar", ["diff_bar"], "alu", AT, None),
 ]
@@ -1695,7 +1696,7 @@ def _instances_bent():
                 [((0, 0, 1), (0, 0, Z_TOP + ST), lambda q: (q.x - xc, q.y))],
                 [("v", fyd, fyd + b), ("v", -fyd - b, -fyd)], None))
     # corner heads and knuckles (CP-M3b, D-034: U-channel heads with tabs, flanged knuckles)
-    t, ro, b = AT, r_a + AT, ba(r_a, k_a, AT)
+    t, ro, b = HT, HR + HT, ba(HR, k_a, HT)                  # CP-M10: 3 mm heads
     w = HEAD_HW - ro                                          # the web's flat half width
     for c in "RMF":
         kx = X_AX[c]
@@ -1797,7 +1798,8 @@ def laser_files(allp):
             d.write(QOUT / f"{fname}_flat.dxf")
             steel = mat == "steel"
             body = name in BODY_FLATS
-            r = P["body_bend_r_mm"] if body else P["alu_bend_r_mm"]
+            heads = name in ("head_rocker", "head_bogie")         # CP-M10: 3 mm heads bend at 3 mm
+            r = P["body_bend_r_mm"] if body else (HR if heads else P["alu_bend_r_mm"])
             edge = FE.to_edge(ol, feats)
             tb = FE.to_bend(feats, strips) if strips else None
             area = FE.shoelace(ol) - sum(FE.area(f) for f in feats)

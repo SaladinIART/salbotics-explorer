@@ -97,7 +97,8 @@ def test_mass_baseline_matches_the_cad():
     assert abs(b["body_g"] - body) < 0.2
     assert b["before_cp_m2"]["total_g"] == 9432.4                 # CP-M1: steel body
     assert abs(b["change_since_cp_m1_g"] - (b["total_g"] - 9432.4)) < 0.2   # CP-M3b/c stiffening outweighed CP-M2
-    assert b["before_pockets"]["total_g"] == 10020.3 and b["saved_by_pockets_g"] > 250   # CP-M5 / M6
+    assert b["before_pockets"]["total_g"] == 10020.3 and b["saved_by_pockets_g"] == 293.1   # CP-M5 / M6
+    assert abs(b["change_since_pockets_g"] - (b["total_g"] - 9727.2)) < 0.2      # D-037 changes since CP-M6
     assert abs(b["pocket_share_needed"] - max(0.0, b["gap_g"]) / b["aluminium_in_scope_g"]) < 0.002
     carried = L["carried_masses_g"]
     side = carried["corner_steered"] * 2 + carried["corner_middle"] + sum(carried["arms_per_side"].values())

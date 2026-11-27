@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "cad" / "rover" / "out"
 CAD = json.loads((OUT / "rover2_checks.json").read_text(encoding="utf-8"))
 FEA = json.loads((OUT / "rover2_fea.json").read_text(encoding="utf-8"))
-POCKETS = {"head_rocker": 1, "head_bogie": 1, "head_doubler": 2, "knuckle": 4,   # CP-M5: pockets per part
+POCKETS = {"head_rocker": 1, "head_bogie": 1, "knuckle": 4,   # CP-M5: pockets per part
            "rocker": 1, "bogie": 2, "diff_bar": 2}                                  # CP-M6
 
 

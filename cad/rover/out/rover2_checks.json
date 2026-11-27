@@ -103,12 +103,12 @@
     "face_holes": 6,
     "face_circle_d": 31.0,
     "hole_depth": 3.0,
-    "mass_g": 210.0
+    "mass_g": 205.0
    },
    "source": "Supplier-published: Pololu 37D with 64 CPR encoder dimension drawing (2019-08-09): gearbox 36.8 dia x 24.0 (50:1, 70:1), can 34.0 x 30.7, encoder cap 34.8 x 15.4, 12 mm boss 6.0 proud, 6 mm D-shaft (5.4 flat) 22.0 from the face, output 7.0 off the gearbox axis, 6 x M3 3.0 deep on a 31.0 circle; mass Assumption (CP-R1)"
   },
   "wheel_mass_g": {
-   "value": 130.0,
+   "value": 170.0,
    "source": "Assumption (CP-R1)"
   },
   "hub_len_mm": {
@@ -452,7 +452,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 0.904,
+   "value": 0.896,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -41679,8 +41679,8 @@
   }
  },
  "steer_sweep_min_gap_mm": {
-  "R": 6.0,
-  "F": 6.0
+  "R": 8.0,
+  "F": 8.0
  },
  "static_gaps_mm": {
   "thrust_washer_knuckle_to_head_doubler": 2.0,
@@ -41750,155 +41750,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 86.8,
+   "force_max_n": 87.5,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.31,
-   "per_side_weight_n": 47.7,
+   "margin": 2.29,
+   "per_side_weight_n": 48.1,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     52.3
+     52.7
     ],
     [
      -19.8,
      164.6,
      26.3,
-     52.9
+     53.3
     ],
     [
      -17.8,
      162.4,
      23.8,
-     53.4
+     53.9
     ],
     [
      -15.8,
      160.1,
      21.2,
-     54.0
+     54.5
     ],
     [
      -13.8,
      157.9,
      18.6,
-     54.7
+     55.1
     ],
     [
      -11.8,
      155.6,
      16.0,
-     55.4
+     55.8
     ],
     [
      -9.8,
      153.3,
      13.4,
-     56.1
+     56.6
     ],
     [
      -7.8,
      151.1,
      10.7,
-     56.9
+     57.4
     ],
     [
      -5.8,
      148.8,
      8.0,
-     57.7
+     58.2
     ],
     [
      -3.8,
      146.6,
      5.3,
-     58.6
+     59.1
     ],
     [
      -1.8,
      144.3,
      2.5,
-     59.6
+     60.1
     ],
     [
      0.2,
      142.1,
      -0.3,
-     60.7
+     61.2
     ],
     [
      2.2,
      139.9,
      -3.1,
-     61.9
+     62.4
     ],
     [
      4.2,
      137.8,
      -5.9,
-     63.2
+     63.7
     ],
     [
      6.2,
      135.7,
      -8.8,
-     64.6
+     65.1
     ],
     [
      8.2,
      133.6,
      -11.6,
-     66.2
+     66.7
     ],
     [
      10.2,
      131.5,
      -14.5,
-     67.9
+     68.5
     ],
     [
      12.2,
      129.5,
      -17.4,
-     69.8
+     70.4
     ],
     [
      14.2,
      127.5,
      -20.4,
-     72.0
+     72.6
     ],
     [
      16.2,
      125.6,
      -23.3,
-     74.5
+     75.1
     ],
     [
      18.2,
      123.7,
      -26.3,
-     77.2
+     77.9
     ],
     [
      20.2,
      121.9,
      -29.2,
-     80.3
+     81.0
     ],
     [
      22.2,
      120.2,
      -32.2,
-     83.9
+     84.6
     ],
     [
      23.6,
      119.0,
      -34.3,
-     86.8
+     87.5
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -45257,7 +45257,7 @@
     "head_p": [
      -258.0,
      226.0,
-     180.0
+     181.0
     ],
     "axis": [
      0,
@@ -45286,7 +45286,7 @@
     "head_p": [
      -254.4,
      237.0,
-     182.5
+     183.5
     ],
     "axis": [
      0,
@@ -45315,7 +45315,7 @@
     "head_p": [
      -258.0,
      258.0,
-     180.0
+     181.0
     ],
     "axis": [
      0,
@@ -45344,7 +45344,7 @@
     "head_p": [
      -254.4,
      247.0,
-     182.5
+     183.5
     ],
     "axis": [
      0,
@@ -45373,7 +45373,7 @@
     "head_p": [
      -222.0,
      226.0,
-     180.0
+     181.0
     ],
     "axis": [
      0,
@@ -45402,7 +45402,7 @@
     "head_p": [
      -204.9,
      237.0,
-     182.5
+     183.5
     ],
     "axis": [
      0,
@@ -45431,7 +45431,7 @@
     "head_p": [
      -222.0,
      258.0,
-     180.0
+     181.0
     ],
     "axis": [
      0,
@@ -45460,7 +45460,7 @@
     "head_p": [
      -204.9,
      247.0,
-     182.5
+     183.5
     ],
     "axis": [
      0,
@@ -45785,7 +45785,7 @@
     "head_p": [
      232.0,
      226.0,
-     180.0
+     181.0
     ],
     "axis": [
      0,
@@ -45814,7 +45814,7 @@
     "head_p": [
      214.9,
      237.0,
-     182.5
+     183.5
     ],
     "axis": [
      0,
@@ -45843,7 +45843,7 @@
     "head_p": [
      232.0,
      258.0,
-     180.0
+     181.0
     ],
     "axis": [
      0,
@@ -45872,7 +45872,7 @@
     "head_p": [
      214.9,
      247.0,
-     182.5
+     183.5
     ],
     "axis": [
      0,
@@ -45901,7 +45901,7 @@
     "head_p": [
      268.0,
      226.0,
-     180.0
+     181.0
     ],
     "axis": [
      0,
@@ -45930,7 +45930,7 @@
     "head_p": [
      264.4,
      237.0,
-     182.5
+     183.5
     ],
     "axis": [
      0,
@@ -45959,7 +45959,7 @@
     "head_p": [
      268.0,
      258.0,
-     180.0
+     181.0
     ],
     "axis": [
      0,
@@ -45988,7 +45988,7 @@
     "head_p": [
      264.4,
      247.0,
-     182.5
+     183.5
     ],
     "axis": [
      0,
@@ -48088,8 +48088,8 @@
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 0.904,
-  "rate_linear_ns_m": 2952.0,
+  "rate_nms_rad": 0.896,
+  "rate_linear_ns_m": 2926.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -48102,7 +48102,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 9467.2,
+  "cad_g": 9549.2,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -48183,8 +48183,8 @@
    "front_sw_a": 21.8,
    "front_sw_b": 20.0,
    "hatch_posts": 4.0,
-   "head": 972.9,
-   "head_doubler": 157.7,
+   "head": 744.2,
+   "head_doubler": 258.4,
    "horn": 20.0,
    "horn_ball": 8.0,
    "hub": 42.8,
@@ -48196,7 +48196,7 @@
    "mdd3a_2": 25.0,
    "mdd3a_3": 25.0,
    "mdd3a_4": 25.0,
-   "motor": 1260.0,
+   "motor": 1230.0,
    "motor_pack": 330.0,
    "motor_shaft": 20.2,
    "pin_damper_bottom": 6.3,
@@ -48233,22 +48233,22 @@
    "tray": 839.1,
    "tray_handle": 12.0,
    "wall_doubler": 25.8,
-   "wheel": 780.0
+   "wheel": 1020.0
   },
   "com_cad_mm": [
-   -0.5,
+   -0.1,
    -0.2,
-   155.0
+   152.6
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 9727.2,
-  "com_z_with_allowances_mm": 155.8,
-  "com_x_with_allowances_mm": -0.5,
-  "cp_r1_total_g": 9811.0,
-  "cp_r1_com_z_mm": 156.3
+  "total_g": 9809.2,
+  "com_z_with_allowances_mm": 153.4,
+  "com_x_with_allowances_mm": -0.1,
+  "cp_r1_total_g": 9727.1,
+  "cp_r1_com_z_mm": 155.8
  },
  "flats": {
   "rocker_L": {
@@ -48610,7 +48610,7 @@
    "ok": true
   },
   "head_doubler": {
-   "material": "4.0 mm aluminium",
+   "material": "6.0 mm aluminium",
    "qty_per_rover": 6,
    "instances": [
     "head_doubler_R_L",
@@ -48624,19 +48624,19 @@
     56.0,
     52.0
    ],
-   "mass_g": 26.4,
-   "cad_mass_g": 26.3,
+   "mass_g": 43.3,
+   "cad_mass_g": 43.1,
    "flat_vs_cad": 0.005,
-   "holes": 9,
+   "holes": 7,
    "reamed": [
     16.0
    ],
-   "min_hole_to_edge_mm": 6.0,
+   "min_hole_to_edge_mm": 8.3,
    "min_hole_to_bend_mm": null,
    "bends": 0,
-   "pockets": 2,
-   "min_pocket_web_mm": 6.0,
-   "pocket_web_rule_mm": 6.0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "servo_plate": {
@@ -49009,8 +49009,8 @@
    "flat_vs_cad": -0.004,
    "holes": 54,
    "reamed": [],
-   "min_hole_to_edge_mm": 4.4,
-   "min_hole_to_bend_mm": 6.4,
+   "min_hole_to_edge_mm": 4.6,
+   "min_hole_to_bend_mm": 6.2,
    "bends": 6,
    "pockets": 0,
    "min_pocket_web_mm": null,
@@ -49041,55 +49041,55 @@
    "ok": true
   },
   "head_rocker_L": {
-   "material": "4.0 mm aluminium 5052",
+   "material": "3.0 mm aluminium 5052",
    "qty_per_rover": 1,
    "instances": [
     "head_R_L"
    ],
    "flat_mm": [
-    178.8,
-    177.6
+    180.6,
+    177.2
    ],
-   "mass_g": 184.2,
-   "cad_mass_g": 186.7,
-   "flat_vs_cad": -0.013,
+   "mass_g": 141.8,
+   "cad_mass_g": 143.2,
+   "flat_vs_cad": -0.009,
    "holes": 14,
    "reamed": [
     3.0,
     16.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.0,
+   "min_hole_to_bend_mm": 14.0,
    "bends": 3,
    "pockets": 1,
    "min_pocket_web_mm": 8.0,
-   "pocket_web_rule_mm": 6.0,
+   "pocket_web_rule_mm": 4.5,
    "ok": true
   },
   "head_rocker_R": {
-   "material": "4.0 mm aluminium 5052",
+   "material": "3.0 mm aluminium 5052",
    "qty_per_rover": 1,
    "instances": [
     "head_R_Rt"
    ],
    "flat_mm": [
-    178.8,
-    177.6
+    180.6,
+    177.2
    ],
-   "mass_g": 184.2,
-   "cad_mass_g": 186.7,
-   "flat_vs_cad": -0.013,
+   "mass_g": 141.8,
+   "cad_mass_g": 143.2,
+   "flat_vs_cad": -0.009,
    "holes": 14,
    "reamed": [
     3.0,
     16.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.0,
+   "min_hole_to_bend_mm": 14.0,
    "bends": 3,
    "pockets": 1,
    "min_pocket_web_mm": 8.0,
-   "pocket_web_rule_mm": 6.0,
+   "pocket_web_rule_mm": 4.5,
    "ok": true
   },
   "knuckle": {
@@ -49124,57 +49124,57 @@
    "ok": true
   },
   "head_bogie_L": {
-   "material": "4.0 mm aluminium 5052",
+   "material": "3.0 mm aluminium 5052",
    "qty_per_rover": 2,
    "instances": [
     "head_M_L",
     "head_F_L"
    ],
    "flat_mm": [
-    135.8,
-    169.6
+    137.6,
+    169.2
    ],
-   "mass_g": 148.1,
-   "cad_mass_g": 149.9,
-   "flat_vs_cad": -0.012,
+   "mass_g": 113.5,
+   "cad_mass_g": 114.5,
+   "flat_vs_cad": -0.009,
    "holes": 14,
    "reamed": [
     3.0,
     16.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.0,
+   "min_hole_to_bend_mm": 12.3,
    "bends": 3,
    "pockets": 1,
    "min_pocket_web_mm": 8.0,
-   "pocket_web_rule_mm": 6.0,
+   "pocket_web_rule_mm": 4.5,
    "ok": true
   },
   "head_bogie_R": {
-   "material": "4.0 mm aluminium 5052",
+   "material": "3.0 mm aluminium 5052",
    "qty_per_rover": 2,
    "instances": [
     "head_M_Rt",
     "head_F_Rt"
    ],
    "flat_mm": [
-    135.8,
-    169.6
+    137.6,
+    169.2
    ],
-   "mass_g": 148.1,
-   "cad_mass_g": 149.9,
-   "flat_vs_cad": -0.012,
+   "mass_g": 113.5,
+   "cad_mass_g": 114.5,
+   "flat_vs_cad": -0.009,
    "holes": 14,
    "reamed": [
     3.0,
     16.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.0,
+   "min_hole_to_bend_mm": 12.3,
    "bends": 3,
    "pockets": 1,
    "min_pocket_web_mm": 8.0,
-   "pocket_web_rule_mm": 6.0,
+   "pocket_web_rule_mm": 4.5,
    "ok": true
   }
  },

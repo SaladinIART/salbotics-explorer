@@ -179,7 +179,7 @@ PARTS = {
         },
     },
     "head_rear": {
-        "objs": ["head_R_L", "head_doubler_R_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "R", "head"),
+        "objs": ["head_R_L", "head_doubler_R_L"], "mat": "5052-H32", "t": 3.0, "source": ("corner", "R", "head"),
         "support": {"holes": [_h(-256, 118, 178, 3.4), _h(-224, 118, 178, 3.4), _h(-256, 118, 202, 3.4),
                               _h(-224, 118, 202, 3.4), _h(-256, 118, 190, 3.0)],
                     "mates": ["rocker_L"]},
@@ -191,7 +191,7 @@ PARTS = {
         },
     },
     "head_bogie": {
-        "objs": ["head_F_L", "head_doubler_F_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "F", "head"),
+        "objs": ["head_F_L", "head_doubler_F_L"], "mat": "5052-H32", "t": 3.0, "source": ("corner", "F", "head"),
         "support": {"holes": [_h(234, 161, 174, 3.4), _h(266, 161, 174, 3.4), _h(234, 161, 198, 3.4),
                               _h(266, 161, 198, 3.4), _h(234, 161, 186, 3.0)],
                     "mates": ["bogie_L"]},
