@@ -71,7 +71,11 @@ def test_every_structural_part_has_a_baseline():
         assert p["n_cases"] == n > 0, name
         assert p["vm_away_max_mpa"] > 0 and p["u_max_mm"] >= 0, name  # the servo plate moves under 1 micron
         assert p["allowable_mpa"] == L["materials"][p["material"]]["allowable_mpa"]
-        assert p["ok"] == (p["vm_away_max_mpa"] <= p["allowable_mpa"] and p["u_max_mm"] <= 1.0), name
+        stress_ok = p["vm_away_max_mpa"] <= p["allowable_mpa"]
+        if p["deflection_rule"].startswith("clearance"):          # D-036: arms judged on their running gaps
+            assert p["ok"] == (stress_ok and R["arm_clearance"]["arms"][name]["ok"]), name
+        else:
+            assert p["ok"] == (stress_ok and p["u_max_mm"] <= 1.0), name
         assert 0 <= p["low_stress_volume_share"] <= 1
         assert (ROOT / "cad" / "rover" / p["picture"]).exists(), name
 

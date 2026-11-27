@@ -2530,8 +2530,15 @@ chosen in D-028).
   - If 7.5 kg is missed: a sourced shortlist of lighter motors and wheels for the owner.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: opus-5-5 medium
+- Result (2026-11-28): BOM, quote, bench sheets, hardware list, loads sum and check re-run; manual, stage-2 status
+  page and bench sheet carry 9.73 kg, 0.71 N.m / 14.5 kg.cm kerb need, x1.72 motor margin, 6.8 h run time,
+  15.9 N flat wheel load, 87 N knee force. Test rules brought up to later decisions: motor screws M3 x 8 through
+  the 6 mm knuckle (D-035), arms judged on the D-036 clearance rule, the mass baseline now records +294.8 g since
+  CP-M1 and 293.1 g saved by the pockets. 517 tests pass. Mass 9.73 kg, 2.23 kg over 7.5 kg: shortlist in
+  `LIGHTER_PARTS.md` (25D HP 75:1 motors save about 640 g -> about 9.09 kg; no lighter sourced 130 mm wheel,
+  listed ones are 160-173 g vs 130 g assumed). Owner decision: a new target near 9.1 kg, or a structure redesign.
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|

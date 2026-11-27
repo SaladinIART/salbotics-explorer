@@ -2,7 +2,7 @@
 
 Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4). Do not edit by hand.
 
-Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 582 pieces per robot, 14 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep, so its screws are M3 x 6 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
+Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 582 pieces per robot, 14 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
 Hardware total about RM 378.78 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
 

@@ -404,6 +404,9 @@ SCOPE = {  # part -> (material, thickness mm, CP that may lighten it)
 }
 BASELINE_D033 = {"total_g": 9432.4, "body_steel_g": 2665.1,
                  "_label": "Calculated (CP-M1, commit 3d9ab06): the CAD before CP-M2, 1.5 mm mild steel body"}
+BASELINE_POCKETS = {"total_g": 10020.3,
+                    "_label": "Calculated (CP-M4, commit f6511c9): the CAD before the pockets, after the CP-M3b/c "
+                              "stiffening (thicker heads and knuckles, box tube arms)"}
 
 
 def baseline():
@@ -417,13 +420,16 @@ def baseline():
     alu = sum(v["mass_g"] for v in parts.values())
     return {"total_g": round(TOTAL_G, 1), "target_g": target, "gap_g": round(TOTAL_G - target, 1),
             "in_scope": parts, "body_g": round(body, 1), "before_cp_m2": BASELINE_D033,
-            "saved_since_cp_m1_g": round(BASELINE_D033["total_g"] - TOTAL_G, 1),
+            "change_since_cp_m1_g": round(TOTAL_G - BASELINE_D033["total_g"], 1),
+            "before_pockets": BASELINE_POCKETS,
+            "saved_by_pockets_g": round(BASELINE_POCKETS["total_g"] - TOTAL_G, 1),
             "aluminium_in_scope_g": round(alu, 1),
             "pocket_share_needed": round(max(0.0, TOTAL_G - target) / alu, 3),
             "stiffness_body_vs_1p5_steel": round((MATERIALS["5052-H32"]["e_gpa"] * ST ** 3)
                                                   / (MATERIALS["mild steel"]["e_gpa"] * 1.5 ** 3), 3),
-            "_label": "Calculated: CAD masses (cad/rover/out/rover2_checks.json); the pockets (CP-M5 / M6) must "
-                      "remove gap_g, pocket_share_needed of the aluminium in scope"}
+            "_label": "Calculated: CAD masses (cad/rover/out/rover2_checks.json); gap_g is what is still over the "
+                      "target after the pockets (CP-M5 / M6), pocket_share_needed that gap as a share of the "
+                      "aluminium in scope"}
 
 
 def run():
@@ -492,6 +498,7 @@ if __name__ == "__main__":
           f"{e['bogie_pivot_n']} N; damper moment {e['damper_moment_nm']} N.m; rocker torque mismatch "
           f"{e['rocker_torque_mismatch_share']}; knee pins designed to {e['actuator_design_n']} N (lumped check "
           f"{e['lumped_flat_actuator_n']} vs CAD {e['cad_rest_actuator_3g_n']} N)")
-    print(f"Mass {b['total_g']} g (body {b['body_g']} g; {b['saved_since_cp_m1_g']} g saved since CP-M1), target "
+    print(f"Mass {b['total_g']} g (body {b['body_g']} g; {b['change_since_cp_m1_g']:+} g since CP-M1, "
+          f"{b['saved_by_pockets_g']} g saved by the pockets), target "
           f"{b['target_g']} g, gap {b['gap_g']} g = {100 * b['pocket_share_needed']:.1f} % of the "
           f"{b['aluminium_in_scope_g']} g of aluminium in scope")

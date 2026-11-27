@@ -23585,11 +23585,16 @@
    "body_steel_g": 2665.1,
    "_label": "Calculated (CP-M1, commit 3d9ab06): the CAD before CP-M2, 1.5 mm mild steel body"
   },
-  "saved_since_cp_m1_g": -294.8,
+  "change_since_cp_m1_g": 294.8,
+  "before_pockets": {
+   "total_g": 10020.3,
+   "_label": "Calculated (CP-M4, commit f6511c9): the CAD before the pockets, after the CP-M3b/c stiffening (thicker heads and knuckles, box tube arms)"
+  },
+  "saved_by_pockets_g": 293.1,
   "aluminium_in_scope_g": 4620.9,
   "pocket_share_needed": 0.482,
   "stiffness_body_vs_1p5_steel": 0.833,
-  "_label": "Calculated: CAD masses (cad/rover/out/rover2_checks.json); the pockets (CP-M5 / M6) must remove gap_g, pocket_share_needed of the aluminium in scope"
+  "_label": "Calculated: CAD masses (cad/rover/out/rover2_checks.json); gap_g is what is still over the target after the pockets (CP-M5 / M6), pocket_share_needed that gap as a share of the aluminium in scope"
  },
  "_note": "Calculated, first order: the CP-R2 poses and loads, quasi-static at 3 g. arm_cases carry each corner's and arm's own mass where it is; arm_cases_lumped put every mass at the body as CP-R2 does (those close exactly); design each part to the worse of the two. The knee pins are designed to the larger of the free-body actuator force and 3 x the CAD's worst knee force (actuator_design_n). Points in mm on the left side (x forward, y left, z up); right-side cases are mirrored onto the left parts. Forces in N on the part, moments in N.m about the given point."
 }

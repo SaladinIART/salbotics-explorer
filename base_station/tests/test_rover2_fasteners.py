@@ -29,7 +29,7 @@ def test_tapped_engagement_and_motor_screws():
         if r["engagement_mm"] is not None:
             assert r["ok"] and r["engagement_mm"] > 0, r
     motor = [r for r in CAD["fasteners"]["rows"] if r["joint"] == "J10"]
-    assert len(motor) == 18 and all(r["item"] == "ISO 7380-1 M3 x 6" and r["engagement_mm"] <= 3.0 for r in motor)
+    assert len(motor) == 18 and all(r["item"] == "ISO 7380-1 M3 x 8" and r["engagement_mm"] <= 3.0 for r in motor)
 
 
 def test_left_and_right_dowel_patterns_differ():

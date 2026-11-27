@@ -114,8 +114,8 @@ def main():
          f"pieces per robot, {res['a2_pieces']} of them A2 stainless (within 30 mm of an angle-sensor magnet). "
          f"Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least "
          f"1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face "
-         f"(its holes are 3 mm deep, so its screws are M3 x 6 with no washer). Nuts on moving joints are nylon-insert "
-         f"(ISO 10511).",
+         f"(its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving "
+         f"joints are nylon-insert (ISO 10511).",
          "",
          f"Hardware total about RM {total:.2f} with 10 % spares ({PRICE_SOURCE}).",
          "",
