@@ -3,6 +3,10 @@
 Internal page for the owner's decision on the mass target (D-033: 7.5 kg). Nothing is bought by the assistant.
 Labels: Calculated / Supplier-published / Assumption, as everywhere else. Pages read 2026-11-28.
 
+> **Outcome (D-037, amended 2026-11-28):** Pololu's pages give the 25D gearbox a 4 kg.cm continuous-load limit;
+> the 20 deg slope needs about 4.3 kg.cm per wheel at 9.1 kg, so neither 25D ratio passes. The owner kept the
+> 37D 70:1 (10 kg.cm continuous). The 9.1 kg target is withdrawn; 3 mm heads and a 1.5 mm deck go ahead.
+
 ## Where the mass stands
 
 - CAD with allowances: **9.73 kg** (Calculated, `cad/rover/out/rover2_checks.json`), **2.23 kg over 7.5 kg**.

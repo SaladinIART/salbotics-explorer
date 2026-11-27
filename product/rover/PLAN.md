@@ -2540,6 +2540,77 @@ chosen in D-028).
   `LIGHTER_PARTS.md` (25D HP 75:1 motors save about 640 g -> about 9.09 kg; no lighter sourced 130 mm wheel,
   listed ones are 160-173 g vs 130 g assumed). Owner decision: a new target near 9.1 kg, or a structure redesign.
 
+**D-037 (2026-11-28):** target 9.1 kg (CAD 8.9 kg, wheels at 170 g), Pololu 25D HP 75:1 motors, 3 mm heads, trimmed 6 mm knuckles, 1.5 mm deck.
+
+### CP-M8: D-037, motor facts and sizing
+- Goal: the sizing check uses the 25D motors, 170 g wheels and the continuous-load rule.
+- Acceptance criteria:
+  - D-037 in docs/DECISIONS.md; CP-M8..M13 in this plan.
+  - Pololu 25D HP 75:1 and 99:1 (encoder): mass, no-load rpm, stall, continuous-load limit and shaft read from Pololu's pages, labelled.
+  - sim/rover2_check.py: 25D table, motor and wheel mass, rule (c) slope load under the continuous limit; the choice passes (a)-(c) or the 99:1 is taken.
+  - Sizing re-run; tests pass or the failures are listed for later CPs.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: 120k (approximate)
+- Status: done
+- Model used: opus-5-5 medium
+- Result (2026-11-28): Pololu pages read: 25D HP 75:1 / 99:1 (4846 / 4847) 104 g, 130 / 100 rpm, 22 / 29 kg.cm stall,
+  continuous limit 4 kg.cm; 37D 70:1 (4754) 205 g, 10 kg.cm continuous. Rule (c) added to `sim/rover2_check.py`
+  (`slope_kgcm`, `cont_kgcm`, `cool_enough`; the gap names the failed rule). The 25D failed (c) (4.6 kg.cm at
+  9.73 kg, 4.3 at 9.1 kg): owner chose the 37D 70:1 (D-037 amended), which passes all three (margin x1.72, slope
+  4.6 / 10 kg.cm, 0.66 m/s). Motor 205 g and wheels 170 g in the sums; the CAD picks them up at the next rebuild.
+
+### CP-M9: 25D motor mount, trimmed knuckle, 4 mm hub (DROPPED, D-037 amended: the 37D stays)
+- Goal: the knuckle carries the 25D motor and is trimmed around it.
+- Acceptance criteria:
+  - Motor can, face pattern and boss from the supplier drawing; hub for the 4 mm shaft to the wheel.
+  - Knuckle outline trimmed; laser file passes the hole, edge and pocket rules.
+  - All build checks pass (clash sweep, gaps, fasteners); knuckle FEA <= 96.5 MPa and 1 mm, or the old outline kept.
+- Recommended model: opus-5-5 medium
+- Token estimate: 250k (approximate)
+- Status: dropped
+- Model used: —
+
+### CP-M10: 3 mm heads
+- Goal: the heads are cut from 3 mm sheet.
+- Acceptance criteria:
+  - Head thickness 3 mm with its bend radius; fits, bolts and bearings re-checked; laser files pass.
+  - Head FEA <= 96.5 MPa and 1 mm; build checks pass.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: 200k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-M11: 1.5 mm deck
+- Goal: the deck is cut from 1.5 mm sheet.
+- Acceptance criteria:
+  - Deck at 1.5 mm, tray kept 2 mm; fasteners and rivnuts re-sized; laser file passes.
+  - Body FEA <= 96.5 MPa and 1 mm (attention at the differential bracket); build checks pass.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-M12: Full re-run
+- Goal: every check agrees with the lighter robot.
+- Acceptance criteria:
+  - Build, check, contact, loads and the FEA for all parts re-run and pass; arm running gaps >= 3 mm.
+  - Mass in the CAD reported (about 9.5 kg expected); any failure fixed or reported to the owner.
+- Recommended model: opus-5-5 high
+- Token estimate: 350k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-M13: Close-out (D-037)
+- Goal: documents, order and tests agree with the 9.1 kg robot.
+- Acceptance criteria:
+  - BOM, order and quote: 12 x 37D 70:1 + 2 generic bench motors (D-037 amended); wheels at 170 g.
+  - Manual, bench sheet (incl. the 5-minute slope heat test), status page, hardware list updated; all tests pass.
+  - Mass reported; motor margins (incl. the slope rule) and run time reported.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: 200k (approximate)
+- Status: todo
+- Model used: —
+
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
 | CP-M1 | Load cases and mass baseline (done) | sonnet-5-5 medium | 150k |
@@ -2552,4 +2623,10 @@ chosen in D-028).
 | CP-M5 | Pockets: heads, head doublers, knuckles | opus-5-5 medium | 300k |
 | CP-M6 | Pockets: arms, bogies, doublers, plates, blocks, bar, body | sonnet-5-5 medium | 300k |
 | CP-M7 | Close-out | sonnet-5-5 medium | 200k |
-| | **Total** | | **about 3.3M** |
+| CP-M8 | D-037, motor facts and sizing | sonnet-5-5 medium | 120k |
+| CP-M9 | (dropped, D-037 amended) | — | 0 |
+| CP-M10 | 3 mm heads | sonnet-5-5 medium | 200k |
+| CP-M11 | 1.5 mm deck | sonnet-5-5 medium | 120k |
+| CP-M12 | Full re-run | opus-5-5 high | 350k |
+| CP-M13 | Close-out (D-037) | sonnet-5-5 medium | 200k |
+| | **Total** | | **about 4.3M** |

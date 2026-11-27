@@ -68,8 +68,9 @@ ASSUMPTIONS = {
     "steel_density": (7.85, "Supplier-published: mild steel 7.85 g/cm3 (rover.json)"),
     "alu_density": (2.70, "Supplier-published: aluminium 2.70 g/cm3"),
     "lightening": (0.85, "Assumption: holes and cut-outs leave 85 % of the plate"),
-    "motor_g": (210.0, "Assumption: Pololu 37Dx70L gearmotor with encoder; mass not on the page read (CP-R3)"),
-    "wheel_g": (130.0, "Assumption: 130-150 mm rubber off-road wheel with hub"),
+    "motor_g": (205.0, "Supplier-published (D-037): Pololu 37D 70:1 with encoder, item 4754, 205 g"),
+    "wheel_g": (170.0, "Supplier-published (D-037): 130 x 59 mm foam-core off-road wheels listed at 160-173 g with "
+                       "hub; 170 g used"),
     "servo_g": (55.0, "Supplier-published: MG996R-class servo, 55 g"),
     "knuckle_g": (60.0, "Assumption: steering knuckle, motor clamp, bearing and bolts, per corner"),
     "bearings_g": (150.0, "Assumption: 10 flanged ball bearings, shafts and spacers at the pivots"),
@@ -85,12 +86,19 @@ ASSUMPTIONS = {
     "fasteners_g": (250.0, "Assumption: bolts, nuts, standoffs (today's robot: 124 g)"),
     "deck_items_z_mm": (40.0, "Assumption: electronics and packs sit 40 mm above the tray floor"),
     # --- motors: a typical seller table, to be confirmed in CP-R3 ---
-    "gearmotors": ([{"name": "Pololu 37D 12 V 50:1 with encoder", "rpm_12v": 200, "stall_kgcm_12v": 21.0, "i0_a": 0.2},
-                    {"name": "Pololu 37D 12 V 70:1 with encoder", "rpm_12v": 150, "stall_kgcm_12v": 27.0, "i0_a": 0.2},
-                    {"name": "Pololu 37D 12 V 100:1 with encoder", "rpm_12v": 100, "stall_kgcm_12v": 34.0, "i0_a": 0.2},
-                    {"name": "Pololu 37D 12 V 131:1 with encoder", "rpm_12v": 76, "stall_kgcm_12v": 45.0, "i0_a": 0.2}],
+    "gearmotors": ([{"name": "Pololu 37D 12 V 50:1 with encoder", "rpm_12v": 200, "stall_kgcm_12v": 21.0, "i0_a": 0.2,
+                     "cont_kgcm": 10.0},
+                    {"name": "Pololu 37D 12 V 70:1 with encoder", "rpm_12v": 150, "stall_kgcm_12v": 27.0, "i0_a": 0.2,
+                     "cont_kgcm": 10.0},
+                    {"name": "Pololu 37D 12 V 100:1 with encoder", "rpm_12v": 100, "stall_kgcm_12v": 34.0, "i0_a": 0.2,
+                     "cont_kgcm": 10.0},
+                    {"name": "Pololu 37D 12 V 131:1 with encoder", "rpm_12v": 76, "stall_kgcm_12v": 45.0, "i0_a": 0.2,
+                     "cont_kgcm": 10.0}],
                    "Supplier-published: Pololu 37D metal gearmotors, 12 V table (no-load rpm, stall torque, no-load "
-                   "current 0.2 A; stall figures extrapolated by Pololu), read 15 Nov 2026 (CP-R3, rover2_bom.csv)"),
+                   "current 0.2 A; stall figures extrapolated by Pololu), read 15 Nov 2026 (CP-R3, rover2_bom.csv); "
+                   "continuous-load limit 10 kg.cm read on the 70:1 page (item 4754) 28 Nov 2026 (D-037), taken as "
+                   "the same for the other ratios (Assumption). The 25D (4 kg.cm continuous) failed the 20 deg slope "
+                   "(D-037 amended)"),
     "pack_v": (11.1, "Supplier-published: 3S Li-ion nominal 3 x 3.7 V"),
     "pack_mah": (5000.0, "Assumption: 3S2P of 2500 mAh cells (rover.json cell)"),
     "usable": (0.8, "Assumption: rover.json usable_fraction"),
@@ -476,19 +484,29 @@ def drive_needs(g, mb):
         rows.append({"name": gm["name"], "rpm_at_pack": round(rpm, 1), "stall_kgcm_at_pack": round(stall, 1),
                      "top_speed_mps": round(rpm * A["speed_fraction"] * math.pi * 2 * r / 60, 2),
                      "torque_margin": round(stall / need_stall, 2) if need_stall else None,
-                     "fast_enough": rpm >= no_load_rpm, "strong_enough": stall >= need_stall})
-    ok = [x for x in rows if x["fast_enough"] and x["strong_enough"]]
+                     "slope_kgcm": round(slope_nm * KGCM, 2), "cont_kgcm": gm["cont_kgcm"],
+                     "fast_enough": rpm >= no_load_rpm, "strong_enough": stall >= need_stall,
+                     "cool_enough": slope_nm * KGCM <= gm["cont_kgcm"]})       # D-037 rule (c)
+    ok = [x for x in rows if x["fast_enough"] and x["strong_enough"] and x["cool_enough"]]
     if ok:
         choice, gap = max(ok, key=lambda x: x["torque_margin"]), None
-    else:                                             # none does both: the fastest strong-enough one, and say so
+    else:                                             # none passes all: the fastest strong-enough one, and say why
         strong = [x for x in rows if x["strong_enough"]]
         choice = max(strong, key=lambda x: x["top_speed_mps"]) if strong else None
-        gap = (f"no gearmotor in the table does both on 3S: {choice['name']} is strong enough but reaches "
-               f"{choice['top_speed_mps']} m/s, not {A['top_speed_mps']} m/s") if choice else "none strong enough"
+        if not choice:
+            gap = "none strong enough"
+        else:
+            why = []
+            if not choice["fast_enough"]:
+                why.append(f"reaches {choice['top_speed_mps']} m/s, not {A['top_speed_mps']} m/s")
+            if not choice["cool_enough"]:
+                why.append(f"the {A['slope_deg']:.0f} deg slope needs {choice['slope_kgcm']} kg.cm per wheel, over "
+                           f"its {choice['cont_kgcm']} kg.cm continuous limit")
+            gap = f"no gearmotor in the table passes all rules on 3S: {choice['name']} " + "; ".join(why)
     # steering servo: turning a loaded tyre at standstill, the patch scrubbing about its centre (no offset)
     n_wheel = W / 6
     steer_nm = A["mu_kerb"] * n_wheel * (A["tyre_width_mm"] / 1000) / 3
-    return {"kerb": kerb, "kerb_torque_nm": kerb_nm, "slope_torque_nm": round(slope_nm, 3),
+    return {"sized_at_kg": round(m, 2), "kerb": kerb, "kerb_torque_nm": kerb_nm, "slope_torque_nm": round(slope_nm, 3),
             "required_stall_kgcm": round(need_stall, 1), "wheel_rpm_at_top_speed": round(wheel_rpm_top, 1),
             "required_no_load_rpm": round(no_load_rpm, 1), "gearmotors": rows, "choice": choice, "gap": gap,
             "steer_torque_kgcm": round(steer_nm * KGCM, 2),
