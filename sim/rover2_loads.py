@@ -50,7 +50,8 @@ RULE = {
                       "and small drops)"),
     "safety_factor": (2.0, "Owner (D-033): stress at most yield / 2"),
     "max_deflection_mm": (1.0, "Owner (D-033): each part bends at most 1 mm under its worst case"),
-    "target_mass_kg": (7.5, "Owner (D-033)"),
+    "target_mass_kg": (None, "Owner (D-037, amended 2026-11-28): no mass target; the CAD mass is reported (D-033's "
+                                "7.5 kg and D-037's 9.1 kg are withdrawn)"),
     "mu_kerb": (0.8, "Assumption (CP-R1): rubber on a dry concrete kerb"),
     "side_factor": (0.5, "Assumption: a sideways slide into an edge at 3 g passes half the vertical load sideways "
                          "(grip of dusty ground or grass, 0.5-0.6)"),
@@ -410,6 +411,9 @@ BASELINE_POCKETS = {"total_g": 10020.3,
                               "stiffening (thicker heads and knuckles, box tube arms)"}
 
 
+D033_REF_G = 7500.0                                          # D-033 (withdrawn by D-037): reference only
+
+
 def baseline():
     parts = {}
     for k, g in sorted(MASS.items(), key=lambda kv: -kv[1]):
@@ -417,21 +421,20 @@ def baseline():
             mat, t, cp = SCOPE[k]
             parts[k] = {"mass_g": g, "material": mat, "t_mm": t, "lightened_by": cp}
     body = sum(MASS[k] for k in ("tray", "deck", "wall_doubler"))
-    target = RULE["target_mass_kg"][0] * 1000
+    ref = D033_REF_G
     alu = sum(v["mass_g"] for v in parts.values())
-    return {"total_g": round(TOTAL_G, 1), "target_g": target, "gap_g": round(TOTAL_G - target, 1),
+    return {"total_g": round(TOTAL_G, 1), "target_g": None, "d033_reference_g": ref, "over_d033_g": round(TOTAL_G - ref, 1),
             "in_scope": parts, "body_g": round(body, 1), "before_cp_m2": BASELINE_D033,
             "change_since_cp_m1_g": round(TOTAL_G - BASELINE_D033["total_g"], 1),
             "before_pockets": BASELINE_POCKETS,
             "saved_by_pockets_g": round(BASELINE_POCKETS["total_g"] - AFTER_POCKETS_G, 1),
             "change_since_pockets_g": round(TOTAL_G - AFTER_POCKETS_G, 1),     # D-037: wheels, heads, deck
             "aluminium_in_scope_g": round(alu, 1),
-            "pocket_share_needed": round(max(0.0, TOTAL_G - target) / alu, 3),
             "stiffness_body_vs_1p5_steel": round((MATERIALS["5052-H32"]["e_gpa"] * ST ** 3)
                                                   / (MATERIALS["mild steel"]["e_gpa"] * 1.5 ** 3), 3),
-            "_label": "Calculated: CAD masses (cad/rover/out/rover2_checks.json); gap_g is what is still over the "
-                      "target after the pockets (CP-M5 / M6), pocket_share_needed that gap as a share of the "
-                      "aluminium in scope"}
+            "_label": "Calculated: CAD masses (cad/rover/out/rover2_checks.json); no target since D-037 (amended): "
+                      "over_d033_g is the mass over D-033's withdrawn 7.5 kg, for reference only; "
+                      "aluminium_in_scope_g sums the plate parts listed in in_scope"}
 
 
 def run():
@@ -501,6 +504,6 @@ if __name__ == "__main__":
           f"{e['rocker_torque_mismatch_share']}; knee pins designed to {e['actuator_design_n']} N (lumped check "
           f"{e['lumped_flat_actuator_n']} vs CAD {e['cad_rest_actuator_3g_n']} N)")
     print(f"Mass {b['total_g']} g (body {b['body_g']} g; {b['change_since_cp_m1_g']:+} g since CP-M1, "
-          f"{b['saved_by_pockets_g']} g saved by the pockets, {b['change_since_pockets_g']:+} g since), target "
-          f"{b['target_g']} g, gap {b['gap_g']} g = {100 * b['pocket_share_needed']:.1f} % of the "
+          f"{b['saved_by_pockets_g']} g saved by the pockets, {b['change_since_pockets_g']:+} g since); no mass "
+          f"target (D-037), {b['over_d033_g']} g over D-033's withdrawn {b['d033_reference_g']} g; "
           f"{b['aluminium_in_scope_g']} g of aluminium in scope")

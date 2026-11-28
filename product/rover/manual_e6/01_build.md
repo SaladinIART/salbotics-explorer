@@ -44,7 +44,7 @@ vice or a bearing press for the 16 mm bearings.
 | Tightest arc | 0.39 m from the turn centre to the middle axle | Calculated (the 60° lock) |
 | Turn on the spot | corners at about 47° (front) and 44° (rear) | Calculated |
 | Kerb, straight on | 150 mm (the geometry allows 213 mm) | Calculated (sizing) |
-| Tipping | lowest 57° | Calculated (sizing) |
+| Tipping | lowest 58° | Calculated (sizing) |
 | Knees | body +29 mm / -34 mm from driving height | Calculated (CAD) |
 | Knee actuator force | 87 N needed at most, 200 N rated | Calculated (CAD) / Supplier-published |
 | Mass | 9.7 kg | Calculated (CAD) |

@@ -2619,15 +2619,20 @@ chosen in D-028).
   actuator 1.05 x rated (as before). 4 document tests fail on purpose (CP-M13).
 
 ### CP-M13: Close-out (D-037)
-- Goal: documents, order and tests agree with the 9.1 kg robot.
+- Goal: documents, order and tests agree with the lighter robot (the 9.1 kg target was withdrawn, D-037 amended).
 - Acceptance criteria:
   - BOM, order and quote: 12 x 37D 70:1 + 2 generic bench motors (D-037 amended); wheels at 170 g.
   - Manual, bench sheet (incl. the 5-minute slope heat test), status page, hardware list updated; all tests pass.
   - Mass reported; motor margins (incl. the slope rule) and run time reported.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: opus-5-5 medium
+- Result (2026-11-28): order already 12 x 37D 70:1 + 2 generic bench motors; the wheel row notes the 170 g used in the
+  sums. Bench sheet row 13: the 5-minute 20 deg slope heat test. Manual (tipping 58 deg, wheel loads 8.74 / 8.76 /
+  13.23 N), status page (9.72 kg, x1.72, slope 4.59 / 10 kg.cm, 6.9 h, 86.7 N), hardware list (M4 rivnut grip for
+  the 1.5 mm deck), quote request regenerated. Loads summary: no mass target (D-037); D-033's 7.5 kg kept as a
+  reference only. All 517 tests pass. Mass 9.72 kg (Calculated, CAD).
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|

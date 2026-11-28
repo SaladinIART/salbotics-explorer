@@ -30,7 +30,7 @@ def unbalance(body):
 def test_owner_rule_and_materials():
     r = L["rule"]
     assert r["g_factor"]["value"] == 3.0 and r["safety_factor"]["value"] == 2.0
-    assert r["max_deflection_mm"]["value"] == 1.0 and r["target_mass_kg"]["value"] == 7.5
+    assert r["max_deflection_mm"]["value"] == 1.0 and r["target_mass_kg"]["value"] is None   # D-037 amended
     for name, m in L["materials"].items():
         assert m["allowable_mpa"] == round(m["yield_mpa"] / 2, 1), name
         assert m["source"].startswith("Supplier-published"), name
@@ -89,8 +89,8 @@ def test_corner_cases():
 
 def test_mass_baseline_matches_the_cad():
     b = L["mass_baseline"]
-    assert b["total_g"] == round(CAD["mass"]["total_g"], 1) and b["target_g"] == 7500.0
-    assert abs(b["gap_g"] - (b["total_g"] - 7500.0)) < 0.2
+    assert b["total_g"] == round(CAD["mass"]["total_g"], 1) and b["target_g"] is None
+    assert b["d033_reference_g"] == 7500.0 and abs(b["over_d033_g"] - (b["total_g"] - 7500.0)) < 0.2
     for k, v in b["in_scope"].items():
         assert v["mass_g"] == CAD["mass"]["by_part_g"][k], k
     body = sum(CAD["mass"]["by_part_g"][k] for k in ("tray", "deck", "wall_doubler"))
@@ -99,7 +99,6 @@ def test_mass_baseline_matches_the_cad():
     assert abs(b["change_since_cp_m1_g"] - (b["total_g"] - 9432.4)) < 0.2   # CP-M3b/c stiffening outweighed CP-M2
     assert b["before_pockets"]["total_g"] == 10020.3 and b["saved_by_pockets_g"] == 293.1   # CP-M5 / M6
     assert abs(b["change_since_pockets_g"] - (b["total_g"] - 9727.2)) < 0.2      # D-037 changes since CP-M6
-    assert abs(b["pocket_share_needed"] - max(0.0, b["gap_g"]) / b["aluminium_in_scope_g"]) < 0.002
     carried = L["carried_masses_g"]
     side = carried["corner_steered"] * 2 + carried["corner_middle"] + sum(carried["arms_per_side"].values())
     assert abs(2 * side + carried["body"] - carried["total"]) < 0.5

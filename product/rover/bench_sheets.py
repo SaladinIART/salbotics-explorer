@@ -45,6 +45,7 @@ def sheet_2a():
     spin_f = math.degrees(math.atan2(fx, h))
     spin_r = math.degrees(math.atan2(0.230, h))
     top = 75.0 / 6.0 * 7.2 * 0.85 / 60 * math.pi * 0.130
+    mc = SIZE["drive"]["choice"]                              # D-037: the slope rule (c) on the 37D 70:1
     rows = [
         ["Mass", "weigh the finished rover", f"{m:.2f} kg (Calculated, CP-R7 CAD)", "within 10 %", "the mass, for the sums"],
         ["Wheel loads, flat", "a kitchen scale under each wheel in turn, the others on equal blocks",
@@ -71,6 +72,11 @@ def sheet_2a():
          "within 15 %", ""],
         ["150 mm kerb", "`go 60` straight at a 150 mm kerb", "climbs; every wheel stays loaded (Calculated, CP-R1/R2)",
          "climbs without lifting a wheel", ""],
+        ["20 deg slope heat (5 min)", "on a 20 deg ramp, drive up and back (`drive 30 0`, then `drive -30 0`) for 5 "
+         "minutes without a rest; then an IR thermometer on each motor can",
+         f"slope load {mc['slope_kgcm']} of {mc['cont_kgcm']} kg.cm continuous per wheel (Calculated / "
+         "Supplier-published, D-037)", "every motor can under 60 C (Assumption: warm, not too hot to hold); no "
+         "gearbox noise", "the six can temperatures and the pack current"],
         ["Speed loop", "`wstep 60 3000` on the floor, log", "settles within 0.3 s (Assumption gains)",
          "no overshoot over 15 %", "`bpid kp ki` (saved)"],
         ["Link watchdog", "unplug J18 while driving", "wheels brake within 0.1 s; `drive board not answering`",

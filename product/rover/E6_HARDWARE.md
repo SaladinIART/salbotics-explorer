@@ -48,7 +48,7 @@ Hardware total about RM 378.78 with 10 % spares (Assumption: local hardware-shop
 | Item | Qty | Where | RM |
 |---|---|---|---|
 | M3 rivnut, aluminium, flat head, grip to 2.5 mm (tray lips, 2 mm 5052; Assumption: pick the grip from the maker's table) | 12 | J20 deck screws | 5.6 |
-| M4 rivnut, aluminium, flat head, grip to 2.5 mm (2 mm 5052 deck, hatch thumb screws) | 2 | J21 | 1.6 |
+| M4 rivnut, aluminium, flat head, grip 0.5 to 2.5 mm (1.5 mm 5052 deck, hatch thumb screws; Assumption: pick the grip from the maker's table) | 2 | J21 | 1.6 |
 | DIN 464 M4 x 10 knurled thumb screw | 2 | J21 (drawn as a button head) | 1.2 |
 | M3 set screw (hub, D-shaft) | 6 | J11, supplied with the hub (Assumption) | 1.6 |
 | M3 x 8 wheel retaining screw | 6 | J12, into the hub's end (Assumption) | 1.6 |
@@ -105,15 +105,15 @@ Hardware total about RM 378.78 with 10 % spares (Assumption: local hardware-shop
 | J13 | servo plate R to standoff | ISO 7380-1 M3 x 10 | 8 | 4.0 | standoff | 5.5 |
 | J14 | pin e-clip | ISO 6799 e-clip 3.2 | 8 | None | clip | - |
 | J15 | pin e-clip | ISO 6799 e-clip 3.2 | 8 | None | clip | - |
-| J16 | balance-bar pivot bolt | ISO 4762 M4 x 25 | 1 | 13.0 | nyloc | - |
+| J16 | balance-bar pivot bolt | ISO 4762 M4 x 25 | 1 | 12.5 | nyloc | - |
 | J16 | bogie_f tube joint | ISO 7380-1 M4 x 40 | 8 | 28.0 | nyloc | - |
 | J16 | bogie_m tube joint | ISO 7380-1 M4 x 40 | 8 | 28.0 | nyloc | - |
 | J16 | front_arm tube joint (countersunk) | ISO 10642 M4 x 35 | 8 | 27.0 | nut | - |
 | J16 | rear arm root doubler | ISO 7380-1 M4 x 20 | 4 | 12.0 | nyloc | - |
 | J16 | rocker tube joint | ISO 7380-1 M4 x 35 | 8 | 27.0 | nyloc | - |
-| J17 | differential bracket to deck | ISO 7380-1 M3 x 6 | 4 | 2.0 | alu | 3.5 |
-| J20 | deck to tray lip | ISO 7380-1 M3 x 6 | 12 | 2.8 | rivnut | 3.2 |
-| J21 | hatch thumb screw (DIN 464 M4) | ISO 7380-1 M4 x 8 | 2 | 4.0 | rivnut | 4.0 |
+| J17 | differential bracket to deck | ISO 7380-1 M3 x 6 | 4 | 1.5 | alu | 4.0 |
+| J20 | deck to tray lip | ISO 7380-1 M3 x 6 | 12 | 2.3 | rivnut | 3.7 |
+| J21 | hatch thumb screw (DIN 464 M4) | ISO 7380-1 M4 x 8 | 2 | 3.5 | rivnut | 4.5 |
 | J24 | drive board standoff, from below | ISO 7380-1 M3 x 6 | 4 | 2.0 | standoff | 3.5 |
 | J24 | drive board to standoff | ISO 7380-1 M3 x 5 | 4 | 1.6 | standoff | 3.4 |
 | J25 | brain carrier standoff, from below | ISO 7380-1 M3 x 6 | 4 | 2.0 | standoff | 3.5 |

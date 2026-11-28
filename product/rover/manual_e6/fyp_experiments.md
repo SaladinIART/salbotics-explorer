@@ -34,9 +34,9 @@ current (each motor is held to 3 A)?
 
 | Case | Lightest wheel | Its load | Share of the flat load |
 |---|---|---|---|
-| Front-left on a 150 mm block | front-left | 8.72 N | 55 % |
-| Both front wheels on the 150 mm kerb | front-left | 8.74 N | 55 % |
-| Rear-left on a 150 mm block | rear-left | 13.13 N | 83 % |
+| Front-left on a 150 mm block | front-left | 8.74 N | 55 % |
+| Both front wheels on the 150 mm kerb | front-left | 8.76 N | 55 % |
+| Rear-left on a 150 mm block | rear-left | 13.23 N | 83 % |
 
 **Method.**
 1. Put a kitchen scale under one wheel at a time, with that wheel on a block of the same height.

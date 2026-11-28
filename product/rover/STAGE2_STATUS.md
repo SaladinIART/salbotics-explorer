@@ -1,7 +1,7 @@
 # Stage 2 status: Explorer 6 (rover 2A) and Gecko (crawler 2B)
 
-Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-28 after the weight-reduction CPs (CP-M1 to CP-M7). Internal page: it uses internal names and checkpoint numbers. The details live in `PLAN.md`
-(each CP's status) and `docs/DECISIONS.md` (D-027 to D-036).
+Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-28 after the weight-reduction CPs (CP-M1 to CP-M13). Internal page: it uses internal names and checkpoint numbers. The details live in `PLAN.md`
+(each CP's status) and `docs/DECISIONS.md` (D-027 to D-037).
 
 ## Where things stand
 
@@ -10,7 +10,7 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-28 after the weight-r
 | **Salbotics Explorer 6** (rover 2A): six wheels, rocker-bogie with knees, 4 steered corners | Sizing, contact, parts list, drive board PCB and firmware, CAD, knees, dampers, brain firmware, stuck ladder, quote pack, draft manual: done | **CP-R12** bench build and test (`BENCH_2A.md`), after ordering (`ORDER2.md`, `QUOTE2_REQUEST.md`) |
 | **Salbotics Gecko** (crawler 2B): magnetic wall crawler, placed by hand on a tether | Adhesion, wheels or tracks, floor to wall, decision gate, CAD, parts list, brain firmware, draft manual, magnetic-wheel study: done | **CP-B4** magnet pull rig, **CP-B5** bench build and wall test (`BENCH_2B.md`), after ordering (`CRAWLER_ORDER.md`, `CRAWLER_QUOTE.md`) |
 
-## Owner decisions this stage (D-027 to D-036)
+## Owner decisions this stage (D-027 to D-037)
 
 - **Two robots, one brain:** the ESP32-S3 carrier, the phone, the firmware and the FYP guide are shared (D-027).
 - **Budget:** reported, not gated, while the concepts are made to work. Cost is cut afterwards (D-029 note).
@@ -18,6 +18,8 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-28 after the weight-r
   - body: 2 mm aluminium (D-033, was 1.5 mm steel), a 484 mm track, steering lock +/-60 deg (D-028, D-029);
   - 6 mm knuckles, stiffer heads and box tube arms (D-034, D-035); arms judged on keeping 3 mm of every running
     gap at 3 g (D-036); pockets cut from the 2D topology maps (CP-M4 to CP-M6);
+  - no mass target: the 37D 70:1 motors kept (the 25D failed the 20 deg slope continuous-load rule), 3 mm heads, a
+    1.5 mm deck, 170 g wheels in the sums; the mass is reported (D-037);
   - belly lift: a knee in each rocker, on L16 actuators with pots, driving at mid-stroke;
   - dampers with the springs removed (D-029);
   - no hop module for now (D-030);
@@ -33,8 +35,8 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-28 after the weight-r
 
 | What | The sums say | Why it matters |
 |---|---|---|
-| Explorer 6 mass | 9.73 kg (target 7.5, D-033: 2.23 kg over, owner decision) | motor margin x1.72, run time 6.8 h, tipping 57 deg |
-| Knee actuator force | 86.8 N of 200 N | the L16 class (D-029 correction) |
+| Explorer 6 mass | 9.72 kg (no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.72, slope 4.59 of 10 kg.cm continuous, run time 6.9 h, tipping 58 deg |
+| Knee actuator force | 86.7 N of 200 N | the L16 class (D-029 correction) |
 | Knee stroke time | 6.25 s | the knee estimate and the inchworm's roll speed |
 | Servo scale | 11.1 us per deg | corner angles: spin 47 / 44 deg |
 | Bogie damper | 2,952 N.s/m at a 17.5 mm arm | soft landing off a kerb |
