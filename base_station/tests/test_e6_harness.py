@@ -79,3 +79,17 @@ def test_wall_pin_maps_and_labels():
     for c in J["cables"]:
         assert c["colour_source"].split(":")[0] in ("Supplier-published", "Assumption", "Design")
         assert all(w["awg"] and w["colour"] for w in c["cores"])
+
+
+def test_wall_plugs_have_front_wall_sites():
+    sites = [p["site"] for ps in J["walls"].values() for p in ps]
+    assert len(sites) == 15 and all(s["wall"] == "front end" for s in sites)
+    pts = {(s["y_mm"], s["z_mm"]) for s in sites}
+    assert len(pts) == 15                                      # one plug per hole
+    for side, ps in J["walls"].items():                        # left plugs on the left half (y + = left)
+        assert all((p["site"]["y_mm"] >= 0) if side == "L" else (p["site"]["y_mm"] < 0) for p in ps)
+    fw = J["front_wall"]
+    assert J["checks"]["front_wall_flanges_3mm_apart"] and J["checks"]["front_wall_min_pitch_mm"] >= 25.0
+    r = fw["flange_d_mm"] / 2
+    assert all(169.0 <= z - r and z + r <= 245.0 for _, z in pts)   # flanges flat: floor bend tangent 169, deck 245
+    assert all(abs(y) + r <= 94.5 for y, _ in pts)                 # inside the end wall's width (END_HW)

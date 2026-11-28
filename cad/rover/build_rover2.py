@@ -683,7 +683,15 @@ def tray():
         cuts.append(cyl((x, sy * (HW_B + 1), z), (0, -sy, 0), M3 / 2, t + 2))
     for y, z, (w, h) in EL_INFO["rear_wall_cuts"]:            # switches in the rear end wall
         cuts.append(box(XB0 - 1, y - w / 2, z - h / 2, t + 2, w, h))
+    for y, z in GX12_HOLES:                                   # CP-H2: the wall plugs in the front end wall
+        cuts.append(cyl((XB1 + 1, y, z), (-1, 0, 0), GX12_D / 2, t + 2))
     return s.cut(cuts)
+
+
+# CP-H2 (D-038): GX12 wall plug holes, from the harness list (product/rover/e6_harness.json)
+_HARNESS = json.loads((HERE.parents[1] / "product" / "rover" / "e6_harness.json").read_text(encoding="utf-8"))
+GX12_D = _HARNESS["front_wall"]["hole_d_mm"]
+GX12_HOLES = sorted((p["site"]["y_mm"], p["site"]["z_mm"]) for ps in _HARNESS["walls"].values() for p in ps)
 
 
 LIP_NOTCH = ST + 0.5                                          # CP-E5b: the lips stop short of the end walls

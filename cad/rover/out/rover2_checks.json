@@ -41754,17 +41754,17 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 86.7,
+   "force_max_n": 86.6,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
    "margin": 2.31,
-   "per_side_weight_n": 47.7,
+   "per_side_weight_n": 47.6,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     52.3
+     52.2
     ],
     [
      -19.8,
@@ -41776,7 +41776,7 @@
      -17.8,
      162.4,
      23.8,
-     53.4
+     53.3
     ],
     [
      -15.8,
@@ -41800,7 +41800,7 @@
      -9.8,
      153.3,
      13.4,
-     56.1
+     56.0
     ],
     [
      -7.8,
@@ -41812,31 +41812,31 @@
      -5.8,
      148.8,
      8.0,
-     57.7
+     57.6
     ],
     [
      -3.8,
      146.6,
      5.3,
-     58.6
+     58.5
     ],
     [
      -1.8,
      144.3,
      2.5,
-     59.6
+     59.5
     ],
     [
      0.2,
      142.1,
      -0.3,
-     60.7
+     60.6
     ],
     [
      2.2,
      139.9,
      -3.1,
-     61.9
+     61.8
     ],
     [
      4.2,
@@ -41848,7 +41848,7 @@
      6.2,
      135.7,
      -8.8,
-     64.6
+     64.5
     ],
     [
      8.2,
@@ -41860,19 +41860,19 @@
      10.2,
      131.5,
      -14.5,
-     67.9
+     67.8
     ],
     [
      12.2,
      129.5,
      -17.4,
-     69.8
+     69.7
     ],
     [
      14.2,
      127.5,
      -20.4,
-     72.0
+     71.9
     ],
     [
      16.2,
@@ -41884,25 +41884,25 @@
      18.2,
      123.7,
      -26.3,
-     77.2
+     77.1
     ],
     [
      20.2,
      121.9,
      -29.2,
-     80.3
+     80.2
     ],
     [
      22.2,
      120.2,
      -32.2,
-     83.9
+     83.8
     ],
     [
      23.6,
      119.0,
      -34.3,
-     86.7
+     86.6
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -48106,7 +48106,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 9463.0,
+  "cad_g": 9453.1,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -48234,7 +48234,7 @@
    "standoffs_shelf": 9.0,
    "switch_control": 6.0,
    "switch_motor": 20.0,
-   "tray": 839.1,
+   "tray": 829.1,
    "tray_handle": 12.0,
    "wall_doubler": 25.8,
    "wheel": 1020.0
@@ -48248,7 +48248,7 @@
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 9723.0,
+  "total_g": 9713.1,
   "com_z_with_allowances_mm": 152.6,
   "com_x_with_allowances_mm": -0.1,
   "cp_r1_total_g": 9722.9,
@@ -49008,12 +49008,12 @@
     520.3,
     381.6
    ],
-   "mass_g": 836.0,
-   "cad_mass_g": 839.1,
+   "mass_g": 826.1,
+   "cad_mass_g": 829.1,
    "flat_vs_cad": -0.004,
-   "holes": 54,
+   "holes": 69,
    "reamed": [],
-   "min_hole_to_edge_mm": 4.6,
+   "min_hole_to_edge_mm": 4.55,
    "min_hole_to_bend_mm": 6.2,
    "bends": 6,
    "pockets": 0,

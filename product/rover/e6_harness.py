@@ -50,6 +50,20 @@ SHORT = ["RL", "ML", "FL", "RR", "MR", "FR"]
 SERVOS = ["RL", "FL", "RR", "FR"]                            # J23..J26
 MDD3A_WALL = {1: "L", 2: "L", 3: "R", 4: "R"}                # CAD: mdd3a_1, 2 on the +y (left) wall, 3, 4 right
 
+# CP-H2 (D-038 amended): every GX12 wall plug sits in the tray's FRONT END wall (the side walls are covered by the arms,
+# cad/rover/gx12_sites.py). Design: three staggered rows; 26 mm across, 13 mm offset, so the 22 mm flanges (Assumption)
+# keep 3 mm apart; flanges flat on the wall between the floor bend tangent and the deck (z 169..245); inside, every
+# hole clears the boards by >= 5 mm (gx12_sites.py check). Robot frame: y + = left.
+GX12_ROWS = {"A": 191.0, "B": 212.5, "C": 234.0}
+GX12_SITES = {                                                # tag: (row, y mm)
+    "SW-HOME": ("A", 0.0),
+    "MOT-FL": ("A", 26.0), "MOT-ML": ("A", 52.0), "MOT-RL": ("A", 78.0),
+    "SRV-FL": ("B", 13.0), "SRV-RL": ("B", 39.0), "KNEE-L": ("B", 65.0), "ANG-BOG-L": ("C", 26.0),
+    "MOT-FR": ("A", -26.0), "MOT-MR": ("A", -52.0), "MOT-RR": ("A", -78.0),
+    "SRV-FR": ("B", -13.0), "SRV-RR": ("B", -39.0), "KNEE-R": ("B", -65.0), "ANG-BOG-R": ("C", -26.0),
+}
+GX12_SPARE_SITES = [("C", y) for y in (0.0, 52.0, -52.0, 78.0, -78.0)]   # not drilled: room for later plugs
+
 
 def core(signal, awg, colour, to, amps=None):
     """One wire. 'to': where it ends inside the tray (a drive board pin 'J10.GND', a driver terminal, or 'capped')."""
@@ -173,12 +187,17 @@ GAPS = [
 def build():
     cs = cables()
     walls = {s: [{"tag": c["tag"], "pins": len(c["cores"]),
+                  "site": {"wall": "front end", "row": GX12_SITES[c["tag"]][0],
+                           "y_mm": GX12_SITES[c["tag"]][1], "z_mm": GX12_ROWS[GX12_SITES[c["tag"]][0]],
+                           "source": "Design (CP-H2)"},
                   "pin_map": [{"pin": i + 1, "signal": w["signal"]} for i, w in enumerate(c["cores"])]}
                  for c in cs if c["wall"] == "GX12" and c["side"] == s] for s in ("L", "R")}
     limits = RULES["wire_limit_a"][0]
     over_wire = [f"{c['tag']} {w['signal']}" for c in cs for w in c["cores"] if w.get("peak_a", 0) > limits[w["awg"]]]
     wall_a = [w.get("peak_a", 0) for c in cs if c["wall"] == "GX12" for w in c["cores"]]
     crossing = [c["tag"] for c in cs if c.get("driver") and MDD3A_WALL[c["driver"]] != c["side"]]
+    pts = [(y, GX12_ROWS[r]) for r, y in GX12_SITES.values()] + [(y, GX12_ROWS[r]) for r, y in GX12_SPARE_SITES]
+    pitch = min(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 for i, a in enumerate(pts) for b in pts[i + 1:])
     used = {w["to"] for c in cs for w in c["cores"] if w["to"].startswith("J")}
     board = {f"{ref}.{pin}" for ref, p in D.PARTS.items() if ref.startswith("J") for pin in p[2]}
     return {
@@ -186,6 +205,9 @@ def build():
         "rules": {k: {"value": v, "source": s} for k, (v, s) in RULES.items()},
         "cables": cs,
         "walls": walls,
+        "front_wall": {"rows_z_mm": GX12_ROWS, "hole_d_mm": 12.5, "flange_d_mm": 22.0,
+                       "spare_sites": [{"row": r, "y_mm": y, "z_mm": GX12_ROWS[r]} for r, y in GX12_SPARE_SITES],
+                       "source": "Design (CP-H2): hole 12.5 = the listed 12 mm cut-out plus laser clearance (12.0 would be read as a reamed hole); flange Assumption (measure the part)"},
         "drive_board_spares": dict(sorted(SPARE.items())),
         "checks": {
             "unaccounted_board_pins": sorted(board - used - set(SPARE)),
@@ -195,6 +217,8 @@ def build():
             "wall_peak_within_buy_rule": max(wall_a) <= RULES["gx12_buy_a"][0],
             "wall_motor_slope_within_worst_listing": RULES["motor_slope_a"][0] <= min(RULES["gx12_listed_a"][0]),
             "wall_count": {s: len(v) for s, v in walls.items()},
+            "front_wall_min_pitch_mm": round(pitch, 2),
+            "front_wall_flanges_3mm_apart": pitch >= 22.0 + 3.0,
             "inside_cables_crossing_to_the_other_wall": crossing,
         },
         "open_items": GAPS,

@@ -1060,6 +1060,13 @@
    {
     "tag": "MOT-RL",
     "pins": 6,
+    "site": {
+     "wall": "front end",
+     "row": "A",
+     "y_mm": 78.0,
+     "z_mm": 191.0,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1090,6 +1097,13 @@
    {
     "tag": "MOT-ML",
     "pins": 6,
+    "site": {
+     "wall": "front end",
+     "row": "A",
+     "y_mm": 52.0,
+     "z_mm": 191.0,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1120,6 +1134,13 @@
    {
     "tag": "MOT-FL",
     "pins": 6,
+    "site": {
+     "wall": "front end",
+     "row": "A",
+     "y_mm": 26.0,
+     "z_mm": 191.0,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1150,6 +1171,13 @@
    {
     "tag": "SRV-RL",
     "pins": 3,
+    "site": {
+     "wall": "front end",
+     "row": "B",
+     "y_mm": 39.0,
+     "z_mm": 212.5,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1168,6 +1196,13 @@
    {
     "tag": "SRV-FL",
     "pins": 3,
+    "site": {
+     "wall": "front end",
+     "row": "B",
+     "y_mm": 13.0,
+     "z_mm": 212.5,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1186,6 +1221,13 @@
    {
     "tag": "KNEE-L",
     "pins": 5,
+    "site": {
+     "wall": "front end",
+     "row": "B",
+     "y_mm": 65.0,
+     "z_mm": 212.5,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1212,6 +1254,13 @@
    {
     "tag": "ANG-BOG-L",
     "pins": 4,
+    "site": {
+     "wall": "front end",
+     "row": "C",
+     "y_mm": 26.0,
+     "z_mm": 234.0,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1234,6 +1283,13 @@
    {
     "tag": "SW-HOME",
     "pins": 2,
+    "site": {
+     "wall": "front end",
+     "row": "A",
+     "y_mm": 0.0,
+     "z_mm": 191.0,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1250,6 +1306,13 @@
    {
     "tag": "MOT-RR",
     "pins": 6,
+    "site": {
+     "wall": "front end",
+     "row": "A",
+     "y_mm": -78.0,
+     "z_mm": 191.0,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1280,6 +1343,13 @@
    {
     "tag": "MOT-MR",
     "pins": 6,
+    "site": {
+     "wall": "front end",
+     "row": "A",
+     "y_mm": -52.0,
+     "z_mm": 191.0,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1310,6 +1380,13 @@
    {
     "tag": "MOT-FR",
     "pins": 6,
+    "site": {
+     "wall": "front end",
+     "row": "A",
+     "y_mm": -26.0,
+     "z_mm": 191.0,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1340,6 +1417,13 @@
    {
     "tag": "SRV-RR",
     "pins": 3,
+    "site": {
+     "wall": "front end",
+     "row": "B",
+     "y_mm": -39.0,
+     "z_mm": 212.5,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1358,6 +1442,13 @@
    {
     "tag": "SRV-FR",
     "pins": 3,
+    "site": {
+     "wall": "front end",
+     "row": "B",
+     "y_mm": -13.0,
+     "z_mm": 212.5,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1376,6 +1467,13 @@
    {
     "tag": "KNEE-R",
     "pins": 5,
+    "site": {
+     "wall": "front end",
+     "row": "B",
+     "y_mm": -65.0,
+     "z_mm": 212.5,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1402,6 +1500,13 @@
    {
     "tag": "ANG-BOG-R",
     "pins": 4,
+    "site": {
+     "wall": "front end",
+     "row": "C",
+     "y_mm": -26.0,
+     "z_mm": 234.0,
+     "source": "Design (CP-H2)"
+    },
     "pin_map": [
      {
       "pin": 1,
@@ -1422,6 +1527,43 @@
     ]
    }
   ]
+ },
+ "front_wall": {
+  "rows_z_mm": {
+   "A": 191.0,
+   "B": 212.5,
+   "C": 234.0
+  },
+  "hole_d_mm": 12.5,
+  "flange_d_mm": 22.0,
+  "spare_sites": [
+   {
+    "row": "C",
+    "y_mm": 0.0,
+    "z_mm": 234.0
+   },
+   {
+    "row": "C",
+    "y_mm": 52.0,
+    "z_mm": 234.0
+   },
+   {
+    "row": "C",
+    "y_mm": -52.0,
+    "z_mm": 234.0
+   },
+   {
+    "row": "C",
+    "y_mm": 78.0,
+    "z_mm": 234.0
+   },
+   {
+    "row": "C",
+    "y_mm": -78.0,
+    "z_mm": 234.0
+   }
+  ],
+  "source": "Design (CP-H2): hole 12.5 = the listed 12 mm cut-out plus laser clearance (12.0 would be read as a reamed hole); flange Assumption (measure the part)"
  },
  "drive_board_spares": {
   "J16.D+": "bench only: USB flashing and bench power",
@@ -1452,6 +1594,8 @@
    "L": 8,
    "R": 7
   },
+  "front_wall_min_pitch_mm": 25.12,
+  "front_wall_flanges_3mm_apart": true,
   "inside_cables_crossing_to_the_other_wall": [
    "MOT-RR",
    "KNEE-L"

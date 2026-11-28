@@ -146,16 +146,16 @@
    "standoffs_shelf": 9.0,
    "switch_control": 6.0,
    "switch_motor": 20.0,
-   "tray": 839.1,
+   "tray": 829.1,
    "tray_handle": 12.0,
    "wall_doubler": 25.8,
    "wheel": 1020.0,
    "wiring (allowance)": 200.0,
    "fasteners_not_drawn (allowance)": 60.0
   },
-  "total_g": 9722.9,
+  "total_g": 9712.9,
   "com_z_mm": 152.6,
-  "body_g": 1124.7,
+  "body_g": 1114.7,
   "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"
  },
  "mass_estimate_cp_r1": {
@@ -169,21 +169,21 @@
   "_label": "Calculated (CP-R1 estimate): the D-028 1.5 mm steel body against the D-033 2 mm aluminium one"
  },
  "drive": {
-  "sized_at_kg": 9.72,
+  "sized_at_kg": 9.71,
   "kerb": {
    "front": {
     "ok": true,
-    "drive_force_n": 10.97,
-    "torque_nm": 0.713,
+    "drive_force_n": 10.96,
+    "torque_nm": 0.712,
     "wheel_normals_n": [
-     17.3,
+     17.2,
      19.6,
-     14.4
+     14.3
     ]
    },
    "middle": {
     "ok": true,
-    "drive_force_n": 10.82,
+    "drive_force_n": 10.81,
     "torque_nm": 0.703,
     "wheel_normals_n": [
      23.2,
@@ -193,8 +193,8 @@
    },
    "rear": {
     "ok": true,
-    "drive_force_n": 7.78,
-    "torque_nm": 0.506,
+    "drive_force_n": 7.77,
+    "torque_nm": 0.505,
     "wheel_normals_n": [
      15.5,
      28.6,
@@ -202,8 +202,8 @@
     ]
    }
   },
-  "kerb_torque_nm": 0.713,
-  "slope_torque_nm": 0.451,
+  "kerb_torque_nm": 0.712,
+  "slope_torque_nm": 0.45,
   "required_stall_kgcm": 14.5,
   "wheel_rpm_at_top_speed": 73.5,
   "required_no_load_rpm": 104.9,
@@ -237,7 +237,7 @@
     "rpm_at_pack": 92.5,
     "stall_kgcm_at_pack": 31.4,
     "top_speed_mps": 0.44,
-    "torque_margin": 2.16,
+    "torque_margin": 2.17,
     "slope_kgcm": 4.59,
     "cont_kgcm": 10.0,
     "fast_enough": false,
@@ -249,7 +249,7 @@
     "rpm_at_pack": 70.3,
     "stall_kgcm_at_pack": 41.6,
     "top_speed_mps": 0.33,
-    "torque_margin": 2.86,
+    "torque_margin": 2.87,
     "slope_kgcm": 4.59,
     "cont_kgcm": 10.0,
     "fast_enough": false,
@@ -271,7 +271,7 @@
   },
   "gap": null,
   "steer_torque_kgcm": 2.16,
-  "servo_margin": 4.3
+  "servo_margin": 4.4
  },
  "battery": {
   "avg_motor_pack_w": 6.5,

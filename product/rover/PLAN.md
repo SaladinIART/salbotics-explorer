@@ -2657,7 +2657,7 @@ chosen in D-028).
 ## Explorer 6 harness and bench H (D-038, 2026-11-28): cables, staged bench tests, test kit, results log (CP-H1..H8)
 
 Owner (grill, 2026-11-28): all three parts; plugs at each device and at the body wall; GX12 panel connectors in
-the tray side walls; every cable route drawn and checked in the CAD at every pose; 8 bench stages with hard gates on
+the tray side walls (moved to the front end wall, CP-H2 reopen 2026-11-29); every cable route drawn and checked in the CAD at every pose; 8 bench stages with hard gates on
 a current-limited bench supply; a results file that feeds the measured values back into the sums; a bench kit in
 the order (tools bought, rigs made from drawings). Today: `BENCH_2A.md` holds only the 18 + 1 whole-robot checks;
 `WIRING.md` / `cables.csv` are the older carrier robot's; the order carries "Wiring, connectors, cable chain"
@@ -2694,8 +2694,15 @@ RM 110 x 2 (Assumption). One CP per run.
   - Laser file passes; body FEA <= 96.5 MPa and 1 mm; build checks pass.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: opus-5-5 medium
+- Result: falsifier fired, D-038 reopened, owner chose the FRONT END wall (2026-11-29). `cad/rover/gx12_sites.py`
+  (105 poses): side walls 0 sites, front end 18 (laser rule) / 6 (1.5 x d), rear end 3. 15 holes of 12.5 mm (Design)
+  in three staggered rows (z 191 / 212.5 / 234, 26 mm across, min pitch 25.1 mm), sites in `e6_harness.json`; every
+  hole >= 5.0 mm from the boards inside, nothing moving near the front wall. Tray laser file 69 holes, min hole to edge
+  4.55 mm (rule 4); build: 0 clash poses, 9.71 kg (tray -10 g); body FEA 39.5 / 96.5 MPa (peak 52.1), 0.814 mm: pass.
+  Kerb-on-slope and damper-window flags unchanged from before. Rule used: laser files' 2 t / 2 t + r (1.5 x d left 0
+  sites on the side walls and 6 on the front).
 
 ### CP-H3: Cable routes in the CAD
 - Goal: every cable has a drawn route and a length that holds in every pose.
