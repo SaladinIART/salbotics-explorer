@@ -2609,8 +2609,14 @@ chosen in D-028).
   - Mass in the CAD reported (about 9.5 kg expected); any failure fixed or reported to the owner.
 - Recommended model: opus-5-5 high
 - Token estimate: 350k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: opus-5-5 medium
+- Result (Calculated, 3 g, 2026-11-28): build, check, contact, loads and all 10 FEA parts re-run; FEA all_ok True.
+  rocker 66.0 MPa / 1.71 mm, front arm 83.2 / 0.71, bogie 64.7 / 1.82, knuckle 64.3 / 0.96, rear head 40.5 / 0.20,
+  front/middle head 33.5 / 0.10, diff bar 49.7 / 0.37, body 40.3 / 0.82, rocker block 7.9 / 138, servo plate 1.1.
+  Arm running gaps after deflection: rocker 4.01, bogie and front arm 3.58 mm (rule >= 3). Mass 9.72 kg (9,723 g).
+  37D 70:1 at 9.72 kg: stall x1.72, 0.66 m/s top speed, slope 4.59 of 10 kg.cm continuous; run time 6.9 h; knee
+  actuator 1.05 x rated (as before). 4 document tests fail on purpose (CP-M13).
 
 ### CP-M13: Close-out (D-037)
 - Goal: documents, order and tests agree with the 9.1 kg robot.

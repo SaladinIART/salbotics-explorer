@@ -456,7 +456,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 0.903,
+   "value": 0.896,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -48092,8 +48092,8 @@
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 0.903,
-  "rate_linear_ns_m": 2949.0,
+  "rate_nms_rad": 0.896,
+  "rate_linear_ns_m": 2926.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -48251,8 +48251,8 @@
   "total_g": 9723.0,
   "com_z_with_allowances_mm": 152.6,
   "com_x_with_allowances_mm": -0.1,
-  "cp_r1_total_g": 9809.1,
-  "cp_r1_com_z_mm": 153.4
+  "cp_r1_total_g": 9722.9,
+  "cp_r1_com_z_mm": 152.6
  },
  "flats": {
   "rocker_L": {
