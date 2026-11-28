@@ -2675,13 +2675,20 @@ RM 110 x 2 (Assumption). One CP per run.
     marked spare.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done
+- Model used: sonnet-5-5 medium
+- Result: `e6_harness.py` -> `e6_harness.json`: 29 cables, 15 through the walls (left 8: 3 motors, 2 servos, knee,
+  bogie sensor, home switch; right 7). Every drive-board connector pin used once or marked spare. Motor 3 A peak,
+  1.1 A on the 20 deg slope (Calculated); GX12 listings say 3 or 5 A: buy 5 A stated. MOT-RR and KNEE-L cross to the
+  other wall's driver. Wire: 20 AWG power, 26 AWG signal; plus 18 AWG driver supply (6 A) and 14 AWG pack leads.
+  Colours of the motor, servo and knee leads: check with a meter. Open for H2-H4: 15 holes (not about 12); no knee
+  home switch in the CAD; the parts list has 3 MDD3A (needs 4) and no BEC, switches, XT60 or home switch lines.
 
 ### CP-H2: GX12 holes in the tray walls
 - Goal: the wall connectors fit the 2 mm tray side walls.
 - Acceptance criteria:
-  - 12 mm holes (GX12 panel cut-out: Supplier-published, to confirm) drawn in the CAD at the CP-H1 count.
+  - 12 mm holes (GX12 panel cut-out: Supplier-published, to confirm) drawn in the CAD at the CP-H1 count
+    (15: 8 left, 7 right).
   - Hole edge >= 1.5 x diameter from edges, bends, windows and the rocker block; the nut and the mated plug body
     clear the arms in every pose and the boards inside.
   - Laser file passes; body FEA <= 96.5 MPa and 1 mm; build checks pass.
