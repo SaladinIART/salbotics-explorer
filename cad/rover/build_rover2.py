@@ -105,6 +105,14 @@ IN = {
     "bearing": ({"d": 8.0, "D": 16.0, "B": 5.0, "fl_D": 18.0, "fl_t": 1.1, "mass_g": 4.0},
                 "Supplier-published: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (the standard catalogue "
                 "size); mass Assumption"),
+    "pivot_bearing": ({"d": 25.0, "D": 32.0, "B": 4.0, "ir_od": 27.6, "or_id": 29.4, "mass_g": 7.0},
+                      "Supplier-published: 6705ZZ thin-section ball bearing 25 x 32 x 4 (the standard 67xx catalogue "
+                      "size); Assumption: ring lands (inner ring OD 27.6, outer ring ID 29.4) and mass: measure. "
+                      "Owner (D-039): the arm pivots on a 25 mm hollow shaft"),
+    "pivot_shaft": ({"od": 25.0, "wall": 2.0, "circlip_d2": 23.9, "circlip_s": 1.2, "circlip_od": 32.0},
+                    "Design (D-039): 25 x 2 mm 6061-T6 tube (21 mm bore for the cables), clamped in the body block, "
+                    "both arms turn on it; Supplier-published: DIN 471 25 x 1.2 circlip, groove 23.9; Assumption: the "
+                    "circlip's lugs drawn as a 32 mm ring"),
     "rod_end": ({"ball_d": 5.8, "shoulder_d": 4.0, "cup_d": 10.0, "cup_t": 6.0, "mass_g": 4.0},
                 "Assumption: M3 RC ball link: 5.8 mm ball stud with a shoulder, plastic cup 10 dia x 6 on an M3 rod"),
     "diff_stop_deg": (CA["diff_stop_deg"], "Design (CP-R2): each rocker +/-20 deg relative to the body"),
@@ -186,6 +194,7 @@ ST, AT = P["body_t_mm"], P["alu_t_mm"]                       # ST: the body shee
 DKT = P["deck_t_mm"]                                          # CP-M11: the 1.5 mm deck
 RW, WW = P["wheel_d_mm"] / 2, P["wheel_w_mm"]
 MOT, SRV, BRG = P["motor"], P["servo"], P["bearing"]
+PBRG, PSH = P["pivot_bearing"], P["pivot_shaft"]              # D-039: the arm pivot (6705ZZ on a 25 x 2 tube)
 STEEL, ALU = P["steel_density"] / 1000.0, P["alu_density"] / 1000.0           # g/mm3
 M3, M8 = 3.2, 8.0
 M3_TAP = 2.5                                                  # CP-E5b: tapped M3 holes drawn at the tap drill
@@ -220,6 +229,15 @@ Y_BAND_C = Y_BAND0 + BAND_W / 2                               # band centre (140
 Y_BOGIE = Y_BAND0 + BAND_W + 4.0                              # bogie plate inner face (153)
 HUB_R = 20.0                                                  # hub and arm half width (Design: 40 mm deep arms)
 DOUBLER_D = 40.0                                              # 4 mm doubler discs at the bearing hubs (Design)
+PIV = {"hub_r": 28.0, "bolt_r": 22.0, "ring_od": 28.0, "slit": 1.0, "pinch_z": -19.0, "grommet_t": 1.0,
+       "grommet_d": 18.0, "tube_in": 3.0}                     # D-039 (Design): pivot hubs 56 mm (32 mm seat, M3 on
+                                                              # r 22: hole 4.4 from the seat, 4.4 from the edge),
+                                                              # inner-ring spacers 25.1 / 28, block slit and pinch
+                                                              # bolt 19 below the axis, rubber grommets at both bore
+                                                              # ends (18 mm hole), tube 3 mm into the tray
+Y_TUBE0 = HW_B - 2 * ST - PIV["tube_in"]                      # D-039: tube inner end, 3 mm inside the wall doubler
+Y_CLIP = Y_FRONT + 2 * AT + 1.0                               # circlip face: 1 mm spacer on the outer inner ring
+Y_TUBE1 = Y_CLIP + PSH["circlip_s"] + 1.3                     # tube outer end
 HORN_TOP = Z_TOP + ST + 25.0                                  # rocker horn tip, above the deck (CP-M11: kept, so the
                                                               # rockers do not change with the 1.5 mm deck)
 Z_LINK = HORN_TOP - 8.0                                       # rod-end ball centres (horn and bar ends)
@@ -542,9 +560,10 @@ def rocker_local():
     rows and a flange along the lower edge (D-034)."""
     p, rear = (0.0, Z_ROCK), (X_AX["R"], ARM_BOLT_Z["R"])
     pad, ph = arm_pad("R")
-    s = bar2d(p, rear, ROCKER_HW, AT).fuse([bar2d(p, (0.0, HORN_TOP), 10.0, AT), pad])
-    holes = [(0.0, Z_ROCK, BRG["D"]), (0.0, Z_LINK, M3), (A_PT[0], A_PT[1], M4)] + ph
-    holes += [(0.0 + 14.0 * math.cos(a), Z_ROCK + 14.0 * math.sin(a), M3_TAP) for a in (math.radians(d) for d in (200, 270, 340))]
+    s = bar2d(p, rear, ROCKER_HW, AT).fuse([bar2d(p, (0.0, HORN_TOP), 10.0, AT), pad,
+                                            cyl((0.0, Z_ROCK, 0), (0, 0, 1), PIV["hub_r"], AT)])   # D-039 hub
+    holes = [(0.0, Z_ROCK, PBRG["D"]), (0.0, Z_LINK, M3), (A_PT[0], A_PT[1], M4)] + ph
+    holes += [(0.0 + PIV["bolt_r"] * math.cos(a), Z_ROCK + PIV["bolt_r"] * math.sin(a), M3_TAP) for a in (math.radians(d) for d in (200, 270, 340))]
     holes += tube_bolt_holes("rocker")                       # CP-M3c: the tube joints and the root doubler
     s0, s1, H = ARM_FL["rocker"]
     t0, t1, Ht = ARM_FL_TOP["rocker"]
@@ -561,9 +580,10 @@ def front_arm_local():
     actuator, and a lug for the damper's upper pin."""
     p, b = (0.0, Z_ROCK), (X_BOG, Z_BOG)
     lug_root = (PA_PT[0] - 18.0 * _n[0], PA_PT[1] - 18.0 * _n[1])
-    s = bar2d(p, b, HUB_R, AT).fuse([bar2d(p, K_PT, 11.0, AT), bar2d(lug_root, PA_PT, 9.0, AT)])
-    holes = [(0.0, Z_ROCK, BRG["D"]), (X_BOG, Z_BOG, 6.0), (K_PT[0], K_PT[1], M4), (PA_PT[0], PA_PT[1], M4)]   # 6H7 (CP-E5a)
-    holes += [(14.0 * math.cos(math.radians(a)), Z_ROCK + 14.0 * math.sin(math.radians(a)), M3_TAP) for a in FRONT_DBL_ANG]
+    s = bar2d(p, b, HUB_R, AT).fuse([bar2d(p, K_PT, 11.0, AT), bar2d(lug_root, PA_PT, 9.0, AT),
+                                     cyl((0.0, Z_ROCK, 0), (0, 0, 1), PIV["hub_r"], AT)])   # D-039 hub
+    holes = [(0.0, Z_ROCK, PBRG["D"]), (X_BOG, Z_BOG, 6.0), (K_PT[0], K_PT[1], M4), (PA_PT[0], PA_PT[1], M4)]   # 6H7 (CP-E5a)
+    holes += [(PIV["bolt_r"] * math.cos(math.radians(a)), Z_ROCK + PIV["bolt_r"] * math.sin(math.radians(a)), M3_TAP) for a in FRONT_DBL_ANG]
     holes += tube_bolt_holes("front_arm")                    # CP-M3c
     s0, s1, H = ARM_FL["front_arm"]
     s = flanged("front_arm", s, holes, [(p, b, HUB_R, s0, s1, H)])
@@ -587,10 +607,12 @@ def bogie_local():
     return flat_plate("bogie", s, AT, "alu", 2, holes)
 
 
-def doubler_local(name, cx, cz, angles, qty, lug=None, ext=None):
-    s = cyl((cx, cz, 0), (0, 0, 1), DOUBLER_D / 2, AT)
-    holes = [(cx, cz, BRG["D"])] + [(cx + 14.0 * math.cos(math.radians(a)), cz + 14.0 * math.sin(math.radians(a)), M3)
-                                     for a in angles]
+def doubler_local(name, cx, cz, angles, qty, lug=None, ext=None, pivot=False):
+    """pivot (D-039): the arm-pivot doubler: 56 mm disc, 32 mm seat for the 6705, bolts on r 22."""
+    rd, seat, rb = (PIV["hub_r"], PBRG["D"], PIV["bolt_r"]) if pivot else (DOUBLER_D / 2, BRG["D"], 14.0)
+    s = cyl((cx, cz, 0), (0, 0, 1), rd, AT)
+    holes = [(cx, cz, seat)] + [(cx + rb * math.cos(math.radians(a)), cz + rb * math.sin(math.radians(a)), M3)
+                                for a in angles]
     if ext:                                                   # CP-M3c: the doubler runs out along the arm
         key, s1, hw = ext
         ta = TUBE_ARMS[key]
@@ -606,15 +628,19 @@ def doubler_local(name, cx, cz, angles, qty, lug=None, ext=None):
 
 def block_local():
     s = box(-BLOCK["x"] / 2, Z_ROCK - BLOCK["z"] / 2, 0, BLOCK["x"], BLOCK["z"], BLOCK["y"])
-    holes = [(0.0, Z_ROCK, M8 - 0.02)] + [(sx * BLOCK["bolt"], Z_ROCK + sz * BLOCK["bolt"], M3_TAP)
-                                          for sx in (-1, 1) for sz in (-1, 1)]
-    return flat_plate("rocker_block", holes2d(s, holes, BLOCK["y"]), BLOCK["y"], "alu", 2, holes)
+    holes = [(0.0, Z_ROCK, PSH["od"])] + [(sx * BLOCK["bolt"], Z_ROCK + sz * BLOCK["bolt"], M3_TAP)
+                                         for sx in (-1, 1) for sz in (-1, 1)]
+    s = holes2d(s, holes, BLOCK["y"])                         # D-039: the tube's 25 mm clamp bore, slit down
+    s = s.cut(box(-PIV["slit"] / 2, Z_ROCK - BLOCK["z"] / 2 - 1, -1, PIV["slit"], BLOCK["z"] / 2 - 10.0, BLOCK["y"] + 2))
+    s = flat_plate("rocker_block", s.removeSplitter(), BLOCK["y"], "alu", 2, holes)
+    return s.cut(cyl((-BLOCK["x"] / 2 - 1, Z_ROCK + PIV["pinch_z"], BLOCK["y"] / 2), (1, 0, 0), M3 / 2,
+                     BLOCK["x"] / 2 + 1 + PIV["slit"] / 2))   # pinch bolt, drilled across the slit (tapped beyond)
 
 
 def wall_doubler_local():
     s = box(-25.0, Z_ROCK - 25.0, 0, 50.0, 50.0, ST)
-    holes = [(0.0, Z_ROCK, M8 + 1.0)] + [(sx * BLOCK["bolt"], Z_ROCK + sz * BLOCK["bolt"], M3)
-                                         for sx in (-1, 1) for sz in (-1, 1)]
+    holes = [(0.0, Z_ROCK, PSH["od"] + 1.0)] + [(sx * BLOCK["bolt"], Z_ROCK + sz * BLOCK["bolt"], M3)
+                                               for sx in (-1, 1) for sz in (-1, 1)]
     return flat_plate("wall_doubler", holes2d(s, holes, ST), ST, "alu", 2, holes)
 
 
@@ -674,7 +700,7 @@ def tray():
         for sx in (-1, 1):
             for sz in (-1, 1):
                 cuts.append(cyl((sx * BLOCK["bolt"], sy * (HW_B + 1), Z_ROCK + sz * BLOCK["bolt"]), (0, -sy, 0), M3 / 2, t + 2))
-        cuts.append(cyl((0, sy * (HW_B + 1), Z_ROCK), (0, -sy, 0), (M8 + 1) / 2, t + 2))
+        cuts.append(cyl((0, sy * (HW_B + 1), Z_ROCK), (0, -sy, 0), (PSH["od"] + 1) / 2, t + 2))   # D-039 tube
         for x in LIP_X:
             cuts.append(cyl((x, sy * LIP_Y, Z_TOP - t - 1), (0, 0, 1), M3 / 2, t + 2))
     for x, y in FLOOR_HOLES:
@@ -691,7 +717,8 @@ def tray():
 # CP-H2 (D-038): GX12 wall plug holes, from the harness list (product/rover/e6_harness.json)
 _HARNESS = json.loads((HERE.parents[1] / "product" / "rover" / "e6_harness.json").read_text(encoding="utf-8"))
 GX12_D = _HARNESS["front_wall"]["hole_d_mm"]
-GX12_HOLES = sorted((p["site"]["y_mm"], p["site"]["z_mm"]) for ps in _HARNESS["walls"].values() for p in ps)
+GX12_HOLES = []                                               # D-039: the cables go through the hollow pivot
+                                                              # shaft to inline plugs inside; no front-wall holes
 
 
 LIP_NOTCH = ST + 0.5                                          # CP-E5b: the lips stop short of the end walls
@@ -871,6 +898,40 @@ def bearings(c, axis, face0, span):
     return a.cut(bore), b.cut(bore)
 
 
+def pivot_bearings(y0):
+    """D-039: two 6705ZZ (no flange) in the 4 + 4 mm seat from y0: one in the plate, one in the doubler, outer rings
+    flush with the faces (retaining compound), inner rings clamped by the spacers on the tube."""
+    def ring(a):
+        return cyl((0, a, Z_ROCK), (0, 1, 0), PBRG["D"] / 2, PBRG["B"]).cut(
+            cyl((0, a, Z_ROCK), (0, 1, 0), PBRG["d"] / 2, PBRG["B"]))
+    return ring(y0), ring(y0 + AT)
+
+
+def pivot_ring(a, b):
+    """D-039: an inner-ring spacer on the pivot tube (25.1 bore, 28 OD: the inner ring only) from y a to b."""
+    return cyl((0, a, Z_ROCK), (0, 1, 0), PIV["ring_od"] / 2, b - a).cut(cyl((0, a, Z_ROCK), (0, 1, 0), 12.55, b - a))
+
+
+def pivot_tube():
+    r, ri = PSH["od"] / 2, PSH["od"] / 2 - PSH["wall"]
+    t = cyl((0, Y_TUBE0, Z_ROCK), (0, 1, 0), r, Y_TUBE1 - Y_TUBE0).cut(
+        cyl((0, Y_TUBE0 - 1, Z_ROCK), (0, 1, 0), ri, Y_TUBE1 - Y_TUBE0 + 2))
+    groove = cyl((0, Y_CLIP, Z_ROCK), (0, 1, 0), r + 1, PSH["circlip_s"]).cut(
+        cyl((0, Y_CLIP, Z_ROCK), (0, 1, 0), PSH["circlip_d2"] / 2, PSH["circlip_s"]))
+    return t.cut(groove)
+
+
+def pivot_grommets():
+    """D-039: rubber edge grommets at both bore ends (18 mm hole, 1 mm lip over the tube end)."""
+    r, ri, g = PSH["od"] / 2, PSH["od"] / 2 - PSH["wall"], PIV["grommet_t"]
+    out = []
+    for y_end, sg in ((Y_TUBE0, -1), (Y_TUBE1, 1)):
+        lip = cyl((0, y_end if sg > 0 else y_end - g, Z_ROCK), (0, 1, 0), r, g)
+        sleeve = cyl((0, y_end - 4.0 if sg > 0 else y_end, Z_ROCK), (0, 1, 0), ri, 4.0)
+        out.append(lip.fuse(sleeve).cut(cyl((0, y_end - 6, Z_ROCK), (0, 1, 0), PIV["grommet_d"] / 2, 12)))
+    return Part.makeCompound(out)
+
+
 def servo_parts(kx, side_sign):
     """Servo turned over: spline down on the kingpin, body above the plate, offset toward the robot's centre."""
     cx = kx + side_sign * SRV["spline_off"]
@@ -978,7 +1039,21 @@ def tube_parts(key):
 def actuator_parts(a, k):
     """L16 between the rear-arm pin a and the front-arm pin k (x-z, posed): body from the rear eye, rod to the front."""
     body, rod, L = BP.actuator(a, k, Y_BAND_C, ACT)
-    return {"actuator": body, "actuator_rod": rod}, L
+    return {"actuator": body, "actuator_rod": rod, **knee_home_parts(a, k, L)}, L
+
+
+# CP-H3 (D-038): the knee home switch. "Knees fully down" is the actuator fully in (119 mm, closed 118): a reed switch in
+# a printed holder on the underside of the actuator's tube, and a 4 x 2 mm magnet on the underside of the rod's clevis,
+# 2.5 mm from the holder's end at home; it opens a few mm out. No contact, the same 2 wires (closed = home). The left
+# knee only (one input on the board). Sizes Assumption (Design until a part is bought); holder and magnet glued.
+HOME_SW = {"u0": 96.0, "u1": 108.5, "n0": -12.5, "n1": -6.0, "w_y": 6.0, "mag_d": 4.0, "mag_t": 2.0, "mag_back": 6.0}
+
+
+def knee_home_parts(a, k, L):
+    h = HOME_SW
+    sw = BP._box(h["u0"], Y_BAND_C - h["w_y"] / 2, h["n0"], h["u1"] - h["u0"], h["w_y"], h["n1"] - h["n0"])
+    mag = BP._cyl((L - h["mag_back"], Y_BAND_C, -ACT["eye_w"] / 2), (0, 0, -1), h["mag_d"] / 2, h["mag_t"])
+    return {"knee_home_sw": BP._place(sw, a, k), "knee_home_magnet": BP._place(mag, a, k)}
 
 
 def damper_parts(pa, pb):
@@ -1015,10 +1090,12 @@ def make_kit():
                 K.screw("body", "J01", (sx * 13.0, sy * (HW_B - 2 * ST), Z_ROCK + sz * 13.0), (0, sy, 0), 3, 2 * ST,
                         end="alu", eng_avail=BLOCK["y"], own=("tray", "wall_doubler", "rocker_block"),
                         clear_in=("tray", "wall_doubler"), what="rocker block to wall")
-        K.nut("body", "J02", (0.0, sy * (HW_B - 2 * ST), Z_ROCK), (0, -sy, 0), 8,
-              own=("rocker_shaft", "wall_doubler"), what="stub shaft nut, inside the wall")
-        K.eclip("body", "J02", (0.0, sy * (Y_FRONT + 2 * AT + BRG["fl_t"] + 0.1), Z_ROCK), (0, sy, 0), 7,
-                own=("rocker_shaft",), what="stub shaft e-clip over the front arm bearing")
+        K.screw("body", "J02", (-BLOCK["x"] / 2, sy * (HW_B + BLOCK["y"] / 2), Z_ROCK + PIV["pinch_z"]), (1, 0, 0), 3,
+                BLOCK["x"] / 2 - PIV["slit"] / 2, end="alu", eng_avail=BLOCK["x"] / 2 - PIV["slit"] / 2,
+                own=("rocker_block",), what="pivot tube clamp (pinch bolt across the block slit)")   # D-039
+        y_c = Y_CLIP if sy > 0 else -(Y_CLIP + PSH["circlip_s"])
+        K.circlip("body", "J02", (0.0, y_c, Z_ROCK), (0, 1, 0), PSH["circlip_d2"], PSH["circlip_od"], PSH["circlip_s"],
+                  own=("rocker_shaft",), what="pivot tube circlip over the front arm's spacer")
         for x in LIP_X:                                      # deck on M3 rivnuts in the lips (oblong across)
             K.screw("body", "J20", (x, sy * LIP_Y, Z_TOP + DKT), (0, 0, -1), 3, DKT + 0.8, head="button", end="rivnut",
                     eng_avail=5.0, own=("deck", "tray"), washer_head=False, what="deck to tray lip")   # CP-M2: no
@@ -1074,7 +1151,8 @@ def make_kit():
                                          ("bogie", "bogie_doubler"))):
         for a in angs:
             r = math.radians(a)
-            p = (c[0] + 14.0 * math.cos(r), y_out, c[1] + 14.0 * math.sin(r))
+            rb = PIV["bolt_r"] if grp in ("rocker", "front") else 14.0   # D-039: the pivot hubs' bolt circle
+            p = (c[0] + rb * math.cos(r), y_out, c[1] + rb * math.sin(r))
             K.screw(grp, j, p, (0, -1, 0), 3, AT, head="csk", end="alu", eng_avail=AT + 2.0, own=own,
                     clear_in=(own[1],), what="doubler to arm (countersunk)",
                     a2=any(math.dist(p, m) < 30 for m in MAGNET_PTS))
@@ -1180,9 +1258,10 @@ def left_side():
     """Groups, each a rigid set: rocker (rear arm and its corner head), front (front arm, bogie bolt), bogie (bogie,
     middle corner, front corner head), knuckles R and F. Knee and damper parts are made per pose."""
     rocker = {"rocker": to_xz(rocker_local(), Y_ROCK, AT)}
-    d = doubler_local("rocker_doubler", 0.0, Z_ROCK, (200, 270, 340), 2, ext=("rocker", ROCKER_DBL_EXT, ROCKER_ROOT["hw"]))
+    d = doubler_local("rocker_doubler", 0.0, Z_ROCK, (200, 270, 340), 2, ext=("rocker", ROCKER_DBL_EXT, ROCKER_ROOT["hw"]),
+                      pivot=True)
     rocker["rocker_doubler"] = to_xz(d, Y_ROCK + AT, AT)
-    rocker["bearing_rocker_a"], rocker["bearing_rocker_b"] = bearings((0, 0, Z_ROCK), "y", Y_ROCK, 2 * AT)
+    rocker["bearing_rocker_a"], rocker["bearing_rocker_b"] = pivot_bearings(Y_ROCK)
     rocker["horn_ball"] = BP.ball_stud(P["rod_end"], (0, Y_LINK, Z_LINK), (0, -1, 0), Y_ROCK - Y_LINK)
     rocker["pin_knee_rear"] = pin(A_PT, Y_ROCK - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
     _yt = TUBE_ARMS["rocker"]["y0"]                           # CP-M3c: a crush spacer inside the tube, a short one
@@ -1195,9 +1274,9 @@ def left_side():
     rocker.update({f"{k}_R": v for k, v in arm_r.items()})
 
     front = {"front_arm": to_xz(front_arm_local(), Y_FRONT, AT)}
-    fd = doubler_local("front_doubler", 0.0, Z_ROCK, FRONT_DBL_ANG, 2, ext=("front_arm", FRONT_DBL_EXT, 24.0))
+    fd = doubler_local("front_doubler", 0.0, Z_ROCK, FRONT_DBL_ANG, 2, ext=("front_arm", FRONT_DBL_EXT, 24.0), pivot=True)
     front["front_doubler"] = to_xz(fd, Y_FRONT + AT, AT)
-    front["bearing_front_a"], front["bearing_front_b"] = bearings((0, 0, Z_ROCK), "y", Y_FRONT, 2 * AT)
+    front["bearing_front_a"], front["bearing_front_b"] = pivot_bearings(Y_FRONT)
     # CP-E5: ISO 7379 8 x 40 (A2): head out by the magnet, shoulder through the bogie bearings and a sleeve onto the
     # front arm's outer face, M6 thread through the arm's 6H7 hole, nut inside (threadlocker)
     y_b_out = Y_BOGIE + 2 * AT + BRG["fl_t"]
@@ -1256,15 +1335,17 @@ def body_parts():
     b = {"tray": tray(), "deck": deck()}
     wd = to_xz(wall_doubler_local(), HW_B - ST - ST, ST)
     blk = to_xz(block_local(), HW_B, BLOCK["y"])
-    shaft = cyl((0, HW_B - ST - ST - 6.0, Z_ROCK), (0, 1, 0), M8 / 2, Y_FRONT + 2 * AT + 3.0 - (HW_B - ST - ST - 6.0))
+    shaft = pivot_tube()                                      # D-039: 25 x 2 hollow shaft, clamped in the block
+    grom = pivot_grommets()
     for side, f in (("L", lambda s: s), ("Rt", mirror_y)):
         b[f"wall_doubler_{side}"] = f(wd)
         b[f"rocker_block_{side}"] = f(blk)
         b[f"rocker_shaft_{side}"] = f(shaft)
+        b[f"pivot_grommet_{side}"] = f(grom)
     b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + DKT, 36.0, 36.0, DIFF_BRK_H)
     # CP-E5: inner-ring spacers on each stub shaft: block -> rear arm bearing, and between the rear and front arm pairs
-    sp = Part.makeCompound([inner_ring((0, 0, Z_ROCK), "y", HW_B + BLOCK["y"], Y_ROCK - BRG["fl_t"]),
-                            inner_ring((0, 0, Z_ROCK), "y", Y_ROCK + 2 * AT + BRG["fl_t"], Y_FRONT - BRG["fl_t"])])
+    sp = Part.makeCompound([pivot_ring(HW_B + BLOCK["y"], Y_ROCK), pivot_ring(Y_ROCK + 2 * AT, Y_FRONT),
+                            pivot_ring(Y_FRONT + 2 * AT, Y_CLIP)])   # D-039: block / knee / circlip spacers
     b["spacer_shaft_L"], b["spacer_shaft_Rt"] = sp, mirror_y(sp)
     b.update(EL_PARTS)                                        # CP-E2: boards, drivers, packs, tray, hatch, switches
     for n in list(b):                                         # CP-E4: clearance and oblong holes, then the fasteners
@@ -1836,9 +1917,9 @@ def laser_files(allp):
 
 
 # ---------------------------------------------------------------- masses
-STEEL_PARTS = ("rocker_shaft", "kingpin", "bogie_bolt", "motor_shaft", "pin_",
+STEEL_PARTS = ("kingpin", "bogie_bolt", "motor_shaft", "pin_",
                "spacer_", "fast_", "bogie_sleeve", "bogie_nut")
-EL_BOUGHT_G = {"mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
+EL_BOUGHT_G = {"pivot_grommet": 1.0, "knee_home_sw": 2.0, "knee_home_magnet": 0.3, "mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
                "hatch_posts": 4.0}   # Assumption (CP-E2): no masses published; the boards' own masses as before
 
 
@@ -1854,6 +1935,7 @@ def density(name):
 
 
 BOUGHT_G = {"motor": MOT["mass_g"], "wheel": P["wheel_mass_g"], "servo": SRV["mass_g"], "bearing": BRG["mass_g"],
+            "bearing_rocker": PBRG["mass_g"], "bearing_front": PBRG["mass_g"],
             "horn_ball": P["rod_end"]["mass_g"], "bar_ball": P["rod_end"]["mass_g"], "horn": 5.0,
             "motor_pack": SA["motor_pack_g"], "actuator": ACT["mass_g"], "actuator_rod": 0.0, "damper": DMP["mass_g"],
             "damper_rod": 0.0, "sensor_cap": P["sensor_cap_g"]}
@@ -1908,7 +1990,8 @@ def masses(all_parts):
             "cp_r1_total_g": CHK["mass"]["total_g"], "cp_r1_com_z_mm": CHK["mass"]["com_z_mm"]}
 
 
-EL_TOUCH = {("rocker_block", "rocker_shaft"),                 # the stub shaft is pressed into the block's bore
+EL_TOUCH = {("rocker_block", "rocker_shaft"),                 # D-039: the tube is clamped in the block's bore
+            ("pivot_grommet", "rocker_shaft"),                # the grommets sit on the tube ends
             ("deck_hatch", "hatch_posts"), ("pin_tray", "tray"), ("pin_tray", "battery_tray")}   # bonded / pins in holes
 # everything else may only touch face to face (no shared volume)
 
@@ -1964,9 +2047,9 @@ DOWELS = [
     ("J01", ("rocker_block", "tray", "wall_doubler"), None,
      ([(-19.0, Z_ROCK), (19.0, Z_ROCK)], [(-19.0, Z_ROCK + 4.0), (19.0, Z_ROCK + 4.0)]), HW_B - 2 * ST, BLOCK["y"] + 2 * ST,
      +1, None),
-    ("J03", ("rocker",), ("rocker_doubler",), ([_r((0.0, Z_ROCK), 90)], [_r((0.0, Z_ROCK), 130)]), Y_ROCK + 2 * AT,
+    ("J03", ("rocker",), ("rocker_doubler",), ([_r((0.0, Z_ROCK), 90, PIV["bolt_r"])], [_r((0.0, Z_ROCK), 130, PIV["bolt_r"])]), Y_ROCK + 2 * AT,
      2 * AT, -1, ("radial", (0.0, Z_ROCK))),
-    ("J04", ("front_arm",), ("front_doubler",), ([_r((0.0, Z_ROCK), 120)], [_r((0.0, Z_ROCK), 0)]), Y_FRONT + 2 * AT,
+    ("J04", ("front_arm",), ("front_doubler",), ([_r((0.0, Z_ROCK), 120, PIV["bolt_r"])], [_r((0.0, Z_ROCK), 0, PIV["bolt_r"])]), Y_FRONT + 2 * AT,
      2 * AT, -1, ("radial", (0.0, Z_ROCK))),
     ("J05", ("bogie",), ("bogie_doubler",), ([_r((X_BOG, Z_BOG), 90)], [_r((X_BOG, Z_BOG), 210)]), Y_BOGIE + 2 * AT,
      2 * AT, -1, ("radial", (X_BOG, Z_BOG))),
@@ -2060,7 +2143,8 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
     (7, ("servo", "horn_R", "horn_F", "standoffs", "wheel"), "servos and wheels"),
 ]
 KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler", "rocker_block": "Rocker bearing block",
-        "rocker_shaft": "Rocker stub shaft", "drive_board": "Drive board",
+        "rocker_shaft": "Pivot tube (hollow shaft)", "pivot_grommet": "Pivot grommet",
+        "bearing_rocker": "Pivot bearing 6705ZZ", "bearing_front": "Pivot bearing 6705ZZ", "drive_board": "Drive board",
         "elec_shelf": "Electronics shelf", "standoffs_drive": "Standoffs", "standoffs_shelf": "Standoffs",
         "standoffs_brain": "Standoffs", "standoffs_mdd3a": "Standoffs", "mdd3a": "Motor driver (MDD3A)",
         "bec": "6 V servo supply (BEC)", "switch_motor": "Motor switch", "switch_control": "Control switch",
@@ -2073,7 +2157,8 @@ KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler
         "actuator_rod": "Knee actuator (L16)", "damper": "Oil damper", "damper_rod": "Oil damper",
         "sensor_cap": "Angle sensor cap", "head": "Corner head", "head_doubler": "Corner head doubler",
         "knuckle": "Knuckle", "motor": "Wheel motor", "hub": "Hub", "wheel": "130 mm wheel", "servo": "Steering servo",
-        "servo_plate": "Servo plate", "standoffs": "Standoffs", "kingpin": "Kingpin", "bearing": "Ball bearing"}
+        "servo_plate": "Servo plate", "standoffs": "Standoffs", "kingpin": "Kingpin", "bearing": "Ball bearing",
+        "knee_home_sw": "Knee home reed switch", "knee_home_magnet": "Knee home magnet"}
 
 
 def part_stage(n):
@@ -2118,7 +2203,8 @@ def main():
     allp = dict(body)
     for k, v in left.items():
         allp[f"{k}_L"] = v
-        allp[f"{k}_Rt"] = mirror_y(v)
+        if not k.startswith("knee_home"):                     # CP-H3: the home switch on the left knee only
+            allp[f"{k}_Rt"] = mirror_y(v)
     allp.update(dparts)
     hw_rows = [dict(r, side="both" if r["group"] == "body" else "L+Rt") for r in KIT.rows] + add_dowels(allp)
     f_hits = fastener_checks(allp, hw_rows)
@@ -2173,9 +2259,11 @@ def main():
                       "pivot_stack_y": [  # (name, y from, y to): the left rocker pivot, body wall outward
                           [f"tray wall ({ST:g} mm 5052)", HW_B - ST, HW_B], ["aluminium doubler inside the wall", HW_B - 2 * ST, HW_B - ST],
                           ["bearing block (10 mm aluminium)", HW_B, HW_B + BLOCK["y"]],
-                          ["2 mm washer", HW_B + BLOCK["y"], Y_ROCK], ["rear arm (4 mm)", Y_ROCK, Y_ROCK + AT],
+                          ["hollow pivot shaft (25 x 2, the cables inside)", Y_TUBE0, Y_TUBE1],
+                          ["2 mm spacer", HW_B + BLOCK["y"], Y_ROCK], ["rear arm (4 mm)", Y_ROCK, Y_ROCK + AT],
                           ["rear arm doubler", Y_ROCK + AT, Y_ROCK + 2 * AT], ["3 mm spacer", Y_ROCK + 2 * AT, Y_FRONT],
                           ["front arm (4 mm)", Y_FRONT, Y_FRONT + AT], ["front arm doubler", Y_FRONT + AT, Y_FRONT + 2 * AT],
+                          ["1 mm spacer and circlip", Y_FRONT + 2 * AT, Y_CLIP + PSH["circlip_s"]],
                           ["actuator / damper band", Y_BAND0, Y_BAND0 + BAND_W],
                           ["bogie (4 mm)", Y_BOGIE, Y_BOGIE + AT], ["bogie doubler", Y_BOGIE + AT, Y_BOGIE + 2 * AT],
                           ["angle sensor cap", Y_BOGIE + 2 * AT, Y_BOGIE + 2 * AT + 16.0],

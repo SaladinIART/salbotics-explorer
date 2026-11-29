@@ -2657,7 +2657,7 @@ chosen in D-028).
 ## Explorer 6 harness and bench H (D-038, 2026-11-28): cables, staged bench tests, test kit, results log (CP-H1..H8)
 
 Owner (grill, 2026-11-28): all three parts; plugs at each device and at the body wall; GX12 panel connectors in
-the tray side walls (moved to the front end wall, CP-H2 reopen 2026-11-29); every cable route drawn and checked in the CAD at every pose; 8 bench stages with hard gates on
+the tray side walls (moved to the front end wall, CP-H2 reopen 2026-11-29; then replaced by inline plugs at a hollow pivot shaft, D-039); every cable route drawn and checked in the CAD at every pose; 8 bench stages with hard gates on
 a current-limited bench supply; a results file that feeds the measured values back into the sums; a bench kit in
 the order (tools bought, rigs made from drawings). Today: `BENCH_2A.md` holds only the 18 + 1 whole-robot checks;
 `WIRING.md` / `cables.csv` are the older carrier robot's; the order carries "Wiring, connectors, cable chain"
@@ -2704,6 +2704,65 @@ RM 110 x 2 (Assumption). One CP per run.
   Kerb-on-slope and damper-window flags unchanged from before. Rule used: laser files' 2 t / 2 t + r (1.5 x d left 0
   sites on the side walls and 6 on the front).
 
+### Hollow pivot P (D-039, 2026-11-29): cables through the arm pivot (CP-P1..P3, before CP-H3 resumes)
+
+Owner (grill, 2026-11-29): 25 x 2 mm hollow shaft fixed to the body, 6705ZZ 25 x 32 x 4 bearings, cables through the
+bore unbroken to keyed inline plugs on a bracket inside the tray; the front-wall GX12 holes go. One CP per run.
+
+### CP-P1: Hollow pivot in the CAD
+- Goal: both pivots carry the arms on a 25 mm hollow shaft clamped in the body block, and the front-wall holes are gone.
+- Acceptance criteria:
+  - Shaft 25 x 2 mm (21 mm bore), block bored 25 mm with slit and pinch bolt, 6705ZZ pairs in the rear and front arm
+    hubs, inner-ring spacers resized, hub doubler discs about 46 mm, rubber grommets at both bore ends; fasteners and
+    the laser files follow; every new number labelled.
+  - The 15 GX12 holes removed from the tray; the knee home switch (reed + magnet, run 1) built.
+  - Build: 0 clash poses, arm clearances >= 3 mm, a 21 mm bore clear from the tray inside to the outer shaft end;
+    sim checks, contact and loads rerun (kerb-on-slope and damper-window flags may stay as before); mass reported.
+  - `python -m pytest base_station/tests -q` passes; the uncommitted CP-H3 run-1 work (`e6_routes.py`) committed with
+    this CP.
+- Recommended model: opus-5-5 medium
+- Token estimate: 250k (approximate)
+- Status: done
+- Model used: opus-5-5 medium
+- Result (2026-11-29): `build_rover2.py` "pivot_bearing" / "pivot_shaft" / PIV. 25 x 2 mm 6061-T6 tube (y 93 to
+  134.5), 25 mm clamp bore in the block with a 1 mm slit and an M3 x 25 pinch bolt 19 mm below the axis; 6705ZZ
+  (no flange) one in each plate and doubler, outer rings flush (Loctite 641), inner rings clamped by 2 / 3 / 1 mm
+  spacers (25.1 x 28) and a DIN 471 25 x 1.2 circlip (groove 23.9: 1.45 mm wall left, Calculated). Hub discs grew to
+  56 mm, not about 46 (Design: M3 on r 22 keeps 4.4 mm from the 32 mm seat and from the edge; the laser rule needs
+  4). Rubber grommets at both bore ends, 18 mm hole: an 18 mm cylinder passes from the tray inside to the outer end
+  with nothing in it (21 mm in the tube between them). 15 front-wall holes removed; knee home reed switch and magnet
+  built. Build: all 17 checks true, 0 clash poses of 315, min gaps rocker-to-body 8.0, front-arm-to-body 4.0,
+  damper-to-bogie 4.0 mm; 9.711 kg (-2.2 g: block -25.6, J02 hardware -10.9, rocker plates -6.0, bearings +24,
+  spacers +10.7, tray +4.9, Calculated). Contact, loads, sim checks rerun: unchanged (kerb-on-slope -0.16 and damper
+  window flags as before). Block FEA 3.3 / 138 MPa (rest in CP-P2). Datums: the tube arms (CP-M3c) had no joint or
+  step since that CP: J28 added, tube joints, the root doubler and the middle corner made bench sub-assemblies;
+  access and datums all pass. Fits, datums, manual steps 1, 3, 4, pictures and pivot stack regenerated. 525 tests
+  pass. Known: the tube joints' drawn fasteners carry joint id J16 (the ball links' id in the datums list).
+
+### CP-P2: FEA at the new hubs and block
+- Goal: the body, rear arm and front arm pass the 3 g rule with the hollow pivot.
+- Acceptance criteria:
+  - `fea.py` on body, rocker and front arm: stress and deflection within each part's D-034 / D-036 limits.
+  - Any failing part thickened or its disc enlarged, rebuilt, and rerun until it passes, or the D-039 falsifier is
+    reported.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: 200k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P3: Inline plugs and bracket in the harness
+- Goal: the harness data, CAD, parts list and manual use the inline plugs at the shaft instead of the GX12 wall plugs.
+- Acceptance criteria:
+  - `e6_harness.py/json`: each outside cable gets a keyed inline plug type (by kind), the bracket site at each inner
+    shaft end; GX12 and front-wall entries removed; tests updated.
+  - Bracket and plugs drawn in the CAD clear of the boards and the battery lift path.
+  - Parts list, manual pages and bench sheets regenerated; no internal ids in customer text; GAPS updated (home
+    switch drawn).
+- Recommended model: sonnet-5-5 medium
+- Token estimate: 150k (approximate)
+- Status: todo
+- Model used: —
+
 ### CP-H3: Cable routes in the CAD
 - Goal: every cable has a drawn route and a length that holds in every pose.
 - Acceptance criteria:
@@ -2714,7 +2773,8 @@ RM 110 x 2 (Assumption). One CP per run.
   - No route crosses a running gap or touches a tyre; distance to moving parts >= 3 mm (as D-036); clashes reported.
 - Recommended model: opus-5-5 high
 - Token estimate: 300k (approximate)
-- Status: todo
+- Status: blocked (run 1, 2026-11-29: no body-to-arm hop keeps 3 mm; D-039 hollow pivot, CP-P1..P3 first; routes
+  then go through the shaft bore; checker `cad/rover/e6_routes.py`, about 330k tokens spent)
 - Model used: —
 
 ### CP-H4: Harness outputs, manual chapter and order lines

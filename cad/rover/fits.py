@@ -23,12 +23,14 @@ DOC = ROOT / "product" / "rover" / "E6_FITS.md"
 ISO286 = {
     ("H7", 16): (0, 18), ("K7", 16): (-12, 6), ("H7", 8): (0, 15), ("H7", 6): (0, 12), ("H7", 3): (0, 10),
     ("H8", 12): (0, 27), ("h6", 8): (-9, 0), ("g6", 8): (-14, -5), ("f9", 8): (-49, -13), ("m6", 3): (2, 8),
-    ("h8", 4): (-18, 0), ("h9", 12): (-43, 0),
+    ("h8", 4): (-18, 0), ("h9", 12): (-43, 0), ("H7", 32): (0, 25), ("H7", 25): (0, 21), ("h9", 25): (-52, 0),
 }
 # ISO 492 normal class (P0) rolling-bearing deviations, micrometres (Supplier-published)
 BRG_BORE = (-8, 0)            # 8 mm bore
 BRG_OD = (-8, 0)              # 16 mm outside diameter
 BRG_WIDTH = (-120, 0)         # 5 mm width
+PBRG_BORE = (-10, 0)          # D-039: 6705ZZ, 25 mm bore (P0)
+PBRG_OD = (-11, 0)            # 32 mm outside diameter (P0)
 TOL = {
     "sheet_4mm": (0.15, "Assumption: 4 mm 5052 sheet thickness +/-0.15 (EN 485-4 class; ask the supplier)"),
     "spacer": (0.05, "Assumption: turned or bought spacer length +/-0.05"),
@@ -54,14 +56,19 @@ def fits():
     F = []
     F.append(fit("Bearing OD in the arm seat", "16H7 (reamed)", "16 bearing OD (P0)", ISO286[("H7", 16)], BRG_OD,
                  "8 seats x 2 bearings: rear and front arms, bogies; 6 corner heads. With Loctite 641 (owner)."))
-    F.append(fit("Bearing bore on the stub shaft", "8 bearing bore (P0)", "8h6 silver steel", BRG_BORE,
-                 ISO286[("h6", 8)], "Fixed shaft, the outer ring turns: a transition fit is right; the spacers clamp "
-                                    "the inner rings."))
+    F.append(fit("Pivot bearing OD in the arm hub", "32H7 (bored)", "32 bearing OD (6705ZZ, P0)", ISO286[("H7", 32)],
+                 PBRG_OD, "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 6705 has "
+                          "no flange, the compound and the inner-ring clamp hold it."))
+    F.append(fit("Pivot bearing bore on the hollow shaft", "25 bearing bore (P0)", "25 x 2 6061-T6 tube "
+                 "(Assumption: precision drawn, h9)", PBRG_BORE, ISO286[("h9", 25)],
+                 "D-039: fixed tube, the outer ring turns; the spacers clamp the inner rings, so the clearance does "
+                 "not let them creep. Measure the tube; Loctite 641 on the inner rings if it is loose."))
     F.append(fit("Bearing bore on the shoulder bolt", "8 bearing bore (P0)", "8f9 shoulder (ISO 7379)", BRG_BORE,
                  ISO286[("f9", 8)], "Kingpins and bogie pivots: the nut clamps the inner rings, so the clearance does "
                                     "not let them creep."))
-    F.append(fit("Stub shaft in the rocker block", "8H7 (reamed with the rod in place)", "8h6", ISO286[("H7", 8)],
-                 ISO286[("h6", 8)], "Slide fit, held by its nut inside the wall (CP-E4)."))
+    F.append(fit("Hollow shaft in the rocker block", "25H7 (bored with the bar in place)", "25 tube (h9)",
+                 ISO286[("H7", 25)], ISO286[("h9", 25)], "D-039: slide fit, then the slit closes on it with the M3 "
+                                                         "pinch bolt."))
     F.append(fit("Kingpin / bogie-pivot thread in its hole", "6H7 (reamed)", "M6 major diameter (6g: 5.794..5.974)",
                  ISO286[("H7", 6)], (-206, -26), "Locates the knuckle on the kingpin and the bogie pivot on the "
                                                   "front arm; clamped by the nut."))
@@ -86,11 +93,12 @@ def stacks(I):
                     "ok": worst >= T["gap_min"], "held_by": what_holds, "fix": fix})
 
     # 1. block face to the rear-arm bearing's flange (the outer ring turns): set by the inner spacer only
-    add("Rocker block to the rear arm's bearing flange", "inner spacer 0.9; ring faces flush",
-        st["flange_side"], st["flange_side"] - T["spacer"] - T["flush"], "the 0.9 inner spacer (ring to ring only)")
-    # 2. the knee: rear arm's outer flange to the front arm's inner flange (both turn, differently)
-    add("Rear arm to front arm bearing flanges (the 0.8 mm knee gap)", "inner spacer 0.8; two ring faces flush",
-        st["knee_spacer"], st["knee_spacer"] - T["spacer"] - 2 * T["flush"], "the 0.8 inner spacer")
+    # D-039: the arm pivot runs on 6705ZZ (no flange) on the 25 mm tube; the spacers touch only the inner rings
+    add("Rocker block to the rear arm (6705 outer ring and plate face)", "inner spacer 2.0 on the tube; ring faces flush",
+        2.0, 2.0 - T["spacer"] - T["flush"], "the 2.0 inner spacer (ring to ring only)")
+    # 2. the knee: rear arm's outer face to the front arm's inner face (both turn, differently)
+    add("Rear arm to front arm at the pivot (the 3 mm knee gap)", "inner spacer 3.0 on the tube; two ring faces flush",
+        3.0, 3.0 - T["spacer"] - 2 * T["flush"], "the 3.0 inner spacer")
     # 3. knuckle top to the head's lower bearing flange (the knuckle steers)
     add("Knuckle top to the corner head's lower bearing flange", "inner spacer 0.9; ring faces flush",
         st["flange_side"], st["flange_side"] - T["spacer"] - T["flush"], "the 0.9 inner spacer")
@@ -145,8 +153,10 @@ def main():
          "## Owner decisions",
          "",
          "1. The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 12, bogie pivots 8 x 40, A2 by the magnet) and "
-         "8 mm ground silver-steel stub shafts (h6).",
-         "2. Bearing seats 16H7, reamed, with a low-strength bearing-retaining compound (Loctite 641).",
+         "8 mm ground silver-steel stub shafts (h6); the arm pivot moved to a 25 x 2 mm hollow shaft on 6705ZZ "
+         "bearings (owner, D-039: the cables run through it).",
+         "2. Bearing seats 16H7, reamed (the arm pivot 32H7, bored), with a low-strength bearing-retaining compound "
+         "(Loctite 641).",
          "",
          "## Fits (Calculated from ISO 286 and ISO 492)",
          "",

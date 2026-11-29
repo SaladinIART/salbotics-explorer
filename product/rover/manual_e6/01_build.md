@@ -73,7 +73,8 @@ vice or a bearing press for the 16 mm bearings.
 Every picture is drawn from the CAD: the new parts of each step are coloured, the parts already fitted are grey.
 
 **Step 1: body.** Bolt the two bearing blocks to the tray's side walls through the aluminium doublers inside (4 x M3
-each). Press the 8 mm stub shafts into the blocks.
+each). Slide the 25 mm hollow pivot shafts into the blocks, 3 mm proud inside the wall, and close each block's slit
+with its M3 pinch bolt. Press a rubber grommet into both ends of each shaft: the arm cables run through it.
 
 ![Step 1](img/e6_step1_body.png)
 
@@ -82,15 +83,16 @@ the floor. Then bolt the deck to the tray lips (12 x M3) and the balance-bar bra
 
 ![Step 2](img/e6_step2_deck.png)
 
-**Step 3: rear arms.** Each rear arm takes two bearings, one from each face, with the flanges outside. It goes on
-the stub shaft with a 2 mm washer against the block. Then fit the balance bar on its bolt, and the two links with
+**Step 3: rear arms.** Each rear arm takes two thin 25 x 32 x 4 mm bearings, one in the arm and one in its
+doubler, glued in with bearing-retaining compound. It goes on the hollow shaft with a 2 mm spacer against the
+block. Then fit the balance bar on its bolt, and the two links with
 ball joints from the horns to the bar's ends. Fit the angle-sensor cap on the bar.
 
 ![Step 3](img/e6_step3_rear_arm.png)
 
 **Step 4: front arms and knees.**
 1. Put a 3 mm spacer on the shaft.
-2. Fit the front arm, also on two bearings.
+2. Fit the front arm, also on two thin bearings, then a 1 mm spacer and the circlip in the shaft's groove.
 3. Fit the knee actuator between the pin on the rear arm and the pin on the front arm's lever, with the actuator's
    body toward the rear.
 

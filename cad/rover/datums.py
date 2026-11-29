@@ -84,24 +84,25 @@ def dowel_pair(spacing, lever):
 #   FLOAT      oblong holes; only must not touch anything
 JOINTS = [
     {"id": "J01", "parts": ["rocker_block", "wall_doubler", "tray"], "class": "FIX-ROD",
-     "datum": "8 mm ground rod through both block bores across the body; then 2 dowels per block drilled 2.8 and "
+     "datum": "25 mm ground bar through both block bores across the body (D-039); then 2 dowels per block drilled 2.8 and "
               "reamed 3H7 through block, wall and doubler (pinned on assembly)",
      "why": "Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg.",
      "holes": "4 x M3 in 3.4 (block tapped M3); 2 dowels 3 x 12 at x -19 / +19, z 195 (left) or z 199 (right)",
-     "tool": "8 mm silver-steel rod 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"},
-    {"id": "J02", "parts": ["rocker_shaft", "rocker_block", "spacer_shaft"], "class": "FIX-SEAT",
-     "datum": "8H7 bore reamed in the block (with the rod in place of the shaft), shaft h6, held by its nut",
-     "why": "The rocker axis is the shaft axis.", "holes": "8H7 bore (CP-E5 sets the fit)",
-     "tool": "8H7 reamer, 13 mm spanner"},
+     "tool": "25 mm h6 ground bar 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"},
+    {"id": "J02", "parts": ["rocker_shaft", "rocker_block", "spacer_shaft", "pivot_grommet"], "class": "FIX-SEAT",
+     "datum": "25H7 bore bored in the block (with the bar in place of the tube), the 25 x 2 tube clamped by the "
+              "slit and its M3 pinch bolt, the stack held by a DIN 471 circlip (D-039)",
+     "why": "The rocker axis is the tube axis; the cables run through the tube.", "holes": "25H7 bore, 1 mm slit, M3 pinch",
+     "tool": "boring bar or a shop, 2.5 mm hex key, circlip pliers"},
     {"id": "J03", "parts": ["bearing_rocker_a", "bearing_rocker_b", "rocker", "rocker_doubler"], "class": "FIX-SEAT",
-     "datum": "Arm and doubler clamped, the 16 mm seat reamed through both (16H7): the seat is the round datum; one dowel "
+     "datum": "Arm and doubler clamped, the 32 mm seat for the two 6705ZZ bored through both (32H7, D-039): the seat is the round datum; one dowel "
               "in a clocking slot sets the doubler's turn",
      "why": "The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side.",
-     "holes": "16H7 seat through both; 3 x M3 in 3.4; 1 dowel + slot", "tool": "16H7 reamer (or a shop), 2.5 mm key"},
+     "holes": "32H7 seat through both; 3 x M3 in 3.4 on r 22; 1 dowel + slot", "tool": "boring (a shop), 2.5 mm key"},
     {"id": "J04", "parts": ["front_arm", "front_doubler", "bearing_front_a", "bearing_front_b"], "class": "FIX-SEAT",
      "datum": "As J03: seat co-reamed through the front arm and its doubler, 1 clocking dowel",
-     "why": "The knee turns on these bearings.", "holes": "16H7 seat; 3 x M3 in 3.4; 1 dowel + slot",
-     "tool": "16H7 reamer, 2.5 mm key"},
+     "why": "The knee turns on these bearings.", "holes": "32H7 seat; 3 x M3 in 3.4 on r 22; 1 dowel + slot",
+     "tool": "boring (a shop), 2.5 mm key"},
     {"id": "J05", "parts": ["bogie", "bogie_doubler", "bearing_bogie_a", "bearing_bogie_b", "bogie_bolt",
                             "bogie_sleeve", "bogie_nut"],
      "class": "FIX-SEAT",
@@ -157,7 +158,8 @@ JOINTS = [
      "holes": "servo-plate holes (oblong, below); servo ears 4.5 (Supplier)",
      "oblong": oblong(3.2, ["servo_case", "standoff_tilt", "ream_wander", "laser_pos"]),
      "tool": "Printed centring pin, 2.5 mm key, PH2 for the servo ears"},
-    {"id": "J14", "parts": ["actuator", "actuator_rod", "pin_knee_rear", "pin_knee_front", "spacer_knee_rear"],
+    {"id": "J14", "parts": ["actuator", "actuator_rod", "pin_knee_rear", "pin_knee_front", "spacer_knee_rear",
+                            "knee_home_sw", "knee_home_magnet"],
      "class": "PIN", "datum": "M4 pins through the actuator eyes (4.25, Supplier-published) and 4.2 holes in the arms",
      "why": "The eyes have their own play; the geometry needs only the hole positions (laser).",
      "holes": "4.2 (laser)", "tool": "3 mm hex key, 7 mm spanner"},
@@ -204,6 +206,14 @@ JOINTS = [
     {"id": "J26", "parts": [f"mdd3a_{i}" for i in range(1, 5)] + [f"standoffs_mdd3a_{i}" for i in range(1, 5)],
      "class": "FLOAT", "datum": "Standoffs in oblong wall holes (long in x)", "why": "Must only not touch.",
      "oblong": oblong(3.4, ["pcb_hole", "laser_pos"]), "holes": "16 x M3", "tool": "5.5 mm nut driver, PH1"},
+    {"id": "J28", "parts": ["rocker_tube", "rocker_tsp", "rocker_sw_a", "rocker_sw_b", "rocker_root", "front_arm_tube",
+                            "front_arm_tsp", "front_sw_a", "front_sw_b", "front_dbl_b", "bogie_tube_m", "bogie_tube_f",
+                            "bogie_tsp_m", "bogie_tsp_f", "bogie_sw_ma", "bogie_sw_mb", "bogie_sw_fa", "bogie_sw_fb"],
+     "class": "FIX-ROD",
+     "datum": "Box tube between two sandwich plates (D-035): the plates' laser holes set the tube; the M4 bolts clamp "
+              "through crush spacers inside the tube",
+     "why": "The tube arms' length and angle set the corner positions.",
+     "holes": "4.5 clearance (laser plates, tube drilled through the plates)", "tool": "3 mm key, 7 mm spanner"},
     {"id": "J27", "parts": ["bec", "switch_motor", "switch_control"], "class": "FLOAT",
      "datum": "BEC on 2 screws in oblong holes; switches snap into cut-outs 0.3 over", "why": "Must only not touch.",
      "oblong": oblong(3.4, ["pcb_hole", "laser_pos"]), "holes": "2 x M3; 2 cut-outs", "tool": "PH1"},
@@ -211,9 +221,9 @@ JOINTS = [
 
 # ---------------------------------------------------------------- build order (each part's step; tools; notes)
 STEPS = [
-    (1, "Body: rocker blocks set by the rod, pinned, shafts in",
-     ["tray", "wall_doubler", "rocker_block", "rocker_shaft", "spacer_shaft"],
-     "8 mm rod, 2.8 drill, 3H7 and 8H7 reamers, 2.5 mm key, 13 mm spanner"),
+    (1, "Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in",
+     ["tray", "wall_doubler", "rocker_block", "rocker_shaft", "spacer_shaft", "pivot_grommet"],
+     "25 mm ground bar, 2.8 drill, 3H7 reamer, 2.5 mm key"),
     (2, "Floor: tray dowels, drive board, servo supply; wire the drive board now",
      ["pin_tray", "standoffs_drive", "drive_board", "bec"], "Small hammer, 5.5 mm nut driver, PH2"),
     (3, "Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors)",
@@ -224,18 +234,21 @@ STEPS = [
     (5, "Deck, differential bracket, hatch posts", ["deck", "diff_bracket", "hatch_posts"], "2.5 mm key, 5.5 mm spanner"),
     (6, "Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig",
      ["rocker", "rocker_doubler", "bearing_rocker_a", "bearing_rocker_b", "head_R", "head_doubler_R",
-      "bearing_head_a_R", "bearing_head_b_R", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "standoffs_R"],
-     "16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"),
+      "bearing_head_a_R", "bearing_head_b_R", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "standoffs_R",
+      "rocker_tube", "rocker_tsp", "rocker_sw_a", "rocker_sw_b", "rocker_root"],
+     "32H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"),
     (7, "Balance bar and links, set level", ["diff_bar", "link", "bar_ball", "sensor_cap_diff"],
      "5.5 mm spanner, gauge block, 1.5 mm key"),
     (8, "Front arms, knee actuators, bogie pivot bolt and sleeve",
      ["front_arm", "front_doubler", "bearing_front_a", "bearing_front_b", "bogie_bolt", "pin_knee_front",
-      "pin_damper_top", "actuator", "actuator_rod", "bogie_sleeve", "bogie_nut"],
-     "16H7 and 6H7 reamers, 3 mm key, 7 and 10 mm spanners"),
+      "pin_damper_top", "actuator", "actuator_rod", "bogie_sleeve", "bogie_nut", "knee_home_sw", "knee_home_magnet",
+      "front_arm_tube", "front_arm_tsp", "front_sw_a", "front_sw_b", "front_dbl_b"],
+     "32H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners"),
     (9, "Bogies, their heads (jig-reamed), dampers, bogie angle sensor",
      ["bogie", "bogie_doubler", "bearing_bogie_a", "bearing_bogie_b", "head_M", "head_F", "head_doubler_M",
       "head_doubler_F", "bearing_head_a_M", "bearing_head_b_M", "bearing_head_a_F", "bearing_head_b_F",
-      "pin_damper_bottom", "damper", "damper_rod", "sensor_cap_bogie", "standoffs_F"],
+      "pin_damper_bottom", "damper", "damper_rod", "sensor_cap_bogie", "standoffs_F", "bogie_tube_m", "bogie_tube_f",
+      "bogie_tsp_m", "bogie_tsp_f", "bogie_sw_ma", "bogie_sw_mb", "bogie_sw_fa", "bogie_sw_fb"],
      "16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner"),
     (10, "Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin",
      ["motor_R", "motor_M", "motor_F", "motor_shaft_R", "motor_shaft_M", "motor_shaft_F", "knuckle_R", "knuckle_M",
@@ -256,6 +269,16 @@ BENCH = [("J17", "differential bracket", "bracket screwed to the deck before the
                                          "under these screws afterwards"),
          ("J16", "balance-bar pivot", "pivot bolt threadlocked into the tapped bracket on the bench; its nyloc on top "
                                       "of the bar is tightened at step 7"),
+         ("J16", "rear arm root doubler", "root doubler bolted to the rear arm's tube on the bench: its heads "
+                                          "face the tray wall once the arm is on the pivot"),
+         ("J16", "rocker tube joint", "each arm's box tube is bolted between its sandwich plates on the bench, before "
+                                      "the arm goes on the pivot: the inner heads face the tray wall afterwards"),
+         ("J16", "front_arm tube joint", "as the rear arm: the front arm's tube joints are made up on the bench"),
+         ("J16", "bogie_", "as the rear arm: the bogie's tube joints are made up on the bench"),
+         ("J07", "corner head M to arm", "the middle corner head is bolted to the bogie on the bench, before the bogie "
+                                         "goes on: its nuts sit by the hollow pivot shaft's outer end afterwards"),
+         ("J09", "middle corner lock bolt", "the middle knuckle is locked to its head on the bench with the corner: the "
+                                            "head's upper bearing is beside the nut once the bogie is on"),
          ("J25", "brain carrier standoff, from below", "standoffs screwed to the shelf on the bench: the drive board "
                                                        "is under these screws once the shelf is in")]
 

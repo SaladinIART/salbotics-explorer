@@ -126,6 +126,14 @@ class Kit:
                           "own": list(own), "head_p": [round(v, 2) for v in p], "axis": list(axis), "nut": None,
                           "washers": 0, "washer": None})
 
+    def circlip(self, group, joint, p, axis, d2, od, s, own=(), what=""):
+        """D-039: a DIN 471 shaft circlip (lugs drawn as a ring of od) from p along axis, in its d2 groove."""
+        self._put(group, joint, _cyl(p, axis, od / 2, s).cut(_cyl(p, axis, d2 / 2, s)))
+        self.rows.append({"joint": joint, "group": group, "what": what, "item": f"DIN 471 {round(d2 + 1.1)} x {s}",
+                          "stack_mm": None, "end": "clip", "engagement_mm": None, "ok": True, "a2": False,
+                          "own": list(own), "head_p": [round(v, 2) for v in p], "axis": list(axis), "nut": None,
+                          "washers": 0, "washer": None})
+
     def nut(self, group, joint, p, d, size, own=(), what=""):
         s, m = NUT[size]
         wd, wt = WASHER[size]

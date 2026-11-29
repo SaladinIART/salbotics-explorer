@@ -43,7 +43,8 @@ def screws():
                           ("J05", B.Y_BOGIE + 2 * B.AT, (30, 150, 270), (B.X_BOG, B.Z_BOG))):
         for a in ang:
             r = math.radians(a)
-            add(nm, f"doubler screw {a} deg", (c[0] + 14 * math.cos(r), y, c[1] + 14 * math.sin(r)), (0, 1, 0))
+            rb = B.PIV["bolt_r"] if nm in ("J03", "J04") else 14.0   # D-039: the pivot hubs' bolt circle
+            add(nm, f"doubler screw {a} deg", (c[0] + rb * math.cos(r), y, c[1] + rb * math.sin(r)), (0, 1, 0))
     for c, y in (("R", B.Y_ROCK + 2 * B.AT), ("M", B.Y_BOGIE + 2 * B.AT), ("F", B.Y_BOGIE + 2 * B.AT)):
         for dx in (-B.HEAD_BOLT_DX, B.HEAD_BOLT_DX):
             for z in B.HEAD_ROWS(c):                          # CP-M3b: two rows

@@ -18,14 +18,14 @@ def test_bearing_seat_and_shafts():
     seat = by["Bearing OD in the arm seat"]
     assert seat["hole"].startswith("16H7") and seat["kind"] == "clearance" and seat["clear_max_um"] <= 30
     assert "f9" in by["Bearing bore on the shoulder bolt"]["shaft"]
-    assert "h6" in by["Bearing bore on the stub shaft"]["shaft"]
+    assert "tube" in by["Pivot bearing bore on the hollow shaft"]["shaft"]   # D-039
 
 
 def test_running_gaps_worst_case():
     running = [s for s in F["stacks"] if isinstance(s["worst_mm"], float)]
     assert len(running) >= 4 and all(s["worst_mm"] >= 0.2 for s in running)
-    knee = next(s for s in running if "0.8 mm knee gap" in s["gap"])
-    assert knee["nominal_mm"] == 0.8
+    knee = next(s for s in running if "3 mm knee gap" in s["gap"])   # D-039: the 6705 pivot, 3 mm spacer
+    assert knee["nominal_mm"] == 3.0
 
 
 def test_shoulder_bolts_in_the_cad():

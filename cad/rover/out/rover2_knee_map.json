@@ -21,7 +21,12 @@
 },
 "lower__rocker_shaft_L": {
 "stage": 1,
-"kind": "Rocker stub shaft",
+"kind": "Pivot tube (hollow shaft)",
+"joint": "lower"
+},
+"lower__pivot_grommet_L": {
+"stage": 1,
+"kind": "Pivot grommet",
 "joint": "lower"
 },
 "lower__diff_bracket": {
@@ -241,12 +246,12 @@
 },
 "lower__bearing_rocker_a": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "lower"
 },
 "lower__bearing_rocker_b": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "lower"
 },
 "lower__horn_ball": {
@@ -371,12 +376,12 @@
 },
 "lower__bearing_front_a": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "lower"
 },
 "lower__bearing_front_b": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "lower"
 },
 "lower__bogie_bolt": {
@@ -759,6 +764,16 @@
 "kind": "Knee actuator (L16)",
 "joint": "lower"
 },
+"lower__knee_home_sw": {
+"stage": 1,
+"kind": "Knee home reed switch",
+"joint": "lower"
+},
+"lower__knee_home_magnet": {
+"stage": 1,
+"kind": "Knee home magnet",
+"joint": "lower"
+},
 "lower__damper": {
 "stage": 1,
 "kind": "Oil damper",
@@ -791,7 +806,12 @@
 },
 "rest__rocker_shaft_L": {
 "stage": 1,
-"kind": "Rocker stub shaft",
+"kind": "Pivot tube (hollow shaft)",
+"joint": "rest"
+},
+"rest__pivot_grommet_L": {
+"stage": 1,
+"kind": "Pivot grommet",
 "joint": "rest"
 },
 "rest__diff_bracket": {
@@ -1011,12 +1031,12 @@
 },
 "rest__bearing_rocker_a": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "rest"
 },
 "rest__bearing_rocker_b": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "rest"
 },
 "rest__horn_ball": {
@@ -1141,12 +1161,12 @@
 },
 "rest__bearing_front_a": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "rest"
 },
 "rest__bearing_front_b": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "rest"
 },
 "rest__bogie_bolt": {
@@ -1529,6 +1549,16 @@
 "kind": "Knee actuator (L16)",
 "joint": "rest"
 },
+"rest__knee_home_sw": {
+"stage": 1,
+"kind": "Knee home reed switch",
+"joint": "rest"
+},
+"rest__knee_home_magnet": {
+"stage": 1,
+"kind": "Knee home magnet",
+"joint": "rest"
+},
 "rest__damper": {
 "stage": 1,
 "kind": "Oil damper",
@@ -1561,7 +1591,12 @@
 },
 "raise__rocker_shaft_L": {
 "stage": 1,
-"kind": "Rocker stub shaft",
+"kind": "Pivot tube (hollow shaft)",
+"joint": "raise"
+},
+"raise__pivot_grommet_L": {
+"stage": 1,
+"kind": "Pivot grommet",
 "joint": "raise"
 },
 "raise__diff_bracket": {
@@ -1781,12 +1816,12 @@
 },
 "raise__bearing_rocker_a": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "raise"
 },
 "raise__bearing_rocker_b": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "raise"
 },
 "raise__horn_ball": {
@@ -1911,12 +1946,12 @@
 },
 "raise__bearing_front_a": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "raise"
 },
 "raise__bearing_front_b": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Pivot bearing 6705ZZ",
 "joint": "raise"
 },
 "raise__bogie_bolt": {
@@ -2297,6 +2332,16 @@
 "raise__actuator_rod": {
 "stage": 1,
 "kind": "Knee actuator (L16)",
+"joint": "raise"
+},
+"raise__knee_home_sw": {
+"stage": 1,
+"kind": "Knee home reed switch",
+"joint": "raise"
+},
+"raise__knee_home_magnet": {
+"stage": 1,
+"kind": "Knee home magnet",
 "joint": "raise"
 },
 "raise__damper": {

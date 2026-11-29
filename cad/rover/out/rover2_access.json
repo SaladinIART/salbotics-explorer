@@ -109,8 +109,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 23.7,
-   "blocked_in_service_by": "bogie_L",
+   "clear_in_service_mm": 19.2,
+   "blocked_in_service_by": "fast_bogie_J07_L",
    "ok_in_service": false
   },
   {
@@ -121,8 +121,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 23.7,
-   "blocked_in_service_by": "bogie_L",
+   "clear_in_service_mm": 19.2,
+   "blocked_in_service_by": "fast_bogie_J07_L",
    "ok_in_service": false
   },
   {
@@ -163,7 +163,7 @@
   },
   {
    "joint": "J06",
-   "screw": "head R screw x-12",
+   "screw": "head R screw x-16 z178",
    "step": 6,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
@@ -175,7 +175,31 @@
   },
   {
    "joint": "J06",
-   "screw": "head R screw x+12",
+   "screw": "head R screw x-16 z202",
+   "step": 6,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J06",
+   "screw": "head R screw x+16 z178",
+   "step": 6,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J06",
+   "screw": "head R screw x+16 z202",
    "step": 6,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
@@ -187,7 +211,7 @@
   },
   {
    "joint": "J07",
-   "screw": "head M screw x-12",
+   "screw": "head M screw x-16 z174",
    "step": 9,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
@@ -199,7 +223,7 @@
   },
   {
    "joint": "J07",
-   "screw": "head M screw x+12",
+   "screw": "head M screw x-16 z198",
    "step": 9,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
@@ -211,26 +235,74 @@
   },
   {
    "joint": "J07",
-   "screw": "head F screw x-12",
+   "screw": "head M screw x+16 z174",
    "step": 9,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 52.6,
-   "blocked_in_service_by": "servo_plate_F_L",
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
    "ok_in_service": true
   },
   {
    "joint": "J07",
-   "screw": "head F screw x+12",
+   "screw": "head M screw x+16 z198",
    "step": 9,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 52.6,
-   "blocked_in_service_by": "servo_plate_F_L",
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x-16 z174",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 59.9,
+   "blocked_in_service_by": "standoffs_F_L",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x-16 z198",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x+16 z174",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 59.9,
+   "blocked_in_service_by": "standoffs_F_L",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x+16 z198",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
    "ok_in_service": true
   },
   {
@@ -241,7 +313,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -253,7 +325,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -265,7 +337,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -277,7 +349,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -289,7 +361,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 2.1,
+   "clear_in_service_mm": 3.8,
    "blocked_in_service_by": "hub_R_L",
    "ok_in_service": false
   },
@@ -301,7 +373,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -313,7 +385,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -325,7 +397,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -337,7 +409,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -349,7 +421,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -361,7 +433,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 2.1,
+   "clear_in_service_mm": 3.8,
    "blocked_in_service_by": "hub_M_L",
    "ok_in_service": false
   },
@@ -373,7 +445,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -385,7 +457,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -397,7 +469,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -409,7 +481,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -421,7 +493,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -433,7 +505,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 2.1,
+   "clear_in_service_mm": 3.8,
    "blocked_in_service_by": "hub_F_L",
    "ok_in_service": false
   },
@@ -445,7 +517,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -1052,6 +1124,15 @@
    "key_ok": true
   },
   {
+   "joint": "J02",
+   "what": "pivot tube clamp (pinch bolt across the block slit)",
+   "item": "ISO 4762 M3 x 30",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
    "joint": "J20",
    "what": "deck to tray lip",
    "item": "ISO 7380-1 M3 x 6",
@@ -1280,6 +1361,15 @@
    "joint": "J01",
    "what": "rocker block to wall",
    "item": "ISO 4762 M3 x 14",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J02",
+   "what": "pivot tube clamp (pinch bolt across the block slit)",
+   "item": "ISO 4762 M3 x 30",
    "step": 1,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -1868,8 +1958,74 @@
    "nut_driver_blocked_by": []
   },
   {
+   "joint": "J06",
+   "what": "corner head R to arm",
+   "item": "ISO 4762 M3 x 14",
+   "step": 6,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J06",
+   "what": "corner head R to arm",
+   "item": "ISO 4762 M3 x 14",
+   "step": 6,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
    "joint": "J07",
    "what": "corner head M to arm",
+   "item": "ISO 4762 M3 x 14",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J07",
+   "what": "corner head M to arm",
+   "item": "ISO 4762 M3 x 14",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J07",
+   "what": "corner head M to arm",
+   "item": "ISO 4762 M3 x 14",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J07",
+   "what": "corner head M to arm",
+   "item": "ISO 4762 M3 x 14",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J07",
+   "what": "corner head F to arm",
    "item": "ISO 4762 M3 x 14",
    "step": 9,
    "key_clear_mm": 60.0,
@@ -1880,7 +2036,7 @@
   },
   {
    "joint": "J07",
-   "what": "corner head M to arm",
+   "what": "corner head F to arm",
    "item": "ISO 4762 M3 x 14",
    "step": 9,
    "key_clear_mm": 60.0,
@@ -2066,8 +2222,8 @@
   {
    "joint": "J09",
    "what": "middle corner lock bolt (2 mm spacer)",
-   "item": "ISO 4762 M3 x 20",
-   "step": 10,
+   "item": "ISO 4762 M3 x 25",
+   "step": "bench",
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
    "key_ok": true,
@@ -2077,8 +2233,8 @@
   {
    "joint": "J09",
    "what": "middle corner lock bolt (2 mm spacer)",
-   "item": "ISO 4762 M3 x 20",
-   "step": 10,
+   "item": "ISO 4762 M3 x 25",
+   "step": "bench",
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
    "key_ok": true,
@@ -2196,7 +2352,7 @@
   {
    "joint": "J10",
    "what": "motor R to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2205,7 +2361,7 @@
   {
    "joint": "J10",
    "what": "motor R to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2214,7 +2370,7 @@
   {
    "joint": "J10",
    "what": "motor R to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2223,7 +2379,7 @@
   {
    "joint": "J10",
    "what": "motor R to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2232,7 +2388,7 @@
   {
    "joint": "J10",
    "what": "motor R to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2241,7 +2397,7 @@
   {
    "joint": "J10",
    "what": "motor R to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2250,7 +2406,7 @@
   {
    "joint": "J10",
    "what": "motor M to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2259,7 +2415,7 @@
   {
    "joint": "J10",
    "what": "motor M to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2268,7 +2424,7 @@
   {
    "joint": "J10",
    "what": "motor M to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2277,7 +2433,7 @@
   {
    "joint": "J10",
    "what": "motor M to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2286,7 +2442,7 @@
   {
    "joint": "J10",
    "what": "motor M to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2295,7 +2451,7 @@
   {
    "joint": "J10",
    "what": "motor M to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2304,7 +2460,7 @@
   {
    "joint": "J10",
    "what": "motor F to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2313,7 +2469,7 @@
   {
    "joint": "J10",
    "what": "motor F to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2322,7 +2478,7 @@
   {
    "joint": "J10",
    "what": "motor F to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2331,7 +2487,7 @@
   {
    "joint": "J10",
    "what": "motor F to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2340,7 +2496,7 @@
   {
    "joint": "J10",
    "what": "motor F to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2349,11 +2505,209 @@
   {
    "joint": "J10",
    "what": "motor F to knuckle",
-   "item": "ISO 7380-1 M3 x 6",
+   "item": "ISO 7380-1 M3 x 8",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
    "key_ok": true
+  },
+  {
+   "joint": "J16",
+   "what": "rocker tube joint",
+   "item": "ISO 7380-1 M4 x 35",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "rocker tube joint",
+   "item": "ISO 7380-1 M4 x 35",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "rocker tube joint",
+   "item": "ISO 7380-1 M4 x 35",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "rocker tube joint",
+   "item": "ISO 7380-1 M4 x 35",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "front_arm tube joint (countersunk)",
+   "item": "ISO 10642 M4 x 35",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "front_arm tube joint (countersunk)",
+   "item": "ISO 10642 M4 x 35",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "front_arm tube joint (countersunk)",
+   "item": "ISO 10642 M4 x 35",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "front_arm tube joint (countersunk)",
+   "item": "ISO 10642 M4 x 35",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "bogie_m tube joint",
+   "item": "ISO 7380-1 M4 x 40",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "bogie_m tube joint",
+   "item": "ISO 7380-1 M4 x 40",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "bogie_m tube joint",
+   "item": "ISO 7380-1 M4 x 40",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "bogie_m tube joint",
+   "item": "ISO 7380-1 M4 x 40",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "bogie_f tube joint",
+   "item": "ISO 7380-1 M4 x 40",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "bogie_f tube joint",
+   "item": "ISO 7380-1 M4 x 40",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "bogie_f tube joint",
+   "item": "ISO 7380-1 M4 x 40",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "bogie_f tube joint",
+   "item": "ISO 7380-1 M4 x 40",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "rear arm root doubler",
+   "item": "ISO 7380-1 M4 x 20",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J16",
+   "what": "rear arm root doubler",
+   "item": "ISO 7380-1 M4 x 20",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
   }
  ]
 }

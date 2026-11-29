@@ -40,13 +40,22 @@
    "use": "8 seats x 2 bearings: rear and front arms, bogies; 6 corner heads. With Loctite 641 (owner)."
   },
   {
-   "fit": "Bearing bore on the stub shaft",
-   "hole": "8 bearing bore (P0)",
-   "shaft": "8h6 silver steel",
-   "clear_min_um": -8,
-   "clear_max_um": 9,
+   "fit": "Pivot bearing OD in the arm hub",
+   "hole": "32H7 (bored)",
+   "shaft": "32 bearing OD (6705ZZ, P0)",
+   "clear_min_um": 0,
+   "clear_max_um": 36,
+   "kind": "clearance",
+   "use": "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 6705 has no flange, the compound and the inner-ring clamp hold it."
+  },
+  {
+   "fit": "Pivot bearing bore on the hollow shaft",
+   "hole": "25 bearing bore (P0)",
+   "shaft": "25 x 2 6061-T6 tube (Assumption: precision drawn, h9)",
+   "clear_min_um": -10,
+   "clear_max_um": 52,
    "kind": "transition",
-   "use": "Fixed shaft, the outer ring turns: a transition fit is right; the spacers clamp the inner rings."
+   "use": "D-039: fixed tube, the outer ring turns; the spacers clamp the inner rings, so the clearance does not let them creep. Measure the tube; Loctite 641 on the inner rings if it is loose."
   },
   {
    "fit": "Bearing bore on the shoulder bolt",
@@ -58,13 +67,13 @@
    "use": "Kingpins and bogie pivots: the nut clamps the inner rings, so the clearance does not let them creep."
   },
   {
-   "fit": "Stub shaft in the rocker block",
-   "hole": "8H7 (reamed with the rod in place)",
-   "shaft": "8h6",
+   "fit": "Hollow shaft in the rocker block",
+   "hole": "25H7 (bored with the bar in place)",
+   "shaft": "25 tube (h9)",
    "clear_min_um": 0,
-   "clear_max_um": 24,
+   "clear_max_um": 73,
    "kind": "clearance",
-   "use": "Slide fit, held by its nut inside the wall (CP-E4)."
+   "use": "D-039: slide fit, then the slit closes on it with the M3 pinch bolt."
   },
   {
    "fit": "Kingpin / bogie-pivot thread in its hole",
@@ -105,21 +114,21 @@
  ],
  "stacks": [
   {
-   "gap": "Rocker block to the rear arm's bearing flange",
-   "parts": "inner spacer 0.9; ring faces flush",
-   "nominal_mm": 0.9,
-   "worst_mm": 0.82,
+   "gap": "Rocker block to the rear arm (6705 outer ring and plate face)",
+   "parts": "inner spacer 2.0 on the tube; ring faces flush",
+   "nominal_mm": 2.0,
+   "worst_mm": 1.92,
    "ok": true,
-   "held_by": "the 0.9 inner spacer (ring to ring only)",
+   "held_by": "the 2.0 inner spacer (ring to ring only)",
    "fix": null
   },
   {
-   "gap": "Rear arm to front arm bearing flanges (the 0.8 mm knee gap)",
-   "parts": "inner spacer 0.8; two ring faces flush",
-   "nominal_mm": 0.8,
-   "worst_mm": 0.69,
+   "gap": "Rear arm to front arm at the pivot (the 3 mm knee gap)",
+   "parts": "inner spacer 3.0 on the tube; two ring faces flush",
+   "nominal_mm": 3.0,
+   "worst_mm": 2.89,
    "ok": true,
-   "held_by": "the 0.8 inner spacer",
+   "held_by": "the 3.0 inner spacer",
    "fix": null
   },
   {
@@ -169,9 +178,9 @@
   "thrust_washer_knuckle_to_head_doubler": 2.0,
   "knee_bearing_flange_gap": 0.8,
   "kingpin_nut_to_tyre": 5.23,
-  "knuckle_top_to_tyre": 5.0,
-  "motor_to_tyre": 3.0,
-  "middle_motor_inner_end_y": 137.9
+  "knuckle_top_to_tyre": 4.0,
+  "motor_to_tyre": 4.0,
+  "middle_motor_inner_end_y": 136.9
  },
  "checks": {
   "bearing_seat_is_slide_fit": true,

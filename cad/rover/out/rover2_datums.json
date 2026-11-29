@@ -59,23 +59,24 @@
     "tray"
    ],
    "class": "FIX-ROD",
-   "datum": "8 mm ground rod through both block bores across the body; then 2 dowels per block drilled 2.8 and reamed 3H7 through block, wall and doubler (pinned on assembly)",
+   "datum": "25 mm ground bar through both block bores across the body (D-039); then 2 dowels per block drilled 2.8 and reamed 3H7 through block, wall and doubler (pinned on assembly)",
    "why": "Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg.",
    "holes": "4 x M3 in 3.4 (block tapped M3); 2 dowels 3 x 12 at x -19 / +19, z 195 (left) or z 199 (right)",
-   "tool": "8 mm silver-steel rod 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"
+   "tool": "25 mm h6 ground bar 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"
   },
   {
    "id": "J02",
    "parts": [
     "rocker_shaft",
     "rocker_block",
-    "spacer_shaft"
+    "spacer_shaft",
+    "pivot_grommet"
    ],
    "class": "FIX-SEAT",
-   "datum": "8H7 bore reamed in the block (with the rod in place of the shaft), shaft h6, held by its nut",
-   "why": "The rocker axis is the shaft axis.",
-   "holes": "8H7 bore (CP-E5 sets the fit)",
-   "tool": "8H7 reamer, 13 mm spanner"
+   "datum": "25H7 bore bored in the block (with the bar in place of the tube), the 25 x 2 tube clamped by the slit and its M3 pinch bolt, the stack held by a DIN 471 circlip (D-039)",
+   "why": "The rocker axis is the tube axis; the cables run through the tube.",
+   "holes": "25H7 bore, 1 mm slit, M3 pinch",
+   "tool": "boring bar or a shop, 2.5 mm hex key, circlip pliers"
   },
   {
    "id": "J03",
@@ -86,10 +87,10 @@
     "rocker_doubler"
    ],
    "class": "FIX-SEAT",
-   "datum": "Arm and doubler clamped, the 16 mm seat reamed through both (16H7): the seat is the round datum; one dowel in a clocking slot sets the doubler's turn",
+   "datum": "Arm and doubler clamped, the 32 mm seat for the two 6705ZZ bored through both (32H7, D-039): the seat is the round datum; one dowel in a clocking slot sets the doubler's turn",
    "why": "The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side.",
-   "holes": "16H7 seat through both; 3 x M3 in 3.4; 1 dowel + slot",
-   "tool": "16H7 reamer (or a shop), 2.5 mm key"
+   "holes": "32H7 seat through both; 3 x M3 in 3.4 on r 22; 1 dowel + slot",
+   "tool": "boring (a shop), 2.5 mm key"
   },
   {
    "id": "J04",
@@ -102,8 +103,8 @@
    "class": "FIX-SEAT",
    "datum": "As J03: seat co-reamed through the front arm and its doubler, 1 clocking dowel",
    "why": "The knee turns on these bearings.",
-   "holes": "16H7 seat; 3 x M3 in 3.4; 1 dowel + slot",
-   "tool": "16H7 reamer, 2.5 mm key"
+   "holes": "32H7 seat; 3 x M3 in 3.4 on r 22; 1 dowel + slot",
+   "tool": "boring (a shop), 2.5 mm key"
   },
   {
    "id": "J05",
@@ -294,7 +295,9 @@
     "actuator_rod",
     "pin_knee_rear",
     "pin_knee_front",
-    "spacer_knee_rear"
+    "spacer_knee_rear",
+    "knee_home_sw",
+    "knee_home_magnet"
    ],
    "class": "PIN",
    "datum": "M4 pins through the actuator eyes (4.25, Supplier-published) and 4.2 holes in the arms",
@@ -530,6 +533,34 @@
    "tool": "5.5 mm nut driver, PH1"
   },
   {
+   "id": "J28",
+   "parts": [
+    "rocker_tube",
+    "rocker_tsp",
+    "rocker_sw_a",
+    "rocker_sw_b",
+    "rocker_root",
+    "front_arm_tube",
+    "front_arm_tsp",
+    "front_sw_a",
+    "front_sw_b",
+    "front_dbl_b",
+    "bogie_tube_m",
+    "bogie_tube_f",
+    "bogie_tsp_m",
+    "bogie_tsp_f",
+    "bogie_sw_ma",
+    "bogie_sw_mb",
+    "bogie_sw_fa",
+    "bogie_sw_fb"
+   ],
+   "class": "FIX-ROD",
+   "datum": "Box tube between two sandwich plates (D-035): the plates' laser holes set the tube; the M4 bolts clamp through crush spacers inside the tube",
+   "why": "The tube arms' length and angle set the corner positions.",
+   "holes": "4.5 clearance (laser plates, tube drilled through the plates)",
+   "tool": "3 mm key, 7 mm spanner"
+  },
+  {
    "id": "J27",
    "parts": [
     "bec",
@@ -555,15 +586,16 @@
  "steps": [
   {
    "step": 1,
-   "what": "Body: rocker blocks set by the rod, pinned, shafts in",
+   "what": "Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in",
    "parts": [
     "tray",
     "wall_doubler",
     "rocker_block",
     "rocker_shaft",
-    "spacer_shaft"
+    "spacer_shaft",
+    "pivot_grommet"
    ],
-   "tools": "8 mm rod, 2.8 drill, 3H7 and 8H7 reamers, 2.5 mm key, 13 mm spanner"
+   "tools": "25 mm ground bar, 2.8 drill, 3H7 reamer, 2.5 mm key"
   },
   {
    "step": 2,
@@ -629,9 +661,14 @@
     "horn_ball",
     "pin_knee_rear",
     "spacer_knee_rear",
-    "standoffs_R"
+    "standoffs_R",
+    "rocker_tube",
+    "rocker_tsp",
+    "rocker_sw_a",
+    "rocker_sw_b",
+    "rocker_root"
    ],
-   "tools": "16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
+   "tools": "32H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
   },
   {
    "step": 7,
@@ -658,9 +695,16 @@
     "actuator",
     "actuator_rod",
     "bogie_sleeve",
-    "bogie_nut"
+    "bogie_nut",
+    "knee_home_sw",
+    "knee_home_magnet",
+    "front_arm_tube",
+    "front_arm_tsp",
+    "front_sw_a",
+    "front_sw_b",
+    "front_dbl_b"
    ],
-   "tools": "16H7 and 6H7 reamers, 3 mm key, 7 and 10 mm spanners"
+   "tools": "32H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners"
   },
   {
    "step": 9,
@@ -682,7 +726,15 @@
     "damper",
     "damper_rod",
     "sensor_cap_bogie",
-    "standoffs_F"
+    "standoffs_F",
+    "bogie_tube_m",
+    "bogie_tube_f",
+    "bogie_tsp_m",
+    "bogie_tsp_f",
+    "bogie_sw_ma",
+    "bogie_sw_mb",
+    "bogie_sw_fa",
+    "bogie_sw_fb"
    ],
    "tools": "16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner"
   },
@@ -800,7 +852,7 @@
   ]
  ],
  "coverage": {
-  "parts": 105,
+  "parts": 126,
   "no_joint": [],
   "no_step": []
  },
@@ -913,8 +965,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 23.7,
-   "blocked_in_service_by": "bogie_L",
+   "clear_in_service_mm": 19.2,
+   "blocked_in_service_by": "fast_bogie_J07_L",
    "ok_in_service": false
   },
   {
@@ -925,8 +977,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 23.7,
-   "blocked_in_service_by": "bogie_L",
+   "clear_in_service_mm": 19.2,
+   "blocked_in_service_by": "fast_bogie_J07_L",
    "ok_in_service": false
   },
   {
@@ -967,7 +1019,7 @@
   },
   {
    "joint": "J06",
-   "screw": "head R screw x-12",
+   "screw": "head R screw x-16 z178",
    "step": 6,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
@@ -979,7 +1031,31 @@
   },
   {
    "joint": "J06",
-   "screw": "head R screw x+12",
+   "screw": "head R screw x-16 z202",
+   "step": 6,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J06",
+   "screw": "head R screw x+16 z178",
+   "step": 6,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J06",
+   "screw": "head R screw x+16 z202",
    "step": 6,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
@@ -991,7 +1067,7 @@
   },
   {
    "joint": "J07",
-   "screw": "head M screw x-12",
+   "screw": "head M screw x-16 z174",
    "step": 9,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
@@ -1003,7 +1079,7 @@
   },
   {
    "joint": "J07",
-   "screw": "head M screw x+12",
+   "screw": "head M screw x-16 z198",
    "step": 9,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
@@ -1015,26 +1091,74 @@
   },
   {
    "joint": "J07",
-   "screw": "head F screw x-12",
+   "screw": "head M screw x+16 z174",
    "step": 9,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 52.6,
-   "blocked_in_service_by": "servo_plate_F_L",
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
    "ok_in_service": true
   },
   {
    "joint": "J07",
-   "screw": "head F screw x+12",
+   "screw": "head M screw x+16 z198",
    "step": 9,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 52.6,
-   "blocked_in_service_by": "servo_plate_F_L",
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x-16 z174",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 59.9,
+   "blocked_in_service_by": "standoffs_F_L",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x-16 z198",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x+16 z174",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 59.9,
+   "blocked_in_service_by": "standoffs_F_L",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J07",
+   "screw": "head F screw x+16 z198",
+   "step": 9,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
    "ok_in_service": true
   },
   {
@@ -1045,7 +1169,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1057,7 +1181,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1069,7 +1193,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1081,7 +1205,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1093,7 +1217,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 2.1,
+   "clear_in_service_mm": 3.8,
    "blocked_in_service_by": "hub_R_L",
    "ok_in_service": false
   },
@@ -1105,7 +1229,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1117,7 +1241,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1129,7 +1253,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1141,7 +1265,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1153,7 +1277,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1165,7 +1289,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 2.1,
+   "clear_in_service_mm": 3.8,
    "blocked_in_service_by": "hub_M_L",
    "ok_in_service": false
   },
@@ -1177,7 +1301,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1189,7 +1313,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -1201,7 +1325,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -1213,7 +1337,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -1225,7 +1349,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -1237,7 +1361,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 2.1,
+   "clear_in_service_mm": 3.8,
    "blocked_in_service_by": "hub_F_L",
    "ok_in_service": false
   },
@@ -1249,7 +1373,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 4.7,
+   "clear_in_service_mm": 5.6,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
