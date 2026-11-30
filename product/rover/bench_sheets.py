@@ -41,7 +41,7 @@ def sheet_2a():
     load = CON["cases"]["flat"]["loads_n"][0]
     kl = CAD2["knee_lift"]
     d = CAD2["damper"]["length_range_mm"]
-    fx, h = 0.260, 0.242
+    fx, h = 0.260, CAD2["layout_mm"]["wheel_y"] / 1000
     spin_f = math.degrees(math.atan2(fx, h))
     spin_r = math.degrees(math.atan2(0.230, h))
     top = 75.0 / 6.0 * 7.2 * 0.85 / 60 * math.pi * 0.130

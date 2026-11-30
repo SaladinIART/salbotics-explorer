@@ -61,12 +61,12 @@
   },
   {
    "fit": "Pivot bearing OD in the arm hub",
-   "hole": "37H7 (bored)",
-   "shaft": "37 bearing OD (61805, P0)",
+   "hole": "42H7 (bored)",
+   "shaft": "42 bearing OD (61905, P0)",
    "clear_min_um": 0,
    "clear_max_um": 36,
    "kind": "clearance",
-   "use": "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 61805 has no flange, the compound and the inner-ring clamp hold it."
+   "use": "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 61905 has no flange, the compound and the inner-ring clamp hold it."
   },
   {
    "fit": "Pivot bearing bore on the hollow shaft",
@@ -153,7 +153,7 @@
   },
   {
    "gap": "Pivot inner-ring stack under the circlip (play)",
-   "parts": "spacers and four 61805 (each 0 .. -0.12) from the block to the circlip groove",
+   "parts": "spacers and four 61905 (each 0 .. -0.12) from the block to the circlip groove",
    "nominal_mm": 0.0,
    "worst_mm": [
     -0.15,
@@ -213,7 +213,7 @@
   "kingpin_nut_to_tyre": 5.23,
   "knuckle_top_to_tyre": 4.0,
   "motor_to_tyre": 4.0,
-  "middle_motor_inner_end_y": 136.9
+  "middle_motor_inner_end_y": 144.9
  },
  "checks": {
   "bearing_seat_is_slide_fit": true,

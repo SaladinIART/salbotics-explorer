@@ -23,15 +23,15 @@ DOC = ROOT / "product" / "rover" / "E6_FITS.md"
 ISO286 = {
     ("H7", 16): (0, 18), ("K7", 16): (-12, 6), ("H7", 8): (0, 15), ("H7", 6): (0, 12), ("H7", 3): (0, 10),
     ("H8", 12): (0, 27), ("h6", 8): (-9, 0), ("g6", 8): (-14, -5), ("f9", 8): (-49, -13), ("m6", 3): (2, 8),
-    ("h8", 4): (-18, 0), ("h9", 12): (-43, 0), ("H7", 37): (0, 25), ("H7", 25): (0, 21), ("h9", 25): (-52, 0),
+    ("h8", 4): (-18, 0), ("h9", 12): (-43, 0), ("H7", 42): (0, 25), ("H7", 25): (0, 21), ("h9", 25): (-52, 0),
 }
 # ISO 492 normal class (P0) rolling-bearing deviations, micrometres (Supplier-published)
 BRG_BORE = (-8, 0)            # 8 mm bore
 BRG_OD = (-8, 0)              # 16 mm outside diameter
 BRG_WIDTH = (-120, 0)         # 5 mm width
-PBRG_WIDTH = (-120, 0)        # 61805, 7 mm width (P0, 18 to 30 mm bore)
-PBRG_BORE = (-10, 0)          # D-039: 61805, 25 mm bore (P0)
-PBRG_OD = (-11, 0)            # 37 mm outside diameter (P0)
+PBRG_WIDTH = (-120, 0)        # 61905, 9 mm width (P0, 18 to 30 mm bore)
+PBRG_BORE = (-10, 0)          # D-039: 61905, 25 mm bore (P0)
+PBRG_OD = (-11, 0)            # 42 mm outside diameter (P0)
 TOL = {
     "sheet_4mm": (0.15, "Assumption: 4 mm 5052 sheet thickness +/-0.15 (EN 485-4 class; ask the supplier)"),
     "sheet_2mm": (0.10, "Assumption: 2 mm 5052 sheet thickness +/-0.10 (EN 485-4 class; ask the supplier)"),
@@ -62,8 +62,8 @@ def fits():
     F = []
     F.append(fit("Bearing OD in the arm seat", "16H7 (reamed)", "16 bearing OD (P0)", ISO286[("H7", 16)], BRG_OD,
                  "8 seats x 2 bearings: rear and front arms, bogies; 6 corner heads. With Loctite 641 (owner)."))
-    F.append(fit("Pivot bearing OD in the arm hub", "37H7 (bored)", "37 bearing OD (61805, P0)", ISO286[("H7", 37)],
-                 PBRG_OD, "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 61805 has "
+    F.append(fit("Pivot bearing OD in the arm hub", "42H7 (bored)", "42 bearing OD (61905, P0)", ISO286[("H7", 42)],
+                 PBRG_OD, "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 61905 has "
                           "no flange, the compound and the inner-ring clamp hold it."))
     F.append(fit("Pivot bearing bore on the hollow shaft", "25 bearing bore (P0)", "25 x 2 6061-T6 tube "
                  "(Assumption: precision drawn, h9)", PBRG_BORE, ISO286[("h9", 25)],
@@ -110,7 +110,7 @@ def stacks(I, piv):
     add("Rear hub to the front hub", f"inner spacer {piv['sp_hub']:g}; both hubs' rings bonded flush on this side",
         piv["hub_gap"], piv["hub_gap"] - T["spacer"] - 2 * T["flush"] - 2 * T["bond_flush"], "the hub spacer")
     slack = [0.0 - 3 * T["spacer"], 4 * pw + 3 * T["spacer"] + T["groove"]]
-    out.append({"gap": "Pivot inner-ring stack under the circlip (play)", "parts": "spacers and four 61805 (each 0 .. "
+    out.append({"gap": "Pivot inner-ring stack under the circlip (play)", "parts": "spacers and four 61905 (each 0 .. "
                 f"-{pw:g}) from the block to the circlip groove", "nominal_mm": 0.0,
                 "worst_mm": [round(v, 3) for v in slack], "ok": True, "held_by": "a DIN 988 25 x 35 shim under the "
                 "circlip, picked on assembly", "fix": "Fit the stack without a shim, measure the play under the "
@@ -150,7 +150,7 @@ def main():
     st = {r[0]: r[1:] for r in chk["layout_mm"]["pivot_stack_y"]}
     wall = st[next(k for k in st if k.startswith("tray wall"))]
     sp = sorted((v for k, v in st.items() if "spacer" in k and "circlip" not in k), key=lambda v: v[0])
-    rear, front = st["two 61805 bearings, rear hub"], st["two 61805 bearings, front hub"]
+    rear, front = st["two 61905 bearings, rear hub"], st["two 61905 bearings, front hub"]
     piv = {"sp_wall": sp[0][1] - sp[0][0], "sp_hub": sp[1][1] - sp[1][0], "wall_t": wall[1] - sp[0][0],
            "wall_gap": chk["static_gaps_mm"]["wall_to_rear_hub"],
            "hub_gap": chk["static_gaps_mm"]["rear_hub_to_front_hub"]}
@@ -178,9 +178,9 @@ def main():
          "## Owner decisions",
          "",
          "1. The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 12, bogie pivots 8 x 40, A2 by the magnet) and "
-         "8 mm ground silver-steel stub shafts (h6); the arm pivot moved to a 25 x 2 mm hollow shaft on 61805 "
+         "8 mm ground silver-steel stub shafts (h6); the arm pivot moved to a 25 x 2 mm hollow shaft on 61905 "
          "bearings (owner, D-039: the cables run through it).",
-         "2. Bearing seats 16H7, reamed (the arm pivot 37H7, bored), with a low-strength bearing-retaining compound "
+         "2. Bearing seats 16H7, reamed (the arm pivot 42H7, bored), with a low-strength bearing-retaining compound "
          "(Loctite 641).",
          "",
          "## Fits (Calculated from ISO 286 and ISO 492)",

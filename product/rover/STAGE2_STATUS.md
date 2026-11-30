@@ -15,7 +15,7 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-30 after the wider pi
 - **Two robots, one brain:** the ESP32-S3 carrier, the phone, the firmware and the FYP guide are shared (D-027).
 - **Budget:** reported, not gated, while the concepts are made to work. Cost is cut afterwards (D-029 note).
 - **Explorer 6 (rover 2A):**
-  - body: 2 mm aluminium (D-033, was 1.5 mm steel), a 484 mm track, steering lock +/-60 deg (D-028, D-029);
+  - body: 2 mm aluminium (D-033, was 1.5 mm steel), a 500 mm track, steering lock +/-60 deg (D-028, D-029, D-039);
   - 6 mm knuckles, stiffer heads and box tube arms (D-034, D-035); arms judged on keeping 3 mm of every running
     gap at 3 g (D-036); pockets cut from the 2D topology maps (CP-M4 to CP-M6);
   - no mass target: the 37D 70:1 motors kept (the 25D failed the 20 deg slope continuous-load rule), 3 mm heads, a

@@ -44,7 +44,7 @@ def test_reamed_holes_are_pilots_and_assembly_holes_left_out():
     assert 1.4 in head and 1.5 not in head                        # dowels: 2.8 pilot, reamed 3H7 as a pair
     kn = radii("knuckle")
     assert 2.75 in kn and 5.75 in kn                              # 6H7 kingpin hole at 5.5, 12H8 boss at 11.5
-    assert 12.0 in radii("rocker_block") and 18.0 in radii("rocker_ring_L")   # 25H7 and 37H7 bored from pilots (CP-P1b)
+    assert 12.0 in radii("rocker_block") and 20.5 in radii("rocker_ring_L")   # 25H7 and 42H7 bored from pilots (CP-P1b)
     assert 1.5 not in radii("tray") and 1.5 not in radii("wall_doubler")   # rocker-block dowels: drilled on assembly
     deck = radii("deck")
     assert 3.0 in deck                                            # M4 rivnut holes stay 6.0 (the body sheet is not reamed)

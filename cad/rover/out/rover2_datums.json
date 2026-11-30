@@ -84,12 +84,13 @@
     "bearing_rocker_a",
     "bearing_rocker_b",
     "rocker",
+    "rocker_doubler",
     "rocker_ring"
    ],
    "class": "FIX-SEAT",
-   "datum": "Arm and 10 mm hub ring doweled (2 round, reamed as a pair) and bolted, then the 37 mm seat for the two 61805 bored through both (37H7, laser 36, D-039 reopened): the seat is the datum",
+   "datum": "Arm, its doubler and the 10 mm hub ring doweled (2 round, reamed as a pair) and bolted, then the 42 mm seat for the two 61905 bored through all three (42H7, laser 41, D-039 reopened): the seat is the datum",
    "why": "The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side.",
-   "holes": "37H7 seat through both; 3 x M3 countersunk in the arm on r 24.25 (ring tapped M3); 2 dowels 3 x 12",
+   "holes": "42H7 seat through all three; 3 x M3 countersunk in the doubler on r 26.75 (ring tapped M3); 2 dowels 3 x 16",
    "tool": "boring (a shop), 3H7 reamer, 2 mm key"
   },
   {
@@ -102,9 +103,9 @@
     "bearing_front_b"
    ],
    "class": "FIX-SEAT",
-   "datum": "As J03: the 6 mm hub ring, the front arm and its doubler doweled, bolted and bored together",
+   "datum": "As J03: the 10 mm hub ring, the front arm and its doubler doweled, bolted and bored together",
    "why": "The knee turns on these bearings.",
-   "holes": "37H7 seat; 3 x M3 countersunk in the doubler on r 24.25 (ring tapped M3); 2 dowels 3 x 12",
+   "holes": "42H7 seat; 3 x M3 countersunk in the doubler on r 26.75 (ring tapped M3); 2 dowels 3 x 16",
    "tool": "boring (a shop), 3H7 reamer, 2 mm key"
   },
   {
@@ -671,7 +672,7 @@
     "rocker_sw_b",
     "rocker_root"
    ],
-   "tools": "37H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
+   "tools": "42H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
   },
   {
    "step": 7,
@@ -708,7 +709,7 @@
     "front_sw_b",
     "front_dbl_b"
    ],
-   "tools": "37H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners"
+   "tools": "42H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners"
   },
   {
    "step": 9,
@@ -1005,8 +1006,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 23.2,
-   "blocked_in_service_by": "fast_bogie_J07_L",
+   "clear_in_service_mm": 23.7,
+   "blocked_in_service_by": "bogie_L",
    "ok_in_service": false
   },
   {

@@ -168,11 +168,11 @@ def _h(x, y, z, d):
 PARTS = {
     "knuckle": {
         "objs": ["knuckle_R_L"], "mat": "5052-H32", "t": 6.0, "source": ("corner", "R", "knuckle"),
-        "support": {"holes": [_h(-240, 242, 144, 6.0), _h(-253, 242, 144, 3.2), _h(-227, 242, 144, 3.2)],
+        "support": {"holes": [_h(-240, 250, 144, 6.0), _h(-253, 250, 144, 3.2), _h(-227, 250, 144, 3.2)],
                     "mates": ["kingpin_R_L", "kingpin_nut_R_L", "spacer_kingpin_R_L"]},
         "joints": {
-            "motor boss": {"holes": [_h(-253.4, 210, 64.2, 3.4), _h(-253.4, 210, 79.8, 3.4), _h(-240, 210, 56.5, 3.4),
-                                     _h(-240, 210, 87.5, 3.4), _h(-226.6, 210, 64.2, 3.4), _h(-226.6, 210, 79.8, 3.4)]},
+            "motor boss": {"holes": [_h(-253.4, 218, 64.2, 3.4), _h(-253.4, 218, 79.8, 3.4), _h(-240, 218, 56.5, 3.4),
+                                     _h(-240, 218, 87.5, 3.4), _h(-226.6, 218, 64.2, 3.4), _h(-226.6, 218, 79.8, 3.4)]},
             # the motor face covers the whole drop plate: the 6 screws carry the load (no face patch, else no metal
             # would be left to judge)
             "servo torque into the kingpin": "support",
@@ -184,31 +184,31 @@ PARTS = {
                               _h(-224, 118, 202, 3.4), _h(-256, 118, 190, 3.0)],
                     "mates": ["rocker_L"]},
         "joints": {
-            "kingpin bearing seat": {"holes": [_h(-240, 242, 152, 16.0)],
+            "kingpin bearing seat": {"holes": [_h(-240, 250, 152, 16.0)],
                                      "mates": ["bearing_head_a_R_L", "bearing_head_b_R_L"]},
-            "servo reaction": {"holes": [_h(-258, 226, 152, 3.4), _h(-258, 258, 152, 3.4), _h(-222, 226, 152, 3.4),
-                                         _h(-222, 258, 152, 3.4)], "mates": ["standoffs_R_L"]},
+            "servo reaction": {"holes": [_h(-258, 234, 152, 3.4), _h(-258, 266, 152, 3.4), _h(-222, 234, 152, 3.4),
+                                         _h(-222, 266, 152, 3.4)], "mates": ["standoffs_R_L"]},
         },
     },
     "head_bogie": {
         "objs": ["head_F_L", "head_doubler_F_L"], "mat": "5052-H32", "t": 3.0, "source": ("corner", "F", "head"),
-        "support": {"holes": [_h(234, 161, 174, 3.4), _h(266, 161, 174, 3.4), _h(234, 161, 198, 3.4),
-                              _h(266, 161, 198, 3.4), _h(234, 161, 186, 3.0)],
+        "support": {"holes": [_h(234, 169, 174, 3.4), _h(266, 169, 174, 3.4), _h(234, 169, 198, 3.4),
+                              _h(266, 169, 198, 3.4), _h(234, 169, 186, 3.0)],
                     "mates": ["bogie_L"]},
         "joints": {
-            "kingpin bearing seat": {"holes": [_h(250, 242, 152, 16.0)],
+            "kingpin bearing seat": {"holes": [_h(250, 250, 152, 16.0)],
                                      "mates": ["bearing_head_a_F_L", "bearing_head_b_F_L"]},
-            "servo reaction": {"holes": [_h(232, 226, 152, 3.4), _h(232, 258, 152, 3.4), _h(268, 226, 152, 3.4),
-                                         _h(268, 258, 152, 3.4)], "mates": ["standoffs_F_L"]},
+            "servo reaction": {"holes": [_h(232, 234, 152, 3.4), _h(232, 266, 152, 3.4), _h(268, 234, 152, 3.4),
+                                         _h(268, 266, 152, 3.4)], "mates": ["standoffs_F_L"]},
         },
     },
     "servo_plate": {
         "objs": ["servo_plate_R_L"], "mat": "5052-H32", "t": 4.0, "source": ("corner", "R", "servo_plate"),
-        "support": {"holes": [_h(-258, 226, 178, 4.3), _h(-258, 258, 178, 4.3), _h(-222, 226, 178, 4.3),
-                              _h(-222, 258, 178, 4.3)], "mates": ["standoffs_R_L"]},
+        "support": {"holes": [_h(-258, 234, 178, 4.3), _h(-258, 266, 178, 4.3), _h(-222, 234, 178, 4.3),
+                              _h(-222, 266, 178, 4.3)], "mates": ["standoffs_R_L"]},
         "joints": {
-            "servo ear screws": {"holes": [_h(-254.4, 237, 178, 3.3), _h(-254.4, 247, 178, 3.3),
-                                           _h(-204.9, 237, 178, 3.3), _h(-204.9, 247, 178, 3.3)]},
+            "servo ear screws": {"holes": [_h(-254.4, 245, 178, 3.3), _h(-254.4, 255, 178, 3.3),
+                                           _h(-204.9, 245, 178, 3.3), _h(-204.9, 255, 178, 3.3)]},
         },
     },
     "rocker": {
@@ -217,7 +217,7 @@ PARTS = {
         "unbond": [("rocker_tube_L", 116.0, 1)],   # CP-M3c (D-035): 40 x 15 x 2 6061-T6 tube
         "tube": ["rocker_tube_L"], "defl": "clearance",
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "rocker"),
-        "support": {"holes": [_h(0, 109, 195, 37.0)], "mates": ["bearing_rocker_a_L", "bearing_rocker_b_L"]},
+        "support": {"holes": [_h(0, 111, 195, 42.0)], "mates": ["bearing_rocker_a_L", "bearing_rocker_b_L"]},
         "joints": {
             "head bolts": {"holes": [_h(-256, 114, 178, 3.4), _h(-224, 114, 178, 3.4), _h(-256, 114, 202, 3.4),
                                      _h(-224, 114, 202, 3.4), _h(-256, 114, 190, 3.0), _h(-224, 114, 190, 3.0)],
@@ -233,10 +233,10 @@ PARTS = {
         "tube": ["front_arm_tube_L"], "defl": "clearance",
         "unbond": [("front_arm_tube_L", 123.0, -1)],
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "front_arm"),
-        "support": {"holes": [_h(0, 124, 195, 37.0)]},
+        "support": {"holes": [_h(0, 130, 195, 42.0)]},
         "joints": {
-            "bogie pivot": {"holes": [_h(120, 125, 145, 6.0)], "mates": ["bogie_bolt_L", "bogie_sleeve_L", "bogie_nut_L"]},
-            "knee actuator pin": {"holes": [_h(-41.8, 125, 244.8, 4.2)], "mates": ["pin_knee_front_L"]},
+            "bogie pivot": {"holes": [_h(120, 133, 145, 6.0)], "mates": ["bogie_bolt_L", "bogie_sleeve_L", "bogie_nut_L"]},
+            "knee actuator pin": {"holes": [_h(-41.8, 133, 244.8, 4.2)], "mates": ["pin_knee_front_L"]},
         },
     },
     "bogie": {
@@ -246,13 +246,13 @@ PARTS = {
         "unbond": [("bogie_tube_m_L", 159.0, 1), ("bogie_tube_f_L", 159.0, 1)],
         "tube": ["bogie_tube_m_L", "bogie_tube_f_L"], "defl": "clearance",
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "bogie"),
-        "support": {"holes": [_h(120, 159, 145, 16.0)], "mates": ["bearing_bogie_a_L", "bearing_bogie_b_L"]},
+        "support": {"holes": [_h(120, 167, 145, 16.0)], "mates": ["bearing_bogie_a_L", "bearing_bogie_b_L"]},
         "joints": {
-            "corner M head bolts": {"holes": [_h(-26, 157, 174, 3.4), _h(6, 157, 174, 3.4), _h(-26, 157, 198, 3.4),
-                                              _h(6, 157, 198, 3.4), _h(-26, 157, 186, 3.0), _h(6, 157, 186, 3.0)],
+            "corner M head bolts": {"holes": [_h(-26, 165, 174, 3.4), _h(6, 165, 174, 3.4), _h(-26, 165, 198, 3.4),
+                                              _h(6, 165, 198, 3.4), _h(-26, 165, 186, 3.0), _h(6, 165, 186, 3.0)],
                                     "mates": ["head_M_L"]},
-            "corner F head bolts": {"holes": [_h(234, 157, 174, 3.4), _h(266, 157, 174, 3.4), _h(234, 157, 198, 3.4),
-                                              _h(266, 157, 198, 3.4), _h(234, 157, 186, 3.0), _h(266, 157, 186, 3.0)],
+            "corner F head bolts": {"holes": [_h(234, 165, 174, 3.4), _h(266, 165, 174, 3.4), _h(234, 165, 198, 3.4),
+                                              _h(266, 165, 198, 3.4), _h(234, 165, 186, 3.0), _h(266, 165, 186, 3.0)],
                                     "mates": ["head_F_L"]},
         },
     },
@@ -437,7 +437,7 @@ def cylinders(shape):
     out = []
     for f in shape.Faces:
         su = f.Surface
-        if not isinstance(su, Part.Cylinder) or su.Radius > 19:   # 37 mm bearing seats (CP-P2)
+        if not isinstance(su, Part.Cylinder) or (su.Radius > 19 and abs(su.Radius - 21.0) > 0.1):   # 42 mm pivot seats (CP-P1c)
             continue
         a = np.array([su.Axis.x, su.Axis.y, su.Axis.z])
         a /= np.linalg.norm(a)

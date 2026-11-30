@@ -32,11 +32,11 @@ def test_running_gaps_worst_case():
 
 def test_the_pivot_bearings_are_the_wider_pair():
     b = CAD["inputs"]["pivot_bearing"]["value"]
-    assert (b["d"], b["D"], b["B"]) == (25.0, 37.0, 7.0)
+    assert (b["d"], b["D"], b["B"]) == (25.0, 42.0, 9.0)
     st = {r[0]: r[1:] for r in CAD["layout_mm"]["pivot_stack_y"]}
-    assert st["two 61805 bearings, rear hub"] == [102.0, 116.0] and st["two 61805 bearings, front hub"] == [117.0, 131.0]
-    for flat in ("rocker_ring_L", "front_ring", "rocker_L", "front_arm_L", "front_doubler_L"):
-        assert 37.0 in CAD["flats"][flat]["reamed"], flat       # laser 36, bored 37H7 with its hub
+    assert st["two 61905 bearings, rear hub"] == [102.0, 120.0] and st["two 61905 bearings, front hub"] == [121.0, 139.0]
+    for flat in ("rocker_ring_L", "front_ring", "rocker_L", "front_arm_L", "front_doubler_L", "rocker_doubler_L"):
+        assert 42.0 in CAD["flats"][flat]["reamed"], flat       # laser 41, bored 42H7 with its hub
     assert CAD["flats"]["rocker_block"]["reamed"] == [25.0]
 
 

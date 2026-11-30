@@ -21,7 +21,7 @@ def test_cad_matches_the_cp_r1_layout():
     ax = lay["axles_x"]
     assert abs(ax["M"] - ax["R"] - g["rear_to_middle_mm"]) < 0.01
     assert abs(ax["F"] - ax["M"] - g["middle_to_front_mm"]) < 0.01
-    assert abs(2 * lay["wheel_y"] - g["track_mm"]) < 0.01 and g["track_mm"] == 484.0      # D-029
+    assert abs(2 * lay["wheel_y"] - g["track_mm"]) < 0.01 and g["track_mm"] == 500.0      # D-039
     assert lay["bogie_pivot"][2] == g["bogie_pivot_z_mm"] and lay["tray_floor_z"] == g["tray_floor_z_mm"]
     assert CAD["inputs"]["body_t_mm"]["value"] == 2.0                                     # D-033 (CP-M2): 2 mm 5052
 

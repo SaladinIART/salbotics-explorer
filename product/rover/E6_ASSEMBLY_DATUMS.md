@@ -32,8 +32,8 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 |---|---|---|---|---|
 | J01 | FIX-ROD | rocker_block, wall_doubler, tray | 25 mm ground bar through both block bores across the body (D-039); then 2 dowels per block drilled 2.8 and reamed 3H7 through block, wall and doubler (pinned on assembly) | Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg. |
 | J02 | FIX-SEAT | rocker_shaft, rocker_block, spacer_shaft, pivot_grommet | 25H7 bore (laser 24) bored in the block, inside the tray (D-039, reopened) (with the bar in place of the tube), the 25 x 2 tube clamped by the slit and its M3 pinch bolt, the stack held by a DIN 471 circlip (D-039) | The rocker axis is the tube axis; the cables run through the tube. |
-| J03 | FIX-SEAT | bearing_rocker_a, bearing_rocker_b, rocker, rocker_ring | Arm and 10 mm hub ring doweled (2 round, reamed as a pair) and bolted, then the 37 mm seat for the two 61805 bored through both (37H7, laser 36, D-039 reopened): the seat is the datum | The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side. |
-| J04 | FIX-SEAT | front_arm, front_doubler, front_ring, bearing_front_a ... | As J03: the 6 mm hub ring, the front arm and its doubler doweled, bolted and bored together | The knee turns on these bearings. |
+| J03 | FIX-SEAT | bearing_rocker_a, bearing_rocker_b, rocker, rocker_doubler ... | Arm, its doubler and the 10 mm hub ring doweled (2 round, reamed as a pair) and bolted, then the 42 mm seat for the two 61905 bored through all three (42H7, laser 41, D-039 reopened): the seat is the datum | The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side. |
+| J04 | FIX-SEAT | front_arm, front_doubler, front_ring, bearing_front_a ... | As J03: the 10 mm hub ring, the front arm and its doubler doweled, bolted and bored together | The knee turns on these bearings. |
 | J05 | FIX-SEAT | bogie, bogie_doubler, bearing_bogie_a, bearing_bogie_b ... | Seat co-reamed through bogie and doubler (1 clocking dowel); the bogie bolt's shank in an 8H7 hole in the front arm: an ISO 7379 8 x 40 shoulder bolt (CP-E5), its M6 thread in a 6H7 hole, an 8.1 x 10 sleeve from the arm to the inner ring, nut inside with threadlocker | Keeps the middle and front wheels parallel to the rear one. |
 | J06 | FIX-DOWEL | head_R, rocker | Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair | Puts the rear kingpin where the steering geometry expects it. |
 | J07 | FIX-DOWEL | head_M, head_F, bogie | As J06, on the bogie | Middle and front kingpin positions. |
@@ -97,9 +97,9 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 | 3 | Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors) | 5.5 mm nut driver, PH2 |
 | 4 | Motor drivers on the walls, switches in the rear wall | 5.5 mm nut driver, PH1 |
 | 5 | Deck, differential bracket, hatch posts | 2.5 mm key, 5.5 mm spanner |
-| 6 | Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig | 37H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner |
+| 6 | Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig | 42H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner |
 | 7 | Balance bar and links, set level | 5.5 mm spanner, gauge block, 1.5 mm key |
-| 8 | Front arms, knee actuators, bogie pivot bolt and sleeve | 37H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners |
+| 8 | Front arms, knee actuators, bogie pivot bolt and sleeve | 42H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners |
 | 9 | Bogies, their heads (jig-reamed), dampers, bogie angle sensor | 16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner |
 | 10 | Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin | 6H7 and 12H8 reamers, printed jig, 2.5 mm key, 4 mm key, 10 mm spanner |
 | 11 | Hubs | 1.5 mm key |
@@ -124,7 +124,7 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J03 | hub ring screw 340 deg | 6 | 60.0 | - | 0.6 | front_ring_L |
 | J04 | hub ring screw 60 deg | 8 | 60.0 | - | 60.0 | - |
 | J04 | hub ring screw 180 deg | 8 | 60.0 | - | 23.2 | fast_bogie_J07_L |
-| J04 | hub ring screw 300 deg | 8 | 60.0 | - | 23.2 | fast_bogie_J07_L |
+| J04 | hub ring screw 300 deg | 8 | 60.0 | - | 23.7 | bogie_L |
 | J05 | doubler screw 30 deg | 9 | 60.0 | - | 0.2 | sensor_cap_bogie_L |
 | J05 | doubler screw 150 deg | 9 | 60.0 | - | 0.0 | sensor_cap_bogie_L |
 | J05 | doubler screw 270 deg | 9 | 60.0 | - | 60.0 | - |
@@ -212,6 +212,7 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 |---|---|
 | J01 | rocker_ring |
 | J03 | front_ring |
+| J04 | bogie |
 | J04 | fast_bogie_J07 |
 | J05 | sensor_cap_bogie |
 | J10 | hub_F |

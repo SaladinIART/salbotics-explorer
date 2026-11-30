@@ -261,22 +261,22 @@
 },
 "bearing_rocker_a_L": {
 "stage": 3,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": null
 },
 "bearing_rocker_a_Rt": {
 "stage": 3,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": null
 },
 "bearing_rocker_b_L": {
 "stage": 3,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": null
 },
 "bearing_rocker_b_Rt": {
 "stage": 3,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": null
 },
 "horn_ball_L": {
@@ -531,22 +531,22 @@
 },
 "bearing_front_a_L": {
 "stage": 4,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": null
 },
 "bearing_front_a_Rt": {
 "stage": 4,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": null
 },
 "bearing_front_b_L": {
 "stage": 4,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": null
 },
 "bearing_front_b_Rt": {
 "stage": 4,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": null
 },
 "bogie_bolt_L": {

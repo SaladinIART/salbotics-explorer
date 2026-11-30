@@ -8,7 +8,7 @@
 // rest of the brain reads. PLC view: an adapter block between the old axis interface and a new drive rack.
 //
 // Geometry (CAD, cad/rover/out/rover2_checks.json; frame x forward, y left, from the middle axle's centre):
-// corners at x +0.260 (front) and -0.230 m (rear), wheels at y +/-0.242 m (track 484 mm, D-029), 130 mm wheels.
+// corners at x +0.260 (front) and -0.230 m (rear), wheels at y +/-0.250 m (track 500 mm, D-039), 130 mm wheels.
 // The middle wheels do not steer, so every turn is about a point on the middle-axle line.
 // Owner (CP-R9): moving, a turn tighter than the corners' +/-60 deg lock allows is clamped to the tightest arc; a
 // turn with no forward speed is a spin on the spot (corners at about 46 deg).
@@ -28,7 +28,7 @@ constexpr int kWheels6 = link::kWheels6;          // order: RL, ML, FL, RR, MR, 
 constexpr int kServos = link::kServos;            // order: FL, FR, RL, RR
 constexpr float kFrontX = 0.260f;                 // Calculated (CP-R7 CAD): front axle ahead of the middle axle
 constexpr float kRearX = -0.230f;                 // Calculated (CP-R7 CAD)
-constexpr float kHalfTrack = 0.242f;              // Owner (D-029): 484 mm track
+constexpr float kHalfTrack = 0.250f;              // Owner (D-039): 500 mm track
 constexpr float kWheelD = 0.130f;                 // Calculated (CP-R1): 130 mm crawler wheels
 constexpr float kLockRad = 60.0f * (float)M_PI / 180.0f;    // Owner (D-028)
 constexpr float kSpinBelowMps = 0.005f;           // Design: slower than this, a turn command is a spin on the spot

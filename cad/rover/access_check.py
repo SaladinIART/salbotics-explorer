@@ -39,7 +39,7 @@ def screws():
     for sy in (1, -1):                                        # CP-P1b: the pinch bolt, from inside the tray
         add("J02", f"pinch bolt {'L' if sy > 0 else 'R'}", (-B.BLOCK["x"] / 2 - 3.5, sy * (B.Y_BLOCK + B.BLOCK["y"] / 2),
                                                            B.Z_ROCK + B.PIV["pinch_z"]), (-1, 0, 0))
-    for nm, y, hub in (("J03", B.Y_ROCK + B.AT, "rocker"), ("J04", B.Y_FRONT + 2 * B.AT, "front")):
+    for nm, y, hub in (("J03", B.Y_ROCK + 2 * B.AT, "rocker"), ("J04", B.Y_FRONT + 2 * B.AT, "front")):
         for (x, z, _d), a in zip(B.ring_holes(hub, 0.0), B.RING_ANG[hub]):
             add(nm, f"hub ring screw {a} deg", (x, y, z), (0, 1, 0))
     for a in (30, 150, 270):

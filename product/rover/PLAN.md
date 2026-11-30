@@ -2788,8 +2788,19 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - 0 clashes, moving gaps at least 3 mm (`rover2_check`, `rover2_contact`, `fits.py`); loads rerun; mass reported.
 - Recommended model: opus-5-5 medium
 - Token estimate: 170k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-11-30)
+- Model used: opus-5-5 low
+- Result (Calculated): 0 clashes of 315 poses, every build check passes, moving gaps at least 4.0 mm (2.0 wall to hub and
+  1.0 hub to hub as designed), track 500, width 550 over the tyres (560 over everything drawn), 65 mm hubs, 10.259 kg (+307 g). Pivot bearings pass every full-rule
+  case: rear 1.81, front 1.63 worst (rule 1.5). Tube 47.1 / 120 MPa, block screws 713 / 1130 N. Clamp rocking now 37.0 N.m
+  (CP-P1d). The rear arm plate did not move, so the rear head is 8 mm longer (old FEA margin 2.38; rerun in CP-P2).
+  Firmware half track 0.250 m (host tests not run: no C++ compiler on this PC).
+  - Found: the 4 mm knee pins stick out as cantilevers and were never summed: 274.5 N design, rear 19 mm from the tube
+    wall (11 before this CP) about 830 MPa, front 15 mm about 655 MPa (hand sums; an 8 mm stepped body cuts it about 8 times).
+  - Found: the kingpin's side kick grows with the mass (6.89 N.m now); 608 with a 1 mm spacer is at about 1.55 and falls
+    to about 1.46 at an estimated 10.9 kg: CP-P1f needs a wider seat or the 6000.
+  - Not yet regenerated (CP-P2 run 3): quote pack, order list, manual, bench sheets, status page, harness drop rating,
+    pictures: 10 of 532 tests fail, all of them comparing those with the CAD.
 
 ### CP-P1d: Full-height clamp post
 - Goal: one 20 mm post a side clamps the tube and ties wall, floor and lip together.

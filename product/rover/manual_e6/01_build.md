@@ -39,7 +39,7 @@ vice or a bearing press for the 16 mm bearings.
 
 | | Value | Where it comes from |
 |---|---|---|
-| Wheels | 130 mm, 484 mm track | Calculated (sizing) and Design |
+| Wheels | 130 mm, 500 mm track | Calculated (sizing) and Design |
 | Steering | 4 corners, +/-60° | Design |
 | Tightest arc | 0.39 m from the turn centre to the middle axle | Calculated (the 60° lock) |
 | Turn on the spot | corners at about 47° (front) and 44° (rear) | Calculated |

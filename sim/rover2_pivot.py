@@ -37,14 +37,14 @@ def _stack(word):
 
 BRG = P["pivot_bearing"]
 Y_BLK = _stack("clamp block")
-HUB_Y = {"rocker": sum(_stack("rear hub ring")[:1] + _stack("rear arm")[1:]) / 2,
-         "front_arm": sum(_stack("61805 bearings, front")) / 2,
+HUB_Y = {"rocker": sum(_stack("61905 bearings, rear")) / 2,
+         "front_arm": sum(_stack("61905 bearings, front")) / 2,
          "bogie": LD.Y_BOGIE + LD.AT}                          # the 8 mm bogie hub (plate + doubler)
 
 RULE = {
     "bearing_margin_min": (1.5, "Owner (CP-P2, 2026-11-30): static margin at least 1.5 in every case"),
     "side_factor": LD.RULE["side_factor"],
-    "pivot_c0_n": (BRG["c0_n"], "Supplier-published: 61805 distributor listings (check the maker's sheet)"),
+    "pivot_c0_n": (BRG["c0_n"], "Supplier-published: 61905 distributor listings (check the maker's sheet)"),
     "pivot_play_mm": (0.02, "Assumption: radial play of a CN thin-section 25 mm bearing, 5-20 um; the worst taken"),
     "bogie_c0_n": (590.0, "Supplier-published: F688ZZ listings 590-712 N, the lowest taken"),
     "bogie_spacing_mm": (5.2, "Design (CAD): F688ZZ pair centres in the bogie hub"),

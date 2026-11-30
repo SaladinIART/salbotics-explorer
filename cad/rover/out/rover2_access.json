@@ -145,8 +145,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 23.2,
-   "blocked_in_service_by": "fast_bogie_J07_L",
+   "clear_in_service_mm": 23.7,
+   "blocked_in_service_by": "bogie_L",
    "ok_in_service": false
   },
   {
@@ -1880,8 +1880,8 @@
   },
   {
    "joint": "J03",
-   "what": "rear hub ring to arm (countersunk)",
-   "item": "ISO 10642 M3 x 10",
+   "what": "rear doubler and arm to hub ring (countersunk)",
+   "item": "ISO 10642 M3 x 14",
    "step": 6,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -1889,8 +1889,8 @@
   },
   {
    "joint": "J03",
-   "what": "rear hub ring to arm (countersunk)",
-   "item": "ISO 10642 M3 x 10",
+   "what": "rear doubler and arm to hub ring (countersunk)",
+   "item": "ISO 10642 M3 x 14",
    "step": 6,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -1898,8 +1898,8 @@
   },
   {
    "joint": "J03",
-   "what": "rear hub ring to arm (countersunk)",
-   "item": "ISO 10642 M3 x 10",
+   "what": "rear doubler and arm to hub ring (countersunk)",
+   "item": "ISO 10642 M3 x 14",
    "step": 6,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -1908,7 +1908,7 @@
   {
    "joint": "J04",
    "what": "front doubler and arm to hub ring (countersunk)",
-   "item": "ISO 10642 M3 x 12",
+   "item": "ISO 10642 M3 x 14",
    "step": 8,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -1917,7 +1917,7 @@
   {
    "joint": "J04",
    "what": "front doubler and arm to hub ring (countersunk)",
-   "item": "ISO 10642 M3 x 12",
+   "item": "ISO 10642 M3 x 14",
    "step": 8,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -1926,7 +1926,7 @@
   {
    "joint": "J04",
    "what": "front doubler and arm to hub ring (countersunk)",
-   "item": "ISO 10642 M3 x 12",
+   "item": "ISO 10642 M3 x 14",
    "step": 8,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,

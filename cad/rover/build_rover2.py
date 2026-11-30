@@ -59,7 +59,7 @@ IN = {
     "bogie_pivot_z_mm": (GEO["bogie_pivot_z_mm"], "Calculated (CP-R1 layout)"),
     "tray_floor_z_mm": (GEO["tray_floor_z_mm"], "Calculated (CP-R1 layout)"),
     "rocker_pivot_above_floor_mm": (CA["pivot_above_floor_mm"], "Design (CP-R1 / CP-R2)"),
-    "track_mm": (SA["track_mm"], "Owner (D-029): 484 mm (D-028 had 474)"),
+    "track_mm": (SA["track_mm"], "Owner (D-039, full rule 2026-11-30): 500 mm (484 in D-029)"),
     "body_len_frac": (SA["body_len_frac"], "Design (CP-R1): body 75 % of the axle length, centred"),
     "body_w_mm": (SA["body_width_mm"], "Design (CP-R1)"),
     "body_h_mm": (SA["body_height_mm"], "Design (CP-R1)"),
@@ -105,14 +105,14 @@ IN = {
     "bearing": ({"d": 8.0, "D": 16.0, "B": 5.0, "fl_D": 18.0, "fl_t": 1.1, "mass_g": 4.0},
                 "Supplier-published: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (the standard catalogue "
                 "size); mass Assumption"),
-    "pivot_bearing": ({"d": 25.0, "D": 37.0, "B": 7.0, "ir_od": 28.5, "or_id": 33.5, "mass_g": 22.0, "c0_n": 2600.0},
-                      "Supplier-published: 61805 thin-section ball bearing 25 x 37 x 7, about 22 g, static rating about "
-                      "2.6 kN (distributor listings; check the maker's sheet); Assumption: ring lands (inner ring OD "
-                      "28.5, outer ring ID 33.5): measure. Owner (D-039, reopened 2026-11-30): two a hub on the 25 mm "
-                      "hollow shaft, centres 7 mm apart"),
-    "pivot_gaps": ({"wall": 2.0, "hub": 1.0, "clip": 1.0, "rear_ring": 10.0, "front_ring": 6.0},
+    "pivot_bearing": ({"d": 25.0, "D": 42.0, "B": 9.0, "ir_od": 30.5, "or_id": 37.0, "mass_g": 45.0, "c0_n": 4300.0},
+                      "Supplier-published: 61905 ball bearing 25 x 42 x 9, static rating 4.3 to 4.6 kN (distributor "
+                      "listings, the lowest taken; check the maker's sheet); Assumption: 45 g, ring lands (inner ring OD "
+                      "30.5, outer ring ID 37): measure. Owner (D-039, full rule 2026-11-30): two a hub on the 25 mm "
+                      "hollow shaft, centres 9 mm apart"),
+    "pivot_gaps": ({"wall": 2.0, "hub": 1.0, "clip": 1.0, "rear_ring": 10.0, "front_ring": 10.0},
                    "Owner (D-039, reopened 2026-11-30): wall to rear hub 2 mm, hub to hub 1 mm, set by the inner-ring "
-                   "spacers; hubs from the 10 mm and 6 mm plates; Design: 1 mm spacer under the circlip"),
+                   "spacers; hubs 18 mm (10 mm ring, arm, 4 mm doubler; full rule 2026-11-30); Design: 1 mm spacer under the circlip"),
     "pivot_shaft": ({"od": 25.0, "wall": 2.0, "circlip_d2": 23.9, "circlip_s": 1.2, "circlip_od": 32.0},
                     "Design (D-039): 25 x 2 mm 6061-T6 tube (21 mm bore for the cables), clamped in the body block, "
                     "both arms turn on it; Supplier-published: DIN 471 25 x 1.2 circlip, groove 23.9; Assumption: the "
@@ -198,7 +198,7 @@ ST, AT = P["body_t_mm"], P["alu_t_mm"]                       # ST: the body shee
 DKT = P["deck_t_mm"]                                          # CP-M11: the 1.5 mm deck
 RW, WW = P["wheel_d_mm"] / 2, P["wheel_w_mm"]
 MOT, SRV, BRG = P["motor"], P["servo"], P["bearing"]
-PBRG, PSH = P["pivot_bearing"], P["pivot_shaft"]              # D-039: the arm pivot (61805 on a 25 x 2 tube)
+PBRG, PSH = P["pivot_bearing"], P["pivot_shaft"]              # D-039: the arm pivot (61905 on a 25 x 2 tube)
 STEEL, ALU = P["steel_density"] / 1000.0, P["alu_density"] / 1000.0           # g/mm3
 M3, M8 = 3.2, 8.0
 M3_TAP = 2.5                                                  # CP-E5b: tapped M3 holes drawn at the tap drill
@@ -230,27 +230,26 @@ PG = P["pivot_gaps"]
 Y_BLOCK = HW_B - 2 * ST - BLOCK["y"]                          # its inner face (86): against the wall doubler
 Y_RHUB = HW_B + PG["wall"]                                    # rear hub's inner face (102)
 Y_ROCK = Y_RHUB + PG["rear_ring"]                             # rear arm plate inner face (112)
-Y_FHUB = Y_ROCK + AT + PG["hub"]                              # front hub's inner face (117)
-Y_FRONT = Y_FHUB + PG["front_ring"]                           # front arm plate inner face (123)
+Y_FHUB = Y_ROCK + 2 * AT + PG["hub"]                          # front hub's inner face (121)
+Y_FRONT = Y_FHUB + PG["front_ring"]                           # front arm plate inner face (131)
 ACT, DMP = P["actuator"], P["damper"]
 BAND_W = max(DMP["body_d"], ACT["w_y"])                       # CP-E1: the L16 housing is 18 thick (the damper 16)
-Y_BAND0 = Y_FRONT + 2 * AT + 2.0                              # actuator and damper band (131 .. 149)
-Y_BAND_C = Y_BAND0 + BAND_W / 2                               # band centre (140)
-Y_BOGIE = Y_BAND0 + BAND_W + 4.0                              # bogie plate inner face (153)
+Y_BAND0 = Y_FRONT + 2 * AT + 2.0                              # actuator and damper band (141 .. 159)
+Y_BAND_C = Y_BAND0 + BAND_W / 2                               # band centre (150)
+Y_BOGIE = Y_BAND0 + BAND_W + 4.0                              # bogie plate inner face (163)
 HUB_R = 20.0                                                  # hub and arm half width (Design: 40 mm deep arms)
 DOUBLER_D = 40.0                                              # 4 mm doubler discs at the bearing hubs (Design)
-PIV = {"hub_r": 30.0, "bolt_r": 24.25, "ring_od": 28.0, "slit": 1.0, "pinch_z": -19.0, "grommet_t": 1.0,
-       "grommet_d": 18.0, "tube_in": 1.0, "dbl_cut_r": 33.5}  # D-039 (Design): pivot hubs 60 mm (37 mm seat, M3 on
-                                                              # r 24.25: hole 4.05 from the seat and from the edge),
+PIV = {"hub_r": 32.5, "bolt_r": 26.75, "ring_od": 28.0, "slit": 1.0, "pinch_z": -19.0, "grommet_t": 1.0,
+       "grommet_d": 18.0, "tube_in": 1.0}                     # D-039 (Design): pivot hubs 65 mm (42 mm seat, M3 on
+                                                              # r 26.75: hole 4.05 from the seat and from the edge),
                                                               # inner-ring spacers 25.1 / 28, block slit and pinch
                                                               # bolt 19 below the axis, rubber grommets at both bore
                                                               # ends (18 mm hole), tube 1 mm past the block's inner
-                                                              # face; the rear arm's outboard doubler cut to r 33.5
-                                                              # (3.5 mm round the front hub's ring)
+                                                              # face
 RING_ANG = {"rocker": (200, 270, 340), "front": (60, 180, 300)}   # the hubs' M3 bolts
 Y_TUBE0 = Y_BLOCK - PIV["tube_in"]                            # D-039: tube inner end (85)
 Y_CLIP = Y_FRONT + 2 * AT + PG["clip"]                             # circlip face: 1 mm spacer on the outer inner ring
-PIVOT_SPACERS = [(Y_BLOCK + BLOCK["y"], Y_RHUB), (Y_ROCK + AT, Y_FHUB), (Y_FRONT + 2 * AT, Y_CLIP)]   # inner-ring
+PIVOT_SPACERS = [(Y_BLOCK + BLOCK["y"], Y_RHUB), (Y_ROCK + 2 * AT, Y_FHUB), (Y_FRONT + 2 * AT, Y_CLIP)]   # inner-ring
                                                               # spacers (y from, to): block, hub to hub, circlip
 Y_TUBE1 = Y_CLIP + PSH["circlip_s"] + 1.3                     # tube outer end
 HORN_TOP = Z_TOP + ST + 25.0                                  # rocker horn tip, above the deck (CP-M11: kept, so the
@@ -377,7 +376,7 @@ for _k, _c in (("m", "M"), ("f", "F")):
                     "bolts": [(40.0, -10.0), (40.0, 10.0)], "head_y": Y_BOGIE, "extra": ()},
                    {"name": f"bogie_sw_{_k}b", "s": (66.0, 86.0), "w": (-20.0, 20.0),
                     "bolts": [(76.0, -10.0), (76.0, 10.0)], "head_y": Y_BOGIE, "extra": ()}]}
-ROCKER_ROOT = {"s": (25.0, 98.0), "cut_r": 30.5, "hw": 24.0, "bolts": [(46.0, -12.0), (56.0, -12.0)]}   # inboard root doubler
+ROCKER_ROOT = {"s": (25.0, 98.0), "cut_r": 33.0, "hw": 24.0, "bolts": [(46.0, -12.0), (56.0, -12.0)]}   # inboard root doubler
 ROCKER_DBL_EXT = 62.5                                         # the outboard doubler runs out to s 62.5 (tube at 64.5)
 FRONT_DBL_EXT = 66.0                                          # the front arm's outboard doubler runs out to s 66
 # CP-M3c run 2: outboard doubler under the bogie-end joint's nuts (the plate bent round that joint's bolts)
@@ -577,7 +576,7 @@ def ring_holes(hub, d):
 
 
 def ring_local(name, hub, t):
-    """D-039 (reopened): a pivot hub ring from t mm plate: 60 mm disc, 37 mm seat (bored with its arm), tapped M3."""
+    """D-039 (reopened): a pivot hub ring from t mm plate: 65 mm disc, 42 mm seat (bored with its arm), tapped M3."""
     holes = [(0.0, Z_ROCK, PBRG["D"])] + ring_holes(hub, M3_TAP)
     return flat_plate(name, holes2d(cyl((0.0, Z_ROCK, 0), (0, 0, 1), PIV["hub_r"], t), holes, t), t, "alu", 2, holes)
 
@@ -636,14 +635,11 @@ def bogie_local():
 
 
 def doubler_local(name, cx, cz, angles, qty, lug=None, ext=None, pivot=False):
-    """pivot (D-039): the front arm's doubler: 60 mm disc, 37 mm seat for the 61805, bolts on r 24.25. Named
-    rocker_doubler (reopened 2026-11-30): only its extension, cut away round the pivot."""
+    """pivot (D-039): a pivot hub's doubler: 65 mm disc, 42 mm seat for the 61905, bolts on r 26.75."""
     rd, seat, rb = (PIV["hub_r"], PBRG["D"], PIV["bolt_r"]) if pivot else (DOUBLER_D / 2, BRG["D"], 14.0)
     s = cyl((cx, cz, 0), (0, 0, 1), rd, AT)
     holes = [(cx, cz, seat)] + [(cx + rb * math.cos(math.radians(a)), cz + rb * math.sin(math.radians(a)), M3)
                                 for a in angles]
-    if name == "rocker_doubler":
-        holes = []
     if ext:                                                   # CP-M3c: the doubler runs out along the arm
         key, s1, hw = ext
         ta = TUBE_ARMS[key]
@@ -651,8 +647,6 @@ def doubler_local(name, cx, cz, angles, qty, lug=None, ext=None, pivot=False):
         holes += tube_bolt_holes(name)
         if key == "front_arm":                                # the damper's top pin runs through the extension
             holes.append((PA_PT[0], PA_PT[1], M4))
-    if name == "rocker_doubler":                              # the front hub's ring turns inside it
-        s = s.cut(cyl((cx, cz, -1), (0, 0, 1), PIV["dbl_cut_r"], AT + 2)).removeSplitter()
     if lug:                                                   # the damper pin goes through bogie and doubler
         s = s.fuse(bar2d((cx, cz), lug, 9.0, AT)).removeSplitter()
         holes.append((lug[0], lug[1], M4))
@@ -929,7 +923,7 @@ def bearings(c, axis, face0, span):
 
 
 def pivot_bearings(y0):
-    """D-039 (reopened): two 61805 (no flange, no shoulder) face to face in the 14 mm hub from y0, outer rings flush
+    """D-039 (reopened): two 61905 (no flange, no shoulder) face to face in the 18 mm hub from y0, outer rings flush
     with the hub's faces (retaining compound), inner rings clamped by the spacers on the tube."""
     def ring(a):
         return cyl((0, a, Z_ROCK), (0, 1, 0), PBRG["D"] / 2, PBRG["B"]).cut(
@@ -1177,8 +1171,8 @@ def make_kit():
     # D-039 (reopened): the hub rings, countersunk from the hub's outer face, tapped in the ring (flush: the tip stays
     # inside the ring, the other hub turns 1 mm away)
     for grp, j, y_out, stack, ring_t, own, clr, what in (
-            ("rocker", "J03", Y_ROCK + AT, AT, PG["rear_ring"], ("rocker", "rocker_ring"), ("rocker",),
-             "rear hub ring to arm (countersunk)"),
+            ("rocker", "J03", Y_ROCK + 2 * AT, 2 * AT, PG["rear_ring"], ("rocker", "rocker_doubler", "rocker_ring"),
+             ("rocker", "rocker_doubler"), "rear doubler and arm to hub ring (countersunk)"),
             ("front", "J04", Y_FRONT + 2 * AT, 2 * AT, PG["front_ring"], ("front_arm", "front_doubler", "front_ring"),
              ("front_arm", "front_doubler"), "front doubler and arm to hub ring (countersunk)")):
         for x, z, _d in ring_holes(grp, 0.0):
@@ -1294,7 +1288,7 @@ def left_side():
     middle corner, front corner head), knuckles R and F. Knee and damper parts are made per pose."""
     rocker = {"rocker": to_xz(rocker_local(), Y_ROCK, AT)}
     d = doubler_local("rocker_doubler", 0.0, Z_ROCK, (200, 270, 340), 2, ext=("rocker", ROCKER_DBL_EXT, ROCKER_ROOT["hw"]),
-                      pivot=True)                             # only its extension (cut round the pivot)
+                      pivot=True)
     rocker["rocker_doubler"] = to_xz(d, Y_ROCK + AT, AT)
     rocker["rocker_ring"] = to_xz(ring_local("rocker_ring", "rocker", PG["rear_ring"]), Y_RHUB, PG["rear_ring"])
     rocker["bearing_rocker_a"], rocker["bearing_rocker_b"] = pivot_bearings(Y_RHUB)
@@ -1726,7 +1720,7 @@ def knee_lift(total_g):
 def static_gaps(kn_r, bogie, rocker, front, body):
     return {"thrust_washer_knuckle_to_head_doubler": round(Z_HD_DBL - Z_KN_TOP - KT, 2),
             "wall_to_rear_hub": gap(rocker["rocker_ring"], body["tray"]),      # measured on the solids (CP-P1b)
-            "rear_hub_to_front_hub": gap(rocker["rocker"], front["front_ring"]),
+            "rear_hub_to_front_hub": gap(rocker["rocker_doubler"], front["front_ring"]),
             "kingpin_nut_to_tyre": gap(kn_r["kingpin_nut_R"], kn_r["wheel_R"]),
             "knuckle_top_to_tyre": gap(kn_r["knuckle_R"], kn_r["wheel_R"]),
             "motor_to_tyre": gap(kn_r["motor_R"], kn_r["wheel_R"]),
@@ -2092,11 +2086,11 @@ DOWELS = [
     ("J01", ("rocker_block", "tray", "wall_doubler"), None,
      ([(-19.0, Z_ROCK), (19.0, Z_ROCK)], [(-19.0, Z_ROCK + 4.0), (19.0, Z_ROCK + 4.0)]), Y_BLOCK, BLOCK["y"] + 2 * ST,
      +1, None),
-    # D-039 (reopened): two round dowels through each hub, reamed and fitted before the 37H7 seat is bored through the
+    # D-039 (reopened): two round dowels through each hub, reamed and fitted before the 42H7 seat is bored through the
     # stack; the dowels stay 1 mm under both faces
-    ("J03", ("rocker", "rocker_ring"), None,
+    ("J03", ("rocker", "rocker_doubler", "rocker_ring"), None,
      ([_r((0.0, Z_ROCK), a, PIV["bolt_r"]) for a in (30, 150)], [_r((0.0, Z_ROCK), a, PIV["bolt_r"]) for a in (50, 130)]),
-     Y_ROCK + AT - 1.0, PG["rear_ring"] + AT - 2.0, -1, None),
+     Y_ROCK + 2 * AT - 1.0, PG["rear_ring"] + 2 * AT - 2.0, -1, None),
     ("J04", ("front_arm", "front_doubler", "front_ring"), None,
      ([_r((0.0, Z_ROCK), a, PIV["bolt_r"]) for a in (0, 120)], [_r((0.0, Z_ROCK), a, PIV["bolt_r"]) for a in (0, 240)]),
      Y_FRONT + 2 * AT - 1.0, PG["front_ring"] + 2 * AT - 2.0, -1, None),
@@ -2193,7 +2187,7 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
 ]
 KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler", "rocker_block": "Rocker bearing block",
         "rocker_shaft": "Pivot tube (hollow shaft)", "pivot_grommet": "Pivot grommet",
-        "bearing_rocker": "Pivot bearing 61805", "bearing_front": "Pivot bearing 61805", "rocker_ring": "Rear arm hub ring", "front_ring": "Front arm hub ring", "drive_board": "Drive board",
+        "bearing_rocker": "Pivot bearing 61905", "bearing_front": "Pivot bearing 61905", "rocker_ring": "Rear arm hub ring", "front_ring": "Front arm hub ring", "drive_board": "Drive board",
         "elec_shelf": "Electronics shelf", "standoffs_drive": "Standoffs", "standoffs_shelf": "Standoffs",
         "standoffs_brain": "Standoffs", "standoffs_mdd3a": "Standoffs", "mdd3a": "Motor driver (MDD3A)",
         "bec": "6 V servo supply (BEC)", "switch_motor": "Motor switch", "switch_control": "Control switch",
@@ -2312,10 +2306,11 @@ def main():
                           ["hollow pivot shaft (25 x 2, the cables inside)", Y_TUBE0, Y_TUBE1],
                           ["6 mm spacer, block to rear bearings", *PIVOT_SPACERS[0]],
                           ["rear hub ring (10 mm)", Y_RHUB, Y_ROCK], ["rear arm (4 mm)", Y_ROCK, Y_ROCK + AT],
-                          ["two 61805 bearings, rear hub", Y_RHUB, Y_ROCK + AT],
-                          ["1 mm spacer", *PIVOT_SPACERS[1]], ["front hub ring (6 mm)", Y_FHUB, Y_FRONT],
+                          ["rear arm doubler", Y_ROCK + AT, Y_ROCK + 2 * AT],
+                          ["two 61905 bearings, rear hub", Y_RHUB, Y_ROCK + 2 * AT],
+                          ["1 mm spacer", *PIVOT_SPACERS[1]], ["front hub ring (10 mm)", Y_FHUB, Y_FRONT],
                           ["front arm (4 mm)", Y_FRONT, Y_FRONT + AT], ["front arm doubler", Y_FRONT + AT, Y_FRONT + 2 * AT],
-                          ["two 61805 bearings, front hub", Y_FHUB, Y_FRONT + 2 * AT],
+                          ["two 61905 bearings, front hub", Y_FHUB, Y_FRONT + 2 * AT],
                           ["1 mm spacer and circlip", Y_FRONT + 2 * AT, Y_CLIP + PSH["circlip_s"]],
                           ["actuator / damper band", Y_BAND0, Y_BAND0 + BAND_W],
                           ["bogie (4 mm)", Y_BOGIE, Y_BOGIE + AT], ["bogie doubler", Y_BOGIE + AT, Y_BOGIE + 2 * AT],

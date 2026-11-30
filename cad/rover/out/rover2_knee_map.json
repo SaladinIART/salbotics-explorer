@@ -251,12 +251,12 @@
 },
 "lower__bearing_rocker_a": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "lower"
 },
 "lower__bearing_rocker_b": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "lower"
 },
 "lower__horn_ball": {
@@ -386,12 +386,12 @@
 },
 "lower__bearing_front_a": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "lower"
 },
 "lower__bearing_front_b": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "lower"
 },
 "lower__bogie_bolt": {
@@ -1046,12 +1046,12 @@
 },
 "rest__bearing_rocker_a": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "rest"
 },
 "rest__bearing_rocker_b": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "rest"
 },
 "rest__horn_ball": {
@@ -1181,12 +1181,12 @@
 },
 "rest__bearing_front_a": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "rest"
 },
 "rest__bearing_front_b": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "rest"
 },
 "rest__bogie_bolt": {
@@ -1841,12 +1841,12 @@
 },
 "raise__bearing_rocker_a": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "raise"
 },
 "raise__bearing_rocker_b": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "raise"
 },
 "raise__horn_ball": {
@@ -1976,12 +1976,12 @@
 },
 "raise__bearing_front_a": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "raise"
 },
 "raise__bearing_front_b": {
 "stage": 1,
-"kind": "Pivot bearing 61805",
+"kind": "Pivot bearing 61905",
 "joint": "raise"
 },
 "raise__bogie_bolt": {

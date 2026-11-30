@@ -19,7 +19,7 @@ import Part
 V = App.Vector
 
 # finished size -> laser pilot (Design, CP-E3 / E5a: reamed after cutting)
-REAM = {16.0: 15.5, 8.0: 7.5, 7.98: 7.5, 6.0: 5.5, 3.0: 2.8, 12.0: 11.5, 37.0: 36.0, 25.0: 24.0}   # CP-P1b: the pivot seats and the clamp bore are bored after
+REAM = {16.0: 15.5, 8.0: 7.5, 7.98: 7.5, 6.0: 5.5, 3.0: 2.8, 12.0: 11.5, 42.0: 41.0, 25.0: 24.0}   # CP-P1b: the pivot seats and the clamp bore are bored after
 
 
 def _line_edges(shape, axis, at, keep=None):

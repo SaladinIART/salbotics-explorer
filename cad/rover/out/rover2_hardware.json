@@ -26,27 +26,27 @@
   },
   {
    "item": "ISO 10642 M3 x 10",
-   "qty": 12,
+   "qty": 6,
    "of_which_a2": 6,
    "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 3.4
+   "total_rm": 2.2
   },
   {
    "item": "ISO 10642 M3 x 12",
-   "qty": 14,
+   "qty": 8,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 3.2
+   "total_rm": 2.0
   },
   {
    "item": "ISO 10642 M3 x 14",
-   "qty": 24,
+   "qty": 36,
    "of_which_a2": 0,
-   "spares": 3,
+   "spares": 4,
    "unit_rm": 0.2,
-   "total_rm": 5.4
+   "total_rm": 8.0
   },
   {
    "item": "ISO 10642 M4 x 35",
@@ -241,20 +241,20 @@
    "total_rm": 1.2
   },
   {
-   "item": "ISO 8734 3 x 12 m6",
-   "qty": 8,
-   "of_which_a2": 0,
-   "spares": 2,
-   "unit_rm": 0.6,
-   "total_rm": 6.0
-  },
-  {
    "item": "ISO 8734 3 x 14 m6",
    "qty": 4,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.6,
    "total_rm": 3.6
+  },
+  {
+   "item": "ISO 8734 3 x 16 m6",
+   "qty": 8,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.6,
+   "total_rm": 6.0
   },
   {
    "item": "ISO 8734 3 x 8 m6",
@@ -441,7 +441,7 @@
    "total_rm": 40.0
   }
  ],
- "total_rm": 442.23,
+ "total_rm": 442.43,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
  "pieces_drawn": 578,
  "a2_pieces": 14,

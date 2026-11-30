@@ -16,7 +16,7 @@ void tearDown() {}
 static float degf(float r) { return r * 180.0f / (float)M_PI; }
 
 void test_tightest_arc_from_the_lock() {
-  TEST_ASSERT_FLOAT_WITHIN(0.002f, 0.392f, min_radius());          // 0.242 + 0.260 / tan 60
+  TEST_ASSERT_FLOAT_WITHIN(0.002f, 0.400f, min_radius());          // 0.250 + 0.260 / tan 60
 }
 
 void test_straight_ahead() {
