@@ -65,3 +65,20 @@ def test_results_say_what_passes_and_fails():
     for g, w in SAVED["tube_and_clamp"].items():
         assert w["tube_ok"] and w["screw_ok"], g              # the tube and the four screws hold in every case
     assert all("source" in v for v in SAVED["rules"].values())
+
+
+def test_post_clamps_the_tube_and_pins_hold():
+    # CP-P1d: the rocking margin the owner set (1) in every group, under the full rule
+    for g, w in SAVED["tube_and_clamp"].items():
+        assert w["clamp_ok"] and w["rocking_margin"] >= 1.0, g
+    assert len(SAVED["pins"]) == 8 and all(p["ok"] for p in SAVED["pins"].values())
+
+
+def test_post_screws_hold_the_moment():
+    # the group's y forces must give back the moments and the push
+    sc = V.post_screws(37.0, 0.0, 0.0)
+    pts = np.array(V.POST["wall_pts"] + V.POST["floor_pts"] + V.POST["lip_pts"], float)
+    a = np.c_[np.ones(len(pts)), pts]
+    f = a @ np.linalg.solve(a.T @ a, [0.0, 0.0, -37000.0])
+    assert np.isclose(-(f @ pts[:, 1]), 37000.0) and np.isclose(f.sum(), 0) and np.isclose(f @ pts[:, 0], 0)
+    assert np.isclose(max(sc.values()), abs(f).max())

@@ -58,6 +58,9 @@ def build(E, floor_top, deck_under, wall_y, rear_wall_x):
     s = E["shelf"]
     z_s = floor_top + s["standoff"]
     sh = _box(s["x"][0], -s["hy"], z_s, s["x"][1] - s["x"][0], 2 * s["hy"], s["t"])
+    nx, ny = s["notch"]                                       # CP-P1d: room for the cables out of the pivot tubes
+    sh = sh.cut([_box(s["x"][0] - 1, ny if sy > 0 else -s["hy"] - 1, z_s - 1, nx - s["x"][0] + 1, s["hy"] + 1 - ny, s["t"] + 2)
+                 for sy in (-1, 1)])
     leg = [(x, sy * s["leg_y"]) for x in s["leg_x"] for sy in (-1, 1)]
     c = E["carrier"]
     ch = holes_xy(c["x"], 0.0, *c["holes"])

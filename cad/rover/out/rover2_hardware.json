@@ -26,11 +26,11 @@
   },
   {
    "item": "ISO 10642 M3 x 10",
-   "qty": 6,
+   "qty": 10,
    "of_which_a2": 6,
    "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 2.2
+   "total_rm": 3.0
   },
   {
    "item": "ISO 10642 M3 x 12",
@@ -47,6 +47,14 @@
    "spares": 4,
    "unit_rm": 0.2,
    "total_rm": 8.0
+  },
+  {
+   "item": "ISO 10642 M3 x 6",
+   "qty": 4,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.2
   },
   {
    "item": "ISO 10642 M4 x 35",
@@ -73,6 +81,14 @@
    "total_rm": 1.0
   },
   {
+   "item": "ISO 4032 M8",
+   "qty": 2,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.5,
+   "total_rm": 2.0
+  },
+  {
    "item": "ISO 4035 M6",
    "qty": 6,
    "of_which_a2": 0,
@@ -97,20 +113,20 @@
    "total_rm": 1.2
   },
   {
-   "item": "ISO 4762 M3 x 30",
-   "qty": 2,
-   "of_which_a2": 0,
-   "spares": 2,
-   "unit_rm": 0.2,
-   "total_rm": 0.8
-  },
-  {
    "item": "ISO 4762 M4 x 25",
    "qty": 1,
    "of_which_a2": 1,
    "spares": 2,
    "unit_rm": 0.3,
    "total_rm": 1.05
+  },
+  {
+   "item": "ISO 4762 M4 x 40",
+   "qty": 4,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.3,
+   "total_rm": 1.8
   },
   {
    "item": "ISO 4762 M4 x 8",
@@ -122,27 +138,35 @@
   },
   {
    "item": "ISO 6799 e-clip 3.2",
-   "qty": 16,
+   "qty": 12,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 3.6
+   "total_rm": 2.8
+  },
+  {
+   "item": "ISO 6799 e-clip 6",
+   "qty": 2,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 0.8
   },
   {
    "item": "ISO 7089 3 washer",
-   "qty": 98,
+   "qty": 96,
    "of_which_a2": 0,
    "spares": 10,
    "unit_rm": 0.05,
-   "total_rm": 5.4
+   "total_rm": 5.3
   },
   {
    "item": "ISO 7089 4 washer",
-   "qty": 82,
+   "qty": 86,
    "of_which_a2": 2,
    "spares": 9,
    "unit_rm": 0.05,
-   "total_rm": 4.6
+   "total_rm": 4.8
   },
   {
    "item": "ISO 7089 6 washer",
@@ -151,6 +175,14 @@
    "spares": 2,
    "unit_rm": 0.05,
    "total_rm": 0.4
+  },
+  {
+   "item": "ISO 7089 8 washer",
+   "qty": 2,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.05,
+   "total_rm": 0.2
   },
   {
    "item": "ISO 7379 8 x 12",
@@ -241,20 +273,20 @@
    "total_rm": 1.2
   },
   {
-   "item": "ISO 8734 3 x 14 m6",
-   "qty": 4,
-   "of_which_a2": 0,
-   "spares": 2,
-   "unit_rm": 0.6,
-   "total_rm": 3.6
-  },
-  {
    "item": "ISO 8734 3 x 16 m6",
    "qty": 8,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.6,
    "total_rm": 6.0
+  },
+  {
+   "item": "ISO 8734 3 x 20 m6",
+   "qty": 4,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.6,
+   "total_rm": 3.6
   },
   {
    "item": "ISO 8734 3 x 8 m6",
@@ -441,9 +473,9 @@
    "total_rm": 40.0
   }
  ],
- "total_rm": 442.43,
+ "total_rm": 447.73,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
- "pieces_drawn": 578,
+ "pieces_drawn": 592,
  "a2_pieces": 14,
  "lengths_ok": true,
  "clashes": []

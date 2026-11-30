@@ -2,9 +2,9 @@
 
 Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4). Do not edit by hand.
 
-Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 578 pieces per robot, 14 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
+Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 592 pieces per robot, 14 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
-Hardware total about RM 442.43 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
+Hardware total about RM 447.73 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
 
 ## Bought list (drawn parts)
 
@@ -13,22 +13,26 @@ Hardware total about RM 442.43 with 10 % spares (Assumption: local hardware-shop
 | DIN 471 25 x 1.2 | 2 | 0 | 2 | 0.8 | 3.2 |
 | ISO 10511 M3 | 36 | 0 | 4 | 0.1 | 4.0 |
 | ISO 10511 M4 | 29 | 1 | 3 | 0.15 | 4.88 |
-| ISO 10642 M3 x 10 | 6 | 6 | 2 | 0.2 | 2.2 |
+| ISO 10642 M3 x 10 | 10 | 6 | 2 | 0.2 | 3.0 |
 | ISO 10642 M3 x 12 | 8 | 0 | 2 | 0.2 | 2.0 |
 | ISO 10642 M3 x 14 | 36 | 0 | 4 | 0.2 | 8.0 |
+| ISO 10642 M3 x 6 | 4 | 0 | 2 | 0.2 | 1.2 |
 | ISO 10642 M4 x 35 | 8 | 0 | 2 | 0.3 | 3.0 |
 | ISO 4032 M4 | 8 | 0 | 2 | 0.15 | 1.5 |
 | ISO 4032 M6 | 2 | 2 | 2 | 0.2 | 1.0 |
+| ISO 4032 M8 | 2 | 0 | 2 | 0.5 | 2.0 |
 | ISO 4035 M6 | 6 | 0 | 2 | 0.2 | 1.6 |
 | ISO 4762 M3 x 14 | 24 | 0 | 3 | 0.2 | 5.4 |
 | ISO 4762 M3 x 25 | 4 | 0 | 2 | 0.2 | 1.2 |
-| ISO 4762 M3 x 30 | 2 | 0 | 2 | 0.2 | 0.8 |
 | ISO 4762 M4 x 25 | 1 | 1 | 2 | 0.3 | 1.05 |
+| ISO 4762 M4 x 40 | 4 | 0 | 2 | 0.3 | 1.8 |
 | ISO 4762 M4 x 8 | 16 | 0 | 2 | 0.3 | 5.4 |
-| ISO 6799 e-clip 3.2 | 16 | 0 | 2 | 0.2 | 3.6 |
-| ISO 7089 3 washer | 98 | 0 | 10 | 0.05 | 5.4 |
-| ISO 7089 4 washer | 82 | 2 | 9 | 0.05 | 4.6 |
+| ISO 6799 e-clip 3.2 | 12 | 0 | 2 | 0.2 | 2.8 |
+| ISO 6799 e-clip 6 | 2 | 0 | 2 | 0.2 | 0.8 |
+| ISO 7089 3 washer | 96 | 0 | 10 | 0.05 | 5.3 |
+| ISO 7089 4 washer | 86 | 2 | 9 | 0.05 | 4.8 |
 | ISO 7089 6 washer | 6 | 0 | 2 | 0.05 | 0.4 |
+| ISO 7089 8 washer | 2 | 0 | 2 | 0.05 | 0.2 |
 | ISO 7379 8 x 12 | 6 | 0 | 2 | 8.0 | 64.0 |
 | ISO 7379 8 x 40 | 2 | 2 | 2 | 8.0 | 40.0 |
 | ISO 7380-1 M3 x 10 | 16 | 0 | 2 | 0.2 | 3.6 |
@@ -40,8 +44,8 @@ Hardware total about RM 442.43 with 10 % spares (Assumption: local hardware-shop
 | ISO 7380-1 M4 x 35 | 8 | 0 | 2 | 0.3 | 3.0 |
 | ISO 7380-1 M4 x 40 | 16 | 0 | 2 | 0.3 | 5.4 |
 | ISO 7380-1 M4 x 8 | 2 | 0 | 2 | 0.3 | 1.2 |
-| ISO 8734 3 x 14 m6 | 4 | 0 | 2 | 0.6 | 3.6 |
 | ISO 8734 3 x 16 m6 | 8 | 0 | 2 | 0.6 | 6.0 |
+| ISO 8734 3 x 20 m6 | 4 | 0 | 2 | 0.6 | 3.6 |
 | ISO 8734 3 x 8 m6 | 14 | 0 | 2 | 0.6 | 9.6 |
 
 ## Not drawn, but in the kit
@@ -75,10 +79,12 @@ Hardware total about RM 442.43 with 10 % spares (Assumption: local hardware-shop
 
 | Joint | What | Item | Qty | Stack mm | End | Engagement mm |
 |---|---|---|---|---|---|---|
-| J01 | dowel (round) | ISO 8734 3 x 14 m6 | 4 | 14.0 | dowel | - |
+| J01 | dowel (round) | ISO 8734 3 x 20 m6 | 4 | 24.0 | dowel | - |
+| J01 | post to floor (countersunk from below) | ISO 10642 M3 x 6 | 4 | 2.0 | alu | 4.0 |
+| J01 | post to lip (countersunk, under the deck) | ISO 10642 M3 x 10 | 4 | 2.0 | alu | 8.0 |
 | J01 | rocker block to wall (countersunk from outside) | ISO 10642 M3 x 12 | 8 | 4.0 | alu | 8.0 |
 | J02 | pivot tube circlip over the front arm's spacer | DIN 471 25 x 1.2 | 2 | None | clip | - |
-| J02 | pivot tube clamp (pinch bolt across the block slit) | ISO 4762 M3 x 30 | 2 | 24.5 | alu | 5.0 |
+| J02 | pivot tube clamp (pinch bolt across the post's slit) | ISO 4762 M4 x 40 | 4 | 25.5 | alu | 13.7 |
 | J03 | dowel (round) | ISO 8734 3 x 16 m6 | 4 | 16.0 | dowel | - |
 | J03 | rear doubler and arm to hub ring (countersunk) | ISO 10642 M3 x 14 | 6 | 8.0 | alu | 6.0 |
 | J04 | dowel (round) | ISO 8734 3 x 16 m6 | 4 | 16.0 | dowel | - |
@@ -107,7 +113,9 @@ Hardware total about RM 442.43 with 10 % spares (Assumption: local hardware-shop
 | J13 | servo R ear (servo plate tapped M4) | ISO 4762 M4 x 8 | 8 | 2.5 | alu | 4.7 |
 | J13 | servo plate F to standoff | ISO 7380-1 M3 x 10 | 8 | 4.0 | standoff | 5.5 |
 | J13 | servo plate R to standoff | ISO 7380-1 M3 x 10 | 8 | 4.0 | standoff | 5.5 |
-| J14 | pin e-clip | ISO 6799 e-clip 3.2 | 8 | None | clip | - |
+| J14 | front knee pin nut (M8) | ISO 4032 M8 | 2 | None | nut | - |
+| J14 | pin e-clip | ISO 6799 e-clip 3.2 | 4 | None | clip | - |
+| J14 | rear knee pin e-clip, inside | ISO 6799 e-clip 6 | 2 | None | clip | - |
 | J15 | pin e-clip | ISO 6799 e-clip 3.2 | 8 | None | clip | - |
 | J16 | balance-bar pivot bolt | ISO 4762 M4 x 25 | 1 | 12.5 | nyloc | - |
 | J16 | bogie_f tube joint | ISO 7380-1 M4 x 40 | 8 | 28.0 | nyloc | - |

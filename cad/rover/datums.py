@@ -87,14 +87,15 @@ JOINTS = [
      "datum": "25 mm ground bar through both block bores across the body (D-039); then 2 dowels per block drilled 2.8 and "
               "reamed 3H7 through block, wall and doubler (pinned on assembly)",
      "why": "Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg.",
-     "holes": "4 x M3 countersunk from outside (wall and doubler 3.4, block tapped M3) at x +/-19, z 183 and 212; "
-              "2 dowels 3 x 14 at x -19 / +19, z 195 (left) or z 199 (right)",
+     "holes": "4 x M3 countersunk from outside (wall and doubler 3.4, post tapped M3) at x 19, z 183, 212 and 228, and x -14, "
+              "z 228; 2 x M3 countersunk from under the floor (x 8, 19) and 2 down through the lip (x -12, 18), y 88; 2 dowels "
+              "3 x 20 at x 3, z 228 and x 19, z 197 (left) or z 201 (right)",
      "tool": "25 mm h6 ground bar 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"},
     {"id": "J02", "parts": ["rocker_shaft", "rocker_block", "spacer_shaft", "pivot_grommet"], "class": "FIX-SEAT",
-     "datum": "25H7 bore (laser 24) bored in the block, inside the tray (D-039, reopened) (with the bar in place of the tube), the 25 x 2 tube clamped by the "
-              "slit and its M3 pinch bolt, the stack held by a DIN 471 circlip (D-039)",
-     "why": "The rocker axis is the tube axis; the cables run through the tube.", "holes": "25H7 bore; then the 1 mm slit sawn and the M3 pinch drilled",
-     "tool": "boring bar or a shop, 2.5 mm hex key, circlip pliers"},
+     "datum": "25H7 bore (laser 24) bored in the post, inside the tray (D-039) (with the bar in place of the tube), the 25 x 2 tube clamped by the "
+              "slit and its two M4 pinch bolts, the stack held by a DIN 471 circlip (D-039)",
+     "why": "The rocker axis is the tube axis; the cables run through the tube.", "holes": "25H7 bore; then both slits sawn and the two M4 pinch holes drilled (3.3 tap, 4.5 in the jaw)",
+     "tool": "boring bar or a shop, 3 mm hex key, circlip pliers"},
     {"id": "J03", "parts": ["bearing_rocker_a", "bearing_rocker_b", "rocker", "rocker_doubler", "rocker_ring"], "class": "FIX-SEAT",
      "datum": "Arm, its doubler and the 10 mm hub ring doweled (2 round, reamed as a pair) and bolted, then the 42 mm seat for the two "
               "61905 bored through all three (42H7, laser 41, D-039 reopened): the seat is the datum",
@@ -162,11 +163,12 @@ JOINTS = [
      "holes": "servo-plate holes (oblong, below); servo ears 4.5 (Supplier)",
      "oblong": oblong(3.2, ["servo_case", "standoff_tilt", "ream_wander", "laser_pos"]),
      "tool": "Printed centring pin, 2.5 mm key, PH2 for the servo ears"},
-    {"id": "J14", "parts": ["actuator", "actuator_rod", "pin_knee_rear", "pin_knee_front", "spacer_knee_rear",
+    {"id": "J14", "parts": ["actuator", "actuator_rod", "pin_knee_rear", "pin_knee_front", "spacer_knee_rear", "spacer_knee_front",
                             "knee_home_sw", "knee_home_magnet"],
-     "class": "PIN", "datum": "M4 pins through the actuator eyes (4.25, Supplier-published) and 4.2 holes in the arms",
+     "class": "PIN", "datum": "Stepped steel pins: 8 mm in 8H7 holes in the arms, 4 mm ends through the actuator eyes (4.25, Supplier-published); "
+              "the front one has a flange and an M8 nut on the lever",
      "why": "The eyes have their own play; the geometry needs only the hole positions (laser).",
-     "holes": "4.2 (laser)", "tool": "3 mm hex key, 7 mm spanner"},
+     "holes": "8H7 (laser 7.5, reamed)", "tool": "8H7 reamer, e-clip pliers, 13 mm spanner"},
     {"id": "J15", "parts": ["damper", "damper_rod", "pin_damper_top", "pin_damper_bottom"], "class": "PIN",
      "datum": "M4 pins through the damper eyes", "why": "As J14.", "holes": "4.2 (laser)",
      "tool": "3 mm hex key, 7 mm spanner"},
@@ -227,7 +229,7 @@ JOINTS = [
 STEPS = [
     (1, "Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in",
      ["tray", "wall_doubler", "rocker_block", "rocker_shaft", "spacer_shaft", "pivot_grommet"],
-     "25 mm ground bar, 2.8 drill, 3H7 reamer, 2.5 mm key"),
+     "25 mm ground bar, 2.8 drill, 3H7 reamer, 2 and 3 mm keys"),
     (2, "Floor: tray dowels, drive board, servo supply; wire the drive board now",
      ["pin_tray", "standoffs_drive", "drive_board", "bec"], "Small hammer, 5.5 mm nut driver, PH2"),
     (3, "Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors)",
@@ -244,7 +246,7 @@ STEPS = [
     (7, "Balance bar and links, set level", ["diff_bar", "link", "bar_ball", "sensor_cap_diff"],
      "5.5 mm spanner, gauge block, 1.5 mm key"),
     (8, "Front arms, knee actuators, bogie pivot bolt and sleeve",
-     ["front_arm", "front_doubler", "front_ring", "bearing_front_a", "bearing_front_b", "bogie_bolt", "pin_knee_front",
+     ["front_arm", "front_doubler", "front_ring", "bearing_front_a", "bearing_front_b", "bogie_bolt", "pin_knee_front", "spacer_knee_front",
       "pin_damper_top", "actuator", "actuator_rod", "bogie_sleeve", "bogie_nut", "knee_home_sw", "knee_home_magnet",
       "front_arm_tube", "front_arm_tsp", "front_sw_a", "front_sw_b", "front_dbl_b"],
      "42H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners"),

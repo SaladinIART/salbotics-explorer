@@ -151,7 +151,7 @@ ARM_G = {
                                       "fast_rocker_J03", "fast_rocker_J06", "fast_rocker_J08", "fast_rocker_J13",
                                       "fast_rocker_J14", "pin_knee_rear", "spacer_knee_rear", "link", "horn_ball")),
     "front_arm": sum(per(k, 2) for k in ("front_arm", "front_doubler", "front_ring", "bearing_front_a", "bearing_front_b",
-                                         "fast_front_J04", "fast_front_J14", "fast_front_J15", "pin_knee_front",
+                                         "fast_front_J04", "fast_front_J14", "fast_front_J15", "pin_knee_front", "spacer_knee_front",
                                          "pin_damper_top", "actuator", "damper")),
     "bogie": sum(per(k, 2) for k in ("bogie", "bogie_doubler", "bearing_bogie_a", "bearing_bogie_b", "bogie_bolt",
                                      "bogie_sleeve", "bogie_nut", "sensor_cap_bogie", "pin_damper_bottom",
@@ -399,7 +399,7 @@ SCOPE = {  # part -> (material, thickness mm, CP that may lighten it)
     "rocker": ("5052-H32", AT, "CP-M6"), "front_arm": ("5052-H32", AT, "CP-M6"), "bogie": ("5052-H32", AT, "CP-M6"),
     "rocker_doubler": ("5052-H32", AT, "CP-M6"), "front_doubler": ("5052-H32", AT, "CP-M6"),
     "bogie_doubler": ("5052-H32", AT, "CP-M6"), "servo_plate": ("5052-H32", AT, "CP-M6"),
-    "rocker_block": ("6061-T6", 10.0, "CP-M6"), "diff_bar": ("5052-H32", AT, "CP-M6"),
+    "rocker_block": ("6061-T6", 20.0, "CP-P2"), "diff_bar": ("5052-H32", AT, "CP-M6"),
     "elec_shelf": ("5052-H32", None, "CP-M6"), "battery_tray": ("5052-H32", 1.5, "CP-M6"),
     "diff_bracket": ("5052-H32", None, "CP-M6"),
 }

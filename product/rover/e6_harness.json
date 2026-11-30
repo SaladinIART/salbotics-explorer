@@ -6,7 +6,7 @@
    "source": "Calculated: the drive board's firmware limit per motor (DRIVE_BOARD.md section 6)"
   },
   "motor_slope_a": {
-   "value": 1.15,
+   "value": 1.18,
    "source": "Calculated: the 20 deg slope torque on Pololu's 12 V table (5.5 A stall, 0.2 A no-load, 27 kg.cm stall: Supplier-published)"
   },
   "servo_stall_a": {

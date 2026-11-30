@@ -26,9 +26,9 @@ def radii(name):
 def test_bends_drawn_and_rules_kept():
     assert CAD["checks"]["bends_drawn"] and CAD["checks"]["flats_ok"]
     for name, f in FL.items():
-        # CP-P1b: the clamp block (square, pilot only) and the hub rings (36 pilots) are bored and slit after cutting
+        # CP-P1d: the post is cut as a plain blank (slits, jaw gap, cap corner, 25H7 and screw holes after); rings bored after
         bored = name == "rocker_block" or "_ring" in name
-        assert f["ok"] and abs(f["flat_vs_cad"]) <= (0.05 if bored else 0.03), name
+        assert f["ok"] and abs(f["flat_vs_cad"]) <= (0.13 if name == "rocker_block" else 0.05 if bored else 0.03), name
 
 
 def test_left_and_right_files_where_dowels_differ():

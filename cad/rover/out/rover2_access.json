@@ -7,30 +7,6 @@
  "screws": [
   {
    "joint": "J01",
-   "screw": "block screw x-19 z-12",
-   "step": 1,
-   "from": "+y",
-   "clear_at_fit_mm": 60.0,
-   "blocked_at_fit_by": null,
-   "ok_at_fit": true,
-   "clear_in_service_mm": 1.6,
-   "blocked_in_service_by": "rocker_ring_L",
-   "ok_in_service": false
-  },
-  {
-   "joint": "J01",
-   "screw": "block screw x-19 z+17",
-   "step": 1,
-   "from": "+y",
-   "clear_at_fit_mm": 60.0,
-   "blocked_at_fit_by": null,
-   "ok_at_fit": true,
-   "clear_in_service_mm": 1.6,
-   "blocked_in_service_by": "rocker_ring_L",
-   "ok_in_service": false
-  },
-  {
-   "joint": "J01",
    "screw": "block screw x+19 z-12",
    "step": 1,
    "from": "+y",
@@ -54,8 +30,80 @@
    "ok_in_service": false
   },
   {
+   "joint": "J01",
+   "screw": "block screw x-14 z+33",
+   "step": 1,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 30.6,
+   "blocked_in_service_by": "front_arm_L",
+   "ok_in_service": true
+  },
+  {
+   "joint": "J01",
+   "screw": "block screw x+19 z+33",
+   "step": 1,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J01",
+   "screw": "post floor screw x+8",
+   "step": 1,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J01",
+   "screw": "post floor screw x+19",
+   "step": 1,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J01",
+   "screw": "post lip screw x-12",
+   "step": 1,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 0.0,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J01",
+   "screw": "post lip screw x+18",
+   "step": 1,
+   "from": "+z",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 0.0,
+   "blocked_in_service_by": "deck",
+   "ok_in_service": false
+  },
+  {
    "joint": "J02",
-   "screw": "pinch bolt L",
+   "screw": "pinch bolt L-1",
    "step": 1,
    "from": "-x",
    "clear_at_fit_mm": 60.0,
@@ -67,7 +115,31 @@
   },
   {
    "joint": "J02",
-   "screw": "pinch bolt R",
+   "screw": "pinch bolt L+1",
+   "step": 1,
+   "from": "-x",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J02",
+   "screw": "pinch bolt R-1",
+   "step": 1,
+   "from": "-x",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 60.0,
+   "blocked_in_service_by": null,
+   "ok_in_service": true
+  },
+  {
+   "joint": "J02",
+   "screw": "pinch bolt R+1",
    "step": 1,
    "from": "-x",
    "clear_at_fit_mm": 60.0,
@@ -895,7 +967,7 @@
   },
   {
    "joint": "J25",
-   "screw": "shelf screw x-8 y-60",
+   "screw": "shelf screw x18 y-60",
    "step": 3,
    "from": "+z",
    "clear_at_fit_mm": 60.0,
@@ -907,7 +979,7 @@
   },
   {
    "joint": "J25",
-   "screw": "shelf screw x-8 y+60",
+   "screw": "shelf screw x18 y+60",
    "step": 3,
    "from": "+z",
    "clear_at_fit_mm": 60.0,
@@ -1148,9 +1220,54 @@
    "key_ok": true
   },
   {
+   "joint": "J01",
+   "what": "post to floor (countersunk from below)",
+   "item": "ISO 10642 M3 x 6",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J01",
+   "what": "post to floor (countersunk from below)",
+   "item": "ISO 10642 M3 x 6",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J01",
+   "what": "post to lip (countersunk, under the deck)",
+   "item": "ISO 10642 M3 x 10",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J01",
+   "what": "post to lip (countersunk, under the deck)",
+   "item": "ISO 10642 M3 x 10",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
    "joint": "J02",
-   "what": "pivot tube clamp (pinch bolt across the block slit)",
-   "item": "ISO 4762 M3 x 30",
+   "what": "pivot tube clamp (pinch bolt across the post's slit)",
+   "item": "ISO 4762 M4 x 40",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J02",
+   "what": "pivot tube clamp (pinch bolt across the post's slit)",
+   "item": "ISO 4762 M4 x 40",
    "step": 1,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -1391,9 +1508,54 @@
    "key_ok": true
   },
   {
+   "joint": "J01",
+   "what": "post to floor (countersunk from below)",
+   "item": "ISO 10642 M3 x 6",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J01",
+   "what": "post to floor (countersunk from below)",
+   "item": "ISO 10642 M3 x 6",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J01",
+   "what": "post to lip (countersunk, under the deck)",
+   "item": "ISO 10642 M3 x 10",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J01",
+   "what": "post to lip (countersunk, under the deck)",
+   "item": "ISO 10642 M3 x 10",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
    "joint": "J02",
-   "what": "pivot tube clamp (pinch bolt across the block slit)",
-   "item": "ISO 4762 M3 x 30",
+   "what": "pivot tube clamp (pinch bolt across the post's slit)",
+   "item": "ISO 4762 M4 x 40",
+   "step": 1,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J02",
+   "what": "pivot tube clamp (pinch bolt across the post's slit)",
+   "item": "ISO 4762 M4 x 40",
    "step": 1,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,

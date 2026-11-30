@@ -6,8 +6,9 @@
    a force and a moment in each hub. Two bearings 7 mm apart (rear and front hub; F688 at their own spacing in the
    bogie) carry the moment as a couple. Static margin = C0 / P0, P0 = max(Fr, 0.6 Fr + 0.5 Fa).
 2. Tube: the same forces on the cantilevered 25 x 2 tube, bending at the clamp block's outer face, and its tilt.
-3. Clamp: what the 10 mm slit clamp must hold (push along the tube and rocking), against one M3 pinch bolt.
-4. Block screws: the same moment in the four M3 screws.
+3. Clamp: what the 20 mm post's slit clamp must hold (push along the tube and rocking), against two M4 pinch bolts.
+4. Post screws: the same moment in the eight M3 screws (wall, floor, lip) as one bolt group.
+5. Knee actuator pins and damper pins: cantilevers, bending at each step (CP-P1d).
 
 Quasi-static at 3 g, first order. Bearing races, the tray wall's give and the bearings' own play are left out of 1
 (the couple comes from statics, so they do not change it); play is added as tilt in 2.
@@ -22,6 +23,8 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("rover2_loads", ROOT / "sim" / "rover2_loads.py")
 LD = importlib.util.module_from_spec(_spec)
@@ -29,6 +32,7 @@ _spec.loader.exec_module(LD)
 C2, P = LD.C2, LD.P
 G, GF = LD.G, LD.GF
 STACK = LD.LAY["pivot_stack_y"]
+POST = LD.LAY["pivot_post"]
 
 
 def _stack(word):
@@ -51,12 +55,15 @@ RULE = {
     "kingpin_spacing_mm": (6.2, "Design (CAD): F688ZZ pair centres in the 9 mm head stack (same bearing as the bogie)"),
     "wide_c0_n": (4300.0, "Supplier-published: 61905 25 x 42 x 9, 4.3-4.6 kN in distributor listings, the lowest taken"),
     "tube_allow_mpa": (120.0, "Design (D-035): 6061-T6 tube, 240 / 2 MPa"),
-    "pinch_bolts": (1, "Design (CAD): M3 x 30 across the slit"),
-    "pinch_torque_nm": (0.8, "Assumption: M3 in an aluminium thread, 10 mm or more engaged"),
+    "pinch_bolts": (POST["pinch_bolts"], "Design (CAD): M4 x 40 across the post's slit"),
+    "pinch_torque_nm": (2.0, "Assumption: M4 A2-70 in an aluminium thread, 13.7 mm engaged (2500 N, 63 % of proof)"),
     "nut_factor": (0.2, "Assumption: dry steel screw in aluminium"),
     "mu_clamp": (0.15, "Assumption: clean aluminium on aluminium, the low end"),
     "bore_play_mm": (0.10, "Assumption: the tube 25 mm as drawn in a bore made to fit it; the gap the clamp must close"),
     "screw_allow_n": (1130.0, "Supplier-published: A2-70 proof 450 MPa x 5.03 mm2 (M3) / 2 (Design)"),
+    "screw_shear_allow_n": (680.0, "Calculated: 0.6 x the same (floor and lip screws, in shear)"),
+    "pin_allow_mpa": (250.0, "Design: yield / 2; Assumption: C45 cold-drawn bar (EN 10277 C45+C), yield 500 MPa, to be "
+                             "confirmed by the bar's certificate"),
     "thread_shear_mpa": (0.6 * 276 / 2, "Calculated: 6061-T6 block thread, 0.6 x yield / 2"),
 }
 R = {k: v[0] for k, v in RULE.items()}
@@ -123,6 +130,39 @@ def all_cases():
     return rows
 
 
+def post_screws(mx, mz, fy):
+    """The eight M3 screws as one rigid group (every screw as stiff along y): their y forces hold the moments about x and
+    z and the push along the tube. Wall screws are pulled or leaned on, floor and lip screws are sheared. The tray's own
+    give is left to the FEA. Worst: |fy| taken with the worse sign."""
+    pts = [(*q, "wall") for q in POST["wall_pts"]] + [(*q, "floor_lip") for q in POST["floor_pts"] + POST["lip_pts"]]
+    a = np.array([[1.0, x, z] for x, z, _ in pts])
+    k = a.T @ a
+    worst = {"wall": 0.0, "floor_lip": 0.0}
+    for sg in (1, -1):                                          # a y force at (x, z): Mx = -z Fy, Mz = x Fy
+        f = a @ np.linalg.solve(k, np.array([sg * fy, mz * 1000.0, -mx * 1000.0]))
+        for v, (_, _, w) in zip(f, pts):
+            worst[w] = max(worst[w], abs(float(v)))
+    return worst
+
+
+def pins():
+    """Bending of the cantilevered pins at each section, load at the eye's middle (the eye's support there neglected)."""
+    env = json.loads((LD.OUT / "rover2_loads.json").read_text(encoding="utf-8"))["envelope"]
+    ks, out = LD.LAY["knee_pin_sections"], {}
+    f = env["actuator_design_n"]
+    for side in ("rear", "front"):
+        for nm, y, d in ks[side]:
+            sig = f * (ks["load_y"] - y) * 32 / math.pi / d ** 3
+            out[f"{side} knee pin, {nm}"] = {"force_n": f, "arm_mm": round(ks["load_y"] - y, 2), "d_mm": d,
+                                             "stress_mpa": round(sig, 1), "ok": sig <= R["pin_allow_mpa"]}
+    fd = env["damper_moment_nm"] * 1000.0 / P["damper_arm_mm"]
+    arm = ks["load_y"] - LD.LAY["front_arm_y"] - LD.AT
+    sig = fd * arm * 32 / math.pi / 4.0 ** 3
+    out["damper top pin, 4 mm at the front arm"] = {"force_n": round(fd, 1), "arm_mm": round(arm, 2), "d_mm": 4.0,
+                                                    "stress_mpa": round(sig, 1), "ok": sig <= R["pin_allow_mpa"]}
+    return out
+
+
 def run(write=True):
     hubs = {"rear": ("rocker", BRG["B"], R["pivot_c0_n"]), "front": ("front_arm", BRG["B"], R["pivot_c0_n"]),
             "bogie": ("bogie", R["bogie_spacing_mm"], R["bogie_c0_n"])}
@@ -173,17 +213,18 @@ def run(write=True):
     inertia = math.pi / 64 * (od ** 4 - bore ** 4)
     y0, ym, blen = Y_BLK[1], sum(Y_BLK) / 2, Y_BLK[1] - Y_BLK[0]
     e_mod = LD.MATERIALS["6061-T6"]["e_gpa"] * 1000.0
-    preload = R["pinch_torque_nm"] / (R["nut_factor"] * 0.003)
-    bx = 19.0
-    piv = {"hinge_z": 18.75, "bolt_z": -19.0}                   # block ligament over the bore; pinch bolt (CAD)
-    # closing the bore's play bends the ligament: M = E I theta / L (L: the ring's half, about 40 mm)
+    preload = R["pinch_torque_nm"] / (R["nut_factor"] * POST["pinch_d"] / 1000.0)
+    h0, h1 = POST["hinge_z"]                                    # the hinge over the bore, jaw side; pinch bolts (CAD)
+    piv = {"hinge_z": (h0 + h1) / 2, "bolt_z": POST["pinch_z"], "t": h1 - h0}
+    # closing the bore's play bends the hinge: M = E I theta / L (L: the ring's half, about 40 mm)
     lever = piv["hinge_z"] - piv["bolt_z"]
     lost = e_mod * (blen * 12.5 ** 3 / 12) * (R["bore_play_mm"] / lever) / 40.0 / lever
     net = R["pinch_bolts"] * preload - lost
     squeeze = net * lever / piv["hinge_z"]
     grip = 2 * R["mu_clamp"] * squeeze                          # two half shells, each pressed with the squeeze
     rock_hold = squeeze * blen / 3.0 / 1000.0
-    hold_2 = (2 * preload - lost) * lever / piv["hinge_z"] / 3.0 / 1000.0   # N.m per mm of clamp length, two bolts
+    hold_2 = squeeze / 3.0 / 1000.0                            # N.m per mm of clamp length
+    hinge_n = squeeze - net                                     # tension in the hinge
     out = {}
     for g, keep in groups.items():
         t = {"moment_nm": 0.0}
@@ -205,8 +246,7 @@ def run(write=True):
         sig = t["moment_nm"] * 1000.0 * od / 2 / inertia
         # cantilever tilt at the front hub: the whole moment taken as constant to the front hub (conservative)
         tilt = t["moment_nm"] * 1000.0 * (HUB_Y["front_arm"] - y0) / (e_mod * inertia)
-        # screws: the couple about x on the 29 mm row spacing, about z on the 38 mm spacing, two screws a row
-        sc = abs(t["mx_mid"]) * 1000.0 / 29.0 / 2 + abs(t["mz_mid"]) * 1000.0 / (2 * bx) / 2 + ax / 4
+        sc = post_screws(t["mx_mid"], t["mz_mid"], ax)
         out[g] = {"moment_at_block_face_nm": round(t["moment_nm"], 2), "case": t["case"],
                   "tube_stress_mpa": round(sig, 1), "tube_ok": sig <= R["tube_allow_mpa"],
                   "tube_tilt_mrad": round(tilt * 1000, 2),
@@ -214,17 +254,19 @@ def run(write=True):
                   "rocking_nm": round(t["at_block_mid_nm"], 2),
                   "rocking_margin": round(rock_hold / t["at_block_mid_nm"], 2),
                   "clamp_ok": rock_hold >= t["at_block_mid_nm"] and (ax == 0 or grip >= 1.5 * ax),
-                  "clamp_length_needed_2_bolts_mm": round(t["at_block_mid_nm"] / hold_2, 1),
+                  "clamp_length_needed_mm": round(t["at_block_mid_nm"] / hold_2, 1),
                   "socket_pressure_mpa": round(6 * t["at_block_mid_nm"] * 1000.0 / (od * blen ** 2), 1),
-                  "screw_n": round(sc, 0), "screw_ok": sc <= R["screw_allow_n"]}
+                  "screw_n": round(sc["wall"], 0), "floor_lip_screw_n": round(sc["floor_lip"], 0),
+                  "screw_ok": sc["wall"] <= R["screw_allow_n"] and sc["floor_lip"] <= R["screw_shear_allow_n"]}
     res = {"_label": "Calculated, first order, quasi-static at 3 g (CP-M1 cases); inputs labelled in 'rules'",
            "rules": {k: {"value": v[0], "source": v[1]} for k, v in RULE.items()},
            "hub_centres_y_mm": HUB_Y, "bearing_spacing_mm": BRG["B"], "bearings": bearings,
            "clamp": {"preload_n": round(preload), "lost_closing_the_bore_n": round(lost), "squeeze_n": round(squeeze),
                      "axial_grip_n": round(grip), "rocking_hold_nm": round(rock_hold, 2), "block_thickness_mm": blen,
+                     "hinge_stress_mpa": round(hinge_n / (piv["t"] * blen), 1),
                      "_note": "rocking_hold: the clamp's squeeze spread evenly along its length; above it one edge of "
                               "the bore lifts off and the tube rocks in the clamp (not breakage: play and fretting)"},
-           "tube_and_clamp": out,
+           "tube_and_clamp": out, "pins": pins(),
            "play_tilt_mrad": round(R["pivot_play_mm"] / BRG["B"] * 1000, 2)}
     if write:
         (LD.OUT / "rover2_pivot.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
@@ -241,4 +283,6 @@ if __name__ == "__main__":
     print("clamp", r["clamp"])
     for g, w in r["tube_and_clamp"].items():
         print(g, w)
+    for k, v in r["pins"].items():
+        print(k, v)
     print("play tilt", r["play_tilt_mrad"], "mrad")

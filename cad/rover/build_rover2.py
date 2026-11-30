@@ -129,7 +129,8 @@ IN = {
                     "masses CP-R1 Assumptions. Drawn by electronics_layout.py from IN['elec']"),
     "elec": ({
         "drive": {"x": 65.0, "standoff": 8.0, "holes": (160.0, 80.0), "step_hole_centre": (150.0, -100.0)},
-        "shelf": {"x": (-15.0, 145.0), "hy": 66.0, "t": 2.0, "standoff": 35.0, "leg_x": (-8.0, 138.0), "leg_y": 59.0,
+        "shelf": {"x": (-15.0, 145.0), "hy": 66.0, "t": 2.0, "standoff": 35.0, "leg_x": (18.0, 138.0), "leg_y": 59.0,
+                  "notch": (11.0, 46.0),                        # CP-P1d: corners cut for the cables out of the pivot tubes
                   "windows": [(-45.0, 0.0, 40.0, 70.0), (45.0, 0.0, 40.0, 70.0)]},
         "carrier": {"x": 65.0, "standoff": 10.0, "holes": (140.0, 80.0), "step_hole_centre": (120.0, -100.0),
                     "devkit": {"dx": -2.0, "dy": 0.0, "l": 28.0, "w": 69.0, "h": 13.3},
@@ -201,6 +202,7 @@ MOT, SRV, BRG = P["motor"], P["servo"], P["bearing"]
 PBRG, PSH = P["pivot_bearing"], P["pivot_shaft"]              # D-039: the arm pivot (61905 on a 25 x 2 tube)
 STEEL, ALU = P["steel_density"] / 1000.0, P["alu_density"] / 1000.0           # g/mm3
 M3, M8 = 3.2, 8.0
+M4_TAP = 3.3
 M3_TAP = 2.5                                                  # CP-E5b: tapped M3 holes drawn at the tap drill
 
 # ---------------------------------------------------------------- layout (robot frame, mm)
@@ -222,12 +224,16 @@ DECK_FL = 12.0                                                # deck side flange
 DECK_GAP = 0.5
 HW_D = HW_B + DECK_GAP + DKT                                  # deck outer half width
 
-BLOCK = {"x": 50.0, "y": 10.0, "z": 50.0, "bolt_x": 19.0, "bolt_z": (-12.0, 17.0)}   # clamp block, 10 mm aluminium
-                                                              # plate, inside the tray (D-039, reopened); 4 M3 from
-                                                              # outside, clear of the spacer's hole and the pinch bolt
-BLOCK_PTS = [(sx * BLOCK["bolt_x"], bz) for sx in (-1, 1) for bz in BLOCK["bolt_z"]]   # (x, z - Z_ROCK)
+# D-039 (full rule, CP-P1d): the clamp block is a 20 mm post from the floor to the lip, inside the tray. Seen from the
+# left: a column on +x (screwed to wall and floor), a cap on top (screwed to wall and lip) and, on -x, a jaw that hangs
+# from the 10 mm hinge over the bore: free of every screw, so the two M4 pinch bolts can close it on the tube.
+BLOCK = {"x": 50.0, "y": 20.0, "z0": Z_FLOOR + ST - Z_ROCK, "z1": Z_TOP - ST - Z_ROCK, "cap_x": -20.0, "jaw_gap": 2.0,
+         "slit_top": (22.5, 24.0, 2.0)}                       # cap clear of the deck rivnut at x -25.75; top slit z, end x
+BLOCK_PTS = [(19.0, -12.0), (19.0, 17.0), (-14.0, 33.0), (19.0, 33.0)]   # wall screws (x, z - Z_ROCK), M3 csk from outside
+BLOCK_SCREW_Y = HW_B - 12.0                                   # floor and lip screws (88): 2 t from the lip's edge, 2 t + r
+BLOCK_FLOOR_X, BLOCK_LIP_X = (8.0, 19.0), (-12.0, 18.0)       # from the bends; M3 countersunk flush both ends
 PG = P["pivot_gaps"]
-Y_BLOCK = HW_B - 2 * ST - BLOCK["y"]                          # its inner face (86): against the wall doubler
+Y_BLOCK = HW_B - 2 * ST - BLOCK["y"]                          # its inner face (76): against the wall doubler
 Y_RHUB = HW_B + PG["wall"]                                    # rear hub's inner face (102)
 Y_ROCK = Y_RHUB + PG["rear_ring"]                             # rear arm plate inner face (112)
 Y_FHUB = Y_ROCK + 2 * AT + PG["hub"]                          # front hub's inner face (121)
@@ -239,7 +245,7 @@ Y_BAND_C = Y_BAND0 + BAND_W / 2                               # band centre (150
 Y_BOGIE = Y_BAND0 + BAND_W + 4.0                              # bogie plate inner face (163)
 HUB_R = 20.0                                                  # hub and arm half width (Design: 40 mm deep arms)
 DOUBLER_D = 40.0                                              # 4 mm doubler discs at the bearing hubs (Design)
-PIV = {"hub_r": 32.5, "bolt_r": 26.75, "ring_od": 28.0, "slit": 1.0, "pinch_z": -19.0, "grommet_t": 1.0,
+PIV = {"hub_r": 32.5, "bolt_r": 26.75, "ring_od": 28.0, "slit": 1.0, "pinch_z": -19.0, "pinch_dy": 5.0, "grommet_t": 1.0,
        "grommet_d": 18.0, "tube_in": 1.0}                     # D-039 (Design): pivot hubs 65 mm (42 mm seat, M3 on
                                                               # r 26.75: hole 4.05 from the seat and from the edge),
                                                               # inner-ring spacers 25.1 / 28, block slit and pinch
@@ -247,7 +253,7 @@ PIV = {"hub_r": 32.5, "bolt_r": 26.75, "ring_od": 28.0, "slit": 1.0, "pinch_z": 
                                                               # ends (18 mm hole), tube 1 mm past the block's inner
                                                               # face
 RING_ANG = {"rocker": (200, 270, 340), "front": (60, 180, 300)}   # the hubs' M3 bolts
-Y_TUBE0 = Y_BLOCK - PIV["tube_in"]                            # D-039: tube inner end (85)
+Y_TUBE0 = Y_BLOCK - PIV["tube_in"]                            # D-039: tube inner end (75)
 Y_CLIP = Y_FRONT + 2 * AT + PG["clip"]                             # circlip face: 1 mm spacer on the outer inner ring
 PIVOT_SPACERS = [(Y_BLOCK + BLOCK["y"], Y_RHUB), (Y_ROCK + 2 * AT, Y_FHUB), (Y_FRONT + 2 * AT, Y_CLIP)]   # inner-ring
                                                               # spacers (y from, to): block, hub to hub, circlip
@@ -589,7 +595,7 @@ def rocker_local():
     pad, ph = arm_pad("R")
     s = bar2d(p, rear, ROCKER_HW, AT).fuse([bar2d(p, (0.0, HORN_TOP), 10.0, AT), pad,
                                             cyl((0.0, Z_ROCK, 0), (0, 0, 1), PIV["hub_r"], AT)])   # D-039 hub
-    holes = [(0.0, Z_ROCK, PBRG["D"]), (0.0, Z_LINK, M3), (A_PT[0], A_PT[1], M4)] + ph
+    holes = [(0.0, Z_ROCK, PBRG["D"]), (0.0, Z_LINK, M3), (A_PT[0], A_PT[1], M8)] + ph   # CP-P1d: 8H7
     holes += ring_holes("rocker", M3)                        # the hub ring's bolts (countersunk here, tapped in the ring)
     holes += tube_bolt_holes("rocker")                       # CP-M3c: the tube joints and the root doubler
     s0, s1, H = ARM_FL["rocker"]
@@ -609,7 +615,7 @@ def front_arm_local():
     lug_root = (PA_PT[0] - 18.0 * _n[0], PA_PT[1] - 18.0 * _n[1])
     s = bar2d(p, b, HUB_R, AT).fuse([bar2d(p, K_PT, 11.0, AT), bar2d(lug_root, PA_PT, 9.0, AT),
                                      cyl((0.0, Z_ROCK, 0), (0, 0, 1), PIV["hub_r"], AT)])   # D-039 hub
-    holes = [(0.0, Z_ROCK, PBRG["D"]), (X_BOG, Z_BOG, 6.0), (K_PT[0], K_PT[1], M4), (PA_PT[0], PA_PT[1], M4)]   # 6H7 (CP-E5a)
+    holes = [(0.0, Z_ROCK, PBRG["D"]), (X_BOG, Z_BOG, 6.0), (K_PT[0], K_PT[1], M8), (PA_PT[0], PA_PT[1], M4)]   # 6H7 (CP-E5a), 8H7 (CP-P1d)
     holes += ring_holes("front", M3)
     holes += tube_bolt_holes("front_arm")                    # CP-M3c
     s0, s1, H = ARM_FL["front_arm"]
@@ -654,17 +660,31 @@ def doubler_local(name, cx, cz, angles, qty, lug=None, ext=None, pivot=False):
 
 
 def block_local():
-    s = box(-BLOCK["x"] / 2, Z_ROCK - BLOCK["z"] / 2, 0, BLOCK["x"], BLOCK["z"], BLOCK["y"])
+    """D-039 (CP-P1d): the post, from 20 mm 6061 plate (u = x, v = z, w = 0 at the wall doubler)."""
+    b, hx, hs = BLOCK, BLOCK["x"] / 2, PIV["slit"] / 2
+    z0, z1, w = Z_ROCK + b["z0"], Z_ROCK + b["z1"], b["y"] + 2
+    s = box(-hx, z0, 0, b["x"], z1 - z0, b["y"])
     holes = [(0.0, Z_ROCK, PSH["od"])] + [(bx, Z_ROCK + bz, M3_TAP) for bx, bz in BLOCK_PTS]
-    s = holes2d(s, holes, BLOCK["y"])                         # D-039: the tube's 25 mm clamp bore, slit down
-    s = s.cut(box(-PIV["slit"] / 2, Z_ROCK - BLOCK["z"] / 2 - 1, -1, PIV["slit"], BLOCK["z"] / 2 - 10.0, BLOCK["y"] + 2))
-    s = flat_plate("rocker_block", s.removeSplitter(), BLOCK["y"], "alu", 2, holes)
-    return s.cut(cyl((-BLOCK["x"] / 2 - 1, Z_ROCK + PIV["pinch_z"], BLOCK["y"] / 2), (1, 0, 0), M3 / 2,
-                     BLOCK["x"] / 2 + 1 + PIV["slit"] / 2))   # pinch bolt, drilled across the slit (tapped beyond)
+    s = holes2d(s, holes, b["y"])
+    t0, t1, te = b["slit_top"]
+    s = s.cut([box(-hs, z0 - 1, -1, 2 * hs, Z_ROCK - 12.0 - z0 + 1, w),               # slit, bore to the floor end
+               box(-hx - 1, z0 - 1, -1, hx + 1, b["jaw_gap"] + 1, w),                  # the jaw clear of the floor
+               box(-hx - 1, Z_ROCK + t0, -1, hx + 1 + te, t1 - t0, w),                 # the jaw clear of the cap
+               cyl((te, Z_ROCK + (t0 + t1) / 2, -1), (0, 0, 1), 1.5, w),              # round slit end at the hinge
+               box(-hx - 1, Z_ROCK + t0, -1, hx + 1 + b["cap_x"], z1 - Z_ROCK - t0 + 1, w)])   # cap clear of the rivnut
+    s = flat_plate("rocker_block", s.removeSplitter(), b["y"], "alu", 2, holes)
+    ws = HW_B - 2 * ST - BLOCK_SCREW_Y
+    cuts = [cyl((0.0, Z_ROCK + PIV["pinch_z"], b["y"] / 2 + k * PIV["pinch_dy"]), (1, 0, 0), M4_TAP / 2, hx + 1)
+            for k in (-1, 1)]                                 # pinch bolts: tapped in the column, 4.5 in the jaw
+    cuts += [cyl((-hx - 1, Z_ROCK + PIV["pinch_z"], b["y"] / 2 + k * PIV["pinch_dy"]), (1, 0, 0), 2.25, hx + 1 + hs)
+             for k in (-1, 1)]
+    cuts += [cyl((x, z0 - 1, ws), (0, 1, 0), M3_TAP / 2, 8.0) for x in BLOCK_FLOOR_X]   # tapped 7 deep, clear of them
+    cuts += [cyl((x, z1 + 1, ws), (0, -1, 0), M3_TAP / 2, 11.0) for x in BLOCK_LIP_X]
+    return s.cut(cuts)
 
 
 def wall_doubler_local():
-    s = box(-25.0, Z_ROCK - 25.0, 0, 50.0, 50.0, ST)
+    s = box(-25.0, Z_ROCK - 25.0, 0, 50.0, 69.0, ST)          # CP-P1d: up to the post's cap screws (2 mm under the bend)
     holes = [(0.0, Z_ROCK, PIV["ring_od"] + 1.0)] + [(bx, Z_ROCK + bz, M3) for bx, bz in BLOCK_PTS]
     return flat_plate("wall_doubler", holes2d(s, holes, ST), ST, "alu", 2, holes)
 
@@ -995,6 +1015,25 @@ def pin(pt, y0, y1, r=2.0):
     return cyl((pt[0], y0, pt[1]), (0, 1, 0), r, y1 - y0)
 
 
+# CP-P1d: the knee actuator pins, turned steel (they are cantilevers): 8 mm in the arm, a 6 mm neck past the housing's
+# inner face (the rear eye sits 4.2 mm off the housing), 4 mm only in the actuator's eye. Rear: through the arm plate
+# and both tube walls; front: a flange and an M8 nut on the 4 mm lever, which is too thin to hold a plain pin square.
+KP = {"d": 8.0, "neck_d": 6.0, "end_d": 4.0, "fl_d": 18.0, "fl_t": 3.0, "y_neck": Y_BAND_C - ACT["w_y"] / 2 - 0.5,
+      "y_step": Y_BAND_C - ACT["eye_t"] / 2 - 0.5, "y_end": Y_BAND_C + ACT["w_y"] / 2 + 3.0, "rear_y0": Y_ROCK - 1.7,
+      "front_y0": Y_FRONT - 9.9}
+
+
+def knee_pin(pt, y0):
+    return pin(pt, y0, KP["y_neck"], KP["d"] / 2).fuse([pin(pt, KP["y_neck"], KP["y_step"], KP["neck_d"] / 2),
+                                                        pin(pt, KP["y_step"], KP["y_end"], KP["end_d"] / 2)])
+
+
+def knee_end_spacer(pt):
+    """7 mm tube on the 4 mm end: keeps the actuator's eye against the step, and the clip where pliers reach it."""
+    a, b = Y_BAND_C + ACT["eye_t"] / 2 + 0.3, KP["y_end"] - 0.9
+    return pin(pt, a, b, 3.5).cut(pin(pt, a - 1, b + 1, 2.1))
+
+
 def along(p, q, s0, s1, w_plane, w_y, yc, rod_r=None):
     """A box (or a rod of radius rod_r) on the line p -> q (x-z points) from s0 to s1 mm along it, centred on y = yc."""
     dx, dz = q[0] - p[0], q[1] - p[1]
@@ -1020,7 +1059,7 @@ def tube_parts(key):
     tube = along(pt, qt, s0, s1, D, W, yc).cut(along(pt, qt, s0 - 1.0, s1 + 1.0, D - 2 * t, W - 2 * t, yc))
     out, spc = {}, []
     if key == "rocker":                                       # the knee pin runs through both tube walls
-        tube = tube.cut(cyl((A_PT[0], ya - 1.0, A_PT[1]), (0, 1, 0), M4 / 2, W + 2.0))
+        tube = tube.cut(cyl((A_PT[0], ya - 1.0, A_PT[1]), (0, 1, 0), M8 / 2, W + 2.0))
     for j in ta["joints"]:
         js0, js1 = j["s"]
         w0, w1 = j["w"]
@@ -1113,11 +1152,19 @@ def make_kit():
     for sy in (1, -1):
         for bx, bz in BLOCK_PTS:                              # from outside, flush: the rear hub turns 2 mm away
             K.screw("body", "J01", (bx, sy * HW_B, Z_ROCK + bz), (0, -sy, 0), 3, 2 * ST, head="csk", flush=True,
-                    end="alu", eng_avail=BLOCK["y"], own=("tray", "wall_doubler", "rocker_block"),
+                    end="alu", eng_avail=10.0, own=("tray", "wall_doubler", "rocker_block"),
                     clear_in=("tray", "wall_doubler"), what="rocker block to wall (countersunk from outside)")
-        K.screw("body", "J02", (-BLOCK["x"] / 2, sy * (Y_BLOCK + BLOCK["y"] / 2), Z_ROCK + PIV["pinch_z"]), (1, 0, 0), 3,
-                BLOCK["x"] / 2 - PIV["slit"] / 2, end="alu", eng_avail=BLOCK["x"] / 2 - PIV["slit"] / 2,
-                own=("rocker_block",), what="pivot tube clamp (pinch bolt across the block slit)")   # D-039
+        for x in BLOCK_FLOOR_X:                               # CP-P1d: flush under the belly, 4 mm of thread
+            K.screw("body", "J01", (x, sy * BLOCK_SCREW_Y, Z_FLOOR), (0, 0, 1), 3, ST, head="csk", flush=True, end="alu",
+                    eng_avail=6.0, own=("tray", "rocker_block"), clear_in=("tray",), what="post to floor (countersunk from below)")
+        for x in BLOCK_LIP_X:                                 # CP-P1d: flush under the deck
+            K.screw("body", "J01", (x, sy * BLOCK_SCREW_Y, Z_TOP), (0, 0, -1), 3, ST, head="csk", flush=True, end="alu",
+                    eng_avail=10.0, own=("tray", "rocker_block"), clear_in=("tray",), what="post to lip (countersunk, under the deck)")
+        for k in (-1, 1):                                     # CP-P1d: two M4 across the slit, heads on the jaw
+            K.screw("body", "J02", (-BLOCK["x"] / 2, sy * (Y_BLOCK + BLOCK["y"] / 2 + k * PIV["pinch_dy"]),
+                                    Z_ROCK + PIV["pinch_z"]), (1, 0, 0), 4, BLOCK["x"] / 2 + PIV["slit"] / 2, end="alu",
+                    eng_avail=BLOCK["x"] / 2 - PIV["slit"] / 2, own=("rocker_block",),
+                    what="pivot tube clamp (pinch bolt across the post's slit)")
         y_c = Y_CLIP if sy > 0 else -(Y_CLIP + PSH["circlip_s"])
         K.circlip("body", "J02", (0.0, y_c, Z_ROCK), (0, 1, 0), PSH["circlip_d2"], PSH["circlip_od"], PSH["circlip_s"],
                   own=("rocker_shaft",), what="pivot tube circlip over the front arm's spacer")
@@ -1218,11 +1265,15 @@ def make_kit():
                                          zp + SRV["ear_t"]), (0, 0, -1), 4, SRV["ear_t"], end="alu",
                             eng_avail=AT + 3.0, own=(f"servo_{c}", f"servo_plate_{c}"),
                             what=f"servo {c} ear (servo plate tapped M4)")
-    for grp, j, pt, y0, y1, own in (("rocker", "J14", A_PT, Y_ROCK - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0,
-                                     ("pin_knee_rear", "rocker", "spacer_knee_rear", "actuator")),
-                                    ("front", "J14", K_PT, Y_FRONT - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0,
-                                     ("pin_knee_front", "front_arm", "actuator_rod")),
-                                    ("front", "J15", PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 2.0,
+    # CP-P1d: the stepped knee pins: a clip on the 8 mm body inside the rear arm, a nut inside the front arm (its flange
+    # outside), and a 3.2 clip on each 4 mm end
+    own_r = ("pin_knee_rear", "rocker", "spacer_knee_rear", "actuator")
+    own_f = ("pin_knee_front", "front_arm", "spacer_knee_front", "actuator_rod")
+    K.eclip("rocker", "J14", (A_PT[0], Y_ROCK - 0.9, A_PT[1]), (0, 1, 0), 6, own=own_r, what="rear knee pin e-clip, inside")
+    K.nut("front", "J14", (K_PT[0], Y_FRONT, K_PT[1]), (0, -1, 0), 8, own=own_f, what="front knee pin nut (M8)")
+    for grp, pt, own in (("rocker", A_PT, own_r), ("front", K_PT, own_f)):
+        K.eclip(grp, "J14", (pt[0], KP["y_end"] - 0.8, pt[1]), (0, 1, 0), 3.2, own=own, what="pin e-clip")
+    for grp, j, pt, y0, y1, own in (("front", "J15", PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 2.0,
                                      ("pin_damper_top", "front_arm", "damper")),
                                     ("bogie", "J15", PB_PT, Y_BAND_C - DMP["body_d"] / 2 - 1.0, Y_BOGIE + 2 * AT + 2.0,
                                      ("pin_damper_bottom", "bogie", "bogie_doubler", "damper_rod"))):
@@ -1293,12 +1344,12 @@ def left_side():
     rocker["rocker_ring"] = to_xz(ring_local("rocker_ring", "rocker", PG["rear_ring"]), Y_RHUB, PG["rear_ring"])
     rocker["bearing_rocker_a"], rocker["bearing_rocker_b"] = pivot_bearings(Y_RHUB)
     rocker["horn_ball"] = BP.ball_stud(P["rod_end"], (0, Y_LINK, Z_LINK), (0, -1, 0), Y_ROCK - Y_LINK)
-    rocker["pin_knee_rear"] = pin(A_PT, Y_ROCK - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
+    rocker["pin_knee_rear"] = knee_pin(A_PT, KP["rear_y0"])
     _yt = TUBE_ARMS["rocker"]["y0"]                           # CP-M3c: a crush spacer inside the tube, a short one
     _W, _t = TUBE_ARMS["rocker"]["sec"][1:]                   # from the tube to the actuator's eye
     rocker["spacer_knee_rear"] = Part.makeCompound([
-        pin(A_PT, _yt + _t, _yt + _W - _t, 3.5).cut(pin(A_PT, _yt, _yt + _W, 2.1)),
-        pin(A_PT, _yt + _W, Y_BAND_C - ACT["w_y"] / 2 - 0.5, 4.0).cut(pin(A_PT, _yt + _W - 1, Y_BAND_C, 2.1))])
+        pin(A_PT, _yt + _t, _yt + _W - _t, 6.0).cut(pin(A_PT, _yt, _yt + _W, 4.1)),
+        pin(A_PT, _yt + _W, KP["y_neck"], 6.0).cut(pin(A_PT, _yt + _W - 1, Y_BAND_C, 4.1)), knee_end_spacer(A_PT)])
     rocker.update(tube_parts("rocker"))
     arm_r, kn_r = corner("R", Y_ROCK + AT, True)
     rocker.update({f"{k}_R": v for k, v in arm_r.items()})
@@ -1317,7 +1368,9 @@ def left_side():
                                                inner_ring((X_BOG, 0, Z_BOG), "y", y_b_out, y_head)])
     front["bogie_nut"] = FS._hex((X_BOG, Y_FRONT, Z_BOG), (0, -1, 0), SB["nut_s"], SB["nut_m"])
     front.update(tube_parts("front_arm"))
-    front["pin_knee_front"] = pin(K_PT, Y_FRONT - 1.5, Y_BAND_C + ACT["w_y"] / 2 + 3.0)
+    front["pin_knee_front"] = knee_pin(K_PT, KP["front_y0"]).fuse(
+        pin(K_PT, Y_FRONT + AT, Y_FRONT + AT + KP["fl_t"], KP["fl_d"] / 2))
+    front["spacer_knee_front"] = knee_end_spacer(K_PT)
     front["pin_damper_top"] = pin(PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 2.0)   # CP-E4: +1 for its e-clip
 
     bogie = {"bogie": to_xz(bogie_local(), Y_BOGIE, AT)}
@@ -1502,7 +1555,7 @@ def pose_clashes(body_l, dparts, R, F, B, KR, KF, act, dmp):
     for g in (B, KR, KF, dmp):                                   # the actuator against everything it is not pinned to
         hit.update(clashes(act, g, A))
     hit.update(clashes(act, {k: v for k, v in R.items() if not k.endswith("knee_rear")}, A))
-    hit.update(clashes(act, {k: v for k, v in F.items() if k != "pin_knee_front"}, A))
+    hit.update(clashes(act, {k: v for k, v in F.items() if not k.endswith("knee_front")}, A))
     for g in (R, KR, KF):
         hit.update(clashes(dmp, g, A))
     hit.update(clashes(dmp, {k: v for k, v in F.items() if k != "pin_damper_top"}, A))
@@ -1768,7 +1821,7 @@ def tube_cutlist():
         if key == "rocker":                                   # the knee actuator pin through both walls
             u, nv = ln_frame(p, q)
             dx, dz = A_PT[0] - p[0], A_PT[1] - p[1]
-            holes.append((dx * u[0] + dz * u[1], dx * nv[0] + dz * nv[1], M4))
+            holes.append((dx * u[0] + dz * u[1], dx * nv[0] + dz * nv[1], M8))
         rows = []
         for a, b, d in sorted(holes):
             al, ac = a - s0, b - off
@@ -2084,8 +2137,8 @@ def _r(c, a, r=14.0):
 # slot direction ("x", "z" or "radial" about centre)
 DOWELS = [
     ("J01", ("rocker_block", "tray", "wall_doubler"), None,
-     ([(-19.0, Z_ROCK), (19.0, Z_ROCK)], [(-19.0, Z_ROCK + 4.0), (19.0, Z_ROCK + 4.0)]), Y_BLOCK, BLOCK["y"] + 2 * ST,
-     +1, None),
+     ([(3.0, Z_ROCK + 33.0), (19.0, Z_ROCK + 2.0)], [(3.0, Z_ROCK + 33.0), (19.0, Z_ROCK + 6.0)]), HW_B, BLOCK["y"] + 2 * ST,
+     -1, None),                                               # CP-P1d: from the wall face inward, 20 long
     # D-039 (reopened): two round dowels through each hub, reamed and fitted before the 42H7 seat is bored through the
     # stack; the dowels stay 1 mm under both faces
     ("J03", ("rocker", "rocker_doubler", "rocker_ring"), None,
@@ -2180,7 +2233,7 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
          "deck", "hatch_posts", "diff_bracket"), "deck"),
     (3, ("rocker", "bearing_rocker", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "diff_bar", "link", "bar_ball",
          "sensor_cap_diff"), "rear arm"),
-    (4, ("front_arm", "front_doubler", "front_ring", "bearing_front", "pin_knee_front", "pin_damper_top", "actuator"), "front arm"),
+    (4, ("front_arm", "front_doubler", "front_ring", "bearing_front", "pin_knee_front", "spacer_knee_front", "pin_damper_top", "actuator"), "front arm"),
     (5, ("bogie", "bearing_bogie", "pin_damper_bottom", "damper", "sensor_cap_bogie"), "bogie"),
     (6, ("head", "bearing_head", "knuckle", "kingpin", "motor", "hub"), "corners"),
     (7, ("servo", "horn_R", "horn_F", "standoffs", "wheel"), "servos and wheels"),
@@ -2302,7 +2355,7 @@ def main():
                           Part.makeCompound(list(allp.values())).optimalBoundingBox())],  # exact (fillets inflate BoundBox)
                       "pivot_stack_y": [  # (name, y from, y to): the left rocker pivot, body wall outward
                           [f"tray wall ({ST:g} mm 5052)", HW_B - ST, HW_B], ["aluminium doubler inside the wall", HW_B - 2 * ST, HW_B - ST],
-                          ["clamp block inside the tray (10 mm aluminium)", Y_BLOCK, Y_BLOCK + BLOCK["y"]],
+                          ["clamp block inside the tray (20 mm post)", Y_BLOCK, Y_BLOCK + BLOCK["y"]],
                           ["hollow pivot shaft (25 x 2, the cables inside)", Y_TUBE0, Y_TUBE1],
                           ["6 mm spacer, block to rear bearings", *PIVOT_SPACERS[0]],
                           ["rear hub ring (10 mm)", Y_RHUB, Y_ROCK], ["rear arm (4 mm)", Y_ROCK, Y_ROCK + AT],
@@ -2319,6 +2372,17 @@ def main():
                           ["wheel", Y_W - WW / 2, Y_W + WW / 2]],
                       "front_arm_y": round(Y_FRONT, 1), "actuator_damper_band_y": [Y_BAND0, Y_BAND0 + BAND_W],
                       "knee_pins_xz": {"rear_arm": [round(v, 1) for v in A_PT], "front_arm": [round(v, 1) for v in K_PT]},
+                      "pivot_post": {"y": [Y_BLOCK, Y_BLOCK + BLOCK["y"]], "pinch_z": PIV["pinch_z"], "pinch_bolts": 2,
+                                     "pinch_d": 4.0, "hinge_z": [PSH["od"] / 2, BLOCK["slit_top"][0]],
+                                     "wall_pts": BLOCK_PTS, "floor_pts": [(x, BLOCK["z0"]) for x in BLOCK_FLOOR_X],
+                                     "lip_pts": [(x, BLOCK["z1"]) for x in BLOCK_LIP_X]},
+                      "knee_pin_sections": {  # (section, y, diameter): load at the eye's middle
+                          "load_y": Y_BAND_C,
+                          "rear": [["8 mm at the tube wall", TUBE_ARMS["rocker"]["y0"] + TUBE_ARMS["rocker"]["sec"][1], KP["d"]],
+                                   ["6 mm neck", KP["y_neck"], KP["neck_d"]], ["4 mm end", KP["y_step"], KP["end_d"]]],
+                          "front": [["8 mm at the flange", Y_FRONT + AT + KP["fl_t"], KP["d"]],
+                                    ["M8 thread root, if the nut is loose", Y_FRONT + AT, 6.47],
+                                    ["6 mm neck", KP["y_neck"], KP["neck_d"]], ["4 mm end", KP["y_step"], KP["end_d"]]]},
                       "damper_pins_xz": {"front_arm": [round(v, 1) for v in PA_PT], "bogie": [round(v, 1) for v in PB_PT]},
                       "spin_turn_angles_deg": {"front": round(math.degrees(math.atan2(X_AX["F"], Y_W)), 1),
                                                "rear": round(math.degrees(math.atan2(-X_AX["R"], Y_W)), 1)}},

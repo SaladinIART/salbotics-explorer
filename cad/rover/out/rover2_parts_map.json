@@ -639,6 +639,16 @@
 "kind": "Pin, bolt, ball joint",
 "joint": null
 },
+"spacer_knee_front_L": {
+"stage": 4,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"spacer_knee_front_Rt": {
+"stage": 4,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
 "pin_damper_top_L": {
 "stage": 4,
 "kind": "Pin, bolt, ball joint",

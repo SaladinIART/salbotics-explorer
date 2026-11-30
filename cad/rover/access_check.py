@@ -36,9 +36,15 @@ def screws():
 
     for bx, bz in B.BLOCK_PTS:                                # CP-P1b: countersunk from outside the wall
         add("J01", f"block screw x{bx:+.0f} z{bz:+.0f}", (bx, B.HW_B, B.Z_ROCK + bz), (0, 1, 0))
-    for sy in (1, -1):                                        # CP-P1b: the pinch bolt, from inside the tray
-        add("J02", f"pinch bolt {'L' if sy > 0 else 'R'}", (-B.BLOCK["x"] / 2 - 3.5, sy * (B.Y_BLOCK + B.BLOCK["y"] / 2),
-                                                           B.Z_ROCK + B.PIV["pinch_z"]), (-1, 0, 0))
+    for x in B.BLOCK_FLOOR_X:                                 # CP-P1d: the post's floor and lip screws
+        add("J01", f"post floor screw x{x:+.0f}", (x, B.BLOCK_SCREW_Y, B.Z_FLOOR), (0, 0, -1))
+    for x in B.BLOCK_LIP_X:
+        add("J01", f"post lip screw x{x:+.0f}", (x, B.BLOCK_SCREW_Y, B.Z_TOP), (0, 0, 1))
+    for sy in (1, -1):                                        # the two pinch bolts, from inside the tray
+        for k in (-1, 1):
+            add("J02", f"pinch bolt {'L' if sy > 0 else 'R'}{k:+d}",
+                (-B.BLOCK["x"] / 2 - 4.8, sy * (B.Y_BLOCK + B.BLOCK["y"] / 2 + k * B.PIV["pinch_dy"]),
+                 B.Z_ROCK + B.PIV["pinch_z"]), (-1, 0, 0))
     for nm, y, hub in (("J03", B.Y_ROCK + 2 * B.AT, "rocker"), ("J04", B.Y_FRONT + 2 * B.AT, "front")):
         for (x, z, _d), a in zip(B.ring_holes(hub, 0.0), B.RING_ANG[hub]):
             add(nm, f"hub ring screw {a} deg", (x, y, z), (0, 1, 0))
@@ -69,8 +75,8 @@ def screws():
                 add("J13", f"servo {c} ear screw x{sx * 24.75:+.1f} y{sy * 5:+.0f}",
                     (cx + sx * B.SRV["ear_hole_pitch"] / 2, B.Y_W + sy * B.SRV["ear_hole_dy"] / 2, zp + B.SRV["ear_t"]),
                     (0, 0, 1))
-    for nm, pt, y_in, y_out in (("rear knee pin", B.A_PT, B.Y_ROCK - 1.5, B.Y_BAND_C + B.ACT["w_y"] / 2 + 3.0),
-                                ("front knee pin", B.K_PT, B.Y_FRONT - 1.5, B.Y_BAND_C + B.ACT["w_y"] / 2 + 3.0),
+    for nm, pt, y_in, y_out in (("rear knee pin", B.A_PT, B.KP["rear_y0"], B.KP["y_end"]),
+                                ("front knee pin", B.K_PT, B.KP["front_y0"], B.KP["y_end"]),
                                 ("damper top pin", B.PA_PT, B.Y_FRONT - 1.5, B.Y_BAND_C + B.DMP["body_d"] / 2 + 1.0)):
         add("J14" if "knee" in nm else "J15", nm, (pt[0], y_out, pt[1]), (0, 1, 0),
             alts=[((pt[0], y_in, pt[1]), (0, -1, 0))])

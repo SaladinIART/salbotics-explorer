@@ -439,6 +439,11 @@
 "kind": "Pin, bolt, ball joint",
 "joint": "lower"
 },
+"lower__spacer_knee_front": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "lower"
+},
 "lower__pin_damper_top": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
@@ -1234,6 +1239,11 @@
 "kind": "Pin, bolt, ball joint",
 "joint": "rest"
 },
+"rest__spacer_knee_front": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "rest"
+},
 "rest__pin_damper_top": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
@@ -2025,6 +2035,11 @@
 "joint": "raise"
 },
 "raise__pin_knee_front": {
+"stage": 1,
+"kind": "Pin, bolt, ball joint",
+"joint": "raise"
+},
+"raise__spacer_knee_front": {
 "stage": 1,
 "kind": "Pin, bolt, ball joint",
 "joint": "raise"

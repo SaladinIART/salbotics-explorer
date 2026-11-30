@@ -2810,8 +2810,23 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - 0 clashes; mass reported; `rover2_pivot.py` clamp sums use the real post and two M4.
 - Recommended model: opus-5-5 medium
 - Token estimate: 110k (approximate)
-- Status: todo
-- Model used: —
+- Added (owner, 2026-12-01): stepped 8 mm knee actuator pins.
+- Status: done (2026-12-01)
+- Model used: opus-5-5 medium
+- Result (Calculated): post 76 x 50 x 20 mm, 161 g; a column on +x, a cap under the lip and a free jaw on -x (no screw in
+  the jaw, or the floor and wall would hold it open). Two M4 x 40, 4 M3 to the wall, 2 under the floor, 2 in the lip, all
+  countersunk flush; wall doubler 69 mm tall. Shelf corners notched, front legs moved to x 18; lift path and boards clear.
+  - 0 clashes of 315, every build check true, every drawn fastener reachable at assembly; 10.580 kg (+321 g: posts 217,
+    knee pins, spacers and nut 77, rest 27). Tipping 56.9 deg, servo x4.0, 6.6 h.
+  - Clamp holds 63.7 N.m against 38.9 worst: margin 1.64 (rule 1). Post screws 306 N wall, 341 N floor / lip (one rigid
+    group; tray give left to FEA). Early post FEA, no side pushes: 31.7 / 138 MPa, peak 86.7 at the held patches (floor and
+    lip faces held rigid), 99.5 % of the volume lightly loaded: room to lighten it. Pivot bearings 1.75 rear, 1.58 front.
+  - Knee pins (design force 283.2 N): 8 / 6 / 4 mm steps, worst 203 MPa at the 4 mm end (250 allowed: C45 cold-drawn,
+    Assumption). Front pin flanged with an M8 nut: a plain pin would rock in the 4 mm lever (about 390 MPa edge pressure
+    with the old 4 mm pin, hand sum). Damper top pin 70 MPa.
+  - Watch: the front pivot margin falls with mass: 1.5 at about 11.15 kg (scaled). CP-P1e and P1f add mass.
+  - Not yet regenerated: manual, bench sheets, status page, harness drop rating, pictures (7 of 534 tests fail). The quote
+    pack and order were rerun, but the order still prices F688ZZ pivots: CP-P2 run 3.
 
 ### CP-P1e: Bogie pivot on 6201
 - Goal: bogie pivot on two 6201 and a 12 mm bolt.

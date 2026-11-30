@@ -31,7 +31,7 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | Id | Class | Parts | Datum | Why |
 |---|---|---|---|---|
 | J01 | FIX-ROD | rocker_block, wall_doubler, tray | 25 mm ground bar through both block bores across the body (D-039); then 2 dowels per block drilled 2.8 and reamed 3H7 through block, wall and doubler (pinned on assembly) | Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg. |
-| J02 | FIX-SEAT | rocker_shaft, rocker_block, spacer_shaft, pivot_grommet | 25H7 bore (laser 24) bored in the block, inside the tray (D-039, reopened) (with the bar in place of the tube), the 25 x 2 tube clamped by the slit and its M3 pinch bolt, the stack held by a DIN 471 circlip (D-039) | The rocker axis is the tube axis; the cables run through the tube. |
+| J02 | FIX-SEAT | rocker_shaft, rocker_block, spacer_shaft, pivot_grommet | 25H7 bore (laser 24) bored in the post, inside the tray (D-039) (with the bar in place of the tube), the 25 x 2 tube clamped by the slit and its two M4 pinch bolts, the stack held by a DIN 471 circlip (D-039) | The rocker axis is the tube axis; the cables run through the tube. |
 | J03 | FIX-SEAT | bearing_rocker_a, bearing_rocker_b, rocker, rocker_doubler ... | Arm, its doubler and the 10 mm hub ring doweled (2 round, reamed as a pair) and bolted, then the 42 mm seat for the two 61905 bored through all three (42H7, laser 41, D-039 reopened): the seat is the datum | The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side. |
 | J04 | FIX-SEAT | front_arm, front_doubler, front_ring, bearing_front_a ... | As J03: the 10 mm hub ring, the front arm and its doubler doweled, bolted and bored together | The knee turns on these bearings. |
 | J05 | FIX-SEAT | bogie, bogie_doubler, bearing_bogie_a, bearing_bogie_b ... | Seat co-reamed through bogie and doubler (1 clocking dowel); the bogie bolt's shank in an 8H7 hole in the front arm: an ISO 7379 8 x 40 shoulder bolt (CP-E5), its M6 thread in a 6H7 hole, an 8.1 x 10 sleeve from the arm to the inner ring, nut inside with threadlocker | Keeps the middle and front wheels parallel to the rear one. |
@@ -43,7 +43,7 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | J11 | PIN | hub_R, hub_M, hub_F, motor_shaft_R ... | D-shaft and set screw | The hub is located by the shaft. |
 | J12 | PIN | wheel_R, wheel_M, wheel_F, hub_R ... | 12 mm hex in the wheel's socket, one retaining screw | Self-locating. |
 | J13 | FLOAT-JIG | servo_plate_R, servo_plate_F, standoffs_R, standoffs_F ... | Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; a printed centring pin fills the spline and the kingpin top while the plate screws are tightened, then comes out | Spline and kingpin coaxial, or the servo is side-loaded and binds. |
-| J14 | PIN | actuator, actuator_rod, pin_knee_rear, pin_knee_front ... | M4 pins through the actuator eyes (4.25, Supplier-published) and 4.2 holes in the arms | The eyes have their own play; the geometry needs only the hole positions (laser). |
+| J14 | PIN | actuator, actuator_rod, pin_knee_rear, pin_knee_front ... | Stepped steel pins: 8 mm in 8H7 holes in the arms, 4 mm ends through the actuator eyes (4.25, Supplier-published); the front one has a flange and an M8 nut on the lever | The eyes have their own play; the geometry needs only the hole positions (laser). |
 | J15 | PIN | damper, damper_rod, pin_damper_top, pin_damper_bottom | M4 pins through the damper eyes | As J14. |
 | J16 | THREAD | horn_ball, bar_ball, link, diff_bar | The ball links are set by their thread length: both rockers level, then lock the nuts | The links take up every error in the balance bar. |
 | J17 | FLOAT | diff_bracket, deck | Oblong holes; the links take up its position | No geometry depends on it. |
@@ -92,7 +92,7 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 
 | Step | What | Tools |
 |---|---|---|
-| 1 | Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in | 25 mm ground bar, 2.8 drill, 3H7 reamer, 2.5 mm key |
+| 1 | Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in | 25 mm ground bar, 2.8 drill, 3H7 reamer, 2 and 3 mm keys |
 | 2 | Floor: tray dowels, drive board, servo supply; wire the drive board now | Small hammer, 5.5 mm nut driver, PH2 |
 | 3 | Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors) | 5.5 mm nut driver, PH2 |
 | 4 | Motor drivers on the walls, switches in the rear wall | 5.5 mm nut driver, PH1 |
@@ -113,12 +113,18 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 
 | Joint | Screw | Step | Clear at fit mm | Blocked by | Clear in service mm | Blocked by |
 |---|---|---|---|---|---|---|
-| J01 | block screw x-19 z-12 | 1 | 60.0 | - | 1.6 | rocker_ring_L |
-| J01 | block screw x-19 z+17 | 1 | 60.0 | - | 1.6 | rocker_ring_L |
 | J01 | block screw x+19 z-12 | 1 | 60.0 | - | 1.6 | rocker_ring_L |
 | J01 | block screw x+19 z+17 | 1 | 60.0 | - | 1.6 | rocker_ring_L |
-| J02 | pinch bolt L | 1 | 60.0 | - | 60.0 | - |
-| J02 | pinch bolt R | 1 | 60.0 | - | 60.0 | - |
+| J01 | block screw x-14 z+33 | 1 | 60.0 | - | 30.6 | front_arm_L |
+| J01 | block screw x+19 z+33 | 1 | 60.0 | - | 60.0 | - |
+| J01 | post floor screw x+8 | 1 | 60.0 | - | 60.0 | - |
+| J01 | post floor screw x+19 | 1 | 60.0 | - | 60.0 | - |
+| J01 | post lip screw x-12 | 1 | 60.0 | - | 0.0 | deck |
+| J01 | post lip screw x+18 | 1 | 60.0 | - | 0.0 | deck |
+| J02 | pinch bolt L-1 | 1 | 60.0 | - | 60.0 | - |
+| J02 | pinch bolt L+1 | 1 | 60.0 | - | 60.0 | - |
+| J02 | pinch bolt R-1 | 1 | 60.0 | - | 60.0 | - |
+| J02 | pinch bolt R+1 | 1 | 60.0 | - | 60.0 | - |
 | J03 | hub ring screw 200 deg | 6 | 60.0 | - | 0.6 | front_ring_L |
 | J03 | hub ring screw 270 deg | 6 | 60.0 | - | 0.6 | front_ring_L |
 | J03 | hub ring screw 340 deg | 6 | 60.0 | - | 0.6 | front_ring_L |
@@ -187,8 +193,8 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J24 | drive board screw x-15 y+40 | 2 | 60.0 | - | 25.1 | elec_shelf |
 | J24 | drive board screw x145 y-40 | 2 | 60.0 | - | 25.1 | elec_shelf |
 | J24 | drive board screw x145 y+40 | 2 | 60.0 | - | 25.1 | elec_shelf |
-| J25 | shelf screw x-8 y-60 | 3 | 60.0 | - | 40.7 | deck |
-| J25 | shelf screw x-8 y+60 | 3 | 60.0 | - | 40.7 | deck |
+| J25 | shelf screw x18 y-60 | 3 | 60.0 | - | 40.7 | deck |
+| J25 | shelf screw x18 y+60 | 3 | 60.0 | - | 40.7 | deck |
 | J25 | shelf screw x138 y-60 | 3 | 60.0 | - | 40.7 | deck |
 | J25 | shelf screw x138 y+60 | 3 | 60.0 | - | 40.7 | deck |
 | J25 | carrier screw x-5 y-40 | 3 | 60.0 | - | 29.1 | deck |
@@ -210,6 +216,7 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 
 | Joint | Remove first |
 |---|---|
+| J01 | deck |
 | J01 | rocker_ring |
 | J03 | front_ring |
 | J04 | bogie |
@@ -236,7 +243,7 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J07 | corner head M to arm | the middle corner head is bolted to the bogie on the bench, before the bogie goes on: its nuts sit by the hollow pivot shaft's outer end afterwards |
 | J25 | brain carrier standoff, from below | standoffs screwed to the shelf on the bench: the drive board is under these screws once the shelf is in |
 
-Every drawn screw (172 on the left side and the body) has a straight key path from its head, and every nut a nut-driver path, at its step (Calculated: `access_check.py`, table in `out/rover2_access.json`).
+Every drawn screw (182 on the left side and the body) has a straight key path from its head, and every nut a nut-driver path, at its step (Calculated: `access_check.py`, table in `out/rover2_access.json`).
 
 ## Left / right part codes
 
