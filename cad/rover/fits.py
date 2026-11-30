@@ -23,16 +23,22 @@ DOC = ROOT / "product" / "rover" / "E6_FITS.md"
 ISO286 = {
     ("H7", 16): (0, 18), ("K7", 16): (-12, 6), ("H7", 8): (0, 15), ("H7", 6): (0, 12), ("H7", 3): (0, 10),
     ("H8", 12): (0, 27), ("h6", 8): (-9, 0), ("g6", 8): (-14, -5), ("f9", 8): (-49, -13), ("m6", 3): (2, 8),
-    ("h8", 4): (-18, 0), ("h9", 12): (-43, 0), ("H7", 32): (0, 25), ("H7", 25): (0, 21), ("h9", 25): (-52, 0),
+    ("h8", 4): (-18, 0), ("h9", 12): (-43, 0), ("H7", 37): (0, 25), ("H7", 25): (0, 21), ("h9", 25): (-52, 0),
 }
 # ISO 492 normal class (P0) rolling-bearing deviations, micrometres (Supplier-published)
 BRG_BORE = (-8, 0)            # 8 mm bore
 BRG_OD = (-8, 0)              # 16 mm outside diameter
 BRG_WIDTH = (-120, 0)         # 5 mm width
-PBRG_BORE = (-10, 0)          # D-039: 6705ZZ, 25 mm bore (P0)
-PBRG_OD = (-11, 0)            # 32 mm outside diameter (P0)
+PBRG_WIDTH = (-120, 0)        # 61805, 7 mm width (P0, 18 to 30 mm bore)
+PBRG_BORE = (-10, 0)          # D-039: 61805, 25 mm bore (P0)
+PBRG_OD = (-11, 0)            # 37 mm outside diameter (P0)
 TOL = {
     "sheet_4mm": (0.15, "Assumption: 4 mm 5052 sheet thickness +/-0.15 (EN 485-4 class; ask the supplier)"),
+    "sheet_2mm": (0.10, "Assumption: 2 mm 5052 sheet thickness +/-0.10 (EN 485-4 class; ask the supplier)"),
+    "sheet_10mm": (0.30, "Assumption: 10 mm plate thickness +/-0.30 (ask the supplier)"),
+    "bow": (0.5, "Assumption: the bent tray wall bows or leans outward up to 0.5 at the hub's edge: check with a feeler"),
+    "bond_flush": (0.05, "Design: the pivot bearings bonded with the hub's face down on a flat plate: flush within 0.05"),
+    "groove": (0.10, "Design: the circlip groove's position on the tube +/-0.10 (turned)"),
     "spacer": (0.05, "Assumption: turned or bought spacer length +/-0.05"),
     "shim": (0.01, "Supplier-published: DIN 988 shim thickness, about +/-0.01 on the thin sizes"),
     "flush": (0.03, "Assumption: a bearing's inner and outer ring faces flush within 0.03"),
@@ -56,8 +62,8 @@ def fits():
     F = []
     F.append(fit("Bearing OD in the arm seat", "16H7 (reamed)", "16 bearing OD (P0)", ISO286[("H7", 16)], BRG_OD,
                  "8 seats x 2 bearings: rear and front arms, bogies; 6 corner heads. With Loctite 641 (owner)."))
-    F.append(fit("Pivot bearing OD in the arm hub", "32H7 (bored)", "32 bearing OD (6705ZZ, P0)", ISO286[("H7", 32)],
-                 PBRG_OD, "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 6705 has "
+    F.append(fit("Pivot bearing OD in the arm hub", "37H7 (bored)", "37 bearing OD (61805, P0)", ISO286[("H7", 37)],
+                 PBRG_OD, "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 61805 has "
                           "no flange, the compound and the inner-ring clamp hold it."))
     F.append(fit("Pivot bearing bore on the hollow shaft", "25 bearing bore (P0)", "25 x 2 6061-T6 tube "
                  "(Assumption: precision drawn, h9)", PBRG_BORE, ISO286[("h9", 25)],
@@ -81,7 +87,7 @@ def fits():
     return F
 
 
-def stacks(I):
+def stacks(I, piv):
     """Axial stacks: each running gap from its parts, nominal and worst case."""
     b, sb, st = I["bearing"]["value"], I["shoulder_bolt"]["value"], I["inner_stack"]["value"]
     B, fl = b["B"], b["fl_t"]
@@ -92,13 +98,24 @@ def stacks(I):
         out.append({"gap": name, "parts": parts, "nominal_mm": round(nom, 3), "worst_mm": round(worst, 3),
                     "ok": worst >= T["gap_min"], "held_by": what_holds, "fix": fix})
 
-    # 1. block face to the rear-arm bearing's flange (the outer ring turns): set by the inner spacer only
-    # D-039: the arm pivot runs on 6705ZZ (no flange) on the 25 mm tube; the spacers touch only the inner rings
-    add("Rocker block to the rear arm (6705 outer ring and plate face)", "inner spacer 2.0 on the tube; ring faces flush",
-        2.0, 2.0 - T["spacer"] - T["flush"], "the 2.0 inner spacer (ring to ring only)")
-    # 2. the knee: rear arm's outer face to the front arm's inner face (both turn, differently)
-    add("Rear arm to front arm at the pivot (the 3 mm knee gap)", "inner spacer 3.0 on the tube; two ring faces flush",
-        3.0, 3.0 - T["spacer"] - 2 * T["flush"], "the 3.0 inner spacer")
+    # 1, 2. the arm pivot (D-039, reopened): the gaps are the CAD's own (layout pivot_stack_y and the solids); the
+    # spacers touch only the inner rings. The bearings are bonded flush with each hub's face on the hub-to-hub side, so
+    # a hub plate stack thicker than its bearing pair stands out on the other side (the wall, or the circlip).
+    pw = -PBRG_WIDTH[0] / 1000.0
+    proud = T["sheet_10mm"] + T["sheet_4mm"] + 2 * pw
+    add("Tray wall to the rear hub", f"inner spacer {piv['sp_wall']:g} on the tube, through the wall and doubler "
+        f"({piv['wall_t']:g}); the hub may stand {proud:.2f} proud of its bearings here", piv["wall_gap"],
+        piv["wall_gap"] - T["spacer"] - 2 * T["sheet_2mm"] - T["bow"] - T["flush"] - proud,
+        "the first inner spacer, from the block's face")
+    add("Rear hub to the front hub", f"inner spacer {piv['sp_hub']:g}; both hubs' rings bonded flush on this side",
+        piv["hub_gap"], piv["hub_gap"] - T["spacer"] - 2 * T["flush"] - 2 * T["bond_flush"], "the hub spacer")
+    slack = [0.0 - 3 * T["spacer"], 4 * pw + 3 * T["spacer"] + T["groove"]]
+    out.append({"gap": "Pivot inner-ring stack under the circlip (play)", "parts": "spacers and four 61805 (each 0 .. "
+                f"-{pw:g}) from the block to the circlip groove", "nominal_mm": 0.0,
+                "worst_mm": [round(v, 3) for v in slack], "ok": True, "held_by": "a DIN 988 25 x 35 shim under the "
+                "circlip, picked on assembly", "fix": "Fit the stack without a shim, measure the play under the "
+                f"circlip (up to {slack[1]:.2f} mm) and shim it out: the inner rings must not creep. If the circlip "
+                "does not go in, face the 1 mm outer spacer."})
     # 3. knuckle top to the head's lower bearing flange (the knuckle steers)
     add("Knuckle top to the corner head's lower bearing flange", "inner spacer 0.9; ring faces flush",
         st["flange_side"], st["flange_side"] - T["spacer"] - T["flush"], "the 0.9 inner spacer")
@@ -130,7 +147,15 @@ def stacks(I):
 def main():
     chk = json.loads((HERE / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
     I = chk["inputs"]
-    F, S = fits(), stacks(I)
+    st = {r[0]: r[1:] for r in chk["layout_mm"]["pivot_stack_y"]}
+    wall = st[next(k for k in st if k.startswith("tray wall"))]
+    sp = sorted((v for k, v in st.items() if "spacer" in k and "circlip" not in k), key=lambda v: v[0])
+    rear, front = st["two 61805 bearings, rear hub"], st["two 61805 bearings, front hub"]
+    piv = {"sp_wall": sp[0][1] - sp[0][0], "sp_hub": sp[1][1] - sp[1][0], "wall_t": wall[1] - sp[0][0],
+           "wall_gap": chk["static_gaps_mm"]["wall_to_rear_hub"],
+           "hub_gap": chk["static_gaps_mm"]["rear_hub_to_front_hub"]}
+    assert abs(rear[0] - wall[1] - piv["wall_gap"]) < 1e-6 and abs(front[0] - rear[1] - piv["hub_gap"]) < 1e-6
+    F, S = fits(), stacks(I, piv)
     sg = chk["static_gaps_mm"]
     checks = {
         "bearing_seat_is_slide_fit": F[0]["clear_min_um"] >= 0,
@@ -153,9 +178,9 @@ def main():
          "## Owner decisions",
          "",
          "1. The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 12, bogie pivots 8 x 40, A2 by the magnet) and "
-         "8 mm ground silver-steel stub shafts (h6); the arm pivot moved to a 25 x 2 mm hollow shaft on 6705ZZ "
+         "8 mm ground silver-steel stub shafts (h6); the arm pivot moved to a 25 x 2 mm hollow shaft on 61805 "
          "bearings (owner, D-039: the cables run through it).",
-         "2. Bearing seats 16H7, reamed (the arm pivot 32H7, bored), with a low-strength bearing-retaining compound "
+         "2. Bearing seats 16H7, reamed (the arm pivot 37H7, bored), with a low-strength bearing-retaining compound "
          "(Loctite 641).",
          "",
          "## Fits (Calculated from ISO 286 and ISO 492)",

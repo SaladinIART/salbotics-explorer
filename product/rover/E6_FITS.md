@@ -4,15 +4,15 @@ Internal design page, written by `cad/rover/fits.py` (CP-E5a). Do not edit by ha
 
 ## Owner decisions
 
-1. The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 12, bogie pivots 8 x 40, A2 by the magnet) and 8 mm ground silver-steel stub shafts (h6); the arm pivot moved to a 25 x 2 mm hollow shaft on 6705ZZ bearings (owner, D-039: the cables run through it).
-2. Bearing seats 16H7, reamed (the arm pivot 32H7, bored), with a low-strength bearing-retaining compound (Loctite 641).
+1. The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 12, bogie pivots 8 x 40, A2 by the magnet) and 8 mm ground silver-steel stub shafts (h6); the arm pivot moved to a 25 x 2 mm hollow shaft on 61805 bearings (owner, D-039: the cables run through it).
+2. Bearing seats 16H7, reamed (the arm pivot 37H7, bored), with a low-strength bearing-retaining compound (Loctite 641).
 
 ## Fits (Calculated from ISO 286 and ISO 492)
 
 | Fit | Hole | Shaft | Min clear um | Max clear um | Kind | Where and why |
 |---|---|---|---|---|---|---|
 | Bearing OD in the arm seat | 16H7 (reamed) | 16 bearing OD (P0) | 0 | 26 | clearance | 8 seats x 2 bearings: rear and front arms, bogies; 6 corner heads. With Loctite 641 (owner). |
-| Pivot bearing OD in the arm hub | 32H7 (bored) | 32 bearing OD (6705ZZ, P0) | 0 | 36 | clearance | D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 6705 has no flange, the compound and the inner-ring clamp hold it. |
+| Pivot bearing OD in the arm hub | 37H7 (bored) | 37 bearing OD (61805, P0) | 0 | 36 | clearance | D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 61805 has no flange, the compound and the inner-ring clamp hold it. |
 | Pivot bearing bore on the hollow shaft | 25 bearing bore (P0) | 25 x 2 6061-T6 tube (Assumption: precision drawn, h9) | -10 | 52 | transition | D-039: fixed tube, the outer ring turns; the spacers clamp the inner rings, so the clearance does not let them creep. Measure the tube; Loctite 641 on the inner rings if it is loose. |
 | Bearing bore on the shoulder bolt | 8 bearing bore (P0) | 8f9 shoulder (ISO 7379) | 5 | 49 | clearance | Kingpins and bogie pivots: the nut clamps the inner rings, so the clearance does not let them creep. |
 | Hollow shaft in the rocker block | 25H7 (bored with the bar in place) | 25 tube (h9) | 0 | 73 | clearance | D-039: slide fit, then the slit closes on it with the M3 pinch bolt. |
@@ -25,8 +25,9 @@ Internal design page, written by `cad/rover/fits.py` (CP-E5a). Do not edit by ha
 
 | Gap | Made of | Nominal mm | Worst mm | Result | Held by |
 |---|---|---|---|---|---|
-| Rocker block to the rear arm (6705 outer ring and plate face) | inner spacer 2.0 on the tube; ring faces flush | 2.0 | 1.92 | OK | the 2.0 inner spacer (ring to ring only) |
-| Rear arm to front arm at the pivot (the 3 mm knee gap) | inner spacer 3.0 on the tube; two ring faces flush | 3.0 | 2.89 | OK | the 3.0 inner spacer |
+| Tray wall to the rear hub | inner spacer 6 on the tube, through the wall and doubler (4); the hub may stand 0.69 proud of its bearings here | 2.0 | 0.53 | OK | the first inner spacer, from the block's face |
+| Rear hub to the front hub | inner spacer 1; both hubs' rings bonded flush on this side | 1.0 | 0.79 | OK | the hub spacer |
+| Pivot inner-ring stack under the circlip (play) | spacers and four 61805 (each 0 .. -0.12) from the block to the circlip groove | 0.0 | [-0.15, 0.73] | OK | a DIN 988 25 x 35 shim under the circlip, picked on assembly |
 | Knuckle top to the corner head's lower bearing flange | inner spacer 0.9; ring faces flush | 0.9 | 0.82 | OK | the 0.9 inner spacer |
 | Front arm to the bogie's inner bearing flange | sleeve 26.9 (turned) | 26.9 | 26.82 | OK | the sleeve on the bogie pivot |
 | Inner rings of a bearing pair in a 4 + 4 mm seat (fit-up) | two 4 mm plates, two bearings | 0.2 | [-0.1, 0.74] | OK | a DIN 988 shim picked on assembly |
@@ -34,6 +35,7 @@ Internal design page, written by `cad/rover/fits.py` (CP-E5a). Do not edit by ha
 
 Set on assembly:
 
+- Pivot inner-ring stack under the circlip (play): Fit the stack without a shim, measure the play under the circlip (up to 0.73 mm) and shim it out: the inner rings must not creep. If the circlip does not go in, face the 1 mm outer spacer.
 - Inner rings of a bearing pair in a 4 + 4 mm seat (fit-up): Measure the plate pair: shim = pair - 7.8 mm (0.1 .. 0.5). Below 7.8 mm (thin plates) the upper flange stands off up to 0.1 mm; the retaining compound holds it, and the running gaps above do not change (they ride on the inner rings).
 - Kingpin inner stack under the shoulder-bolt head (clamp): Fit without the top shim, measure how far the shoulder stands below the upper inner ring, then shim so the head clamps the rings (the stack 0..0.3 longer than the shoulder).
 
@@ -42,6 +44,11 @@ Set on assembly:
 | Item | Value | Label |
 |---|---|---|
 | sheet_4mm | 0.15 | Assumption: 4 mm 5052 sheet thickness +/-0.15 (EN 485-4 class; ask the supplier) |
+| sheet_2mm | 0.1 | Assumption: 2 mm 5052 sheet thickness +/-0.10 (EN 485-4 class; ask the supplier) |
+| sheet_10mm | 0.3 | Assumption: 10 mm plate thickness +/-0.30 (ask the supplier) |
+| bow | 0.5 | Assumption: the bent tray wall bows or leans outward up to 0.5 at the hub's edge: check with a feeler |
+| bond_flush | 0.05 | Design: the pivot bearings bonded with the hub's face down on a flat plate: flush within 0.05 |
+| groove | 0.1 | Design: the circlip groove's position on the tube +/-0.10 (turned) |
 | spacer | 0.05 | Assumption: turned or bought spacer length +/-0.05 |
 | shim | 0.01 | Supplier-published: DIN 988 shim thickness, about +/-0.01 on the thin sizes |
 | flush | 0.03 | Assumption: a bearing's inner and outer ring faces flush within 0.03 |

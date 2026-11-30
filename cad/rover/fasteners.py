@@ -66,8 +66,9 @@ class Kit:
         self.groups.setdefault(group, {}).setdefault(joint, []).append(solid)
 
     def screw(self, group, joint, p, d, size, stack, head="shcs", end="nut", eng_avail=None, own=(), clear_in=(),
-              washer_head=True, washer_nut=True, a2=False, what=""):
-        """p: the head's bearing face; d: unit axis from the head toward the tip. stack: clamped thickness (mm).
+              washer_head=True, washer_nut=True, a2=False, what="", flush=False):
+        """flush (CP-P1b): a countersunk screw's length runs from the face, as ISO 10642 measures it (the other
+        countersunk joints add the head's height: longer screws, kept as they are). p: the head's bearing face; d: unit axis from the head toward the tip. stack: clamped thickness (mm).
         end: 'nut' / 'nyloc' / 'alu' / 'steel' / 'standoff' / 'rivnut' (tapped). eng_avail: tapped depth there."""
         hd, hk = {"shcs": SHCS, "button": BUTTON, "csk": CSK}[head][size]
         wh = WASHER[size][1] if (washer_head and head != "csk") else 0.0
@@ -78,7 +79,7 @@ class Kit:
             L = next(x for x in LENGTHS[size] if x >= need)
             eng, ok = None, L - need <= 6.0
         else:
-            under = stack + wh + (hk if head == "csk" else 0.0)
+            under = stack + wh + (hk if head == "csk" and not flush else 0.0)
             lo = under + MIN_ENG[end] * size
             hi = under + eng_avail - 0.5
             cand = [x for x in LENGTHS[size] if lo - 1e-6 <= x <= hi + 1e-6]

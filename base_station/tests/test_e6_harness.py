@@ -64,7 +64,7 @@ def test_wires_and_wall_plugs_are_within_their_ratings():
             assert c["wall"] == "GX12" and 2 <= len(c["cores"]) <= 8 and c["side"] in ("L", "R")
             assert max(w.get("peak_a", 0) for w in c["cores"]) <= J["rules"]["gx12_buy_a"]["value"]
     assert J["checks"]["wall_motor_slope_within_worst_listing"]
-    assert J["rules"]["motor_slope_a"]["value"] == 1.1
+    assert J["rules"]["motor_slope_a"]["value"] == 1.12                # CP-P1b: 9.95 kg
 
 
 def test_wall_pin_maps_and_labels():

@@ -61,7 +61,7 @@
    "class": "FIX-ROD",
    "datum": "25 mm ground bar through both block bores across the body (D-039); then 2 dowels per block drilled 2.8 and reamed 3H7 through block, wall and doubler (pinned on assembly)",
    "why": "Both rocker axes: every wheel height and the balance-bar geometry. The side walls are bent and can lean 1 deg.",
-   "holes": "4 x M3 in 3.4 (block tapped M3); 2 dowels 3 x 12 at x -19 / +19, z 195 (left) or z 199 (right)",
+   "holes": "4 x M3 countersunk from outside (wall and doubler 3.4, block tapped M3) at x +/-19, z 183 and 212; 2 dowels 3 x 14 at x -19 / +19, z 195 (left) or z 199 (right)",
    "tool": "25 mm h6 ground bar 300 long, 2.8 drill, 3H7 hand reamer, 2.5 mm hex key"
   },
   {
@@ -73,9 +73,9 @@
     "pivot_grommet"
    ],
    "class": "FIX-SEAT",
-   "datum": "25H7 bore bored in the block (with the bar in place of the tube), the 25 x 2 tube clamped by the slit and its M3 pinch bolt, the stack held by a DIN 471 circlip (D-039)",
+   "datum": "25H7 bore (laser 24) bored in the block, inside the tray (D-039, reopened) (with the bar in place of the tube), the 25 x 2 tube clamped by the slit and its M3 pinch bolt, the stack held by a DIN 471 circlip (D-039)",
    "why": "The rocker axis is the tube axis; the cables run through the tube.",
-   "holes": "25H7 bore, 1 mm slit, M3 pinch",
+   "holes": "25H7 bore; then the 1 mm slit sawn and the M3 pinch drilled",
    "tool": "boring bar or a shop, 2.5 mm hex key, circlip pliers"
   },
   {
@@ -84,27 +84,28 @@
     "bearing_rocker_a",
     "bearing_rocker_b",
     "rocker",
-    "rocker_doubler"
+    "rocker_ring"
    ],
    "class": "FIX-SEAT",
-   "datum": "Arm and doubler clamped, the 32 mm seat for the two 6705ZZ bored through both (32H7, D-039): the seat is the round datum; one dowel in a clocking slot sets the doubler's turn",
+   "datum": "Arm and 10 mm hub ring doweled (2 round, reamed as a pair) and bolted, then the 37 mm seat for the two 61805 bored through both (37H7, laser 36, D-039 reopened): the seat is the datum",
    "why": "The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side.",
-   "holes": "32H7 seat through both; 3 x M3 in 3.4 on r 22; 1 dowel + slot",
-   "tool": "boring (a shop), 2.5 mm key"
+   "holes": "37H7 seat through both; 3 x M3 countersunk in the arm on r 24.25 (ring tapped M3); 2 dowels 3 x 12",
+   "tool": "boring (a shop), 3H7 reamer, 2 mm key"
   },
   {
    "id": "J04",
    "parts": [
     "front_arm",
     "front_doubler",
+    "front_ring",
     "bearing_front_a",
     "bearing_front_b"
    ],
    "class": "FIX-SEAT",
-   "datum": "As J03: seat co-reamed through the front arm and its doubler, 1 clocking dowel",
+   "datum": "As J03: the 6 mm hub ring, the front arm and its doubler doweled, bolted and bored together",
    "why": "The knee turns on these bearings.",
-   "holes": "32H7 seat; 3 x M3 in 3.4 on r 22; 1 dowel + slot",
-   "tool": "boring (a shop), 2.5 mm key"
+   "holes": "37H7 seat; 3 x M3 countersunk in the doubler on r 24.25 (ring tapped M3); 2 dowels 3 x 12",
+   "tool": "boring (a shop), 3H7 reamer, 2 mm key"
   },
   {
    "id": "J05",
@@ -540,6 +541,7 @@
     "rocker_sw_a",
     "rocker_sw_b",
     "rocker_root",
+    "rocker_doubler",
     "front_arm_tube",
     "front_arm_tsp",
     "front_sw_a",
@@ -651,6 +653,7 @@
    "what": "Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig",
    "parts": [
     "rocker",
+    "rocker_ring",
     "rocker_doubler",
     "bearing_rocker_a",
     "bearing_rocker_b",
@@ -668,7 +671,7 @@
     "rocker_sw_b",
     "rocker_root"
    ],
-   "tools": "32H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
+   "tools": "37H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
   },
   {
    "step": 7,
@@ -687,6 +690,7 @@
    "parts": [
     "front_arm",
     "front_doubler",
+    "front_ring",
     "bearing_front_a",
     "bearing_front_b",
     "bogie_bolt",
@@ -704,7 +708,7 @@
     "front_sw_b",
     "front_dbl_b"
    ],
-   "tools": "32H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners"
+   "tools": "37H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners"
   },
   {
    "step": 9,
@@ -823,7 +827,7 @@
   [
    "E6-FA",
    "Front arm",
-   "doubler clock dowel at 120 deg (left) / 0 deg (right)"
+   "hub dowels at 0 and 120 deg (left) / 0 and 240 deg (right)"
   ],
   [
    "E6-BG",
@@ -843,7 +847,7 @@
   [
    "E6-DB",
    "Doublers",
-   "clock slot follows its arm (rear arm 90 / 130 deg)"
+   "clock slot or dowels follow their arm"
   ],
   [
    "E6-SP",
@@ -852,7 +856,7 @@
   ]
  ],
  "coverage": {
-  "parts": 126,
+  "parts": 128,
   "no_joint": [],
   "no_step": []
  },
@@ -863,21 +867,57 @@
  "access": [
   {
    "joint": "J01",
-   "screw": "block screw x-13 z-13",
+   "screw": "block screw x-19 z-12",
    "step": 1,
-   "from": "-y",
+   "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 35.0,
-   "blocked_in_service_by": "standoffs_shelf",
-   "ok_in_service": true
+   "clear_in_service_mm": 1.6,
+   "blocked_in_service_by": "rocker_ring_L",
+   "ok_in_service": false
   },
   {
    "joint": "J01",
-   "screw": "block screw x-13 z+13",
+   "screw": "block screw x-19 z+17",
    "step": 1,
-   "from": "-y",
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 1.6,
+   "blocked_in_service_by": "rocker_ring_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J01",
+   "screw": "block screw x+19 z-12",
+   "step": 1,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 1.6,
+   "blocked_in_service_by": "rocker_ring_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J01",
+   "screw": "block screw x+19 z+17",
+   "step": 1,
+   "from": "+y",
+   "clear_at_fit_mm": 60.0,
+   "blocked_at_fit_by": null,
+   "ok_at_fit": true,
+   "clear_in_service_mm": 1.6,
+   "blocked_in_service_by": "rocker_ring_L",
+   "ok_in_service": false
+  },
+  {
+   "joint": "J02",
+   "screw": "pinch bolt L",
+   "step": 1,
+   "from": "-x",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
@@ -886,22 +926,10 @@
    "ok_in_service": true
   },
   {
-   "joint": "J01",
-   "screw": "block screw x+13 z-13",
+   "joint": "J02",
+   "screw": "pinch bolt R",
    "step": 1,
-   "from": "-y",
-   "clear_at_fit_mm": 60.0,
-   "blocked_at_fit_by": null,
-   "ok_at_fit": true,
-   "clear_in_service_mm": 43.5,
-   "blocked_in_service_by": "drive_board",
-   "ok_in_service": true
-  },
-  {
-   "joint": "J01",
-   "screw": "block screw x+13 z+13",
-   "step": 1,
-   "from": "-y",
+   "from": "-x",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
@@ -911,43 +939,43 @@
   },
   {
    "joint": "J03",
-   "screw": "doubler screw 200 deg",
+   "screw": "hub ring screw 200 deg",
    "step": 6,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 2.7,
-   "blocked_in_service_by": "front_arm_L",
+   "clear_in_service_mm": 0.6,
+   "blocked_in_service_by": "front_ring_L",
    "ok_in_service": false
   },
   {
    "joint": "J03",
-   "screw": "doubler screw 270 deg",
+   "screw": "hub ring screw 270 deg",
    "step": 6,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 2.7,
-   "blocked_in_service_by": "front_arm_L",
+   "clear_in_service_mm": 0.6,
+   "blocked_in_service_by": "front_ring_L",
    "ok_in_service": false
   },
   {
    "joint": "J03",
-   "screw": "doubler screw 340 deg",
+   "screw": "hub ring screw 340 deg",
    "step": 6,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 2.7,
-   "blocked_in_service_by": "front_arm_L",
+   "clear_in_service_mm": 0.6,
+   "blocked_in_service_by": "front_ring_L",
    "ok_in_service": false
   },
   {
    "joint": "J04",
-   "screw": "doubler screw 60 deg",
+   "screw": "hub ring screw 60 deg",
    "step": 8,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
@@ -959,25 +987,25 @@
   },
   {
    "joint": "J04",
-   "screw": "doubler screw 180 deg",
+   "screw": "hub ring screw 180 deg",
    "step": 8,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 19.2,
+   "clear_in_service_mm": 23.2,
    "blocked_in_service_by": "fast_bogie_J07_L",
    "ok_in_service": false
   },
   {
    "joint": "J04",
-   "screw": "doubler screw 300 deg",
+   "screw": "hub ring screw 300 deg",
    "step": 8,
    "from": "+y",
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 19.2,
+   "clear_in_service_mm": 23.2,
    "blocked_in_service_by": "fast_bogie_J07_L",
    "ok_in_service": false
   },

@@ -1,5 +1,5 @@
 {
- "one_robot_parts_rm": 4875.92,
+ "one_robot_parts_rm": 4939.37,
  "by_group_rm": {
   "drive": 1868.52,
   "steering": 100.74,
@@ -8,7 +8,7 @@
   "lift": 812.36,
   "electronics": 679.06,
   "power": 139.2,
-  "body": 1048.78
+  "body": 1112.23
  },
  "plans_rm": {
   "two rovers (owner, 2026-11-15)": {
@@ -40,14 +40,14 @@
  },
  "plan_total_rm": "[removed]",
  "two_rovers_fit": null,
- "one_robot_parts_with_generic_motors_rm": 3880.52,
+ "one_robot_parts_with_generic_motors_rm": 3943.97,
  "floor_price_with_generic_motors_rm": "[removed]",
  "budget_rm": null,
  "within_budget": null,
  "budget_note": "Owner (2026-11-17): no limit during the concept stage; the cost is reported, not gated",
- "price_seen_share": 0.64,
+ "price_seen_share": 0.632,
  "floor_price_30pct_rule_rm": "[removed]",
- "motors_share_of_parts": 0.383,
+ "motors_share_of_parts": 0.378,
  "rates": {
   "RM per USD": {
    "value": 4.1,

@@ -145,9 +145,9 @@ PACKS = {
     ]),
     "rover2": ("rover2.FCStd", "rover2_parts_map.json", [
         ("e6_step1_body.png", 1, "Explorer 6 step 1: body tray, bearing blocks, hollow pivot shafts", "iso",
-         [("tray", "steel tray (1.5 mm, one bent sheet)"), ("rocker_block_L", "bearing block (10 mm aluminium), 4 x M3"),
+         [("tray", "aluminium tray (2 mm, one bent sheet)"), ("rocker_block_L", "bearing block (10 mm aluminium) inside the tray, 4 x M3 from outside"),
           ("rocker_shaft_L", "25 mm hollow pivot shaft: the arms turn on it, the cables run through it"),
-          ("wall_doubler_L", "steel doubler inside the wall")]),
+          ("wall_doubler_L", "aluminium doubler inside the wall")]),
         ("e6_step2_deck.png", 2, "Explorer 6 step 2: batteries, drive board, brain, then the deck", "iso",
          [("motor_pack", "motor pack (3S2P)"), ("control_pack", "control pack"), ("drive_board", "drive board"),
           ("deck", "deck: 12 bolts into the tray lips"), ("diff_bracket", "differential bracket")]),
@@ -475,7 +475,7 @@ def draw_rover2_stack():
            "motor": "#2c7a4b", "wheel": "#2b2b2b"}
     fig, ax = plt.subplots(figsize=(11, 6.2), dpi=130)
     fig.text(0.02, 0.97, "Explorer 6: the left pivot stack, wall to wheel (cut along y)", fontsize=14, weight="bold", va="top")
-    fig.text(0.02, 0.925, "y in mm from the rover's centre line, from the CAD. Each bar is one part on or beside the "
+    fig.text(0.02, 0.925, "y in mm from the robot's centre line, from the CAD. Each bar is one part on or beside the "
              "25 mm hollow pivot shaft and the M8 bogie bolt.", fontsize=9, color="#5f6b73", va="top")
     for i, (name, y0, y1) in enumerate(rows):
         c = next((v for k, v in col.items() if k in name), "#999999")
@@ -484,7 +484,7 @@ def draw_rover2_stack():
     ax.invert_yaxis()
     ax.set_yticks([])
     ax.set_xlabel("y (mm)")
-    ax.set_xlim(rows[0][1] - 5, rows[-1][2] + 120)
+    ax.set_xlim(min(r[1] for r in rows) - 5, rows[-1][2] + 120)
     for sp in ("top", "right", "left"):
         ax.spines[sp].set_visible(False)
     fig.subplots_adjust(left=0.02, right=0.98, top=0.88, bottom=0.1)

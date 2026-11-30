@@ -26,11 +26,13 @@ def radii(name):
 def test_bends_drawn_and_rules_kept():
     assert CAD["checks"]["bends_drawn"] and CAD["checks"]["flats_ok"]
     for name, f in FL.items():
-        assert f["ok"] and abs(f["flat_vs_cad"]) <= 0.03, name
+        # CP-P1b: the clamp block (square, pilot only) and the hub rings (36 pilots) are bored and slit after cutting
+        bored = name == "rocker_block" or "_ring" in name
+        assert f["ok"] and abs(f["flat_vs_cad"]) <= (0.05 if bored else 0.03), name
 
 
 def test_left_and_right_files_where_dowels_differ():
-    for base in ("rocker", "bogie", "head_rocker", "head_bogie", "rocker_doubler"):
+    for base in ("rocker", "bogie", "head_rocker", "head_bogie", "rocker_ring", "front_doubler"):
         assert f"{base}_L" in FL and f"{base}_R" in FL and base not in FL, base
     assert FL["knuckle"]["qty_per_rover"] == 6                   # no dowels: one blank, turned over for the right
     assert sum(f["qty_per_rover"] for k, f in FL.items() if k.startswith(("head_rocker", "head_bogie"))) == 6
@@ -42,6 +44,7 @@ def test_reamed_holes_are_pilots_and_assembly_holes_left_out():
     assert 1.4 in head and 1.5 not in head                        # dowels: 2.8 pilot, reamed 3H7 as a pair
     kn = radii("knuckle")
     assert 2.75 in kn and 5.75 in kn                              # 6H7 kingpin hole at 5.5, 12H8 boss at 11.5
+    assert 12.0 in radii("rocker_block") and 18.0 in radii("rocker_ring_L")   # 25H7 and 37H7 bored from pilots (CP-P1b)
     assert 1.5 not in radii("tray") and 1.5 not in radii("wall_doubler")   # rocker-block dowels: drilled on assembly
     deck = radii("deck")
     assert 3.0 in deck                                            # M4 rivnut holes stay 6.0 (the body sheet is not reamed)

@@ -212,12 +212,12 @@ PARTS = {
         },
     },
     "rocker": {
-        "objs": ["rocker_L", "rocker_doubler_L", "rocker_root_L", "rocker_tube_L", "rocker_sw_a_L", "rocker_sw_b_L",
+        "objs": ["rocker_L", "rocker_ring_L", "rocker_doubler_L", "rocker_root_L", "rocker_tube_L", "rocker_sw_a_L", "rocker_sw_b_L",
                  "rocker_tsp_L", "head_R_L"],
         "unbond": [("rocker_tube_L", 116.0, 1)],   # CP-M3c (D-035): 40 x 15 x 2 6061-T6 tube
         "tube": ["rocker_tube_L"], "defl": "clearance",
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "rocker"),
-        "support": {"holes": [_h(0, 116, 195, 32.0)], "mates": ["bearing_rocker_a_L", "bearing_rocker_b_L"]},
+        "support": {"holes": [_h(0, 109, 195, 37.0)], "mates": ["bearing_rocker_a_L", "bearing_rocker_b_L"]},
         "joints": {
             "head bolts": {"holes": [_h(-256, 114, 178, 3.4), _h(-224, 114, 178, 3.4), _h(-256, 114, 202, 3.4),
                                      _h(-224, 114, 202, 3.4), _h(-256, 114, 190, 3.0), _h(-224, 114, 190, 3.0)],
@@ -228,12 +228,12 @@ PARTS = {
         },
     },
     "front_arm": {
-        "objs": ["front_arm_L", "front_doubler_L", "front_arm_tube_L", "front_sw_a_L", "front_sw_b_L", "front_arm_tsp_L",
+        "objs": ["front_arm_L", "front_ring_L", "front_doubler_L", "front_arm_tube_L", "front_sw_a_L", "front_sw_b_L", "front_arm_tsp_L",
                  "front_dbl_b_L"],
         "tube": ["front_arm_tube_L"], "defl": "clearance",
         "unbond": [("front_arm_tube_L", 123.0, -1)],
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "front_arm"),
-        "support": {"holes": [_h(0, 127, 195, 32.0)]},
+        "support": {"holes": [_h(0, 124, 195, 37.0)]},
         "joints": {
             "bogie pivot": {"holes": [_h(120, 125, 145, 6.0)], "mates": ["bogie_bolt_L", "bogie_sleeve_L", "bogie_nut_L"]},
             "knee actuator pin": {"holes": [_h(-41.8, 125, 244.8, 4.2)], "mates": ["pin_knee_front_L"]},
@@ -258,10 +258,10 @@ PARTS = {
     },
     "rocker_block": {
         "objs": ["rocker_block_L"], "mat": "6061-T6", "t": 10.0, "source": ("block",),
-        "support": {"holes": [_h(-13, 105, 182, 2.5), _h(-13, 105, 208, 2.5), _h(13, 105, 182, 2.5),
-                              _h(13, 105, 208, 2.5), _h(-19, 105, 195, 3.0), _h(19, 105, 195, 3.0)], "mates": ["tray"]},
+        "support": {"holes": [_h(-19, 91, 183, 2.5), _h(-19, 91, 212, 2.5), _h(19, 91, 183, 2.5),
+                              _h(19, 91, 212, 2.5), _h(-19, 91, 195, 3.0), _h(19, 91, 195, 3.0)], "mates": ["tray"]},
         "joints": {
-            "stub shaft": {"holes": [_h(0, 105, 195, 24.98)], "mates": ["rocker_shaft_L"]},
+            "stub shaft": {"holes": [_h(0, 91, 195, 24.98)], "mates": ["rocker_shaft_L"]},
         },
     },
     "diff_bar": {
@@ -276,7 +276,7 @@ PARTS = {
         "objs": ["tray", "deck", "wall_doubler_L", "wall_doubler_Rt", "rocker_block_L", "rocker_block_Rt",
                  "diff_bracket"],
         "mat": "5052-H32", "t": 2.0, "source": ("body",), "size_key": "body_size_mm",   # deck 1.5 (CP-M11)
-        "support": {"holes": [_h(0, 105, 195, 24.98), _h(0, -105, 195, 24.98)],
+        "support": {"holes": [_h(0, 91, 195, 24.98), _h(0, -91, 195, 24.98)],
                     "mates": ["rocker_shaft_L", "rocker_shaft_Rt"]},
         "joints": {
             "contents": {"plane": [(2, 167.0)]},

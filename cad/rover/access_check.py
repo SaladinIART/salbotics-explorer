@@ -34,17 +34,18 @@ def screws():
     def add(joint, name, p, d, also=(), alts=None):
         s.append({"joint": joint, "screw": name, "p": p, "d": d, "also": list(also), "alts": alts or []})
 
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            add("J01", f"block screw x{sx * 13:+.0f} z{sz * 13:+.0f}", (sx * 13.0, B.HW_B - 2 * B.ST, B.Z_ROCK + sz * 13.0),
-                (0, -1, 0))
-    for nm, y, ang, c in (("J03", B.Y_ROCK + 2 * B.AT, (200, 270, 340), (0.0, B.Z_ROCK)),
-                          ("J04", B.Y_FRONT + 2 * B.AT, B.FRONT_DBL_ANG, (0.0, B.Z_ROCK)),
-                          ("J05", B.Y_BOGIE + 2 * B.AT, (30, 150, 270), (B.X_BOG, B.Z_BOG))):
-        for a in ang:
-            r = math.radians(a)
-            rb = B.PIV["bolt_r"] if nm in ("J03", "J04") else 14.0   # D-039: the pivot hubs' bolt circle
-            add(nm, f"doubler screw {a} deg", (c[0] + rb * math.cos(r), y, c[1] + rb * math.sin(r)), (0, 1, 0))
+    for bx, bz in B.BLOCK_PTS:                                # CP-P1b: countersunk from outside the wall
+        add("J01", f"block screw x{bx:+.0f} z{bz:+.0f}", (bx, B.HW_B, B.Z_ROCK + bz), (0, 1, 0))
+    for sy in (1, -1):                                        # CP-P1b: the pinch bolt, from inside the tray
+        add("J02", f"pinch bolt {'L' if sy > 0 else 'R'}", (-B.BLOCK["x"] / 2 - 3.5, sy * (B.Y_BLOCK + B.BLOCK["y"] / 2),
+                                                           B.Z_ROCK + B.PIV["pinch_z"]), (-1, 0, 0))
+    for nm, y, hub in (("J03", B.Y_ROCK + B.AT, "rocker"), ("J04", B.Y_FRONT + 2 * B.AT, "front")):
+        for (x, z, _d), a in zip(B.ring_holes(hub, 0.0), B.RING_ANG[hub]):
+            add(nm, f"hub ring screw {a} deg", (x, y, z), (0, 1, 0))
+    for a in (30, 150, 270):
+        r = math.radians(a)
+        add("J05", f"doubler screw {a} deg", (B.X_BOG + 14.0 * math.cos(r), B.Y_BOGIE + 2 * B.AT,
+                                              B.Z_BOG + 14.0 * math.sin(r)), (0, 1, 0))
     for c, y in (("R", B.Y_ROCK + 2 * B.AT), ("M", B.Y_BOGIE + 2 * B.AT), ("F", B.Y_BOGIE + 2 * B.AT)):
         for dx in (-B.HEAD_BOLT_DX, B.HEAD_BOLT_DX):
             for z in B.HEAD_ROWS(c):                          # CP-M3b: two rows
@@ -141,7 +142,7 @@ def main():
         cf, wf, p, d = best
         cs, ws = clear_len(p, d, serv)
         rows.append({"joint": sc["joint"], "screw": sc["screw"], "step": st, "from": "+y" if d == (0, 1, 0) else
-                     "-y" if d == (0, -1, 0) else "+z", "clear_at_fit_mm": cf, "blocked_at_fit_by": wf,
+                     "-y" if d == (0, -1, 0) else "-x" if d == (-1, 0, 0) else "+z", "clear_at_fit_mm": cf, "blocked_at_fit_by": wf,
                      "ok_at_fit": cf >= NEED, "clear_in_service_mm": cs, "blocked_in_service_by": ws,
                      "ok_in_service": cs >= NEED})
         print(rows[-1]["joint"], rows[-1]["screw"], cf, wf, "|", cs, ws)
@@ -157,7 +158,8 @@ SPANNER = {3: 5.5, 4: 7.0, 8: 13.0}
 def fastener_access(objs, step_of):
     """CP-E4: every drawn screw (left side and body) gets the straight key check from its head, and every nut a
     nut-driver check (a socket 1.5 x across flats wide, 20 mm along the axis from the nut), against the parts fitted
-    before its step (not its own joint's parts or fasteners). Bench sub-assemblies (datums.BENCH): nothing around."""
+    before its step (not its own joint's parts or fasteners). Bench sub-assemblies (datums.BENCH): the parts on
+    the bench with it."""
     chk = json.loads((HERE / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
     out = []
     for r in chk["fasteners"]["rows"]:
@@ -168,8 +170,8 @@ def fastener_access(objs, step_of):
         mine = set(r["own"])
         st = max([step_of.get(p, 0) for p in mine] + [1])
         oth = [(n, b, s) for n, b, s in objs if b not in mine and f"_{r['joint']}" not in n]
-        bench = next((why for j, w, why in D.BENCH if r["joint"] == j and r["what"].startswith(w)), None)
-        fit = [] if bench else [(n, s) for n, b, s in oth if step_of.get(b, 99) < st]
+        bench = next((sub for j, w, sub, _why in D.BENCH if r["joint"] == j and r["what"] == w), None)
+        fit = [(n, s) for n, b, s in oth if (b in bench if bench else step_of.get(b, 99) < st)]
         d = tuple(r["axis"])
         p = tuple(r["head_p"][i] - d[i] * 4.0 for i in range(3))   # past the head
         back = tuple(-x for x in d)

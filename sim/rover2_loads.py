@@ -105,7 +105,7 @@ Z_SPLATE = Z_HEAD + AT + 20.0
 ARM_BOLT_Z = {"R": 178.0, "M": 174.0, "F": 174.0}
 HEAD_FACE = {"R": Y_ROCK + AT, "M": Y_BOGIE + AT, "F": Y_BOGIE + AT}
 ARM_MID_Y = {"rocker": Y_ROCK + AT / 2, "front_arm": Y_FRONT + AT / 2, "bogie": Y_BOGIE + AT / 2}
-HD = {"so_x": 18.0, "so_y": 16.0, "lock_x": 13.0}
+HD = {"so_x": 18.0, "so_y": 16.0, "lock_x": 13.5}
 SRV = P["servo"]
 
 
@@ -147,10 +147,10 @@ STEER_PARTS = {"servo": 4, "servo_plate": 4, "standoffs": 4, "horn": 4}
 CORNER_G = sum(per(k, n) for k, n in CORNER_PARTS.items())
 STEER_G = sum(per(k, n) for k, n in STEER_PARTS.items())
 ARM_G = {
-    "rocker": sum(per(k, 2) for k in ("rocker", "rocker_doubler", "bearing_rocker_a", "bearing_rocker_b",
+    "rocker": sum(per(k, 2) for k in ("rocker", "rocker_doubler", "rocker_ring", "bearing_rocker_a", "bearing_rocker_b",
                                       "fast_rocker_J03", "fast_rocker_J06", "fast_rocker_J08", "fast_rocker_J13",
                                       "fast_rocker_J14", "pin_knee_rear", "spacer_knee_rear", "link", "horn_ball")),
-    "front_arm": sum(per(k, 2) for k in ("front_arm", "front_doubler", "bearing_front_a", "bearing_front_b",
+    "front_arm": sum(per(k, 2) for k in ("front_arm", "front_doubler", "front_ring", "bearing_front_a", "bearing_front_b",
                                          "fast_front_J04", "fast_front_J14", "fast_front_J15", "pin_knee_front",
                                          "pin_damper_top", "actuator", "damper")),
     "bogie": sum(per(k, 2) for k in ("bogie", "bogie_doubler", "bearing_bogie_a", "bearing_bogie_b", "bogie_bolt",

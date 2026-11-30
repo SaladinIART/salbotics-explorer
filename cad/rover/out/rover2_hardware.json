@@ -1,6 +1,14 @@
 {
  "drawn": [
   {
+   "item": "DIN 471 25 x 1.2",
+   "qty": 2,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.8,
+   "total_rm": 3.2
+  },
+  {
    "item": "ISO 10511 M3",
    "qty": 36,
    "of_which_a2": 0,
@@ -18,11 +26,19 @@
   },
   {
    "item": "ISO 10642 M3 x 10",
-   "qty": 18,
+   "qty": 12,
    "of_which_a2": 6,
    "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 4.6
+   "total_rm": 3.4
+  },
+  {
+   "item": "ISO 10642 M3 x 12",
+   "qty": 14,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 3.2
   },
   {
    "item": "ISO 10642 M3 x 14",
@@ -57,14 +73,6 @@
    "total_rm": 1.0
   },
   {
-   "item": "ISO 4032 M8",
-   "qty": 2,
-   "of_which_a2": 0,
-   "spares": 2,
-   "unit_rm": 0.5,
-   "total_rm": 2.0
-  },
-  {
    "item": "ISO 4035 M6",
    "qty": 6,
    "of_which_a2": 0,
@@ -74,11 +82,11 @@
   },
   {
    "item": "ISO 4762 M3 x 14",
-   "qty": 32,
+   "qty": 24,
    "of_which_a2": 0,
-   "spares": 4,
+   "spares": 3,
    "unit_rm": 0.2,
-   "total_rm": 7.2
+   "total_rm": 5.4
   },
   {
    "item": "ISO 4762 M3 x 25",
@@ -87,6 +95,14 @@
    "spares": 2,
    "unit_rm": 0.2,
    "total_rm": 1.2
+  },
+  {
+   "item": "ISO 4762 M3 x 30",
+   "qty": 2,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 0.8
   },
   {
    "item": "ISO 4762 M4 x 25",
@@ -113,20 +129,12 @@
    "total_rm": 3.6
   },
   {
-   "item": "ISO 6799 e-clip 7",
-   "qty": 2,
-   "of_which_a2": 0,
-   "spares": 2,
-   "unit_rm": 0.2,
-   "total_rm": 0.8
-  },
-  {
    "item": "ISO 7089 3 washer",
-   "qty": 104,
+   "qty": 98,
    "of_which_a2": 0,
-   "spares": 11,
+   "spares": 10,
    "unit_rm": 0.05,
-   "total_rm": 5.75
+   "total_rm": 5.4
   },
   {
    "item": "ISO 7089 4 washer",
@@ -143,14 +151,6 @@
    "spares": 2,
    "unit_rm": 0.05,
    "total_rm": 0.4
-  },
-  {
-   "item": "ISO 7089 8 washer",
-   "qty": 2,
-   "of_which_a2": 0,
-   "spares": 2,
-   "unit_rm": 0.05,
-   "total_rm": 0.2
   },
   {
    "item": "ISO 7379 8 x 12",
@@ -241,6 +241,14 @@
    "total_rm": 1.2
   },
   {
+   "item": "ISO 8734 3 x 12 m6",
+   "qty": 8,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.6,
+   "total_rm": 6.0
+  },
+  {
    "item": "ISO 8734 3 x 14 m6",
    "qty": 4,
    "of_which_a2": 0,
@@ -250,11 +258,11 @@
   },
   {
    "item": "ISO 8734 3 x 8 m6",
-   "qty": 18,
+   "qty": 14,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.6,
-   "total_rm": 12.0
+   "total_rm": 9.6
   }
  ],
  "not_drawn": [
@@ -361,20 +369,44 @@
    "total_rm": 0.0
   },
   {
-   "item": "Inner-ring spacer 8.1 x 10 x 0.9 (drawn; block side and kingpins)",
-   "qty": 8,
+   "item": "Inner-ring spacer 8.1 x 10 x 0.9 (drawn; kingpins)",
+   "qty": 6,
    "where": "CP-E5 stacks",
    "spares": 2,
    "unit_rm": 1.5,
+   "total_rm": 12.0
+  },
+  {
+   "item": "Pivot spacer 25.1 x 28 x 6.0 (drawn; block to rear hub)",
+   "qty": 2,
+   "where": "D-039, CP-P1b",
+   "spares": 2,
+   "unit_rm": 5.0,
+   "total_rm": 20.0
+  },
+  {
+   "item": "Pivot spacer 25.1 x 28 x 1.0 (drawn; hub to hub, circlip)",
+   "qty": 4,
+   "where": "D-039, CP-P1b",
+   "spares": 2,
+   "unit_rm": 5.0,
+   "total_rm": 30.0
+  },
+  {
+   "item": "DIN 988 25 x 35 shim set 0.1 / 0.2 / 0.3 / 0.5 (pivot circlip)",
+   "qty": 1,
+   "where": "D-039, set on assembly",
+   "spares": 0,
+   "unit_rm": 15.0,
    "total_rm": 15.0
   },
   {
-   "item": "Inner-ring spacer 8.1 x 10 x 0.8 (drawn; the knee)",
-   "qty": 2,
-   "where": "CP-E5 stacks",
+   "item": "Rubber grommet, 18 mm hole, for a 21 mm bore",
+   "qty": 4,
+   "where": "D-039, pivot tube ends",
    "spares": 2,
-   "unit_rm": 1.5,
-   "total_rm": 6.0
+   "unit_rm": 0.5,
+   "total_rm": 3.0
   },
   {
    "item": "Bogie pivot sleeve 8.1 x 10 x 26.9 and head spacer 2.9 (drawn)",
@@ -409,9 +441,9 @@
    "total_rm": 40.0
   }
  ],
- "total_rm": 378.78,
+ "total_rm": 442.23,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
- "pieces_drawn": 582,
+ "pieces_drawn": 578,
  "a2_pieces": 14,
  "lengths_ok": true,
  "clashes": []

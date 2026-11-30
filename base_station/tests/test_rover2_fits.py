@@ -24,8 +24,20 @@ def test_bearing_seat_and_shafts():
 def test_running_gaps_worst_case():
     running = [s for s in F["stacks"] if isinstance(s["worst_mm"], float)]
     assert len(running) >= 4 and all(s["worst_mm"] >= 0.2 for s in running)
-    knee = next(s for s in running if "3 mm knee gap" in s["gap"])   # D-039: the 6705 pivot, 3 mm spacer
-    assert knee["nominal_mm"] == 3.0
+    # D-039 reopened (CP-P1b): the pivot's gaps are read from the CAD's solids, 2 mm to the wall and 1 mm hub to hub
+    g = {s["gap"]: s["nominal_mm"] for s in running}
+    assert g["Tray wall to the rear hub"] == CAD["static_gaps_mm"]["wall_to_rear_hub"] == 2.0
+    assert g["Rear hub to the front hub"] == CAD["static_gaps_mm"]["rear_hub_to_front_hub"] == 1.0
+
+
+def test_the_pivot_bearings_are_the_wider_pair():
+    b = CAD["inputs"]["pivot_bearing"]["value"]
+    assert (b["d"], b["D"], b["B"]) == (25.0, 37.0, 7.0)
+    st = {r[0]: r[1:] for r in CAD["layout_mm"]["pivot_stack_y"]}
+    assert st["two 61805 bearings, rear hub"] == [102.0, 116.0] and st["two 61805 bearings, front hub"] == [117.0, 131.0]
+    for flat in ("rocker_ring_L", "front_ring", "rocker_L", "front_arm_L", "front_doubler_L"):
+        assert 37.0 in CAD["flats"][flat]["reamed"], flat       # laser 36, bored 37H7 with its hub
+    assert CAD["flats"]["rocker_block"]["reamed"] == [25.0]
 
 
 def test_shoulder_bolts_in_the_cad():

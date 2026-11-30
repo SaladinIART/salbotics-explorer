@@ -2708,6 +2708,8 @@ RM 110 x 2 (Assumption). One CP per run.
 
 Owner (grill, 2026-11-29): 25 x 2 mm hollow shaft fixed to the body, 6705ZZ 25 x 32 x 4 bearings, cables through the
 bore unbroken to keyed inline plugs on a bracket inside the tray; the front-wall GX12 holes go. One CP per run.
+Reopened 2026-11-30 (D-039): two 61805 a hub, clamp block inside the tray, laser-cut plate hubs (CP-P1b). The ids
+CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
 
 ### CP-P1: Hollow pivot in the CAD
 - Goal: both pivots carry the arms on a 25 mm hollow shaft clamped in the body block, and the front-wall holes are gone.
@@ -2725,7 +2727,7 @@ bore unbroken to keyed inline plugs on a bracket inside the tray; the front-wall
 - Status: done
 - Model used: opus-5-5 medium
 - Result (2026-11-29): `build_rover2.py` "pivot_bearing" / "pivot_shaft" / PIV. 25 x 2 mm 6061-T6 tube (y 93 to
-  134.5), 25 mm clamp bore in the block with a 1 mm slit and an M3 x 25 pinch bolt 19 mm below the axis; 6705ZZ
+  134.5), 25 mm clamp bore in the block with a 1 mm slit and an M3 x 30 pinch bolt (5 mm thread; corrected at CP-P2) 19 mm below the axis; 6705ZZ
   (no flange) one in each plate and doubler, outer rings flush (Loctite 641), inner rings clamped by 2 / 3 / 1 mm
   spacers (25.1 x 28) and a DIN 471 25 x 1.2 circlip (groove 23.9: 1.45 mm wall left, Calculated). Hub discs grew to
   56 mm, not about 46 (Design: M3 on r 22 keeps 4.4 mm from the 32 mm seat and from the edge; the laser rule needs
@@ -2738,6 +2740,44 @@ bore unbroken to keyed inline plugs on a bracket inside the tray; the front-wall
   step since that CP: J28 added, tube joints, the root doubler and the middle corner made bench sub-assemblies;
   access and datums all pass. Fits, datums, manual steps 1, 3, 4, pictures and pivot stack regenerated. 525 tests
   pass. Known: the tube joints' drawn fasteners carry joint id J16 (the ball links' id in the datums list).
+- Corrections (CP-P2): the middle lock bolts were wrongly waived as a bench job: the 5.5 mm socket overlaps the head's
+  own bearing by 0.15 mm3 on the bench too (probably older than CP-P1, hidden by a stale access file). Waiver removed, so two
+  tests fail until lock_x moves about 0.5 mm or an open spanner is modelled. pivot_stack_y in rover2_checks.json was
+  written by a script after the build. Still stale: static gap "knee_bearing_flange_gap" 0.8 (now a 3 mm spacer),
+  E6_HARDWARE.md and the order lists (old shaft, nut, F688ZZ). fits.py types its 2.0 / 3.0 spacers.
+
+### CP-P1b: Wider pivot bearings, clamp block inside the tray
+- Goal: both pivots run on two 61805 a hub with the clamp block inside the tray, and the wheels stay where they are.
+- Acceptance criteria:
+  - 61805 pairs in 14 mm plate hubs (rear y 102-116: 10 + 4 mm; front y 117-131: 6 + 4 + 4 mm), 37 mm seats, rear
+    doubler cut round the pivot, spacers and circlip resized; block, its bolts, dowels and pinch bolt inside the tray
+    and reachable; laser files follow; every new number labelled.
+  - Middle lock bolts moved about 0.5 mm so the 5.5 mm socket clears the head bearing; every bench entry in
+    `datums.py` rechecked against its own sub-assembly: no false waivers, no prefix wider than its own bolts.
+  - `fits.py` and the static pivot gap read the CAD's spacers, with tolerances on the 2 mm and 1 mm hub gaps.
+  - Build 0 clash poses in all 315, arm clearances >= 3 mm (axial gaps at the shared pivot excepted, D-036), 18 mm
+    cable bore clear, wheel and axle positions unchanged; sims rerun; mass reported; the slow build's cause looked at.
+  - All tests pass with freshly regenerated access, datums and hardware outputs; test changes listed in the report.
+- Recommended model: opus-5-5 medium
+- Token estimate: 250k (approximate)
+- Status: done (2026-11-30)
+- Result: 0 clash in 315 poses; every clearance rule kept (smallest running gap 4.0 mm, front arm to body); wheels,
+  axles and bogie pivot unchanged; 18 mm cable bore clear; 9.952 kg (+241 g: rings 149, bearings 120, rear doubler
+  -42, the rest 14). Gaps on the solids 2.0 / 1.0 mm, worst case 0.53 / 0.79 (Calculated; Assumptions in `fits.py`).
+  - Hubs are 60 mm (not 56: the 37 seat needs 4 mm webs), bolts M3 on r 24.25; clamp-block screws countersunk from
+    outside at x +/-19, z 183 / 212 (the arms must come off to reach them); pinch bolt reached inside the tray.
+  - Added beyond the plan: the rear root plate runs up to the hub ring (+11 g, the cut doubler's strength); laser files
+    leave 36 / 24 mm pilots (the CP-P1 block file had the full 25 bore and the slit: nothing to bore); a DIN 988
+    25 x 35 shim under the circlip (up to 0.73 mm of play otherwise); bearings bonded flush on the hub-to-hub side.
+  - Lock bolts 13.0 -> 13.5: socket clear. All 9 bench entries now name their screws exactly and are checked against
+    their own sub-assembly: all pass. Limit: other joints' fasteners are not obstacles in that check (as before).
+  - Build 45 -> 11 min: each part's bounding box was worked out again for every pair (pose check 1.94 -> 0.77 s).
+  - Tests changed: fits (knee gap -> the two CAD gaps; new bearing test), laser (rocker_doubler now one file, rings
+    added, bored blanks may differ 5 % from the CAD), harness (slope current 1.1 -> 1.12 A, heavier robot).
+- Not done here: strength (CP-P2); `rover2_fea.json` and its pictures are still run 1 on the old pivot. The order list's
+  bearing line still counts F688ZZ only (61805 price needed). Other countersunk joints (J05, J08) count the head's
+  height in the length, so J05's screws stand 2 mm past the bogie plate (not changed).
+- Model used: opus-5-5 medium
 
 ### CP-P2: FEA at the new hubs and block
 - Goal: the body, rear arm and front arm pass the 3 g rule with the hollow pivot.
@@ -2745,10 +2785,18 @@ bore unbroken to keyed inline plugs on a bracket inside the tray; the front-wall
   - `fea.py` on body, rocker and front arm: stress and deflection within each part's D-034 / D-036 limits.
   - Any failing part thickened or its disc enlarged, rebuilt, and rerun until it passes, or the D-039 falsifier is
     reported.
-- Recommended model: sonnet-5-5 medium
+  - Added 2026-11-30: after CP-P1b, rerun these and the block; bearing load in every case with the moment (static
+    margin >= 1.5), side load, tube stress with the longer overhang, clamp slip.
+- Recommended model: opus-5-5 medium
 - Token estimate: 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: todo (run 1 below failed on the bearings; CP-P1b done, ready to resume)
+- Model used: opus-5-5 low
+- Result (2026-11-29): plates pass: rear arm 65.9 / 96.5 MPa, 1.60 mm; front arm 82.7 / 96.5, 0.64 mm; body 38.4 /
+  96.5, 0.80 / 1 mm; block 3.3 / 138; arm gaps under load 4.12 / 3.60 mm. Not in that FEA: the bearings (bore fixed),
+  the slit clamp's preload and grip, the tube (hand sum 16 MPa at the block, Calculated).
+  **Bearings fail the 3 g case:** the arm's side moment (front 6.54, rear 5.17 N.m) on two 6705 only 4 mm apart gives
+  1647 N (front) and 1343 N (rear) each (Calculated), against C0 about 838 N (Supplier-published listings, 0.70-0.84
+  kN). The old F688ZZ pair (5.2 mm) had 1270 N against 590-712 N: over too, never checked.
 
 ### CP-P3: Inline plugs and bracket in the harness
 - Goal: the harness data, CAD, parts list and manual use the inline plugs at the shaft instead of the GX12 wall plugs.

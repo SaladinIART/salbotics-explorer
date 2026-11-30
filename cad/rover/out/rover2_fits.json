@@ -4,6 +4,26 @@
    0.15,
    "Assumption: 4 mm 5052 sheet thickness +/-0.15 (EN 485-4 class; ask the supplier)"
   ],
+  "sheet_2mm": [
+   0.1,
+   "Assumption: 2 mm 5052 sheet thickness +/-0.10 (EN 485-4 class; ask the supplier)"
+  ],
+  "sheet_10mm": [
+   0.3,
+   "Assumption: 10 mm plate thickness +/-0.30 (ask the supplier)"
+  ],
+  "bow": [
+   0.5,
+   "Assumption: the bent tray wall bows or leans outward up to 0.5 at the hub's edge: check with a feeler"
+  ],
+  "bond_flush": [
+   0.05,
+   "Design: the pivot bearings bonded with the hub's face down on a flat plate: flush within 0.05"
+  ],
+  "groove": [
+   0.1,
+   "Design: the circlip groove's position on the tube +/-0.10 (turned)"
+  ],
   "spacer": [
    0.05,
    "Assumption: turned or bought spacer length +/-0.05"
@@ -41,12 +61,12 @@
   },
   {
    "fit": "Pivot bearing OD in the arm hub",
-   "hole": "32H7 (bored)",
-   "shaft": "32 bearing OD (6705ZZ, P0)",
+   "hole": "37H7 (bored)",
+   "shaft": "37 bearing OD (61805, P0)",
    "clear_min_um": 0,
    "clear_max_um": 36,
    "kind": "clearance",
-   "use": "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 6705 has no flange, the compound and the inner-ring clamp hold it."
+   "use": "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 61805 has no flange, the compound and the inner-ring clamp hold it."
   },
   {
    "fit": "Pivot bearing bore on the hollow shaft",
@@ -114,22 +134,34 @@
  ],
  "stacks": [
   {
-   "gap": "Rocker block to the rear arm (6705 outer ring and plate face)",
-   "parts": "inner spacer 2.0 on the tube; ring faces flush",
+   "gap": "Tray wall to the rear hub",
+   "parts": "inner spacer 6 on the tube, through the wall and doubler (4); the hub may stand 0.69 proud of its bearings here",
    "nominal_mm": 2.0,
-   "worst_mm": 1.92,
+   "worst_mm": 0.53,
    "ok": true,
-   "held_by": "the 2.0 inner spacer (ring to ring only)",
+   "held_by": "the first inner spacer, from the block's face",
    "fix": null
   },
   {
-   "gap": "Rear arm to front arm at the pivot (the 3 mm knee gap)",
-   "parts": "inner spacer 3.0 on the tube; two ring faces flush",
-   "nominal_mm": 3.0,
-   "worst_mm": 2.89,
+   "gap": "Rear hub to the front hub",
+   "parts": "inner spacer 1; both hubs' rings bonded flush on this side",
+   "nominal_mm": 1.0,
+   "worst_mm": 0.79,
    "ok": true,
-   "held_by": "the 3.0 inner spacer",
+   "held_by": "the hub spacer",
    "fix": null
+  },
+  {
+   "gap": "Pivot inner-ring stack under the circlip (play)",
+   "parts": "spacers and four 61805 (each 0 .. -0.12) from the block to the circlip groove",
+   "nominal_mm": 0.0,
+   "worst_mm": [
+    -0.15,
+    0.73
+   ],
+   "ok": true,
+   "held_by": "a DIN 988 25 x 35 shim under the circlip, picked on assembly",
+   "fix": "Fit the stack without a shim, measure the play under the circlip (up to 0.73 mm) and shim it out: the inner rings must not creep. If the circlip does not go in, face the 1 mm outer spacer."
   },
   {
    "gap": "Knuckle top to the corner head's lower bearing flange",
@@ -176,7 +208,8 @@
  ],
  "static_gaps_mm": {
   "thrust_washer_knuckle_to_head_doubler": 2.0,
-  "knee_bearing_flange_gap": 0.8,
+  "wall_to_rear_hub": 2.0,
+  "rear_hub_to_front_hub": 1.0,
   "kingpin_nut_to_tyre": 5.23,
   "knuckle_top_to_tyre": 4.0,
   "motor_to_tyre": 4.0,

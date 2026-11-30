@@ -1,6 +1,6 @@
 # Stage 2 status: Explorer 6 (rover 2A) and Gecko (crawler 2B)
 
-Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-28 after the weight-reduction CPs (CP-M1 to CP-M13). Internal page: it uses internal names and checkpoint numbers. The details live in `PLAN.md`
+Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-30 after the wider pivot bearings (CP-P1b). Internal page: it uses internal names and checkpoint numbers. The details live in `PLAN.md`
 (each CP's status) and `docs/DECISIONS.md` (D-027 to D-037).
 
 ## Where things stand
@@ -35,8 +35,8 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-28 after the weight-r
 
 | What | The sums say | Why it matters |
 |---|---|---|
-| Explorer 6 mass | 9.71 kg (no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.72, slope 4.59 of 10 kg.cm continuous, run time 6.9 h, tipping 58 deg |
-| Knee actuator force | 86.6 N of 200 N | the L16 class (D-029 correction) |
+| Explorer 6 mass | 9.95 kg (D-039 pivot; no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.68, slope 4.7 of 10 kg.cm continuous, run time 6.8 h, tipping 57 deg |
+| Knee actuator force | 88.8 N of 200 N | the L16 class (D-029 correction) |
 | Knee stroke time | 6.25 s | the knee estimate and the inchworm's roll speed |
 | Servo scale | 11.1 us per deg | corner angles: spin 47 / 44 deg |
 | Bogie damper | 2,952 N.s/m at a 17.5 mm arm | soft landing off a kerb |
