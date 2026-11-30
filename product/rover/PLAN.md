@@ -2779,6 +2779,51 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   height in the length, so J05's screws stand 2 mm past the bogie plate (not changed).
 - Model used: opus-5-5 medium
 
+### CP-P1c: 61905 hubs and the wider robot
+- Goal: draw the 18 mm hubs on two 61905 and move the arms, bogies and wheels 8 mm out a side.
+- Acceptance criteria:
+  - Rear and front hubs 10 + 4 + 4 mm, 42 mm seat, two 61905 each; the rear outboard doubler whole again; hub size
+    set so every hole keeps the plate rules.
+  - Track 500 mm in `rover2_check.py` and the CAD; differential bar and links follow; overall width 550 mm.
+  - 0 clashes, moving gaps at least 3 mm (`rover2_check`, `rover2_contact`, `fits.py`); loads rerun; mass reported.
+- Recommended model: opus-5-5 medium
+- Token estimate: 170k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P1d: Full-height clamp post
+- Goal: one 20 mm post a side clamps the tube and ties wall, floor and lip together.
+- Acceptance criteria:
+  - Post about 76 x 50 x 20 mm, two M4 pinch bolts across the slit, screws into wall, floor (flush below) and lip.
+  - Electronics shelf notched for the cables; battery lift path and boards clear; all screws reachable.
+  - 0 clashes; mass reported; `rover2_pivot.py` clamp sums use the real post and two M4.
+- Recommended model: opus-5-5 medium
+- Token estimate: 110k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P1e: Bogie pivot on 6201
+- Goal: bogie pivot on two 6201 and a 12 mm bolt.
+- Acceptance criteria:
+  - Hub 4 + 4 + 10 mm growing outward; 12 mm bolt with a flanged seat on the front arm; sensor cap moved out.
+  - Damper, tubes and tyres at least 3 mm clear at every pose; bolt bending and seat lift-off summed.
+  - 0 clashes; mass reported.
+- Recommended model: opus-5-5 medium
+- Token estimate: 110k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-P1f: Kingpins on 608
+- Goal: every corner's kingpin on two 608 with a 1 mm spacer in a 15 mm seat.
+- Acceptance criteria:
+  - 6 + 3 + 6 mm seat, longer 8 mm bolt, servo and standoffs up to suit, hex drive unchanged.
+  - Lock holes moved out with spanner room checked; seat lift-off of the M6 end summed.
+  - 0 clashes, steering to full lock clear; mass reported.
+- Recommended model: opus-5-5 medium
+- Token estimate: 110k (approximate)
+- Status: todo
+- Model used: —
+
 ### CP-P2: FEA at the new hubs and block
 - Goal: the body, rear arm and front arm pass the 3 g rule with the hollow pivot.
 - Acceptance criteria:
@@ -2789,14 +2834,39 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
     margin >= 1.5), side load, tube stress with the longer overhang, clamp slip.
 - Recommended model: opus-5-5 medium
 - Token estimate: 200k (approximate)
-- Status: todo (run 1 below failed on the bearings; CP-P1b done, ready to resume)
-- Model used: opus-5-5 low
+  - Added 2026-11-30 (full rule): run 3 after CP-P1c..P1f: FEA of body, body_arms with the side pushes, rocker, front arm,
+    bogie, head and post; bearings, bolts, clamp and tube in `rover2_pivot.py` (bogie and kingpin included); bearing play
+    in the gap numbers; then parts list, datums, manual, bench sheets and pictures regenerated, all tests pass.
+- Run 3 recommended model: opus-5-5 medium; token estimate 220k (approximate)
+- Status: blocked until CP-P1c..P1f (run 2, 2026-11-30: bearings with a side push, clamp rocking and body wall fail)
+- Model used: opus-5-5 low (runs 1 and 2)
 - Result (2026-11-29): plates pass: rear arm 65.9 / 96.5 MPa, 1.60 mm; front arm 82.7 / 96.5, 0.64 mm; body 38.4 /
   96.5, 0.80 / 1 mm; block 3.3 / 138; arm gaps under load 4.12 / 3.60 mm. Not in that FEA: the bearings (bore fixed),
   the slit clamp's preload and grip, the tube (hand sum 16 MPa at the block, Calculated).
   **Bearings fail the 3 g case:** the arm's side moment (front 6.54, rear 5.17 N.m) on two 6705 only 4 mm apart gives
   1647 N (front) and 1343 N (rear) each (Calculated), against C0 about 838 N (Supplier-published listings, 0.70-0.84
   kN). The old F688ZZ pair (5.2 mm) had 1270 N against 590-712 N: over too, never checked.
+- Result run 2 (2026-11-30, new pivot): arms and block pass: rear arm 67.8 / 96.5 MPa, 1.63 mm (gap left 4.14); front
+  arm 82.7 / 96.5, 0.59 mm (gap left 3.61, damper to bogie); block 7.8 / 138. Tube 44.2 / 120 MPa worst, push along
+  the tube margin 4.7, block screws 671 / 1130 N: all pass (Calculated, `sim/rover2_pivot.py`).
+  - **Run 1's 6.54 N.m used only the "masses where they are" model.** The rule (D-033) is the worse of the two models:
+    12.2 N.m front. P1b's bearings were sized on the smaller number.
+  - **Bearings (rule 1.5):** no side push: rear 2.93 / 1.52, front 2.64 / **1.45** (masses where they are / at the
+    body). One wheel pushed sideways (half its 3 g load): rear **1.27 / 0.93**, front **1.18 / 0.95**. All three wheels
+    of a side: rear **1.27 / 0.93**, front **0.97 / 0.80**. Every case would pass on two 61905 (25 x 42 x 9) in 18 mm
+    hubs (8.0 mm centres needed, 9 available, not redrawn: an estimate; C0 4.3 kN, Supplier-published listings).
+  - **Clamp fails by rocking:** one M3 on a 10 mm block holds 7.6 N.m before the bore's edge lifts; the pivot puts in
+    11.3 / 21.6 N.m (no push), 34.8 worst. About 21 mm of clamp and two pinch bolts needed (Calculated; preload,
+    friction and bore play Assumptions). This is play and fretting, not breakage.
+  - **Body wall:** the old body model held both bores rigidly, so the arms' moments never loaded the wall. New
+    `body_arms` case (free body, arm moments in the blocks): 56.0 MPa / 0.59 mm (masses where they are, passes) and
+    **103.2 / 96.5 MPa, 1.31 / 1 mm** (at the body), at the block's top edge on the wall. Coarse mesh, bonded parts; the
+    movement is read against the floor's middle.
+  - **Same fault elsewhere, outside this CP:** the bogie pivot's F688ZZ pair (0.49 / 0.31 with no push) and the kingpin
+    pair (0.54, side kick; 590 N, Supplier-published, the lowest listing that was taken; 338-710 N seen). Both were there before
+    D-039 and were never checked with the moment.
+  - Old body case, rerun: 43.5 / 96.5 MPa, 0.647 / 1 mm (passes, bores held). 532 tests pass. `rover2_fea.json` `all_ok` is now false.
+  - Bearing play (20 um, Assumption) lets an arm tilt 2.9 mrad, tube bending adds up to 1.4: not in the gap numbers.
 
 ### CP-P3: Inline plugs and bracket in the harness
 - Goal: the harness data, CAD, parts list and manual use the inline plugs at the shaft instead of the GX12 wall plugs.

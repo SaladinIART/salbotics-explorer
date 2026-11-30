@@ -1,0 +1,398 @@
+{
+ "_label": "Calculated, first order, quasi-static at 3 g (CP-M1 cases); inputs labelled in 'rules'",
+ "rules": {
+  "bearing_margin_min": {
+   "value": 1.5,
+   "source": "Owner (CP-P2, 2026-11-30): static margin at least 1.5 in every case"
+  },
+  "side_factor": {
+   "value": 0.5,
+   "source": "Assumption: a sideways slide into an edge at 3 g passes half the vertical load sideways (grip of dusty ground or grass, 0.5-0.6)"
+  },
+  "pivot_c0_n": {
+   "value": 2600.0,
+   "source": "Supplier-published: 61805 distributor listings (check the maker's sheet)"
+  },
+  "pivot_play_mm": {
+   "value": 0.02,
+   "source": "Assumption: radial play of a CN thin-section 25 mm bearing, 5-20 um; the worst taken"
+  },
+  "bogie_c0_n": {
+   "value": 590.0,
+   "source": "Supplier-published: F688ZZ listings 590-712 N, the lowest taken"
+  },
+  "bogie_spacing_mm": {
+   "value": 5.2,
+   "source": "Design (CAD): F688ZZ pair centres in the bogie hub"
+  },
+  "kingpin_spacing_mm": {
+   "value": 6.2,
+   "source": "Design (CAD): F688ZZ pair centres in the 9 mm head stack (same bearing as the bogie)"
+  },
+  "wide_c0_n": {
+   "value": 4300.0,
+   "source": "Supplier-published: 61905 25 x 42 x 9, 4.3-4.6 kN in distributor listings, the lowest taken"
+  },
+  "tube_allow_mpa": {
+   "value": 120.0,
+   "source": "Design (D-035): 6061-T6 tube, 240 / 2 MPa"
+  },
+  "pinch_bolts": {
+   "value": 1,
+   "source": "Design (CAD): M3 x 30 across the slit"
+  },
+  "pinch_torque_nm": {
+   "value": 0.8,
+   "source": "Assumption: M3 in an aluminium thread, 10 mm or more engaged"
+  },
+  "nut_factor": {
+   "value": 0.2,
+   "source": "Assumption: dry steel screw in aluminium"
+  },
+  "mu_clamp": {
+   "value": 0.15,
+   "source": "Assumption: clean aluminium on aluminium, the low end"
+  },
+  "bore_play_mm": {
+   "value": 0.1,
+   "source": "Assumption: the tube 25 mm as drawn in a bore made to fit it; the gap the clamp must close"
+  },
+  "screw_allow_n": {
+   "value": 1130.0,
+   "source": "Supplier-published: A2-70 proof 450 MPa x 5.03 mm2 (M3) / 2 (Design)"
+  },
+  "thread_shear_mpa": {
+   "value": 82.8,
+   "source": "Calculated: 6061-T6 block thread, 0.6 x yield / 2"
+  }
+ },
+ "hub_centres_y_mm": {
+  "rocker": 109.0,
+  "front_arm": 124.0,
+  "bogie": 159.0
+ },
+ "bearing_spacing_mm": 7.0,
+ "bearings": {
+  "rear": {
+   "masses where they are, no push": {
+    "p0_n": 888.6,
+    "fr_n": 888.6,
+    "fa_n": 9.5,
+    "moment_nm": 5.85,
+    "margin": 2.93,
+    "ok": true,
+    "case": "20 deg side slope / right / as listed",
+    "centres_needed_mm": 3.5,
+    "centres_needed_61905_mm": 2.1
+   },
+   "masses at the body, no push": {
+    "p0_n": 1715.2,
+    "fr_n": 1715.2,
+    "fa_n": 20.6,
+    "moment_nm": 11.33,
+    "margin": 1.52,
+    "ok": true,
+    "case": "20 deg side slope / right / as listed",
+    "centres_needed_mm": 7.0,
+    "centres_needed_61905_mm": 4.1
+   },
+   "masses where they are, one wheel pushed sideways": {
+    "p0_n": 2055.1,
+    "fr_n": 2055.1,
+    "fa_n": 37.7,
+    "moment_nm": 14.03,
+    "margin": 1.27,
+    "ok": false,
+    "case": "20 deg side slope / right / wheel R pushed in",
+    "centres_needed_mm": 8.4,
+    "centres_needed_61905_mm": 5.0
+   },
+   "masses at the body, one wheel pushed sideways": {
+    "p0_n": 2784.0,
+    "fr_n": 2784.0,
+    "fa_n": 48.8,
+    "moment_nm": 18.8,
+    "margin": 0.93,
+    "ok": false,
+    "case": "20 deg side slope / right / wheel R pushed in",
+    "centres_needed_mm": 11.5,
+    "centres_needed_61905_mm": 6.8
+   },
+   "masses where they are, all three pushed sideways": {
+    "p0_n": 2055.1,
+    "fr_n": 2055.1,
+    "fa_n": 37.7,
+    "moment_nm": 14.03,
+    "margin": 1.27,
+    "ok": false,
+    "case": "20 deg side slope / right / all three pushed in",
+    "centres_needed_mm": 8.4,
+    "centres_needed_61905_mm": 5.0
+   },
+   "masses at the body, all three pushed sideways": {
+    "p0_n": 2784.0,
+    "fr_n": 2784.0,
+    "fa_n": 48.8,
+    "moment_nm": 18.8,
+    "margin": 0.93,
+    "ok": false,
+    "case": "20 deg side slope / right / all three pushed in",
+    "centres_needed_mm": 11.5,
+    "centres_needed_61905_mm": 6.8
+   }
+  },
+  "front": {
+   "masses where they are, no push": {
+    "p0_n": 984.2,
+    "fr_n": 984.2,
+    "fa_n": 4.8,
+    "moment_nm": 6.81,
+    "margin": 2.64,
+    "ok": true,
+    "case": "20 deg side slope / left / as listed",
+    "centres_needed_mm": 4.0,
+    "centres_needed_61905_mm": 2.4
+   },
+   "masses at the body, no push": {
+    "p0_n": 1798.2,
+    "fr_n": 1798.2,
+    "fa_n": 25.7,
+    "moment_nm": 12.16,
+    "margin": 1.45,
+    "ok": false,
+    "case": "20 deg side slope / left / as listed",
+    "centres_needed_mm": 7.3,
+    "centres_needed_61905_mm": 4.4
+   },
+   "masses where they are, one wheel pushed sideways": {
+    "p0_n": 2201.4,
+    "fr_n": 2201.4,
+    "fa_n": 34.7,
+    "moment_nm": 15.31,
+    "margin": 1.18,
+    "ok": false,
+    "case": "20 deg downhill / right / wheel F pushed out",
+    "centres_needed_mm": 9.0,
+    "centres_needed_61905_mm": 5.4
+   },
+   "masses at the body, one wheel pushed sideways": {
+    "p0_n": 2744.8,
+    "fr_n": 2744.8,
+    "fa_n": 34.7,
+    "moment_nm": 18.87,
+    "margin": 0.95,
+    "ok": false,
+    "case": "20 deg downhill / right / wheel F pushed out",
+    "centres_needed_mm": 11.3,
+    "centres_needed_61905_mm": 6.7
+   },
+   "masses where they are, all three pushed sideways": {
+    "p0_n": 2694.3,
+    "fr_n": 2694.3,
+    "fa_n": 54.1,
+    "moment_nm": 18.73,
+    "margin": 0.97,
+    "ok": false,
+    "case": "rear-left on a 150 mm block / left / all three pushed out",
+    "centres_needed_mm": 11.0,
+    "centres_needed_61905_mm": 6.6
+   },
+   "masses at the body, all three pushed sideways": {
+    "p0_n": 3253.7,
+    "fr_n": 3253.7,
+    "fa_n": 54.1,
+    "moment_nm": 22.42,
+    "margin": 0.8,
+    "ok": false,
+    "case": "rear-left on a 150 mm block / left / all three pushed out",
+    "centres_needed_mm": 13.4,
+    "centres_needed_61905_mm": 8.0
+   }
+  },
+  "bogie": {
+   "masses where they are, no push": {
+    "p0_n": 1208.6,
+    "fr_n": 1208.6,
+    "fa_n": 7.6,
+    "moment_nm": 6.23,
+    "margin": 0.49,
+    "ok": false,
+    "case": "20 deg side slope / left / as listed",
+    "centres_needed_mm": 16.3,
+    "centres_needed_61905_mm": 2.2
+   },
+   "masses at the body, no push": {
+    "p0_n": 1877.6,
+    "fr_n": 1877.6,
+    "fa_n": 25.7,
+    "moment_nm": 9.58,
+    "margin": 0.31,
+    "ok": false,
+    "case": "20 deg side slope / left / as listed",
+    "centres_needed_mm": 26.8,
+    "centres_needed_61905_mm": 3.4
+   },
+   "masses where they are, one wheel pushed sideways": {
+    "p0_n": 2244.4,
+    "fr_n": 2244.4,
+    "fa_n": 34.7,
+    "moment_nm": 11.54,
+    "margin": 0.26,
+    "ok": false,
+    "case": "20 deg downhill / right / wheel F pushed out",
+    "centres_needed_mm": 31.4,
+    "centres_needed_61905_mm": 4.1
+   },
+   "masses at the body, one wheel pushed sideways": {
+    "p0_n": 2973.5,
+    "fr_n": 2973.5,
+    "fa_n": 34.7,
+    "moment_nm": 15.19,
+    "margin": 0.2,
+    "ok": false,
+    "case": "20 deg downhill / left / wheel F pushed out",
+    "centres_needed_mm": 44.5,
+    "centres_needed_61905_mm": 5.4
+   },
+   "masses where they are, all three pushed sideways": {
+    "p0_n": 2547.0,
+    "fr_n": 2547.0,
+    "fa_n": 54.1,
+    "moment_nm": 13.1,
+    "margin": 0.23,
+    "ok": false,
+    "case": "rear-left on a 150 mm block / left / all three pushed out",
+    "centres_needed_mm": 35.9,
+    "centres_needed_61905_mm": 4.7
+   },
+   "masses at the body, all three pushed sideways": {
+    "p0_n": 3289.0,
+    "fr_n": 3289.0,
+    "fa_n": 54.1,
+    "moment_nm": 16.82,
+    "margin": 0.18,
+    "ok": false,
+    "case": "rear-left on a 150 mm block / left / all three pushed out",
+    "centres_needed_mm": 49.6,
+    "centres_needed_61905_mm": 6.0
+   }
+  },
+  "kingpin": {
+   "corner cases": {
+    "p0_n": 1099.4,
+    "moment_nm": 6.68,
+    "margin": 0.54,
+    "ok": false,
+    "case": "R / side outward"
+   }
+  }
+ },
+ "clamp": {
+  "preload_n": 1333,
+  "lost_closing_the_bore_n": 197,
+  "squeeze_n": 2288,
+  "axial_grip_n": 687,
+  "rocking_hold_nm": 7.63,
+  "block_thickness_mm": 10.0,
+  "_note": "rocking_hold: the clamp's squeeze spread evenly along its length; above it one edge of the bore lifts off and the tube rocks in the clamp (not breakage: play and fretting)"
+ },
+ "tube_and_clamp": {
+  "masses where they are, no push": {
+   "moment_at_block_face_nm": 11.19,
+   "case": "20 deg side slope, front-left up 100 mm / left / as listed",
+   "tube_stress_mpa": 14.5,
+   "tube_ok": true,
+   "tube_tilt_mrad": 0.47,
+   "axial_n": 29.7,
+   "axial_grip_margin": 23.1,
+   "rocking_nm": 11.27,
+   "rocking_margin": 0.68,
+   "clamp_ok": false,
+   "clamp_length_needed_2_bolts_mm": 6.8,
+   "socket_pressure_mpa": 27.1,
+   "screw_n": 212.0,
+   "screw_ok": true
+  },
+  "masses at the body, no push": {
+   "moment_at_block_face_nm": 21.04,
+   "case": "20 deg side slope, front-left up 100 mm / left / as listed",
+   "tube_stress_mpa": 27.3,
+   "tube_ok": true,
+   "tube_tilt_mrad": 0.89,
+   "axial_n": 61.7,
+   "axial_grip_margin": 11.1,
+   "rocking_nm": 21.57,
+   "rocking_margin": 0.35,
+   "clamp_ok": false,
+   "clamp_length_needed_2_bolts_mm": 13.0,
+   "socket_pressure_mpa": 51.8,
+   "screw_n": 404.0,
+   "screw_ok": true
+  },
+  "masses where they are, one wheel pushed sideways": {
+   "moment_at_block_face_nm": 19.15,
+   "case": "20 deg downhill / left / wheel F pushed out",
+   "tube_stress_mpa": 24.9,
+   "tube_ok": true,
+   "tube_tilt_mrad": 0.81,
+   "axial_n": 57.9,
+   "axial_grip_margin": 11.9,
+   "rocking_nm": 19.46,
+   "rocking_margin": 0.39,
+   "clamp_ok": false,
+   "clamp_length_needed_2_bolts_mm": 11.7,
+   "socket_pressure_mpa": 46.7,
+   "screw_n": 437.0,
+   "screw_ok": true
+  },
+  "masses at the body, one wheel pushed sideways": {
+   "moment_at_block_face_nm": 28.15,
+   "case": "20 deg downhill / left / wheel F pushed out",
+   "tube_stress_mpa": 36.6,
+   "tube_ok": true,
+   "tube_tilt_mrad": 1.19,
+   "axial_n": 89.9,
+   "axial_grip_margin": 7.6,
+   "rocking_nm": 28.95,
+   "rocking_margin": 0.26,
+   "clamp_ok": false,
+   "clamp_length_needed_2_bolts_mm": 17.5,
+   "socket_pressure_mpa": 69.5,
+   "screw_n": 648.0,
+   "screw_ok": true
+  },
+  "masses where they are, all three pushed sideways": {
+   "moment_at_block_face_nm": 24.76,
+   "case": "front-left on a 150 mm block / left / all three pushed out",
+   "tube_stress_mpa": 32.1,
+   "tube_ok": true,
+   "tube_tilt_mrad": 1.04,
+   "axial_n": 114.4,
+   "axial_grip_margin": 6.0,
+   "rocking_nm": 25.03,
+   "rocking_margin": 0.3,
+   "clamp_ok": false,
+   "clamp_length_needed_2_bolts_mm": 15.1,
+   "socket_pressure_mpa": 60.1,
+   "screw_n": 483.0,
+   "screw_ok": true
+  },
+  "masses at the body, all three pushed sideways": {
+   "moment_at_block_face_nm": 34.02,
+   "case": "front-left on a 150 mm block / left / all three pushed out",
+   "tube_stress_mpa": 44.2,
+   "tube_ok": true,
+   "tube_tilt_mrad": 1.44,
+   "axial_n": 146.3,
+   "axial_grip_margin": 4.7,
+   "rocking_nm": 34.76,
+   "rocking_margin": 0.22,
+   "clamp_ok": false,
+   "clamp_length_needed_2_bolts_mm": 21.0,
+   "socket_pressure_mpa": 83.4,
+   "screw_n": 671.0,
+   "screw_ok": true
+  }
+ },
+ "play_tilt_mrad": 2.86
+}

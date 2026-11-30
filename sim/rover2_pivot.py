@@ -1,0 +1,244 @@
+"""CP-P2 (D-039) of product/rover/PLAN.md: Explorer 6 arm pivot sums the FEA does not cover.
+
+    python sim/rover2_pivot.py   -> sim/out/rover2_pivot.json and a printed summary
+
+1. Bearings: every CP-M1 arm case (both mass models, both sides), plus a side push on one wheel or on all three, gives
+   a force and a moment in each hub. Two bearings 7 mm apart (rear and front hub; F688 at their own spacing in the
+   bogie) carry the moment as a couple. Static margin = C0 / P0, P0 = max(Fr, 0.6 Fr + 0.5 Fa).
+2. Tube: the same forces on the cantilevered 25 x 2 tube, bending at the clamp block's outer face, and its tilt.
+3. Clamp: what the 10 mm slit clamp must hold (push along the tube and rocking), against one M3 pinch bolt.
+4. Block screws: the same moment in the four M3 screws.
+
+Quasi-static at 3 g, first order. Bearing races, the tray wall's give and the bearings' own play are left out of 1
+(the couple comes from statics, so they do not change it); play is added as tilt in 2.
+
+PLC view: like checking the terminal and the gland, not only the cable: the plate passes, but the load must get in and
+out through the small parts as well.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("rover2_loads", ROOT / "sim" / "rover2_loads.py")
+LD = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(LD)
+C2, P = LD.C2, LD.P
+G, GF = LD.G, LD.GF
+STACK = LD.LAY["pivot_stack_y"]
+
+
+def _stack(word):
+    return next((a, b) for n, a, b in STACK if word in n)
+
+
+BRG = P["pivot_bearing"]
+Y_BLK = _stack("clamp block")
+HUB_Y = {"rocker": sum(_stack("rear hub ring")[:1] + _stack("rear arm")[1:]) / 2,
+         "front_arm": sum(_stack("61805 bearings, front")) / 2,
+         "bogie": LD.Y_BOGIE + LD.AT}                          # the 8 mm bogie hub (plate + doubler)
+
+RULE = {
+    "bearing_margin_min": (1.5, "Owner (CP-P2, 2026-11-30): static margin at least 1.5 in every case"),
+    "side_factor": LD.RULE["side_factor"],
+    "pivot_c0_n": (BRG["c0_n"], "Supplier-published: 61805 distributor listings (check the maker's sheet)"),
+    "pivot_play_mm": (0.02, "Assumption: radial play of a CN thin-section 25 mm bearing, 5-20 um; the worst taken"),
+    "bogie_c0_n": (590.0, "Supplier-published: F688ZZ listings 590-712 N, the lowest taken"),
+    "bogie_spacing_mm": (5.2, "Design (CAD): F688ZZ pair centres in the bogie hub"),
+    "kingpin_spacing_mm": (6.2, "Design (CAD): F688ZZ pair centres in the 9 mm head stack (same bearing as the bogie)"),
+    "wide_c0_n": (4300.0, "Supplier-published: 61905 25 x 42 x 9, 4.3-4.6 kN in distributor listings, the lowest taken"),
+    "tube_allow_mpa": (120.0, "Design (D-035): 6061-T6 tube, 240 / 2 MPa"),
+    "pinch_bolts": (1, "Design (CAD): M3 x 30 across the slit"),
+    "pinch_torque_nm": (0.8, "Assumption: M3 in an aluminium thread, 10 mm or more engaged"),
+    "nut_factor": (0.2, "Assumption: dry steel screw in aluminium"),
+    "mu_clamp": (0.15, "Assumption: clean aluminium on aluminium, the low end"),
+    "bore_play_mm": (0.10, "Assumption: the tube 25 mm as drawn in a bore made to fit it; the gap the clamp must close"),
+    "screw_allow_n": (1130.0, "Supplier-published: A2-70 proof 450 MPa x 5.03 mm2 (M3) / 2 (Design)"),
+    "thread_shear_mpa": (0.6 * 276 / 2, "Calculated: 6061-T6 block thread, 0.6 x yield / 2"),
+}
+R = {k: v[0] for k, v in RULE.items()}
+
+
+def hub_couple(f, m, point_y, hub_y, spacing_mm):
+    """Force (N) and moment (N.m) at point_y -> the two bearings' radial forces and the axial force at the hub."""
+    d = (point_y - hub_y) / 1000.0                             # the force acts d outboard of the hub's middle
+    mx, mz = m[0] + d * f[2], m[2] - d * f[0]
+    s = spacing_mm / 1000.0
+    fr = [math.hypot(f[0] / 2 - k * mz / s, f[2] / 2 + k * mx / s) for k in (1, -1)]
+    return {"fr_n": max(fr), "fa_n": abs(f[1]), "moment_nm": math.hypot(mx, mz), "m": (mx, 0.0, mz)}
+
+
+def p0(fr, fa):
+    return max(fr, 0.6 * fr + 0.5 * fa)                        # ISO 76, radial ball bearing, single row
+
+
+def centres_needed(sp, point_y, hub_y, c0):
+    """Bearing centres (mm) for the owner's margin under this load; the load is not moved."""
+    f, m = LD.v_scale(sp["force_n"], -1), LD.v_scale(sp["moment_nm"], -1)
+    s = 2.0
+    while s < 120.0:
+        h = hub_couple(f, m, point_y, hub_y, s)
+        if c0 / p0(h["fr_n"], h["fa_n"]) >= R["bearing_margin_min"]:
+            return round(s, 1)
+        s += 0.1
+    return None
+
+
+def side_sets():
+    """Which wheels get the extra side push (share of their own vertical load), signs out (+) and in (-)."""
+    out = {"as listed": {}}
+    for sg, w in ((1.0, "out"), (-1.0, "in")):
+        for c in "RMF":
+            out[f"wheel {c} pushed {w}"] = {c: sg}
+        out[f"all three pushed {w}"] = {c: sg for c in "RMF"}
+    return out
+
+
+def all_cases():
+    """-> rows: case, side, mass model, side push, the two arms' and the bogie's hub loads (in the part's frame)."""
+    rows = []
+    for lumped in (False, True):
+        LD.LUMPED["on"] = lumped
+        for name, (h, sx_deg, sy_deg) in C2.cases().items():
+            c = LD.CONTACT["cases"][name]
+            if not c["ok"]:
+                continue
+            al, be = math.radians(sx_deg), math.radians(sy_deg)
+            kx, ky = math.tan(al), math.tan(be)
+            g_w = [-math.sin(al) * math.cos(be), -math.sin(be), -math.cos(al) * math.cos(be)]
+            poses = {"left": C2.side_pose(*h[:3]), "right": C2.side_pose(*h[3:])}
+            theta = (poses["left"]["psi"] + poses["right"]["psi"]) / 2
+            for s, i0, sg in (("left", 0, 1.0), ("right", 3, -1.0)):
+                base = {cc: LD.v_scale([kx * n, sg * ky * n, n], GF) for cc, n in zip("RMF", c["loads_n"][i0:i0 + 3])}
+                for push, d in side_sets().items():
+                    wf = {cc: [f[0], f[1] + d.get(cc, 0.0) * R["side_factor"] * f[2], f[2]] for cc, f in base.items()}
+                    gw = [g_w[0], sg * g_w[1], g_w[2]]
+                    fb = LD.arm_free_bodies(poses[s], wf, gw, theta)
+                    rows.append({"case": name, "side": s, "model": "masses at the body" if lumped
+                                 else "masses where they are", "push": push, "fb": fb})
+    LD.LUMPED["on"] = False
+    return rows
+
+
+def run(write=True):
+    hubs = {"rear": ("rocker", BRG["B"], R["pivot_c0_n"]), "front": ("front_arm", BRG["B"], R["pivot_c0_n"]),
+            "bogie": ("bogie", R["bogie_spacing_mm"], R["bogie_c0_n"])}
+    groups = {"masses where they are, no push": lambda r: r["push"] == "as listed" and "where" in r["model"],
+              "masses at the body, no push": lambda r: r["push"] == "as listed" and "body" in r["model"],
+              "masses where they are, one wheel pushed sideways":
+                  lambda r: r["push"].startswith("wheel") and "where" in r["model"],
+              "masses at the body, one wheel pushed sideways":
+                  lambda r: r["push"].startswith("wheel") and "body" in r["model"],
+              "masses where they are, all three pushed sideways":
+                  lambda r: r["push"].startswith("all") and "where" in r["model"],
+              "masses at the body, all three pushed sideways":
+                  lambda r: r["push"].startswith("all") and "body" in r["model"]}
+    rows = all_cases()
+    bearings = {}
+    for hub, (part, spacing, c0) in hubs.items():
+        bearings[hub] = {}
+        for g, keep in groups.items():
+            worst = None
+            for r in filter(keep, rows):
+                sp = r["fb"][part]["support"]
+                py = sp["point_mm"][1]
+                hc = hub_couple(LD.v_scale(sp["force_n"], -1), LD.v_scale(sp["moment_nm"], -1), py,
+                                HUB_Y.get(part, py), spacing)
+                p = p0(hc["fr_n"], hc["fa_n"])
+                if worst is None or p > worst["p0_n"]:
+                    worst = {"p0_n": round(p, 1), "fr_n": round(hc["fr_n"], 1), "fa_n": round(hc["fa_n"], 1),
+                             "moment_nm": round(hc["moment_nm"], 2), "margin": round(c0 / p, 2),
+                             "ok": c0 / p >= R["bearing_margin_min"],
+                             "case": f"{r['case']} / {r['side']} / {r['push']}",
+                             "centres_needed_mm": centres_needed(sp, py, HUB_Y[part], c0),
+                             "centres_needed_61905_mm": centres_needed(sp, py, HUB_Y[part], R["wide_c0_n"])}
+            bearings[hub][g] = worst
+    # the steering kingpins: the corner cases of CP-M1 (one wheel at a time, every mass at the body)
+    kp = None
+    for c, cs in LD.corner_cases()["corners"].items():
+        for name, v in cs.items():
+            f, m = v["head"]["loads"][0]["force_n"], v["head"]["loads"][0]["moment_nm"]
+            fr = math.hypot(m[0], m[1]) / R["kingpin_spacing_mm"] * 1000.0 + math.hypot(f[0], f[1]) / 2
+            p = p0(fr, abs(f[2]))
+            if kp is None or p > kp["p0_n"]:
+                kp = {"p0_n": round(p, 1), "moment_nm": round(math.hypot(m[0], m[1]), 2),
+                      "margin": round(R["bogie_c0_n"] / p, 2), "ok": R["bogie_c0_n"] / p >= R["bearing_margin_min"],
+                      "case": f"{c} / {name}"}
+    bearings["kingpin"] = {"corner cases": kp}
+    # the tube, clamp and screws: both arms together
+    od, bore = P["pivot_shaft"]["od"], P["pivot_shaft"]["od"] - 2 * P["pivot_shaft"]["wall"]
+    inertia = math.pi / 64 * (od ** 4 - bore ** 4)
+    y0, ym, blen = Y_BLK[1], sum(Y_BLK) / 2, Y_BLK[1] - Y_BLK[0]
+    e_mod = LD.MATERIALS["6061-T6"]["e_gpa"] * 1000.0
+    preload = R["pinch_torque_nm"] / (R["nut_factor"] * 0.003)
+    bx = 19.0
+    piv = {"hinge_z": 18.75, "bolt_z": -19.0}                   # block ligament over the bore; pinch bolt (CAD)
+    # closing the bore's play bends the ligament: M = E I theta / L (L: the ring's half, about 40 mm)
+    lever = piv["hinge_z"] - piv["bolt_z"]
+    lost = e_mod * (blen * 12.5 ** 3 / 12) * (R["bore_play_mm"] / lever) / 40.0 / lever
+    net = R["pinch_bolts"] * preload - lost
+    squeeze = net * lever / piv["hinge_z"]
+    grip = 2 * R["mu_clamp"] * squeeze                          # two half shells, each pressed with the squeeze
+    rock_hold = squeeze * blen / 3.0 / 1000.0
+    hold_2 = (2 * preload - lost) * lever / piv["hinge_z"] / 3.0 / 1000.0   # N.m per mm of clamp length, two bolts
+    out = {}
+    for g, keep in groups.items():
+        t = {"moment_nm": 0.0}
+        ax = 0.0
+        for r in filter(keep, rows):
+            bi = r["fb"]["body_in"]
+            mf = mm = [0.0, 0.0, 0.0]
+            fy = 0.0
+            for l in (bi["stub_shaft_rear"], bi["stub_shaft_front"]):
+                pt = l["point_mm"]
+                mf = LD.v_add(mf, l["moment_nm"], LD.moment(pt, (0.0, y0, LD.Z_ROCK), l["force_n"]))
+                mm = LD.v_add(mm, l["moment_nm"], LD.moment(pt, (0.0, ym, LD.Z_ROCK), l["force_n"]))
+                fy += l["force_n"][1]
+            ax = max(ax, abs(fy))
+            m_f, m_m = math.hypot(mf[0], mf[2]), math.hypot(mm[0], mm[2])
+            if m_f > t["moment_nm"]:
+                t = {"moment_nm": m_f, "at_block_mid_nm": m_m, "mx_mid": mm[0], "mz_mid": mm[2],
+                     "case": f"{r['case']} / {r['side']} / {r['push']}"}
+        sig = t["moment_nm"] * 1000.0 * od / 2 / inertia
+        # cantilever tilt at the front hub: the whole moment taken as constant to the front hub (conservative)
+        tilt = t["moment_nm"] * 1000.0 * (HUB_Y["front_arm"] - y0) / (e_mod * inertia)
+        # screws: the couple about x on the 29 mm row spacing, about z on the 38 mm spacing, two screws a row
+        sc = abs(t["mx_mid"]) * 1000.0 / 29.0 / 2 + abs(t["mz_mid"]) * 1000.0 / (2 * bx) / 2 + ax / 4
+        out[g] = {"moment_at_block_face_nm": round(t["moment_nm"], 2), "case": t["case"],
+                  "tube_stress_mpa": round(sig, 1), "tube_ok": sig <= R["tube_allow_mpa"],
+                  "tube_tilt_mrad": round(tilt * 1000, 2),
+                  "axial_n": round(ax, 1), "axial_grip_margin": round(grip / ax, 1) if ax > 0 else None,
+                  "rocking_nm": round(t["at_block_mid_nm"], 2),
+                  "rocking_margin": round(rock_hold / t["at_block_mid_nm"], 2),
+                  "clamp_ok": rock_hold >= t["at_block_mid_nm"] and (ax == 0 or grip >= 1.5 * ax),
+                  "clamp_length_needed_2_bolts_mm": round(t["at_block_mid_nm"] / hold_2, 1),
+                  "socket_pressure_mpa": round(6 * t["at_block_mid_nm"] * 1000.0 / (od * blen ** 2), 1),
+                  "screw_n": round(sc, 0), "screw_ok": sc <= R["screw_allow_n"]}
+    res = {"_label": "Calculated, first order, quasi-static at 3 g (CP-M1 cases); inputs labelled in 'rules'",
+           "rules": {k: {"value": v[0], "source": v[1]} for k, v in RULE.items()},
+           "hub_centres_y_mm": HUB_Y, "bearing_spacing_mm": BRG["B"], "bearings": bearings,
+           "clamp": {"preload_n": round(preload), "lost_closing_the_bore_n": round(lost), "squeeze_n": round(squeeze),
+                     "axial_grip_n": round(grip), "rocking_hold_nm": round(rock_hold, 2), "block_thickness_mm": blen,
+                     "_note": "rocking_hold: the clamp's squeeze spread evenly along its length; above it one edge of "
+                              "the bore lifts off and the tube rocks in the clamp (not breakage: play and fretting)"},
+           "tube_and_clamp": out,
+           "play_tilt_mrad": round(R["pivot_play_mm"] / BRG["B"] * 1000, 2)}
+    if write:
+        (LD.OUT / "rover2_pivot.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    return res
+
+
+if __name__ == "__main__":
+    r = run()
+    for hub, gs in r["bearings"].items():
+        for g, w in gs.items():
+            print(f"{hub:7s} {g:52s} P0 {w['p0_n']:7.1f} N  M {w['moment_nm']:5.2f} N.m  margin "
+                  f"{w['margin']:5.2f}  {'ok' if w['ok'] else 'FAIL'}  ({w['case']}) need "
+                  f"{w.get('centres_needed_mm')} / 61905 {w.get('centres_needed_61905_mm')} mm")
+    print("clamp", r["clamp"])
+    for g, w in r["tube_and_clamp"].items():
+        print(g, w)
+    print("play tilt", r["play_tilt_mrad"], "mrad")

@@ -60,7 +60,7 @@ MESH = {
                      "(the convergence check shows the result settles)"),
     "min_size_mm": (1.0, "Assumption: smallest element"),
     "body_size_mm": (10.0, "Assumption: the large 2 mm body is meshed up to 10 mm across the sheet, 2 mm smallest, "
-                           "no extra refinement at holes (one quadratic element through 2 mm reads bending a little "
+                           "about 3 elements round a hole (CP-P2: none before, gmsh failed on the new blocks; one quadratic element through 2 mm reads bending a little "
                            "stiff and hole edges coarse: read the body's numbers as an estimate)"),
     "curvature_per_turn": (8, "Assumption: about 8 elements around a hole (fewer on the smallest holes, limited by "
                               "the smallest element)"),
@@ -283,7 +283,34 @@ PARTS = {
             "link": {"near": [((60.0, 0.0, 252.0), 14.0)]},
         },
     },
+    # CP-P2: the same body free, with the arms' own forces and moments in the clamp blocks. "body" above holds both
+    # bores rigidly, so the moments the arms put into the walls never load it.
+    "body_arms": {
+        "objs": ["tray", "deck", "wall_doubler_L", "wall_doubler_Rt", "rocker_block_L", "rocker_block_Rt",
+                 "diff_bracket"],
+        "mat": "5052-H32", "t": 2.0, "source": ("body_arms",), "size_key": "body_size_mm",
+        "support": {"near": [((0.0, 0.0, 165.0), 20.0)]},
+        "joints": {
+            "(right) on the stub": {"holes": [_h(0, -91, 195, 24.98)], "mates": ["rocker_shaft_Rt"]},
+            "on the stub": {"holes": [_h(0, 91, 195, 24.98)], "mates": ["rocker_shaft_L"]},
+            "contents": {"plane": [(2, 167.0)]},
+            "link": {"near": [((60.0, 0.0, 252.0), 14.0)]},
+        },
+    },
 }
+
+
+def balanced(loads, point_mm):
+    """CP-P2: the loads plus what closes them, put on the contents at point_mm, so the small held patch carries nothing.
+    -> (the closing load, residual force N, residual moment N.m). Not closed by itself: the bar's share of the rocker
+    torque (the 'distributed' mass model, reported in rover2_loads.json) and the links' offset."""
+    c = np.asarray(point_mm, float)
+    F = sum((np.asarray(l["force_n"], float) for l in loads), np.zeros(3))
+    M = sum((np.asarray(l.get("moment_nm", [0, 0, 0]), float)
+             + np.cross(np.asarray(l["point_mm"], float) - c, np.asarray(l["force_n"], float)) / NM for l in loads),
+            np.zeros(3))
+    return {"at": "contents (closing)", "point_mm": list(point_mm), "force_n": (-F).tolist(),
+            "moment_nm": (-M).tolist()}, F, M
 
 
 def cases_for(name, L):
@@ -315,6 +342,11 @@ def cases_for(name, L):
                       "moment_nm": [0, 0, 0]}
                 # the links act on the bar; the bar's pivot passes their sum to the deck bracket
                 out.append((f"{case} / {model}", [cw] + [dict(l, at="link " + l["at"]) for l in links]))
+            elif src[0] == "body_arms":
+                cw = {"at": "contents", "point_mm": [0.0, 0.0, 167.0], "force_n": v["body"]["contents_weight_n"],
+                      "moment_nm": [0, 0, 0]}
+                ls = [cw] + [dict(l, at="link " + l["at"]) if "link" in l["at"] else l for l in v["body"]["loads"]]
+                out.append((f"{case} / {model}", ls + [balanced(ls, (0.0, 0.0, 167.0))[0]]))
     return out
 
 
@@ -405,7 +437,7 @@ def cylinders(shape):
     out = []
     for f in shape.Faces:
         su = f.Surface
-        if not isinstance(su, Part.Cylinder) or su.Radius > 16:
+        if not isinstance(su, Part.Cylinder) or su.Radius > 19:   # 37 mm bearing seats (CP-P2)
             continue
         a = np.array([su.Axis.x, su.Axis.y, su.Axis.z])
         a /= np.linalg.norm(a)
@@ -670,7 +702,7 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
     shape = part_shape(doc, spec["objs"], spec.get("unbond", ()))
     cyl = cylinders(shape)
     coarse = spec.get("size_key") == "body_size_mm" and size == MESH["body_size_mm"][0]
-    X, T = mesh(shape, tag, size, *((2.0, 0) if coarse else ()))
+    X, T = mesh(shape, tag, size, *((2.0, 3) if coarse else ()))
     tri, bnd = boundary(T)
     vol = volumes(X, T)
     mass_t = vol.sum() * mat["density_g_cm3"] * 1e-9
