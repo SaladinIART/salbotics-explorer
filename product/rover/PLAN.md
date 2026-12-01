@@ -3031,8 +3031,12 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - Bench supply: the owner's 36 V current-limited unit (Owner, the earlier test bed Phase A; about 5 A needed at stage 2).
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 150k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-02)
+- Model used: opus-5-5 low
+- Result: `bench_2a_stages.py` (one step list for H5-H7) -> `BENCH_2A_STAGES.md`, written by `bench_sheets.py`: 8 stages, each with steps,
+  labelled expected values from the sums, a pass rule and a gate; stage 6 has a row for each of the 29 cables. Stall current is read at
+  6 V and doubled (the plan's 3.5 A limit cannot pass 5.5 A). Tests keep it current. Expected values marked Assumption (idle currents,
+  heat limits, servo and knee stall) are first guesses for the bench to replace.
 
 ### CP-H6: Bench kit
 - Goal: the tools and rigs the stages need are listed, drawn and priced.

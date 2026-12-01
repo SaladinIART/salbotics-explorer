@@ -1,7 +1,8 @@
 """Bench-day test sheets for the owner's hands-on checkpoints, written from the CAD and the sums so the expected
 values never drift from the design.
 
-    python product/rover/bench_sheets.py   -> BENCH_2A.md (CP-R12) and BENCH_2B.md (CP-B4, CP-B5)
+    python product/rover/bench_sheets.py   -> BENCH_2A.md (CP-R12), BENCH_2A_STAGES.md (CP-H5) and BENCH_2B.md
+                                             (CP-B4, CP-B5)
 
 Each row: what to check, how, the expected value with its source, an empty "measured" cell, the pass rule, and
 (where it applies) the firmware number to send back. Internal sheets: they may use internal names.
@@ -10,9 +11,13 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import bench_2a_stages as ST  # noqa: E402
+
 ROOT = HERE.parents[1]
 
 
@@ -131,7 +136,8 @@ def sheet_2b():
 def main():
     (HERE / "BENCH_2A.md").write_text(sheet_2a(), encoding="utf-8")
     (HERE / "BENCH_2B.md").write_text(sheet_2b(), encoding="utf-8")
-    print("wrote BENCH_2A.md and BENCH_2B.md")
+    (HERE / "BENCH_2A_STAGES.md").write_text(ST.sheet(), encoding="utf-8")
+    print("wrote BENCH_2A.md, BENCH_2A_STAGES.md and BENCH_2B.md")
 
 
 if __name__ == "__main__":

@@ -31,3 +31,35 @@ def test_commands_exist():
     assert cmds >= {"knee", "drive", "go", "turn"}
     for cmd in cmds:
         assert f'"{cmd}"' in CONSOLE, cmd
+
+
+def test_stage_sheet_is_current_and_gated():
+    ST = BS.ST
+    text = (RV / "BENCH_2A_STAGES.md").read_text(encoding="utf-8")
+    assert text == ST.sheet()
+    S = ST.stages()
+    assert [n for n, *_ in S] == list(range(1, 9)) and text.count("**Gate ") == 8 and "**Gate:**" in text
+    ids = [r["id"] for _, _, _, rows in S for r in rows]
+    assert len(ids) == len(set(ids))
+    for n, _, _, rows in S:
+        for r in rows:
+            assert r["id"].startswith(f"S{n}.") and r["tools"] and r["rule"], r["id"]
+            assert r["label"].split(" ")[0].strip(",;:") in ("Calculated", "Supplier-published", "Assumption", "Design", "Owner"), r["id"]
+            if r["unit"]:
+                assert r["lo"] < r["hi"], r["id"]
+
+
+def test_stage_expected_values_follow_the_sums():
+    ST = BS.ST
+    st = ST.steps()
+    assert ST.H["rules"]["motor_peak_a"]["value"] == 3.0 and "3.0 A" in st["S2.6"]["expect"]
+    assert str(ST.SIZE["drive"]["choice"]["slope_kgcm"]) in st["S2.8"]["expect"]
+    assert f"{ST.CAD['mass']['total_g'] / 1000:.2f} kg" in st["S8.1"]["expect"]
+    cables = [c["tag"] for c in ST.H["cables"]]
+    assert all(any(f"able {t} (" in r["what"] for r in st.values()) for t in cables)       # every cable is buzzed out
+
+
+def test_stage_commands_exist():
+    how = " ".join(r["how"] for r in BS.ST.steps().values())
+    for cmd in set(re.findall(r"`(\w+)[^`]*`", how)) - {"BENCH_2A"}:
+        assert f'"{cmd}"' in CONSOLE, cmd
