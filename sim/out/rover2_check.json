@@ -65,6 +65,7 @@
    "fast_body_J24": 4.7,
    "fast_body_J25": 9.8,
    "fast_body_J26": 15.7,
+   "fast_body_J29": 6.8,
    "fast_bogie_J05": 5.6,
    "fast_bogie_J07": 33.8,
    "fast_bogie_J08": 23.8,
@@ -106,6 +107,7 @@
    "horn": 20.0,
    "horn_ball": 8.0,
    "hub": 42.8,
+   "inline_plugs": 0.0,
    "kingpin": 92.6,
    "kingpin_nut": 21.6,
    "knee_home_magnet": 0.3,
@@ -125,6 +127,7 @@
    "pin_knee_rear": 29.3,
    "pin_tray": 0.3,
    "pivot_grommet": 2.0,
+   "plug_bracket": 0.0,
    "rocker": 275.4,
    "rocker_block": 321.5,
    "rocker_doubler": 74.7,
@@ -153,16 +156,16 @@
    "standoffs_shelf": 9.0,
    "switch_control": 6.0,
    "switch_motor": 20.0,
-   "tray": 832.2,
+   "tray": 832.0,
    "tray_handle": 12.0,
    "wall_doubler": 29.6,
    "wheel": 1020.0,
    "wiring (allowance)": 200.0,
    "fasteners_not_drawn (allowance)": 60.0
   },
-  "total_g": 11358.6,
+  "total_g": 11365.2,
   "com_z_mm": 156.3,
-  "body_g": 1121.6,
+  "body_g": 1121.4,
   "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"
  },
  "mass_estimate_cp_r1": {
@@ -176,11 +179,11 @@
   "_label": "Calculated (CP-R1 estimate): the D-028 1.5 mm steel body against the D-033 2 mm aluminium one"
  },
  "drive": {
-  "sized_at_kg": 11.36,
+  "sized_at_kg": 11.37,
   "kerb": {
    "front": {
     "ok": true,
-    "drive_force_n": 12.81,
+    "drive_force_n": 12.82,
     "torque_nm": 0.833,
     "wheel_normals_n": [
      20.2,
@@ -190,8 +193,8 @@
    },
    "middle": {
     "ok": true,
-    "drive_force_n": 12.51,
-    "torque_nm": 0.813,
+    "drive_force_n": 12.52,
+    "torque_nm": 0.814,
     "wheel_normals_n": [
      26.7,
      22.6,
@@ -201,7 +204,7 @@
    "rear": {
     "ok": true,
     "drive_force_n": 9.5,
-    "torque_nm": 0.617,
+    "torque_nm": 0.618,
     "wheel_normals_n": [
      18.4,
      33.5,
@@ -210,7 +213,7 @@
    }
   },
   "kerb_torque_nm": 0.833,
-  "slope_torque_nm": 0.526,
+  "slope_torque_nm": 0.527,
   "required_stall_kgcm": 17.0,
   "wheel_rpm_at_top_speed": 73.5,
   "required_no_load_rpm": 104.9,
@@ -277,7 +280,7 @@
    "cool_enough": true
   },
   "gap": null,
-  "steer_torque_kgcm": 2.52,
+  "steer_torque_kgcm": 2.53,
   "servo_margin": 3.7
  },
  "battery": {
@@ -292,7 +295,7 @@
   "lowest_deg": 56.9
  },
  "budget": {
-  "one_robot_parts_rm": 6035.96,
+  "one_robot_parts_rm": 6037.76,
   "plan_total_rm": "[removed]",
   "within_budget": null,
   "two_rovers_fit": null,

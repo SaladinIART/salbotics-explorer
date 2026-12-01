@@ -10,11 +10,11 @@
   },
   {
    "item": "ISO 10511 M3",
-   "qty": 36,
+   "qty": 40,
    "of_which_a2": 0,
    "spares": 4,
    "unit_rm": 0.1,
-   "total_rm": 4.0
+   "total_rm": 4.4
   },
   {
    "item": "ISO 10511 M4",
@@ -186,11 +186,11 @@
   },
   {
    "item": "ISO 7089 3 washer",
-   "qty": 96,
+   "qty": 100,
    "of_which_a2": 0,
    "spares": 10,
    "unit_rm": 0.05,
-   "total_rm": 5.3
+   "total_rm": 5.5
   },
   {
    "item": "ISO 7089 4 washer",
@@ -231,6 +231,14 @@
    "spares": 2,
    "unit_rm": 0.2,
    "total_rm": 3.6
+  },
+  {
+   "item": "ISO 7380-1 M3 x 12",
+   "qty": 4,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.2
   },
   {
    "item": "ISO 7380-1 M3 x 4",
@@ -497,9 +505,9 @@
    "total_rm": 40.0
   }
  ],
- "total_rm": 709.38,
+ "total_rm": 711.18,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
- "pieces_drawn": 596,
+ "pieces_drawn": 608,
  "a2_pieces": 18,
  "lengths_ok": true,
  "clashes": []

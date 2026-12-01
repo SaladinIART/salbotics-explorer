@@ -2,9 +2,9 @@
 
     python product/rover/e6_harness.py     # writes e6_harness.json and prints a summary
 
-A device outside the tray has one outside cable (device plug to wall plug) and an inside tail (wall socket to the
-boards) with the same pin map. Wire colours follow the device's own leads where it has them. Lengths and routes are
-CP-H2 / CP-H3. Concept: nobody has wired one yet.
+A device outside the tray has one outside cable (device plug, along its arm, through the pivot tube, to a keyed inline
+plug on the bracket inside the tray, D-039) and an inside tail (receptacle to the boards) with the same pin map. Wire
+colours follow the device's own leads where it has them. Lengths and routes are CP-H3. Concept: nobody has wired one yet.
 """
 import json
 import sys
@@ -27,13 +27,22 @@ RULES = {
                                "27 kg.cm stall: Supplier-published)"),
     "servo_stall_a": (2.5, "Assumption: MG996R stall current at 6 V; measure at bench stage 3"),
     "knee_stall_a": (1.0, "Assumption: upper bound for one L16 12 V; measure at bench stage 4"),
-    "wire_limit_a": ({"26": 1.0, "20": 7.0, "18": 10.0, "14": 25.0},
+    "wire_limit_a": ({"26": 1.0, "24": 2.0, "20": 7.0, "18": 10.0, "14": 25.0},
                      "Design: the most this harness puts through silicone wire of each AWG in short runs; confirm with "
                      "the seller's table"),
-    "gx12_listed_a": ([3.0, 5.0], "Supplier-published: marketplace listings read 2026-11-28 give 3 A or 5 A and none a "
-                                  "per-contact figure; no maker's datasheet found"),
-    "gx12_buy_a": (5.0, "Design: buy only a GX12 whose seller states 5 A or more"),
-    "gx12_cutout_mm": (12.0, "Supplier-published: listings give a 12 mm panel hole (CP-H2: check the part's drawing)"),
+    "plug_rated_a": (5.0, "Supplier-published: Molex PS-43650 rev N2 (read 2026-12-01): UL 5 A a contact for the 43640 plug, and "
+                          "5 A wire to wire at 20 AWG, 6 circuits, all powered, 30 C rise (reference values; the single-row "
+                          "specification, taken for the two-row motor plug too: Assumption)"),
+    "plug_rated_24awg_a": (4.0, "Supplier-published: the same table, 24 AWG, 6 circuits"),
+    "plug_wire_od_mm": ({"20": 1.85, "24": 1.85, "26": 1.27}, "Supplier-published: PS-43650 section 4.2, largest insulation"),
+    "wire_od_mm": ({"20": 1.8, "24": 1.6, "26": 1.5}, "Assumption: usual silicone wire; measure the bought wire. 26 AWG silicone "
+                   "is too fat for the 26-30 AWG contact, so the arm cables' signal wires are 24 AWG (D-038 said 26)"),
+    "plug_mates": (30, "Supplier-published: PS-43650 section 4.6"),
+    "plug_envelope_mm": ("3 x (columns - 1) + 4 wide, 8.5 (one row) or 12 (two rows) off the plate, 42 long",
+                         "Assumption: pitch 3.0 (Supplier-published); RS lists 9.85 x 9.65 and 9.85 x 11.56 for the 6-way "
+                         "housings (search listing); check Molex's drawings before printing the bracket"),
+    "cable_bundle": (1.2, "Assumption: diameter = 1.2 x root-sum-square of what is in it, + 0.5 mm sleeve on a cable"),
+    "bore_mm": (18.0, "Design (D-039): the hole in the grommet at each end of the pivot tube"),
 }
 
 COLOUR_SRC = {
@@ -50,19 +59,49 @@ SHORT = ["RL", "ML", "FL", "RR", "MR", "FR"]
 SERVOS = ["RL", "FL", "RR", "FR"]                            # J23..J26
 MDD3A_WALL = {1: "L", 2: "L", 3: "R", 4: "R"}                # CAD: mdd3a_1, 2 on the +y (left) wall, 3, 4 right
 
-# CP-H2 (D-038 amended): every GX12 wall plug sits in the tray's FRONT END wall (the side walls are covered by the arms,
-# cad/rover/gx12_sites.py). Design: three staggered rows; 26 mm across, 13 mm offset, so the 22 mm flanges (Assumption)
-# keep 3 mm apart; flanges flat on the wall between the floor bend tangent and the deck (z 169..245); inside, every
-# hole clears the boards by >= 5 mm (gx12_sites.py check). Robot frame: y + = left.
-GX12_ROWS = {"A": 191.0, "B": 212.5, "C": 234.0}
-GX12_SITES = {                                                # tag: (row, y mm)
-    "SW-HOME": ("A", 0.0),
-    "MOT-FL": ("A", 26.0), "MOT-ML": ("A", 52.0), "MOT-RL": ("A", 78.0),
-    "SRV-FL": ("B", 13.0), "SRV-RL": ("B", 39.0), "KNEE-L": ("B", 65.0), "ANG-BOG-L": ("C", 26.0),
-    "MOT-FR": ("A", -26.0), "MOT-MR": ("A", -52.0), "MOT-RR": ("A", -78.0),
-    "SRV-FR": ("B", -13.0), "SRV-RR": ("B", -39.0), "KNEE-R": ("B", -65.0), "ANG-BOG-R": ("C", -26.0),
+# CP-P3 (D-039): each arm cable runs unbroken through its pivot tube and ends in a keyed inline plug on a printed bracket
+# between the battery tray and the side wall; a short tail runs on to the boards. Molex Micro-Fit 3.0, the circuit count and
+# rows are the key: no two kinds share a housing. The cable carries the plug (pin contacts), the tail the receptacle (socket
+# contacts: no live pin is bare when a plug is out). Crimped after the cable is through the tube.
+PLUGS = {                                                     # kind: (circuits, rows, plug housing, receptacle housing)
+    "MOT": (6, 2, "43020-0601", "43025-0600"), "SRV": (3, 1, "43640-0301", "43645-0300"),
+    "KNEE": (5, 1, "43640-0501", "43645-0500"), "ANG": (4, 1, "43640-0401", "43645-0400"),
+    "SW": (2, 1, "43640-0201", "43645-0200"),
 }
-GX12_SPARE_SITES = [("C", y) for y in (0.0, 52.0, -52.0, 78.0, -78.0)]   # not drilled: room for later plugs
+PLUG_KIND = {"MOT": "wheel motor and encoder", "SRV": "steering servo", "KNEE": "knee actuator", "ANG": "angle sensor",
+             "SW": "knee home switch"}
+PLUG_L = 42.0                                                 # mated pair with the start of its wires
+BRACKET = {                                                   # left side, robot frame (mm); the right is its mirror image
+    "x_mm": [-98.0, -68.0], "y_mm": [60.0, 64.0], "z_top_mm": 238.0, "foot_y_mm": 86.0, "foot_t_mm": 3.0,
+    "foot_x_mm": [-100.0, -66.0], "screws_xy_mm": [[-94.0, 80.5], [-72.0, 80.5]],
+    "plug_x_mm": [-97.0, -97.0 + PLUG_L], "rows_z_mm": [177.8, 190.8, 205.4, 223.2],
+    "slots_z_mm": [171.4, 184.2, 197.2, 213.6, 232.7], "slot_h_mm": 2.0, "slot_w_mm": 5.0,
+    "tie_x_mm": {"in": -91.0, "out": -83.0}, "groove_mm": 1.6,
+    "source": "Design (CP-P3): printed PETG, clear of the battery lift path; cable ties (4 mm) hold each receptacle, the plug "
+              "half latches off it; ties pass in grooves behind the other face's plugs",
+}
+SITES = {                                                     # tag without its side letter: (face, row)
+    "MOT-R": ("out", 0), "MOT-M": ("out", 1), "MOT-F": ("out", 2), "SW-HOME": ("out", 3),
+    "SRV-R": ("in", 0), "SRV-F": ("in", 1), "ANG-BOG-": ("in", 2), "KNEE-": ("in", 3),
+}
+
+
+def plug_size(kind):
+    """Envelope of a mated pair: across (along z, the circuits) and off the plate (along y), mm."""
+    n, rows, _, _ = PLUGS[kind]
+    return 3.0 * (n // rows - 1) + 4.0, 12.0 if rows == 2 else 8.5
+
+
+def site(tag, side):
+    face, row = SITES[tag if tag == "SW-HOME" else tag[:-1]]
+    w, h = plug_size(tag.split("-")[0])
+    y0, y1 = BRACKET["y_mm"]
+    y = [y1, y1 + h] if face == "out" else [y0 - h, y0]
+    z = BRACKET["rows_z_mm"][row]
+    if side == "R":
+        y = [-y[1], -y[0]]
+    return {"face": face, "row": row + 1, "x_mm": BRACKET["plug_x_mm"], "y_mm": y,
+            "z_mm": [round(z - w / 2, 2), round(z + w / 2, 2)]}
 
 
 def core(signal, awg, colour, to, amps=None):
@@ -78,14 +117,14 @@ def motor_cable(m):
     driver, ch = m // 2 + 1, m % 2 + 1
     amps = RULES["motor_peak_a"][0]
     return {"tag": f"MOT-{tag}", "device": f"{WHEELS[m]} gearmotor with encoder (Pololu 37D 70:1)", "side": "L" if m < 3
-            else "R", "wall": "GX12", "device_end": "the motor's 6-way 2.54 mm lead (Assumption: check the part)",
+            else "R", "plug": "MOT", "device_end": "the motor's 6-way 2.54 mm lead (Assumption: check the part)",
             "colour_source": COLOUR_SRC["motor"], "driver": driver,
             "cores": [core("M+", "20", "red", f"MDD3A{driver}.OUT{ch}A", amps),
                       core("M-", "20", "black", f"MDD3A{driver}.OUT{ch}B", amps),
-                      core("ENC GND", "26", "green", f"J{10 + m}.GND"),
-                      core("ENC 5V", "26", "blue", f"J{10 + m}.5V", 0.01),
-                      core("ENC A", "26", "yellow", f"J{10 + m}.A"),
-                      core("ENC B", "26", "white", f"J{10 + m}.B")]}
+                      core("ENC GND", "24", "green", f"J{10 + m}.GND"),
+                      core("ENC 5V", "24", "blue", f"J{10 + m}.5V", 0.01),
+                      core("ENC A", "24", "yellow", f"J{10 + m}.A"),
+                      core("ENC B", "24", "white", f"J{10 + m}.B")]}
 
 
 def servo_cable(s):
@@ -93,33 +132,34 @@ def servo_cable(s):
     j = f"J{23 + s}"
     where = ["rear-left", "front-left", "rear-right", "front-right"][s]
     return {"tag": f"SRV-{SERVOS[s]}", "device": f"{where} steering servo (MG996R)", "side": SERVOS[s][1],
-            "wall": "GX12", "device_end": "3-way servo plug", "colour_source": COLOUR_SRC["servo"],
+            "plug": "SRV", "device_end": "3-way servo plug", "colour_source": COLOUR_SRC["servo"],
             "cores": [core("GND", "20", "brown", f"{j}.GND", amps), core("6V", "20", "red", f"{j}.V+", amps),
-                      core("SIG", "26", "orange", f"{j}.SIG")]}
+                      core("SIG", "24", "orange", f"{j}.SIG")]}
 
 
 def knee_cable(side):
     amps = RULES["knee_stall_a"][0]
     return {"tag": f"KNEE-{side}", "device": f"{'left' if side == 'L' else 'right'} knee actuator (Actuonix "
-            "L16-50-150-12-P)", "side": side, "wall": "GX12", "device_end": "the actuator's own 5-wire lead",
+            "L16-50-150-12-P)", "side": side, "plug": "KNEE", "device_end": "the actuator's own 5-wire lead",
             "colour_source": COLOUR_SRC["knee"], "driver": 4,
             "cores": [core("M+", "20", "red", "MDD3A4.OUT1A", amps), core("M-", "20", "black", "MDD3A4.OUT1B", amps),
-                      core("POT -", "26", "orange", "capped"), core("POT wiper", "26", "purple", "capped"),
-                      core("POT +", "26", "yellow", "capped")],
+                      core("POT -", "24", "orange", "capped"), core("POT wiper", "24", "purple", "capped"),
+                      core("POT +", "24", "yellow", "capped")],
             "note": "Both knees are in parallel on MDD3A 4 M1. This board has no pot input: the 3 pot wires come through "
-                    "the wall and are capped and labelled inside, for the board revision (D-029)."}
+                    "the plug and are capped and labelled on the tail, for the board revision (D-029)."}
 
 
-def angle_cable(tag, mux, what, side, wall):
+def angle_cable(tag, mux, what, side, plug):
+    g = "24" if plug else "26"                               # the balance bar's cable has no inline plug
     j = f"J{19 + mux}"
-    return {"tag": tag, "device": f"{what} angle sensor (AS5600 module)", "side": side, "wall": wall,
+    return {"tag": tag, "device": f"{what} angle sensor (AS5600 module)", "side": side, "plug": plug,
             "device_end": "4-way plug at the sensor module", "colour_source": COLOUR_SRC["other"],
-            "cores": [core("GND", "26", "black", f"{j}.GND"), core("3V3", "26", "red", f"{j}.3V3", 0.01),
-                      core("SDA", "26", "green", f"{j}.SDA"), core("SCL", "26", "yellow", f"{j}.SCL")]}
+            "cores": [core("GND", g, "black", f"{j}.GND"), core("3V3", g, "red", f"{j}.3V3", 0.01),
+                      core("SDA", g, "green", f"{j}.SDA"), core("SCL", g, "yellow", f"{j}.SCL")]}
 
 
 def inside(tag, device, cores, note=""):
-    c = {"tag": tag, "device": device, "side": None, "wall": None, "cores": cores, "colour_source": COLOUR_SRC["other"]}
+    c = {"tag": tag, "device": device, "side": None, "plug": None, "cores": cores, "colour_source": COLOUR_SRC["other"]}
     if note:
         c["note"] = note
     return c
@@ -127,12 +167,12 @@ def inside(tag, device, cores, note=""):
 
 def cables():
     out = [motor_cable(m) for m in range(6)] + [servo_cable(s) for s in range(4)] + [knee_cable("L"), knee_cable("R")]
-    out.append(angle_cable("ANG-BOG-L", 1, "left bogie", "L", "GX12"))
-    out.append(angle_cable("ANG-BOG-R", 2, "right bogie", "R", "GX12"))
-    home = {"tag": "SW-HOME", "device": "knee home switch (closed = knees fully down)", "side": "L", "wall": "GX12",
+    out.append(angle_cable("ANG-BOG-L", 1, "left bogie", "L", "ANG"))
+    out.append(angle_cable("ANG-BOG-R", 2, "right bogie", "R", "ANG"))
+    home = {"tag": "SW-HOME", "device": "knee home switch (closed = knees fully down)", "side": "L", "plug": "SW",
             "device_end": "2-way plug at the switch", "colour_source": COLOUR_SRC["other"],
-            "cores": [core("SW", "26", "white", "J22.SW"), core("GND", "26", "black", "J22.GND")],
-            "note": "The CAD has no knee home switch yet: CP-H3 needs its place."}
+            "cores": [core("SW", "24", "white", "J22.SW"), core("GND", "24", "black", "J22.GND")],
+            "note": "Reed switch on the left knee actuator, magnet on its rod (drawn in the CAD)."}
     out.append(home)
     d = angle_cable("ANG-DIFF", 0, "balance-bar", None, None)
     d["note"] = "On the deck: runs inside through the deck's cable window; unplugged at the sensor to lift the deck off."
@@ -178,47 +218,61 @@ SPARE = {**{p: "no connection on the board" for p in D.NO_CONNECT if p.startswit
 
 GAPS = [
     "Parts list: 3 Cytron MDD3A, the drive board drives 4 (3 for wheels, 1 for the knees): CP-H4 order lines.",
-    "Parts list: no 6 V 5 A BEC, 20 A DC motor switch, control switch, XT60 pair or knee home switch line: CP-H4.",
-    "CAD: no knee home switch drawn: CP-H3 places it.",
-    "D-038 expected about 12 wall connectors; the devices need 15 (8 left, 7 right): CP-H2 must fit them.",
+    "Parts list: no 6 V 5 A BEC, 20 A DC motor switch, control switch, XT60 pair, reed switch and magnet, Micro-Fit plugs and "
+    "contacts, 4 mm cable ties or bracket print line: CP-H4.",
+    "CAD: the bend from each tube end to the bracket and the tails are not routed: CP-H3.",
+    "Same-kind plugs (motors, servos) still fit each other: tags, and the wheel self-test finds a swap. Try every wrong pair of "
+    "kinds by hand on the bought parts (keying by circuit count is Design until then).",
+    "Contacts crimped with the SN-28B pin crimper: Assumption; pull-test one of each size (PS-43650: 57.8 N at 20 AWG, 22.2 N at "
+    "24 AWG) or buy Molex pre-crimped leads.",
+    "The 200 g wiring allowance (Assumption) is likely low for 20 / 24 AWG silicone cables, plugs and brackets: weigh it once "
+    "CP-H3 has the lengths.",
 ]
+
+
+def cable_od(c):
+    od = RULES["wire_od_mm"][0]
+    return RULES["cable_bundle"][0] * sum(od[w["awg"]] ** 2 for w in c["cores"]) ** 0.5 + 0.5
 
 
 def build():
     cs = cables()
-    walls = {s: [{"tag": c["tag"], "pins": len(c["cores"]),
-                  "site": {"wall": "front end", "row": GX12_SITES[c["tag"]][0],
-                           "y_mm": GX12_SITES[c["tag"]][1], "z_mm": GX12_ROWS[GX12_SITES[c["tag"]][0]],
-                           "source": "Design (CP-H2)"},
+    outside = [c for c in cs if c["plug"]]
+    plugs = {s: [{"tag": c["tag"], "kind": c["plug"], "pins": len(c["cores"]), "rows": PLUGS[c["plug"]][1],
+                  "plug": PLUGS[c["plug"]][2], "receptacle": PLUGS[c["plug"]][3], "site": site(c["tag"], s),
                   "pin_map": [{"pin": i + 1, "signal": w["signal"]} for i, w in enumerate(c["cores"])]}
-                 for c in cs if c["wall"] == "GX12" and c["side"] == s] for s in ("L", "R")}
+                 for c in outside if c["side"] == s] for s in ("L", "R")}
     limits = RULES["wire_limit_a"][0]
     over_wire = [f"{c['tag']} {w['signal']}" for c in cs for w in c["cores"] if w.get("peak_a", 0) > limits[w["awg"]]]
-    wall_a = [w.get("peak_a", 0) for c in cs if c["wall"] == "GX12" for w in c["cores"]]
+    od, od_max = RULES["wire_od_mm"][0], RULES["plug_wire_od_mm"][0]
+    rated = {"20": RULES["plug_rated_a"][0], "24": RULES["plug_rated_24awg_a"][0]}
+    bundle = {s: round(RULES["cable_bundle"][0] * sum(cable_od(c) ** 2 for c in outside if c["side"] == s) ** 0.5, 1)
+              for s in ("L", "R")}
     crossing = [c["tag"] for c in cs if c.get("driver") and MDD3A_WALL[c["driver"]] != c["side"]]
-    pts = [(y, GX12_ROWS[r]) for r, y in GX12_SITES.values()] + [(y, GX12_ROWS[r]) for r, y in GX12_SPARE_SITES]
-    pitch = min(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 for i, a in enumerate(pts) for b in pts[i + 1:])
     used = {w["to"] for c in cs for w in c["cores"] if w["to"].startswith("J")}
     board = {f"{ref}.{pin}" for ref, p in D.PARTS.items() if ref.startswith("J") for pin in p[2]}
     return {
         "_label": "Generated by product/rover/e6_harness.py from pcb/drive.py. Concept: nobody has wired one yet.",
         "rules": {k: {"value": v, "source": s} for k, (v, s) in RULES.items()},
         "cables": cs,
-        "walls": walls,
-        "front_wall": {"rows_z_mm": GX12_ROWS, "hole_d_mm": 12.5, "flange_d_mm": 22.0,
-                       "spare_sites": [{"row": r, "y_mm": y, "z_mm": GX12_ROWS[r]} for r, y in GX12_SPARE_SITES],
-                       "source": "Design (CP-H2): hole 12.5 = the listed 12 mm cut-out plus laser clearance (12.0 would be read as a reamed hole); flange Assumption (measure the part)"},
+        "plug_kinds": {k: {"for": PLUG_KIND[k], "circuits": v[0], "rows": v[1], "plug": v[2], "receptacle": v[3],
+                           "source": "Supplier-published: Molex series numbers (PS-43650, distributor listings); Assumption: the "
+                                     "exact part numbers, confirm when ordering"} for k, v in PLUGS.items()},
+        "plugs": plugs,
+        "bracket": BRACKET,
         "drive_board_spares": dict(sorted(SPARE.items())),
         "checks": {
             "unaccounted_board_pins": sorted(board - used - set(SPARE)),
             "unknown_board_pins": sorted(used - board),
             "cores_over_wire_limit": over_wire,
-            "wall_peak_a": max(wall_a),
-            "wall_peak_within_buy_rule": max(wall_a) <= RULES["gx12_buy_a"][0],
-            "wall_motor_slope_within_worst_listing": RULES["motor_slope_a"][0] <= min(RULES["gx12_listed_a"][0]),
-            "wall_count": {s: len(v) for s, v in walls.items()},
-            "front_wall_min_pitch_mm": round(pitch, 2),
-            "front_wall_flanges_3mm_apart": pitch >= 22.0 + 3.0,
+            "plug_peak_a": max(w.get("peak_a", 0) for c in outside for w in c["cores"]),
+            "plug_peak_within_rating": all(w.get("peak_a", 0) <= rated[w["awg"]] for c in outside for w in c["cores"]),
+            "plug_wires_fit_contacts": all(od[w["awg"]] <= od_max[w["awg"]] for c in outside for w in c["cores"]),
+            "plug_kinds_differ": len({v[:2] for v in PLUGS.values()}) == len(PLUGS),
+            "plug_count": {s: len(v) for s, v in plugs.items()},
+            "cable_od_mm": {k: round(max(cable_od(c) for c in outside if c["plug"] == k), 1) for k in PLUGS},
+            "bundle_mm": bundle,
+            "bundle_passes_bore": max(bundle.values()) <= RULES["bore_mm"][0],
             "inside_cables_crossing_to_the_other_wall": crossing,
         },
         "open_items": GAPS,
@@ -228,8 +282,8 @@ def build():
 def main():
     h = build()
     OUT.write_text(json.dumps(h, indent=1) + "\n", encoding="utf-8")
-    outside = [c for c in h["cables"] if c["wall"]]
-    print(f"wrote {OUT.name}: {len(h['cables'])} cables ({len(outside)} through the walls)")
+    outside = [c for c in h["cables"] if c["plug"]]
+    print(f"wrote {OUT.name}: {len(h['cables'])} cables ({len(outside)} through the pivot tubes)")
     print(json.dumps(h["checks"], indent=1))
 
 

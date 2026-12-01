@@ -64,6 +64,26 @@
 "kind": "Pin, bolt, ball joint",
 "joint": null
 },
+"plug_bracket_L": {
+"stage": 2,
+"kind": "Plug bracket",
+"joint": null
+},
+"plug_bracket_Rt": {
+"stage": 2,
+"kind": "Plug bracket",
+"joint": null
+},
+"inline_plugs_L": {
+"stage": 2,
+"kind": "Inline cable plugs",
+"joint": null
+},
+"inline_plugs_Rt": {
+"stage": 2,
+"kind": "Inline cable plugs",
+"joint": null
+},
 "drive_board": {
 "stage": 2,
 "kind": "Drive board",
@@ -220,6 +240,11 @@
 "joint": null
 },
 "fast_body_J25": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_body_J29": {
 "stage": 6,
 "kind": "Fasteners",
 "joint": null

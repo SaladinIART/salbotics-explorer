@@ -39,6 +39,16 @@
 "kind": "Pin, bolt, ball joint",
 "joint": "lower"
 },
+"lower__plug_bracket_L": {
+"stage": 1,
+"kind": "Plug bracket",
+"joint": "lower"
+},
+"lower__inline_plugs_L": {
+"stage": 1,
+"kind": "Inline cable plugs",
+"joint": "lower"
+},
 "lower__drive_board": {
 "stage": 1,
 "kind": "Drive board",
@@ -195,6 +205,11 @@
 "joint": "lower"
 },
 "lower__fast_body_J25": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "lower"
+},
+"lower__fast_body_J29": {
 "stage": 1,
 "kind": "Fasteners",
 "joint": "lower"
@@ -854,6 +869,16 @@
 "kind": "Pin, bolt, ball joint",
 "joint": "rest"
 },
+"rest__plug_bracket_L": {
+"stage": 1,
+"kind": "Plug bracket",
+"joint": "rest"
+},
+"rest__inline_plugs_L": {
+"stage": 1,
+"kind": "Inline cable plugs",
+"joint": "rest"
+},
 "rest__drive_board": {
 "stage": 1,
 "kind": "Drive board",
@@ -1010,6 +1035,11 @@
 "joint": "rest"
 },
 "rest__fast_body_J25": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "rest"
+},
+"rest__fast_body_J29": {
 "stage": 1,
 "kind": "Fasteners",
 "joint": "rest"
@@ -1669,6 +1699,16 @@
 "kind": "Pin, bolt, ball joint",
 "joint": "raise"
 },
+"raise__plug_bracket_L": {
+"stage": 1,
+"kind": "Plug bracket",
+"joint": "raise"
+},
+"raise__inline_plugs_L": {
+"stage": 1,
+"kind": "Inline cable plugs",
+"joint": "raise"
+},
 "raise__drive_board": {
 "stage": 1,
 "kind": "Drive board",
@@ -1825,6 +1865,11 @@
 "joint": "raise"
 },
 "raise__fast_body_J25": {
+"stage": 1,
+"kind": "Fasteners",
+"joint": "raise"
+},
+"raise__fast_body_J29": {
 "stage": 1,
 "kind": "Fasteners",
 "joint": "raise"

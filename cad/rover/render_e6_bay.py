@@ -20,8 +20,9 @@ COL = {"tray": "#b9c0c7", "drive_board": "#1e7f5c", "brain": "#1d5c3a", "elec_sh
        "mdd3a": "#c0392b", "bec": "#8e44ad", "switch_": "#2b2b2b", "battery_tray": "#c99a2e", "motor_pack": "#3a6ea5",
        "control_pack": "#5d8fc9", "tray_handle": "#e67e22", "standoffs_drive": "#d4ac0d", "standoffs_shelf": "#d4ac0d",
        "standoffs_brain": "#d4ac0d", "standoffs_mdd3a": "#d4ac0d", "pin_tray": "#555555",
-       "wall_doubler": "#8a939b", "rocker_block": "#9aa3ad", "rocker_shaft": "#555555", "diff_bracket": "#9aa3ad"}
-LABELS = {"drive_board": "Drive board (RP2040), floor", "elec_shelf": "Electronics shelf (2 mm aluminium)",
+       "wall_doubler": "#8a939b", "rocker_block": "#9aa3ad", "rocker_shaft": "#555555", "diff_bracket": "#9aa3ad",
+       "plug_bracket": "#dddddd", "inline_plugs": "#f39c12"}
+LABELS = {"drive_board": "Drive board (RP2040), floor", "inline_plugs_L": "Arm cable plugs on their bracket", "elec_shelf": "Electronics shelf (2 mm aluminium)",
           "brain": "Brain carrier (ESP32-S3), on the shelf", "mdd3a_1": "Motor drivers (MDD3A x4), on the walls",
           "bec": "6 V servo supply", "battery_tray": "Battery tray (lifts out)", "control_pack": "Control pack 2S",
           "motor_pack": "Motor pack 3S2P", "switch_motor": "Switches, rear wall", "tray_handle": "Tray handle"}

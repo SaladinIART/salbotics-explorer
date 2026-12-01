@@ -109,8 +109,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 60.0,
-   "blocked_in_service_by": null,
+   "clear_in_service_mm": 43.0,
+   "blocked_in_service_by": "fast_body_J29",
    "ok_in_service": true
   },
   {
@@ -133,8 +133,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 60.0,
-   "blocked_in_service_by": null,
+   "clear_in_service_mm": 43.0,
+   "blocked_in_service_by": "fast_body_J29",
    "ok_in_service": true
   },
   {
@@ -1985,6 +1985,50 @@
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
    "key_ok": true
+  },
+  {
+   "joint": "J29",
+   "what": "plug bracket to floor, from below",
+   "item": "ISO 7380-1 M3 x 12",
+   "step": 2,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J29",
+   "what": "plug bracket to floor, from below",
+   "item": "ISO 7380-1 M3 x 12",
+   "step": 2,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J29",
+   "what": "plug bracket to floor, from below",
+   "item": "ISO 7380-1 M3 x 12",
+   "step": 2,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
+  },
+  {
+   "joint": "J29",
+   "what": "plug bracket to floor, from below",
+   "item": "ISO 7380-1 M3 x 12",
+   "step": 2,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true,
+   "nut_driver_ok": true,
+   "nut_driver_blocked_by": []
   },
   {
    "joint": "J21",

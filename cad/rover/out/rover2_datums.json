@@ -568,6 +568,19 @@
    "tool": "3 mm key, 7 mm spanner"
   },
   {
+   "id": "J29",
+   "parts": [
+    "plug_bracket",
+    "inline_plugs",
+    "tray"
+   ],
+   "class": "FLOAT",
+   "datum": "Printed bracket on two screws through round floor holes",
+   "why": "Must only not touch; clear of the battery lift.",
+   "holes": "2 x M3 a side",
+   "tool": "2 mm key, 5.5 mm nut driver"
+  },
+  {
    "id": "J27",
    "parts": [
     "bec",
@@ -606,12 +619,14 @@
   },
   {
    "step": 2,
-   "what": "Floor: tray dowels, drive board, servo supply; wire the drive board now",
+   "what": "Floor: tray dowels, drive board, servo supply, plug brackets; wire the drive board and the plug tails now",
    "parts": [
     "pin_tray",
     "standoffs_drive",
     "drive_board",
-    "bec"
+    "bec",
+    "plug_bracket",
+    "inline_plugs"
    ],
    "tools": "Small hammer, 5.5 mm nut driver, PH2"
   },
@@ -865,7 +880,7 @@
   ]
  ],
  "coverage": {
-  "parts": 132,
+  "parts": 134,
   "no_joint": [],
   "no_step": []
  },
@@ -978,8 +993,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 60.0,
-   "blocked_in_service_by": null,
+   "clear_in_service_mm": 43.0,
+   "blocked_in_service_by": "fast_body_J29",
    "ok_in_service": true
   },
   {
@@ -1002,8 +1017,8 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 60.0,
-   "blocked_in_service_by": null,
+   "clear_in_service_mm": 43.0,
+   "blocked_in_service_by": "fast_body_J29",
    "ok_in_service": true
   },
   {

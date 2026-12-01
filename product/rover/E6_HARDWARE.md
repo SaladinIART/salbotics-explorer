@@ -2,16 +2,16 @@
 
 Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4). Do not edit by hand.
 
-Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 596 pieces per robot, 18 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
+Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 608 pieces per robot, 18 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
-Hardware total about RM 709.38 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
+Hardware total about RM 711.18 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
 
 ## Bought list (drawn parts)
 
 | Item | Qty | Of which A2 | Spares | RM each | RM |
 |---|---|---|---|---|---|
 | DIN 471 25 x 1.2 | 2 | 0 | 2 | 0.8 | 3.2 |
-| ISO 10511 M3 | 36 | 0 | 4 | 0.1 | 4.0 |
+| ISO 10511 M3 | 40 | 0 | 4 | 0.1 | 4.4 |
 | ISO 10511 M4 | 29 | 1 | 3 | 0.15 | 4.88 |
 | ISO 10642 M3 x 10 | 4 | 0 | 2 | 0.2 | 1.2 |
 | ISO 10642 M3 x 12 | 8 | 0 | 2 | 0.2 | 2.0 |
@@ -33,12 +33,13 @@ Hardware total about RM 709.38 with 10 % spares (Assumption: local hardware-shop
 | ISO 6799 e-clip 3.2 | 10 | 0 | 2 | 0.2 | 2.4 |
 | ISO 6799 e-clip 6 | 2 | 0 | 2 | 0.2 | 0.8 |
 | ISO 7089 10 washer | 2 | 2 | 2 | 0.05 | 0.25 |
-| ISO 7089 3 washer | 96 | 0 | 10 | 0.05 | 5.3 |
+| ISO 7089 3 washer | 100 | 0 | 10 | 0.05 | 5.5 |
 | ISO 7089 4 washer | 86 | 2 | 9 | 0.05 | 4.8 |
 | ISO 7089 6 washer | 6 | 0 | 2 | 0.05 | 0.4 |
 | ISO 7089 8 washer | 2 | 0 | 2 | 0.05 | 0.2 |
 | ISO 7379 8 x 20 | 6 | 0 | 2 | 8.0 | 64.0 |
 | ISO 7380-1 M3 x 10 | 16 | 0 | 2 | 0.2 | 3.6 |
+| ISO 7380-1 M3 x 12 | 4 | 0 | 2 | 0.2 | 1.2 |
 | ISO 7380-1 M3 x 4 | 16 | 0 | 2 | 0.2 | 3.6 |
 | ISO 7380-1 M3 x 5 | 24 | 0 | 3 | 0.2 | 5.4 |
 | ISO 7380-1 M3 x 6 | 28 | 0 | 3 | 0.2 | 6.2 |
@@ -138,3 +139,4 @@ Hardware total about RM 709.38 with 10 % spares (Assumption: local hardware-shop
 | J25 | shelf to standoff | ISO 7380-1 M3 x 6 | 4 | 2.0 | standoff | 4.0 |
 | J26 | motor driver to standoff | ISO 7380-1 M3 x 4 | 16 | 1.6 | standoff | 2.4 |
 | J26 | standoff to the side wall | ISO 7380-1 M3 x 5 | 16 | 2.0 | standoff | 3.0 |
+| J29 | plug bracket to floor, from below | ISO 7380-1 M3 x 12 | 4 | 5.0 | nyloc | - |

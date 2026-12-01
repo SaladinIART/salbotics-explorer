@@ -90,7 +90,8 @@ both ends of each shaft: the arm cables run through it.
 ![Step 1](img/e6_step1_body.png)
 
 **Step 2: inside the body, then the deck.** The motor pack, the control pack, the drive board and the brain sit on
-the floor. Then bolt the deck to the tray lips (12 x M3) and the balance-bar bracket on top.
+the floor. Screw a printed plug bracket to the floor on each side, between the battery tray and the side wall, with two
+M3 x 12 screws from below. The arm cables end there. Then bolt the deck to the tray lips (12 x M3) and the balance-bar bracket on top.
 
 ![Step 2](img/e6_step2_deck.png)
 

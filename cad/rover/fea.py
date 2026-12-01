@@ -647,7 +647,7 @@ def solve(tag, X, T, fixed, steps, mat):
     logp = WORK / f"{tag}.ccx.log"
     with open(logp, "w") as log:
         r = subprocess.run([str(CCX), "-i", tag], cwd=str(WORK), stdout=log, stderr=subprocess.STDOUT,
-                           stdin=subprocess.DEVNULL, env=env, timeout=3600)
+                           stdin=subprocess.DEVNULL, env=env, timeout=10800)
     txt = logp.read_text(errors="replace")
     if r.returncode != 0 or "*ERROR" in txt:
         raise RuntimeError(f"ccx failed for {tag}:\n{txt[-2000:]}")

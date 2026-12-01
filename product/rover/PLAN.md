@@ -2950,8 +2950,24 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
     switch drawn).
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 150k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-01)
+- Model used: opus-5-5 low
+- Result (2026-12-01): `e6_harness.py` drops the GX12 wall plugs; 15 inline plugs (left 8, right 7) on one printed bracket
+  a side (x -98..-68, y 60..64, between the battery tray and the side wall), two M3 x 12 from below.
+  - Plug (Design): Molex Micro-Fit 3.0, the circuits and rows are the key: motor 6 (2 rows), servo 3, knee 5, angle sensor 4,
+    home switch 2. D-038 turned Micro-Fit down for its crimp tool; the JST-XH board ends need crimping anyway and the SN-28B
+    crimper is on the other robot's list. GX12 inline pairs not taken: a listed solder cup is 0.8 mm, too small for 20 AWG.
+  - Molex PS-43650 (Supplier-published, read 2026-12-01): 5 A a contact at 20 AWG (motor 3.0 A peak); insulation to 1.85 mm
+    for 20-24 AWG but 1.27 mm for 26-30. So the arm cables' signal wires are 24 AWG, not D-038's 26 AWG silicone (about
+    1.5 mm, Assumption).
+  - Bundle 15.9 / 15.4 mm in the 18 mm grommet hole (Calculated on assumed wire sizes), plugs crimped after the pull.
+  - CAD: 0 clashes, 0 clash poses; plugs to battery lift path 6.0 mm, to the wall 5.8, to the drive board 35, to the post 30 (the
+    room for the cable bend). Tray: 4 floor holes; the home switch was already drawn (gap closed). 11.37 kg (+6.6 g, screws);
+    brackets and plugs are counted in the 200 g wiring allowance (Assumption, likely low).
+  - FEA with the 4 floor holes: body free with side pushes 68.0 / 96.5 MPa, 0.902 / 1 mm (was 65.1, 0.848); bores held 60.6, 0.525 (was 59.6, 0.502).
+  - Manual: bracket in step 2, plug table in 2.2 (pin order, crimp after the pull, 30 matings). 540 tests pass.
+  - `gx12_sites.py` and its output removed; `e6_routes.py` stops with a message until CP-H3 redraws the body part.
+  - Not done: keying not tried on real parts; plug envelopes are Assumptions; the bends and tails are CP-H3; part prices CP-H4.
 
 ### CP-H3: Cable routes in the CAD
 - Goal: every cable has a drawn route and a length that holds in every pose.
@@ -2973,7 +2989,7 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - Generated `product/rover/e6_cables.csv` and `product/rover/E6_WIRING.md` (cut lengths, pin maps, tags, order of
     wiring, solder and continuity notes).
   - A wiring chapter in `manual_e6/` in customer wording (Explorer 6, no internal ids), licence rules kept.
-  - Order / BOM lines: silicone wire by size and colour, braided sleeve, heat-shrink, GX12 pairs, clips, JST-XH
+  - Order / BOM lines: silicone wire by size and colour, braided sleeve, heat-shrink, Micro-Fit plugs, contacts, clips, JST-XH
     leads; prices labelled (no budget gate); the [removed] Assumption line replaced.
   - Tests: the cable list matches the CAD lengths and the pin lists; the manual names only real files and commands.
 - Recommended model: sonnet-5-5 medium

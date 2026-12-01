@@ -43,6 +43,31 @@ def holes_xy(cx, cy, dx, dy):
     return [(cx + sx * dx / 2, cy + sy * dy / 2) for sx in (-1, 1) for sy in (-1, 1)]
 
 
+def plug_bracket(b, plugs, floor_top):
+    """CP-P3 (D-039): the left inline-plug bracket (printed: an upright plate, a screwed foot, tie slots and grooves) and the
+    mated plugs' envelopes, from product/rover/e6_harness.json. plugs: the left side's entries."""
+    x0, x1 = b["x_mm"]
+    y0, y1 = b["y_mm"]
+    g, sw, sh = b["groove_mm"], b["slot_w_mm"], b["slot_h_mm"]
+    fx0, fx1 = b["foot_x_mm"]
+    s = _box(x0, y0, floor_top, x1 - x0, y1 - y0, b["z_top_mm"] - floor_top)
+    s = s.fuse(_box(fx0, y0, floor_top, fx1 - fx0, b["foot_y_mm"] - y0, b["foot_t_mm"])).removeSplitter()
+    zs = b["slots_z_mm"]
+    cuts = []
+    for face, x in b["tie_x_mm"].items():
+        cuts += [_box(x - sw / 2, y0 - 1, z - sh / 2, sw, y1 - y0 + 2, sh) for z in zs]
+        y = y1 - g if face == "in" else y0 - 1.0              # the tie runs on the other face, in a groove
+        cuts.append(_box(x - sw / 2, y, zs[0], sw, g + 1.0, zs[-1] - zs[0]))
+    cuts += [_cyl((x, y, floor_top - 1), (0, 0, 1), 1.7, b["foot_t_mm"] + 2) for x, y in b["screws_xy_mm"]]
+    s = s.cut(cuts)
+    out = []
+    for p in plugs:
+        q = p["site"]
+        out.append(_box(q["x_mm"][0], q["y_mm"][0], q["z_mm"][0], q["x_mm"][1] - q["x_mm"][0],
+                        q["y_mm"][1] - q["y_mm"][0], q["z_mm"][1] - q["z_mm"][0]))
+    return s, Part.makeCompound(out)
+
+
 def build(E, floor_top, deck_under, wall_y, rear_wall_x):
     """E: IN["elec"] values. Returns (parts, info): parts are named solids; info lists the hole sets the tray, deck and
     walls must carry."""

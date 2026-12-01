@@ -150,7 +150,7 @@ PACKS = {
           ("wall_doubler_L", "aluminium doubler inside the wall")]),
         ("e6_step2_deck.png", 2, "Explorer 6 step 2: batteries, drive board, brain, then the deck", "iso",
          [("motor_pack", "motor pack (3S2P)"), ("control_pack", "control pack"), ("drive_board", "drive board"),
-          ("deck", "deck: 12 bolts into the tray lips"), ("diff_bracket", "differential bracket")]),
+          ("inline_plugs_L", "arm cable plugs on their bracket"), ("deck", "deck: 12 bolts into the tray lips"), ("diff_bracket", "differential bracket")]),
         ("e6_step3_rear_arm.png", 3, "Explorer 6 step 3: rear arms and the differential bar", "iso",
          [("rocker_L", "rear arm on 2 bearings (horn up)"), ("diff_bar", "differential bar on one bolt"),
           ("link_L", "link with ball joints, horn to bar"), ("sensor_cap_diff", "angle sensor cap (AS5600)"),

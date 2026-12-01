@@ -55,41 +55,65 @@ def test_servos_and_sensors_follow_the_schematic():
         assert net_of(pins["SDA"]) == f"MUX{mux}_SDA" and net_of(pins["SCL"]) == f"MUX{mux}_SCL"
 
 
-def test_wires_and_wall_plugs_are_within_their_ratings():
+def test_wires_and_plugs_are_within_their_ratings():
     limits = J["rules"]["wire_limit_a"]["value"]
     for c in J["cables"]:
         for w in c["cores"]:
             assert w.get("peak_a", 0) <= limits[w["awg"]], (c["tag"], w["signal"])
-        if c["wall"]:
-            assert c["wall"] == "GX12" and 2 <= len(c["cores"]) <= 8 and c["side"] in ("L", "R")
-            assert max(w.get("peak_a", 0) for w in c["cores"]) <= J["rules"]["gx12_buy_a"]["value"]
-    assert J["checks"]["wall_motor_slope_within_worst_listing"]
-    assert J["rules"]["motor_slope_a"]["value"] == 1.25                # CP-P2 run 3: 11.36 kg
+        if c["plug"]:
+            assert J["plug_kinds"][c["plug"]]["circuits"] == len(c["cores"]) and c["side"] in ("L", "R")
+            assert c["tag"].startswith(c["plug"])
+            for w in c["cores"]:                               # PS-43650: contact rating and largest insulation
+                assert w["awg"] in ("20", "24")
+                assert J["rules"]["wire_od_mm"]["value"][w["awg"]] <= J["rules"]["plug_wire_od_mm"]["value"][w["awg"]]
+    k = J["checks"]
+    assert k["plug_peak_within_rating"] and k["plug_wires_fit_contacts"] and k["bundle_passes_bore"]
+    assert max(k["bundle_mm"].values()) <= J["rules"]["bore_mm"]["value"]
+    assert J["rules"]["motor_slope_a"]["value"] == 1.25                # 11.37 kg
 
 
-def test_wall_pin_maps_and_labels():
-    for side, plugs in J["walls"].items():
+def test_plug_pin_maps_and_labels():
+    for side, plugs in J["plugs"].items():
         for p in plugs:
             cores = BY_TAG[p["tag"]]["cores"]
             assert p["pins"] == len(cores) and [m["signal"] for m in p["pin_map"]] == [w["signal"] for w in cores]
             assert BY_TAG[p["tag"]]["side"] == side
-    assert J["checks"]["wall_count"] == {"L": 8, "R": 7}
+    assert J["checks"]["plug_count"] == {"L": 8, "R": 7}
+    assert {p["tag"] for ps in J["plugs"].values() for p in ps} == {c["tag"] for c in J["cables"] if c["plug"]}
     for r in J["rules"].values():
-        assert r["source"].split(":")[0] in ("Calculated", "Supplier-published", "Assumption", "Design", "Owner")
+        assert r["source"].split(":")[0] in ("Calculated", "Supplier-published", "Assumption", "Design", "Owner") or \
+            r["source"].startswith("Design (")
     for c in J["cables"]:
         assert c["colour_source"].split(":")[0] in ("Supplier-published", "Assumption", "Design")
         assert all(w["awg"] and w["colour"] for w in c["cores"])
 
 
-def test_wall_plugs_have_front_wall_sites():
-    sites = [p["site"] for ps in J["walls"].values() for p in ps]
-    assert len(sites) == 15 and all(s["wall"] == "front end" for s in sites)
-    pts = {(s["y_mm"], s["z_mm"]) for s in sites}
-    assert len(pts) == 15                                      # one plug per hole
-    for side, ps in J["walls"].items():                        # left plugs on the left half (y + = left)
-        assert all((p["site"]["y_mm"] >= 0) if side == "L" else (p["site"]["y_mm"] < 0) for p in ps)
-    fw = J["front_wall"]
-    assert J["checks"]["front_wall_flanges_3mm_apart"] and J["checks"]["front_wall_min_pitch_mm"] >= 25.0
-    r = fw["flange_d_mm"] / 2
-    assert all(169.0 <= z - r and z + r <= 245.0 for _, z in pts)   # flanges flat: floor bend tangent 169, deck 245
-    assert all(abs(y) + r <= 94.5 for y, _ in pts)                 # inside the end wall's width (END_HW)
+def test_each_kind_has_its_own_plug():
+    kinds = J["plug_kinds"]
+    assert len({(k["circuits"], k["rows"]) for k in kinds.values()}) == len(kinds) == 5
+    assert len({k["plug"] for k in kinds.values()}) == len({k["receptacle"] for k in kinds.values()}) == 5
+    text = json.dumps(J)
+    assert "GX12" not in text and "front_wall" not in text and "no knee home switch drawn" not in text
+
+
+def test_plugs_sit_on_the_brackets():
+    b = J["bracket"]
+    for side, ps in J["plugs"].items():
+        boxes = [p["site"] for p in ps]
+        for p in boxes:
+            y = [abs(v) for v in p["y_mm"]]
+            assert (p["y_mm"][0] > 0) == (side == "L")
+            assert min(y) == b["y_mm"][1] if p["face"] == "out" else max(y) == b["y_mm"][0]
+            assert p["z_mm"][1] <= b["z_top_mm"]
+        for i, p in enumerate(boxes):                          # no two plugs overlap
+            for q in boxes[i + 1:]:
+                assert any(p[k][1] <= q[k][0] or q[k][1] <= p[k][0] for k in ("x_mm", "y_mm", "z_mm"))
+
+
+def test_the_cad_draws_them_clear():
+    chk = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
+    g = chk["electronics"]["gaps_mm"]
+    assert not chk["electronics"]["clashes"] and not chk["electronics"]["lift_path_hits"]
+    assert g["lift_path_to_plugs"] >= 3.0 and g["inline_plugs_L_to_tray"] >= 3.0 and g["inline_plugs_L_to_deck"] >= 3.0
+    assert g["inline_plugs_L_to_drive_board"] >= 10.0 and g["inline_plugs_L_to_rocker_block_L"] >= 10.0
+    assert {"knee_home_sw", "knee_home_magnet"} <= set(chk["mass"]["by_part_g"])   # the home switch is drawn

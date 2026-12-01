@@ -30,13 +30,13 @@ current (each motor is held to 3 A)?
 
 **Question.** Does every wheel keep its share of the weight when one corner stands on a block?
 
-**Prediction (Calculated, standing still).** On a flat floor each wheel carries 18.57 N.
+**Prediction (Calculated, standing still).** On a flat floor each wheel carries 18.58 N.
 
 | Case | Lightest wheel | Its load | Share of the flat load |
 |---|---|---|---|
-| Front-left on a 150 mm block | front-left | 10.17 N | 55 % |
-| Both front wheels on the 150 mm kerb | front-left | 10.20 N | 55 % |
-| Rear-left on a 150 mm block | rear-left | 15.30 N | 82 % |
+| Front-left on a 150 mm block | front-left | 10.18 N | 55 % |
+| Both front wheels on the 150 mm kerb | front-left | 10.21 N | 55 % |
+| Rear-left on a 150 mm block | rear-left | 15.31 N | 82 % |
 
 **Method.**
 1. Put a kitchen scale under one wheel at a time, with that wheel on a block of the same height.

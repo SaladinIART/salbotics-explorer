@@ -57,6 +57,7 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | J25 | FLOAT | elec_shelf, standoffs_shelf, standoffs_brain, brain | Shelf legs in oblong floor holes; the carrier's standoffs in oblong shelf holes | Must only not touch. |
 | J26 | FLOAT | mdd3a_1, mdd3a_2, mdd3a_3, mdd3a_4 ... | Standoffs in oblong wall holes (long in x) | Must only not touch. |
 | J28 | FIX-ROD | rocker_tube, rocker_tsp, rocker_sw_a, rocker_sw_b ... | Box tube between two sandwich plates (D-035): the plates' laser holes set the tube; the M4 bolts clamp through crush spacers inside the tube | The tube arms' length and angle set the corner positions. |
+| J29 | FLOAT | plug_bracket, inline_plugs, tray | Printed bracket on two screws through round floor holes | Must only not touch; clear of the battery lift. |
 | J27 | FLOAT | bec, switch_motor, switch_control | BEC on 2 screws in oblong holes; switches snap into cut-outs 0.3 over | Must only not touch. |
 
 ## Dowel and slot sizes (Calculated)
@@ -93,7 +94,7 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 | Step | What | Tools |
 |---|---|---|
 | 1 | Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in | 25 mm ground bar, 2.8 drill, 3H7 reamer, 2 and 3 mm keys |
-| 2 | Floor: tray dowels, drive board, servo supply; wire the drive board now | Small hammer, 5.5 mm nut driver, PH2 |
+| 2 | Floor: tray dowels, drive board, servo supply, plug brackets; wire the drive board and the plug tails now | Small hammer, 5.5 mm nut driver, PH2 |
 | 3 | Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors) | 5.5 mm nut driver, PH2 |
 | 4 | Motor drivers on the walls, switches in the rear wall | 5.5 mm nut driver, PH1 |
 | 5 | Deck, differential bracket, hatch posts | 2.5 mm key, 5.5 mm spanner |
@@ -121,9 +122,9 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J01 | post floor screw x+19 | 1 | 60.0 | - | 60.0 | - |
 | J01 | post lip screw x-12 | 1 | 60.0 | - | 0.0 | deck |
 | J01 | post lip screw x+18 | 1 | 60.0 | - | 0.0 | deck |
-| J02 | pinch bolt L-1 | 1 | 60.0 | - | 60.0 | - |
+| J02 | pinch bolt L-1 | 1 | 60.0 | - | 43.0 | fast_body_J29 |
 | J02 | pinch bolt L+1 | 1 | 60.0 | - | 60.0 | - |
-| J02 | pinch bolt R-1 | 1 | 60.0 | - | 60.0 | - |
+| J02 | pinch bolt R-1 | 1 | 60.0 | - | 43.0 | fast_body_J29 |
 | J02 | pinch bolt R+1 | 1 | 60.0 | - | 60.0 | - |
 | J03 | hub ring screw 200 deg | 6 | 60.0 | - | 0.6 | front_ring_L |
 | J03 | hub ring screw 270 deg | 6 | 60.0 | - | 0.6 | front_ring_L |
@@ -240,7 +241,7 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J07 | corner head M to arm | the middle corner head is bolted to the bogie on the bench, before the bogie goes on: its nuts sit by the hollow pivot shaft's outer end afterwards |
 | J25 | brain carrier standoff, from below | standoffs screwed to the shelf on the bench: the drive board is under these screws once the shelf is in |
 
-Every drawn screw (182 on the left side and the body) has a straight key path from its head, and every nut a nut-driver path, at its step (Calculated: `access_check.py`, table in `out/rover2_access.json`).
+Every drawn screw (186 on the left side and the body) has a straight key path from its head, and every nut a nut-driver path, at its step (Calculated: `access_check.py`, table in `out/rover2_access.json`).
 
 ## Left / right part codes
 

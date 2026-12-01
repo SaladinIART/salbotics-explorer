@@ -20,26 +20,52 @@
   "wire_limit_a": {
    "value": {
     "26": 1.0,
+    "24": 2.0,
     "20": 7.0,
     "18": 10.0,
     "14": 25.0
    },
    "source": "Design: the most this harness puts through silicone wire of each AWG in short runs; confirm with the seller's table"
   },
-  "gx12_listed_a": {
-   "value": [
-    3.0,
-    5.0
-   ],
-   "source": "Supplier-published: marketplace listings read 2026-11-28 give 3 A or 5 A and none a per-contact figure; no maker's datasheet found"
-  },
-  "gx12_buy_a": {
+  "plug_rated_a": {
    "value": 5.0,
-   "source": "Design: buy only a GX12 whose seller states 5 A or more"
+   "source": "Supplier-published: Molex PS-43650 rev N2 (read 2026-12-01): UL 5 A a contact for the 43640 plug, and 5 A wire to wire at 20 AWG, 6 circuits, all powered, 30 C rise (reference values; the single-row specification, taken for the two-row motor plug too: Assumption)"
   },
-  "gx12_cutout_mm": {
-   "value": 12.0,
-   "source": "Supplier-published: listings give a 12 mm panel hole (CP-H2: check the part's drawing)"
+  "plug_rated_24awg_a": {
+   "value": 4.0,
+   "source": "Supplier-published: the same table, 24 AWG, 6 circuits"
+  },
+  "plug_wire_od_mm": {
+   "value": {
+    "20": 1.85,
+    "24": 1.85,
+    "26": 1.27
+   },
+   "source": "Supplier-published: PS-43650 section 4.2, largest insulation"
+  },
+  "wire_od_mm": {
+   "value": {
+    "20": 1.8,
+    "24": 1.6,
+    "26": 1.5
+   },
+   "source": "Assumption: usual silicone wire; measure the bought wire. 26 AWG silicone is too fat for the 26-30 AWG contact, so the arm cables' signal wires are 24 AWG (D-038 said 26)"
+  },
+  "plug_mates": {
+   "value": 30,
+   "source": "Supplier-published: PS-43650 section 4.6"
+  },
+  "plug_envelope_mm": {
+   "value": "3 x (columns - 1) + 4 wide, 8.5 (one row) or 12 (two rows) off the plate, 42 long",
+   "source": "Assumption: pitch 3.0 (Supplier-published); RS lists 9.85 x 9.65 and 9.85 x 11.56 for the 6-way housings (search listing); check Molex's drawings before printing the bracket"
+  },
+  "cable_bundle": {
+   "value": 1.2,
+   "source": "Assumption: diameter = 1.2 x root-sum-square of what is in it, + 0.5 mm sleeve on a cable"
+  },
+  "bore_mm": {
+   "value": 18.0,
+   "source": "Design (D-039): the hole in the grommet at each end of the pivot tube"
   }
  },
  "cables": [
@@ -47,7 +73,7 @@
    "tag": "MOT-RL",
    "device": "rear-left gearmotor with encoder (Pololu 37D 70:1)",
    "side": "L",
-   "wall": "GX12",
+   "plug": "MOT",
    "device_end": "the motor's 6-way 2.54 mm lead (Assumption: check the part)",
    "colour_source": "Assumption: Pololu's 6-wire encoder lead colours (their product page refused the read, 2026-11-28): check each wire with a meter before power",
    "driver": 1,
@@ -68,26 +94,26 @@
     },
     {
      "signal": "ENC GND",
-     "awg": "26",
+     "awg": "24",
      "colour": "green",
      "to": "J10.GND"
     },
     {
      "signal": "ENC 5V",
-     "awg": "26",
+     "awg": "24",
      "colour": "blue",
      "to": "J10.5V",
      "peak_a": 0.01
     },
     {
      "signal": "ENC A",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "J10.A"
     },
     {
      "signal": "ENC B",
-     "awg": "26",
+     "awg": "24",
      "colour": "white",
      "to": "J10.B"
     }
@@ -97,7 +123,7 @@
    "tag": "MOT-ML",
    "device": "middle-left gearmotor with encoder (Pololu 37D 70:1)",
    "side": "L",
-   "wall": "GX12",
+   "plug": "MOT",
    "device_end": "the motor's 6-way 2.54 mm lead (Assumption: check the part)",
    "colour_source": "Assumption: Pololu's 6-wire encoder lead colours (their product page refused the read, 2026-11-28): check each wire with a meter before power",
    "driver": 1,
@@ -118,26 +144,26 @@
     },
     {
      "signal": "ENC GND",
-     "awg": "26",
+     "awg": "24",
      "colour": "green",
      "to": "J11.GND"
     },
     {
      "signal": "ENC 5V",
-     "awg": "26",
+     "awg": "24",
      "colour": "blue",
      "to": "J11.5V",
      "peak_a": 0.01
     },
     {
      "signal": "ENC A",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "J11.A"
     },
     {
      "signal": "ENC B",
-     "awg": "26",
+     "awg": "24",
      "colour": "white",
      "to": "J11.B"
     }
@@ -147,7 +173,7 @@
    "tag": "MOT-FL",
    "device": "front-left gearmotor with encoder (Pololu 37D 70:1)",
    "side": "L",
-   "wall": "GX12",
+   "plug": "MOT",
    "device_end": "the motor's 6-way 2.54 mm lead (Assumption: check the part)",
    "colour_source": "Assumption: Pololu's 6-wire encoder lead colours (their product page refused the read, 2026-11-28): check each wire with a meter before power",
    "driver": 2,
@@ -168,26 +194,26 @@
     },
     {
      "signal": "ENC GND",
-     "awg": "26",
+     "awg": "24",
      "colour": "green",
      "to": "J12.GND"
     },
     {
      "signal": "ENC 5V",
-     "awg": "26",
+     "awg": "24",
      "colour": "blue",
      "to": "J12.5V",
      "peak_a": 0.01
     },
     {
      "signal": "ENC A",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "J12.A"
     },
     {
      "signal": "ENC B",
-     "awg": "26",
+     "awg": "24",
      "colour": "white",
      "to": "J12.B"
     }
@@ -197,7 +223,7 @@
    "tag": "MOT-RR",
    "device": "rear-right gearmotor with encoder (Pololu 37D 70:1)",
    "side": "R",
-   "wall": "GX12",
+   "plug": "MOT",
    "device_end": "the motor's 6-way 2.54 mm lead (Assumption: check the part)",
    "colour_source": "Assumption: Pololu's 6-wire encoder lead colours (their product page refused the read, 2026-11-28): check each wire with a meter before power",
    "driver": 2,
@@ -218,26 +244,26 @@
     },
     {
      "signal": "ENC GND",
-     "awg": "26",
+     "awg": "24",
      "colour": "green",
      "to": "J13.GND"
     },
     {
      "signal": "ENC 5V",
-     "awg": "26",
+     "awg": "24",
      "colour": "blue",
      "to": "J13.5V",
      "peak_a": 0.01
     },
     {
      "signal": "ENC A",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "J13.A"
     },
     {
      "signal": "ENC B",
-     "awg": "26",
+     "awg": "24",
      "colour": "white",
      "to": "J13.B"
     }
@@ -247,7 +273,7 @@
    "tag": "MOT-MR",
    "device": "middle-right gearmotor with encoder (Pololu 37D 70:1)",
    "side": "R",
-   "wall": "GX12",
+   "plug": "MOT",
    "device_end": "the motor's 6-way 2.54 mm lead (Assumption: check the part)",
    "colour_source": "Assumption: Pololu's 6-wire encoder lead colours (their product page refused the read, 2026-11-28): check each wire with a meter before power",
    "driver": 3,
@@ -268,26 +294,26 @@
     },
     {
      "signal": "ENC GND",
-     "awg": "26",
+     "awg": "24",
      "colour": "green",
      "to": "J14.GND"
     },
     {
      "signal": "ENC 5V",
-     "awg": "26",
+     "awg": "24",
      "colour": "blue",
      "to": "J14.5V",
      "peak_a": 0.01
     },
     {
      "signal": "ENC A",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "J14.A"
     },
     {
      "signal": "ENC B",
-     "awg": "26",
+     "awg": "24",
      "colour": "white",
      "to": "J14.B"
     }
@@ -297,7 +323,7 @@
    "tag": "MOT-FR",
    "device": "front-right gearmotor with encoder (Pololu 37D 70:1)",
    "side": "R",
-   "wall": "GX12",
+   "plug": "MOT",
    "device_end": "the motor's 6-way 2.54 mm lead (Assumption: check the part)",
    "colour_source": "Assumption: Pololu's 6-wire encoder lead colours (their product page refused the read, 2026-11-28): check each wire with a meter before power",
    "driver": 3,
@@ -318,26 +344,26 @@
     },
     {
      "signal": "ENC GND",
-     "awg": "26",
+     "awg": "24",
      "colour": "green",
      "to": "J15.GND"
     },
     {
      "signal": "ENC 5V",
-     "awg": "26",
+     "awg": "24",
      "colour": "blue",
      "to": "J15.5V",
      "peak_a": 0.01
     },
     {
      "signal": "ENC A",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "J15.A"
     },
     {
      "signal": "ENC B",
-     "awg": "26",
+     "awg": "24",
      "colour": "white",
      "to": "J15.B"
     }
@@ -347,7 +373,7 @@
    "tag": "SRV-RL",
    "device": "rear-left steering servo (MG996R)",
    "side": "L",
-   "wall": "GX12",
+   "plug": "SRV",
    "device_end": "3-way servo plug",
    "colour_source": "Assumption: the usual MG996R lead colours",
    "cores": [
@@ -367,7 +393,7 @@
     },
     {
      "signal": "SIG",
-     "awg": "26",
+     "awg": "24",
      "colour": "orange",
      "to": "J23.SIG"
     }
@@ -377,7 +403,7 @@
    "tag": "SRV-FL",
    "device": "front-left steering servo (MG996R)",
    "side": "L",
-   "wall": "GX12",
+   "plug": "SRV",
    "device_end": "3-way servo plug",
    "colour_source": "Assumption: the usual MG996R lead colours",
    "cores": [
@@ -397,7 +423,7 @@
     },
     {
      "signal": "SIG",
-     "awg": "26",
+     "awg": "24",
      "colour": "orange",
      "to": "J24.SIG"
     }
@@ -407,7 +433,7 @@
    "tag": "SRV-RR",
    "device": "rear-right steering servo (MG996R)",
    "side": "R",
-   "wall": "GX12",
+   "plug": "SRV",
    "device_end": "3-way servo plug",
    "colour_source": "Assumption: the usual MG996R lead colours",
    "cores": [
@@ -427,7 +453,7 @@
     },
     {
      "signal": "SIG",
-     "awg": "26",
+     "awg": "24",
      "colour": "orange",
      "to": "J25.SIG"
     }
@@ -437,7 +463,7 @@
    "tag": "SRV-FR",
    "device": "front-right steering servo (MG996R)",
    "side": "R",
-   "wall": "GX12",
+   "plug": "SRV",
    "device_end": "3-way servo plug",
    "colour_source": "Assumption: the usual MG996R lead colours",
    "cores": [
@@ -457,7 +483,7 @@
     },
     {
      "signal": "SIG",
-     "awg": "26",
+     "awg": "24",
      "colour": "orange",
      "to": "J26.SIG"
     }
@@ -467,7 +493,7 @@
    "tag": "KNEE-L",
    "device": "left knee actuator (Actuonix L16-50-150-12-P)",
    "side": "L",
-   "wall": "GX12",
+   "plug": "KNEE",
    "device_end": "the actuator's own 5-wire lead",
    "colour_source": "Supplier-published: Actuonix L16 datasheet, option P (read through a search summary, 2026-11-28; Actuonix's own documents disagree): check with a meter before power",
    "driver": 4,
@@ -488,30 +514,30 @@
     },
     {
      "signal": "POT -",
-     "awg": "26",
+     "awg": "24",
      "colour": "orange",
      "to": "capped"
     },
     {
      "signal": "POT wiper",
-     "awg": "26",
+     "awg": "24",
      "colour": "purple",
      "to": "capped"
     },
     {
      "signal": "POT +",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "capped"
     }
    ],
-   "note": "Both knees are in parallel on MDD3A 4 M1. This board has no pot input: the 3 pot wires come through the wall and are capped and labelled inside, for the board revision (D-029)."
+   "note": "Both knees are in parallel on MDD3A 4 M1. This board has no pot input: the 3 pot wires come through the plug and are capped and labelled on the tail, for the board revision (D-029)."
   },
   {
    "tag": "KNEE-R",
    "device": "right knee actuator (Actuonix L16-50-150-12-P)",
    "side": "R",
-   "wall": "GX12",
+   "plug": "KNEE",
    "device_end": "the actuator's own 5-wire lead",
    "colour_source": "Supplier-published: Actuonix L16 datasheet, option P (read through a search summary, 2026-11-28; Actuonix's own documents disagree): check with a meter before power",
    "driver": 4,
@@ -532,55 +558,55 @@
     },
     {
      "signal": "POT -",
-     "awg": "26",
+     "awg": "24",
      "colour": "orange",
      "to": "capped"
     },
     {
      "signal": "POT wiper",
-     "awg": "26",
+     "awg": "24",
      "colour": "purple",
      "to": "capped"
     },
     {
      "signal": "POT +",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "capped"
     }
    ],
-   "note": "Both knees are in parallel on MDD3A 4 M1. This board has no pot input: the 3 pot wires come through the wall and are capped and labelled inside, for the board revision (D-029)."
+   "note": "Both knees are in parallel on MDD3A 4 M1. This board has no pot input: the 3 pot wires come through the plug and are capped and labelled on the tail, for the board revision (D-029)."
   },
   {
    "tag": "ANG-BOG-L",
    "device": "left bogie angle sensor (AS5600 module)",
    "side": "L",
-   "wall": "GX12",
+   "plug": "ANG",
    "device_end": "4-way plug at the sensor module",
    "colour_source": "Design: this harness's own colours",
    "cores": [
     {
      "signal": "GND",
-     "awg": "26",
+     "awg": "24",
      "colour": "black",
      "to": "J20.GND"
     },
     {
      "signal": "3V3",
-     "awg": "26",
+     "awg": "24",
      "colour": "red",
      "to": "J20.3V3",
      "peak_a": 0.01
     },
     {
      "signal": "SDA",
-     "awg": "26",
+     "awg": "24",
      "colour": "green",
      "to": "J20.SDA"
     },
     {
      "signal": "SCL",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "J20.SCL"
     }
@@ -590,32 +616,32 @@
    "tag": "ANG-BOG-R",
    "device": "right bogie angle sensor (AS5600 module)",
    "side": "R",
-   "wall": "GX12",
+   "plug": "ANG",
    "device_end": "4-way plug at the sensor module",
    "colour_source": "Design: this harness's own colours",
    "cores": [
     {
      "signal": "GND",
-     "awg": "26",
+     "awg": "24",
      "colour": "black",
      "to": "J21.GND"
     },
     {
      "signal": "3V3",
-     "awg": "26",
+     "awg": "24",
      "colour": "red",
      "to": "J21.3V3",
      "peak_a": 0.01
     },
     {
      "signal": "SDA",
-     "awg": "26",
+     "awg": "24",
      "colour": "green",
      "to": "J21.SDA"
     },
     {
      "signal": "SCL",
-     "awg": "26",
+     "awg": "24",
      "colour": "yellow",
      "to": "J21.SCL"
     }
@@ -625,30 +651,30 @@
    "tag": "SW-HOME",
    "device": "knee home switch (closed = knees fully down)",
    "side": "L",
-   "wall": "GX12",
+   "plug": "SW",
    "device_end": "2-way plug at the switch",
    "colour_source": "Design: this harness's own colours",
    "cores": [
     {
      "signal": "SW",
-     "awg": "26",
+     "awg": "24",
      "colour": "white",
      "to": "J22.SW"
     },
     {
      "signal": "GND",
-     "awg": "26",
+     "awg": "24",
      "colour": "black",
      "to": "J22.GND"
     }
    ],
-   "note": "The CAD has no knee home switch yet: CP-H3 needs its place."
+   "note": "Reed switch on the left knee actuator, magnet on its rod (drawn in the CAD)."
   },
   {
    "tag": "ANG-DIFF",
    "device": "balance-bar angle sensor (AS5600 module)",
    "side": null,
-   "wall": null,
+   "plug": null,
    "device_end": "4-way plug at the sensor module",
    "colour_source": "Design: this harness's own colours",
    "cores": [
@@ -684,7 +710,7 @@
    "tag": "PWR-MD1",
    "device": "motor driver 1 supply",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "VB+",
@@ -708,7 +734,7 @@
    "tag": "SIG-MD1",
    "device": "motor driver 1 inputs",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "M1A",
@@ -748,7 +774,7 @@
    "tag": "PWR-MD2",
    "device": "motor driver 2 supply",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "VB+",
@@ -772,7 +798,7 @@
    "tag": "SIG-MD2",
    "device": "motor driver 2 inputs",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "M1A",
@@ -812,7 +838,7 @@
    "tag": "PWR-MD3",
    "device": "motor driver 3 supply",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "VB+",
@@ -836,7 +862,7 @@
    "tag": "SIG-MD3",
    "device": "motor driver 3 inputs",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "M1A",
@@ -876,7 +902,7 @@
    "tag": "PWR-MD4",
    "device": "motor driver 4 supply",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "VB+",
@@ -900,7 +926,7 @@
    "tag": "SIG-MD4",
    "device": "motor driver 4 inputs",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "M1A",
@@ -928,7 +954,7 @@
    "tag": "BAT",
    "device": "motor pack (3S2P) through the 20 A DC switch on the rear wall",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "BAT+",
@@ -952,7 +978,7 @@
    "tag": "BEC-IN",
    "device": "6 V 5 A BEC input",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "VOUT",
@@ -975,7 +1001,7 @@
    "tag": "BEC-OUT",
    "device": "6 V 5 A BEC output",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "6V",
@@ -998,7 +1024,7 @@
    "tag": "LINK",
    "device": "link to the brain board's J18 (2 x 6 header)",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "5V",
@@ -1034,7 +1060,7 @@
    "tag": "CTRL",
    "device": "control pack (2S) through the control switch to the brain board's J20",
    "side": null,
-   "wall": null,
+   "plug": null,
    "cores": [
     {
      "signal": "VIN",
@@ -1055,17 +1081,72 @@
    "note": "the switch sits in the + lead; not a drive board cable"
   }
  ],
- "walls": {
+ "plug_kinds": {
+  "MOT": {
+   "for": "wheel motor and encoder",
+   "circuits": 6,
+   "rows": 2,
+   "plug": "43020-0601",
+   "receptacle": "43025-0600",
+   "source": "Supplier-published: Molex series numbers (PS-43650, distributor listings); Assumption: the exact part numbers, confirm when ordering"
+  },
+  "SRV": {
+   "for": "steering servo",
+   "circuits": 3,
+   "rows": 1,
+   "plug": "43640-0301",
+   "receptacle": "43645-0300",
+   "source": "Supplier-published: Molex series numbers (PS-43650, distributor listings); Assumption: the exact part numbers, confirm when ordering"
+  },
+  "KNEE": {
+   "for": "knee actuator",
+   "circuits": 5,
+   "rows": 1,
+   "plug": "43640-0501",
+   "receptacle": "43645-0500",
+   "source": "Supplier-published: Molex series numbers (PS-43650, distributor listings); Assumption: the exact part numbers, confirm when ordering"
+  },
+  "ANG": {
+   "for": "angle sensor",
+   "circuits": 4,
+   "rows": 1,
+   "plug": "43640-0401",
+   "receptacle": "43645-0400",
+   "source": "Supplier-published: Molex series numbers (PS-43650, distributor listings); Assumption: the exact part numbers, confirm when ordering"
+  },
+  "SW": {
+   "for": "knee home switch",
+   "circuits": 2,
+   "rows": 1,
+   "plug": "43640-0201",
+   "receptacle": "43645-0200",
+   "source": "Supplier-published: Molex series numbers (PS-43650, distributor listings); Assumption: the exact part numbers, confirm when ordering"
+  }
+ },
+ "plugs": {
   "L": [
    {
     "tag": "MOT-RL",
+    "kind": "MOT",
     "pins": 6,
+    "rows": 2,
+    "plug": "43020-0601",
+    "receptacle": "43025-0600",
     "site": {
-     "wall": "front end",
-     "row": "A",
-     "y_mm": 78.0,
-     "z_mm": 191.0,
-     "source": "Design (CP-H2)"
+     "face": "out",
+     "row": 1,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      64.0,
+      76.0
+     ],
+     "z_mm": [
+      172.8,
+      182.8
+     ]
     },
     "pin_map": [
      {
@@ -1096,13 +1177,26 @@
    },
    {
     "tag": "MOT-ML",
+    "kind": "MOT",
     "pins": 6,
+    "rows": 2,
+    "plug": "43020-0601",
+    "receptacle": "43025-0600",
     "site": {
-     "wall": "front end",
-     "row": "A",
-     "y_mm": 52.0,
-     "z_mm": 191.0,
-     "source": "Design (CP-H2)"
+     "face": "out",
+     "row": 2,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      64.0,
+      76.0
+     ],
+     "z_mm": [
+      185.8,
+      195.8
+     ]
     },
     "pin_map": [
      {
@@ -1133,13 +1227,26 @@
    },
    {
     "tag": "MOT-FL",
+    "kind": "MOT",
     "pins": 6,
+    "rows": 2,
+    "plug": "43020-0601",
+    "receptacle": "43025-0600",
     "site": {
-     "wall": "front end",
-     "row": "A",
-     "y_mm": 26.0,
-     "z_mm": 191.0,
-     "source": "Design (CP-H2)"
+     "face": "out",
+     "row": 3,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      64.0,
+      76.0
+     ],
+     "z_mm": [
+      200.4,
+      210.4
+     ]
     },
     "pin_map": [
      {
@@ -1170,13 +1277,26 @@
    },
    {
     "tag": "SRV-RL",
+    "kind": "SRV",
     "pins": 3,
+    "rows": 1,
+    "plug": "43640-0301",
+    "receptacle": "43645-0300",
     "site": {
-     "wall": "front end",
-     "row": "B",
-     "y_mm": 39.0,
-     "z_mm": 212.5,
-     "source": "Design (CP-H2)"
+     "face": "in",
+     "row": 1,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      51.5,
+      60.0
+     ],
+     "z_mm": [
+      172.8,
+      182.8
+     ]
     },
     "pin_map": [
      {
@@ -1195,13 +1315,26 @@
    },
    {
     "tag": "SRV-FL",
+    "kind": "SRV",
     "pins": 3,
+    "rows": 1,
+    "plug": "43640-0301",
+    "receptacle": "43645-0300",
     "site": {
-     "wall": "front end",
-     "row": "B",
-     "y_mm": 13.0,
-     "z_mm": 212.5,
-     "source": "Design (CP-H2)"
+     "face": "in",
+     "row": 2,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      51.5,
+      60.0
+     ],
+     "z_mm": [
+      185.8,
+      195.8
+     ]
     },
     "pin_map": [
      {
@@ -1220,13 +1353,26 @@
    },
    {
     "tag": "KNEE-L",
+    "kind": "KNEE",
     "pins": 5,
+    "rows": 1,
+    "plug": "43640-0501",
+    "receptacle": "43645-0500",
     "site": {
-     "wall": "front end",
-     "row": "B",
-     "y_mm": 65.0,
-     "z_mm": 212.5,
-     "source": "Design (CP-H2)"
+     "face": "in",
+     "row": 4,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      51.5,
+      60.0
+     ],
+     "z_mm": [
+      215.2,
+      231.2
+     ]
     },
     "pin_map": [
      {
@@ -1253,13 +1399,26 @@
    },
    {
     "tag": "ANG-BOG-L",
+    "kind": "ANG",
     "pins": 4,
+    "rows": 1,
+    "plug": "43640-0401",
+    "receptacle": "43645-0400",
     "site": {
-     "wall": "front end",
-     "row": "C",
-     "y_mm": 26.0,
-     "z_mm": 234.0,
-     "source": "Design (CP-H2)"
+     "face": "in",
+     "row": 3,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      51.5,
+      60.0
+     ],
+     "z_mm": [
+      198.9,
+      211.9
+     ]
     },
     "pin_map": [
      {
@@ -1282,13 +1441,26 @@
    },
    {
     "tag": "SW-HOME",
+    "kind": "SW",
     "pins": 2,
+    "rows": 1,
+    "plug": "43640-0201",
+    "receptacle": "43645-0200",
     "site": {
-     "wall": "front end",
-     "row": "A",
-     "y_mm": 0.0,
-     "z_mm": 191.0,
-     "source": "Design (CP-H2)"
+     "face": "out",
+     "row": 4,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      64.0,
+      72.5
+     ],
+     "z_mm": [
+      219.7,
+      226.7
+     ]
     },
     "pin_map": [
      {
@@ -1305,13 +1477,26 @@
   "R": [
    {
     "tag": "MOT-RR",
+    "kind": "MOT",
     "pins": 6,
+    "rows": 2,
+    "plug": "43020-0601",
+    "receptacle": "43025-0600",
     "site": {
-     "wall": "front end",
-     "row": "A",
-     "y_mm": -78.0,
-     "z_mm": 191.0,
-     "source": "Design (CP-H2)"
+     "face": "out",
+     "row": 1,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      -76.0,
+      -64.0
+     ],
+     "z_mm": [
+      172.8,
+      182.8
+     ]
     },
     "pin_map": [
      {
@@ -1342,13 +1527,26 @@
    },
    {
     "tag": "MOT-MR",
+    "kind": "MOT",
     "pins": 6,
+    "rows": 2,
+    "plug": "43020-0601",
+    "receptacle": "43025-0600",
     "site": {
-     "wall": "front end",
-     "row": "A",
-     "y_mm": -52.0,
-     "z_mm": 191.0,
-     "source": "Design (CP-H2)"
+     "face": "out",
+     "row": 2,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      -76.0,
+      -64.0
+     ],
+     "z_mm": [
+      185.8,
+      195.8
+     ]
     },
     "pin_map": [
      {
@@ -1379,13 +1577,26 @@
    },
    {
     "tag": "MOT-FR",
+    "kind": "MOT",
     "pins": 6,
+    "rows": 2,
+    "plug": "43020-0601",
+    "receptacle": "43025-0600",
     "site": {
-     "wall": "front end",
-     "row": "A",
-     "y_mm": -26.0,
-     "z_mm": 191.0,
-     "source": "Design (CP-H2)"
+     "face": "out",
+     "row": 3,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      -76.0,
+      -64.0
+     ],
+     "z_mm": [
+      200.4,
+      210.4
+     ]
     },
     "pin_map": [
      {
@@ -1416,13 +1627,26 @@
    },
    {
     "tag": "SRV-RR",
+    "kind": "SRV",
     "pins": 3,
+    "rows": 1,
+    "plug": "43640-0301",
+    "receptacle": "43645-0300",
     "site": {
-     "wall": "front end",
-     "row": "B",
-     "y_mm": -39.0,
-     "z_mm": 212.5,
-     "source": "Design (CP-H2)"
+     "face": "in",
+     "row": 1,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      -60.0,
+      -51.5
+     ],
+     "z_mm": [
+      172.8,
+      182.8
+     ]
     },
     "pin_map": [
      {
@@ -1441,13 +1665,26 @@
    },
    {
     "tag": "SRV-FR",
+    "kind": "SRV",
     "pins": 3,
+    "rows": 1,
+    "plug": "43640-0301",
+    "receptacle": "43645-0300",
     "site": {
-     "wall": "front end",
-     "row": "B",
-     "y_mm": -13.0,
-     "z_mm": 212.5,
-     "source": "Design (CP-H2)"
+     "face": "in",
+     "row": 2,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      -60.0,
+      -51.5
+     ],
+     "z_mm": [
+      185.8,
+      195.8
+     ]
     },
     "pin_map": [
      {
@@ -1466,13 +1703,26 @@
    },
    {
     "tag": "KNEE-R",
+    "kind": "KNEE",
     "pins": 5,
+    "rows": 1,
+    "plug": "43640-0501",
+    "receptacle": "43645-0500",
     "site": {
-     "wall": "front end",
-     "row": "B",
-     "y_mm": -65.0,
-     "z_mm": 212.5,
-     "source": "Design (CP-H2)"
+     "face": "in",
+     "row": 4,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      -60.0,
+      -51.5
+     ],
+     "z_mm": [
+      215.2,
+      231.2
+     ]
     },
     "pin_map": [
      {
@@ -1499,13 +1749,26 @@
    },
    {
     "tag": "ANG-BOG-R",
+    "kind": "ANG",
     "pins": 4,
+    "rows": 1,
+    "plug": "43640-0401",
+    "receptacle": "43645-0400",
     "site": {
-     "wall": "front end",
-     "row": "C",
-     "y_mm": -26.0,
-     "z_mm": 234.0,
-     "source": "Design (CP-H2)"
+     "face": "in",
+     "row": 3,
+     "x_mm": [
+      -97.0,
+      -55.0
+     ],
+     "y_mm": [
+      -60.0,
+      -51.5
+     ],
+     "z_mm": [
+      198.9,
+      211.9
+     ]
     },
     "pin_map": [
      {
@@ -1528,42 +1791,57 @@
    }
   ]
  },
- "front_wall": {
-  "rows_z_mm": {
-   "A": 191.0,
-   "B": 212.5,
-   "C": 234.0
-  },
-  "hole_d_mm": 12.5,
-  "flange_d_mm": 22.0,
-  "spare_sites": [
-   {
-    "row": "C",
-    "y_mm": 0.0,
-    "z_mm": 234.0
-   },
-   {
-    "row": "C",
-    "y_mm": 52.0,
-    "z_mm": 234.0
-   },
-   {
-    "row": "C",
-    "y_mm": -52.0,
-    "z_mm": 234.0
-   },
-   {
-    "row": "C",
-    "y_mm": 78.0,
-    "z_mm": 234.0
-   },
-   {
-    "row": "C",
-    "y_mm": -78.0,
-    "z_mm": 234.0
-   }
+ "bracket": {
+  "x_mm": [
+   -98.0,
+   -68.0
   ],
-  "source": "Design (CP-H2): hole 12.5 = the listed 12 mm cut-out plus laser clearance (12.0 would be read as a reamed hole); flange Assumption (measure the part)"
+  "y_mm": [
+   60.0,
+   64.0
+  ],
+  "z_top_mm": 238.0,
+  "foot_y_mm": 86.0,
+  "foot_t_mm": 3.0,
+  "foot_x_mm": [
+   -100.0,
+   -66.0
+  ],
+  "screws_xy_mm": [
+   [
+    -94.0,
+    80.5
+   ],
+   [
+    -72.0,
+    80.5
+   ]
+  ],
+  "plug_x_mm": [
+   -97.0,
+   -55.0
+  ],
+  "rows_z_mm": [
+   177.8,
+   190.8,
+   205.4,
+   223.2
+  ],
+  "slots_z_mm": [
+   171.4,
+   184.2,
+   197.2,
+   213.6,
+   232.7
+  ],
+  "slot_h_mm": 2.0,
+  "slot_w_mm": 5.0,
+  "tie_x_mm": {
+   "in": -91.0,
+   "out": -83.0
+  },
+  "groove_mm": 1.6,
+  "source": "Design (CP-P3): printed PETG, clear of the battery lift path; cable ties (4 mm) hold each receptacle, the plug half latches off it; ties pass in grooves behind the other face's plugs"
  },
  "drive_board_spares": {
   "J16.D+": "bench only: USB flashing and bench power",
@@ -1587,15 +1865,26 @@
   "unaccounted_board_pins": [],
   "unknown_board_pins": [],
   "cores_over_wire_limit": [],
-  "wall_peak_a": 3.0,
-  "wall_peak_within_buy_rule": true,
-  "wall_motor_slope_within_worst_listing": true,
-  "wall_count": {
+  "plug_peak_a": 3.0,
+  "plug_peak_within_rating": true,
+  "plug_wires_fit_contacts": true,
+  "plug_kinds_differ": true,
+  "plug_count": {
    "L": 8,
    "R": 7
   },
-  "front_wall_min_pitch_mm": 25.12,
-  "front_wall_flanges_3mm_apart": true,
+  "cable_od_mm": {
+   "MOT": 5.4,
+   "SRV": 4.1,
+   "KNEE": 5.0,
+   "ANG": 4.3,
+   "SW": 3.2
+  },
+  "bundle_mm": {
+   "L": 15.9,
+   "R": 15.4
+  },
+  "bundle_passes_bore": true,
   "inside_cables_crossing_to_the_other_wall": [
    "MOT-RR",
    "KNEE-L"
@@ -1603,8 +1892,10 @@
  },
  "open_items": [
   "Parts list: 3 Cytron MDD3A, the drive board drives 4 (3 for wheels, 1 for the knees): CP-H4 order lines.",
-  "Parts list: no 6 V 5 A BEC, 20 A DC motor switch, control switch, XT60 pair or knee home switch line: CP-H4.",
-  "CAD: no knee home switch drawn: CP-H3 places it.",
-  "D-038 expected about 12 wall connectors; the devices need 15 (8 left, 7 right): CP-H2 must fit them."
+  "Parts list: no 6 V 5 A BEC, 20 A DC motor switch, control switch, XT60 pair, reed switch and magnet, Micro-Fit plugs and contacts, 4 mm cable ties or bracket print line: CP-H4.",
+  "CAD: the bend from each tube end to the bracket and the tails are not routed: CP-H3.",
+  "Same-kind plugs (motors, servos) still fit each other: tags, and the wheel self-test finds a swap. Try every wrong pair of kinds by hand on the bought parts (keying by circuit count is Design until then).",
+  "Contacts crimped with the SN-28B pin crimper: Assumption; pull-test one of each size (PS-43650: 57.8 N at 20 AWG, 22.2 N at 24 AWG) or buy Molex pre-crimped leads.",
+  "The 200 g wiring allowance (Assumption) is likely low for 20 / 24 AWG silicone cables, plugs and brackets: weigh it once CP-H3 has the lengths."
  ]
 }

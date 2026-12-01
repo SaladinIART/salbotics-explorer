@@ -798,16 +798,14 @@ def tray():
         cuts.append(cyl((x, sy * (HW_B + 1), z), (0, -sy, 0), M3 / 2, t + 2))
     for y, z, (w, h) in EL_INFO["rear_wall_cuts"]:            # switches in the rear end wall
         cuts.append(box(XB0 - 1, y - w / 2, z - h / 2, t + 2, w, h))
-    for y, z in GX12_HOLES:                                   # CP-H2: the wall plugs in the front end wall
-        cuts.append(cyl((XB1 + 1, y, z), (-1, 0, 0), GX12_D / 2, t + 2))
     return s.cut(cuts)
 
 
-# CP-H2 (D-038): GX12 wall plug holes, from the harness list (product/rover/e6_harness.json)
+# CP-P3 (D-039): the inline-plug brackets and plug sites come from the harness list (product/rover/e6_harness.json)
 _HARNESS = json.loads((HERE.parents[1] / "product" / "rover" / "e6_harness.json").read_text(encoding="utf-8"))
-GX12_D = _HARNESS["front_wall"]["hole_d_mm"]
-GX12_HOLES = []                                               # D-039: the cables go through the hollow pivot
-                                                              # shaft to inline plugs inside; no front-wall holes
+PLUG_BR = _HARNESS["bracket"]
+PLUG_L_PARTS = ELY.plug_bracket(PLUG_BR, _HARNESS["plugs"]["L"], Z_FLOOR + ST)
+PLUG_R_PLUGS = ELY.plug_bracket(PLUG_BR, _HARNESS["plugs"]["R"], Z_FLOOR + ST)[1]
 
 
 LIP_NOTCH = ST + 0.5                                          # CP-E5b: the lips stop short of the end walls
@@ -1293,6 +1291,11 @@ def make_kit():
                     what=f"{what} standoff, from below")
             K.screw("body", j, (x, y, z_hi), (0, 0, -1), 3, t_hi, head="button", end="standoff", eng_avail=eng, own=own,
                     washer_head=False, what=f"{what} to standoff")
+    for sy in (1, -1):                                        # CP-P3 (D-039): the inline-plug brackets
+        for x, y in PLUG_BR["screws_xy_mm"]:
+            K.screw("body", "J29", (x, sy * y, Z_FLOOR), (0, 0, 1), 3, ST + PLUG_BR["foot_t_mm"], head="button",
+                    end="nyloc", own=("plug_bracket", "tray"), clear_in=("tray",), washer_head=False,
+                    what="plug bracket to floor, from below")
     ht = E["hatch"]
     for x, y in EL_INFO["hatch_screws"]:
         K.screw("body", "J21", (x, y, Z_TOP + DKT + ht["t"]), (0, 0, -1), 4, ht["t"] + DKT, head="button", end="rivnut",
@@ -1510,6 +1513,8 @@ def body_parts():
     # CP-E5: inner-ring spacers on each stub shaft: block -> rear arm bearing, and between the rear and front arm pairs
     sp = Part.makeCompound([pivot_ring(a, c) for a, c in PIVOT_SPACERS])   # D-039: block / knee / circlip spacers
     b["spacer_shaft_L"], b["spacer_shaft_Rt"] = sp, mirror_y(sp)
+    b["plug_bracket_L"], b["plug_bracket_Rt"] = PLUG_L_PARTS[0], mirror_y(PLUG_L_PARTS[0])   # CP-P3 (D-039)
+    b["inline_plugs_L"], b["inline_plugs_Rt"] = PLUG_L_PARTS[1], PLUG_R_PLUGS
     b.update(EL_PARTS)                                        # CP-E2: boards, drivers, packs, tray, hatch, switches
     for n in list(b):                                         # CP-E4: clearance and oblong holes, then the fasteners
         for names, cutter in KIT.cuts + BODY_SLOTS:
@@ -2093,7 +2098,8 @@ def laser_files(allp):
 # ---------------------------------------------------------------- masses
 STEEL_PARTS = ("kingpin", "bogie_bolt", "motor_shaft", "pin_",
                "spacer_", "fast_", "bogie_sleeve", "bogie_nut")
-EL_BOUGHT_G = {"pivot_grommet": 1.0, "knee_home_sw": 2.0, "knee_home_magnet": 0.3, "mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
+EL_BOUGHT_G = {"plug_bracket": 0.0, "inline_plugs": 0.0,   # CP-P3: in the 200 g wiring allowance
+               "pivot_grommet": 1.0, "knee_home_sw": 2.0, "knee_home_magnet": 0.3, "mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
                "hatch_posts": 4.0}   # Assumption (CP-E2): no masses published; the boards' own masses as before
 
 
@@ -2204,8 +2210,17 @@ def elec_checks(body):
     for a, b in (("drive_board", "battery_tray"), ("drive_board", "elec_shelf"), ("brain", "deck"),
                  ("brain", "diff_bracket"), ("mdd3a_1", "elec_shelf"), ("mdd3a_1", "drive_board"),
                  ("mdd3a_3", "drive_board"), ("switch_motor", "battery_tray"), ("tray_handle", "deck"),
-                 ("bec", "drive_board"), ("standoffs_shelf", "drive_board")):
+                 ("bec", "drive_board"), ("standoffs_shelf", "drive_board"),
+                 ("inline_plugs_L", "battery_tray"), ("inline_plugs_L", "tray_handle"), ("inline_plugs_L", "tray"),
+                 ("inline_plugs_L", "rocker_block_L"), ("inline_plugs_L", "drive_board"), ("inline_plugs_L", "elec_shelf"),
+                 ("inline_plugs_L", "deck"), ("plug_bracket_L", "deck"), ("inline_plugs_L", "switch_control"),
+                 ("inline_plugs_Rt", "switch_motor"), ("plug_bracket_L", "battery_tray"), ("plug_bracket_L", "deck_hatch")):
         gaps[f"{a}_to_{b}"] = round(body[a].distToShape(body[b])[0], 1)
+    bb = path.BoundBox                                        # CP-P3: the plugs stay clear of the lift path on both sides
+    gaps["lift_path_to_plugs"] = round(min(path.distToShape(body[f"{n}_{s}"])[0] for n in ("plug_bracket", "inline_plugs")
+                                           for s in ("L", "Rt")), 1)
+    gaps["lift_path_half_width"] = round(bb.YMax, 1)
+    gaps["plug_cable_room_to_post_x"] = round(body["rocker_block_L"].BoundBox.XMin - body["inline_plugs_L"].BoundBox.XMax, 1)
     return {"clashes": clashes, "lift_path_hits": hits + (["tray (walls)"] if tray_floor > 1.0 else []),
             "gaps_mm": gaps,
             "note": "Calculated (CP-E2): the tray and both packs come straight up through the hatch opening; the "
@@ -2315,7 +2330,7 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
     (1, ("tray", "wall_doubler", "rocker_block", "rocker_shaft"), "body"),
     (2, ("drive_board", "standoffs_drive", "standoffs_shelf", "elec_shelf", "standoffs_brain", "brain", "mdd3a",
          "standoffs_mdd3a", "bec", "switch_", "battery_tray", "pin_tray", "motor_pack", "control_pack", "tray_handle",
-         "deck", "hatch_posts", "diff_bracket"), "deck"),
+         "plug_bracket", "inline_plugs", "deck", "hatch_posts", "diff_bracket"), "deck"),
     (3, ("rocker", "bearing_rocker", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "diff_bar", "link", "bar_ball",
          "sensor_cap_diff"), "rear arm"),
     (4, ("front_arm", "front_doubler", "front_ring", "bearing_front", "pin_knee_front", "spacer_knee_front", "pin_damper_top", "actuator"), "front arm"),
@@ -2324,7 +2339,8 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
     (7, ("servo", "horn_R", "horn_F", "standoffs", "wheel"), "servos and wheels"),
 ]
 KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler", "rocker_block": "Rocker bearing block",
-        "rocker_shaft": "Pivot tube (hollow shaft)", "pivot_grommet": "Pivot grommet",
+        "rocker_shaft": "Pivot tube (hollow shaft)", "pivot_grommet": "Pivot grommet", "plug_bracket": "Plug bracket",
+        "inline_plugs": "Inline cable plugs",
         "bearing_rocker": "Pivot bearing 61905", "bearing_front": "Pivot bearing 61905", "rocker_ring": "Rear arm hub ring", "front_ring": "Front arm hub ring", "drive_board": "Drive board",
         "elec_shelf": "Electronics shelf", "standoffs_drive": "Standoffs", "standoffs_shelf": "Standoffs",
         "standoffs_brain": "Standoffs", "standoffs_mdd3a": "Standoffs", "mdd3a": "Motor driver (MDD3A)",

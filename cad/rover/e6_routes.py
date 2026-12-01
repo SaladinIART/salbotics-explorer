@@ -5,14 +5,17 @@
 A route is a chain of clip points (cable-bundle centres), each fixed to one rigid group: the body, the rear arm
 (with its corner head), the front arm, the bogie (with the middle corner and the front head), a turning knuckle, or
 the knee actuator. Where a route goes from one group to the next it crosses a joint: that span is a service loop.
-Left side only; the right side is its mirror image (the wall plugs are placed in mirror pairs).
+Left side only; the right side is its mirror image (the plug brackets are mirrored).
+
+CP-P3: the cables now start at the inline plugs on the bracket inside the tray and leave through the pivot tube (D-039).
+The body part of the routes below (B1..B3, under the floor) is the old front-wall path: CP-H3 redraws it, so main() stops.
 
 Checked over the arm stops, the knee ends, the bogie stops and steering 0 / +/-60 deg (135 poses):
   - every span keeps >= 3 mm (D-036) from every part that moves against it, and from every tyre;
   - a span between two clips on the same group may touch that group's parts but not run through them;
   - the stretched length of each cable (its longest pose).
 Cut length = longest stretched length x 1.10 + one loop allowance per joint crossed (Design, D-038).
-Inside the tray (wall socket to the boards) the lengths are straight runs along x, y and z (Design: tied to the
+Inside the tray (plug bracket to the boards) the lengths are straight runs along x, y and z (Design: tied to the
 walls and floor) x 1.10 + 20 mm at each end. Cable sizes are Assumption until the wire is bought.
 """
 from __future__ import annotations
@@ -43,7 +46,6 @@ RULES = {
                    "Assumption: silicone cores in braided sleeve; measure the bought cable"),
     "bundle": (1.2, "Assumption: bundle diameter = 1.2 x root-sum-square of its cables (packing and sleeve); a single "
                     "cable + 1 mm sleeve"),
-    "plug_out_mm": (40.0, "Assumption: mated GX12 plug and the start of its bend (CP-H2 study: 60 mm with the bend)"),
 }
 R_ = {k: v[0] for k, v in RULES.items()}
 CLEAR = R_["clear_mm"]
@@ -115,15 +117,14 @@ JOINT = {frozenset(("B", "R")): "pivot", frozenset(("B", "F")): "pivot", frozens
 MIRROR = {"MOT-RR": "MOT-RL", "MOT-MR": "MOT-ML", "MOT-FR": "MOT-FL", "SRV-RR": "SRV-RL", "SRV-FR": "SRV-FL",
           "KNEE-R": "KNEE-L", "ANG-BOG-R": "ANG-BOG-L"}
 
-PLUGS = {p["tag"]: p for ps in HARN["walls"].values() for p in ps}
+PLUGS = {p["tag"]: p for ps in HARN["plugs"].values() for p in ps}
 CABLES = {c["tag"]: c for c in HARN["cables"]}
 
 
 def plug_points(tag):
     s = PLUGS[tag]["site"]
-    y, z = s["y_mm"], s["z_mm"]
-    out = R_["plug_out_mm"]
-    return [(f"P_{tag}", ("B", (XB1 + out, y, z))), (f"D_{tag}", ("B", (XB1 + 25.0, y, Z_UF)))]
+    y, z = (sum(s[k]) / 2 for k in ("y_mm", "z_mm"))
+    return [(f"P_{tag}", ("B", (s["x_mm"][1], y, z))), (f"T_{tag}", ("B", (0.0, B.Y_TUBE0, B.Z_ROCK)))]
 
 
 def kind(tag):
@@ -247,6 +248,7 @@ def wheel(name):
 
 
 def main():
+    sys.exit("CP-H3: redraw the body part of the routes (bracket, pivot tube, hop to each arm) first")
     t0 = time.time()
     sides = B.left_side()
     body = B.body_parts()
