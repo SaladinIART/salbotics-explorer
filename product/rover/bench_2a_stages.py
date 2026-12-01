@@ -35,7 +35,7 @@ BRAKE_KG = round(SLOPE_KGCM / WHEEL_R, 2)
 MASS = CAD["mass"]["total_g"] / 1000
 WHEEL_G = CAD["inputs"]["wheel_mass_g"]["value"] if "wheel_mass_g" in CAD["inputs"] else 170.0
 DAMP = CON["dampers"]
-US_DEG, STROKE_S = 11.1, 6.25
+US_DEG, STROKE_S = 11.1, 6.25                                 # what the firmware assumes; the steps judge the readings against these
 ACT = CAD["knee_lift"]["actuator"]
 
 SUPPLY = ("Bench supply: the owner's 36 V current-limited unit (Owner, the earlier test bed Phase A). It must give 12 V at 5 A for stage 2. Set the "

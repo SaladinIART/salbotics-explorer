@@ -203,10 +203,13 @@ def dampers():
     omega_bump = A["bump_speed_mps"] * math.tan(math.radians(A["bump_ramp_deg"])) / GM["b"]
     c_max = A["bump_shift_max"] * share * half_b / omega_bump
     c = math.sqrt(c_min * c_max) if c_max >= c_min else c_min
+    m = R1.OW.measured("damper_rate_nms_rad")                 # CP-H7: the bench's rate instead of the one aimed at
+    c = m[0] if m else c
     arm = A["damper_arm_mm"] / 1000
     stroke = 2 * arm * math.sin(math.radians(A["bogie_stop_deg"]))
     return {"c_min_nms_rad": round(c_min, 3), "c_max_nms_rad": round(c_max, 3), "window_ok": c_max >= c_min,
             "chosen_nms_rad": round(c, 3), "linear_ns_m": round(c / arm ** 2, 1),
+            **({"measured": m[1]} if m else {}),
             "stroke_mm": round(stroke * 1000, 1), "arm_mm": A["damper_arm_mm"],
             "drop_speed_with_chosen_mps": round(torque_drop / c * half_b, 3),
             "bump_shift_with_chosen": round(c * omega_bump / (share * half_b), 3)}

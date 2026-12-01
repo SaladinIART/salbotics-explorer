@@ -3065,8 +3065,12 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - With an empty results file everything stays as today; a test keeps the sheet, the results and the sums agreeing.
 - Recommended model: opus-5-5 medium
 - Token estimate: 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-02)
+- Model used: opus-5-5 low
+- Result: `bench_2a_results.json` (empty), `bench_results.py` (pass / fail, gates, what feeds back, `--add`, `--rerun`), `sim/bench_owner.py`. Mass,
+  wheel mass, damper rate and stall current replace the assumed values in the sums, labelled "Owner (bench, date)"; counts a turn, servo
+  scale and stroke time are printed as firmware settings. The newest reading counts; `"use": false` keeps one out. Empty file: nothing
+  changes (test). The CAD and FEA are not in `--rerun`: rebuild them after a new mass.
 
 ### CP-H8: Close-out (D-038)
 - Goal: the repo agrees with the harness and bench work.

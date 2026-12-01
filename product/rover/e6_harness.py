@@ -18,13 +18,17 @@ import drive as D  # noqa: E402
 OUT = HERE / "e6_harness.json"
 SIZE = json.loads((ROOT / "sim" / "out" / "rover2_check.json").read_text(encoding="utf-8"))
 
-STALL_A, NOLOAD_A, STALL_KGCM = 5.5, 0.2, 27.0               # Pololu 37D 70:1 at 12 V
+sys.path.insert(0, str(ROOT / "sim"))
+import bench_owner as OW  # noqa: E402
+
+_STALL = OW.measured("stall_current_a")                      # CP-H7
+STALL_A, NOLOAD_A, STALL_KGCM = _STALL[0] if _STALL else 5.5, 0.2, 27.0   # Pololu 37D 70:1 at 12 V
 SLOPE_A = round(NOLOAD_A + (STALL_A - NOLOAD_A) * SIZE["drive"]["choice"]["slope_kgcm"] / STALL_KGCM, 2)
 
 RULES = {
     "motor_peak_a": (3.0, "Calculated: the drive board's firmware limit per motor (DRIVE_BOARD.md section 6)"),
-    "motor_slope_a": (SLOPE_A, "Calculated: the 20 deg slope torque on Pololu's 12 V table (5.5 A stall, 0.2 A no-load, "
-                               "27 kg.cm stall: Supplier-published)"),
+    "motor_slope_a": (SLOPE_A, "Calculated: the 20 deg slope torque on Pololu's 12 V table (" + (f"{STALL_A} A stall: {_STALL[1]}" if _STALL else
+                      "5.5 A stall") + ", 0.2 A no-load, 27 kg.cm stall: Supplier-published)"),
     "servo_stall_a": (2.5, "Assumption: MG996R stall current at 6 V; measure at bench stage 3"),
     "knee_stall_a": (1.0, "Assumption: upper bound for one L16 12 V; measure at bench stage 4"),
     "wire_limit_a": ({"26": 1.0, "24": 2.0, "20": 7.0, "18": 10.0, "14": 25.0},

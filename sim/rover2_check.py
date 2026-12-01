@@ -28,6 +28,7 @@ from __future__ import annotations
 import itertools
 import json
 import math
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,6 +109,10 @@ ASSUMPTIONS = {
     "duty": ({"drive_grass": 0.4, "drive_paving": 0.2, "stopped": 0.4},
              "Assumption: a lab session's mix: 40 % driving on grass at 0.3 m/s, 20 % on paving at 0.5 m/s, 40 % stopped"),
 }
+sys.path.insert(0, str(ROOT / "sim"))
+import bench_owner as OW  # noqa: E402
+
+ASSUMPTIONS = OW.replace(ASSUMPTIONS, {"wheel_g": "wheel_mass_g"})       # CP-H7: the bench's values where measured
 A = {k: v[0] for k, v in ASSUMPTIONS.items()}
 
 
@@ -576,7 +581,9 @@ def cad_mass():
     m = json.loads(CAD_CHECKS.read_text(encoding="utf-8"))["mass"]
     parts = dict(m["by_part_g"])
     parts.update({f"{k} (allowance)": v for k, v in m["allowances_g"].items()})
-    return {"parts_g": parts, "total_g": round(sum(parts.values()), 1), "com_z_mm": m["com_z_with_allowances_mm"],
+    weighed = OW.measured("mass_kg")                          # CP-H7: the finished robot on the scale
+    return {"parts_g": parts, "total_g": round(weighed[0] * 1000, 1) if weighed else round(sum(parts.values()), 1),
+            **({"weighed": weighed[1], "cad_total_g": round(sum(parts.values()), 1)} if weighed else {}), "com_z_mm": m["com_z_with_allowances_mm"],
             "body_g": round(sum(parts[k] for k in ("tray", "deck", "wall_doubler")), 1),
             "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"}
 
