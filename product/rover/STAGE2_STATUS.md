@@ -1,6 +1,6 @@
 # Stage 2 status: Explorer 6 (rover 2A) and Gecko (crawler 2B)
 
-Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-12-01 after the pivot redesign (CP-P1c to CP-P2 run 3). Internal page: it uses internal names and checkpoint numbers. The details live in `PLAN.md`
+Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-12-02 after the harness and bench plan (D-038, CP-H3 to CP-H8). Internal page: it uses internal names and checkpoint numbers. The details live in `PLAN.md`
 (each CP's status) and `docs/DECISIONS.md` (D-027 to D-037).
 
 ## Where things stand
@@ -47,6 +47,9 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-12-01 after the pivot re
 
 - **Explorer 6:**
   - A 150 mm kerb from a slope steeper than 13.7 deg lifts its front wheels (CP-R2).
+  - The bogie's front-down stop is 38 deg, not 55 (CP-H3): the middle motor would sweep the cables at the pivot tube's end.
+  - The harness (526 g in the sums) is calculated on assumed wire masses; every route is drawn straight between clips.
+  - Little room left at 11.69 kg: knuckle 0.985 of 1 mm, bogie bolt neck 172.8 of 175 MPa, pivot bearings 1.58 (rule 1.5).
   - The knees run together on one channel, with time-estimated positions, until a drive-board revision adds the
     second channel and the pot ADC (D-029).
   - The self-test (`test`) checks each wheel's direction and encoder, not the steering or the knees.
@@ -59,6 +62,7 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-12-01 after the pivot re
 ## Next, when the parts arrive
 
 1. Order with `ORDER2.md` and `CRAWLER_ORDER.md`; send `QUOTE2_REQUEST.md` and `CRAWLER_QUOTE.md` to the shops.
-2. Explorer 6 first (CP-R12): fill `BENCH_2A.md` and send back the numbers in its last column.
+2. Explorer 6 first (CP-R12): stage by stage with `BENCH_2A_STAGES.md` (tools and rigs: `E6_BENCH_KIT.md`), the harness from `E6_WIRING.md`,
+   readings into `bench_2a_results.json` (`bench_results.py`), then `BENCH_2A.md`.
 3. Gecko: the magnet rig (CP-B4) before the build (CP-B5).
 4. Then the drive-board revision for the knees, and the price-down pass (generic motors, batch prices).

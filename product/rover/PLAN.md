@@ -3070,7 +3070,8 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
 - Result: `bench_2a_results.json` (empty), `bench_results.py` (pass / fail, gates, what feeds back, `--add`, `--rerun`), `sim/bench_owner.py`. Mass,
   wheel mass, damper rate and stall current replace the assumed values in the sums, labelled "Owner (bench, date)"; counts a turn, servo
   scale and stroke time are printed as firmware settings. The newest reading counts; `"use": false` keeps one out. Empty file: nothing
-  changes (test). The CAD and FEA are not in `--rerun`: rebuild them after a new mass.
+  changes (test). The part loads, pivot and FEA take the CAD's mass, not the weighed one: after a new mass set `wiring_g` to match and
+  rebuild (not in `--rerun`).
 
 ### CP-H8: Close-out (D-038)
 - Goal: the repo agrees with the harness and bench work.
@@ -3079,8 +3080,15 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - D-038 result noted; memory updated.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-02)
+- Model used: opus-5-5 low
+- Result: status page, hardware list, order and quote regenerated; 561 tests pass; **robot with the harness 11.69 kg** (Calculated; harness
+  526 g on assumed wire masses).
+  - FEA of every part at 11.69 kg (MPa of 96.5 unless said; mm): knuckle 51.0, **0.985 / 1**; body with the arms and side pushes 69.9,
+    0.927 / 1; body bores held 62.4, 0.540; bogie 70.0, 1.18; rear arm 86.8, 1.96; front arm 77.5; heads 50.4, 41.4; balance bar 53.1;
+    post 58.8 / 138. Gaps at 3 g 3.83 worst, 3.17 with play (rule 3). Mesh convergence not rerun.
+  - The accepted side-push overload grew with the mass: rear arm 139.7 (1.45 of yield / 2, 72 % of yield, 22 of 416 cases), bogie plate
+    124.3 (1.29, 64 %, 26 cases). Owner accepted 1.40 and 1.25 at 11.36 kg: told of the new values at close-out.
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|

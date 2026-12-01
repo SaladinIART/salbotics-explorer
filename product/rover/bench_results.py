@@ -27,7 +27,8 @@ CHAIN = ["sim/rover2_check.py", "sim/rover2_contact.py", "sim/rover2_loads.py", 
          "product/rover/e6_harness.py", "product/rover/bench_sheets.py", "product/rover/bench_kit.py"]
 FIRMWARE = {"counts_per_turn": "counts per wheel turn in Config: {v:.0f}", "servo_us_per_deg": "servo scale in drive_core.h: {v:.2f} us a deg",
             "stroke_s": "`kstroke {ms:.0f}` (saved)"}
-SUMS = {"mass_kg": "robot mass: rover2_check, then contact, loads, pivot (the FEA's loads too: rerun fea.py)",
+SUMS = {"mass_kg": "robot mass: rover2_check and rover2_contact. The part loads (rover2_loads, rover2_pivot, the FEA) take the CAD's mass: set "
+               "wiring_g so the CAD total matches, rebuild, rerun",
         "wheel_mass_g": "wheel mass: rover2_check; the CAD takes it at its next build", "damper_rate_nms_rad": "damper rate: rover2_contact; the CAD's "
         "label at its next build", "stall_current_a": "motor current at a load: e6_harness"}
 
