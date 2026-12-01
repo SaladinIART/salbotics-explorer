@@ -43,7 +43,7 @@ ROOT = HERE.parents[1]
 OUT = HERE / "out"
 PICS = OUT / "fea"
 LOADS = ROOT / "sim" / "out" / "rover2_loads.json"
-RESULT = OUT / "rover2_fea.json"
+RESULT = Path(os.environ.get("ROVER2_FEA_RESULT", OUT / "rover2_fea.json"))   # another file: run parts side by side
 FCSTD = OUT / "rover2.FCStd"
 WORK = Path(os.environ.get("ROVER2_FEA_WORK", "D:/tmp/rover2_fea"))
 BIN = Path("D:/Program Files/FreeCAD 1.1/bin")
@@ -257,7 +257,7 @@ PARTS = {
         },
     },
     "rocker_block": {
-        "objs": ["rocker_block_L"], "mat": "6061-T6", "t": 20.0, "source": ("block",),
+        "objs": ["rocker_block_L"], "mat": "6061-T6", "t": 20.0, "source": ("block",), "push_rule": True,
         "support": {"holes": [_h(19, 86, 183, 2.5), _h(19, 86, 212, 2.5), _h(-14, 86, 228, 2.5),
                               _h(19, 86, 228, 2.5), _h(3, 86, 228, 3.0), _h(19, 86, 197, 3.0)], "mates": ["tray"]},
         "joints": {
@@ -288,7 +288,7 @@ PARTS = {
     "body_arms": {
         "objs": ["tray", "deck", "wall_doubler_L", "wall_doubler_Rt", "rocker_block_L", "rocker_block_Rt",
                  "diff_bracket"],
-        "mat": "5052-H32", "t": 2.0, "source": ("body_arms",), "size_key": "body_size_mm",
+        "mat": "5052-H32", "t": 2.0, "source": ("body_arms",), "size_key": "body_size_mm", "push_rule": True,
         "support": {"near": [((0.0, 0.0, 165.0), 20.0)]},
         "joints": {
             "(right) on the stub": {"holes": [_h(0, -86, 195, 24.98)], "mates": ["rocker_shaft_Rt"]},
@@ -347,6 +347,46 @@ def cases_for(name, L):
                       "moment_nm": [0, 0, 0]}
                 ls = [cw] + [dict(l, at="link " + l["at"]) if "link" in l["at"] else l for l in v["body"]["loads"]]
                 out.append((f"{case} / {model}", ls + [balanced(ls, (0.0, 0.0, 167.0))[0]]))
+    return out
+
+
+_PUSH = {}
+
+
+def push_loads():
+    """CP-P2 run 3 (D-039 full rule): the arm cases again with one wheel, or all three of a side, pushed sideways.
+    -> {mass model: {push name: (side, cases)}}, worked once per run from sim/rover2_loads.py (not stored there)."""
+    if not _PUSH:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location("rover2_loads", ROOT / "sim" / "rover2_loads.py")
+        LD = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(LD)
+        sets = {}
+        for sg, w in ((1.0, "out"), (-1.0, "in")):
+            for c in "RMF":
+                sets[f"wheel {c} pushed {w}"] = {c: sg}
+            sets[f"all three pushed {w}"] = {c: sg for c in "RMF"}
+        for model, lumped in (("masses where they are", False), ("masses at the body", True)):
+            LD.LUMPED["on"] = lumped
+            _PUSH[model] = {f"{s} {n}": (s, LD.arm_cases(push={s: d})) for s in ("left", "right")
+                            for n, d in sets.items()}
+        LD.LUMPED["on"] = False
+    return _PUSH
+
+
+def push_cases_for(name):
+    """The side-push cases of one part (same form as cases_for); corner parts have their own side cases already."""
+    src = PARTS[name]["source"]
+    out = []
+    if src[0] not in ("arm", "block", "body_arms"):
+        return out
+    for model, sets in push_loads().items():
+        for pn, (s, cases) in sets.items():
+            for c, loads in cases_for(name, {"arm_cases": cases, "arm_cases_lumped": {}}):
+                case, *rest = c.split(" / ")
+                if src[0] != "body_arms" and rest[0] != s:     # the side that is not pushed is as listed
+                    continue
+                out.append((f"{case} / {pn} / {model}", loads))
     return out
 
 
@@ -629,7 +669,7 @@ def solve(tag, X, T, fixed, steps, mat):
 
 
 # --------------------------------------------------------------------------------------------- one part
-def build_units(name, X, bnd, cyl, doc, L, only=None):
+def build_units(name, X, bnd, cyl, doc, case_loads, only=None):
     """Unit load steps and, per case, the factors that combine them (linear superposition).
 
     Each joint gets 6 unit steps (1 N along x, y, z and 1 N.mm about x, y, z at the joint's centroid, spread by
@@ -648,7 +688,7 @@ def build_units(name, X, bnd, cyl, doc, L, only=None):
     def unit_index(key, comp):
         return joints[key]["first"] + comp
 
-    for case, loads in cases_for(name, L):
+    for case, loads in case_loads:
         if only and case not in only:
             continue
         f = {}
@@ -706,7 +746,10 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
     tri, bnd = boundary(T)
     vol = volumes(X, T)
     mass_t = vol.sum() * mat["density_g_cm3"] * 1e-9
-    fixed, units, case_list, patch, notes, grav_units = build_units(name, X, bnd, cyl, doc, L, only)
+    pushes = [] if only else push_cases_for(name)
+    fixed, units, case_list, patch, notes, grav_units = build_units(name, X, bnd, cyl, doc, cases_for(name, L) + pushes,
+                                                                    only)
+    push_names = {c for c, _ in pushes}
     notes += [f"{n}: the CAD solid was invalid (a bend face flag) and was healed, same volume" for n in spec["objs"]
               if n in HEALED]
     res = solve(tag, X, T, fixed, units, mat)
@@ -728,7 +771,7 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
     if is_tube.any():
         notes.append(f"{int(is_tube.sum())} tube nodes judged at {MESH['tube_allowable_mpa'][0]} MPa (6061-T6), "
                      f"the rest at {allow} MPa")
-    cases = {}
+    cases, pcases = {}, {}
     env_el = np.zeros(len(T))
     env_u = np.zeros(len(X))
     worst = None
@@ -758,27 +801,33 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
         k_u = int(np.argmax(umag))
         c["u_max_at_mm"] = [round(float(v), 1) for v in X[k_u]]
         c["u_max_vector_mm"] = [round(float(v), 3) for v in U[k_u]]
-        cases[case] = c
+        score = max(c["stress_ratio"], c["u_max_mm"] / 1.0)
+        if case in push_names:
+            pcases[case] = c
+            if not spec.get("push_rule"):                      # reported, not part of this part's own rule (D-034 / D-036)
+                continue
+        else:
+            cases[case] = c
         env_el = np.maximum(env_el, vm[T[:, :4]].mean(axis=1))
         env_u = np.maximum(env_u, umag)
-        score = max(c["stress_ratio"], c["u_max_mm"] / 1.0)
         if worst is None or score > worst[0]:
             worst = (score, case, vm, U)
     wc = worst[1]
     low = float(vol[env_el < MESH["low_stress_share"][0] * allow].sum() / vol.sum())
-    vmax = max(c["vm_away_mpa"] for c in cases.values())
-    umax = max(c["u_max_mm"] for c in cases.values())
-    rmax = max(c["stress_ratio"] for c in cases.values())
+    judged = {**cases, **pcases} if spec.get("push_rule") else cases
+    vmax = max(c["vm_away_mpa"] for c in judged.values())
+    umax = max(c["u_max_mm"] for c in judged.values())
+    rmax = max(c["stress_ratio"] for c in judged.values())
     clear_rule = spec.get("defl") == "clearance"
     out = {
         "objects": spec["objs"], "material": spec["mat"], "allowable_mpa": allow, "plate_t_mm": spec["t"],
         "mesh": {"size_mm": size, "nodes": int(len(X)), "elements": int(len(T)), "unit_solves": len(units)},
         "fe_mass_g": round(mass_t * 1e6, 1),
         "support": PARTS[name]["support"], "n_cases": len(cases),
-        "worst_case": wc, "vm_away_max_mpa": vmax, "vm_peak_max_mpa": max(c["vm_peak_mpa"] for c in cases.values()),
+        "worst_case": wc, "vm_away_max_mpa": vmax, "vm_peak_max_mpa": max(c["vm_peak_mpa"] for c in judged.values()),
         "u_max_mm": umax,
-        "stress_ratio_max": rmax, "plate_vm_away_max_mpa": max(c["plate_vm_away_mpa"] for c in cases.values()),
-        "tube_vm_away_max_mpa": max((c.get("tube_vm_away_mpa", 0.0) for c in cases.values()), default=0.0),
+        "stress_ratio_max": rmax, "plate_vm_away_max_mpa": max(c["plate_vm_away_mpa"] for c in judged.values()),
+        "tube_vm_away_max_mpa": max((c.get("tube_vm_away_mpa", 0.0) for c in judged.values()), default=0.0),
         "stress_margin": round(1.0 / rmax, 2) if rmax > 0 else None,
         "deflection_rule": "clearance (D-036, judged in main)" if clear_rule else "flat 1 mm",
         "deflection_margin": round(1.0 / umax, 2) if umax > 0 else None,
@@ -787,6 +836,26 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
         "ok": bool(rmax <= 1.0 and (clear_rule or umax <= 1.0)),
         "notes": notes, "run_s": round(time.time() - t0, 1), "cases": cases,
     }
+    if pcases:
+        by_r = max(pcases, key=lambda k: pcases[k]["stress_ratio"])
+        by_u = max(pcases, key=lambda k: pcases[k]["u_max_mm"])
+        groups = {}
+        for g, t in (("one wheel", " wheel "), ("all three", " all three ")):
+            for m in ("masses where they are", "masses at the body"):
+                cs = [c for k, c in pcases.items() if t in k and m in k]
+                groups[f"{g} / {m}"] = {"stress_ratio_max": max(c["stress_ratio"] for c in cs),
+                                        "u_max_mm": max(c["u_max_mm"] for c in cs)}
+        out["side_push"] = {
+            "n_cases": len(pcases), "in_rule": bool(spec.get("push_rule")),
+            "stress_ratio_max": pcases[by_r]["stress_ratio"],
+            "vm_away_max_mpa": max(c["vm_away_mpa"] for c in pcases.values()),
+            "u_max_mm": pcases[by_u]["u_max_mm"], "stress_ok": bool(pcases[by_r]["stress_ratio"] <= 1.0),
+            "groups": groups,
+            "n_over_stress": sum(c["stress_ratio"] > 1.0 for c in pcases.values()),
+            "n_over_1mm": sum(c["u_max_mm"] > 1.0 for c in pcases.values()),
+            "worst_stress": {by_r: pcases[by_r]}, "worst_deflection": {by_u: pcases[by_u]},
+            "_label": "Calculated: D-039 full rule, half of a wheel's 3 g load sideways (Assumption) on one wheel or "
+                      "all three of a side"}
     if clear_rule:                                            # D-036: deflection envelope per node for the local check
         WORK.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(WORK / f"{name}_env.npz", X=X, u=env_u)
@@ -910,6 +979,37 @@ def local_u(env, pts):
     return out
 
 
+# CP-P2 run 3: how far each gap closes on top of the bending: every hub's bearing play lets the arm tilt, and the tube
+# bends under the arms. The hubs: rest centre (x, y, z) and the arms carried through each one.
+CARRIED = {"rocker": ("rocker",), "front_arm": ("front_arm",), "bogie": ("front_arm", "bogie")}
+STEER_LEVER = (150.0, "Design: a steered wheel's far edge from its kingpin bearings, for their play")
+
+
+def play_tilts(pv):
+    """-> {hub: (centre, tilt mrad)} from sim/out/rover2_pivot.json: 2 x half the radial play over the bearing centres."""
+    play, b = pv["rules"]["pivot_play_mm"]["value"], pv["bearing_spacing_mm"]
+    y = pv["hub_centres_y_mm"]
+    bolt = pv["rules"]["bogie_spacing_mm"]["value"]
+    return {"rocker": ((0.0, y["rocker"], 195.0), play / b * 1000), "front_arm": ((0.0, y["front_arm"], 195.0), play / b * 1000),
+            "bogie": ((120.0, y["bogie"], 145.0), play / bolt * 1000),
+            "kingpin": (None, play / pv["rules"]["kingpin_spacing_mm"]["value"] * 1000),
+            "tube": ((0.0, 96.0, 195.0), max(v["tube_tilt_mrad"] for v in pv["tube_and_clamp"].values()))}
+
+
+def play_at(who, pts, tilts, steer):
+    """The most a gap can close by play and tube tilt (mm), every arm in it at its worst together, direction ignored.
+    The tube counts once a gap: both arms ride on the same tube."""
+    if steer:
+        return tilts["kingpin"][1] * STEER_LEVER[0] / 1000.0
+    out, lever = 0.0, 0.0
+    for w in who:
+        for q in pts[w]:
+            lever = max(lever, float(np.linalg.norm(np.subtract(q, tilts["tube"][0]))))
+        out += max(sum(tilts[h][1] / 1000.0 * float(np.linalg.norm(np.subtract(q, tilts[h][0]))) for h in CARRIED[w])
+                   for q in pts[w])
+    return out + tilts["tube"][1] / 1000.0 * lever
+
+
 def arm_clearance(parts, chk):
     """Gap left = sweep gap - the 3 g deflections of the arms moving in it, >= the D-036 rule. With the arm's node
     envelope (WORK/<arm>_env.npz) and the sweep's closest points, every pose near the minimum is judged with the
@@ -924,31 +1024,46 @@ def arm_clearance(parts, chk):
             z = np.load(fp)
             envs[w] = (z["X"], z["u"])
     rule = MESH["clear_after_defl_mm"][0]
+    fp = ROOT / "sim" / "out" / "rover2_pivot.json"
+    tilts = play_tilts(json.loads(fp.read_text(encoding="utf-8"))) if fp.exists() else None
     rows, arms = [], {}
     for k, who in ARM_GAPS.items():
         if k not in gaps or not all(w in parts for w in who):
             continue
         peak = gaps[k] - sum(parts[w]["u_max_mm"] for w in who)
         left, how, at = peak, "peak deflection", None
+        with_play = None
+        if tilts and k.startswith("steer"):
+            with_play = peak - play_at(who, None, tilts, True)
         if gp.get(k) and all(w in envs for w in who):
             left = 1e9
             for r in gp[k]:
                 us = {w: local_u(envs[w], r["rest_pts_mm"][w]) for w in who}
                 lv = r["gap_mm"] - sum(us.values())
+                if tilts:
+                    wp = lv - play_at(who, r["rest_pts_mm"], tilts, False)
+                    with_play = wp if with_play is None else min(with_play, wp)
                 if lv < left:
                     left, at = lv, {"pose_deg": r["pose_deg"], "gap_mm": r["gap_mm"],
                                     "local_u_mm": {w: round(v, 3) for w, v in us.items()}}
             how = "local deflection"
         rows.append({"gap": k, "sweep_min_mm": gaps[k], "arms": list(who), "left_mm": round(left, 2),
-                     "left_peak_method_mm": round(peak, 2), "method": how, "governing_pose": at})
+                     "left_peak_method_mm": round(peak, 2), "method": how,
+                     "left_with_play_mm": None if with_play is None else round(with_play, 2), "governing_pose": at})
         for w in who:
             a = arms.setdefault(w, {"min_left_mm": 1e9, "governing": None})
             if left < a["min_left_mm"]:
                 a["min_left_mm"], a["governing"] = round(left, 2), k
+            if with_play is not None and with_play < a.get("min_with_play_mm", 1e9):
+                a["min_with_play_mm"], a["governing_with_play"] = round(with_play, 2), k
     for a in arms.values():
         a["ok"] = a["min_left_mm"] >= rule
+        a["ok_with_play"] = a.get("min_with_play_mm", a["min_left_mm"]) >= rule
     return {"rule_mm": rule, "source": MESH["clear_after_defl_mm"][1], "rows": rows, "arms": arms,
             "local_rule": LOCAL_R[1],
+            "play": {"tilts_mrad": {k: round(v[1], 2) for k, v in (tilts or {}).items()}, "steer_lever_mm": list(STEER_LEVER),
+                     "_label": "Calculated from the bearing play (Assumption, 20 um a bearing, rover2_pivot.json): all hubs "
+                               "in a gap tilted to their stops the worst way at once, the tube bent by its worst case"},
             "_label": "Calculated: sweep gaps (rover2_checks.json) less the FEA 3 g deflections of the arms in each "
                       "gap, taken as closing it fully (direction ignored, every case's worst together)"}
 

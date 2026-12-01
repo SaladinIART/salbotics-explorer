@@ -144,8 +144,8 @@ PACKS = {
           ("motor_pack", "motor pack + control pack stacked"), ("drive_board", "drive board 38 mm forward")]),
     ]),
     "rover2": ("rover2.FCStd", "rover2_parts_map.json", [
-        ("e6_step1_body.png", 1, "Explorer 6 step 1: body tray, bearing blocks, hollow pivot shafts", "iso",
-         [("tray", "aluminium tray (2 mm, one bent sheet)"), ("rocker_block_L", "bearing block (10 mm aluminium) inside the tray, 4 x M3 from outside"),
+        ("e6_step1_body.png", 1, "Explorer 6 step 1: body tray, clamp posts, hollow pivot shafts", "iso",
+         [("tray", "aluminium tray (2 mm, one bent sheet)"), ("rocker_block_L", "clamp post (20 mm aluminium) inside the tray: wall, floor and lip screws"),
           ("rocker_shaft_L", "25 mm hollow pivot shaft: the arms turn on it, the cables run through it"),
           ("wall_doubler_L", "aluminium doubler inside the wall")]),
         ("e6_step2_deck.png", 2, "Explorer 6 step 2: batteries, drive board, brain, then the deck", "iso",
@@ -162,7 +162,7 @@ PACKS = {
          [("bogie_L", "bogie on 2 bearings and the 12 mm bolt"), ("damper_L", "oil damper, springs removed"),
           ("sensor_cap_bogie_L", "angle sensor cap over the bolt end"), ("pin_damper_bottom_L", "damper pin (bottom)")]),
         ("e6_step6_corners.png", 6, "Explorer 6 step 6: six corners: head, knuckle, kingpin, motor", "iso",
-         [("head_F_L", "corner head (bent 5052), 2 x M3 to the arm"), ("knuckle_F_L", "knuckle on the 8 mm kingpin"),
+         [("head_F_L", "corner head (bent 5052), 4 x M3 to the arm"), ("knuckle_F_L", "knuckle on the 8 mm kingpin"),
           ("motor_M_L", "wheel motor on the knuckle"), ("head_M_L", "middle corner: same parts, locked")]),
         ("e6_step7_wheels.png", 7, "Explorer 6 step 7: steering servos and wheels", "iso",
          [("servo_F_L", "steering servo, spline down on the kingpin"), ("servo_plate_R_L", "servo plate on 4 standoffs"),
@@ -476,7 +476,7 @@ def draw_rover2_stack():
     fig, ax = plt.subplots(figsize=(11, 6.2), dpi=130)
     fig.text(0.02, 0.97, "Explorer 6: the left pivot stack, wall to wheel (cut along y)", fontsize=14, weight="bold", va="top")
     fig.text(0.02, 0.925, "y in mm from the robot's centre line, from the CAD. Each bar is one part on or beside the "
-             "25 mm hollow pivot shaft and the M8 bogie bolt.", fontsize=9, color="#5f6b73", va="top")
+             "25 mm hollow pivot shaft and the 12 mm bogie bolt.", fontsize=9, color="#5f6b73", va="top")
     for i, (name, y0, y1) in enumerate(rows):
         c = next((v for k, v in col.items() if k in name), "#999999")
         ax.barh(i, y1 - y0, left=y0, color=c, edgecolor="#1d2327", lw=0.5)

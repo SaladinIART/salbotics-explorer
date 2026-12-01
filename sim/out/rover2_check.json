@@ -110,7 +110,7 @@
    "kingpin_nut": 21.6,
    "knee_home_magnet": 0.3,
    "knee_home_sw": 2.0,
-   "knuckle": 792.5,
+   "knuckle": 819.8,
    "link": 5.8,
    "mdd3a_1": 25.0,
    "mdd3a_2": 25.0,
@@ -160,8 +160,8 @@
    "wiring (allowance)": 200.0,
    "fasteners_not_drawn (allowance)": 60.0
   },
-  "total_g": 11331.3,
-  "com_z_mm": 156.5,
+  "total_g": 11358.6,
+  "com_z_mm": 156.3,
   "body_g": 1121.6,
   "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"
  },
@@ -176,22 +176,22 @@
   "_label": "Calculated (CP-R1 estimate): the D-028 1.5 mm steel body against the D-033 2 mm aluminium one"
  },
  "drive": {
-  "sized_at_kg": 11.33,
+  "sized_at_kg": 11.36,
   "kerb": {
    "front": {
     "ok": true,
-    "drive_force_n": 12.78,
-    "torque_nm": 0.831,
+    "drive_force_n": 12.81,
+    "torque_nm": 0.833,
     "wheel_normals_n": [
-     20.1,
+     20.2,
      22.9,
-     16.7
+     16.8
     ]
    },
    "middle": {
     "ok": true,
-    "drive_force_n": 12.47,
-    "torque_nm": 0.811,
+    "drive_force_n": 12.51,
+    "torque_nm": 0.813,
     "wheel_normals_n": [
      26.7,
      22.6,
@@ -204,14 +204,14 @@
     "torque_nm": 0.617,
     "wheel_normals_n": [
      18.4,
-     33.4,
+     33.5,
      13.0
     ]
    }
   },
-  "kerb_torque_nm": 0.831,
-  "slope_torque_nm": 0.525,
-  "required_stall_kgcm": 16.9,
+  "kerb_torque_nm": 0.833,
+  "slope_torque_nm": 0.526,
+  "required_stall_kgcm": 17.0,
   "wheel_rpm_at_top_speed": 73.5,
   "required_no_load_rpm": 104.9,
   "gearmotors": [
@@ -220,8 +220,8 @@
     "rpm_at_pack": 185.0,
     "stall_kgcm_at_pack": 19.4,
     "top_speed_mps": 0.88,
-    "torque_margin": 1.15,
-    "slope_kgcm": 5.35,
+    "torque_margin": 1.14,
+    "slope_kgcm": 5.37,
     "cont_kgcm": 10.0,
     "fast_enough": true,
     "strong_enough": true,
@@ -233,7 +233,7 @@
     "stall_kgcm_at_pack": 25.0,
     "top_speed_mps": 0.66,
     "torque_margin": 1.47,
-    "slope_kgcm": 5.35,
+    "slope_kgcm": 5.37,
     "cont_kgcm": 10.0,
     "fast_enough": true,
     "strong_enough": true,
@@ -244,8 +244,8 @@
     "rpm_at_pack": 92.5,
     "stall_kgcm_at_pack": 31.4,
     "top_speed_mps": 0.44,
-    "torque_margin": 1.86,
-    "slope_kgcm": 5.35,
+    "torque_margin": 1.85,
+    "slope_kgcm": 5.37,
     "cont_kgcm": 10.0,
     "fast_enough": false,
     "strong_enough": true,
@@ -256,8 +256,8 @@
     "rpm_at_pack": 70.3,
     "stall_kgcm_at_pack": 41.6,
     "top_speed_mps": 0.33,
-    "torque_margin": 2.46,
-    "slope_kgcm": 5.35,
+    "torque_margin": 2.45,
+    "slope_kgcm": 5.37,
     "cont_kgcm": 10.0,
     "fast_enough": false,
     "strong_enough": true,
@@ -270,7 +270,7 @@
    "stall_kgcm_at_pack": 25.0,
    "top_speed_mps": 0.66,
    "torque_margin": 1.47,
-   "slope_kgcm": 5.35,
+   "slope_kgcm": 5.37,
    "cont_kgcm": 10.0,
    "fast_enough": true,
    "strong_enough": true,
@@ -292,7 +292,7 @@
   "lowest_deg": 56.9
  },
  "budget": {
-  "one_robot_parts_rm": 5206.52,
+  "one_robot_parts_rm": 6035.96,
   "plan_total_rm": "[removed]",
   "within_budget": null,
   "two_rovers_fit": null,

@@ -6,10 +6,10 @@
 - two bogies with oil dampers;
 - six corner modules, four of them steered, on 130 mm wheels.
 
-**Size and mass:** 620 x 544 x 282 mm and 10.0 kg (Calculated, CAD).
+**Size and mass:** 620 x 560 x 282 mm and 11.4 kg (Calculated, CAD).
 **Time:** about 6 hours (Assumption).
-**Tools:** 2.5 mm and 3 mm hex keys, 5.5 mm and 13 mm spanners, a small file, thread-locker (medium strength), and a
-vice or a bearing press for the 16 mm bearings.
+**Tools:** 2.5 mm and 3 mm hex keys, 5.5, 10, 13 and 17 mm spanners, a torque wrench, a small file, thread-locker (medium strength), and a
+vice or a bearing press for the bearings.
 
 ## 1.1 Why: six wheels that always touch the ground
 
@@ -41,27 +41,33 @@ vice or a bearing press for the 16 mm bearings.
 |---|---|---|
 | Wheels | 130 mm, 500 mm track | Calculated (sizing) and Design |
 | Steering | 4 corners, +/-60° | Design |
-| Tightest arc | 0.39 m from the turn centre to the middle axle | Calculated (the 60° lock) |
-| Turn on the spot | corners at about 47° (front) and 44° (rear) | Calculated |
+| Tightest arc | 0.40 m from the turn centre to the middle axle | Calculated (the 60° lock) |
+| Turn on the spot | corners at about 46° (front) and 43° (rear) | Calculated |
 | Kerb, straight on | 150 mm (the geometry allows 213 mm) | Calculated (sizing) |
 | Tipping | lowest 57° | Calculated (sizing) |
 | Knees | body +29 mm / -34 mm from driving height | Calculated (CAD) |
-| Knee actuator force | 89 N needed at most, 200 N rated | Calculated (CAD) / Supplier-published |
-| Mass | 10.0 kg | Calculated (CAD) |
+| Knee actuator force | 101 N needed at most, 200 N rated | Calculated (CAD) / Supplier-published |
+| Mass | 11.4 kg | Calculated (CAD) |
 
 ## 1.2 Parts
 
 | Part | Material | Qty |
 |---|---|---|
 | Body tray, deck, 2 wall doublers | 2 mm aluminium 5052, laser cut and bent | 1 set |
-| Bearing blocks, rear arm hub rings | 10 mm aluminium | 2 + 2 |
-| Front arm hub rings | 6 mm aluminium | 2 |
+| Clamp posts | 20 mm aluminium 6061 | 2 |
+| Rear and front arm hub rings, bogie hub rings | 10 mm aluminium | 2 + 2 + 4 |
 | Rear arms, front arms, bogies and their doublers | 4 mm aluminium | 2 each |
-| Corner heads (2 rear, 4 middle and front) and knuckles | 4 mm aluminium 5052, bent | 6 + 6 |
-| Corner doublers, servo plates | 4 mm aluminium | 6, 4 |
+| Corner heads (2 rear, 4 middle and front) | 3 mm aluminium 5052, bent | 6 |
+| Knuckles | 6 mm aluminium 5052, bent | 6 |
+| Corner doublers, corner pads | 6 mm aluminium | 6 + 6 |
+| Servo plates | 4 mm aluminium | 4 |
 | Balance bar | 4 mm aluminium | 1 |
-| Flanged ball bearings 8 x 16 x 5 | bought | 16 |
-| Thin ball bearings 25 x 37 x 7 (61805) | bought | 8 |
+| Kingpin ball bearings 8 x 22 x 7 (608) | bought | 12 |
+| Bogie ball bearings 12 x 32 x 10 (6201) | bought | 4 |
+| Arm pivot ball bearings 25 x 42 x 9 (61905) | bought | 8 |
+| Hollow pivot shafts, 25 x 2 mm tube | 6061 aluminium, turned | 2 |
+| Bogie bolts, 12 mm | stainless steel, turned | 2 |
+| Stepped knee actuator pins, 8 mm | steel, turned | 4 |
 | Wheel motors with encoders (37 mm, 12 V, 70:1) | bought | 6 |
 | 130 mm wheels and hubs | bought | 6 |
 | Steering servos (MG996R class) | bought | 4 |
@@ -74,10 +80,12 @@ vice or a bearing press for the 16 mm bearings.
 
 Every picture is drawn from the CAD: the new parts of each step are coloured, the parts already fitted are grey.
 
-**Step 1: body.** The two bearing blocks sit inside the tray, against the aluminium doublers. Bolt each one from
-outside with 4 countersunk M3 screws; the heads must sit flush, because the rear arm turns 2 mm away. Slide the 25 mm
-hollow pivot shafts into the blocks, 1 mm proud inside, and close each block's slit with its M3 pinch bolt, reached
-inside the tray. Press a rubber grommet into both ends of each shaft: the arm cables run through it.
+**Step 1: body.** The two clamp posts stand inside the tray, against the aluminium doublers, from the floor up to the
+lip. Bolt each one from outside with 4 countersunk M3 screws, from below with 2, and through the lip with 2. The heads
+must sit flush: the rear arm turns 2 mm from the wall and the deck lies on the lip. Slide the 25 mm hollow pivot shafts
+into the posts, 1 mm proud inside, and close each post's slit with its two M4 pinch bolts, reached inside the tray.
+Tighten them to 2 N·m (Assumption: the torque the sums use; confirm it on the first build). Press a rubber grommet into
+both ends of each shaft: the arm cables run through it.
 
 ![Step 1](img/e6_step1_body.png)
 
@@ -86,19 +94,22 @@ the floor. Then bolt the deck to the tray lips (12 x M3) and the balance-bar bra
 
 ![Step 2](img/e6_step2_deck.png)
 
-**Step 3: rear arms.** Each rear arm has a 10 mm hub ring bolted and doweled to its inner face, and the two are
-bored together. Two 25 x 37 x 7 mm bearings sit in the hub side by side, glued in with bearing-retaining compound,
-flush with the arm's outer face. The arm goes on the hollow shaft over a 6 mm spacer that reaches through the wall to
-the block: it must turn 2 mm clear of the wall. Then fit the balance bar on its bolt, and the two links with
+**Step 3: rear arms.** Each rear arm has a 10 mm hub ring on its inner face and a doubler on its outer face, bolted and
+doweled, and the three are bored together. Two 25 x 42 x 9 mm bearings sit in the hub side by side, glued in with
+bearing-retaining compound, flush with both faces. The arm goes on the hollow shaft over a 6 mm spacer that reaches through the wall to
+the post: it must turn 2 mm clear of the wall. Then fit the balance bar on its bolt, and the two links with
 ball joints from the horns to the bar's ends. Fit the angle-sensor cap on the bar.
 
 ![Step 3](img/e6_step3_rear_arm.png)
 
 **Step 4: front arms and knees.**
 1. Put a 1 mm spacer on the shaft.
-2. Fit the front arm, also on two 25 x 37 x 7 mm bearings, flush with the hub's inner face, then a 1 mm spacer and the circlip in the shaft's groove.
-3. Fit the knee actuator between the pin on the rear arm and the pin on the front arm's lever, with the actuator's
-   body toward the rear.
+2. Fit the front arm, also on two 25 x 42 x 9 mm bearings with a 1 mm spacer between their inner rings. The inner
+   bearing is flush with the hub's inner face; the outer one stands 1 mm out. Then a 1 mm spacer and the circlip in
+   the shaft's groove. Feel for play under the circlip and take it up with a thin shim.
+3. Fit the two stepped pins: the rear one in the rear arm, held by its clip inside; the front one in the front arm's
+   lever, held by its M8 nut.
+4. Fit the knee actuator between the two pins, with the actuator's body toward the rear, and clip both ends.
 
 ![Step 4](img/e6_step4_knee.png)
 
@@ -107,15 +118,21 @@ The stack along the pivot, from the body wall out to the wheel:
 ![Pivot stack](img/e6_pivot_stack.png)
 
 **Step 5: bogies and dampers.**
-1. Fit the bogie on the M8 bolt through the front arm's end, on two bearings.
-2. Fit the oil damper between the front arm's lug and the pin on the bogie, with its spring removed.
-3. Clip the angle-sensor cap over the bolt's end. The magnet sits on the bolt, so the sensor turns with the bogie.
+1. Put the turned 12 mm bolt through the front arm's end, flange outside, and tighten its M10 nut inside to 17 N·m
+   (Design: this preload keeps the flange seated).
+2. The bogie's hub is two 10 mm rings bolted and doweled to the bogie plate, with two 12 x 32 x 10 mm bearings glued
+   in. Slide it on the bolt and fit the thin M10 nut. The bogie must turn freely.
+3. Fit the oil damper between the front arm's lug and the pin on the bogie, with its spring removed.
+4. Clip the angle-sensor cap over the hub. The magnet sits on the bolt, so the sensor turns with the bogie.
 
 ![Step 5](img/e6_step5_bogie.png)
 
 **Step 6: six corners.**
-1. Every corner has the same bent head, bolted to its arm (2 x M3).
-2. The knuckle hangs under the head on an 8 mm kingpin through the tyre's centre.
+1. Every corner has the same bent head, bolted to its arm (4 x M3 and 2 dowels). A 6 mm doubler under the head and a
+   6 mm pad over it make the 15 mm seat for two 8 x 22 x 7 mm bearings, glued in.
+2. The knuckle hangs under the head on an 8 mm shoulder bolt through the tyre's centre. From the knuckle up: a 2 mm
+   spacer, a bearing, a 3 mm spacer, a bearing, a 1 mm spacer or shims, the bolt's head. Tighten the thin M6 nut below
+   to 6 N·m (Design).
 3. The wheel motor bolts to the knuckle (6 x M3 on a 31 mm circle).
 4. On the two middle corners, lock the knuckle to the head with 2 x M3: they do not steer.
 
@@ -145,4 +162,5 @@ The stack along the pivot, from the body wall out to the wheel:
 | A rocker is stiff | a hub rubs the wall or the other arm | check the 6 mm and 1 mm spacers on the shaft, and that no screw head stands proud |
 | The body leans to one side at rest | the balance-bar links differ in length | set both links so the bar sits square with the body level |
 | A wheel rubs its knuckle when steered | the hub is not pushed fully onto the shaft | push it home and tighten its set screw |
+| A wheel rocks on its kingpin | play in the bearing stack | add a thin shim under the shoulder bolt's head |
 | The bogie springs back | the damper's spring is still on | take the spring off: the bogie must stay where it is put |

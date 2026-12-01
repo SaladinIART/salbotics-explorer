@@ -96,3 +96,12 @@ def test_post_screws_hold_the_moment():
     f = a @ np.linalg.solve(a.T @ a, [0.0, 0.0, -37000.0])
     assert np.isclose(-(f @ pts[:, 1]), 37000.0) and np.isclose(f.sum(), 0) and np.isclose(f @ pts[:, 0], 0)
     assert np.isclose(max(sc.values()), abs(f).max())
+
+
+def test_body_and_post_hold_the_side_pushes_and_gaps_hold_the_play():
+    # CP-P2 run 3 (D-039 full rule): FEA with one wheel or all three of a side pushed sideways
+    fea_out = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_fea.json").read_text(encoding="utf-8"))
+    for n in ("body_arms", "rocker_block"):
+        sp = fea_out["parts"][n]["side_push"]
+        assert sp["in_rule"] and sp["stress_ok"] and sp["u_max_mm"] <= 1.0 and sp["n_cases"] == 416, n
+    assert all(a["ok_with_play"] for a in fea_out["arm_clearance"]["arms"].values())

@@ -505,7 +505,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 1.04,
+   "value": 1.044,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -41974,155 +41974,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 101.1,
+   "force_max_n": 101.3,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 1.98,
-   "per_side_weight_n": 55.6,
+   "margin": 1.97,
+   "per_side_weight_n": 55.7,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     60.9
+     61.1
     ],
     [
      -19.8,
      164.6,
      26.3,
-     61.6
+     61.7
     ],
     [
      -17.8,
      162.4,
      23.8,
-     62.2
+     62.4
     ],
     [
      -15.8,
      160.1,
      21.2,
-     62.9
+     63.1
     ],
     [
      -13.8,
      157.9,
      18.6,
-     63.7
+     63.8
     ],
     [
      -11.8,
      155.6,
      16.0,
-     64.5
+     64.6
     ],
     [
      -9.8,
      153.3,
      13.4,
-     65.3
+     65.5
     ],
     [
      -7.8,
      151.1,
      10.7,
-     66.3
+     66.4
     ],
     [
      -5.8,
      148.8,
      8.0,
-     67.2
+     67.4
     ],
     [
      -3.8,
      146.6,
      5.3,
-     68.3
+     68.5
     ],
     [
      -1.8,
      144.3,
      2.5,
-     69.5
+     69.6
     ],
     [
      0.2,
      142.1,
      -0.3,
-     70.7
+     70.9
     ],
     [
      2.2,
      139.9,
      -3.1,
-     72.1
+     72.3
     ],
     [
      4.2,
      137.8,
      -5.9,
-     73.6
+     73.8
     ],
     [
      6.2,
      135.7,
      -8.8,
-     75.2
+     75.4
     ],
     [
      8.2,
      133.6,
      -11.6,
-     77.1
+     77.3
     ],
     [
      10.2,
      131.5,
      -14.5,
-     79.1
+     79.3
     ],
     [
      12.2,
      129.5,
      -17.4,
-     81.4
+     81.6
     ],
     [
      14.2,
      127.5,
      -20.4,
-     83.9
+     84.1
     ],
     [
      16.2,
      125.6,
      -23.3,
-     86.7
+     86.9
     ],
     [
      18.2,
      123.7,
      -26.3,
-     89.9
+     90.2
     ],
     [
      20.2,
      121.9,
      -29.2,
-     93.6
+     93.8
     ],
     [
      22.2,
      120.2,
      -32.2,
-     97.8
+     98.0
     ],
     [
      23.6,
      119.0,
      -34.3,
-     101.1
+     101.3
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -48806,8 +48806,8 @@
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 1.04,
-  "rate_linear_ns_m": 3396.0,
+  "rate_nms_rad": 1.044,
+  "rate_linear_ns_m": 3409.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -48820,7 +48820,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 11071.3,
+  "cad_g": 11098.5,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -48912,7 +48912,7 @@
    "kingpin_nut": 21.6,
    "knee_home_magnet": 0.3,
    "knee_home_sw": 2.0,
-   "knuckle": 792.5,
+   "knuckle": 819.8,
    "link": 5.8,
    "mdd3a_1": 25.0,
    "mdd3a_2": 25.0,
@@ -48963,17 +48963,17 @@
   "com_cad_mm": [
    3.9,
    -0.1,
-   155.8
+   155.6
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 11331.3,
-  "com_z_with_allowances_mm": 156.5,
+  "total_g": 11358.5,
+  "com_z_with_allowances_mm": 156.3,
   "com_x_with_allowances_mm": 3.8,
-  "cp_r1_total_g": 11293.9,
-  "cp_r1_com_z_mm": 156.4
+  "cp_r1_total_g": 11331.3,
+  "cp_r1_com_z_mm": 156.5
  },
  "flats": {
   "rocker_L": {
@@ -50001,8 +50001,8 @@
     150.2,
     60.0
    ],
-   "mass_g": 131.4,
-   "cad_mass_g": 132.1,
+   "mass_g": 136.0,
+   "cad_mass_g": 136.6,
    "flat_vs_cad": -0.005,
    "holes": 14,
    "reamed": [

@@ -329,7 +329,8 @@ POCKETED = ("head_rocker", "head_bogie", "knuckle", "rocker", "bogie", "diff_bar
                                                               # pockets the web rule checks (CP-M5, CP-M6)
 PK = {"head_y0": 20.0, "head_y1": 27.0, "head_hx": 19.5,       # head web window: y_face + 20 .. Y_W - 27, x +/-19.5
       "dbl_y": 17.0, "dbl_w": 6.0, "dbl_x": 7.0,               # doubler slots: centre y +/-17, 6 wide, ends x +/-7
-      "kn_up": (33.5, 51.0), "kn_rib": 4.5, "kn_hx": 21.0,     # knuckle drop: windows over the motor (z - Z_AX),
+      "kn_up": (33.5, 51.0), "kn_rib": 4.5, "kn_hx": 21.0,     # knuckle drop: windows over the motor (z - Z_AX), out to
+      "kn_up_hx": 13.0,                                        # x 13 (CP-P2 run 3, was 21: 1.11 mm at 11.3 kg, rule 1),
       "kn_lo": (-21.0, -12.0), "kn_lo_x0": 11.0,               # a 9 mm rib between; slots under it, x 11..21
       # CP-M6: arm windows (s along the arm from its pivot, half width across): rear arm between the tube's root bolts
       # (s 90) and the knee pin (s 170); each bogie leg between its tube joints' bolts (s 40, 76); the differential
@@ -906,9 +907,9 @@ def knuckle(kx):
         a = math.radians(30 + 60 * i)
         cuts.append(cyl((kx + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP - 1, zc + MOT["face_circle_d"] / 2 * math.sin(a)),
                         (0, 1, 0), M3 / 2, KT + 2))
-    for z0, z1, xa in ((*PK["kn_up"], PK["kn_rib"]), (*PK["kn_lo"], PK["kn_lo_x0"])):   # CP-M5 (CP-M4 map)
+    for z0, z1, xa, xb in ((*PK["kn_up"], PK["kn_rib"], PK["kn_up_hx"]), (*PK["kn_lo"], PK["kn_lo_x0"], PK["kn_hx"])):   # CP-M5 (CP-M4 map)
         for sx in (-1, 1):
-            xs = sorted((kx + sx * xa, kx + sx * PK["kn_hx"]))
+            xs = sorted((kx + sx * xa, kx + sx * xb))
             c = Part.makeBox(xs[1] - xs[0], KT + 2, z1 - z0, V(xs[0], Y_DROP - 1, Z_AX + z0))
             c = c.makeFillet(POCKET_R, [e for e in c.Edges
                                         if abs(e.Vertexes[0].Point.y - e.Vertexes[1].Point.y) > 1e-6])

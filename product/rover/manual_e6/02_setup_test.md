@@ -22,7 +22,7 @@ every wheel and stops the knees. If the drive board goes quiet for 0.2 s, the br
 
 Steering follows one rule: the middle wheels do not steer, so every turn is about a point on the middle axle's line.
 - **Arcs:** the corners turn so that every wheel rolls around that point.
-- **Tight turns:** a turn tighter than the 60° lock allows is opened up to the tightest arc, 0.39 m.
+- **Tight turns:** a turn tighter than the 60° lock allows is opened up to the tightest arc, 0.40 m.
 - **Spin:** a turn with no forward speed is a spin on the spot.
 - **Steering first:** while the corners swing to a new angle, the wheels wait.
 
@@ -64,8 +64,8 @@ the knees' position from time, after finding the home switch.
 |---|---|---|---|
 | Self-test, wheels in the air | `test` | each wheel forward then backward at 40 rpm: 12 of 12 checks pass | |
 | Wheels in the air, straight | `drive 30 0` | all six wheels forward, the corners straight | |
-| Spin on the spot | `vel 0 1` | the corners swing to about 47° (front) and 44° (rear), then the wheels turn | |
-| Tight arc | `vel 0.2 2` | the outer corners stop at 60°: the arc is opened to 0.39 m | |
+| Spin on the spot | `vel 0 1` | the corners swing to about 46° (front) and 43° (rear), then the wheels turn | |
+| Tight arc | `vel 0.2 2` | the outer corners stop at 60°: the arc is opened to 0.40 m | |
 | Knees up | `knee up` | the body rises about 29 mm | |
 | Knees down | `knee down` | the body sits down about 34 mm | |
 | Knees back | `knee drive` | driving height | |

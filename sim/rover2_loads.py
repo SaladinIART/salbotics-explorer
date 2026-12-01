@@ -304,7 +304,8 @@ def body_case(sides, g_body):
                               [-(l_l["force_n"][0] + l_r["force_n"][0]), 0.0, 0.0])}
 
 
-def arm_cases(only=None):
+def arm_cases(only=None, push=None):
+    """push (CP-P2 run 3): {side: {corner: +1 out / -1 in}}: that wheel also takes side_factor x its 3 g load sideways."""
     cases = {}
     for name, (h, sx_deg, sy_deg) in C2.cases().items():
         if only is not None and name != only:
@@ -320,6 +321,8 @@ def arm_cases(only=None):
         sides, wfs = {}, {}
         for s, i0, sg in (("left", 0, 1.0), ("right", 3, -1.0)):   # right mirrored onto the left parts (y -> -y)
             wf = {cc: v_scale([kx * n, sg * ky * n, n], GF) for cc, n in zip("RMF", c["loads_n"][i0:i0 + 3])}
+            for cc, d in ((push or {}).get(s) or {}).items():
+                wf[cc] = [wf[cc][0], wf[cc][1] + d * RULE["side_factor"][0] * wf[cc][2], wf[cc][2]]
             gw = [g_w[0], sg * g_w[1], g_w[2]]
             sides[s] = arm_free_bodies(poses[s], wf, gw, theta)
             wfs[s] = {k: rnd(v) for k, v in wf.items()}

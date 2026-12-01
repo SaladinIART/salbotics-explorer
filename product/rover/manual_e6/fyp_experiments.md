@@ -12,9 +12,9 @@ the sums.
 - The 150 mm kerb is climbed in three phases: the front wheel, then the middle wheel, then the rear wheel at the
   kerb face.
 - The geometry allows steps up to 213 mm.
-- The hardest phase is the front wheel at the kerb. It needs 0.73 N·m at each wheel, so each motor must manage
-  14.9 kg·cm at stall.
-- The 70:1 motor gives 25.0 kg·cm on the 3S pack: 1.68 times that.
+- The hardest phase is the front wheel at the kerb. It needs 0.83 N·m at each wheel, so each motor must manage
+  17.0 kg·cm at stall.
+- The 70:1 motor gives 25.0 kg·cm on the 3S pack: 1.47 times that.
 
 **Method.**
 1. Build steps of 50, 100, 150, 200 and 230 mm from boards.
@@ -30,13 +30,13 @@ current (each motor is held to 3 A)?
 
 **Question.** Does every wheel keep its share of the weight when one corner stands on a block?
 
-**Prediction (Calculated, standing still).** On a flat floor each wheel carries 16.27 N.
+**Prediction (Calculated, standing still).** On a flat floor each wheel carries 18.57 N.
 
 | Case | Lightest wheel | Its load | Share of the flat load |
 |---|---|---|---|
-| Front-left on a 150 mm block | front-left | 8.94 N | 55 % |
-| Both front wheels on the 150 mm kerb | front-left | 8.96 N | 55 % |
-| Rear-left on a 150 mm block | rear-left | 13.51 N | 83 % |
+| Front-left on a 150 mm block | front-left | 10.17 N | 55 % |
+| Both front wheels on the 150 mm kerb | front-left | 10.20 N | 55 % |
+| Rear-left on a 150 mm block | rear-left | 15.30 N | 82 % |
 
 **Method.**
 1. Put a kitchen scale under one wheel at a time, with that wheel on a block of the same height.
@@ -56,13 +56,13 @@ rocker pivot moved back (the sums put it two thirds of the way from the rear axl
 
   | Corner | Angle |
   |---|---|
-  | front-left | 18.9° |
-  | front-right | 11.8° |
-  | rear-left | -16.9° |
-  | rear-right | -10.5° |
+  | front-left | 19.1° |
+  | front-right | 11.7° |
+  | rear-left | -17.0° |
+  | rear-right | -10.4° |
 
-- Spinning on the spot: about 47° at the front and 44° at the rear.
-- The tightest arc while moving: 0.39 m.
+- Spinning on the spot: about 46° at the front and 43° at the rear.
+- The tightest arc while moving: 0.40 m.
 
 **Method.**
 1. Chalk the floor.

@@ -1,6 +1,6 @@
 # Stage 2 status: Explorer 6 (rover 2A) and Gecko (crawler 2B)
 
-Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-30 after the wider pivot bearings (CP-P1b). Internal page: it uses internal names and checkpoint numbers. The details live in `PLAN.md`
+Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-12-01 after the pivot redesign (CP-P1c to CP-P2 run 3). Internal page: it uses internal names and checkpoint numbers. The details live in `PLAN.md`
 (each CP's status) and `docs/DECISIONS.md` (D-027 to D-037).
 
 ## Where things stand
@@ -35,10 +35,10 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-11-30 after the wider pi
 
 | What | The sums say | Why it matters |
 |---|---|---|
-| Explorer 6 mass | 9.95 kg (D-039 pivot; no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.68, slope 4.7 of 10 kg.cm continuous, run time 6.8 h, tipping 57 deg |
-| Knee actuator force | 88.8 N of 200 N | the L16 class (D-029 correction) |
+| Explorer 6 mass | 11.36 kg (D-039 full-rule pivots, bogie hubs and kingpins; no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.47, slope 5.37 of 10 kg.cm continuous, run time 6.3 h, tipping 57 deg |
+| Knee actuator force | 101.3 N of 200 N | the L16 class (D-029 correction) |
 | Knee stroke time | 6.25 s | the knee estimate and the inchworm's roll speed |
-| Servo scale | 11.1 us per deg | corner angles: spin 47 / 44 deg |
+| Servo scale | 11.1 us per deg | corner angles: spin 46 / 43 deg |
 | Bogie damper | 2,952 N.s/m at a 17.5 mm arm | soft landing off a kerb |
 | Gecko magnet pull at 5 mm | 60.6 N (needs 50.8 N) | everything on the wall; the 60 % leakage factor is a guess |
 | N20 torque and the N52 price | 2.4 kg.cm; about RM 25 each | climbing margin x2.31; cost |

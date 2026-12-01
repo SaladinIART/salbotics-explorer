@@ -2890,8 +2890,8 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
     bogie, head and post; bearings, bolts, clamp and tube in `rover2_pivot.py` (bogie and kingpin included); bearing play
     in the gap numbers; then parts list, datums, manual, bench sheets and pictures regenerated, all tests pass.
 - Run 3 recommended model: opus-5-5 medium; token estimate 220k (approximate)
-- Status: blocked until CP-P1c..P1f (run 2, 2026-11-30: bearings with a side push, clamp rocking and body wall fail)
-- Model used: opus-5-5 low (runs 1 and 2)
+- Status: done (2026-12-01, run 3)
+- Model used: opus-5-5 low (runs 1, 2 and 3)
 - Result (2026-11-29): plates pass: rear arm 65.9 / 96.5 MPa, 1.60 mm; front arm 82.7 / 96.5, 0.64 mm; body 38.4 /
   96.5, 0.80 / 1 mm; block 3.3 / 138; arm gaps under load 4.12 / 3.60 mm. Not in that FEA: the bearings (bore fixed),
   the slit clamp's preload and grip, the tube (hand sum 16 MPa at the block, Calculated).
@@ -2919,6 +2919,26 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
     D-039 and were never checked with the moment.
   - Old body case, rerun: 43.5 / 96.5 MPa, 0.647 / 1 mm (passes, bores held). 532 tests pass. `rover2_fea.json` `all_ok` is now false.
   - Bearing play (20 um, Assumption) lets an arm tilt 2.9 mrad, tube bending adds up to 1.4: not in the gap numbers.
+- Result run 3 (2026-12-01, Calculated): every part passes its rule; no D-039 falsifier fires; 538 tests pass.
+  - Stress (MPa, allowed 96.5 unless said) and movement: body free with the arms' moments and 416 side-push cases 65.1,
+    0.848 / 1 mm (was 103.2, 1.31); body with the bores held 59.6, 0.502; post 57.1 / 138 (peak 153.0 at the held patches);
+    front arm 75.1; rear arm 83.8, 1.90; bogie 67.9, 1.14; heads 48.8 and 40.1; balance bar 52.7; servo plate 1.1.
+  - Knuckle first failed: 1.113 / 1 mm (heavier robot). Its two upper windows now end at x 13 (was 21): 49.5 MPa, 0.956 mm.
+    Robot 11.36 kg (+27 g). The other parts' FEA was run at 11.33 kg (0.3 % less load), the knuckle at 11.36.
+  - Gaps under 3 g (rule 3): 3.83 worst (damper to bogie); with every bearing's play (20 um, Assumption) and the tube's
+    bend added the worst way at once 3.18. Play was not in these numbers before.
+  - `rover2_pivot.py` at 11.36 kg: bearings rear 1.63, front 1.63, bogie 1.67, kingpin 1.69 (rule 1.5); clamp 1.52; tube
+    52.1 / 120; post screws 329 / 1130 and 366 / 680 N; bogie bolt neck 167.8 / 175; knee pins 217.7 / 250.
+  - **New, owner decision: the side pushes also overload the rear arm and the bogie plate.** Rear arm 134.9 / 96.5 MPa
+    (1.40; 20 of 416 cases over) and 3.94 mm, bogie 120.6 / 96.5 (1.25; 22 cases) and 2.41 mm. Both stay under the 193 MPa yield
+    (70 % and 62 %), so the sums show no permanent bend, but the yield / 2 rule is not kept. The arms were never judged with a side
+    push; the owner's full rule named the pivot, clamp and body. Gaps with a side push are not checked. Owner accepted (2026-12-01).
+  - Regenerated: fits, datums, hardware, parts list, order, quote pack, harness rating (1.25 A), manual, bench sheets,
+    status, pictures. Manual corrected beyond the numbers: 4 head screws (it said 2), 3 mm heads and 6 mm knuckles (it said 4).
+    Quote text: bearing seats are drawn small and bored (it still asked for 16 mm holes), posts must be 6061-T6.
+  - Order [removed] (was [removed]): bearings priced per type and turned parts added (no ringgit price for the 61905 and no
+    quote for the turned parts: Assumptions; 6201 and 608 prices from search listings, pages not opened).
+  - Not done: mesh convergence (bogie) not rerun on the new hub; bonded parts, coarse body mesh, as before.
 
 ### CP-P3: Inline plugs and bracket in the harness
 - Goal: the harness data, CAD, parts list and manual use the inline plugs at the shaft instead of the GX12 wall plugs.
