@@ -9,14 +9,18 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import bench_kit  # noqa: E402
+
 BOM = HERE / "rover2_bom.csv"
 RATES = {"RM per USD": (4.10, "Assumption: the rate bom.csv uses"), "RM per GBP": (5.50, "Assumption")}
 BUDGET_RM = None            # Owner (2026-11-17, after CP-R11): no budget limit while the concept is made to work;
                             # cost is cut later (was 6,000, 9,000 D-027, 9,800 D-029, 20,000)
-RIGS_RM = 600.0             # Assumption (CP-R1): kerb rig, wheel-load scale, jigs
+RIGS_RM = bench_kit.total()  # CP-H6: the bench kit and rigs (was RM 600, Assumption CP-R1); one kit for both robots
 SHIPPING_RM = "[removed]"         # Assumption (CP-R1): shipping and re-cuts
 SPARES_RM = "[removed]"           # Design: spares (servos, a driver, re-cut plates)
 MARGIN = "[removed]"               # the kit's [removed] rule: price >= parts / (1 - 0.30)

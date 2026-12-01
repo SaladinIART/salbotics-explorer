@@ -3049,8 +3049,11 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - Each stage step in CP-H5 names the tool or rig it uses.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-02)
+- Model used: opus-5-5 low
+- Result: `bench_kit.py` -> `E6_BENCH_KIT.md`, four rigs as DXF and dimensioned pictures in `bench_rigs/` (150 mm kerb block, 1.2 m ramp at 20 deg,
+  200 mm torque arm, wheel-load blocks), a bench-kit section in `ORDER2.md`; its [removed] replaces the [removed] tools line. All prices are
+  Assumptions (none opened). Every tool a step names is bought, made or already there (test).
 
 ### CP-H7: Results file and feedback
 - Goal: measured values come back into the sums.
