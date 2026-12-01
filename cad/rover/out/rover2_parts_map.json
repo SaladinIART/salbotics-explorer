@@ -379,6 +379,16 @@
 "kind": "Corner head doubler",
 "joint": null
 },
+"head_pad_R_L": {
+"stage": 6,
+"kind": "Corner head pad",
+"joint": null
+},
+"head_pad_R_Rt": {
+"stage": 6,
+"kind": "Corner head pad",
+"joint": null
+},
 "bearing_head_a_R_L": {
 "stage": 6,
 "kind": "Ball bearing",
@@ -859,6 +869,16 @@
 "kind": "Corner head doubler",
 "joint": null
 },
+"head_pad_M_L": {
+"stage": 6,
+"kind": "Corner head pad",
+"joint": null
+},
+"head_pad_M_Rt": {
+"stage": 6,
+"kind": "Corner head pad",
+"joint": null
+},
 "bearing_head_a_M_L": {
 "stage": 6,
 "kind": "Ball bearing",
@@ -977,6 +997,16 @@
 "head_doubler_F_Rt": {
 "stage": 6,
 "kind": "Corner head doubler",
+"joint": null
+},
+"head_pad_F_L": {
+"stage": 6,
+"kind": "Corner head pad",
+"joint": null
+},
+"head_pad_F_Rt": {
+"stage": 6,
+"kind": "Corner head pad",
 "joint": null
 },
 "bearing_head_a_F_L": {

@@ -164,13 +164,13 @@
   "bearing": {
    "value": {
     "d": 8.0,
-    "D": 16.0,
-    "B": 5.0,
-    "fl_D": 18.0,
-    "fl_t": 1.1,
-    "mass_g": 4.0
+    "D": 22.0,
+    "B": 7.0,
+    "ir_od": 12.1,
+    "mass_g": 12.0,
+    "c0_n": 1370.0
    },
-   "source": "Supplier-published: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (the standard catalogue size); mass Assumption"
+   "source": "Supplier-published: 608 ball bearing 8 x 22 x 7, static rating 1.37 kN (catalogue value; check the maker's sheet); Assumption: 12 g, inner ring OD 12.1: measure. Owner (D-039, full rule 2026-11-30): two a kingpin"
   },
   "pivot_bearing": {
    "value": {
@@ -201,10 +201,11 @@
     "wall": 2.0,
     "hub": 1.0,
     "clip": 1.0,
+    "front_mid": 1.0,
     "rear_ring": 10.0,
     "front_ring": 10.0
    },
-   "source": "Owner (D-039, reopened 2026-11-30): wall to rear hub 2 mm, hub to hub 1 mm, set by the inner-ring spacers; hubs 18 mm (10 mm ring, arm, 4 mm doubler; full rule 2026-11-30); Design: 1 mm spacer under the circlip"
+   "source": "Owner (D-039, reopened 2026-11-30): wall to rear hub 2 mm, hub to hub 1 mm, set by the inner-ring spacers; hubs 18 mm (10 mm ring, arm, 4 mm doubler; full rule 2026-11-30); Design: 1 mm spacer under the circlip; Owner (2026-12-01): 1 mm between the front hub's two bearings (inner rings)"
   },
   "pivot_shaft": {
    "value": {
@@ -504,7 +505,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 1.015,
+   "value": 1.04,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -515,8 +516,7 @@
     "dk": 13.0,
     "k": 5.5,
     "s": 4.0,
-    "kingpin_l": 12.0,
-    "bogie_l": 40.0,
+    "kingpin_l": 20.0,
     "nut_m": 5.2,
     "nut_thin_m": 3.2,
     "nut_s": 10.0,
@@ -525,17 +525,17 @@
      1.6
     ]
    },
-   "source": "Supplier-published: ISO 7379 shoulder bolt d 8 (shoulder f9, thread M6 x 11, head 13 x 5.5, 4 mm socket), ISO 4032 M6 nut 10 AF x 5.2, ISO 7089 6 washer 12 x 1.6; Owner (CP-E5): shoulder bolts for the kingpins (8 x 12) and the bogie pivots (8 x 40, A2 by the magnet)"
+   "source": "Supplier-published: ISO 7379 shoulder bolt d 8 (shoulder f9, thread M6 x 11, head 13 x 5.5, 4 mm socket), ISO 4032 M6 nut 10 AF x 5.2, ISO 7089 6 washer 12 x 1.6; Owner (CP-E5): shoulder bolts for the kingpins (8 x 20 since CP-P1f)"
   },
   "inner_stack": {
    "value": {
-    "spacer_od": 10.0,
-    "flange_side": 0.9,
-    "pair_shim": 0.2,
+    "spacer_od": 12.0,
+    "bottom": 2.0,
+    "pair": 3.0,
     "knee_spacer": 0.8,
     "kingpin_top": 1.0
    },
-   "source": "Design (CP-E5): inner-ring spacers (8.1 bore, 10 OD: they touch only the inner rings) set every running gap; the shims between each bearing pair and under the kingpin head are chosen on assembly (DIN 988 8 x 14 shims), see E6_FITS.md"
+   "source": "Design (CP-E5, CP-P1f): kingpin inner-ring spacers (8.1 bore, 12 OD: the inner rings only) set every running gap; the shim under the kingpin head is chosen on assembly (DIN 988 8 x 14 shims), see E6_FITS.md"
   },
   "as5600": {
    "value": {
@@ -613,7 +613,7 @@
    [
     "hollow pivot shaft (25 x 2, the cables inside)",
     75.0,
-    142.5
+    143.5
    ],
    [
     "6 mm spacer, block to rear bearings",
@@ -661,14 +661,19 @@
     139.0
    ],
    [
+    "1 mm spacer between the front bearings",
+    130.0,
+    131.0
+   ],
+   [
     "two 61905 bearings, front hub",
     121.0,
-    139.0
+    140.0
    ],
    [
     "1 mm spacer and circlip",
-    139.0,
-    141.2
+    140.0,
+    142.2
    ],
    [
     "actuator / damper band",
@@ -771,6 +776,16 @@
      48.0
     ]
    ]
+  },
+  "kingpin": {
+   "seat_z": 156.5,
+   "spacing": 10.0,
+   "face_z": 146.0,
+   "spacer_d": 12.0,
+   "d": 8.0,
+   "thread": 6.0,
+   "head_z": 155.0,
+   "servo_plate_z": 184.0
   },
   "bogie_bolt": {
    "flange_y": 139.0,
@@ -12657,38 +12672,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        66.2,
+        59.9,
         163.0,
-        146.3
+        163.2
        ],
        [
-        66.2,
+        59.9,
         100.0,
-        146.3
+        163.2
        ]
       ],
       "front_arm": [
        [
-        79.6,
+        67.4,
         163.0,
-        174.4
+        187.7
        ],
        [
-        79.6,
+        67.4,
         100.0,
-        174.4
+        187.7
        ]
       ],
       "bogie": [
        [
-        70.0,
+        52.4,
         163.0,
-        145.9
+        149.8
        ],
        [
-        70.0,
+        52.4,
         100.0,
-        145.9
+        149.8
        ]
       ]
      }
@@ -12703,38 +12718,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        78.3,
+        82.9,
         163.0,
-        156.9
+        141.7
        ],
        [
-        78.3,
+        82.9,
         100.0,
-        156.9
+        141.7
        ]
       ],
       "front_arm": [
        [
-        86.8,
+        96.8,
         163.0,
-        188.7
+        176.3
        ],
        [
-        86.8,
+        96.8,
         100.0,
-        188.7
+        176.3
        ]
       ],
       "bogie": [
        [
-        65.2,
+        81.0,
         163.0,
-        142.9
+        143.9
        ],
        [
-        65.2,
+        81.0,
         100.0,
-        142.9
+        143.9
        ]
       ]
      }
@@ -12887,38 +12902,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        70.0,
+        28.0,
         163.0,
-        145.9
+        186.0
        ],
        [
-        70.0,
+        28.0,
         100.0,
-        145.9
+        186.0
        ]
       ],
       "front_arm": [
        [
-        70.0,
+        28.0,
         163.0,
-        145.9
+        186.0
        ],
        [
-        70.0,
+        28.0,
         100.0,
-        145.9
+        186.0
        ]
       ],
       "bogie": [
        [
-        70.0,
+        28.0,
         163.0,
-        145.9
+        186.0
        ],
        [
-        70.0,
+        28.0,
         100.0,
-        145.9
+        186.0
        ]
       ]
      }
@@ -12933,38 +12948,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        159.1,
+        184.3,
         163.0,
-        132.0
+        150.7
        ],
        [
-        159.1,
+        184.3,
         100.0,
-        132.0
+        150.7
        ]
       ],
       "front_arm": [
        [
-        159.1,
+        184.3,
         163.0,
-        132.0
+        150.7
        ],
        [
-        159.1,
+        184.3,
         100.0,
-        132.0
+        150.7
        ]
       ],
       "bogie": [
        [
-        161.2,
+        178.4,
         163.0,
-        146.2
+        172.4
        ],
        [
-        161.2,
+        178.4,
         100.0,
-        146.2
+        172.4
        ]
       ]
      }
@@ -12979,38 +12994,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        82.2,
+        87.8,
         163.0,
-        201.2
+        200.9
        ],
        [
-        82.2,
+        87.8,
         100.0,
-        201.2
+        200.9
        ]
       ],
       "front_arm": [
        [
-        82.2,
+        87.8,
         163.0,
-        201.2
+        200.9
        ],
        [
-        82.2,
+        87.8,
         100.0,
-        201.2
+        200.9
        ]
       ],
       "bogie": [
        [
-        56.8,
+        61.6,
         163.0,
-        169.3
+        172.4
        ],
        [
-        56.8,
+        61.6,
         100.0,
-        169.3
+        172.4
        ]
       ]
      }
@@ -13025,38 +13040,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        115.8,
+        112.7,
         163.0,
-        187.1
+        199.3
        ],
        [
-        115.8,
+        112.7,
         100.0,
-        187.1
+        199.3
        ]
       ],
       "front_arm": [
        [
-        115.8,
+        112.7,
         163.0,
-        187.1
+        199.3
        ],
        [
-        115.8,
+        112.7,
         100.0,
-        187.1
+        199.3
        ]
       ],
       "bogie": [
        [
-        83.1,
+        71.3,
         163.0,
-        165.7
+        170.2
        ],
        [
-        83.1,
+        71.3,
         100.0,
-        165.7
+        170.2
        ]
       ]
      }
@@ -13071,38 +13086,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        140.6,
+        91.6,
         163.0,
-        171.9
+        145.3
        ],
        [
-        140.6,
+        91.6,
         100.0,
-        171.9
+        145.3
        ]
       ],
       "front_arm": [
        [
-        119.6,
+        64.1,
         163.0,
-        117.5
+        112.8
        ],
        [
-        119.6,
+        64.1,
         100.0,
-        117.5
+        112.8
        ]
       ],
       "bogie": [
        [
-        97.2,
+        61.6,
         163.0,
-        129.6
+        172.4
        ],
        [
-        97.2,
+        61.6,
         100.0,
-        129.6
+        172.4
        ]
       ]
      }
@@ -13209,38 +13224,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        52.6,
+        65.5,
         163.0,
-        194.6
+        198.9
        ],
        [
-        52.6,
+        65.5,
         100.0,
-        194.6
+        198.9
        ]
       ],
       "front_arm": [
        [
-        48.0,
+        61.6,
         163.0,
-        173.6
+        172.4
        ],
        [
-        48.0,
+        61.6,
         100.0,
-        173.6
+        172.4
        ]
       ],
       "bogie": [
        [
-        48.0,
+        61.6,
         163.0,
-        173.6
+        172.4
        ],
        [
-        48.0,
+        61.6,
         100.0,
-        173.6
+        172.4
        ]
       ]
      }
@@ -13393,38 +13408,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        119.8,
+        137.5,
         163.0,
-        151.8
+        203.8
        ],
        [
-        119.8,
+        137.5,
         100.0,
-        151.8
+        203.8
        ]
       ],
       "front_arm": [
        [
-        127.3,
+        124.4,
         163.0,
-        199.3
+        254.2
        ],
        [
-        127.3,
+        124.4,
         100.0,
-        199.3
+        254.2
        ]
       ],
       "bogie": [
        [
-        168.7,
+        212.0,
         163.0,
-        170.2
+        204.0
        ],
        [
-        168.7,
+        212.0,
         100.0,
-        170.2
+        204.0
        ]
       ]
      }
@@ -13899,38 +13914,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        73.3,
+        67.8,
         163.0,
-        163.0
+        161.7
        ],
        [
-        73.3,
+        67.8,
         100.0,
-        163.0
+        161.7
        ]
       ],
       "front_arm": [
        [
-        73.3,
+        67.8,
         163.0,
-        163.0
+        161.7
        ],
        [
-        73.3,
+        67.8,
         100.0,
-        163.0
+        161.7
        ]
       ],
       "bogie": [
        [
-        70.0,
+        65.2,
         163.0,
-        145.9
+        142.9
        ],
        [
-        70.0,
+        65.2,
         100.0,
-        145.9
+        142.9
        ]
       ]
      }
@@ -13945,38 +13960,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        79.6,
+        145.1,
         163.0,
-        174.4
+        156.3
        ],
        [
-        79.6,
+        145.1,
         100.0,
-        174.4
+        156.3
        ]
       ],
       "front_arm": [
        [
-        79.6,
+        145.1,
         163.0,
-        174.4
+        156.3
        ],
        [
-        79.6,
+        145.1,
         100.0,
-        174.4
+        156.3
        ]
       ],
       "bogie": [
        [
-        70.0,
+        134.1,
         163.0,
-        145.9
+        168.6
        ],
        [
-        70.0,
+        134.1,
         100.0,
-        145.9
+        168.6
        ]
       ]
      }
@@ -13991,38 +14006,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        94.3,
+        108.9,
         163.0,
-        154.8
+        208.6
        ],
        [
-        94.3,
+        108.9,
         100.0,
-        154.8
+        208.6
        ]
       ],
       "front_arm": [
        [
-        94.3,
+        108.9,
         163.0,
-        154.8
+        208.6
        ],
        [
-        94.3,
+        108.9,
         100.0,
-        154.8
+        208.6
        ]
       ],
       "bogie": [
        [
-        97.2,
+        61.6,
         163.0,
-        129.6
+        172.4
        ],
        [
-        97.2,
+        61.6,
         100.0,
-        129.6
+        172.4
        ]
       ]
      }
@@ -14037,38 +14052,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        119.2,
+        95.7,
         163.0,
-        148.4
+        154.5
        ],
        [
-        119.2,
+        95.7,
         100.0,
-        148.4
+        154.5
        ]
       ],
       "front_arm": [
        [
-        90.6,
+        71.4,
         163.0,
-        104.6
+        119.6
        ],
        [
-        90.6,
+        71.4,
         100.0,
-        104.6
+        119.6
        ]
       ],
       "bogie": [
        [
-        70.0,
+        71.3,
         163.0,
-        145.9
+        170.2
        ],
        [
-        70.0,
+        71.3,
         100.0,
-        145.9
+        170.2
        ]
       ]
      }
@@ -14083,38 +14098,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        103.2,
+        76.2,
         163.0,
-        155.0
+        161.6
        ],
        [
-        103.2,
+        76.2,
         100.0,
-        155.0
+        161.6
        ]
       ],
       "front_arm": [
        [
-        78.5,
+        56.4,
         163.0,
-        117.1
+        133.9
        ],
        [
-        78.5,
+        56.4,
         100.0,
-        117.1
+        133.9
        ]
       ],
       "bogie": [
        [
-        70.0,
+        61.6,
         163.0,
-        145.9
+        172.4
        ],
        [
-        70.0,
+        61.6,
         100.0,
-        145.9
+        172.4
        ]
       ]
      }
@@ -14129,38 +14144,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        93.1,
+        68.8,
         163.0,
-        163.4
+        176.8
        ],
        [
-        93.1,
+        68.8,
         100.0,
-        163.4
+        176.8
        ]
       ],
       "front_arm": [
        [
-        72.7,
+        55.7,
         163.0,
-        128.8
+        150.7
        ],
        [
-        72.7,
+        55.7,
         100.0,
-        128.8
+        150.7
        ]
       ],
       "bogie": [
        [
-        70.0,
+        61.6,
         163.0,
-        145.9
+        172.4
        ],
        [
-        70.0,
+        61.6,
         100.0,
-        145.9
+        172.4
        ]
       ]
      }
@@ -14221,38 +14236,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        65.4,
+        69.9,
         163.0,
-        217.6
+        220.9
        ],
        [
-        65.4,
+        69.9,
         100.0,
-        217.6
+        220.9
        ]
       ],
       "front_arm": [
        [
-        68.9,
+        74.4,
         163.0,
-        189.5
+        190.7
        ],
        [
-        68.9,
+        74.4,
         100.0,
-        189.5
+        190.7
        ]
       ],
       "bogie": [
        [
-        56.8,
+        61.6,
         163.0,
-        169.3
+        172.4
        ],
        [
-        56.8,
+        61.6,
         100.0,
-        169.3
+        172.4
        ]
       ]
      }
@@ -14635,38 +14650,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        82.5,
+        102.1,
         163.0,
-        177.7
+        171.1
        ],
        [
-        82.5,
+        102.1,
         100.0,
-        177.7
+        171.1
        ]
       ],
       "front_arm": [
        [
-        83.1,
+        103.7,
         163.0,
-        209.6
+        210.7
        ],
        [
-        83.1,
+        103.7,
         100.0,
-        209.6
+        210.7
        ]
       ],
       "bogie": [
        [
-        45.9,
+        56.8,
         163.0,
-        151.8
+        169.3
        ],
        [
-        45.9,
+        56.8,
         100.0,
-        151.8
+        169.3
        ]
       ]
      }
@@ -14865,38 +14880,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        47.6,
+        52.7,
         163.0,
-        215.0
+        176.7
        ],
        [
-        47.6,
+        52.7,
         100.0,
-        215.0
+        176.7
        ]
       ],
       "front_arm": [
        [
-        47.6,
+        52.7,
         163.0,
-        215.0
+        176.7
        ],
        [
-        47.6,
+        52.7,
         100.0,
-        215.0
+        176.7
        ]
       ],
       "bogie": [
        [
-        28.0,
+        45.9,
         163.0,
-        186.0
+        151.8
        ],
        [
-        28.0,
+        45.9,
         100.0,
-        186.0
+        151.8
        ]
       ]
      }
@@ -14911,38 +14926,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        79.6,
+        67.4,
         163.0,
-        174.4
+        187.7
        ],
        [
-        79.6,
+        67.4,
         100.0,
-        174.4
+        187.7
        ]
       ],
       "front_arm": [
        [
-        79.6,
+        67.4,
         163.0,
-        174.4
+        187.7
        ],
        [
-        79.6,
+        67.4,
         100.0,
-        174.4
+        187.7
        ]
       ],
       "bogie": [
        [
-        70.0,
+        52.4,
         163.0,
-        145.9
+        149.8
        ],
        [
-        70.0,
+        52.4,
         100.0,
-        145.9
+        149.8
        ]
       ]
      }
@@ -14957,38 +14972,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        92.1,
+        131.3,
         163.0,
-        186.5
+        170.1
        ],
        [
-        92.1,
+        131.3,
         100.0,
-        186.5
+        170.1
        ]
       ],
       "front_arm": [
        [
-        92.1,
+        131.3,
         163.0,
-        186.5
+        170.1
        ],
        [
-        92.1,
+        131.3,
         100.0,
-        186.5
+        170.1
        ]
       ],
       "bogie": [
        [
-        70.0,
+        105.9,
         163.0,
-        145.9
+        168.6
        ],
        [
-        70.0,
+        105.9,
         100.0,
-        145.9
+        168.6
        ]
       ]
      }
@@ -15141,38 +15156,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        83.8,
+        29.3,
         163.0,
-        178.0
+        198.0
        ],
        [
-        83.8,
+        29.3,
         100.0,
-        178.0
+        198.0
        ]
       ],
       "front_arm": [
        [
-        70.0,
+        28.0,
         163.0,
-        145.9
+        186.0
        ],
        [
-        70.0,
+        28.0,
         100.0,
-        145.9
+        186.0
        ]
       ],
       "bogie": [
        [
-        70.0,
+        28.0,
         163.0,
-        145.9
+        186.0
        ],
        [
-        70.0,
+        28.0,
         100.0,
-        145.9
+        186.0
        ]
       ]
      }
@@ -15187,38 +15202,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        142.5,
+        186.6,
         163.0,
-        221.7
+        228.2
        ],
        [
-        142.5,
+        186.6,
         100.0,
-        221.7
+        228.2
        ]
       ],
       "front_arm": [
        [
-        141.3,
+        184.3,
         163.0,
-        162.4
+        150.7
        ],
        [
-        141.3,
+        184.3,
         100.0,
-        162.4
+        150.7
        ]
       ],
       "bogie": [
        [
-        134.1,
+        178.4,
         163.0,
-        168.6
+        172.4
        ],
        [
-        134.1,
+        178.4,
         100.0,
-        168.6
+        172.4
        ]
       ]
      }
@@ -15233,38 +15248,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        72.8,
+        78.1,
         163.0,
-        233.6
+        235.6
        ],
        [
-        72.8,
+        78.1,
         100.0,
-        233.6
+        235.6
        ]
       ],
       "front_arm": [
        [
-        82.2,
+        87.8,
         163.0,
-        201.2
+        200.9
        ],
        [
-        82.2,
+        87.8,
         100.0,
-        201.2
+        200.9
        ]
       ],
       "bogie": [
        [
-        56.8,
+        61.6,
         163.0,
-        169.3
+        172.4
        ],
        [
-        56.8,
+        61.6,
         100.0,
-        169.3
+        172.4
        ]
       ]
      }
@@ -15555,38 +15570,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        26.4,
+        26.7,
         163.0,
-        233.0
+        234.3
        ],
        [
-        26.4,
+        26.7,
         100.0,
-        233.0
+        234.3
        ]
       ],
       "front_arm": [
        [
-        10.4,
+        10.2,
         163.0,
-        240.0
+        241.4
        ],
        [
-        10.4,
+        10.2,
         100.0,
-        240.0
+        241.4
        ]
       ],
       "bogie": [
        [
-        -24.3,
+        -25.2,
         163.0,
-        160.0
+        161.0
        ],
        [
-        -24.3,
+        -25.2,
         100.0,
-        160.0
+        161.0
        ]
       ]
      }
@@ -15923,38 +15938,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        92.1,
+        85.2,
         163.0,
-        186.5
+        203.1
        ],
        [
-        92.1,
+        85.2,
         100.0,
-        186.5
+        203.1
        ]
       ],
       "front_arm": [
        [
-        92.1,
+        85.2,
         163.0,
-        186.5
+        203.1
        ],
        [
-        92.1,
+        85.2,
         100.0,
-        186.5
+        203.1
        ]
       ],
       "bogie": [
        [
-        70.0,
+        52.4,
         163.0,
-        145.9
+        149.8
        ],
        [
-        70.0,
+        52.4,
         100.0,
-        145.9
+        149.8
        ]
       ]
      }
@@ -16153,38 +16168,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        80.0,
+        14.5,
         163.0,
-        195.0
+        217.3
        ],
        [
-        80.0,
+        14.5,
         100.0,
-        195.0
+        217.3
        ]
       ],
       "front_arm": [
        [
-        73.3,
+        22.2,
         163.0,
-        163.0
+        209.6
        ],
        [
-        73.3,
+        22.2,
         100.0,
-        163.0
+        209.6
        ]
       ],
       "bogie": [
        [
-        70.0,
+        6.0,
         163.0,
-        145.9
+        172.3
        ],
        [
-        70.0,
+        6.0,
         100.0,
-        145.9
+        172.3
        ]
       ]
      }
@@ -16199,38 +16214,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        150.9,
+        78.1,
         163.0,
-        205.8
+        235.6
        ],
        [
-        150.9,
+        78.1,
         100.0,
-        205.8
+        235.6
        ]
       ],
       "front_arm": [
        [
-        142.6,
+        87.8,
         163.0,
-        144.5
+        200.9
        ],
        [
-        142.6,
+        87.8,
         100.0,
-        144.5
+        200.9
        ]
       ],
       "bogie": [
        [
-        138.8,
+        61.6,
         163.0,
-        157.6
+        172.4
        ],
        [
-        138.8,
+        61.6,
         100.0,
-        157.6
+        172.4
        ]
       ]
      }
@@ -16245,38 +16260,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        102.5,
+        94.4,
         163.0,
-        195.9
+        251.0
        ],
        [
-        102.5,
+        94.4,
         100.0,
-        195.9
+        251.0
        ]
       ],
       "front_arm": [
        [
-        94.3,
+        108.9,
         163.0,
-        154.8
+        208.6
        ],
        [
-        94.3,
+        108.9,
         100.0,
-        154.8
+        208.6
        ]
       ],
       "bogie": [
        [
-        97.2,
+        61.6,
         163.0,
-        129.6
+        172.4
        ],
        [
-        97.2,
+        61.6,
         100.0,
-        129.6
+        172.4
        ]
       ]
      }
@@ -17119,38 +17134,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        -15.0,
+        142.5,
         163.0,
-        203.1
+        221.7
        ],
        [
-        -15.0,
+        142.5,
         100.0,
-        203.1
+        221.7
        ]
       ],
       "front_arm": [
        [
-        -10.5,
+        141.3,
         163.0,
-        208.4
+        162.4
        ],
        [
-        -10.5,
+        141.3,
         100.0,
-        208.4
+        162.4
        ]
       ],
       "bogie": [
        [
-        -24.3,
+        134.1,
         163.0,
-        160.0
+        168.6
        ],
        [
-        -24.3,
+        134.1,
         100.0,
-        160.0
+        168.6
        ]
       ]
      }
@@ -17165,38 +17180,38 @@
      "rest_pts_mm": {
       "rocker": [
        [
-        81.1,
+        120.9,
         163.0,
-        208.0
+        223.2
        ],
        [
-        81.1,
+        120.9,
         100.0,
-        208.0
+        223.2
        ]
       ],
       "front_arm": [
        [
-        79.6,
+        122.0,
         163.0,
-        174.4
+        172.4
        ],
        [
-        79.6,
+        122.0,
         100.0,
-        174.4
+        172.4
        ]
       ],
       "bogie": [
        [
-        70.0,
+        105.9,
         163.0,
-        145.9
+        168.6
        ],
        [
-        70.0,
+        105.9,
         100.0,
-        145.9
+        168.6
        ]
       ]
      }
@@ -41887,11 +41902,11 @@
   }
  },
  "steer_sweep_min_gap_mm": {
-  "R": 8.0,
-  "F": 8.0
+  "R": 9.0,
+  "F": 9.0
  },
  "static_gaps_mm": {
-  "thrust_washer_knuckle_to_head_doubler": 2.0,
+  "thrust_washer_knuckle_to_head_doubler": 3.0,
   "wall_to_rear_hub": 2.0,
   "rear_hub_to_front_hub": 1.0,
   "kingpin_nut_to_tyre": 5.23,
@@ -41959,155 +41974,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 98.3,
+   "force_max_n": 101.1,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 2.03,
-   "per_side_weight_n": 54.1,
+   "margin": 1.98,
+   "per_side_weight_n": 55.6,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     59.3
+     60.9
     ],
     [
      -19.8,
      164.6,
      26.3,
-     59.9
+     61.6
     ],
     [
      -17.8,
      162.4,
      23.8,
-     60.6
+     62.2
     ],
     [
      -15.8,
      160.1,
      21.2,
-     61.2
+     62.9
     ],
     [
      -13.8,
      157.9,
      18.6,
-     62.0
+     63.7
     ],
     [
      -11.8,
      155.6,
      16.0,
-     62.7
+     64.5
     ],
     [
      -9.8,
      153.3,
      13.4,
-     63.6
+     65.3
     ],
     [
      -7.8,
      151.1,
      10.7,
-     64.5
+     66.3
     ],
     [
      -5.8,
      148.8,
      8.0,
-     65.4
+     67.2
     ],
     [
      -3.8,
      146.6,
      5.3,
-     66.5
+     68.3
     ],
     [
      -1.8,
      144.3,
      2.5,
-     67.6
+     69.5
     ],
     [
      0.2,
      142.1,
      -0.3,
-     68.8
+     70.7
     ],
     [
      2.2,
      139.9,
      -3.1,
-     70.1
+     72.1
     ],
     [
      4.2,
      137.8,
      -5.9,
-     71.6
+     73.6
     ],
     [
      6.2,
      135.7,
      -8.8,
-     73.2
+     75.2
     ],
     [
      8.2,
      133.6,
      -11.6,
-     75.0
+     77.1
     ],
     [
      10.2,
      131.5,
      -14.5,
-     77.0
+     79.1
     ],
     [
      12.2,
      129.5,
      -17.4,
-     79.2
+     81.4
     ],
     [
      14.2,
      127.5,
      -20.4,
-     81.6
+     83.9
     ],
     [
      16.2,
      125.6,
      -23.3,
-     84.4
+     86.7
     ],
     [
      18.2,
      123.7,
      -26.3,
-     87.5
+     89.9
     ],
     [
      20.2,
      121.9,
      -29.2,
-     91.1
+     93.6
     ],
     [
      22.2,
      120.2,
      -32.2,
-     95.1
+     97.8
     ],
     [
      23.6,
      119.0,
      -34.3,
-     98.3
+     101.1
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -42440,7 +42455,7 @@
     ],
     "head_p": [
      0.0,
-     140.0,
+     141.0,
      195.0
     ],
     "axis": [
@@ -43414,7 +43429,7 @@
     ],
     "head_p": [
      0.0,
-     -141.2,
+     -142.2,
      195.0
     ],
     "axis": [
@@ -45628,21 +45643,22 @@
     "joint": "J08",
     "group": "rocker",
     "what": "head doubler R (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 20",
+    "stack_mm": 15.0,
     "end": "standoff",
-    "engagement_mm": 4.14,
+    "engagement_mm": 5.0,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_R",
      "head_R",
+     "head_pad_R",
      "standoffs_R"
     ],
     "head_p": [
      -258.0,
      234.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -45658,21 +45674,22 @@
     "joint": "J08",
     "group": "rocker",
     "what": "head doubler R (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 20",
+    "stack_mm": 15.0,
     "end": "standoff",
-    "engagement_mm": 4.14,
+    "engagement_mm": 5.0,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_R",
      "head_R",
+     "head_pad_R",
      "standoffs_R"
     ],
     "head_p": [
      -258.0,
      266.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -45688,21 +45705,22 @@
     "joint": "J08",
     "group": "rocker",
     "what": "head doubler R (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 20",
+    "stack_mm": 15.0,
     "end": "standoff",
-    "engagement_mm": 4.14,
+    "engagement_mm": 5.0,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_R",
      "head_R",
+     "head_pad_R",
      "standoffs_R"
     ],
     "head_p": [
      -222.0,
      234.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -45718,21 +45736,22 @@
     "joint": "J08",
     "group": "rocker",
     "what": "head doubler R (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 20",
+    "stack_mm": 15.0,
     "end": "standoff",
-    "engagement_mm": 4.14,
+    "engagement_mm": 5.0,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_R",
      "head_R",
+     "head_pad_R",
      "standoffs_R"
     ],
     "head_p": [
      -222.0,
      266.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -45761,7 +45780,7 @@
     "head_p": [
      -258.0,
      234.0,
-     181.0
+     188.0
     ],
     "axis": [
      0,
@@ -45790,7 +45809,7 @@
     "head_p": [
      -254.4,
      245.0,
-     183.5
+     190.5
     ],
     "axis": [
      0,
@@ -45819,7 +45838,7 @@
     "head_p": [
      -258.0,
      266.0,
-     181.0
+     188.0
     ],
     "axis": [
      0,
@@ -45848,7 +45867,7 @@
     "head_p": [
      -254.4,
      255.0,
-     183.5
+     190.5
     ],
     "axis": [
      0,
@@ -45877,7 +45896,7 @@
     "head_p": [
      -222.0,
      234.0,
-     181.0
+     188.0
     ],
     "axis": [
      0,
@@ -45906,7 +45925,7 @@
     "head_p": [
      -204.9,
      245.0,
-     183.5
+     190.5
     ],
     "axis": [
      0,
@@ -45935,7 +45954,7 @@
     "head_p": [
      -222.0,
      266.0,
-     181.0
+     188.0
     ],
     "axis": [
      0,
@@ -45964,7 +45983,7 @@
     "head_p": [
      -204.9,
      255.0,
-     183.5
+     190.5
     ],
     "axis": [
      0,
@@ -45980,20 +45999,21 @@
     "joint": "J08",
     "group": "bogie",
     "what": "head doubler M (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 25",
+    "stack_mm": 15.0,
     "end": "nyloc",
     "engagement_mm": null,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_M",
-     "head_M"
+     "head_M",
+     "head_pad_M"
     ],
     "head_p": [
      -28.0,
      234.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -46009,20 +46029,21 @@
     "joint": "J08",
     "group": "bogie",
     "what": "head doubler M (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 25",
+    "stack_mm": 15.0,
     "end": "nyloc",
     "engagement_mm": null,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_M",
-     "head_M"
+     "head_M",
+     "head_pad_M"
     ],
     "head_p": [
      -28.0,
      266.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -46038,20 +46059,21 @@
     "joint": "J08",
     "group": "bogie",
     "what": "head doubler M (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 25",
+    "stack_mm": 15.0,
     "end": "nyloc",
     "engagement_mm": null,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_M",
-     "head_M"
+     "head_M",
+     "head_pad_M"
     ],
     "head_p": [
      8.0,
      234.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -46067,20 +46089,21 @@
     "joint": "J08",
     "group": "bogie",
     "what": "head doubler M (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 25",
+    "stack_mm": 15.0,
     "end": "nyloc",
     "engagement_mm": null,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_M",
-     "head_M"
+     "head_M",
+     "head_pad_M"
     ],
     "head_p": [
      8.0,
      266.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -46095,9 +46118,9 @@
    {
     "joint": "J09",
     "group": "bogie",
-    "what": "middle corner lock bolt (2 mm spacer)",
-    "item": "ISO 4762 M3 x 25",
-    "stack_mm": 16.0,
+    "what": "middle corner lock bolt (3 mm spacer)",
+    "item": "ISO 4762 M3 x 30",
+    "stack_mm": 24.0,
     "end": "nyloc",
     "engagement_mm": null,
     "ok": true,
@@ -46105,10 +46128,11 @@
     "own": [
      "knuckle_M",
      "head_doubler_M",
-     "head_M"
+     "head_M",
+     "head_pad_M"
     ],
     "head_p": [
-     -23.5,
+     -27.0,
      250.0,
      140.0
     ],
@@ -46125,9 +46149,9 @@
    {
     "joint": "J09",
     "group": "bogie",
-    "what": "middle corner lock bolt (2 mm spacer)",
-    "item": "ISO 4762 M3 x 25",
-    "stack_mm": 16.0,
+    "what": "middle corner lock bolt (3 mm spacer)",
+    "item": "ISO 4762 M3 x 30",
+    "stack_mm": 24.0,
     "end": "nyloc",
     "engagement_mm": null,
     "ok": true,
@@ -46135,10 +46159,11 @@
     "own": [
      "knuckle_M",
      "head_doubler_M",
-     "head_M"
+     "head_M",
+     "head_pad_M"
     ],
     "head_p": [
-     3.5,
+     7.0,
      250.0,
      140.0
     ],
@@ -46156,21 +46181,22 @@
     "joint": "J08",
     "group": "bogie",
     "what": "head doubler F (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 20",
+    "stack_mm": 15.0,
     "end": "standoff",
-    "engagement_mm": 4.14,
+    "engagement_mm": 5.0,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_F",
      "head_F",
+     "head_pad_F",
      "standoffs_F"
     ],
     "head_p": [
      232.0,
      234.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -46186,21 +46212,22 @@
     "joint": "J08",
     "group": "bogie",
     "what": "head doubler F (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 20",
+    "stack_mm": 15.0,
     "end": "standoff",
-    "engagement_mm": 4.14,
+    "engagement_mm": 5.0,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_F",
      "head_F",
+     "head_pad_F",
      "standoffs_F"
     ],
     "head_p": [
      232.0,
      266.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -46216,21 +46243,22 @@
     "joint": "J08",
     "group": "bogie",
     "what": "head doubler F (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 20",
+    "stack_mm": 15.0,
     "end": "standoff",
-    "engagement_mm": 4.14,
+    "engagement_mm": 5.0,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_F",
      "head_F",
+     "head_pad_F",
      "standoffs_F"
     ],
     "head_p": [
      268.0,
      234.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -46246,21 +46274,22 @@
     "joint": "J08",
     "group": "bogie",
     "what": "head doubler F (countersunk from below)",
-    "item": "ISO 10642 M3 x 14",
-    "stack_mm": 8.0,
+    "item": "ISO 10642 M3 x 20",
+    "stack_mm": 15.0,
     "end": "standoff",
-    "engagement_mm": 4.14,
+    "engagement_mm": 5.0,
     "ok": true,
     "a2": false,
     "own": [
      "head_doubler_F",
      "head_F",
+     "head_pad_F",
      "standoffs_F"
     ],
     "head_p": [
      268.0,
      266.0,
-     148.0
+     149.0
     ],
     "axis": [
      0,
@@ -46289,7 +46318,7 @@
     "head_p": [
      232.0,
      234.0,
-     181.0
+     188.0
     ],
     "axis": [
      0,
@@ -46318,7 +46347,7 @@
     "head_p": [
      214.9,
      245.0,
-     183.5
+     190.5
     ],
     "axis": [
      0,
@@ -46347,7 +46376,7 @@
     "head_p": [
      232.0,
      266.0,
-     181.0
+     188.0
     ],
     "axis": [
      0,
@@ -46376,7 +46405,7 @@
     "head_p": [
      214.9,
      255.0,
-     183.5
+     190.5
     ],
     "axis": [
      0,
@@ -46405,7 +46434,7 @@
     "head_p": [
      268.0,
      234.0,
-     181.0
+     188.0
     ],
     "axis": [
      0,
@@ -46434,7 +46463,7 @@
     "head_p": [
      264.4,
      245.0,
-     183.5
+     190.5
     ],
     "axis": [
      0,
@@ -46463,7 +46492,7 @@
     "head_p": [
      268.0,
      266.0,
-     181.0
+     188.0
     ],
     "axis": [
      0,
@@ -46492,7 +46521,7 @@
     "head_p": [
      264.4,
      255.0,
-     183.5
+     190.5
     ],
     "axis": [
      0,
@@ -46796,7 +46825,7 @@
     "joint": "J09",
     "group": "kn_R",
     "what": "kingpin R shoulder bolt (drawn as kingpin)",
-    "item": "ISO 7379 8 x 12",
+    "item": "ISO 7379 8 x 20",
     "a2": false,
     "own": [
      "kingpin_R",
@@ -46825,7 +46854,7 @@
     "joint": "J09",
     "group": "bogie",
     "what": "kingpin M shoulder bolt (drawn as kingpin)",
-    "item": "ISO 7379 8 x 12",
+    "item": "ISO 7379 8 x 20",
     "a2": false,
     "own": [
      "kingpin_M",
@@ -46854,7 +46883,7 @@
     "joint": "J09",
     "group": "kn_F",
     "what": "kingpin F shoulder bolt (drawn as kingpin)",
-    "item": "ISO 7379 8 x 12",
+    "item": "ISO 7379 8 x 20",
     "a2": false,
     "own": [
      "kingpin_F",
@@ -48777,8 +48806,8 @@
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 1.015,
-  "rate_linear_ns_m": 3314.0,
+  "rate_nms_rad": 1.04,
+  "rate_linear_ns_m": 3396.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -48791,7 +48820,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 10764.7,
+  "cad_g": 11071.3,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -48801,12 +48830,12 @@
    "bearing_bogie_b": 74.0,
    "bearing_front_a": 90.0,
    "bearing_front_b": 90.0,
-   "bearing_head_a": 24.0,
-   "bearing_head_b": 24.0,
+   "bearing_head_a": 72.0,
+   "bearing_head_b": 72.0,
    "bearing_rocker_a": 90.0,
    "bearing_rocker_b": 90.0,
    "bec": 30.0,
-   "bogie": 300.6,
+   "bogie": 299.2,
    "bogie_bolt": 158.7,
    "bogie_nut": 37.5,
    "bogie_ring_in": 82.6,
@@ -48840,8 +48869,8 @@
    "fast_body_J26": 15.7,
    "fast_bogie_J05": 5.6,
    "fast_bogie_J07": 33.8,
-   "fast_bogie_J08": 18.9,
-   "fast_bogie_J09": 10.0,
+   "fast_bogie_J08": 23.8,
+   "fast_bogie_J09": 10.7,
    "fast_bogie_J10": 7.4,
    "fast_bogie_J13": 22.5,
    "fast_bogie_J15": 0.3,
@@ -48860,7 +48889,7 @@
    "fast_kn_R_J10": 7.4,
    "fast_rocker_J03": 4.3,
    "fast_rocker_J06": 16.9,
-   "fast_rocker_J08": 5.7,
+   "fast_rocker_J08": 7.4,
    "fast_rocker_J13": 22.5,
    "fast_rocker_J14": 1.3,
    "fast_rocker_J16": 59.3,
@@ -48873,12 +48902,13 @@
    "front_sw_a": 21.8,
    "front_sw_b": 20.0,
    "hatch_posts": 4.0,
-   "head": 753.4,
-   "head_doubler": 258.4,
+   "head": 738.8,
+   "head_doubler": 241.0,
+   "head_pad": 200.6,
    "horn": 20.0,
    "horn_ball": 8.0,
    "hub": 42.8,
-   "kingpin": 73.7,
+   "kingpin": 92.6,
    "kingpin_nut": 21.6,
    "knee_home_magnet": 0.3,
    "knee_home_sw": 2.0,
@@ -48897,12 +48927,12 @@
    "pin_knee_rear": 29.3,
    "pin_tray": 0.3,
    "pivot_grommet": 2.0,
-   "rocker": 275.9,
+   "rocker": 275.4,
    "rocker_block": 321.5,
    "rocker_doubler": 74.7,
    "rocker_ring": 102.8,
    "rocker_root": 69.2,
-   "rocker_shaft": 52.4,
+   "rocker_shaft": 53.2,
    "rocker_sw_a": 13.8,
    "rocker_sw_b": 13.1,
    "rocker_tsp": 5.4,
@@ -48911,10 +48941,10 @@
    "sensor_cap_diff": 12.0,
    "servo": 220.0,
    "servo_plate": 128.6,
-   "spacer_kingpin": 2.4,
+   "spacer_kingpin": 17.4,
    "spacer_knee_front": 2.6,
    "spacer_knee_rear": 22.0,
-   "spacer_shaft": 15.2,
+   "spacer_shaft": 17.1,
    "standoffs": 20.5,
    "standoffs_brain": 2.6,
    "standoffs_drive": 2.1,
@@ -48931,19 +48961,19 @@
    "wheel": 1020.0
   },
   "com_cad_mm": [
-   4.0,
+   3.9,
    -0.1,
-   155.3
+   155.8
   ],
   "allowances_g": {
    "wiring": 200.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 11024.7,
-  "com_z_with_allowances_mm": 156.0,
-  "com_x_with_allowances_mm": 3.9,
-  "cp_r1_total_g": 11024.2,
-  "cp_r1_com_z_mm": 156.0
+  "total_g": 11331.3,
+  "com_z_with_allowances_mm": 156.5,
+  "com_x_with_allowances_mm": 3.8,
+  "cp_r1_total_g": 11293.9,
+  "cp_r1_com_z_mm": 156.4
  },
  "flats": {
   "rocker_L": {
@@ -48956,8 +48986,8 @@
     310.5,
     128.0
    ],
-   "mass_g": 138.7,
-   "cad_mass_g": 137.9,
+   "mass_g": 138.5,
+   "cad_mass_g": 137.7,
    "flat_vs_cad": 0.006,
    "holes": 21,
    "reamed": [
@@ -48983,8 +49013,8 @@
     310.5,
     128.0
    ],
-   "mass_g": 138.7,
-   "cad_mass_g": 137.9,
+   "mass_g": 138.5,
+   "cad_mass_g": 137.7,
    "flat_vs_cad": 0.006,
    "holes": 21,
    "reamed": [
@@ -49066,8 +49096,8 @@
     336.0,
     86.5
    ],
-   "mass_g": 150.3,
-   "cad_mass_g": 150.3,
+   "mass_g": 149.7,
+   "cad_mass_g": 149.6,
    "flat_vs_cad": 0.0,
    "holes": 29,
    "reamed": [
@@ -49091,8 +49121,8 @@
     336.0,
     86.5
    ],
-   "mass_g": 150.3,
-   "cad_mass_g": 150.3,
+   "mass_g": 149.7,
+   "cad_mass_g": 149.6,
    "flat_vs_cad": 0.0,
    "holes": 29,
    "reamed": [
@@ -49441,6 +49471,36 @@
    "pocket_web_rule_mm": null,
    "ok": true
   },
+  "head_pad": {
+   "material": "6.0 mm aluminium",
+   "qty_per_rover": 6,
+   "instances": [
+    "head_pad_R_L",
+    "head_pad_R_Rt",
+    "head_pad_M_L",
+    "head_pad_M_Rt",
+    "head_pad_F_L",
+    "head_pad_F_Rt"
+   ],
+   "flat_mm": [
+    52.0,
+    48.0
+   ],
+   "mass_g": 33.7,
+   "cad_mass_g": 33.4,
+   "flat_vs_cad": 0.008,
+   "holes": 7,
+   "reamed": [
+    22.0
+   ],
+   "min_hole_to_edge_mm": 6.3,
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
+   "ok": true
+  },
   "head_doubler": {
    "material": "6.0 mm aluminium",
    "qty_per_rover": 6,
@@ -49456,12 +49516,12 @@
     56.0,
     52.0
    ],
-   "mass_g": 43.3,
-   "cad_mass_g": 43.1,
-   "flat_vs_cad": 0.005,
+   "mass_g": 40.4,
+   "cad_mass_g": 40.2,
+   "flat_vs_cad": 0.007,
    "holes": 7,
    "reamed": [
-    16.0
+    22.0
    ],
    "min_hole_to_edge_mm": 8.3,
    "min_hole_to_bend_mm": null,
@@ -49882,15 +49942,15 @@
    ],
    "flat_mm": [
     188.6,
-    177.2
+    175.2
    ],
-   "mass_g": 146.4,
-   "cad_mass_g": 147.8,
-   "flat_vs_cad": -0.01,
+   "mass_g": 144.0,
+   "cad_mass_g": 145.4,
+   "flat_vs_cad": -0.009,
    "holes": 14,
    "reamed": [
     3.0,
-    16.0
+    22.0
    ],
    "min_hole_to_edge_mm": 4.2,
    "min_hole_to_bend_mm": 14.0,
@@ -49908,15 +49968,15 @@
    ],
    "flat_mm": [
     188.6,
-    177.2
+    175.2
    ],
-   "mass_g": 146.4,
-   "cad_mass_g": 147.8,
-   "flat_vs_cad": -0.01,
+   "mass_g": 144.0,
+   "cad_mass_g": 145.4,
+   "flat_vs_cad": -0.009,
    "holes": 14,
    "reamed": [
     3.0,
-    16.0
+    22.0
    ],
    "min_hole_to_edge_mm": 4.2,
    "min_hole_to_bend_mm": 14.0,
@@ -49966,18 +50026,18 @@
    ],
    "flat_mm": [
     137.6,
-    169.2
+    167.2
    ],
-   "mass_g": 113.5,
-   "cad_mass_g": 114.5,
-   "flat_vs_cad": -0.009,
+   "mass_g": 111.1,
+   "cad_mass_g": 112.0,
+   "flat_vs_cad": -0.008,
    "holes": 14,
    "reamed": [
     3.0,
-    16.0
+    22.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.3,
+   "min_hole_to_bend_mm": 11.3,
    "bends": 3,
    "pockets": 1,
    "min_pocket_web_mm": 8.0,
@@ -49993,18 +50053,18 @@
    ],
    "flat_mm": [
     137.6,
-    169.2
+    167.2
    ],
-   "mass_g": 113.5,
-   "cad_mass_g": 114.5,
-   "flat_vs_cad": -0.009,
+   "mass_g": 111.1,
+   "cad_mass_g": 112.0,
+   "flat_vs_cad": -0.008,
    "holes": 14,
    "reamed": [
     3.0,
-    16.0
+    22.0
    ],
    "min_hole_to_edge_mm": 4.2,
-   "min_hole_to_bend_mm": 12.3,
+   "min_hole_to_bend_mm": 11.3,
    "bends": 3,
    "pockets": 1,
    "min_pocket_web_mm": 8.0,

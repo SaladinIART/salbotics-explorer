@@ -37,8 +37,8 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | J05 | FIX-SEAT | bogie, bogie_ring_in, bogie_ring_out, bearing_bogie_a ... | Bogie plate and the two 10 mm rings doweled (2 round) and bolted, then the 32 mm seat bored in the rings down to the plate (the bearings' shoulder); the turned bogie bolt's 10 mm spigot in a 10H7 hole through the front arm and its doubler, its flange outside, M10 nut inside (17 N.m, threadlocker), thin M10 nut outside on the inner rings | Keeps the middle and front wheels parallel to the rear one. |
 | J06 | FIX-DOWEL | head_R, rocker | Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair | Puts the rear kingpin where the steering geometry expects it. |
 | J07 | FIX-DOWEL | head_M, head_F, bogie | As J06, on the bogie | Middle and front kingpin positions. |
-| J08 | FIX-JIG | head_doubler_R, head_doubler_M, head_doubler_F, bearing_head_a_R ... | After bending, the head is dowelled to its arm and the kingpin seat (laser-cut 0.5 under) is reamed 16H7 through head and doubler together, through a printed square jig that sits on the arm | A vertical kingpin through the tyre centre. The bend can be 1 deg out; reaming after it removes that. |
-| J09 | FIX-JIG | knuckle_R, knuckle_M, knuckle_F, kingpin_R ... | After bending, the knuckle's kingpin hole (laser 0.5 under) is reamed 6H7 square to the motor face, through a printed jig that plugs the 12 mm boss hole; the ISO 7379 8 x 12 shoulder bolt's M6 thread locates in it (CP-E5) | Same bend error as the head, here between the kingpin and the wheel axle: camber. |
+| J08 | FIX-JIG | head_doubler_R, head_doubler_M, head_doubler_F, head_pad_R ... | After bending, the head is dowelled to its arm and the kingpin seat (laser-cut 0.5 under) is reamed 22H7 through doubler, head and pad together, through a printed square jig that sits on the arm | A vertical kingpin through the tyre centre. The bend can be 1 deg out; reaming after it removes that. |
+| J09 | FIX-JIG | knuckle_R, knuckle_M, knuckle_F, kingpin_R ... | After bending, the knuckle's kingpin hole (laser 0.5 under) is reamed 6H7 square to the motor face, through a printed jig that plugs the 12 mm boss hole; the ISO 7379 8 x 20 shoulder bolt's M6 thread locates in it (CP-E5) | Same bend error as the head, here between the kingpin and the wheel axle: camber. |
 | J10 | FIX-SEAT | motor_R, motor_M, motor_F, motor_shaft_R ... | The motor's 12 mm boss in a 12H8 hole in the knuckle drop plate; 6 M3 in 3.4; cable exit up and inboard (etched arrow) | Wheel toe and camber: a skewed wheel scrubs and fights the others. |
 | J11 | PIN | hub_R, hub_M, hub_F, motor_shaft_R ... | D-shaft and set screw | The hub is located by the shaft. |
 | J12 | PIN | wheel_R, wheel_M, wheel_F, hub_R ... | 12 mm hex in the wheel's socket, one retaining screw | Self-locating. |
@@ -97,10 +97,10 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 | 3 | Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors) | 5.5 mm nut driver, PH2 |
 | 4 | Motor drivers on the walls, switches in the rear wall | 5.5 mm nut driver, PH1 |
 | 5 | Deck, differential bracket, hatch posts | 2.5 mm key, 5.5 mm spanner |
-| 6 | Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig | 42H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner |
+| 6 | Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig | 42H7 pivot seat (bored), 22H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner |
 | 7 | Balance bar and links, set level | 5.5 mm spanner, gauge block, 1.5 mm key |
 | 8 | Front arms, knee actuators, bogie pivot bolt | 42H7 pivot seat (bored), circlip pliers, 10H7 and 8H7 reamers, 3 mm key, 7, 13 and 16 mm spanners |
-| 9 | Bogies, their heads (jig-reamed), dampers, bogie angle sensor | 32H7 pivot seat (bored), 16H7 and 3H7 reamers, printed jig, 2 and 3 mm keys, 7 and 16 mm spanners |
+| 9 | Bogies, their heads (jig-reamed), dampers, bogie angle sensor | 32H7 pivot seat (bored), 22H7 and 3H7 reamers, printed jig, 2 and 3 mm keys, 7 and 16 mm spanners |
 | 10 | Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin | 6H7 and 12H8 reamers, printed jig, 2.5 mm key, 4 mm key, 10 mm spanner |
 | 11 | Hubs | 1.5 mm key |
 | 12 | Steering: servo plate and servo, set with the centring pin (standoffs went on with the heads) | Printed centring pin, 2.5 mm key, PH2 |

@@ -2862,8 +2862,19 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - 0 clashes, steering to full lock clear; mass reported.
 - Recommended model: opus-5-5 medium
 - Token estimate: 110k (approximate)
-- Status: todo
-- Model used: —
+- Added (owner, 2026-12-01, followed the recommendation): a 1 mm spacer between the front pivot's two 61905.
+- Status: done (2026-12-01)
+- Model used: opus-5-5 medium
+- Result (Calculated): two 608 per corner, 3 mm spacer (the plan's 1 mm gave about 1.45), centres 10 mm, seat 6 + 3 + 6 = 15 mm
+  (22H7 reamed through), each bearing 1 mm out of it; ISO 7379 8 x 20; spacers 2 / 3 / 1 of 12 mm OD. Upper plate is a new
+  52 x 48 x 6 pad. Knuckle to lower bearing 2.0 mm, to doubler 3.0. Servo hex 2.0 mm in the socket (2.1 before).
+  - Every bearing of the full rule holds 1.5: rear 1.63, front 1.64 (with the spacer), bogie 1.67, kingpin 1.69.
+  - Kingpin bolt 146 / 320 MPa; lift-off margin 1.48 (nut 6 N.m, 5000 N, 12 mm spacer). Lock holes at 17 mm, nut socket and
+    keys reach. 0 clashes of 315, steering +/-60 clear (9.0 mm), every build check true, every drawn fastener reachable.
+  - 11.331 kg (+307 g: pads 202, bearings 96, bolts and spacers 34, less 25 of web and doubler bore). Bogie bolt neck 167 /
+    175 MPa and lift-off 1.48; clamp 1.53; knee pins 217 / 250; tipping 56.9 deg, servo x3.7, 6.3 h.
+  - The head's tab bottom moved 160 to 161 mm: the raised web's bend met the tab's bend and the bend failed to draw.
+  - Not yet regenerated: the same 7 tests; FEA not rerun.
 
 ### CP-P2: FEA at the new hubs and block
 - Goal: the body, rear arm and front arm pass the 3 g rule with the hollow pivot.

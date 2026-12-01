@@ -42,19 +42,27 @@
   },
   {
    "item": "ISO 10642 M3 x 14",
-   "qty": 36,
+   "qty": 12,
    "of_which_a2": 0,
-   "spares": 4,
+   "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 8.0
+   "total_rm": 2.8
   },
   {
    "item": "ISO 10642 M3 x 20",
-   "qty": 6,
+   "qty": 22,
    "of_which_a2": 6,
+   "spares": 3,
+   "unit_rm": 0.2,
+   "total_rm": 5.6
+  },
+  {
+   "item": "ISO 10642 M3 x 25",
+   "qty": 8,
+   "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 2.2
+   "total_rm": 2.0
   },
   {
    "item": "ISO 10642 M3 x 6",
@@ -121,7 +129,7 @@
    "total_rm": 5.4
   },
   {
-   "item": "ISO 4762 M3 x 25",
+   "item": "ISO 4762 M3 x 30",
    "qty": 4,
    "of_which_a2": 0,
    "spares": 2,
@@ -209,7 +217,7 @@
    "total_rm": 0.2
   },
   {
-   "item": "ISO 7379 8 x 12",
+   "item": "ISO 7379 8 x 20",
    "qty": 6,
    "of_which_a2": 0,
    "spares": 2,
@@ -371,7 +379,7 @@
    "total_rm": 1.2
   },
   {
-   "item": "2 mm spacer washer M3 (middle-corner lock)",
+   "item": "3 mm spacer M3 (middle-corner lock)",
    "qty": 4,
    "where": "J09",
    "spares": 2,
@@ -425,12 +433,12 @@
    "total_rm": 0.0
   },
   {
-   "item": "Inner-ring spacer 8.1 x 10 x 0.9 (drawn; kingpins)",
-   "qty": 6,
-   "where": "CP-E5 stacks",
+   "item": "Inner-ring spacers 8.1 x 12 x 2.0, 3.0 and 1.0 (drawn; kingpins, 3 each)",
+   "qty": 18,
+   "where": "CP-P1f stacks",
    "spares": 2,
-   "unit_rm": 1.5,
-   "total_rm": 12.0
+   "unit_rm": 0.2,
+   "total_rm": 4.0
   },
   {
    "item": "Pivot spacer 25.1 x 28 x 6.0 (drawn; block to rear hub)",
@@ -441,12 +449,12 @@
    "total_rm": 20.0
   },
   {
-   "item": "Pivot spacer 25.1 x 28 x 1.0 (drawn; hub to hub, circlip)",
-   "qty": 4,
-   "where": "D-039, CP-P1b",
+   "item": "Pivot spacer 25.1 x 28 x 1.0 (drawn; hub to hub, circlip, between the front bearings)",
+   "qty": 6,
+   "where": "D-039, CP-P1f",
    "spares": 2,
    "unit_rm": 5.0,
-   "total_rm": 30.0
+   "total_rm": 40.0
   },
   {
    "item": "DIN 988 25 x 35 shim set 0.1 / 0.2 / 0.3 / 0.5 (pivot circlip)",
@@ -465,7 +473,7 @@
    "total_rm": 3.0
   },
   {
-   "item": "DIN 988 8 x 14 shim set 0.1 / 0.2 / 0.3 / 0.5 / 1.0 (bearing pairs, kingpin heads)",
+   "item": "DIN 988 8 x 14 shim set 0.1 / 0.2 / 0.3 / 0.5 / 1.0 (kingpin heads)",
    "qty": 1,
    "where": "CP-E5, set on assembly",
    "spares": 0,
@@ -475,7 +483,7 @@
   {
    "item": "Loctite 641 bearing retainer, 10 ml",
    "qty": 1,
-   "where": "16H7 seats (owner, CP-E5)",
+   "where": "bearing seats (owner, CP-E5)",
    "spares": 0,
    "unit_rm": 40.0,
    "total_rm": 40.0
@@ -489,7 +497,7 @@
    "total_rm": 40.0
   }
  ],
- "total_rm": 707.18,
+ "total_rm": 709.38,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
  "pieces_drawn": 596,
  "a2_pieces": 18,

@@ -51,11 +51,11 @@
  },
  "fits": [
   {
-   "fit": "Bearing OD in the arm seat",
-   "hole": "16H7 (reamed)",
-   "shaft": "16 bearing OD (P0)",
+   "fit": "Bearing OD in the corner head seat",
+   "hole": "22H7 (reamed)",
+   "shaft": "22 bearing OD (608, P0)",
    "clear_min_um": 0,
-   "clear_max_um": 26,
+   "clear_max_um": 30,
    "kind": "clearance",
    "use": "6 corner heads x 2 bearings. With Loctite 641 (owner)."
   },
@@ -183,20 +183,20 @@
    "parts": "spacers and four 61905 (each 0 .. -0.12) from the block to the circlip groove",
    "nominal_mm": 0.0,
    "worst_mm": [
-    -0.15,
-    0.73
+    -0.2,
+    0.78
    ],
    "ok": true,
    "held_by": "a DIN 988 25 x 35 shim under the circlip, picked on assembly",
-   "fix": "Fit the stack without a shim, measure the play under the circlip (up to 0.73 mm) and shim it out: the inner rings must not creep. If the circlip does not go in, face the 1 mm outer spacer."
+   "fix": "Fit the stack without a shim, measure the play under the circlip (up to 0.78 mm) and shim it out: the inner rings must not creep. If the circlip does not go in, face the 1 mm outer spacer."
   },
   {
-   "gap": "Knuckle top to the corner head's lower bearing flange",
-   "parts": "inner spacer 0.9; ring faces flush",
-   "nominal_mm": 0.9,
-   "worst_mm": 0.82,
+   "gap": "Knuckle top to the corner head's lower bearing",
+   "parts": "inner spacer 2.0; ring faces flush",
+   "nominal_mm": 2.0,
+   "worst_mm": 1.92,
    "ok": true,
-   "held_by": "the 0.9 inner spacer",
+   "held_by": "the 2.0 inner spacer",
    "fix": null
   },
   {
@@ -222,11 +222,11 @@
   },
   {
    "gap": "Kingpin inner stack under the shoulder-bolt head (clamp)",
-   "parts": "0.9 + 5 + shim + 5 + top shim vs the 12 mm shoulder",
-   "nominal_mm": 0.1,
+   "parts": "2 + 7 + 3 + 7 + top shim vs the 20 mm shoulder",
+   "nominal_mm": 0.0,
    "worst_mm": [
-    -0.44,
-    0.4
+    -0.54,
+    0.3
    ],
    "ok": true,
    "held_by": "the top shim, picked on assembly",
@@ -234,7 +234,7 @@
   }
  ],
  "static_gaps_mm": {
-  "thrust_washer_knuckle_to_head_doubler": 2.0,
+  "thrust_washer_knuckle_to_head_doubler": 3.0,
   "wall_to_rear_hub": 2.0,
   "rear_hub_to_front_hub": 1.0,
   "kingpin_nut_to_tyre": 5.23,

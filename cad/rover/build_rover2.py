@@ -102,9 +102,9 @@ IN = {
               "Supplier-published (retail listings): MG996R 40.7 x 19.7 x 42.9 mm incl. the spline, ears 54 mm, 55 g; "
               "Assumption (no maker's drawing found): spline 5.8 x 4, boss 13 dia, case 6 mm above the spline face, "
               "ear holes 49.5 x 10 mm, spline 10.35 mm off the case centre: measure before cutting the servo plate"),
-    "bearing": ({"d": 8.0, "D": 16.0, "B": 5.0, "fl_D": 18.0, "fl_t": 1.1, "mass_g": 4.0},
-                "Supplier-published: F688ZZ flanged ball bearing 8 x 16 x 5, flange 18 x 1.1 (the standard catalogue "
-                "size); mass Assumption"),
+    "bearing": ({"d": 8.0, "D": 22.0, "B": 7.0, "ir_od": 12.1, "mass_g": 12.0, "c0_n": 1370.0},
+                "Supplier-published: 608 ball bearing 8 x 22 x 7, static rating 1.37 kN (catalogue value; check the maker's "
+                "sheet); Assumption: 12 g, inner ring OD 12.1: measure. Owner (D-039, full rule 2026-11-30): two a kingpin"),
     "pivot_bearing": ({"d": 25.0, "D": 42.0, "B": 9.0, "ir_od": 30.5, "or_id": 37.0, "mass_g": 45.0, "c0_n": 4300.0},
                       "Supplier-published: 61905 ball bearing 25 x 42 x 9, static rating 4.3 to 4.6 kN (distributor "
                       "listings, the lowest taken; check the maker's sheet); Assumption: 45 g, ring lands (inner ring OD "
@@ -114,9 +114,10 @@ IN = {
                       "Supplier-published: 6201-2Z ball bearing 12 x 32 x 10, static rating 3.1 kN (SKF, Schaeffler); "
                       "Assumption: 37 g, ring lands (inner ring OD 18.3, outer ring ID 27): measure. Owner (D-039, full "
                       "rule 2026-11-30): two a bogie pivot, centres 10 mm apart"),
-    "pivot_gaps": ({"wall": 2.0, "hub": 1.0, "clip": 1.0, "rear_ring": 10.0, "front_ring": 10.0},
+    "pivot_gaps": ({"wall": 2.0, "hub": 1.0, "clip": 1.0, "front_mid": 1.0, "rear_ring": 10.0, "front_ring": 10.0},
                    "Owner (D-039, reopened 2026-11-30): wall to rear hub 2 mm, hub to hub 1 mm, set by the inner-ring "
-                   "spacers; hubs 18 mm (10 mm ring, arm, 4 mm doubler; full rule 2026-11-30); Design: 1 mm spacer under the circlip"),
+                   "spacers; hubs 18 mm (10 mm ring, arm, 4 mm doubler; full rule 2026-11-30); Design: 1 mm spacer under the circlip; "
+                   "Owner (2026-12-01): 1 mm between the front hub's two bearings (inner rings)"),
     "pivot_shaft": ({"od": 25.0, "wall": 2.0, "circlip_d2": 23.9, "circlip_s": 1.2, "circlip_od": 32.0},
                     "Design (D-039): 25 x 2 mm 6061-T6 tube (21 mm bore for the cables), clamped in the body block, "
                     "both arms turn on it; Supplier-published: DIN 471 25 x 1.2 circlip, groove 23.9; Assumption: the "
@@ -180,13 +181,13 @@ IN = {
     "damper_rate_nms_rad": (CON["dampers"]["chosen_nms_rad"],
                             "Calculated (CP-R2): the soft-landing rate, owner choice D-029"),
     "shoulder_bolt": ({"d": 8.0, "thread": 6.0, "thread_l": 11.0, "dk": 13.0, "k": 5.5, "s": 4.0,
-                       "kingpin_l": 12.0, "bogie_l": 40.0, "nut_m": 5.2, "nut_thin_m": 3.2, "nut_s": 10.0, "washer6": (12.0, 1.6)},
+                       "kingpin_l": 20.0, "nut_m": 5.2, "nut_thin_m": 3.2, "nut_s": 10.0, "washer6": (12.0, 1.6)},
                       "Supplier-published: ISO 7379 shoulder bolt d 8 (shoulder f9, thread M6 x 11, head 13 x 5.5, 4 mm "
                       "socket), ISO 4032 M6 nut 10 AF x 5.2, ISO 7089 6 washer 12 x 1.6; Owner (CP-E5): shoulder bolts "
-                      "for the kingpins (8 x 12) and the bogie pivots (8 x 40, A2 by the magnet)"),
-    "inner_stack": ({"spacer_od": 10.0, "flange_side": 0.9, "pair_shim": 0.2, "knee_spacer": 0.8, "kingpin_top": 1.0},
-                    "Design (CP-E5): inner-ring spacers (8.1 bore, 10 OD: they touch only the inner rings) set every "
-                    "running gap; the shims between each bearing pair and under the kingpin head are chosen on assembly "
+                      "for the kingpins (8 x 20 since CP-P1f)"),
+    "inner_stack": ({"spacer_od": 12.0, "bottom": 2.0, "pair": 3.0, "knee_spacer": 0.8, "kingpin_top": 1.0},
+                    "Design (CP-E5, CP-P1f): kingpin inner-ring spacers (8.1 bore, 12 OD: the inner rings only) set every "
+                    "running gap; the shim under the kingpin head is chosen on assembly "
                     "(DIN 988 8 x 14 shims), see E6_FITS.md"),
     "as5600": ({"board_l": 20.0, "board_w": 13.5, "board_t": 1.6, "wall": 1.5, "board_y": 10.5},
                "Supplier-published (listing): small AS5600 breakout 20 x 13.5 mm, 2 x M3 on 15 mm; Design: 1.5 mm walls, "
@@ -248,10 +249,10 @@ BAND_W = max(DMP["body_d"], ACT["w_y"])                       # CP-E1: the L16 h
 Y_BAND0 = Y_FRONT + 2 * AT + 2.0                              # actuator and damper band (141 .. 159)
 Y_BAND_C = Y_BAND0 + BAND_W / 2                               # band centre (150)
 Y_BOGIE = Y_BAND0 + BAND_W + 4.0                              # bogie plate inner face (163)
-# CP-P1e (D-039): the bogie hub. The 4 mm plate is the bearings' shoulder (22 bore: the damper pin, 17.5 mm out, stays in
+# CP-P1e (D-039): the bogie hub. The 4 mm plate is the bearings' shoulder (22.5 bore: the damper pin, 17.5 mm out, stays in
 # it, inside the 32 mm seat's edge); two 10 mm rings outside it hold the seat. The bolt is turned: a flange and an M10 nut
 # on the front arm, 12 mm, an 11 mm neck past the damper's rod (3 mm rule), a 16 mm collar through the plate, the seat.
-BH = {"bore": 22.0, "ring_t": 10.0, "hub_r": 27.5, "bolt_r": 21.75, "ang": (30, 150, 270), "fl_r": 14.0, "fl_t": 4.4, "fl_rim": (12.0, 3.0), "root_r": 7.0,
+BH = {"bore": 22.5, "ring_t": 10.0, "hub_r": 27.5, "bolt_r": 21.75, "ang": (30, 150, 270), "fl_r": 14.0, "fl_t": 4.4, "fl_rim": (12.0, 3.0), "root_r": 7.0,
       "d": 12.0, "neck_d": 11.0, "neck": (144.9, 156.0), "collar_d": 16.0, "collar_y0": 160.0, "thread": 10.0,
       "nut_s": 16.0, "nut_m": 8.4, "thin_m": 5.0, "washer": (20.0, 2.0)}
 Y_BSEAT = Y_BOGIE + AT                                        # the seat's shoulder (167)
@@ -270,8 +271,10 @@ PIV = {"hub_r": 32.5, "bolt_r": 26.75, "ring_od": 28.0, "slit": 1.0, "pinch_z": 
                                                               # face
 RING_ANG = {"rocker": (200, 270, 340), "front": (60, 180, 300)}   # the hubs' M3 bolts
 Y_TUBE0 = Y_BLOCK - PIV["tube_in"]                            # D-039: tube inner end (75)
-Y_CLIP = Y_FRONT + 2 * AT + PG["clip"]                             # circlip face: 1 mm spacer on the outer inner ring
-PIVOT_SPACERS = [(Y_BLOCK + BLOCK["y"], Y_RHUB), (Y_ROCK + 2 * AT, Y_FHUB), (Y_FRONT + 2 * AT, Y_CLIP)]   # inner-ring
+Y_FBRG1 = Y_FRONT + 2 * AT + PG["front_mid"]                  # front bearings' outer face (140): 1 mm proud of the hub
+Y_CLIP = Y_FBRG1 + PG["clip"]                             # circlip face: 1 mm spacer on the outer inner ring
+PIVOT_SPACERS = [(Y_BLOCK + BLOCK["y"], Y_RHUB), (Y_ROCK + 2 * AT, Y_FHUB), (Y_FBRG1, Y_CLIP),
+                 (Y_FHUB + PBRG["B"], Y_FHUB + PBRG["B"] + PG["front_mid"])]   # inner-ring
                                                               # spacers (y from, to): block, hub to hub, circlip
 Y_TUBE1 = Y_CLIP + PSH["circlip_s"] + 1.3                     # tube outer end
 HORN_TOP = Z_TOP + ST + 25.0                                  # rocker horn tip, above the deck (CP-M11: kept, so the
@@ -294,21 +297,25 @@ HT = 3.0                                                      # CP-M10 (D-037): 
 HR = 3.0                                                      # their inner bend radius (Assumption: 1 x thickness)
 DT = KT                                                       # CP-M10: head doubler from the 6 mm knuckle plate (was
                                                               # 4 mm): the two 3.9 mm bearing rings need a 7.8 mm seat
-SEAT = DT + HT                                                # the kingpin bearing seat, doubler + head (9 mm)
-Z_HD_DBL = Z_KN_TOP + KT + 2.0                               # 2 mm thrust washer
+PT = KT                                                       # CP-P1f: the pad over the head, 6 mm plate as well
+SEAT = DT + HT + PT                                           # the kingpin seat: doubler, head, pad (15 mm)
+Z_KN_FACE = Z_KN_TOP + KT                                     # knuckle top face (146): 2 spacer, 608, 3 spacer, 608, 1 spacer
+Z_HD_DBL = Z_KN_FACE + 3.0                                    # the bearings stand 1 mm out of the seat both ends
+Z_KB0 = Z_KN_FACE + P["inner_stack"]["bottom"]                # lower 608's underside (148)
+Z_KB1 = Z_KB0 + BRG["B"] + P["inner_stack"]["pair"]           # upper 608's underside (158): centres 10 mm apart
 Z_HEAD = Z_HD_DBL + DT                                        # head horizontal leg underside (149)
 STANDOFF = 20.0
-Z_SPLATE = Z_HEAD + HT + STANDOFF                             # servo plate underside (172)
+Z_SPLATE = Z_HEAD + HT + PT + STANDOFF                             # servo plate underside (172)
 HEAD_HW = 40.0                                                # head half width in x (CP-M3b, D-034: the side walls'
                                                               # bends 12 mm (2 t + r) past the standoff holes; was 28)
 HEAD_Y1 = Y_W + 30.0                                          # head's outer end
 HEAD_ROW2 = 24.0                                              # CP-M3b: second row of head bolts, 24 mm above the first
 HEAD_BOLT_DX = 16.0                                           # CP-M3b: head bolts at x +/-16 (12 mm from the tab bends)
-HEAD_TAB = {"z0": 160.0, "x_in": 10.0}                        # CP-M3b: the wall tabs: bottom z, inner edge |x|
+HEAD_TAB = {"z0": 161.0, "x_in": 10.0}                        # CP-M3b: the wall tabs: bottom z, inner edge |x|
 HEAD_WALL_LOW = 20.0                                          # CP-M3b: wall height over the bearing end (4 mm under
                                                               # the servo plate)
 HEAD_WALL_TAPER = 60.0                                        # CP-M3b: the wall top falls over 60 mm from the root
-HD = {"hx": 28.0, "hy": 26.0, "so_x": 18.0, "so_y": 16.0, "lock_x": 13.5}   # doubler, standoff, lock holes (Design; CP-E4: lock 10 -> 13; CP-P1b:
+HD = {"hx": 28.0, "hy": 26.0, "so_x": 18.0, "so_y": 16.0, "lock_x": 17.0, "pad_hx": 26.0, "pad_hy": 24.0}   # doubler, standoff, lock holes (Design; CP-E4: lock 10 -> 13; CP-P1b:
                                                               # 13.5, the nut socket clear of the bearing flange)
 KN = {"hw": 30.0, "y_out": Y_W + 15.0, "z_bot": Z_AX - 30.0}  # CP-M3b: 60 wide (was 40 / 50), 6 mm, no flanges
 Y_DROP = Y_W - WW / 2 - 4.0 - KT                              # knuckle drop plate inner face = motor face (203)
@@ -727,6 +734,14 @@ def head_doubler_local():
     return flat_plate("head_doubler", s.removeSplitter(), DT, "alu", 6, holes)
 
 
+def head_pad_local():
+    """CP-P1f: the pad over the head's web: the upper 608's seat, clamped by the standoff screws."""
+    s = box(-HD["pad_hx"], -HD["pad_hy"], 0, 2 * HD["pad_hx"], 2 * HD["pad_hy"], PT)
+    holes = [(0.0, 0.0, BRG["D"])] + [(sx * HD["so_x"], sy * HD["so_y"], M3) for sx in (-1, 1) for sy in (-1, 1)]
+    holes += [(sx * HD["lock_x"], 0.0, M3) for sx in (-1, 1)]
+    return flat_plate("head_pad", holes2d(s, holes, PT).removeSplitter(), PT, "alu", 6, holes)
+
+
 def servo_plate_local():
     s = box(-SPLATE["hx"], -SPLATE["hy"], 0, 2 * SPLATE["hx"], 2 * SPLATE["hy"], AT)
     s = s.cut(box(-SPLATE["cut_hx"], -SPLATE["cut_hy"], -1, 2 * SPLATE["cut_hx"], 2 * SPLATE["cut_hy"], AT + 2))
@@ -940,16 +955,17 @@ def inner_ring(c, axis, a, b):
 
 
 def kingpin(kx):
-    """CP-E5: an ISO 7379 8 x 12 shoulder bolt, head up on the upper bearing's inner ring (over a shim), shoulder down
-    through both bearings onto the knuckle top, M6 thread through the knuckle's 6H7 hole, nut and washer below."""
-    z_b_top = Z_HD_DBL + SEAT + BRG["fl_t"]                   # upper bearing's top face
+    """CP-E5 / CP-P1f: an ISO 7379 8 x 20 shoulder bolt, head up on the upper 608's inner ring (over a shim), down through
+    both bearings and their 12 mm spacers onto the knuckle top, M6 through the knuckle's 6H7 hole, nut and washer below."""
+    z_b_top = Z_KB1 + BRG["B"]                                # upper bearing's top face
     z_head = z_b_top + IS["kingpin_top"]
     pin = shoulder_bolt((kx, Y_W, z_head), (0, 0, -1), SB["kingpin_l"])
     wd, wt = SB["washer6"]
     z0 = Z_KN_TOP                                            # knuckle top plate underside
     nut = cyl((kx, Y_W, z0 - wt), (0, 0, 1), wd / 2, wt).fuse(
         FS._hex((kx, Y_W, z0 - wt), (0, 0, -1), SB["nut_s"], SB["nut_thin_m"])).removeSplitter()   # ISO 4035 thin nut (CP-M3b)
-    spacers = Part.makeCompound([inner_ring((kx, Y_W, 0), "z", Z_KN_TOP + KT, Z_HD_DBL - BRG["fl_t"]),
+    spacers = Part.makeCompound([inner_ring((kx, Y_W, 0), "z", Z_KN_FACE, Z_KB0),
+                                 inner_ring((kx, Y_W, 0), "z", Z_KB0 + BRG["B"], Z_KB1),
                                  inner_ring((kx, Y_W, 0), "z", z_b_top, z_head)])
     return pin, nut, spacers
 
@@ -985,7 +1001,7 @@ def bogie_bearings():
 
 
 def bearings(c, axis, face0, span):
-    """Two flanged bearings in a 2-plate seat from face0 to face0 + span: one from each face, flanges outside."""
+    """CP-P1f: two 608 along the axis, undersides at face0 and span (retaining compound; inner rings on the spacers)."""
     i = {"y": 1, "z": 2}[axis]
 
     def seg(a, b, r):
@@ -993,21 +1009,18 @@ def bearings(c, axis, face0, span):
         p[i], ax[i] = a, 1
         return cyl(tuple(p), tuple(ax), r, b - a)
 
-    ring = BRG["B"] - BRG["fl_t"]
-    a = seg(face0 - BRG["fl_t"], face0, BRG["fl_D"] / 2).fuse(seg(face0, face0 + ring, BRG["D"] / 2))
-    b = seg(face0 + span, face0 + span + BRG["fl_t"], BRG["fl_D"] / 2).fuse(
-        seg(face0 + span - ring, face0 + span, BRG["D"] / 2))
-    bore = seg(face0 - 2, face0 + span + 2, BRG["d"] / 2)
+    a, b = seg(face0, face0 + BRG["B"], BRG["D"] / 2), seg(span, span + BRG["B"], BRG["D"] / 2)
+    bore = seg(face0 - 2, span + BRG["B"] + 2, BRG["d"] / 2)
     return a.cut(bore), b.cut(bore)
 
 
-def pivot_bearings(y0):
+def pivot_bearings(y0, mid=0.0):
     """D-039 (reopened): two 61905 (no flange, no shoulder) face to face in the 18 mm hub from y0, outer rings flush
     with the hub's faces (retaining compound), inner rings clamped by the spacers on the tube."""
     def ring(a):
         return cyl((0, a, Z_ROCK), (0, 1, 0), PBRG["D"] / 2, PBRG["B"]).cut(
             cyl((0, a, Z_ROCK), (0, 1, 0), PBRG["d"] / 2, PBRG["B"]))
-    return ring(y0), ring(y0 + PBRG["B"])
+    return ring(y0), ring(y0 + PBRG["B"] + mid)               # mid: CP-P1f, a spacer between the inner rings
 
 
 def pivot_ring(a, b):
@@ -1047,7 +1060,7 @@ def servo_parts(kx, side_sign):
     if side_sign < 0:
         plate = plate.mirror(V(0, 0, 0), V(1, 0, 0))
     plate.translate(V(cx, Y_W, Z_SPLATE))
-    sos = [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD + HT), (0, 0, 1), 2.75, STANDOFF)
+    sos = [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD + HT + PT), (0, 0, 1), 2.75, STANDOFF)
            for sx in (-1, 1) for sy in (-1, 1)]
     return {"servo": body, "horn": horn, "servo_plate": plate, "standoffs": Part.makeCompound(sos)}
 
@@ -1058,7 +1071,10 @@ def corner(c, y_face, steered):
     hd = head_doubler_local().copy()
     hd.translate(V(kx, Y_W, Z_HD_DBL))
     arm["head_doubler"] = hd
-    b = bearings((kx, Y_W, 0), "z", Z_HD_DBL, SEAT)
+    pd = head_pad_local().copy()
+    pd.translate(V(kx, Y_W, Z_HEAD + HT))
+    arm["head_pad"] = pd
+    b = bearings((kx, Y_W, 0), "z", Z_KB0, Z_KB1)
     arm["bearing_head_a"], arm["bearing_head_b"] = b
     if steered:
         arm.update(servo_parts(kx, 1 if c == "R" else -1))
@@ -1308,15 +1324,16 @@ def make_kit():
         for sx in (-1, 1):
             for sy in (-1, 1):
                 p = (kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HD_DBL)
-                own = (f"head_doubler_{c}", f"head_{c}") + ((f"standoffs_{c}",) if steered else ())
-                K.screw(grp, "J08", p, (0, 0, 1), 3, 2 * AT, head="csk", end="standoff" if steered else "nyloc",
-                        eng_avail=6.0, own=own, clear_in=(f"head_doubler_{c}", f"head_{c}"),
+                own = (f"head_doubler_{c}", f"head_{c}", f"head_pad_{c}") + ((f"standoffs_{c}",) if steered else ())
+                K.screw(grp, "J08", p, (0, 0, 1), 3, SEAT, head="csk", flush=True,
+                        end="standoff" if steered else "nyloc",
+                        eng_avail=6.0, own=own, clear_in=(f"head_doubler_{c}", f"head_{c}", f"head_pad_{c}"),
                         what=f"head doubler {c} (countersunk from below)")
         if not steered:                                      # the middle corner is locked: 2 bolts through the knuckle
             for sx in (-1, 1):
-                K.screw(grp, "J09", (kx + sx * HD["lock_x"], Y_W, Z_KN_TOP), (0, 0, 1), 3, 2 * AT + KT + 2.0, end="nyloc",
-                        own=(f"knuckle_{c}", f"head_doubler_{c}", f"head_{c}"),
-                        what="middle corner lock bolt (2 mm spacer)")
+                K.screw(grp, "J09", (kx + sx * HD["lock_x"], Y_W, Z_KN_TOP), (0, 0, 1), 3, KT + 3.0 + SEAT, end="nyloc",
+                        own=(f"knuckle_{c}", f"head_doubler_{c}", f"head_{c}", f"head_pad_{c}"),
+                        what="middle corner lock bolt (3 mm spacer)")
         else:
             zp = Z_SPLATE + AT
             cx = kx + (1 if c == "R" else -1) * SRV["spline_off"]
@@ -1354,7 +1371,7 @@ def make_kit():
                        item="ISO 4035 M10 (A2)", a2=True, own=["bogie_bolt", "bearing_bogie_b"], nut=None))
     for c, grp in (("R", "kn_R"), ("M", "bogie"), ("F", "kn_F")):
         K.rows.append(dict(base, joint="J09", group=grp, what=f"kingpin {c} shoulder bolt (drawn as kingpin)",
-                           item="ISO 7379 8 x 12", a2=False, own=[f"kingpin_{c}", f"knuckle_{c}"], nut="ISO 4035 M6",
+                           item="ISO 7379 8 x 20", a2=False, own=[f"kingpin_{c}", f"knuckle_{c}"], nut="ISO 4035 M6",
                            washers=1, washer="ISO 7089 6", head_p=[X_AX[c], Y_W, 0.0], axis=[0, 0, -1]))
     # ---- motors on the knuckles: 6 button screws, no washer (the face holes are 3 mm deep)
     zm = Z_AX + MOT["shaft_offset"]
@@ -1425,7 +1442,7 @@ def left_side():
     fd = doubler_local("front_doubler", 0.0, Z_ROCK, FRONT_DBL_ANG, 2, ext=("front_arm", FRONT_DBL_EXT, 24.0), pivot=True)
     front["front_doubler"] = to_xz(fd, Y_FRONT + AT, AT)
     front["front_ring"] = to_xz(ring_local("front_ring", "front", PG["front_ring"]), Y_FHUB, PG["front_ring"])
-    front["bearing_front_a"], front["bearing_front_b"] = pivot_bearings(Y_FHUB)
+    front["bearing_front_a"], front["bearing_front_b"] = pivot_bearings(Y_FHUB, PG["front_mid"])
     front["bogie_bolt"], front["bogie_nut"] = bogie_bolt()    # CP-P1e
     front.update(tube_parts("front_arm"))
     front["pin_knee_front"] = knee_pin(K_PT, KP["front_y0"]).fuse(
@@ -1597,7 +1614,7 @@ def gap_pts(a, b):
 
 
 SWEEP_ALLOW = {("kingpin_R", "head_R"), ("kingpin_R", "head_doubler_R"), ("kingpin_R", "bearing_head_a_R"),
-               ("kingpin_R", "bearing_head_b_R"), ("kingpin_F", "head_F"), ("kingpin_F", "head_doubler_F"),
+               ("kingpin_R", "bearing_head_b_R"), ("kingpin_R", "head_pad_R"), ("kingpin_F", "head_pad_F"), ("kingpin_F", "head_F"), ("kingpin_F", "head_doubler_F"),
                ("kingpin_F", "bearing_head_a_F"), ("kingpin_F", "bearing_head_b_F"), ("kingpin_R", "horn_R"),
                ("kingpin_F", "horn_F"), ("horn_ball", "link_L"), ("bar_ball_L", "diff_bar"),
                ("diff_bar", "diff_bracket"), ("link_L", "bar_ball_L"),
@@ -1861,6 +1878,7 @@ PLATES = [  # flat name, instances in the CAD, material, thickness, holes drille
     ("rocker_ring", ["rocker_ring_L", "rocker_ring_Rt"], "alu", PG["rear_ring"], None),
     ("front_ring", ["front_ring_L", "front_ring_Rt"], "alu", PG["front_ring"], None),
     ("wall_doubler", ["wall_doubler_L", "wall_doubler_Rt"], "alu", ST, 3.0),
+    ("head_pad", [f"head_pad_{c}_{sd}" for c in "RMF" for sd in ("L", "Rt")], "alu", PT, None),
     ("head_doubler", [f"head_doubler_{c}_{sd}" for c in "RMF" for sd in ("L", "Rt")], "alu", DT, None),
     ("servo_plate", [f"servo_plate_{c}_{sd}" for c in "RF" for sd in ("L", "Rt")], "alu", AT, None),
     ("diff_bar", ["diff_bar"], "alu", AT, None),
@@ -2317,7 +2335,7 @@ KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler
         "front_arm": "Front arm", "front_doubler": "Front arm doubler", "bogie": "Bogie", "bogie_ring": "Bogie hub ring", "bearing_bogie": "Bogie bearing 6201",
         "diff_bar": "Differential bar", "link": "Differential link", "actuator": "Knee actuator (L16)",
         "actuator_rod": "Knee actuator (L16)", "damper": "Oil damper", "damper_rod": "Oil damper",
-        "sensor_cap": "Angle sensor cap", "head": "Corner head", "head_doubler": "Corner head doubler",
+        "sensor_cap": "Angle sensor cap", "head": "Corner head", "head_doubler": "Corner head doubler", "head_pad": "Corner head pad",
         "knuckle": "Knuckle", "motor": "Wheel motor", "hub": "Hub", "wheel": "130 mm wheel", "servo": "Steering servo",
         "servo_plate": "Servo plate", "standoffs": "Standoffs", "kingpin": "Kingpin", "bearing": "Ball bearing",
         "knee_home_sw": "Knee home reed switch", "knee_home_magnet": "Knee home magnet"}
@@ -2429,8 +2447,9 @@ def main():
                           ["two 61905 bearings, rear hub", Y_RHUB, Y_ROCK + 2 * AT],
                           ["1 mm spacer", *PIVOT_SPACERS[1]], ["front hub ring (10 mm)", Y_FHUB, Y_FRONT],
                           ["front arm (4 mm)", Y_FRONT, Y_FRONT + AT], ["front arm doubler", Y_FRONT + AT, Y_FRONT + 2 * AT],
-                          ["two 61905 bearings, front hub", Y_FHUB, Y_FRONT + 2 * AT],
-                          ["1 mm spacer and circlip", Y_FRONT + 2 * AT, Y_CLIP + PSH["circlip_s"]],
+                          ["1 mm spacer between the front bearings", *PIVOT_SPACERS[3]],
+                          ["two 61905 bearings, front hub", Y_FHUB, Y_FBRG1],
+                          ["1 mm spacer and circlip", Y_FBRG1, Y_CLIP + PSH["circlip_s"]],
                           ["actuator / damper band", Y_BAND0, Y_BAND0 + BAND_W],
                           ["bogie (4 mm)", Y_BOGIE, Y_BOGIE + AT], ["two bogie hub rings (10 mm)", Y_BSEAT, Y_BHUB],
                           ["two 6201 bearings, bogie hub", Y_BSEAT, Y_BSEAT + 2 * BBRG["B"]],
@@ -2443,6 +2462,9 @@ def main():
                                      "pinch_d": 4.0, "hinge_z": [PSH["od"] / 2, BLOCK["slit_top"][0]],
                                      "wall_pts": BLOCK_PTS, "floor_pts": [(x, BLOCK["z0"]) for x in BLOCK_FLOOR_X],
                                      "lip_pts": [(x, BLOCK["z1"]) for x in BLOCK_LIP_X]},
+                      "kingpin": {"seat_z": (Z_KB0 + Z_KB1 + BRG["B"]) / 2, "spacing": Z_KB1 - Z_KB0, "face_z": Z_KN_FACE,
+                                  "spacer_d": IS["spacer_od"], "d": SB["d"], "thread": SB["thread"], "head_z": Z_HEAD,
+                                  "servo_plate_z": Z_SPLATE},
                       "bogie_bolt": {"flange_y": Y_BFL, "flange_d": 2 * BH["fl_r"], "hole_d": BH["thread"], "flange_t": BH["fl_t"], "sections": [
                                          ["14 mm root at the flange", Y_BFL + BH["fl_t"], 2 * BH["root_r"]],
                                          ["11 mm neck, inner end", BH["neck"][0], BH["neck_d"]],

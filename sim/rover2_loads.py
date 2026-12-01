@@ -100,12 +100,12 @@ Y_DROP = Y_W - WW / 2 - 5.0 - AT                              # knuckle drop pla
 Z_KN_TOP = RW * 2 + 12.0
 Z_HD_DBL = Z_KN_TOP + AT + 2.0
 Z_HEAD = Z_HD_DBL + AT
-Z_SEAT = Z_HD_DBL + AT                                        # middle of the two-plate bearing seat (148 .. 156)
+Z_SEAT = LAY["kingpin"]["seat_z"]                             # middle of the two 608 (CP-P1f, 156.5)
 Z_SPLATE = Z_HEAD + AT + 20.0
 ARM_BOLT_Z = {"R": 178.0, "M": 174.0, "F": 174.0}
 HEAD_FACE = {"R": Y_ROCK + AT, "M": Y_BOGIE + AT, "F": Y_BOGIE + AT}
 ARM_MID_Y = {"rocker": Y_ROCK + AT / 2, "front_arm": Y_FRONT + AT / 2, "bogie": Y_BOGIE + AT / 2}
-HD = {"so_x": 18.0, "so_y": 16.0, "lock_x": 13.5}
+HD = {"so_x": 18.0, "so_y": 16.0, "lock_x": 17.0}
 SRV = P["servo"]
 
 
@@ -141,7 +141,7 @@ def per(name, n):
 
 
 CORNER_PARTS = {"knuckle": 6, "motor": 6, "motor_shaft": 6, "hub": 6, "wheel": 6, "kingpin": 6, "kingpin_nut": 6,
-                "spacer_kingpin": 6, "head": 6, "head_doubler": 6, "bearing_head_a": 6, "bearing_head_b": 6,
+                "spacer_kingpin": 6, "head": 6, "head_doubler": 6, "head_pad": 6, "bearing_head_a": 6, "bearing_head_b": 6,
                 "fast_kn_F_J10": 2, "fast_kn_R_J10": 2}
 STEER_PARTS = {"servo": 4, "servo_plate": 4, "standoffs": 4, "horn": 4}
 CORNER_G = sum(per(k, n) for k, n in CORNER_PARTS.items())
@@ -394,7 +394,7 @@ SCOPE = {  # part -> (material, thickness mm, CP that may lighten it)
     "deck": ("5052-H32", P["deck_t_mm"], "CP-M2 (2 mm 5052), CP-M11 (1.5 mm, done)"),
     "deck_hatch": ("5052-H32", 2.0, "CP-M6"),
     "wall_doubler": ("5052-H32", ST, "CP-M2 (2 mm 5052, done)"),
-    "head": ("5052-H32", 3.0, "CP-M10"), "head_doubler": ("5052-H32", 6.0, "CP-M10"),
+    "head": ("5052-H32", 3.0, "CP-M10"), "head_doubler": ("5052-H32", 6.0, "CP-M10"), "head_pad": ("5052-H32", 6.0, "CP-P2"),
     "knuckle": ("5052-H32", AT, "CP-M5"),
     "rocker": ("5052-H32", AT, "CP-M6"), "front_arm": ("5052-H32", AT, "CP-M6"), "bogie": ("5052-H32", AT, "CP-M6"),
     "rocker_doubler": ("5052-H32", AT, "CP-M6"), "front_doubler": ("5052-H32", AT, "CP-M6"),

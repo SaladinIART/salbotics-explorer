@@ -40,7 +40,7 @@ def test_left_and_right_files_where_dowels_differ():
 
 def test_reamed_holes_are_pilots_and_assembly_holes_left_out():
     head = radii("head_rocker_L")
-    assert 7.75 in head and 8.0 not in head                       # 16H7 seat cut at 15.5
+    assert 10.75 in head and 11.0 not in head                     # 22H7 seat cut at 21.5 (CP-P1f)
     assert 1.4 in head and 1.5 not in head                        # dowels: 2.8 pilot, reamed 3H7 as a pair
     kn = radii("knuckle")
     assert 2.75 in kn and 5.75 in kn                              # 6H7 kingpin hole at 5.5, 12H8 boss at 11.5

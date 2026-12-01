@@ -5,9 +5,9 @@ Reads the labelled inputs in cad/rover/out/rover2_checks.json; writes cad/rover/
 product/rover/E6_FITS.md (an internal design page).
 
 Owner decisions (CP-E5 grilling, 2026-11-19):
-  1. The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 12; bogie pivots: a turned 12 mm bolt) and 8 mm ground silver-steel
+  1. The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 20; bogie pivots: a turned 12 mm bolt) and 8 mm ground silver-steel
      stub shafts (h6) in the rocker blocks.
-  2. Bearing seats 16H7 (reamed) with a low-strength bearing-retaining compound; the flanges take the side load.
+  2. Bearing seats 22H7 (reamed; 42H7 and 32H7 bored) with a low-strength bearing-retaining compound.
   3. CP-E5 is split: fits and stacks here (E5a); real bends and the laser files next (E5b).
 """
 from __future__ import annotations
@@ -23,12 +23,12 @@ DOC = ROOT / "product" / "rover" / "E6_FITS.md"
 ISO286 = {
     ("H7", 16): (0, 18), ("K7", 16): (-12, 6), ("H7", 8): (0, 15), ("H7", 6): (0, 12), ("H7", 3): (0, 10),
     ("H8", 12): (0, 27), ("h6", 8): (-9, 0), ("g6", 8): (-14, -5), ("f9", 8): (-49, -13), ("m6", 3): (2, 8),
-    ("h8", 4): (-18, 0), ("h9", 12): (-43, 0), ("H7", 42): (0, 25), ("H7", 32): (0, 25), ("H7", 10): (0, 15), ("h6", 10): (-9, 0), ("h6", 12): (-11, 0), ("H7", 25): (0, 21), ("h9", 25): (-52, 0),
+    ("h8", 4): (-18, 0), ("h9", 12): (-43, 0), ("H7", 42): (0, 25), ("H7", 22): (0, 21), ("H7", 32): (0, 25), ("H7", 10): (0, 15), ("h6", 10): (-9, 0), ("h6", 12): (-11, 0), ("H7", 25): (0, 21), ("h9", 25): (-52, 0),
 }
 # ISO 492 normal class (P0) rolling-bearing deviations, micrometres (Supplier-published)
 BRG_BORE = (-8, 0)            # 8 mm bore
-BRG_OD = (-8, 0)              # 16 mm outside diameter
-BRG_WIDTH = (-120, 0)         # 5 mm width
+BRG_OD = (-9, 0)              # 22 mm outside diameter
+BRG_WIDTH = (-120, 0)         # 7 mm width
 PBRG_WIDTH = (-120, 0)        # 61905, 9 mm width (P0, 18 to 30 mm bore)
 PBRG_BORE = (-10, 0)          # D-039: 61905, 25 mm bore (P0)
 PBRG_OD = (-11, 0)            # 42 mm outside diameter (P0)
@@ -60,7 +60,7 @@ def fit(name, hole, shaft, hole_dev, shaft_dev, use):
 
 def fits():
     F = []
-    F.append(fit("Bearing OD in the arm seat", "16H7 (reamed)", "16 bearing OD (P0)", ISO286[("H7", 16)], BRG_OD,
+    F.append(fit("Bearing OD in the corner head seat", "22H7 (reamed)", "22 bearing OD (608, P0)", ISO286[("H7", 22)], BRG_OD,
                  "6 corner heads x 2 bearings. With Loctite 641 (owner)."))
     F.append(fit("Pivot bearing OD in the arm hub", "42H7 (bored)", "42 bearing OD (61905, P0)", ISO286[("H7", 42)],
                  PBRG_OD, "D-039: 4 seats x 2 bearings, the rear and front arm hubs. With Loctite 641: the 61905 has "
@@ -95,7 +95,7 @@ def fits():
 def stacks(I, piv):
     """Axial stacks: each running gap from its parts, nominal and worst case."""
     b, sb, st = I["bearing"]["value"], I["shoulder_bolt"]["value"], I["inner_stack"]["value"]
-    B, fl = b["B"], b["fl_t"]
+    B = b["B"]
     w = -BRG_WIDTH[0] / 1000.0
     out = []
 
@@ -114,16 +114,16 @@ def stacks(I, piv):
         "the first inner spacer, from the block's face")
     add("Rear hub to the front hub", f"inner spacer {piv['sp_hub']:g}; both hubs' rings bonded flush on this side",
         piv["hub_gap"], piv["hub_gap"] - T["spacer"] - 2 * T["flush"] - 2 * T["bond_flush"], "the hub spacer")
-    slack = [0.0 - 3 * T["spacer"], 4 * pw + 3 * T["spacer"] + T["groove"]]
+    slack = [0.0 - 4 * T["spacer"], 4 * pw + 4 * T["spacer"] + T["groove"]]
     out.append({"gap": "Pivot inner-ring stack under the circlip (play)", "parts": "spacers and four 61905 (each 0 .. "
                 f"-{pw:g}) from the block to the circlip groove", "nominal_mm": 0.0,
                 "worst_mm": [round(v, 3) for v in slack], "ok": True, "held_by": "a DIN 988 25 x 35 shim under the "
                 "circlip, picked on assembly", "fix": "Fit the stack without a shim, measure the play under the "
                 f"circlip (up to {slack[1]:.2f} mm) and shim it out: the inner rings must not creep. If the circlip "
                 "does not go in, face the 1 mm outer spacer."})
-    # 3. knuckle top to the head's lower bearing flange (the knuckle steers)
-    add("Knuckle top to the corner head's lower bearing flange", "inner spacer 0.9; ring faces flush",
-        st["flange_side"], st["flange_side"] - T["spacer"] - T["flush"], "the 0.9 inner spacer")
+    # 3. knuckle top to the lower 608's outer ring (the knuckle steers); the doubler above it stands 1 mm further off
+    add("Knuckle top to the corner head's lower bearing", "inner spacer 2.0; ring faces flush",
+        st["bottom"], st["bottom"] - T["spacer"] - T["flush"], "the 2.0 inner spacer")
     # 4. the damper's cap to the bogie plate: the bolt's collar sets the bearings, the plate stands inboard of them
     add("Damper cap to the bogie plate", "the bolt's flange to collar (28, turned); the plate 4 mm inboard of the bearings",
         4.0, 4.0 - T["spacer"] - T["sheet_4mm"] - T["bow"], "the turned bogie bolt")
@@ -134,9 +134,9 @@ def stacks(I, piv):
                 "held_by": "the plate's shoulder and the retaining compound", "fix": "The sensor cap's base is relieved over "
                 "the bearing; the thin nut clamps the inner rings on the collar whatever the rings' thickness."})
     # 6. the kingpin head: the inner stack must be clamped by the shoulder bolt
-    stack = st["flange_side"] + B + st["pair_shim"] + B + st["kingpin_top"]
-    out.append({"gap": "Kingpin inner stack under the shoulder-bolt head (clamp)", "parts": "0.9 + 5 + shim + 5 + top "
-                "shim vs the 12 mm shoulder", "nominal_mm": round(stack - sb["kingpin_l"], 3),
+    stack = st["bottom"] + B + st["pair"] + B + st["kingpin_top"]
+    out.append({"gap": "Kingpin inner stack under the shoulder-bolt head (clamp)", "parts": "2 + 7 + 3 + 7 + top "
+                "shim vs the 20 mm shoulder", "nominal_mm": round(stack - sb["kingpin_l"], 3),
                 "worst_mm": [round(stack - sb["kingpin_l"] - T["shoulder_l"] - 2 * w - T["spacer"], 3),
                              round(stack - sb["kingpin_l"] + T["shoulder_l"] + T["spacer"], 3)],
                 "ok": True, "held_by": "the top shim, picked on assembly",
@@ -178,10 +178,10 @@ def main():
          "",
          "## Owner decisions",
          "",
-         "1. The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 12; the bogie pivots on a turned 12 mm bolt in 6201 bearings, D-039) and "
+         "1. The bearings run on ISO 7379 shoulder bolts (kingpins 8 x 20; the bogie pivots on a turned 12 mm bolt in 6201 bearings, D-039) and "
          "8 mm ground silver-steel stub shafts (h6); the arm pivot moved to a 25 x 2 mm hollow shaft on 61905 "
          "bearings (owner, D-039: the cables run through it).",
-         "2. Bearing seats 16H7, reamed (the arm pivot 42H7, bored), with a low-strength bearing-retaining compound "
+         "2. Bearing seats 22H7, reamed (the arm pivot 42H7 and the bogie 32H7, bored), with a low-strength bearing-retaining compound "
          "(Loctite 641).",
          "",
          "## Fits (Calculated from ISO 286 and ISO 492)",

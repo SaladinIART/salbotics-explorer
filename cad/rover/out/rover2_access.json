@@ -2220,7 +2220,7 @@
   {
    "joint": "J08",
    "what": "head doubler R (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 20",
    "step": 6,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2229,7 +2229,7 @@
   {
    "joint": "J08",
    "what": "head doubler R (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 20",
    "step": 6,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2238,7 +2238,7 @@
   {
    "joint": "J08",
    "what": "head doubler R (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 20",
    "step": 6,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2247,7 +2247,7 @@
   {
    "joint": "J08",
    "what": "head doubler R (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 20",
    "step": 6,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2328,7 +2328,7 @@
   {
    "joint": "J08",
    "what": "head doubler M (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 25",
    "step": 9,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2339,7 +2339,7 @@
   {
    "joint": "J08",
    "what": "head doubler M (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 25",
    "step": 9,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2350,7 +2350,7 @@
   {
    "joint": "J08",
    "what": "head doubler M (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 25",
    "step": 9,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2361,7 +2361,7 @@
   {
    "joint": "J08",
    "what": "head doubler M (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 25",
    "step": 9,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2371,8 +2371,8 @@
   },
   {
    "joint": "J09",
-   "what": "middle corner lock bolt (2 mm spacer)",
-   "item": "ISO 4762 M3 x 25",
+   "what": "middle corner lock bolt (3 mm spacer)",
+   "item": "ISO 4762 M3 x 30",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2382,8 +2382,8 @@
   },
   {
    "joint": "J09",
-   "what": "middle corner lock bolt (2 mm spacer)",
-   "item": "ISO 4762 M3 x 25",
+   "what": "middle corner lock bolt (3 mm spacer)",
+   "item": "ISO 4762 M3 x 30",
    "step": 10,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2394,7 +2394,7 @@
   {
    "joint": "J08",
    "what": "head doubler F (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 20",
    "step": 9,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2403,7 +2403,7 @@
   {
    "joint": "J08",
    "what": "head doubler F (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 20",
    "step": 9,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2412,7 +2412,7 @@
   {
    "joint": "J08",
    "what": "head doubler F (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 20",
    "step": 9,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
@@ -2421,7 +2421,7 @@
   {
    "joint": "J08",
    "what": "head doubler F (countersunk from below)",
-   "item": "ISO 10642 M3 x 14",
+   "item": "ISO 10642 M3 x 20",
    "step": 9,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,

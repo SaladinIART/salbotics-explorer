@@ -309,6 +309,11 @@
 "kind": "Corner head doubler",
 "joint": "lower"
 },
+"lower__head_pad_R": {
+"stage": 1,
+"kind": "Corner head pad",
+"joint": "lower"
+},
 "lower__bearing_head_a_R": {
 "stage": 1,
 "kind": "Ball bearing",
@@ -549,6 +554,11 @@
 "kind": "Corner head doubler",
 "joint": "lower"
 },
+"lower__head_pad_M": {
+"stage": 1,
+"kind": "Corner head pad",
+"joint": "lower"
+},
 "lower__bearing_head_a_M": {
 "stage": 1,
 "kind": "Ball bearing",
@@ -607,6 +617,11 @@
 "lower__head_doubler_F": {
 "stage": 1,
 "kind": "Corner head doubler",
+"joint": "lower"
+},
+"lower__head_pad_F": {
+"stage": 1,
+"kind": "Corner head pad",
 "joint": "lower"
 },
 "lower__bearing_head_a_F": {
@@ -1109,6 +1124,11 @@
 "kind": "Corner head doubler",
 "joint": "rest"
 },
+"rest__head_pad_R": {
+"stage": 1,
+"kind": "Corner head pad",
+"joint": "rest"
+},
 "rest__bearing_head_a_R": {
 "stage": 1,
 "kind": "Ball bearing",
@@ -1349,6 +1369,11 @@
 "kind": "Corner head doubler",
 "joint": "rest"
 },
+"rest__head_pad_M": {
+"stage": 1,
+"kind": "Corner head pad",
+"joint": "rest"
+},
 "rest__bearing_head_a_M": {
 "stage": 1,
 "kind": "Ball bearing",
@@ -1407,6 +1432,11 @@
 "rest__head_doubler_F": {
 "stage": 1,
 "kind": "Corner head doubler",
+"joint": "rest"
+},
+"rest__head_pad_F": {
+"stage": 1,
+"kind": "Corner head pad",
 "joint": "rest"
 },
 "rest__bearing_head_a_F": {
@@ -1909,6 +1939,11 @@
 "kind": "Corner head doubler",
 "joint": "raise"
 },
+"raise__head_pad_R": {
+"stage": 1,
+"kind": "Corner head pad",
+"joint": "raise"
+},
 "raise__bearing_head_a_R": {
 "stage": 1,
 "kind": "Ball bearing",
@@ -2149,6 +2184,11 @@
 "kind": "Corner head doubler",
 "joint": "raise"
 },
+"raise__head_pad_M": {
+"stage": 1,
+"kind": "Corner head pad",
+"joint": "raise"
+},
 "raise__bearing_head_a_M": {
 "stage": 1,
 "kind": "Ball bearing",
@@ -2207,6 +2247,11 @@
 "raise__head_doubler_F": {
 "stage": 1,
 "kind": "Corner head doubler",
+"joint": "raise"
+},
+"raise__head_pad_F": {
+"stage": 1,
+"kind": "Corner head pad",
 "joint": "raise"
 },
 "raise__bearing_head_a_F": {

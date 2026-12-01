@@ -74,6 +74,13 @@ def test_post_clamps_the_tube_and_pins_hold():
     assert len(SAVED["pins"]) == 9 and all(p["ok"] for p in SAVED["pins"].values())
 
 
+def test_kingpins_and_every_bearing_hold():
+    # CP-P1f: two 608 ten apart; now every bearing of the full rule holds 1.5, and the kingpin's nut keeps its seat shut
+    kp = SAVED["bearings"]["kingpin"]["corner cases"]
+    assert kp["ok"] and kp["pin"]["shoulder_ok"] and kp["pin"]["lift_off_ok"]
+    assert all(w["ok"] for gs in SAVED["bearings"].values() for w in gs.values())
+
+
 def test_bogie_bolt_and_bearings_hold():
     # CP-P1e: every group of the full rule, the bolt's steps, its flange and the lift-off
     assert all(w["ok"] for w in SAVED["bearings"]["bogie"].values())

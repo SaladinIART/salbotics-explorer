@@ -168,7 +168,7 @@ def _h(x, y, z, d):
 PARTS = {
     "knuckle": {
         "objs": ["knuckle_R_L"], "mat": "5052-H32", "t": 6.0, "source": ("corner", "R", "knuckle"),
-        "support": {"holes": [_h(-240, 250, 144, 6.0), _h(-253, 250, 144, 3.2), _h(-227, 250, 144, 3.2)],
+        "support": {"holes": [_h(-240, 250, 144, 6.0), _h(-257, 250, 144, 3.2), _h(-223, 250, 144, 3.2)],
                     "mates": ["kingpin_R_L", "kingpin_nut_R_L", "spacer_kingpin_R_L"]},
         "joints": {
             "motor boss": {"holes": [_h(-253.4, 218, 64.2, 3.4), _h(-253.4, 218, 79.8, 3.4), _h(-240, 218, 56.5, 3.4),
@@ -179,24 +179,24 @@ PARTS = {
         },
     },
     "head_rear": {
-        "objs": ["head_R_L", "head_doubler_R_L"], "mat": "5052-H32", "t": 3.0, "source": ("corner", "R", "head"),
+        "objs": ["head_R_L", "head_doubler_R_L", "head_pad_R_L"], "mat": "5052-H32", "t": 3.0, "source": ("corner", "R", "head"),
         "support": {"holes": [_h(-256, 118, 178, 3.4), _h(-224, 118, 178, 3.4), _h(-256, 118, 202, 3.4),
                               _h(-224, 118, 202, 3.4), _h(-256, 118, 190, 3.0)],
                     "mates": ["rocker_L"]},
         "joints": {
-            "kingpin bearing seat": {"holes": [_h(-240, 250, 152, 16.0)],
+            "kingpin bearing seat": {"holes": [_h(-240, 250, 156, 22.0)],
                                      "mates": ["bearing_head_a_R_L", "bearing_head_b_R_L"]},
             "servo reaction": {"holes": [_h(-258, 234, 152, 3.4), _h(-258, 266, 152, 3.4), _h(-222, 234, 152, 3.4),
                                          _h(-222, 266, 152, 3.4)], "mates": ["standoffs_R_L"]},
         },
     },
     "head_bogie": {
-        "objs": ["head_F_L", "head_doubler_F_L"], "mat": "5052-H32", "t": 3.0, "source": ("corner", "F", "head"),
+        "objs": ["head_F_L", "head_doubler_F_L", "head_pad_F_L"], "mat": "5052-H32", "t": 3.0, "source": ("corner", "F", "head"),
         "support": {"holes": [_h(234, 169, 174, 3.4), _h(266, 169, 174, 3.4), _h(234, 169, 198, 3.4),
                               _h(266, 169, 198, 3.4), _h(234, 169, 186, 3.0)],
                     "mates": ["bogie_L"]},
         "joints": {
-            "kingpin bearing seat": {"holes": [_h(250, 250, 152, 16.0)],
+            "kingpin bearing seat": {"holes": [_h(250, 250, 156, 22.0)],
                                      "mates": ["bearing_head_a_F_L", "bearing_head_b_F_L"]},
             "servo reaction": {"holes": [_h(232, 234, 152, 3.4), _h(232, 266, 152, 3.4), _h(268, 234, 152, 3.4),
                                          _h(268, 266, 152, 3.4)], "mates": ["standoffs_F_L"]},

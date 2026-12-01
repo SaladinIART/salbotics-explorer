@@ -44,6 +44,7 @@ BRG = P["pivot_bearing"]
 Y_BLK = _stack("clamp block")
 BBRG = P["bogie_bearing"]
 BOLT = LD.LAY["bogie_bolt"]
+KING = LD.LAY["kingpin"]
 HUB_Y = {"rocker": sum(_stack("61905 bearings, rear")) / 2,
          "front_arm": sum(_stack("61905 bearings, front")) / 2,
          "bogie": sum(_stack("6201 bearings")) / 2}
@@ -58,8 +59,10 @@ RULE = {
     "bogie_bolt_allow_mpa": (175.0, "Design: yield / 2; Assumption: 1.4301 / 1.4305 cold-drawn (C700), yield 350 MPa, to be "
                                     "confirmed by the bar's certificate; stainless for the angle sensor's magnet"),
     "bogie_nut_torque_nm": (17.0, "Design: M10 on the bogie bolt, 8500 N, 147 MPa in the thread"),
-    "kingpin_c0_n": (590.0, "Supplier-published: F688ZZ listings 590-712 N, the lowest taken"),
-    "kingpin_spacing_mm": (6.2, "Design (CAD): F688ZZ pair centres in the 9 mm head stack (to change in CP-P1f)"),
+    "kingpin_c0_n": (P["bearing"]["c0_n"], "Supplier-published: 608 (catalogue value; check the maker's sheet)"),
+    "kingpin_spacing_mm": (KING["spacing"], "Design (CAD): 608 pair centres, a 3 mm spacer between them"),
+    "kingpin_allow_mpa": (320.0, "Design: 8.8 as the least, yield 640 / 2; ISO 7379 bolts are 12.9 (Supplier-published)"),
+    "kingpin_nut_torque_nm": (6.0, "Design: M6, 5000 N, 249 MPa in the thread; a thin 04 nut's proof load is 7.6 kN"),
     "wide_c0_n": (4300.0, "Supplier-published: 61905 25 x 42 x 9, 4.3-4.6 kN in distributor listings, the lowest taken"),
     "tube_allow_mpa": (120.0, "Design (D-035): 6061-T6 tube, 240 / 2 MPa"),
     "pinch_bolts": (POST["pinch_bolts"], "Design (CAD): M4 x 40 across the post's slit"),
@@ -185,6 +188,20 @@ def bogie_bolt(rows, groups):
     return out
 
 
+def kingpin_bolt(f, m):
+    """The same corner load at the knuckle's top face: the 8 mm shoulder in bending, and the M6 nut's preload on the
+    12 mm bottom spacer against lift-off."""
+    dz = (LD.Z_SEAT - KING["face_z"]) / 1000.0                  # the load is given at the bearings' middle
+    mom = math.hypot(m[0] - dz * f[1], m[1] + dz * f[0])
+    sig = mom * 32000.0 / math.pi / KING["d"] ** 3
+    preload = R["kingpin_nut_torque_nm"] / (R["nut_factor"] * KING["thread"] / 1000.0)
+    od, hd = KING["spacer_d"], KING["d"]
+    lift = preload * (od ** 2 + hd ** 2) / (8 * od) / 1000.0
+    return {"moment_nm": round(mom, 2), "shoulder_mpa": round(sig, 1), "shoulder_ok": sig <= R["kingpin_allow_mpa"],
+            "preload_n": round(preload), "lift_off_nm": round(lift, 2), "lift_off_margin": round(lift / mom, 2) if mom > 0 else None,
+            "lift_off_ok": lift >= mom}
+
+
 def pins():
     """Bending of the cantilevered pins at each section, load at the eye's middle (the eye's support there neglected)."""
     env = json.loads((LD.OUT / "rover2_loads.json").read_text(encoding="utf-8"))["envelope"]
@@ -208,7 +225,7 @@ def pins():
 
 
 def run(write=True):
-    hubs = {"rear": ("rocker", BRG["B"], R["pivot_c0_n"]), "front": ("front_arm", BRG["B"], R["pivot_c0_n"]),
+    hubs = {"rear": ("rocker", BRG["B"], R["pivot_c0_n"]), "front": ("front_arm", BRG["B"] + P["pivot_gaps"]["front_mid"], R["pivot_c0_n"]),
             "bogie": ("bogie", R["bogie_spacing_mm"], R["bogie_c0_n"])}
     groups = {"masses where they are, no push": lambda r: r["push"] == "as listed" and "where" in r["model"],
               "masses at the body, no push": lambda r: r["push"] == "as listed" and "body" in r["model"],
@@ -250,7 +267,8 @@ def run(write=True):
             if kp is None or p > kp["p0_n"]:
                 kp = {"p0_n": round(p, 1), "moment_nm": round(math.hypot(m[0], m[1]), 2),
                       "margin": round(R["kingpin_c0_n"] / p, 2), "ok": R["kingpin_c0_n"] / p >= R["bearing_margin_min"],
-                      "case": f"{c} / {name}"}
+                      "case": f"{c} / {name}",
+                      "pin": kingpin_bolt(f, m)}
     bearings["kingpin"] = {"corner cases": kp}
     # the tube, clamp and screws: both arms together
     od, bore = P["pivot_shaft"]["od"], P["pivot_shaft"]["od"] - 2 * P["pivot_shaft"]["wall"]
@@ -327,6 +345,7 @@ if __name__ == "__main__":
     print("clamp", r["clamp"])
     for g, w in r["tube_and_clamp"].items():
         print(g, w)
+    print("kingpin bolt", r["bearings"]["kingpin"]["corner cases"]["pin"])
     for k, v in {**r["bogie_bolt"], **r["pins"]}.items():
         print(k, v)
     print("play tilt", r["play_tilt_mrad"], "mrad")

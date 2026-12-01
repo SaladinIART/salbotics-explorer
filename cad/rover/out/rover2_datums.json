@@ -172,6 +172,9 @@
     "head_doubler_R",
     "head_doubler_M",
     "head_doubler_F",
+    "head_pad_R",
+    "head_pad_M",
+    "head_pad_F",
     "bearing_head_a_R",
     "bearing_head_b_R",
     "bearing_head_a_M",
@@ -183,10 +186,10 @@
     "head_F"
    ],
    "class": "FIX-JIG",
-   "datum": "After bending, the head is dowelled to its arm and the kingpin seat (laser-cut 0.5 under) is reamed 16H7 through head and doubler together, through a printed square jig that sits on the arm",
+   "datum": "After bending, the head is dowelled to its arm and the kingpin seat (laser-cut 0.5 under) is reamed 22H7 through doubler, head and pad together, through a printed square jig that sits on the arm",
    "why": "A vertical kingpin through the tyre centre. The bend can be 1 deg out; reaming after it removes that.",
-   "holes": "16H7 seat through head and doubler; 4 x M3 standoff holes and 2 lock holes co-drilled",
-   "tool": "Printed square jig, 16H7 reamer, drill press or hand drill in the jig"
+   "holes": "22H7 seat through doubler, head and pad; 4 x M3 standoff holes and 2 lock holes co-drilled",
+   "tool": "Printed square jig, 22H7 reamer, drill press or hand drill in the jig"
   },
   {
    "id": "J09",
@@ -205,7 +208,7 @@
     "spacer_kingpin_F"
    ],
    "class": "FIX-JIG",
-   "datum": "After bending, the knuckle's kingpin hole (laser 0.5 under) is reamed 6H7 square to the motor face, through a printed jig that plugs the 12 mm boss hole; the ISO 7379 8 x 12 shoulder bolt's M6 thread locates in it (CP-E5)",
+   "datum": "After bending, the knuckle's kingpin hole (laser 0.5 under) is reamed 6H7 square to the motor face, through a printed jig that plugs the 12 mm boss hole; the ISO 7379 8 x 20 shoulder bolt's M6 thread locates in it (CP-E5)",
    "why": "Same bend error as the head, here between the kingpin and the wheel axle: camber.",
    "holes": "6H7 kingpin hole; 2 lock holes",
    "tool": "Printed jig, 6H7 reamer, 10 mm spanner, 4 mm hex key"
@@ -661,6 +664,7 @@
     "bearing_rocker_b",
     "head_R",
     "head_doubler_R",
+    "head_pad_R",
     "bearing_head_a_R",
     "bearing_head_b_R",
     "horn_ball",
@@ -673,7 +677,7 @@
     "rocker_sw_b",
     "rocker_root"
    ],
-   "tools": "42H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
+   "tools": "42H7 pivot seat (bored), 22H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner"
   },
   {
    "step": 7,
@@ -725,6 +729,8 @@
     "head_F",
     "head_doubler_M",
     "head_doubler_F",
+    "head_pad_M",
+    "head_pad_F",
     "bearing_head_a_M",
     "bearing_head_b_M",
     "bearing_head_a_F",
@@ -743,7 +749,7 @@
     "bogie_sw_fa",
     "bogie_sw_fb"
    ],
-   "tools": "32H7 pivot seat (bored), 16H7 and 3H7 reamers, printed jig, 2 and 3 mm keys, 7 and 16 mm spanners"
+   "tools": "32H7 pivot seat (bored), 22H7 and 3H7 reamers, printed jig, 2 and 3 mm keys, 7 and 16 mm spanners"
   },
   {
    "step": 10,
@@ -859,7 +865,7 @@
   ]
  ],
  "coverage": {
-  "parts": 129,
+  "parts": 132,
   "no_joint": [],
   "no_step": []
  },

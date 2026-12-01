@@ -15,8 +15,8 @@ def test_all_fit_checks_pass():
 
 def test_bearing_seat_and_shafts():
     by = {f["fit"]: f for f in F["fits"]}
-    seat = by["Bearing OD in the arm seat"]
-    assert seat["hole"].startswith("16H7") and seat["kind"] == "clearance" and seat["clear_max_um"] <= 30
+    seat = by["Bearing OD in the corner head seat"]
+    assert seat["hole"].startswith("22H7") and seat["kind"] == "clearance" and seat["clear_max_um"] <= 30
     assert "f9" in by["Bearing bore on the shoulder bolt"]["shaft"]
     assert "tube" in by["Pivot bearing bore on the hollow shaft"]["shaft"]   # D-039
 
@@ -34,7 +34,7 @@ def test_the_pivot_bearings_are_the_wider_pair():
     b = CAD["inputs"]["pivot_bearing"]["value"]
     assert (b["d"], b["D"], b["B"]) == (25.0, 42.0, 9.0)
     st = {r[0]: r[1:] for r in CAD["layout_mm"]["pivot_stack_y"]}
-    assert st["two 61905 bearings, rear hub"] == [102.0, 120.0] and st["two 61905 bearings, front hub"] == [121.0, 139.0]
+    assert st["two 61905 bearings, rear hub"] == [102.0, 120.0] and st["two 61905 bearings, front hub"] == [121.0, 140.0]
     for flat in ("rocker_ring_L", "front_ring", "rocker_L", "front_arm_L", "front_doubler_L", "rocker_doubler_L"):
         assert 42.0 in CAD["flats"][flat]["reamed"], flat       # laser 41, bored 42H7 with its hub
     assert CAD["flats"]["rocker_block"]["reamed"] == [25.0]
@@ -54,6 +54,6 @@ def test_the_bogie_turns_on_two_6201():
 def test_shoulder_bolts_in_the_cad():
     assert CAD["inputs"]["shoulder_bolt"]["source"].startswith("Supplier-published")
     rows = [r for r in CAD["fasteners"]["rows"] if r["item"].startswith("ISO 7379")]
-    assert sum(1 for r in rows if "8 x 12" in r["item"]) == 3 and len(rows) == 3
+    assert sum(1 for r in rows if "8 x 20" in r["item"]) == 3 and len(rows) == 3
     assert CAD["static_gaps_mm"]["kingpin_nut_to_tyre"] >= CAD["inputs"]["clear_min_mm"]["value"]
     assert CAD["all_ok"]

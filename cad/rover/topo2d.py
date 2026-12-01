@@ -65,8 +65,8 @@ TOPO = {
 # the plates each study may thin out (the rest of the CP-M3 model: tubes, a corner head on an arm pad, the rocker
 # blocks in the body, stays solid)
 DESIGN = {
-    "knuckle": ["knuckle_R_L"], "head_rear": ["head_R_L", "head_doubler_R_L"],
-    "head_bogie": ["head_F_L", "head_doubler_F_L"], "servo_plate": ["servo_plate_R_L"],
+    "knuckle": ["knuckle_R_L"], "head_rear": ["head_R_L", "head_doubler_R_L", "head_pad_R_L"],
+    "head_bogie": ["head_F_L", "head_doubler_F_L", "head_pad_F_L"], "servo_plate": ["servo_plate_R_L"],
     "rocker": ["rocker_L", "rocker_doubler_L", "rocker_root_L", "rocker_sw_a_L", "rocker_sw_b_L"],
     "front_arm": ["front_arm_L", "front_doubler_L", "front_sw_a_L", "front_sw_b_L", "front_dbl_b_L"],
     "bogie": ["bogie_L", "bogie_ring_in_L", "bogie_ring_out_L", "bogie_sw_ma_L", "bogie_sw_mb_L", "bogie_sw_fa_L", "bogie_sw_fb_L"],
