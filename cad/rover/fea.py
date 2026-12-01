@@ -235,18 +235,18 @@ PARTS = {
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "front_arm"),
         "support": {"holes": [_h(0, 130, 195, 42.0)]},
         "joints": {
-            "bogie pivot": {"holes": [_h(120, 133, 145, 6.0)], "mates": ["bogie_bolt_L", "bogie_sleeve_L", "bogie_nut_L"]},
+            "bogie pivot": {"holes": [_h(120, 133, 145, 10.0), _h(120, 137, 145, 10.0)], "mates": ["bogie_bolt_L", "bogie_nut_L"]},
             "knee actuator pin": {"holes": [_h(-41.8, 133, 244.8, 8.0)], "mates": ["pin_knee_front_L"]},
         },
     },
     "bogie": {
-        "objs": ["bogie_L", "bogie_doubler_L", "bogie_tube_m_L", "bogie_tube_f_L", "bogie_sw_ma_L", "bogie_sw_mb_L",
+        "objs": ["bogie_L", "bogie_ring_in_L", "bogie_ring_out_L", "bogie_tube_m_L", "bogie_tube_f_L", "bogie_sw_ma_L", "bogie_sw_mb_L",
                  "bogie_sw_fa_L", "bogie_sw_fb_L", "bogie_tsp_m_L", "bogie_tsp_f_L", "head_M_L",
                  "head_F_L"],
         "unbond": [("bogie_tube_m_L", 159.0, 1), ("bogie_tube_f_L", 159.0, 1)],
         "tube": ["bogie_tube_m_L", "bogie_tube_f_L"], "defl": "clearance",
         "mat": "5052-H32", "t": 4.0, "source": ("arm", "bogie"),
-        "support": {"holes": [_h(120, 167, 145, 16.0)], "mates": ["bearing_bogie_a_L", "bearing_bogie_b_L"]},
+        "support": {"holes": [_h(120, 172, 145, 32.0), _h(120, 182, 145, 32.0)], "mates": ["bearing_bogie_a_L", "bearing_bogie_b_L"]},
         "joints": {
             "corner M head bolts": {"holes": [_h(-26, 165, 174, 3.4), _h(6, 165, 174, 3.4), _h(-26, 165, 198, 3.4),
                                               _h(6, 165, 198, 3.4), _h(-26, 165, 186, 3.0), _h(6, 165, 186, 3.0)],

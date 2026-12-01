@@ -71,7 +71,14 @@ def test_post_clamps_the_tube_and_pins_hold():
     # CP-P1d: the rocking margin the owner set (1) in every group, under the full rule
     for g, w in SAVED["tube_and_clamp"].items():
         assert w["clamp_ok"] and w["rocking_margin"] >= 1.0, g
-    assert len(SAVED["pins"]) == 8 and all(p["ok"] for p in SAVED["pins"].values())
+    assert len(SAVED["pins"]) == 9 and all(p["ok"] for p in SAVED["pins"].values())
+
+
+def test_bogie_bolt_and_bearings_hold():
+    # CP-P1e: every group of the full rule, the bolt's steps, its flange and the lift-off
+    assert all(w["ok"] for w in SAVED["bearings"]["bogie"].values())
+    assert len(SAVED["bogie_bolt"]) == 6 and all(v["ok"] for v in SAVED["bogie_bolt"].values())
+    assert SAVED["bogie_bolt"]["flange face"]["margin"] >= 1.0
 
 
 def test_post_screws_hold_the_moment():

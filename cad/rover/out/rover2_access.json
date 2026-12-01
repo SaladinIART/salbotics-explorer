@@ -222,42 +222,6 @@
    "ok_in_service": false
   },
   {
-   "joint": "J05",
-   "screw": "doubler screw 30 deg",
-   "step": 9,
-   "from": "+y",
-   "clear_at_fit_mm": 60.0,
-   "blocked_at_fit_by": null,
-   "ok_at_fit": true,
-   "clear_in_service_mm": 0.2,
-   "blocked_in_service_by": "sensor_cap_bogie_L",
-   "ok_in_service": false
-  },
-  {
-   "joint": "J05",
-   "screw": "doubler screw 150 deg",
-   "step": 9,
-   "from": "+y",
-   "clear_at_fit_mm": 60.0,
-   "blocked_at_fit_by": null,
-   "ok_at_fit": true,
-   "clear_in_service_mm": 0.0,
-   "blocked_in_service_by": "sensor_cap_bogie_L",
-   "ok_in_service": false
-  },
-  {
-   "joint": "J05",
-   "screw": "doubler screw 270 deg",
-   "step": 9,
-   "from": "+y",
-   "clear_at_fit_mm": 60.0,
-   "blocked_at_fit_by": null,
-   "ok_at_fit": true,
-   "clear_in_service_mm": 60.0,
-   "blocked_in_service_by": null,
-   "ok_in_service": true
-  },
-  {
    "joint": "J06",
    "screw": "head R screw x-16 z178",
    "step": 6,
@@ -2096,27 +2060,27 @@
   },
   {
    "joint": "J05",
-   "what": "doubler to arm (countersunk)",
-   "item": "ISO 10642 M3 x 10",
-   "step": 9,
+   "what": "bogie arm and inner ring to outer ring (countersunk)",
+   "item": "ISO 10642 M3 x 20",
+   "step": "bench",
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
    "key_ok": true
   },
   {
    "joint": "J05",
-   "what": "doubler to arm (countersunk)",
-   "item": "ISO 10642 M3 x 10",
-   "step": 9,
+   "what": "bogie arm and inner ring to outer ring (countersunk)",
+   "item": "ISO 10642 M3 x 20",
+   "step": "bench",
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
    "key_ok": true
   },
   {
    "joint": "J05",
-   "what": "doubler to arm (countersunk)",
-   "item": "ISO 10642 M3 x 10",
-   "step": 9,
+   "what": "bogie arm and inner ring to outer ring (countersunk)",
+   "item": "ISO 10642 M3 x 20",
+   "step": "bench",
    "key_clear_mm": 60.0,
    "key_blocked_by": null,
    "key_ok": true

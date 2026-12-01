@@ -159,7 +159,7 @@ PACKS = {
          [("front_arm_L", "front arm on the same shaft (2 bearings)"), ("actuator_L", "knee actuator L16, 50 mm"),
           ("pin_knee_front_L", "pin on the front arm's lever"), ("pin_damper_top_L", "damper pin (top)")]),
         ("e6_step5_bogie.png", 5, "Explorer 6 step 5: bogies and dampers", "iso",
-         [("bogie_L", "bogie on 2 bearings and the M8 bolt"), ("damper_L", "oil damper, springs removed"),
+         [("bogie_L", "bogie on 2 bearings and the 12 mm bolt"), ("damper_L", "oil damper, springs removed"),
           ("sensor_cap_bogie_L", "angle sensor cap over the bolt end"), ("pin_damper_bottom_L", "damper pin (bottom)")]),
         ("e6_step6_corners.png", 6, "Explorer 6 step 6: six corners: head, knuckle, kingpin, motor", "iso",
          [("head_F_L", "corner head (bent 5052), 2 x M3 to the arm"), ("knuckle_F_L", "knuckle on the 8 mm kingpin"),

@@ -48,10 +48,7 @@ def screws():
     for nm, y, hub in (("J03", B.Y_ROCK + 2 * B.AT, "rocker"), ("J04", B.Y_FRONT + 2 * B.AT, "front")):
         for (x, z, _d), a in zip(B.ring_holes(hub, 0.0), B.RING_ANG[hub]):
             add(nm, f"hub ring screw {a} deg", (x, y, z), (0, 1, 0))
-    for a in (30, 150, 270):
-        r = math.radians(a)
-        add("J05", f"doubler screw {a} deg", (B.X_BOG + 14.0 * math.cos(r), B.Y_BOGIE + 2 * B.AT,
-                                              B.Z_BOG + 14.0 * math.sin(r)), (0, 1, 0))
+    # J05 (CP-P1e): the bogie hub's ring screws go in from inside on the bench: checked below, against the bench parts
     for c, y in (("R", B.Y_ROCK + 2 * B.AT), ("M", B.Y_BOGIE + 2 * B.AT), ("F", B.Y_BOGIE + 2 * B.AT)):
         for dx in (-B.HEAD_BOLT_DX, B.HEAD_BOLT_DX):
             for z in B.HEAD_ROWS(c):                          # CP-M3b: two rows

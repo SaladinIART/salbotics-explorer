@@ -26,11 +26,11 @@
   },
   {
    "item": "ISO 10642 M3 x 10",
-   "qty": 10,
-   "of_which_a2": 6,
+   "qty": 4,
+   "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 3.0
+   "total_rm": 1.2
   },
   {
    "item": "ISO 10642 M3 x 12",
@@ -49,6 +49,14 @@
    "total_rm": 8.0
   },
   {
+   "item": "ISO 10642 M3 x 20",
+   "qty": 6,
+   "of_which_a2": 6,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 2.2
+  },
+  {
    "item": "ISO 10642 M3 x 6",
    "qty": 4,
    "of_which_a2": 0,
@@ -65,6 +73,14 @@
    "total_rm": 3.0
   },
   {
+   "item": "ISO 4032 M10",
+   "qty": 2,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 0.8,
+   "total_rm": 4.0
+  },
+  {
    "item": "ISO 4032 M4",
    "qty": 8,
    "of_which_a2": 0,
@@ -73,20 +89,20 @@
    "total_rm": 1.5
   },
   {
-   "item": "ISO 4032 M6",
-   "qty": 2,
-   "of_which_a2": 2,
-   "spares": 2,
-   "unit_rm": 0.2,
-   "total_rm": 1.0
-  },
-  {
    "item": "ISO 4032 M8",
    "qty": 2,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.5,
    "total_rm": 2.0
+  },
+  {
+   "item": "ISO 4035 M10",
+   "qty": 2,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 0.8,
+   "total_rm": 4.0
   },
   {
    "item": "ISO 4035 M6",
@@ -138,11 +154,11 @@
   },
   {
    "item": "ISO 6799 e-clip 3.2",
-   "qty": 12,
+   "qty": 10,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 2.8
+   "total_rm": 2.4
   },
   {
    "item": "ISO 6799 e-clip 6",
@@ -151,6 +167,14 @@
    "spares": 2,
    "unit_rm": 0.2,
    "total_rm": 0.8
+  },
+  {
+   "item": "ISO 7089 10 washer",
+   "qty": 2,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 0.05,
+   "total_rm": 0.25
   },
   {
    "item": "ISO 7089 3 washer",
@@ -191,14 +215,6 @@
    "spares": 2,
    "unit_rm": 8.0,
    "total_rm": 64.0
-  },
-  {
-   "item": "ISO 7379 8 x 40",
-   "qty": 2,
-   "of_which_a2": 2,
-   "spares": 2,
-   "unit_rm": 8.0,
-   "total_rm": 40.0
   },
   {
    "item": "ISO 7380-1 M3 x 10",
@@ -282,19 +298,27 @@
   },
   {
    "item": "ISO 8734 3 x 20 m6",
-   "qty": 4,
+   "qty": 8,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.6,
-   "total_rm": 3.6
+   "total_rm": 6.0
   },
   {
    "item": "ISO 8734 3 x 8 m6",
-   "qty": 14,
+   "qty": 12,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.6,
-   "total_rm": 9.6
+   "total_rm": 8.4
+  },
+  {
+   "item": "Turned bogie bolt 12 x 75",
+   "qty": 2,
+   "of_which_a2": 2,
+   "spares": 2,
+   "unit_rm": 60.0,
+   "total_rm": 300.0
   }
  ],
  "not_drawn": [
@@ -441,14 +465,6 @@
    "total_rm": 3.0
   },
   {
-   "item": "Bogie pivot sleeve 8.1 x 10 x 26.9 and head spacer 2.9 (drawn)",
-   "qty": 4,
-   "where": "CP-E5 stacks",
-   "spares": 2,
-   "unit_rm": 1.5,
-   "total_rm": 9.0
-  },
-  {
    "item": "DIN 988 8 x 14 shim set 0.1 / 0.2 / 0.3 / 0.5 / 1.0 (bearing pairs, kingpin heads)",
    "qty": 1,
    "where": "CP-E5, set on assembly",
@@ -473,10 +489,10 @@
    "total_rm": 40.0
   }
  ],
- "total_rm": 447.73,
+ "total_rm": 707.18,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
- "pieces_drawn": 592,
- "a2_pieces": 14,
+ "pieces_drawn": 596,
+ "a2_pieces": 18,
  "lengths_ok": true,
  "clashes": []
 }

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CAD = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
 HW = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_hardware.json").read_text(encoding="utf-8"))
 ACC = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_access.json").read_text(encoding="utf-8"))
-STD = ("ISO 4762", "ISO 7380-1", "ISO 10642", "ISO 7379", "ISO 4032", "ISO 10511", "ISO 7089", "ISO 8734", "ISO 6799", "DIN 471")
+STD = ("ISO 4762", "ISO 7380-1", "ISO 10642", "ISO 7379", "ISO 4032", "ISO 4035", "ISO 10511", "ISO 7089", "ISO 8734", "ISO 6799", "DIN 471")
 
 
 def test_fasteners_drawn_and_checked():
@@ -21,7 +21,7 @@ def test_fasteners_drawn_and_checked():
 
 def test_every_item_is_a_named_standard():
     for r in CAD["fasteners"]["rows"]:
-        assert r["item"].startswith(STD), r["item"]
+        assert r["item"].startswith(STD) or r["item"] == "Turned bogie bolt 12 x 75 (A2)", r["item"]   # CP-P1e: a turned part
 
 
 def test_tapped_engagement_and_motor_screws():

@@ -110,6 +110,10 @@ IN = {
                       "listings, the lowest taken; check the maker's sheet); Assumption: 45 g, ring lands (inner ring OD "
                       "30.5, outer ring ID 37): measure. Owner (D-039, full rule 2026-11-30): two a hub on the 25 mm "
                       "hollow shaft, centres 9 mm apart"),
+    "bogie_bearing": ({"d": 12.0, "D": 32.0, "B": 10.0, "ir_od": 18.3, "or_id": 27.0, "mass_g": 37.0, "c0_n": 3100.0},
+                      "Supplier-published: 6201-2Z ball bearing 12 x 32 x 10, static rating 3.1 kN (SKF, Schaeffler); "
+                      "Assumption: 37 g, ring lands (inner ring OD 18.3, outer ring ID 27): measure. Owner (D-039, full "
+                      "rule 2026-11-30): two a bogie pivot, centres 10 mm apart"),
     "pivot_gaps": ({"wall": 2.0, "hub": 1.0, "clip": 1.0, "rear_ring": 10.0, "front_ring": 10.0},
                    "Owner (D-039, reopened 2026-11-30): wall to rear hub 2 mm, hub to hub 1 mm, set by the inner-ring "
                    "spacers; hubs 18 mm (10 mm ring, arm, 4 mm doubler; full rule 2026-11-30); Design: 1 mm spacer under the circlip"),
@@ -199,6 +203,7 @@ ST, AT = P["body_t_mm"], P["alu_t_mm"]                       # ST: the body shee
 DKT = P["deck_t_mm"]                                          # CP-M11: the 1.5 mm deck
 RW, WW = P["wheel_d_mm"] / 2, P["wheel_w_mm"]
 MOT, SRV, BRG = P["motor"], P["servo"], P["bearing"]
+BBRG = P["bogie_bearing"]                                     # CP-P1e: the bogie pivot (two 6201 on a turned 12 mm bolt)
 PBRG, PSH = P["pivot_bearing"], P["pivot_shaft"]              # D-039: the arm pivot (61905 on a 25 x 2 tube)
 STEEL, ALU = P["steel_density"] / 1000.0, P["alu_density"] / 1000.0           # g/mm3
 M3, M8 = 3.2, 8.0
@@ -243,6 +248,17 @@ BAND_W = max(DMP["body_d"], ACT["w_y"])                       # CP-E1: the L16 h
 Y_BAND0 = Y_FRONT + 2 * AT + 2.0                              # actuator and damper band (141 .. 159)
 Y_BAND_C = Y_BAND0 + BAND_W / 2                               # band centre (150)
 Y_BOGIE = Y_BAND0 + BAND_W + 4.0                              # bogie plate inner face (163)
+# CP-P1e (D-039): the bogie hub. The 4 mm plate is the bearings' shoulder (22 bore: the damper pin, 17.5 mm out, stays in
+# it, inside the 32 mm seat's edge); two 10 mm rings outside it hold the seat. The bolt is turned: a flange and an M10 nut
+# on the front arm, 12 mm, an 11 mm neck past the damper's rod (3 mm rule), a 16 mm collar through the plate, the seat.
+BH = {"bore": 22.0, "ring_t": 10.0, "hub_r": 27.5, "bolt_r": 21.75, "ang": (30, 150, 270), "fl_r": 14.0, "fl_t": 4.4, "fl_rim": (12.0, 3.0), "root_r": 7.0,
+      "d": 12.0, "neck_d": 11.0, "neck": (144.9, 156.0), "collar_d": 16.0, "collar_y0": 160.0, "thread": 10.0,
+      "nut_s": 16.0, "nut_m": 8.4, "thin_m": 5.0, "washer": (20.0, 2.0)}
+Y_BSEAT = Y_BOGIE + AT                                        # the seat's shoulder (167)
+Y_BHUB = Y_BSEAT + 2 * BH["ring_t"]                           # hub's outer face (187)
+Y_BFL = Y_FRONT + 2 * AT                                      # the bolt's flange on the front arm's doubler (139)
+Y_PB0 = Y_BAND_C - DMP["rod_end_d"] / 2 - 1.4                 # damper bottom pin's inner end (145.1), its clip by the eye
+Y_BEND = Y_BHUB + BH["thin_m"] + 2.0                          # the bolt's outer end, under the magnet (194)
 HUB_R = 20.0                                                  # hub and arm half width (Design: 40 mm deep arms)
 DOUBLER_D = 40.0                                              # 4 mm doubler discs at the bearing hubs (Design)
 PIV = {"hub_r": 32.5, "bolt_r": 26.75, "ring_od": 28.0, "slit": 1.0, "pinch_z": -19.0, "pinch_dy": 5.0, "grommet_t": 1.0,
@@ -386,7 +402,7 @@ ROCKER_ROOT = {"s": (25.0, 98.0), "cut_r": 33.0, "hw": 24.0, "bolts": [(46.0, -1
 ROCKER_DBL_EXT = 62.5                                         # the outboard doubler runs out to s 62.5 (tube at 64.5)
 FRONT_DBL_EXT = 66.0                                          # the front arm's outboard doubler runs out to s 66
 # CP-M3c run 2: outboard doubler under the bogie-end joint's nuts (the plate bent round that joint's bolts)
-FRONT_DBL_B = {"s": (84.0, 116.0), "w": (-29.0, 11.0)}
+FRONT_DBL_B = {"s": (84.0, 116.0), "w": (-29.0, 11.0), "end_w": (-20.0, 11.0)}   # CP-P1e: on round the bogie bolt (R 20)
 # inboard tail doublers under the corner heads' pads, from s0 along the arm to the pad (the pads carry the heads' loads)
 TAILS = {}   # CP-M3c run 1, iteration 3 tried inboard tail doublers under the pads (+570 g); the bolted corner
              # head stiffens the pad instead (the FEA now fuses it with the arm)
@@ -615,7 +631,7 @@ def front_arm_local():
     lug_root = (PA_PT[0] - 18.0 * _n[0], PA_PT[1] - 18.0 * _n[1])
     s = bar2d(p, b, HUB_R, AT).fuse([bar2d(p, K_PT, 11.0, AT), bar2d(lug_root, PA_PT, 9.0, AT),
                                      cyl((0.0, Z_ROCK, 0), (0, 0, 1), PIV["hub_r"], AT)])   # D-039 hub
-    holes = [(0.0, Z_ROCK, PBRG["D"]), (X_BOG, Z_BOG, 6.0), (K_PT[0], K_PT[1], M8), (PA_PT[0], PA_PT[1], M4)]   # 6H7 (CP-E5a), 8H7 (CP-P1d)
+    holes = [(0.0, Z_ROCK, PBRG["D"]), (X_BOG, Z_BOG, 10.0), (K_PT[0], K_PT[1], M8), (PA_PT[0], PA_PT[1], M4)]   # 10H7 (CP-P1e), 8H7 (CP-P1d)
     holes += ring_holes("front", M3)
     holes += tube_bolt_holes("front_arm")                    # CP-M3c
     s0, s1, H = ARM_FL["front_arm"]
@@ -623,14 +639,27 @@ def front_arm_local():
     return flat_plate("front_arm", s, AT, "alu", 2, holes)
 
 
+def bogie_ring_holes(d):
+    return [(X_BOG + BH["bolt_r"] * math.cos(math.radians(a)), Z_BOG + BH["bolt_r"] * math.sin(math.radians(a)), d)
+            for a in BH["ang"]]
+
+
+def bogie_ring_local(name, d):
+    """CP-P1e: one of the bogie hub's two 10 mm rings: 55 mm disc, 32 mm seat (bored with the other, doweled)."""
+    holes = [(X_BOG, Z_BOG, BBRG["D"])] + bogie_ring_holes(d)
+    s = holes2d(cyl((X_BOG, Z_BOG, 0), (0, 0, 1), BH["hub_r"], BH["ring_t"]), holes, BH["ring_t"])
+    return flat_plate(name, s, BH["ring_t"], "alu", 2, holes)
+
+
 def bogie_local():
     b = (X_BOG, Z_BOG)
     m, f = (X_AX["M"], ARM_BOLT_Z["M"]), (X_AX["F"], ARM_BOLT_Z["F"])
     pm, hm = arm_pad("M")
     pf, hf = arm_pad("F")
-    s = bar2d(b, m, HUB_R, AT).fuse([bar2d(b, f, HUB_R, AT), bar2d(b, PB_PT, 9.0, AT), pm, pf])
-    holes = [(X_BOG, Z_BOG, BRG["D"]), (PB_PT[0], PB_PT[1], M4)] + hm + hf
-    holes += [(X_BOG + 14.0 * math.cos(a), Z_BOG + 14.0 * math.sin(a), M3_TAP) for a in (math.radians(d) for d in (30, 150, 270))]
+    s = bar2d(b, m, HUB_R, AT).fuse([bar2d(b, f, HUB_R, AT), bar2d(b, PB_PT, 9.0, AT), pm, pf,
+                                         cyl((*b, 0), (0, 0, 1), BH["hub_r"], AT)])   # CP-P1e hub
+    holes = [(X_BOG, Z_BOG, BH["bore"]), (PB_PT[0], PB_PT[1], M4_TAP)] + hm + hf
+    holes += bogie_ring_holes(M3)                             # CP-P1e: countersunk from inside, tapped in the outer ring
     holes += tube_bolt_holes("bogie")                        # CP-M3c
     s0, s1, H = ARM_FL["bogie"]
     t0, t1, Ht = ARM_FL_TOP["bogie"]
@@ -925,6 +954,36 @@ def kingpin(kx):
     return pin, nut, spacers
 
 
+def bogie_bolt():
+    """CP-P1e: the turned bogie pivot bolt (A2), fixed in the front arm; returns it and its nuts and washer."""
+    c, ax = (X_BOG, Z_BOG), (0, 1, 0)
+
+    def seg(y0, y1, d):
+        return cyl((c[0], y0, c[1]), ax, d / 2, y1 - y0)
+    y_in = Y_FRONT - BH["washer"][1] - BH["nut_m"] - 2.0
+    n0, n1 = BH["neck"]
+    s = seg(y_in, Y_BFL, BH["thread"]).fuse([
+        seg(Y_BFL, Y_BFL + BH["fl_rim"][1], 2 * BH["fl_r"]),   # the rim chamfered: 3 mm clear of the damper pin's end
+        Part.makeCone(BH["fl_r"], BH["fl_rim"][0], BH["fl_t"] - BH["fl_rim"][1], V(c[0], Y_BFL + BH["fl_rim"][1], c[1]), V(*ax)),
+        Part.makeCone(BH["root_r"], BH["neck_d"] / 2, n0 - Y_BFL - BH["fl_t"], V(c[0], Y_BFL + BH["fl_t"], c[1]), V(*ax)), seg(n0, n1, BH["neck_d"]),
+        seg(n1, BH["collar_y0"], BH["d"]), seg(BH["collar_y0"], Y_BSEAT, BH["collar_d"]), seg(Y_BSEAT, Y_BHUB, BH["d"]),
+        seg(Y_BHUB, Y_BEND, BH["thread"])])
+    wd, wt = BH["washer"]
+    bore = seg(0, 400, BH["thread"])
+    nuts = Part.makeCompound([seg(Y_FRONT - wt, Y_FRONT, wd).cut(bore),
+                              FS._hex((c[0], Y_FRONT - wt, c[1]), (0, -1, 0), BH["nut_s"], BH["nut_m"]).cut(bore),
+                              FS._hex((c[0], Y_BHUB, c[1]), ax, BH["nut_s"], BH["thin_m"]).cut(bore)])
+    return s, nuts
+
+
+def bogie_bearings():
+    """CP-P1e: two 6201 face to face in the rings, against the bogie plate (retaining compound)."""
+    def ring(a):
+        p = (X_BOG, a, Z_BOG)
+        return cyl(p, (0, 1, 0), BBRG["D"] / 2, BBRG["B"]).cut(cyl(p, (0, 1, 0), BBRG["d"] / 2, BBRG["B"]))
+    return ring(Y_BSEAT), ring(Y_BSEAT + BBRG["B"])
+
+
 def bearings(c, axis, face0, span):
     """Two flanged bearings in a 2-plate seat from face0 to face0 + span: one from each face, flanges outside."""
     i = {"y": 1, "z": 2}[axis]
@@ -1074,7 +1133,10 @@ def tube_parts(key):
     if key == "front_arm":                                    # CP-M3c run 2: outboard doubler at the bogie-end joint
         fb = FRONT_DBL_B
         holes = tube_bolt_holes("front_dbl_b")
-        loc = holes2d(strip2d(p, q, fb["s"][0], fb["s"][1], fb["w"][0], fb["w"][1], AT), holes, AT)
+        holes = holes + [(q[0], q[1], BH["thread"])]          # CP-P1e: on round the bogie bolt, under its flange
+        loc = strip2d(p, q, fb["s"][0], fb["s"][1], fb["w"][0], fb["w"][1], AT).fuse([
+            strip2d(p, q, fb["s"][1] - 1.0, math.dist(p, q), *fb["end_w"], AT), cyl((*q, 0), (0, 0, 1), HUB_R, AT)])
+        loc = holes2d(loc.removeSplitter(), holes, AT)
         flat_plate("front_dbl_b", loc, AT, "alu", 2, holes)
         out["front_dbl_b"] = to_xz(loc, Y_FRONT + AT, AT)
     nm = tube_name(key)
@@ -1130,18 +1192,22 @@ def damper_parts(pa, pb):
 def bogie_sensor_cap():
     """Printed cap on the bogie's outer hub with the AS5600 board inside; the magnet is glued on the end of the pivot
     bolt, which is fixed to the front arm: the board turns with the bogie around the magnet."""
-    y0 = Y_BOGIE + 2 * AT
-    # CP-E1: the board's long side square to the damper arm, so the cap stays clear of the damper pin's nut
-    # CP-E5: the magnet sits on the shoulder bolt's head now: the board 14 mm in, the cap 17.5 deep (1 mm air gap)
-    b = dict(P["as5600"], board_y=Y_FRONT + AT + P["shoulder_bolt"]["bogie_l"] + P["shoulder_bolt"]["k"] + 2.5 + 2.0 - y0)
-    return BP.sensor_cap(b, (X_BOG, Z_BOG), y0, math.degrees(math.atan2(_u[1], _u[0])), b["board_y"] + 1.6 + 1.5)
+    # CP-P1e: a base disc on the hub's outer ring (55 mm, 21 bore, clear of the inner ring), a round skirt over the thin
+    # nut, then the board's box; the magnet sits on the bolt's end (2.5 mm, about 1 mm air gap)
+    y0 = Y_BHUB + BH["thin_m"] + 1.0
+    b = dict(P["as5600"], board_y=Y_BEND + 2.5 + 2.0 - y0)
+    box_ = BP.sensor_cap(b, (X_BOG, Z_BOG), y0, math.degrees(math.atan2(_u[1], _u[0])), b["board_y"] + 1.6 + 1.5)
+
+    def ring(a, c, r1):
+        return cyl((X_BOG, a, Z_BOG), (0, 1, 0), r1, c - a).cut(cyl((X_BOG, a, Z_BOG), (0, 1, 0), 10.5, c - a))
+    return ring(Y_BHUB, Y_BHUB + 2.0, BH["hub_r"]).fuse([ring(Y_BHUB, y0 + 1.0, 12.5), box_]).removeSplitter()
 
 
 CAP_R = 13.0                                                  # clears the damper pin's nut at 17.5 mm
 
 
 # ---------------------------------------------------------------- CP-E4: fasteners (fasteners.py draws them)
-MAGNET_PTS = [(X_BOG, Y_BOGIE + 2 * AT, Z_BOG), (X_DIFF, 0.0, Z_BAR + AT)]   # left bogie and the bar (A2 within 30)
+MAGNET_PTS = [(X_BOG, Y_BEND, Z_BOG), (X_DIFF, 0.0, Z_BAR + AT)]   # left bogie and the bar (A2 within 30)
 
 
 def make_kit():
@@ -1226,12 +1292,10 @@ def make_kit():
             K.screw(grp, j, (x, y_out, z), (0, -1, 0), 3, stack, head="csk", flush=True, end="alu",
                     eng_avail=min(ring_t, 8.0), own=own, clear_in=clr, what=what,
                     a2=any(math.dist((x, y_out, z), m) < 30 for m in MAGNET_PTS))
-    for a in (30, 150, 270):
-        r = math.radians(a)
-        p = (X_BOG + 14.0 * math.cos(r), Y_BOGIE + 2 * AT, Z_BOG + 14.0 * math.sin(r))
-        K.screw("bogie", "J05", p, (0, -1, 0), 3, AT, head="csk", end="alu", eng_avail=AT + 2.0,
-                own=("bogie", "bogie_doubler"), clear_in=("bogie_doubler",), what="doubler to arm (countersunk)",
-                a2=any(math.dist(p, m) < 30 for m in MAGNET_PTS))
+    for x, z, _d in bogie_ring_holes(0.0):                    # CP-P1e: from inside, flush, through one ring into the other
+        K.screw("bogie", "J05", (x, Y_BOGIE, z), (0, 1, 0), 3, AT + BH["ring_t"], head="csk", flush=True, end="alu",
+                eng_avail=BH["ring_t"], own=("bogie", "bogie_ring_in", "bogie_ring_out"), clear_in=("bogie", "bogie_ring_in"),
+                what="bogie arm and inner ring to outer ring (countersunk)", a2=True)
     for grp, j, c, y_out, arm in (("rocker", "J06", "R", Y_ROCK + 2 * AT, "rocker"),
                                   ("bogie", "J07", "M", Y_BOGIE + 2 * AT, "bogie"),
                                   ("bogie", "J07", "F", Y_BOGIE + 2 * AT, "bogie")):
@@ -1275,16 +1339,19 @@ def make_kit():
         K.eclip(grp, "J14", (pt[0], KP["y_end"] - 0.8, pt[1]), (0, 1, 0), 3.2, own=own, what="pin e-clip")
     for grp, j, pt, y0, y1, own in (("front", "J15", PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 2.0,
                                      ("pin_damper_top", "front_arm", "damper")),
-                                    ("bogie", "J15", PB_PT, Y_BAND_C - DMP["body_d"] / 2 - 1.0, Y_BOGIE + 2 * AT + 2.0,
-                                     ("pin_damper_bottom", "bogie", "bogie_doubler", "damper_rod"))):
-        for y in (y0 + 0.2, y1 - 0.8):
+                                    ("bogie", "J15", PB_PT, Y_PB0 + 0.5, None,
+                                     ("pin_damper_bottom", "bogie", "damper_rod"))):
+        for y in (y0 + 0.2,) + (() if y1 is None else (y1 - 0.8,)):   # CP-P1e: the bottom pin is screwed in the plate
             K.eclip(grp, j, (pt[0], y, pt[1]), (0, 1, 0), 3.2, own=own, what="pin e-clip")
     # ---- bogie bolt: head inside the front arm, nut outside it; the bogie kept on it by an e-clip
     # ---- CP-E5: the shoulder bolts are drawn as parts (bogie_bolt, kingpin); listed here for the hardware list
     base = {"stack_mm": None, "end": "nut", "engagement_mm": None, "ok": True, "washers": 0, "washer": None,
-            "head_p": [X_BOG, Y_FRONT + AT + P["shoulder_bolt"]["bogie_l"], Z_BOG], "axis": [0, -1, 0]}
-    K.rows.append(dict(base, joint="J05", group="front", what="bogie pivot shoulder bolt (drawn as bogie_bolt)",
-                       item="ISO 7379 8 x 40 (A2)", a2=True, own=["bogie_bolt", "front_arm"], nut="ISO 4032 M6"))
+            "head_p": [X_BOG, Y_BHUB, Z_BOG], "axis": [0, -1, 0]}
+    K.rows.append(dict(base, joint="J05", group="front", what="bogie pivot bolt, turned (drawn as bogie_bolt)",
+                       item="Turned bogie bolt 12 x 75 (A2)", a2=True, own=["bogie_bolt", "front_arm"], nut="ISO 4032 M10",
+                       washers=1, washer="ISO 7089 10"))
+    K.rows.append(dict(base, joint="J05", group="front", what="bogie bearings' outer nut (drawn in bogie_nut)",
+                       item="ISO 4035 M10 (A2)", a2=True, own=["bogie_bolt", "bearing_bogie_b"], nut=None))
     for c, grp in (("R", "kn_R"), ("M", "bogie"), ("F", "kn_F")):
         K.rows.append(dict(base, joint="J09", group=grp, what=f"kingpin {c} shoulder bolt (drawn as kingpin)",
                            item="ISO 7379 8 x 12", a2=False, own=[f"kingpin_{c}", f"knuckle_{c}"], nut="ISO 4035 M6",
@@ -1359,14 +1426,7 @@ def left_side():
     front["front_doubler"] = to_xz(fd, Y_FRONT + AT, AT)
     front["front_ring"] = to_xz(ring_local("front_ring", "front", PG["front_ring"]), Y_FHUB, PG["front_ring"])
     front["bearing_front_a"], front["bearing_front_b"] = pivot_bearings(Y_FHUB)
-    # CP-E5: ISO 7379 8 x 40 (A2): head out by the magnet, shoulder through the bogie bearings and a sleeve onto the
-    # front arm's outer face, M6 thread through the arm's 6H7 hole, nut inside (threadlocker)
-    y_b_out = Y_BOGIE + 2 * AT + BRG["fl_t"]
-    y_head = Y_FRONT + AT + SB["bogie_l"]
-    front["bogie_bolt"] = shoulder_bolt((X_BOG, y_head, Z_BOG), (0, -1, 0), SB["bogie_l"])
-    front["bogie_sleeve"] = Part.makeCompound([inner_ring((X_BOG, 0, Z_BOG), "y", Y_FRONT + AT, Y_BOGIE - BRG["fl_t"]),
-                                               inner_ring((X_BOG, 0, Z_BOG), "y", y_b_out, y_head)])
-    front["bogie_nut"] = FS._hex((X_BOG, Y_FRONT, Z_BOG), (0, -1, 0), SB["nut_s"], SB["nut_m"])
+    front["bogie_bolt"], front["bogie_nut"] = bogie_bolt()    # CP-P1e
     front.update(tube_parts("front_arm"))
     front["pin_knee_front"] = knee_pin(K_PT, KP["front_y0"]).fuse(
         pin(K_PT, Y_FRONT + AT, Y_FRONT + AT + KP["fl_t"], KP["fl_d"] / 2))
@@ -1374,10 +1434,12 @@ def left_side():
     front["pin_damper_top"] = pin(PA_PT, Y_FRONT - 1.5, Y_BAND_C + DMP["body_d"] / 2 + 2.0)   # CP-E4: +1 for its e-clip
 
     bogie = {"bogie": to_xz(bogie_local(), Y_BOGIE, AT)}
-    db = doubler_local("bogie_doubler", X_BOG, Z_BOG, (30, 150, 270), 2, lug=PB_PT)
-    bogie["bogie_doubler"] = to_xz(db, Y_BOGIE + AT, AT)
-    bogie["bearing_bogie_a"], bogie["bearing_bogie_b"] = bearings((X_BOG, 0, Z_BOG), "y", Y_BOGIE, 2 * AT)
-    bogie["pin_damper_bottom"] = pin(PB_PT, Y_BAND_C - DMP["body_d"] / 2 - 1.0, Y_BOGIE + 2 * AT + 2.0)
+    bogie["bogie_ring_in"] = to_xz(bogie_ring_local("bogie_ring_in", M3), Y_BSEAT, BH["ring_t"])
+    bogie["bogie_ring_out"] = to_xz(bogie_ring_local("bogie_ring_out", M3_TAP), Y_BSEAT + BH["ring_t"], BH["ring_t"])
+    bogie["bearing_bogie_a"], bogie["bearing_bogie_b"] = bogie_bearings()
+    # CP-P1e: screwed M4 into the plate, flush under the bearing, an 8 mm flange against the plate's inner face
+    bogie["pin_damper_bottom"] = pin(PB_PT, Y_PB0, Y_BSEAT).fuse(
+        pin(PB_PT, Y_BOGIE - 1.5, Y_BOGIE, 4.0))
     bogie["sensor_cap_bogie"] = bogie_sensor_cap()
     bogie.update(tube_parts("bogie_m"))
     bogie.update(tube_parts("bogie_f"))
@@ -1539,7 +1601,7 @@ SWEEP_ALLOW = {("kingpin_R", "head_R"), ("kingpin_R", "head_doubler_R"), ("kingp
                ("kingpin_F", "bearing_head_a_F"), ("kingpin_F", "bearing_head_b_F"), ("kingpin_R", "horn_R"),
                ("kingpin_F", "horn_F"), ("horn_ball", "link_L"), ("bar_ball_L", "diff_bar"),
                ("diff_bar", "diff_bracket"), ("link_L", "bar_ball_L"),
-               ("bogie_bolt", "bogie"), ("bogie_bolt", "bogie_doubler"), ("bogie_bolt", "bearing_bogie_a"),
+               ("bogie_bolt", "bogie"), ("bogie_bolt", "bearing_bogie_a"),
                ("bogie_bolt", "bearing_bogie_b")}
 SWEEP_ALLOW |= {("rocker_shaft_L", k) for k in ("bearing_rocker_a", "bearing_rocker_b", "bearing_front_a",
                                                 "bearing_front_b")}
@@ -1567,7 +1629,7 @@ def pose_clashes(body_l, dparts, R, F, B, KR, KF, act, dmp):
 # the shared pivots, where the stacked plates' axial gaps are clamped, not running)
 ARM_S = {"rocker": ("rocker", "rocker_doubler", "rocker_root", "rocker_tube", "rocker_sw_a", "rocker_sw_b"),
          "front": ("front_arm", "front_doubler", "front_arm_tube", "front_sw_a", "front_sw_b", "front_dbl_b"),
-         "bogie": ("bogie", "bogie_doubler", "bogie_tube_m", "bogie_tube_f", "bogie_sw_ma", "bogie_sw_mb",
+         "bogie": ("bogie", "bogie_ring_in", "bogie_ring_out", "bogie_tube_m", "bogie_tube_f", "bogie_sw_ma", "bogie_sw_mb",
                    "bogie_sw_fa", "bogie_sw_fb")}
 ARM_T = {"rocker": ("rocker_tube", "rocker_sw_a", "rocker_sw_b"),
          "front": ("front_arm_tube", "front_sw_a", "front_sw_b", "front_dbl_b"),
@@ -1793,7 +1855,8 @@ PLATES = [  # flat name, instances in the CAD, material, thickness, holes drille
     ("bogie", ["bogie_L", "bogie_Rt"], "alu", AT, None),
     ("rocker_doubler", ["rocker_doubler_L", "rocker_doubler_Rt"], "alu", AT, None),
     ("front_doubler", ["front_doubler_L", "front_doubler_Rt"], "alu", AT, None),
-    ("bogie_doubler", ["bogie_doubler_L", "bogie_doubler_Rt"], "alu", AT, None),
+    ("bogie_ring_in", ["bogie_ring_in_L", "bogie_ring_in_Rt"], "alu", BH["ring_t"], None),
+    ("bogie_ring_out", ["bogie_ring_out_L", "bogie_ring_out_Rt"], "alu", BH["ring_t"], None),
     ("rocker_block", ["rocker_block_L", "rocker_block_Rt"], "alu", BLOCK["y"], 3.0),
     ("rocker_ring", ["rocker_ring_L", "rocker_ring_Rt"], "alu", PG["rear_ring"], None),
     ("front_ring", ["front_ring_L", "front_ring_Rt"], "alu", PG["front_ring"], None),
@@ -1991,7 +2054,7 @@ def laser_files(allp):
             area = FE.shoelace(ol) - sum(FE.area(f) for f in feats)
             mass = area * t * (STEEL if steel else ALU)
             us, vs = [q[0] for q in ol], [q[1] for q in ol]
-            e_rule = (2 if body else 1) * (AT if name in ("rocker_block", "rocker_ring", "front_ring") else t)   # the 4 mm rule
+            e_rule = (2 if body else 1) * (AT if name in ("rocker_block", "rocker_ring", "front_ring", "bogie_ring_in", "bogie_ring_out") else t)   # the 4 mm rule
             ok = edge >= e_rule - 1e-6 and (tb is None or tb >= 2 * t + r - 1e-6)
             pk = [f for f in feats if f[0] == "p" and FE.area(f) > 50.0] if name in POCKETED else []   # CP-M5: the
             # pocket web rule (a pocket: a cut-out over 50 mm2, so not the 3.1 x 3.6 dowel slots)
@@ -2027,7 +2090,9 @@ def density(name):
 
 
 BOUGHT_G = {"motor": MOT["mass_g"], "wheel": P["wheel_mass_g"], "servo": SRV["mass_g"], "bearing": BRG["mass_g"],
-            "bearing_rocker": PBRG["mass_g"], "bearing_front": PBRG["mass_g"],
+            "bearing_rocker": PBRG["mass_g"], "bearing_front": PBRG["mass_g"], "bearing_bogie": BBRG["mass_g"],
+            "sensor_cap_bogie": P["sensor_cap_g"] + 5.0,      # Assumption (CP-P1e): its base disc and skirt
+           
             "horn_ball": P["rod_end"]["mass_g"], "bar_ball": P["rod_end"]["mass_g"], "horn": 5.0,
             "motor_pack": SA["motor_pack_g"], "actuator": ACT["mass_g"], "actuator_rod": 0.0, "damper": DMP["mass_g"],
             "damper_rod": 0.0, "sensor_cap": P["sensor_cap_g"]}
@@ -2147,8 +2212,9 @@ DOWELS = [
     ("J04", ("front_arm", "front_doubler", "front_ring"), None,
      ([_r((0.0, Z_ROCK), a, PIV["bolt_r"]) for a in (0, 120)], [_r((0.0, Z_ROCK), a, PIV["bolt_r"]) for a in (0, 240)]),
      Y_FRONT + 2 * AT - 1.0, PG["front_ring"] + 2 * AT - 2.0, -1, None),
-    ("J05", ("bogie",), ("bogie_doubler",), ([_r((X_BOG, Z_BOG), 90)], [_r((X_BOG, Z_BOG), 210)]), Y_BOGIE + 2 * AT,
-     2 * AT, -1, ("radial", (X_BOG, Z_BOG))),
+    ("J05", ("bogie", "bogie_ring_in", "bogie_ring_out"), None,   # CP-P1e: two round, blind from inside, 20 long
+     ([_r((X_BOG, Z_BOG), a, BH["bolt_r"]) for a in (90, 210)], [_r((X_BOG, Z_BOG), a, BH["bolt_r"]) for a in (110, 230)]),
+     Y_BOGIE, 22.0, +1, None),
 ]
 for _c, _arm, _y in (("R", "rocker", Y_ROCK + 2 * AT), ("M", "bogie", Y_BOGIE + 2 * AT), ("F", "bogie", Y_BOGIE + 2 * AT)):
     _kx, _z = X_AX[_c], ARM_BOLT_Z[_c]                        # round first, then the slot (in the head, along the pair)
@@ -2248,7 +2314,7 @@ KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler
         "deck_hatch": "Battery hatch", "hatch_posts": "Hatch hold-down posts", "brain": "Brain (ESP32-S3 carrier)",
         "motor_pack": "Motor battery pack", "control_pack": "Control battery pack", "deck": "Deck",
         "diff_bracket": "Differential bracket", "rocker": "Rear arm", "rocker_doubler": "Rear arm doubler",
-        "front_arm": "Front arm", "front_doubler": "Front arm doubler", "bogie": "Bogie", "bogie_doubler": "Bogie doubler",
+        "front_arm": "Front arm", "front_doubler": "Front arm doubler", "bogie": "Bogie", "bogie_ring": "Bogie hub ring", "bearing_bogie": "Bogie bearing 6201",
         "diff_bar": "Differential bar", "link": "Differential link", "actuator": "Knee actuator (L16)",
         "actuator_rod": "Knee actuator (L16)", "damper": "Oil damper", "damper_rod": "Oil damper",
         "sensor_cap": "Angle sensor cap", "head": "Corner head", "head_doubler": "Corner head doubler",
@@ -2366,8 +2432,9 @@ def main():
                           ["two 61905 bearings, front hub", Y_FHUB, Y_FRONT + 2 * AT],
                           ["1 mm spacer and circlip", Y_FRONT + 2 * AT, Y_CLIP + PSH["circlip_s"]],
                           ["actuator / damper band", Y_BAND0, Y_BAND0 + BAND_W],
-                          ["bogie (4 mm)", Y_BOGIE, Y_BOGIE + AT], ["bogie doubler", Y_BOGIE + AT, Y_BOGIE + 2 * AT],
-                          ["angle sensor cap", Y_BOGIE + 2 * AT, Y_BOGIE + 2 * AT + 16.0],
+                          ["bogie (4 mm)", Y_BOGIE, Y_BOGIE + AT], ["two bogie hub rings (10 mm)", Y_BSEAT, Y_BHUB],
+                          ["two 6201 bearings, bogie hub", Y_BSEAT, Y_BSEAT + 2 * BBRG["B"]],
+                          ["angle sensor cap", Y_BHUB, Y_BEND + 4.5 + 3.1],
                           ["middle motor inner end", round(min(1e9, Y_DROP - MOT["len"]), 1), round(Y_DROP, 1)],
                           ["wheel", Y_W - WW / 2, Y_W + WW / 2]],
                       "front_arm_y": round(Y_FRONT, 1), "actuator_damper_band_y": [Y_BAND0, Y_BAND0 + BAND_W],
@@ -2376,6 +2443,11 @@ def main():
                                      "pinch_d": 4.0, "hinge_z": [PSH["od"] / 2, BLOCK["slit_top"][0]],
                                      "wall_pts": BLOCK_PTS, "floor_pts": [(x, BLOCK["z0"]) for x in BLOCK_FLOOR_X],
                                      "lip_pts": [(x, BLOCK["z1"]) for x in BLOCK_LIP_X]},
+                      "bogie_bolt": {"flange_y": Y_BFL, "flange_d": 2 * BH["fl_r"], "hole_d": BH["thread"], "flange_t": BH["fl_t"], "sections": [
+                                         ["14 mm root at the flange", Y_BFL + BH["fl_t"], 2 * BH["root_r"]],
+                                         ["11 mm neck, inner end", BH["neck"][0], BH["neck_d"]],
+                                         ["12 mm at the collar", BH["collar_y0"], BH["d"]],
+                                         ["12 mm at the seat", Y_BSEAT, BH["d"]]]},
                       "knee_pin_sections": {  # (section, y, diameter): load at the eye's middle
                           "load_y": Y_BAND_C,
                           "rear": [["8 mm at the tube wall", TUBE_ARMS["rocker"]["y0"] + TUBE_ARMS["rocker"]["sec"][1], KP["d"]],

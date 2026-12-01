@@ -34,7 +34,7 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | J02 | FIX-SEAT | rocker_shaft, rocker_block, spacer_shaft, pivot_grommet | 25H7 bore (laser 24) bored in the post, inside the tray (D-039) (with the bar in place of the tube), the 25 x 2 tube clamped by the slit and its two M4 pinch bolts, the stack held by a DIN 471 circlip (D-039) | The rocker axis is the tube axis; the cables run through the tube. |
 | J03 | FIX-SEAT | bearing_rocker_a, bearing_rocker_b, rocker, rocker_doubler ... | Arm, its doubler and the 10 mm hub ring doweled (2 round, reamed as a pair) and bolted, then the 42 mm seat for the two 61905 bored through all three (42H7, laser 41, D-039 reopened): the seat is the datum | The two bearings must be coaxial, or the rear arm wobbles and tilts the whole side. |
 | J04 | FIX-SEAT | front_arm, front_doubler, front_ring, bearing_front_a ... | As J03: the 10 mm hub ring, the front arm and its doubler doweled, bolted and bored together | The knee turns on these bearings. |
-| J05 | FIX-SEAT | bogie, bogie_doubler, bearing_bogie_a, bearing_bogie_b ... | Seat co-reamed through bogie and doubler (1 clocking dowel); the bogie bolt's shank in an 8H7 hole in the front arm: an ISO 7379 8 x 40 shoulder bolt (CP-E5), its M6 thread in a 6H7 hole, an 8.1 x 10 sleeve from the arm to the inner ring, nut inside with threadlocker | Keeps the middle and front wheels parallel to the rear one. |
+| J05 | FIX-SEAT | bogie, bogie_ring_in, bogie_ring_out, bearing_bogie_a ... | Bogie plate and the two 10 mm rings doweled (2 round) and bolted, then the 32 mm seat bored in the rings down to the plate (the bearings' shoulder); the turned bogie bolt's 10 mm spigot in a 10H7 hole through the front arm and its doubler, its flange outside, M10 nut inside (17 N.m, threadlocker), thin M10 nut outside on the inner rings | Keeps the middle and front wheels parallel to the rear one. |
 | J06 | FIX-DOWEL | head_R, rocker | Round dowel + clocking slot in the head's upright leg and the rear arm, match-reamed as a pair | Puts the rear kingpin where the steering geometry expects it. |
 | J07 | FIX-DOWEL | head_M, head_F, bogie | As J06, on the bogie | Middle and front kingpin positions. |
 | J08 | FIX-JIG | head_doubler_R, head_doubler_M, head_doubler_F, bearing_head_a_R ... | After bending, the head is dowelled to its arm and the kingpin seat (laser-cut 0.5 under) is reamed 16H7 through head and doubler together, through a printed square jig that sits on the arm | A vertical kingpin through the tyre centre. The bend can be 1 deg out; reaming after it removes that. |
@@ -47,7 +47,7 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | J15 | PIN | damper, damper_rod, pin_damper_top, pin_damper_bottom | M4 pins through the damper eyes | As J14. |
 | J16 | THREAD | horn_ball, bar_ball, link, diff_bar | The ball links are set by their thread length: both rockers level, then lock the nuts | The links take up every error in the balance bar. |
 | J17 | FLOAT | diff_bracket, deck | Oblong holes; the links take up its position | No geometry depends on it. |
-| J18 | FIX-SEAT | sensor_cap_bogie, bogie_doubler | The printed cap's skirt fits the 40 mm doubler disc (laser edge), so the AS5600 is centred on the bogie axis; the magnet sits in a printed cup on the bolt end | The AS5600 needs the magnet within 0.25 mm of its centre (Supplier-published). |
+| J18 | FIX-SEAT | sensor_cap_bogie, bogie_ring_out | The printed cap's skirt fits the 55 mm outer ring (laser edge), so the AS5600 is centred on the bogie axis; the magnet sits in a printed cup on the bolt end | The AS5600 needs the magnet within 0.25 mm of its centre (Supplier-published). |
 | J19 | FIX-SEAT | sensor_cap_diff, diff_bar | The cap's spigot fits the bar's pivot hole, so the board is centred on the fixed bolt and its magnet | As J18. |
 | J20 | FLOAT | deck, tray | Deck screws on the tray lips in oblong holes, long across the robot | No geometry depends on it; the lips and walls are bent. |
 | J21 | FIX-DOWEL | deck_hatch, hatch_posts, deck | Round hole (+y) and slot (-y) for the two thumb screws; posts float | Goes back the same way. |
@@ -99,8 +99,8 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 | 5 | Deck, differential bracket, hatch posts | 2.5 mm key, 5.5 mm spanner |
 | 6 | Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig | 42H7 pivot seat (bored), 16H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner |
 | 7 | Balance bar and links, set level | 5.5 mm spanner, gauge block, 1.5 mm key |
-| 8 | Front arms, knee actuators, bogie pivot bolt and sleeve | 42H7 pivot seat (bored), circlip pliers, 6H7 reamer, 3 mm key, 7 and 10 mm spanners |
-| 9 | Bogies, their heads (jig-reamed), dampers, bogie angle sensor | 16H7 and 3H7 reamers, printed jig, 3 mm key, 7 mm spanner |
+| 8 | Front arms, knee actuators, bogie pivot bolt | 42H7 pivot seat (bored), circlip pliers, 10H7 and 8H7 reamers, 3 mm key, 7, 13 and 16 mm spanners |
+| 9 | Bogies, their heads (jig-reamed), dampers, bogie angle sensor | 32H7 pivot seat (bored), 16H7 and 3H7 reamers, printed jig, 2 and 3 mm keys, 7 and 16 mm spanners |
 | 10 | Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin | 6H7 and 12H8 reamers, printed jig, 2.5 mm key, 4 mm key, 10 mm spanner |
 | 11 | Hubs | 1.5 mm key |
 | 12 | Steering: servo plate and servo, set with the centring pin (standoffs went on with the heads) | Printed centring pin, 2.5 mm key, PH2 |
@@ -131,9 +131,6 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J04 | hub ring screw 60 deg | 8 | 60.0 | - | 60.0 | - |
 | J04 | hub ring screw 180 deg | 8 | 60.0 | - | 23.2 | fast_bogie_J07_L |
 | J04 | hub ring screw 300 deg | 8 | 60.0 | - | 23.7 | bogie_L |
-| J05 | doubler screw 30 deg | 9 | 60.0 | - | 0.2 | sensor_cap_bogie_L |
-| J05 | doubler screw 150 deg | 9 | 60.0 | - | 0.0 | sensor_cap_bogie_L |
-| J05 | doubler screw 270 deg | 9 | 60.0 | - | 60.0 | - |
 | J06 | head R screw x-16 z178 | 6 | 60.0 | - | 60.0 | - |
 | J06 | head R screw x-16 z202 | 6 | 60.0 | - | 60.0 | - |
 | J06 | head R screw x+16 z178 | 6 | 60.0 | - | 60.0 | - |
@@ -221,7 +218,6 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J03 | front_ring |
 | J04 | bogie |
 | J04 | fast_bogie_J07 |
-| J05 | sensor_cap_bogie |
 | J10 | hub_F |
 | J10 | hub_M |
 | J10 | hub_R |
@@ -240,6 +236,7 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J16 | front_arm tube joint (countersunk) | as the rear arm: the front arm's tube joints are made up on the bench |
 | J16 | bogie_m tube joint | as the rear arm: the bogie's tube joints are made up on the bench |
 | J16 | bogie_f tube joint | as the rear arm: the bogie's tube joints are made up on the bench |
+| J05 | bogie arm and inner ring to outer ring (countersunk) | the hub rings are doweled, bolted and bored on the bench, before the bogie goes on its bolt |
 | J07 | corner head M to arm | the middle corner head is bolted to the bogie on the bench, before the bogie goes on: its nuts sit by the hollow pivot shaft's outer end afterwards |
 | J25 | brain carrier standoff, from below | standoffs screwed to the shelf on the bench: the drive board is under these screws once the shelf is in |
 

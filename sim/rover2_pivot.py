@@ -8,7 +8,8 @@
 2. Tube: the same forces on the cantilevered 25 x 2 tube, bending at the clamp block's outer face, and its tilt.
 3. Clamp: what the 20 mm post's slit clamp must hold (push along the tube and rocking), against two M4 pinch bolts.
 4. Post screws: the same moment in the eight M3 screws (wall, floor, lip) as one bolt group.
-5. Knee actuator pins and damper pins: cantilevers, bending at each step (CP-P1d).
+5. Bogie bolt: bending at each step, and the flange's lift-off against the M10 nut's preload (CP-P1e).
+6. Knee actuator pins and damper pins: cantilevers, bending at each step (CP-P1d).
 
 Quasi-static at 3 g, first order. Bearing races, the tray wall's give and the bearings' own play are left out of 1
 (the couple comes from statics, so they do not change it); play is added as tilt in 2.
@@ -41,18 +42,24 @@ def _stack(word):
 
 BRG = P["pivot_bearing"]
 Y_BLK = _stack("clamp block")
+BBRG = P["bogie_bearing"]
+BOLT = LD.LAY["bogie_bolt"]
 HUB_Y = {"rocker": sum(_stack("61905 bearings, rear")) / 2,
          "front_arm": sum(_stack("61905 bearings, front")) / 2,
-         "bogie": LD.Y_BOGIE + LD.AT}                          # the 8 mm bogie hub (plate + doubler)
+         "bogie": sum(_stack("6201 bearings")) / 2}
 
 RULE = {
     "bearing_margin_min": (1.5, "Owner (CP-P2, 2026-11-30): static margin at least 1.5 in every case"),
     "side_factor": LD.RULE["side_factor"],
     "pivot_c0_n": (BRG["c0_n"], "Supplier-published: 61905 distributor listings (check the maker's sheet)"),
     "pivot_play_mm": (0.02, "Assumption: radial play of a CN thin-section 25 mm bearing, 5-20 um; the worst taken"),
-    "bogie_c0_n": (590.0, "Supplier-published: F688ZZ listings 590-712 N, the lowest taken"),
-    "bogie_spacing_mm": (5.2, "Design (CAD): F688ZZ pair centres in the bogie hub"),
-    "kingpin_spacing_mm": (6.2, "Design (CAD): F688ZZ pair centres in the 9 mm head stack (same bearing as the bogie)"),
+    "bogie_c0_n": (BBRG["c0_n"], "Supplier-published: 6201-2Z (SKF, Schaeffler)"),
+    "bogie_spacing_mm": (BBRG["B"], "Design (CAD): 6201 pair centres, face to face in the bogie hub"),
+    "bogie_bolt_allow_mpa": (175.0, "Design: yield / 2; Assumption: 1.4301 / 1.4305 cold-drawn (C700), yield 350 MPa, to be "
+                                    "confirmed by the bar's certificate; stainless for the angle sensor's magnet"),
+    "bogie_nut_torque_nm": (17.0, "Design: M10 on the bogie bolt, 8500 N, 147 MPa in the thread"),
+    "kingpin_c0_n": (590.0, "Supplier-published: F688ZZ listings 590-712 N, the lowest taken"),
+    "kingpin_spacing_mm": (6.2, "Design (CAD): F688ZZ pair centres in the 9 mm head stack (to change in CP-P1f)"),
     "wide_c0_n": (4300.0, "Supplier-published: 61905 25 x 42 x 9, 4.3-4.6 kN in distributor listings, the lowest taken"),
     "tube_allow_mpa": (120.0, "Design (D-035): 6061-T6 tube, 240 / 2 MPa"),
     "pinch_bolts": (POST["pinch_bolts"], "Design (CAD): M4 x 40 across the post's slit"),
@@ -145,6 +152,39 @@ def post_screws(mx, mz, fy):
     return worst
 
 
+def bogie_bolt(rows, groups):
+    """The bogie hub's force and moment carried along the cantilevered bolt: bending at each step, and at the flange
+    against the nut's preload on the flange ring's core radius (outer edge lifts first)."""
+    od, hd = BOLT["flange_d"], BOLT["hole_d"]
+    preload = R["bogie_nut_torque_nm"] / (R["nut_factor"] * hd / 1000.0)
+    lift = preload * (od ** 2 + hd ** 2) / (8 * od) / 1000.0
+    secs, worst = BOLT["sections"] + [["flange face", BOLT["flange_y"], None]], {}
+    for g, keep in groups.items():
+        for r in filter(keep, rows):
+            sp = r["fb"]["bogie"]["support"]
+            f, m, y0 = sp["force_n"], sp["moment_nm"], sp["point_mm"][1]
+            for nm, y, d in secs:
+                mom = math.hypot(m[0] + (y0 - y) / 1000.0 * f[2], m[2] - (y0 - y) / 1000.0 * f[0])
+                if nm not in worst or mom > worst[nm]["moment_nm"]:
+                    worst[nm] = {"moment_nm": mom, "d": d, "case": f"{r['case']} / {r['side']} / {r['push']} / {r['model']}"}
+    out = {}
+    for nm, w in worst.items():
+        o = {"moment_nm": round(w["moment_nm"], 2), "case": w["case"]}
+        if w["d"]:
+            sig = w["moment_nm"] * 32000.0 / math.pi / w["d"] ** 3
+            o.update(stress_mpa=round(sig, 1), ok=sig <= R["bogie_bolt_allow_mpa"])
+        else:
+            o.update(preload_n=round(preload), lift_off_nm=round(lift, 1), margin=round(lift / w["moment_nm"], 2),
+                     ok=lift >= w["moment_nm"])
+            # the flange bends as a ring: the moment's line load at 0.85 of its radius, carried to the 12 mm shaft's edge
+            ra, rs = 0.85 * od / 2, BOLT["sections"][0][2] / 2
+            q = w["moment_nm"] * 1000.0 / math.pi / ra ** 2
+            sig = 6 * q * (ra - rs) * ra / rs / BOLT["flange_t"] ** 2
+            out["flange bending"] = {"stress_mpa": round(sig, 1), "ok": sig <= R["bogie_bolt_allow_mpa"]}
+        out[nm] = o
+    return out
+
+
 def pins():
     """Bending of the cantilevered pins at each section, load at the eye's middle (the eye's support there neglected)."""
     env = json.loads((LD.OUT / "rover2_loads.json").read_text(encoding="utf-8"))["envelope"]
@@ -160,6 +200,10 @@ def pins():
     sig = fd * arm * 32 / math.pi / 4.0 ** 3
     out["damper top pin, 4 mm at the front arm"] = {"force_n": round(fd, 1), "arm_mm": round(arm, 2), "d_mm": 4.0,
                                                     "stress_mpa": round(sig, 1), "ok": sig <= R["pin_allow_mpa"]}
+    arm = LD.Y_BOGIE - 1.5 - ks["load_y"]                       # CP-P1e: the bottom pin, at its flange on the bogie plate
+    sig = fd * arm * 32 / math.pi / 4.0 ** 3
+    out["damper bottom pin, 4 mm at the bogie plate"] = {"force_n": round(fd, 1), "arm_mm": round(arm, 2), "d_mm": 4.0,
+                                                         "stress_mpa": round(sig, 1), "ok": sig <= R["pin_allow_mpa"]}
     return out
 
 
@@ -205,7 +249,7 @@ def run(write=True):
             p = p0(fr, abs(f[2]))
             if kp is None or p > kp["p0_n"]:
                 kp = {"p0_n": round(p, 1), "moment_nm": round(math.hypot(m[0], m[1]), 2),
-                      "margin": round(R["bogie_c0_n"] / p, 2), "ok": R["bogie_c0_n"] / p >= R["bearing_margin_min"],
+                      "margin": round(R["kingpin_c0_n"] / p, 2), "ok": R["kingpin_c0_n"] / p >= R["bearing_margin_min"],
                       "case": f"{c} / {name}"}
     bearings["kingpin"] = {"corner cases": kp}
     # the tube, clamp and screws: both arms together
@@ -266,7 +310,7 @@ def run(write=True):
                      "hinge_stress_mpa": round(hinge_n / (piv["t"] * blen), 1),
                      "_note": "rocking_hold: the clamp's squeeze spread evenly along its length; above it one edge of "
                               "the bore lifts off and the tube rocks in the clamp (not breakage: play and fretting)"},
-           "tube_and_clamp": out, "pins": pins(),
+           "tube_and_clamp": out, "bogie_bolt": bogie_bolt(rows, groups), "pins": pins(),
            "play_tilt_mrad": round(R["pivot_play_mm"] / BRG["B"] * 1000, 2)}
     if write:
         (LD.OUT / "rover2_pivot.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
@@ -283,6 +327,6 @@ if __name__ == "__main__":
     print("clamp", r["clamp"])
     for g, w in r["tube_and_clamp"].items():
         print(g, w)
-    for k, v in r["pins"].items():
+    for k, v in {**r["bogie_bolt"], **r["pins"]}.items():
         print(k, v)
     print("play tilt", r["play_tilt_mrad"], "mrad")

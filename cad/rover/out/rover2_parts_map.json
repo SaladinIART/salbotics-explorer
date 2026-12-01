@@ -559,16 +559,6 @@
 "kind": "Bogie",
 "joint": null
 },
-"bogie_sleeve_L": {
-"stage": 5,
-"kind": "Bogie",
-"joint": null
-},
-"bogie_sleeve_Rt": {
-"stage": 5,
-"kind": "Bogie",
-"joint": null
-},
 "bogie_nut_L": {
 "stage": 5,
 "kind": "Bogie",
@@ -709,34 +699,44 @@
 "kind": "Bogie",
 "joint": null
 },
-"bogie_doubler_L": {
+"bogie_ring_in_L": {
 "stage": 5,
-"kind": "Bogie doubler",
+"kind": "Bogie hub ring",
 "joint": null
 },
-"bogie_doubler_Rt": {
+"bogie_ring_in_Rt": {
 "stage": 5,
-"kind": "Bogie doubler",
+"kind": "Bogie hub ring",
+"joint": null
+},
+"bogie_ring_out_L": {
+"stage": 5,
+"kind": "Bogie hub ring",
+"joint": null
+},
+"bogie_ring_out_Rt": {
+"stage": 5,
+"kind": "Bogie hub ring",
 "joint": null
 },
 "bearing_bogie_a_L": {
 "stage": 5,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": null
 },
 "bearing_bogie_a_Rt": {
 "stage": 5,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": null
 },
 "bearing_bogie_b_L": {
 "stage": 5,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": null
 },
 "bearing_bogie_b_Rt": {
 "stage": 5,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": null
 },
 "pin_damper_bottom_L": {

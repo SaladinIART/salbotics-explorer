@@ -2836,8 +2836,23 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - 0 clashes; mass reported.
 - Recommended model: opus-5-5 medium
 - Token estimate: 110k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-01)
+- Model used: opus-5-5 medium
+- Result (Calculated): two 6201 in two 10 mm rings (55 mm discs, 32H7 bored) against the 4 mm bogie plate, hub 163-187 mm;
+  turned stainless bolt with a 28 mm flange on the front arm (its doubler carried on round the bolt, 8 mm), M10 nut inside,
+  thin M10 nut outside; sensor cap 14 mm further out.
+  - Changed from the plan: 4 + 10 + 10 instead of 4 + 4 + 10. The damper's pin sits 17.5 mm from the pivot, inside the edge
+    of a 32 mm seat through all plates (16 mm radius plus the hole), so the bogie plate keeps a 22 mm bore, holds the pin
+    (screwed in, flush) and is the bearings' shoulder. The bolt has an 11 mm neck and a chamfered flange: 12 mm left 2.6 mm
+    to the damper's rod.
+  - Bogie bearings 1.72 worst (was 0.17). Bolt worst 163 / 175 MPa (neck), flange 128, lift-off margin 1.53 (nut 17 N.m,
+    8500 N). 175 = half of 350 MPa, cold-drawn 1.4301, Assumption. Damper gaps 3.0 to 3.1 at the bolt, 4.0 to the bogie.
+  - 0 clashes of 315, every build check true, every drawn fastener reachable (hub ring screws on the bench). 11.025 kg
+    (+444 g: bearings 132, rings less the old doubler 142, bolt and nut less sleeve 128, rest 42). Servo x3.8, 6.4 h.
+  - Found: front pivot margin now 1.51, and CP-P1f adds mass: it will fall under 1.5. A 1 mm spacer between the front
+    pivot's two 61905 (centres 9 to 10 mm) gives about 1.67; or lighten. Owner choice.
+  - Clamp margin 1.57, knee pins 211 / 250 MPa, rear pivot 1.68. CI on CP-P1d: firmware tests pass (half track 0.250).
+  - Not yet regenerated, as CP-P1d: 7 tests fail against the manual, sheets, status and harness rating. FEA not rerun.
 
 ### CP-P1f: Kingpins on 608
 - Goal: every corner's kingpin on two 608 with a 1 mm spacer in a 15 mm seat.

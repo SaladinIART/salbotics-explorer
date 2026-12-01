@@ -57,7 +57,7 @@
    "clear_min_um": 0,
    "clear_max_um": 26,
    "kind": "clearance",
-   "use": "8 seats x 2 bearings: rear and front arms, bogies; 6 corner heads. With Loctite 641 (owner)."
+   "use": "6 corner heads x 2 bearings. With Loctite 641 (owner)."
   },
   {
    "fit": "Pivot bearing OD in the arm hub",
@@ -78,13 +78,40 @@
    "use": "D-039: fixed tube, the outer ring turns; the spacers clamp the inner rings, so the clearance does not let them creep. Measure the tube; Loctite 641 on the inner rings if it is loose."
   },
   {
+   "fit": "Bogie bearing OD in the hub rings",
+   "hole": "32H7 (bored)",
+   "shaft": "32 bearing OD (6201, P0)",
+   "clear_min_um": 0,
+   "clear_max_um": 36,
+   "kind": "clearance",
+   "use": "CP-P1e: 2 seats x 2 bearings, against the bogie plate. With Loctite 641."
+  },
+  {
+   "fit": "Bogie bearing bore on the turned bolt",
+   "hole": "12 bearing bore (P0)",
+   "shaft": "12h6 seat (turned)",
+   "clear_min_um": -8,
+   "clear_max_um": 11,
+   "kind": "transition",
+   "use": "The bolt is fixed and the outer rings turn: the nut clamps the inner rings."
+  },
+  {
+   "fit": "Bogie bolt's spigot in the front arm",
+   "hole": "10H7 (reamed)",
+   "shaft": "10h6 spigot (turned)",
+   "clear_min_um": 0,
+   "clear_max_um": 24,
+   "kind": "clearance",
+   "use": "Locates the bogie on the front arm; the flange and the M10 nut hold it."
+  },
+  {
    "fit": "Bearing bore on the shoulder bolt",
    "hole": "8 bearing bore (P0)",
    "shaft": "8f9 shoulder (ISO 7379)",
    "clear_min_um": 5,
    "clear_max_um": 49,
    "kind": "clearance",
-   "use": "Kingpins and bogie pivots: the nut clamps the inner rings, so the clearance does not let them creep."
+   "use": "Kingpins: the nut clamps the inner rings, so the clearance does not let them creep."
   },
   {
    "fit": "Hollow shaft in the rocker block",
@@ -96,13 +123,13 @@
    "use": "D-039: slide fit, then the slit closes on it with the M3 pinch bolt."
   },
   {
-   "fit": "Kingpin / bogie-pivot thread in its hole",
+   "fit": "Kingpin thread in its hole",
    "hole": "6H7 (reamed)",
    "shaft": "M6 major diameter (6g: 5.794..5.974)",
    "clear_min_um": 26,
    "clear_max_um": 218,
    "kind": "clearance",
-   "use": "Locates the knuckle on the kingpin and the bogie pivot on the front arm; clamped by the nut."
+   "use": "Locates the knuckle on the kingpin; clamped by the nut."
   },
   {
    "fit": "Dowel in a match-reamed hole",
@@ -173,25 +200,25 @@
    "fix": null
   },
   {
-   "gap": "Front arm to the bogie's inner bearing flange",
-   "parts": "sleeve 26.9 (turned)",
-   "nominal_mm": 26.9,
-   "worst_mm": 26.82,
+   "gap": "Damper cap to the bogie plate",
+   "parts": "the bolt's flange to collar (28, turned); the plate 4 mm inboard of the bearings",
+   "nominal_mm": 4.0,
+   "worst_mm": 3.3,
    "ok": true,
-   "held_by": "the sleeve on the bogie pivot",
+   "held_by": "the turned bogie bolt",
    "fix": null
   },
   {
-   "gap": "Inner rings of a bearing pair in a 4 + 4 mm seat (fit-up)",
-   "parts": "two 4 mm plates, two bearings",
-   "nominal_mm": 0.2,
+   "gap": "Bogie bearing pair in its two 10 mm rings (fit-up)",
+   "parts": "two 10 mm rings, two 10 mm bearings",
+   "nominal_mm": 0.0,
    "worst_mm": [
-    -0.1,
-    0.74
+    -0.6,
+    0.36
    ],
    "ok": true,
-   "held_by": "a DIN 988 shim picked on assembly",
-   "fix": "Measure the plate pair: shim = pair - 7.8 mm (0.1 .. 0.5). Below 7.8 mm (thin plates) the upper flange stands off up to 0.1 mm; the retaining compound holds it, and the running gaps above do not change (they ride on the inner rings)."
+   "held_by": "the plate's shoulder and the retaining compound",
+   "fix": "The sensor cap's base is relieved over the bearing; the thin nut clamps the inner rings on the collar whatever the rings' thickness."
   },
   {
    "gap": "Kingpin inner stack under the shoulder-bolt head (clamp)",

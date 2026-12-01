@@ -40,9 +40,20 @@ def test_the_pivot_bearings_are_the_wider_pair():
     assert CAD["flats"]["rocker_block"]["reamed"] == [25.0]
 
 
+def test_the_bogie_turns_on_two_6201():
+    # CP-P1e: 6201 pair against the bogie plate, seat bored in the two rings, a turned bolt in the front arm
+    b = CAD["inputs"]["bogie_bearing"]["value"]
+    assert (b["d"], b["D"], b["B"]) == (12.0, 32.0, 10.0)
+    st = {r[0]: r[1:] for r in CAD["layout_mm"]["pivot_stack_y"]}
+    assert st["two 6201 bearings, bogie hub"] == st["two bogie hub rings (10 mm)"] == [167.0, 187.0]
+    rings = [f for k, f in CAD["flats"].items() if k.startswith("bogie_ring")]
+    assert len(rings) == 4 and all(32.0 in f["reamed"] for f in rings)
+    assert 10.0 in CAD["flats"]["front_arm_L"]["reamed"] and 10.0 in CAD["flats"]["front_dbl_b"]["reamed"]
+
+
 def test_shoulder_bolts_in_the_cad():
     assert CAD["inputs"]["shoulder_bolt"]["source"].startswith("Supplier-published")
     rows = [r for r in CAD["fasteners"]["rows"] if r["item"].startswith("ISO 7379")]
-    assert sum(1 for r in rows if "8 x 12" in r["item"]) == 3 and sum(1 for r in rows if "8 x 40" in r["item"]) == 1
+    assert sum(1 for r in rows if "8 x 12" in r["item"]) == 3 and len(rows) == 3
     assert CAD["static_gaps_mm"]["kingpin_nut_to_tyre"] >= CAD["inputs"]["clear_min_mm"]["value"]
     assert CAD["all_ok"]

@@ -399,11 +399,6 @@
 "kind": "Bogie",
 "joint": "lower"
 },
-"lower__bogie_sleeve": {
-"stage": 1,
-"kind": "Bogie",
-"joint": "lower"
-},
 "lower__bogie_nut": {
 "stage": 1,
 "kind": "Bogie",
@@ -474,19 +469,24 @@
 "kind": "Bogie",
 "joint": "lower"
 },
-"lower__bogie_doubler": {
+"lower__bogie_ring_in": {
 "stage": 1,
-"kind": "Bogie doubler",
+"kind": "Bogie hub ring",
+"joint": "lower"
+},
+"lower__bogie_ring_out": {
+"stage": 1,
+"kind": "Bogie hub ring",
 "joint": "lower"
 },
 "lower__bearing_bogie_a": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": "lower"
 },
 "lower__bearing_bogie_b": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": "lower"
 },
 "lower__pin_damper_bottom": {
@@ -1199,11 +1199,6 @@
 "kind": "Bogie",
 "joint": "rest"
 },
-"rest__bogie_sleeve": {
-"stage": 1,
-"kind": "Bogie",
-"joint": "rest"
-},
 "rest__bogie_nut": {
 "stage": 1,
 "kind": "Bogie",
@@ -1274,19 +1269,24 @@
 "kind": "Bogie",
 "joint": "rest"
 },
-"rest__bogie_doubler": {
+"rest__bogie_ring_in": {
 "stage": 1,
-"kind": "Bogie doubler",
+"kind": "Bogie hub ring",
+"joint": "rest"
+},
+"rest__bogie_ring_out": {
+"stage": 1,
+"kind": "Bogie hub ring",
 "joint": "rest"
 },
 "rest__bearing_bogie_a": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": "rest"
 },
 "rest__bearing_bogie_b": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": "rest"
 },
 "rest__pin_damper_bottom": {
@@ -1999,11 +1999,6 @@
 "kind": "Bogie",
 "joint": "raise"
 },
-"raise__bogie_sleeve": {
-"stage": 1,
-"kind": "Bogie",
-"joint": "raise"
-},
 "raise__bogie_nut": {
 "stage": 1,
 "kind": "Bogie",
@@ -2074,19 +2069,24 @@
 "kind": "Bogie",
 "joint": "raise"
 },
-"raise__bogie_doubler": {
+"raise__bogie_ring_in": {
 "stage": 1,
-"kind": "Bogie doubler",
+"kind": "Bogie hub ring",
+"joint": "raise"
+},
+"raise__bogie_ring_out": {
+"stage": 1,
+"kind": "Bogie hub ring",
 "joint": "raise"
 },
 "raise__bearing_bogie_a": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": "raise"
 },
 "raise__bearing_bogie_b": {
 "stage": 1,
-"kind": "Ball bearing",
+"kind": "Bogie bearing 6201",
 "joint": "raise"
 },
 "raise__pin_damper_bottom": {
