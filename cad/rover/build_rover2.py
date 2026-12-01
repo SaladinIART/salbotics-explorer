@@ -167,6 +167,10 @@ IN = {
                  "50 mm stroke, 200 N dynamic, 56 g, 12 V, feedback pot; Actuonix 'L16 DIMENSIONS' rev E: closed = 68 + "
                  "stroke, housing 53 x 20 x 18, tube 12 dia, rod 9 dia, eyes 10 wide x 8 thick with 4.25 holes); "
                  "rear hole 4.2 mm behind the housing scaled off the drawing (Assumption)"),
+    "bogie_stop_down_deg": (38.0, "Design (CP-H3): the bogie's front-down stop as checked; at 55 the middle motor swept the "
+                                  "cables at the pivot tube's end (front-up stays 55, the kerb climb needs 35.2)"),
+    "damper_spacer_mm": (4.5, "Design (CP-H3): a spacer on the rod inside the damper stops its extension at 95.5 mm, the bogie "
+                              "at about 37 deg front down"),
     "knee_lever": ({"angle_deg": 130.0, "r": 65.0, "a_x": -170.0},
                    "Design (CP-R7 search): actuator pin on the front arm 65 mm from the pivot at 130 deg (up and back), "
                    "on the rear arm at x -170; at rest the actuator is near mid-stroke, it never passes dead centre "
@@ -1672,7 +1676,7 @@ def sweep(body, sides):
     lim_r, lim_b, lim_s = P["diff_stop_deg"], P["bogie_stop_deg"], P["steer_lock_deg"]
     phis = [-lim_r, -lim_r / 2, 0.0, lim_r / 2, lim_r]
     knees = [KNEE_LO, 0.0, KNEE_HI]
-    betas = [-lim_b, -35.0, -20.0, 0.0, 20.0, 35.0, lim_b]
+    betas = [-lim_b, -35.0, -20.0, 0.0, 20.0, 35.0, P["bogie_stop_down_deg"]]
     sigmas = [-lim_s, 0.0, lim_s]
     inner = set(EL_PARTS) - {"deck_hatch"}                    # CP-E2: inside the closed tray: the tray guards them
     body_l = {k: v for k, v in body.items() if not k.endswith("_Rt") and k not in inner}

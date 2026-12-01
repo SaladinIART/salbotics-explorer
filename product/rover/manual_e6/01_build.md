@@ -123,7 +123,9 @@ The stack along the pivot, from the body wall out to the wheel:
    (Design: this preload keeps the flange seated).
 2. The bogie's hub is two 10 mm rings bolted and doweled to the bogie plate, with two 12 x 32 x 10 mm bearings glued
    in. Slide it on the bolt and fit the thin M10 nut. The bogie must turn freely.
-3. Fit the oil damper between the front arm's lug and the pin on the bogie, with its spring removed.
+3. Slide a 4.5 mm spacer on the damper's rod inside its body (it stops the bogie about 37° front down, before the middle motor
+   reaches the cables at the pivot). Fit the oil damper between the front arm's lug and the pin on the bogie, with its spring
+   removed.
 4. Clip the angle-sensor cap over the hub. The magnet sits on the bolt, so the sensor turns with the bogie.
 
 ![Step 5](img/e6_step5_bogie.png)

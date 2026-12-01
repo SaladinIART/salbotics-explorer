@@ -34,7 +34,7 @@ def test_no_internal_names_or_ids():
 def test_every_picture_exists_and_is_used():
     refs = set(re.findall(r"\]\(img/([\w.]+)\)", ALL))
     files = {p.name for p in (MAN / "img").glob("*.png")}
-    assert refs == files and len(files) == 9
+    assert refs == files and len(files) == 10
 
 
 def test_size_mass_and_knees_match_the_cad():

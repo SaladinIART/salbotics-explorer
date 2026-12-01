@@ -45,6 +45,7 @@ NOT_DRAWN = [  # (item, qty per robot, where) -- Design / Assumption, listed so 
     ("Pivot spacer 25.1 x 28 x 6.0 (drawn; block to rear hub)", 2, "D-039, CP-P1b"),
     ("Pivot spacer 25.1 x 28 x 1.0 (drawn; hub to hub, circlip, between the front bearings)", 6, "D-039, CP-P1f"),
     ("DIN 988 25 x 35 shim set 0.1 / 0.2 / 0.3 / 0.5 (pivot circlip)", 1, "D-039, set on assembly"),
+    ("Damper spacer, 4.5 mm, on the 4 mm rod inside the damper", 2, "CP-H3: bogie stop, front down"),
     ("Rubber grommet, 18 mm hole, for a 21 mm bore", 4, "D-039, pivot tube ends"),
     ("DIN 988 8 x 14 shim set 0.1 / 0.2 / 0.3 / 0.5 / 1.0 (kingpin heads)", 1, "CP-E5, set on assembly"),
     ("Loctite 641 bearing retainer, 10 ml", 1, "bearing seats (owner, CP-E5)"),

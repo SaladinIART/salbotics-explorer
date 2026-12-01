@@ -4,7 +4,7 @@ Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4)
 
 Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 608 pieces per robot, 18 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
-Hardware total about RM 711.18 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
+Hardware total about RM 711.98 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
 
 ## Bought list (drawn parts)
 
@@ -74,6 +74,7 @@ Hardware total about RM 711.18 with 10 % spares (Assumption: local hardware-shop
 | Pivot spacer 25.1 x 28 x 6.0 (drawn; block to rear hub) | 2 | D-039, CP-P1b | 20.0 |
 | Pivot spacer 25.1 x 28 x 1.0 (drawn; hub to hub, circlip, between the front bearings) | 6 | D-039, CP-P1f | 40.0 |
 | DIN 988 25 x 35 shim set 0.1 / 0.2 / 0.3 / 0.5 (pivot circlip) | 1 | D-039, set on assembly | 15.0 |
+| Damper spacer, 4.5 mm, on the 4 mm rod inside the damper | 2 | CP-H3: bogie stop, front down | 0.8 |
 | Rubber grommet, 18 mm hole, for a 21 mm bore | 4 | D-039, pivot tube ends | 3.0 |
 | DIN 988 8 x 14 shim set 0.1 / 0.2 / 0.3 / 0.5 / 1.0 (kingpin heads) | 1 | CP-E5, set on assembly | 15.0 |
 | Loctite 641 bearing retainer, 10 ml | 1 | bearing seats (owner, CP-E5) | 40.0 |

@@ -29,7 +29,11 @@ def test_cad_matches_the_cp_r1_layout():
 def test_no_clash_over_the_stops_and_full_lock():
     sw = CAD["sweep"]
     assert max(sw["rocker_deg"]) == CAD["inputs"]["diff_stop_deg"]["value"] == -min(sw["rocker_deg"])
-    assert max(sw["bogie_deg"]) == CAD["inputs"]["bogie_stop_deg"]["value"] == -min(sw["bogie_deg"])
+    assert CAD["inputs"]["bogie_stop_deg"]["value"] == -min(sw["bogie_deg"])
+    assert max(sw["bogie_deg"]) == CAD["inputs"]["bogie_stop_down_deg"]["value"] == 38.0       # CP-H3: cables at the tube's end
+    # the damper's spacer stops it before that angle (95.8 mm long there) and after the 150 mm kerb's 35.2 deg
+    d = CAD["inputs"]["damper"]["value"]["ext"] - CAD["inputs"]["damper_spacer_mm"]["value"]
+    assert 95.1 < d < CAD["damper"]["length_range_mm"][1]
     assert max(sw["steer_deg"]) == 60.0 == -min(sw["steer_deg"])
     assert sw["poses"] == len(sw["rocker_deg"]) * len(sw["knee_deg"]) * len(sw["bogie_deg"]) * len(sw["steer_deg"])
     lift = CAD["knee_lift"]

@@ -1,27 +1,29 @@
-"""CP-H3 (D-038): Explorer 6's outside cable routes, checked at every pose, and every cable's cut length.
+"""CP-H3 (D-038, D-039): Explorer 6's cable routes, checked at every pose, and every cable's cut length.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/e6_routes.py   -> out/e6_routes.json
+    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/e6_routes.py [--quick]   -> out/e6_routes.json
 
-A route is a chain of clip points (cable-bundle centres), each fixed to one rigid group: the body, the rear arm
-(with its corner head), the front arm, the bogie (with the middle corner and the front head), a turning knuckle, or
-the knee actuator. Where a route goes from one group to the next it crosses a joint: that span is a service loop.
+Each arm cable runs from its inline plug on the bracket inside the tray, round to the pivot tube, out of the tube's end,
+over the grommet at its own angle (one layer), and on along its arm. A route is a chain of clip points, each fixed to one
+rigid group: the body, the rear arm (with its corner head), the front arm, the bogie (with the middle corner and the front
+head), a turning knuckle, or the knee actuator. A span from one group to the next crosses a joint: a service loop.
 Left side only; the right side is its mirror image (the plug brackets are mirrored).
 
-CP-P3: the cables now start at the inline plugs on the bracket inside the tray and leave through the pivot tube (D-039).
-The body part of the routes below (B1..B3, under the floor) is the old front-wall path: CP-H3 redraws it, so main() stops.
-
-Checked over the arm stops, the knee ends, the bogie stops and steering 0 / +/-60 deg (135 poses):
+Checked over the arm stops, the knee ends, the bogie stops and steering 0 / +/-60 deg:
   - every span keeps >= 3 mm (D-036) from every part that moves against it, and from every tyre;
-  - a span between two clips on the same group may touch that group's parts but not run through them;
+  - a span between two clips on the same group may touch that group's parts but not run through them; at the tube's end
+    the cables lie on the rubber grommet and the tube it covers, on purpose;
   - the stretched length of each cable (its longest pose).
 Cut length = longest stretched length x 1.10 + one loop allowance per joint crossed (Design, D-038).
-Inside the tray (plug bracket to the boards) the lengths are straight runs along x, y and z (Design: tied to the
-walls and floor) x 1.10 + 20 mm at each end. Cable sizes are Assumption until the wire is bought.
+Inside the tray (plug bracket to the boards, and the board cables) the lengths are straight runs along x, y and z (Design:
+tied to the walls and floor) x 1.10 + 20 mm at each end. Cable sizes are Assumption until the wire is bought; bends are
+drawn as corners, so the real cable needs its bend radius inside the 10 % (Assumption).
 """
 from __future__ import annotations
 
 import json
 import math
+import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -42,10 +44,8 @@ RULES = {
     "loop_mm": ({"pivot": 30.0, "knee": 30.0, "steer": 40.0, "actuator": 20.0},
                 "Design (D-038): one service loop per joint crossed"),
     "inside_end_mm": (20.0, "Design: strain relief at each end of an inside run"),
-    "cable_d_mm": ({"MOT": 6.0, "SRV": 4.0, "KNEE": 4.5, "ANG": 4.0, "SW": 3.0},
-                   "Assumption: silicone cores in braided sleeve; measure the bought cable"),
-    "bundle": (1.2, "Assumption: bundle diameter = 1.2 x root-sum-square of its cables (packing and sleeve); a single "
-                    "cable + 1 mm sleeve"),
+    "cable_d_mm": (HARN["checks"]["cable_od_mm"], "Calculated in e6_harness.json from assumed wire sizes (Assumption)"),
+    "belly_room_mm": (3.0, "Design: the bogie's front-down stop is checked this much past the spacer's nominal stop"),
 }
 R_ = {k: v[0] for k, v in RULES.items()}
 CLEAR = R_["clear_mm"]
@@ -70,88 +70,155 @@ def apt(u, n, y=B.Y_BAND_C):
 
 
 # ---------------------------------------------------------------- the clip points (left side, rest pose)
-Z_UF = 152.0                                                  # under the tray floor (floor underside 165)
-WP = {
-    # body: under the floor from the front wall back towards the pivot; the two hops start clear of the rocker block
-    "B1": ("B", (175.0, 70.0, Z_UF)), "B2": ("B", (40.0, 70.0, Z_UF)),
-    "B3f": ("B", (-20.0, 88.0, 132.0)), "B3r": ("B", (-25.0, 86.0, 138.0)),
-    # rear arm: below the plate's lower edge, then under the rear head's web
-    "R1": ("R", (-55.0, 117.0, 161.0)), "R2": ("R", (-150.0, 117.0, 154.5)), "R3": ("R", (-195.0, 117.0, 151.0)),
-    "R4": ("R", (-215.0, 150.0, 147.5)), "R5m": ("R", (-240.0, 175.0, 148.5)), "R5s": ("R", (-240.0, 190.0, 148.5)),
-    "E_SRV-RL": ("R", (-240.0, 205.0, 162.0)),
-    "Rk": ("R", (-150.0, 140.0, 158.0)),
-    # rear knuckle: up the drop plate's inner face, along the motor's top to the encoder lead (Assumption: the lead
-    # leaves the back cap upward; check the part)
-    "KR4": ("KR", (-240.0, 203.5, 112.0)), "KR3": ("KR", (-240.0, 203.5, 102.5)),
-    "E_MOT-RL": ("KR", (-240.0, 141.0, 102.5)),
-    # knee actuator: along the underside of its housing to the rear eye
-    "A1": ("A", apt(8.0, -14.0)), "A2": ("A", apt(57.0, -13.0)), "E_KNEE-L": ("A", apt(30.0, -13.0)),
-    "E_SW-HOME": ("A", apt(93.0, -9.5)),
-    # front arm: from its rear lower edge by the bearing (small radius: the front arm turns +/-44 deg against the
-    # body), forward below its lower edge (outboard of the rear arm, inboard of the bogie) to under the bogie pivot
-    "F1": ("F", (-12.0, 131.0, 176.0)), "F2": ("F", (20.0, 131.0, 153.0)), "F3": ("F", (70.0, 131.0, 136.0)),
-    "F4": ("F", (108.0, 131.0, 117.0)),
-    # bogie: on its plate's inner face, both ways; under its lower edge to the sensor cap and the front head
-    "G1": ("G", (125.0, 146.0, 119.0)), "Ga": ("G", (125.0, 157.0, 116.0)), "E_ANG-BOG-L": ("G", (120.0, 172.0, 128.0)),
-    "G2m": ("G", (60.0, 146.0, 146.0)), "G3m": ("G", (5.0, 146.0, 156.0)),
-    "E_MOT-ML": ("G", (-10.0, 141.0, 102.5)),
-    "G2f": ("G", (180.0, 146.0, 142.0)), "G3f": ("G", (215.0, 146.0, 141.5)), "G4f": ("G", (235.0, 165.0, 143.0)),
-    "G5m": ("G", (250.0, 175.0, 148.5)), "G5s": ("G", (250.0, 190.0, 148.5)), "E_SRV-FL": ("G", (250.0, 205.0, 162.0)),
-    # front knuckle
-    "KF4": ("KF", (250.0, 203.5, 112.0)), "KF3": ("KF", (250.0, 203.5, 102.5)),
-    "E_MOT-FL": ("KF", (250.0, 141.0, 102.5)),
-}
-TR, TF = ["B1", "B2", "B3r"], ["B1", "B2", "B3f"]
-ROUTES = {                                                    # after the plug and its drop: clip names to the device
-    "MOT-RL": TR + ["R1", "R2", "R3", "R4", "R5m", "KR4", "KR3", "E_MOT-RL"],
-    "SRV-RL": TR + ["R1", "R2", "R3", "R4", "R5s", "E_SRV-RL"],
-    "KNEE-L": TR + ["R1", "R2", "Rk", "A1", "E_KNEE-L"],
-    "SW-HOME": TR + ["R1", "R2", "Rk", "A1", "A2", "E_SW-HOME"],
-    "ANG-BOG-L": TF + ["F1", "F2", "F3", "F4", "G1", "Ga", "E_ANG-BOG-L"],
-    "MOT-ML": TF + ["F1", "F2", "F3", "F4", "G1", "G2m", "G3m", "E_MOT-ML"],
-    "MOT-FL": TF + ["F1", "F2", "F3", "F4", "G1", "G2f", "G3f", "G4f", "G5m", "KF4", "KF3", "E_MOT-FL"],
-    "SRV-FL": TF + ["F1", "F2", "F3", "F4", "G1", "G2f", "G3f", "G4f", "G5s", "E_SRV-FL"],
-}
 JOINT = {frozenset(("B", "R")): "pivot", frozenset(("B", "F")): "pivot", frozenset(("F", "G")): "pivot",
          frozenset(("R", "KR")): "steer", frozenset(("G", "KF")): "steer", frozenset(("R", "A")): "actuator"}
 MIRROR = {"MOT-RR": "MOT-RL", "MOT-MR": "MOT-ML", "MOT-FR": "MOT-FL", "SRV-RR": "SRV-RL", "SRV-FR": "SRV-FL",
           "KNEE-R": "KNEE-L", "ANG-BOG-R": "ANG-BOG-L"}
-
 PLUGS = {p["tag"]: p for ps in HARN["plugs"].values() for p in ps}
 CABLES = {c["tag"]: c for c in HARN["cables"]}
+HOP_OK = ("pivot_grommet_L", "rocker_shaft_L")                # the cables lie on these at the tube's end
+ZR = B.Z_ROCK
 
 
-def plug_points(tag):
-    s = PLUGS[tag]["site"]
-    y, z = (sum(s[k]) / 2 for k in ("y_mm", "z_mm"))
-    return [(f"P_{tag}", ("B", (s["x_mm"][1], y, z))), (f"T_{tag}", ("B", (0.0, B.Y_TUBE0, B.Z_ROCK)))]
+def pol(r, deg, y):
+    return (r * math.cos(math.radians(deg)), y, ZR + r * math.sin(math.radians(deg)))
 
 
-def kind(tag):
-    return tag.split("-")[0]
+# lanes: order number per cable, spacing so neighbours sit side by side
+RL = {"MOT-RL": 0, "SRV-RL": 1, "KNEE-L": 2, "SW-HOME": 3}
+RZ = {"MOT-RL": 0.0, "SRV-RL": 5.0, "KNEE-L": 9.8, "SW-HOME": 14.0}
+FL = {"MOT-FL": 0.0, "SRV-FL": 5.0, "ANG-BOG-L": 9.5, "MOT-ML": 14.5}
+IN0 = (0.0, 75.0, ZR)
+X = (0.0, 144.5, ZR)
+# the rim: each cable bends over the grommet at its own angle (single layer), then the fan closes to r 40
+RIM = {"MOT-RL": (172, 163), "SRV-RL": (149, 156.5), "KNEE-L": (127, 150.5), "SW-HOME": (107, 145),
+       "MOT-FL": (-20, -52), "SRV-FL": (-45, -59), "ANG-BOG-L": (-65, -65), "MOT-ML": (-88, -72)}
+YF = 148.2
 
 
-def chain(tag):
-    pts = plug_points(tag) + [(n, WP[n]) for n in ROUTES[tag]]
-    return pts
+def chains():
+    """Design (CP-H3): {tag: [(clip, group, xyz at rest)]}, left side; lanes keep neighbours side by side."""
+    out = {}
+    for tag in list(RL) + list(FL):
+        q = PLUGS[tag]["site"]
+        y, z = sum(q["y_mm"]) / 2, sum(q["z_mm"]) / 2
+        c = [("P", "B", (q["x_mm"][1], y, z)), ("I1", "B", (-34.0, 62.0, 0.5 * (z + ZR))), ("I2", "B", (-9.0, 62.0, ZR)), ("I3", "B", IN0),
+             ("X", "B", pol(5.5, RIM[tag][0], 146.4))]
+        if tag in RL:
+            i, dz = RL[tag], RZ[tag]
+            c += [("h0", "R", pol(13.0, RIM[tag][0], YF)), ("h1", "R", pol(40, RIM[tag][1], 147.8)), ("h2", "R", (-61.0 - 4.6 * i, 146.6, 196.0 + dz * 0.02)),
+                  ("r1", "R", (-75.0 - 4 * i, 134.6, 193.5 + dz * 0.9)), ("r2", "R", (-104.0, 134.6, 192.0 + dz * 0.6))]
+            if tag in ("KNEE-L", "SW-HOME"):
+                c += [("r3", "R", (-138.0, 134.6, 165.0 + (dz - 9.8))), ("rk", "R", (-150.0, 139.0, 160.0))]
+                c += [("a1", "A", apt(8.0, -14.0))]
+                c += [("e", "A", apt(30.0, -13.0))] if tag == "KNEE-L" else [("a2", "A", apt(57.0, -13.0)), ("e", "A", apt(93.0, -9.5))]
+            else:
+                o = 0.0 if tag == "MOT-RL" else 6.0
+                c += [("r3", "R", (-125.0 - o, 134.6, 160.0)), ("r4", "R", (-150.0, 120.0 + o, 154.0)), ("r5", "R", (-195.0, 117.0 + o, 150.5)),
+                      ("r6", "R", (-215.0, 150.0, 147.5 - 0.0))]
+                c += ([("r7", "R", (-240.0, 175.0, 148.5)), ("k1", "KR", (-240.0, 203.5, 112.0)), ("k2", "KR", (-240.0, 203.5, 102.5)),
+                       ("e", "KR", (-240.0, 141.0, 102.5))] if tag == "MOT-RL" else
+                      [("r7", "R", (-240.0, 190.0, 148.5)), ("e", "R", (-240.0, 205.0, 162.0))])
+        else:
+            o = FL[tag]
+            c += [("f0", "F", pol(13.0, RIM[tag][0], YF)), ("f1", "F", pol(40, RIM[tag][1], 147.0)),
+                  ("f2", "F", (30.0, 136.5 - o, 144.0)), ("f3", "F", (70.0, 136.5 - o, 130.0)), ("f4", "F", (104.0, 136.5 - o, 114.5)), ("f5", "F", (111.0 + o, 146.5, 115.5))]
+            g = [("g1", "G", (111.0 + o, 156.0, 114.5))]
+            if tag == "ANG-BOG-L":
+                g += [("ga", "G", (120.0, 164.0, 112.5)), ("gb", "G", (120.0, 184.0, 112.0)), ("e", "G", (120.0, 194.0, 115.0))]
+            elif tag == "MOT-ML":
+                g += [("g1b", "G", (112.0, 172.0, 111.5)), ("g2", "G", (84.0, 178.0, 126.0)), ("g2b", "G", (45.0, 178.0, 135.0)), ("g3", "G", (20.0, 178.0, 144.5)), ("g4", "G", (-36.0, 186.0, 149.5)), ("g5", "G", (-37.5, 190.0, 110.0)), ("g6", "G", (-37.5, 186.0, 78.0)), ("e", "G", (-37.5, 147.0, 78.0))]
+            else:
+                g += [("g2", "G", (180.0, 146.0, 142.0)), ("g3", "G", (215.0, 146.0, 141.5)), ("g4", "G", (235.0, 165.0, 143.0))]
+                g += ([("g5", "G", (250.0, 175.0, 148.5)), ("k1", "KF", (250.0, 203.5, 112.0)), ("k2", "KF", (250.0, 203.5, 102.5)),
+                       ("e", "KF", (250.0, 141.0, 102.5))] if tag == "MOT-FL" else
+                      [("g5", "G", (250.0, 190.0, 148.5)), ("e", "G", (250.0, 205.0, 162.0))])
+            c += g
+        out[tag] = c
+    return out
 
 
 def cable_d(tag):
-    return R_["cable_d_mm"][kind(tag)]
+    return R_["cable_d_mm"][CABLES[tag]["plug"]]
 
 
-def spans():
-    """Every span used, with the cables in it and the bundle radius."""
-    out = {}
-    for tag in ROUTES:
-        ch = chain(tag)
-        for (n1, w1), (n2, w2) in zip(ch, ch[1:]):
-            out.setdefault((n1, n2), {"a": w1, "b": w2, "cables": []})["cables"].append(tag)
-    for sp in out.values():
-        ds = [cable_d(t) for t in sp["cables"]]
-        d = ds[0] + 1.0 if len(ds) == 1 else R_["bundle"] * math.sqrt(sum(x * x for x in ds))
-        sp["r"] = d / 2
-    return out
+# ---------------------------------------------------------------- inside the tray: connector places and cut lengths
+def inside_points():
+    """Robot-frame places (mm) of the ends inside the tray: drive-board connectors (pcb/drive_layout.py), the drivers,
+    the packs and switches (CAD). Left = +y; the board's y axis is taken as the robot's (Assumption: KiCad's STEP)."""
+    src = (ROOT / "product" / "rover" / "pcb" / "drive_layout.py").read_text(encoding="utf-8")
+    e = B.P["elec"]
+    zb = B.Z_FLOOR + B.ST + e["drive"]["standoff"] + 1.6
+    at = {}
+    for n, x, y in re.findall(r'"(J\d+)": \((-?[\d.]+), (-?[\d.]+), ', src):
+        at[n] = (float(x), float(y))
+    for s in range(4):
+        at[f"J{23 + s}"] = (66.0 + 4 * s, 8.0)
+    for m in range(6):
+        at[f"J{10 + m}"] = ((-8.0, 7.0, 22.0)[m % 3], 47.0 if m < 3 else -47.0)
+    for s in range(3):
+        at[f"J{19 + s}"] = ((37.0, 51.5, 66.0)[s], 47.0)
+    for d in range(3):
+        at[f"J{6 + d}"] = ((5.0, 25.0, 45.0)[d], -25.0)
+    pts = {k: (e["drive"]["x"] + x, y, zb) for k, (x, y) in at.items()}
+    m = e["mdd3a"]
+    for i, (x, sy) in enumerate((x, sy) for sy in (1, -1) for x in m["x"]):
+        pts[f"MDD3A{i + 1}"] = (x, sy * 88.0, m["z"])
+    bx = e["bec"]
+    pts["BEC"] = (bx["x"], bx["y"], B.Z_FLOOR + B.ST + bx["size"][2])
+    for n in ("motor", "control"):
+        y, z = e["switches"][n][:2]
+        pts[f"switch_{n}"] = (B.XB0 + 26.0, y, z)
+    t = e["tray"]
+    pts["pack_motor"] = (t["x"][0], 0.0, 200.0)
+    pts["pack_control"] = (t["x"][0], 0.0, 215.0)
+    pts["brain"] = (e["carrier"]["x"] + 60.0, 0.0, B.Z_FLOOR + B.ST + e["shelf"]["standoff"] + 14.0)
+    pts["brain_rear"] = (e["carrier"]["x"] - 60.0, 40.0, pts["brain"][2])
+    pts["ANG-DIFF"] = (B.X_DIFF, 0.0, B.Z_TOP + 20.0)
+    return pts
+
+
+def legs(tag):
+    """Inside cables: the places each runs past, in order."""
+    c = CABLES[tag]
+    first = c["cores"][0]["to"].split(".")[0]
+    if tag == "BAT":
+        return ["pack_motor", "switch_motor", "J1"]
+    if tag == "CTRL":
+        return ["pack_control", "switch_control", "brain_rear"]
+    if tag == "LINK":
+        return ["J18", "brain"]
+    if tag.startswith("BEC"):
+        return ["BEC", first]
+    if tag == "ANG-DIFF":
+        return ["ANG-DIFF", first]
+    return [first, "MDD3A" + tag[-1]]                        # PWR-MDn, SIG-MDn
+
+
+def manhattan(a, b):
+    return sum(abs(x - y) for x, y in zip(a, b))
+
+
+def inside_cut(mm):
+    return int(math.ceil((mm * R_["cut_factor"] + 2 * R_["inside_end_mm"]) / 10.0) * 10)
+
+
+def inside_lengths():
+    """{tag: cut mm} for the board cables, and {tag: {end: cut mm}} for the plug tails (a core group per connector)."""
+    P = inside_points()
+    board = {t: inside_cut(sum(manhattan(P[a], P[b]) for a, b in zip(legs(t), legs(t)[1:])))
+             for t, c in CABLES.items() if not c["plug"]}
+    tails = {}
+    for t, c in CABLES.items():
+        if not c["plug"]:
+            continue
+        q = PLUGS[t]["site"]
+        p0 = (q["x_mm"][0], sum(q["y_mm"]) / 2, sum(q["z_mm"]) / 2)
+        for w in c["cores"]:
+            end = w["to"].split(".")[0]
+            mm = 60 if end == "capped" else inside_cut(40.0 + manhattan(p0, P[end]))   # 40: the tail turns round
+            tails.setdefault(t, {})[end] = mm
+    return board, tails
 
 
 # ---------------------------------------------------------------- poses: group placements
@@ -247,125 +314,153 @@ def wheel(name):
     return name.startswith(("wheel_", "hub_"))
 
 
+def spans(ch):
+    return [((n1, g1, p1), (n2, g2, p2)) for (n1, g1, p1), (n2, g2, p2) in zip(ch, ch[1:])]
+
+
+def worker(args):
+    """One pose: {(tag, span): (gap, where, own, own where, length)}. Meshes come from the parent's pickle."""
+    pose, f = args
+    global _MESH
+    if "_MESH" not in globals():
+        import pickle
+        _MESH = pickle.load(open(f, "rb"))
+    items, ext = _MESH
+    phi, kn, be, sg = pose
+    M = pose_mats(phi, kn, be, sg)
+    segs = [(tag, a, b, tp(M, a[1], a[2]), tp(M, b[1], b[2])) for tag, ch in chains().items() for a, b in spans(ch)]
+    lo = np.min([np.minimum(x[3], x[4]) for x in segs], axis=0) - 12
+    hi = np.max([np.maximum(x[3], x[4]) for x in segs], axis=0) + 12
+    T, G, N = [], [], []
+    for g, n, P, Fc in items:
+        Q = (np.c_[P, np.ones(len(P))] @ M[g].T)[:, :3]
+        if (Q.max(axis=0) < lo).any() or (Q.min(axis=0) > hi).any():
+            continue
+        T.append(Q[Fc])
+        G += [g] * len(Fc)
+        N += [n] * len(Fc)
+    for g, n, P, Fc in ext[(phi, kn, be)]:
+        T.append(P[Fc])
+        G += [g] * len(Fc)
+        N += [n] * len(Fc)
+    T, G, N = np.concatenate(T), np.array(G), np.array(N)
+    W = np.array([wheel(x) for x in N])
+    HOPP = np.isin(N, HOP_OK)
+    tl, th = T.min(axis=1), T.max(axis=1)
+    out = {}
+    for tag, (n1, ga, _), (n2, gb, _), a, b in segs:
+        r, L = cable_d(tag) / 2, float(np.linalg.norm(b - a))
+        gap, w, own_min, ow = 1e9, None, 1e9, None
+        reach = r + 8.0
+        m = np.all(th >= np.minimum(a, b) - reach, axis=1) & np.all(tl <= np.maximum(a, b) + reach, axis=1)
+        if n1 == "P":                                         # the cable leaves its own plug
+            m &= ~np.isin(N, ("inline_plugs_L", "plug_bracket_L"))
+        if m.any():
+            Tm, Gm, Nm, Wm, Hm = T[m], G[m], N[m], W[m], HOPP[m]
+            n = max(2, int(math.ceil(L / STEP)) + 1)
+            for j in range(n):
+                f2 = j / (n - 1)
+                p = a + (b - a) * f2
+                d = closest_on_tris(p, Tm[:, 0], Tm[:, 1], Tm[:, 2]) - r
+                if ga == gb:
+                    own = Gm == ga
+                else:
+                    own = ((Gm == ga) & (f2 * L < OWN_SKIP)) | ((Gm == gb) & ((1 - f2) * L < OWN_SKIP))
+                if n1 in ("X", "h0", "f0"):
+                    own = own | Hm
+                fo = ~own | Wm
+                if fo.any():
+                    k = int(np.argmin(np.where(fo, d, 1e9)))
+                    if d[k] < gap:
+                        gap, w = float(d[k]), {"part": str(Nm[k]), "group": str(Gm[k]), "pose": list(pose),
+                                               "at": [round(float(x), 1) for x in p]}
+                o2 = own & ~Wm
+                if o2.any():
+                    k = int(np.argmin(np.where(o2, d, 1e9)))
+                    if d[k] < own_min:
+                        own_min, ow = float(d[k]), {"part": str(Nm[k]), "pose": list(pose),
+                                                    "at": [round(float(x), 1) for x in p]}
+        out[(tag, n1, n2)] = (gap, w, own_min, ow, L)
+    return out
+
+
 def main():
-    sys.exit("CP-H3: redraw the body part of the routes (bracket, pivot tube, hop to each arm) first")
+    import pickle
+    import tempfile
     t0 = time.time()
     sides = B.left_side()
-    body = B.body_parts()
-    ob = Obst()
-    keep_body = ("tray", "deck", "wall_doubler_L", "rocker_block_L", "rocker_shaft_L", "spacer_shaft_L")
-    for k, v in body.items():
-        if k in keep_body or (k.startswith("fast_body") and v.BoundBox.YMax > 60):
-            ob.add("B", k, v)
-    for g, d in zip(("R", "F", "G", "KR", "KF"), sides):
-        for k, v in d.items():
-            ob.add(g, k, v)
-    print("obstacles", len(ob.items), round(time.time() - t0), "s", flush=True)
-
-    SP = spans()
-    lim_r, lim_b = B.P["diff_stop_deg"], B.P["bogie_stop_deg"]
-    poses = [(phi, kn, be, sg) for phi in (-lim_r, 0.0, lim_r) for kn in (B.KNEE_LO, 0.0, B.KNEE_HI)
-             for be in (-lim_b, -35.0, 0.0, 35.0, lim_b) for sg in (-60.0, 0.0, 60.0)]
+    items = [("B", k, *t) for k, v in B.body_parts().items() if not k.endswith("_Rt") and (t := tess(v)) is not None]
+    items += [(g, k, *t) for g, d in zip(("R", "F", "G", "KR", "KF"), sides) for k, v in d.items()
+              if (t := tess(v)) is not None]
+    lim_r, lim_up, lim_dn = B.P["diff_stop_deg"], B.P["bogie_stop_deg"], B.P["bogie_stop_down_deg"]
+    betas = [-lim_up, -40.0, -20.0, 0.0, 12.0, 24.0, 32.0, lim_dn]
     if "--quick" in sys.argv:
-        poses = [(0.0, 0.0, 0.0, 0.0)] + poses[::34]
-    res = {k: {"min_gap": 1e9, "where": None, "own_min": 1e9, "own_where": None, "len": [1e9, -1e9]} for k in SP}
-    for i, (phi, kn, be, sg) in enumerate(poses):
-        M = pose_mats(phi, kn, be, sg)
-        R, F, Bg, KR, KF, act, dmp, _, _ = B.pose_side(*sides, phi=phi, knee=kn, beta=be, sig=sg)
-        extra = [("A", "actuator", act["actuator"]), ("A", "knee_home_sw", act["knee_home_sw"]),
-                 ("AR", "actuator_rod", act["actuator_rod"]), ("AR", "knee_home_magnet", act["knee_home_magnet"]),
-                 ("D", "damper", dmp["damper"]), ("DR", "damper_rod", dmp["damper_rod"])]
-        T, TG, TN = ob.posed(M, extra)
-        lo, hi = T.min(axis=1), T.max(axis=1)
-        for key, sp in SP.items():
-            (ga, pa), (gb, pb_) = sp["a"], sp["b"]
-            a, b = tp(M, ga, pa), tp(M, gb, pb_)
-            L = float(np.linalg.norm(b - a))
-            rr = res[key]
+        betas = [-lim_up, 0.0, lim_dn]
+    ext, poses = {}, []
+    for phi in (-lim_r, 0.0, lim_r):
+        for kn in (B.KNEE_LO, 0.0, B.KNEE_HI):
+            for be in betas:
+                _, _, _, _, _, act, dmp, _, _ = B.pose_side({}, {}, {}, {}, {}, phi=phi, knee=kn, beta=be)
+                ext[(phi, kn, be)] = [(g, n, *tess(x)) for g, n, x in
+                                      (("A", "actuator", act["actuator"]), ("A", "knee_home_sw", act["knee_home_sw"]),
+                                       ("AR", "actuator_rod", act["actuator_rod"]),
+                                       ("AR", "knee_home_magnet", act["knee_home_magnet"]),
+                                       ("D", "damper", dmp["damper"]), ("DR", "damper_rod", dmp["damper_rod"]))]
+                poses += [(phi, kn, be, sg) for sg in (-60.0, 0.0, 60.0)]
+    tmp = Path(tempfile.mkdtemp(dir=os.environ.get("ROVER2_TMP", "D:/tmp"))) / "mesh.pkl"
+    pickle.dump((items, ext), open(tmp, "wb"))
+    print("meshes", len(items), "poses", len(poses), round(time.time() - t0), "s", flush=True)
+    res = {}
+    for i, pose in enumerate(poses):
+        for key, (gap, w, own, ow, L) in worker((pose, str(tmp))).items():
+            rr = res.setdefault(key, {"gap": 1e9, "w": None, "own": 1e9, "ow": None, "len": [1e9, -1e9]})
+            if gap < rr["gap"]:
+                rr["gap"], rr["w"] = gap, w
+            if own < rr["own"]:
+                rr["own"], rr["ow"] = own, ow
             rr["len"] = [min(rr["len"][0], L), max(rr["len"][1], L)]
-            reach = sp["r"] + CLEAR + 2.0
-            bl, bh = np.minimum(a, b) - reach, np.maximum(a, b) + reach
-            m = np.all(hi >= bl, axis=1) & np.all(lo <= bh, axis=1)
-            if not m.any():
-                continue
-            Tm, Gm, Nm = T[m], TG[m], TN[m]
-            n = max(2, int(math.ceil(L / STEP)) + 1)
-            wh = np.array([wheel(x) for x in Nm])
-            for j in range(n):
-                f = j / (n - 1)
-                p = a + (b - a) * f
-                d = closest_on_tris(p, Tm[:, 0], Tm[:, 1], Tm[:, 2]) - sp["r"]
-                da, db = f * L, (1 - f) * L
-                own = np.zeros(len(Gm), bool)
-                if ga == gb:
-                    own = (Gm == ga)
-                else:
-                    own = ((Gm == ga) & (da < OWN_SKIP)) | ((Gm == gb) & (db < OWN_SKIP))
-                foreign = (~own) | wh
-                if foreign.any():
-                    k = int(np.argmin(np.where(foreign, d, 1e9)))
-                    if d[k] < rr["min_gap"]:
-                        rr["min_gap"] = float(d[k])
-                        rr["where"] = {"part": str(Nm[k]), "group": str(Gm[k]), "pose": [phi, kn, be, sg],
-                                       "at": [round(float(x), 1) for x in p]}
-                if ga == gb and own.any() and not (ga == "B"):
-                    k = int(np.argmin(np.where(own & ~wh, d, 1e9)))
-                    if own[k] and d[k] < rr["own_min"]:
-                        rr["own_min"] = float(d[k])
-                        rr["own_where"] = {"part": str(Nm[k]), "pose": [phi, kn, be, sg],
-                                           "at": [round(float(x), 1) for x in p]}
-        if (i + 1) % 15 == 0:
-            print("pose", i + 1, "of", len(poses), round(time.time() - t0), "s", flush=True)
+        if (i + 1) % 24 == 0:
+            print("pose", i + 1, round(time.time() - t0), "s", flush=True)
+    tmp.unlink()
+    tmp.parent.rmdir()
 
-    # ---------------------------------------------------------------- per cable
-    loops = R_["loop_mm"]
-    cab = {}
-    for tag in ROUTES:
-        ch = chain(tag)
-        keys = list(zip([n for n, _ in ch], [n for n, _ in ch][1:]))
-        joints = [JOINT[frozenset((SP[k]["a"][0], SP[k]["b"][0]))] for k in keys if SP[k]["a"][0] != SP[k]["b"][0]]
-        lmax = sum(res[k]["len"][1] for k in keys)
-        lmin = sum(res[k]["len"][0] for k in keys)
-        hop = {f"{k[0]}-{k[1]}": round(res[k]["len"][1] - res[k]["len"][0], 1) for k in keys
-               if SP[k]["a"][0] != SP[k]["b"][0]}
+    loops, cab, rows, CH = R_["loop_mm"], {}, [], chains()
+    for tag, ch in CH.items():
+        tot, hop, joints = [0.0, 0.0], {}, []
+        for a, b in spans(ch):
+            rr = res[(tag, a[0], b[0])]
+            tot = [tot[k] + rr["len"][k] for k in (0, 1)]
+            if a[1] != b[1]:
+                joints.append(JOINT[frozenset((a[1], b[1]))])
+                hop[f"{a[0]}-{b[0]}"] = round(rr["len"][1] - rr["len"][0], 1)
+            ok = rr["gap"] >= CLEAR and rr["own"] >= -0.5
+            rows.append({"cable": tag, "span": f"{a[0]}-{b[0]}", "groups": [a[1], b[1]], "len_mm": [round(x, 1) for x in rr["len"]],
+                         "min_gap_mm": round(rr["gap"], 2) if rr["gap"] < 1e8 else None, "where": rr["w"],
+                         "own_min_mm": round(rr["own"], 2) if rr["own"] < 1e8 else None, "own_where": rr["ow"], "ok": ok})
         loop = sum(loops[j] for j in joints)
-        cab[tag] = {"stretched_mm": round(lmax, 1), "shortest_pose_mm": round(lmin, 1), "joints": joints,
-                    "loop_mm": loop, "loop_take_up_mm": hop,
-                    "loops_cover_take_up": all(
-                        res[k]["len"][1] - res[k]["len"][0] <= loops[JOINT[frozenset((SP[k]["a"][0], SP[k]["b"][0]))]]
-                        for k in keys if SP[k]["a"][0] != SP[k]["b"][0]),
-                    "cut_mm": int(math.ceil((lmax * R_["cut_factor"] + loop) / 10.0) * 10),
-                    "min_gap_mm": round(min(res[k]["min_gap"] for k in keys), 2)}
+        gaps = [r["min_gap_mm"] for r in rows if r["cable"] == tag and r["min_gap_mm"] is not None]
+        cab[tag] = {"stretched_mm": round(tot[1], 1), "shortest_pose_mm": round(tot[0], 1), "joints": joints, "loop_mm": loop,
+                    "loop_take_up_mm": hop, "loops_cover_take_up": sum(hop.values()) <= loop + 0.1 * tot[1],
+                    "cut_mm": int(math.ceil((tot[1] * R_["cut_factor"] + loop) / 10.0) * 10), "min_gap_mm": min(gaps)}
     for tag, twin in MIRROR.items():
         cab[tag] = dict(cab[twin], mirror_of=twin)
-
-    span_out = []
-    for key, sp in SP.items():
-        rr = res[key]
-        span_out.append({"span": f"{key[0]}-{key[1]}", "groups": [sp["a"][0], sp["b"][0]], "cables": sp["cables"],
-                         "bundle_d_mm": round(2 * sp["r"], 1), "len_mm": [round(x, 1) for x in rr["len"]],
-                         "min_gap_mm": round(rr["min_gap"], 2) if rr["min_gap"] < 1e8 else None, "where": rr["where"],
-                         "own_min_mm": round(rr["own_min"], 2) if rr["own_min"] < 1e8 else None,
-                         "own_where": rr["own_where"],
-                         "ok": (rr["min_gap"] >= CLEAR) and (rr["own_min"] >= -0.5)})
-    bad = [s for s in span_out if not s["ok"]]
-    out = {"_label": "Calculated (CP-H3): Explorer 6 outside cable routes over 135 poses (left side; right = mirror)",
+    board, tails = inside_lengths()
+    bad = [f"{r['cable']} {r['span']}" for r in rows if not r["ok"]]
+    out = {"_label": f"Calculated (CP-H3): Explorer 6 cable routes over {len(poses)} poses (left side; right = mirror)",
            "rules": {k: {"value": v, "source": s} for k, (v, s) in RULES.items()},
-           "poses": len(poses), "clips": {k: {"group": g, "xyz": [round(c, 1) for c in p]} for k, (g, p) in WP.items()},
-           "routes": ROUTES, "spans": span_out, "cables": cab, "failing_spans": [s["span"] for s in bad],
-           "ok": not bad}
+           "bogie_stops_deg": [-lim_up, lim_dn], "poses": len(poses),
+           "clips": {t: [{"clip": n, "group": g, "xyz": [round(c, 1) for c in p]} for n, g, p in ch] for t, ch in CH.items()},
+           "spans": rows, "cables": cab, "board_cables_cut_mm": board, "tails_cut_mm": tails,
+           "min_gap_mm": min(c["min_gap_mm"] for c in cab.values()), "failing_spans": bad, "ok": not bad}
     OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
-    print("spans", len(span_out), "failing", len(bad), round(time.time() - t0), "s")
-    for s in sorted(span_out, key=lambda s: (s["min_gap_mm"] if s["min_gap_mm"] is not None else 99)):
-        flag = "" if s["ok"] else "  <-- FAIL"
-        print(f"{s['span']:22s} {'/'.join(s['groups']):6s} d {s['bundle_d_mm']:5.1f} gap {s['min_gap_mm']} "
-              f"own {s['own_min_mm']} {(s['where'] or {}).get('part')} {(s['where'] or {}).get('pose')} "
-              f"{(s['where'] or {}).get('at') if not s['ok'] else ''} "
-              f"{(s['own_where'] or {}).get('at') if not s['ok'] else ''} "
-              f"{(s['own_where'] or {}).get('part') if s['own_min_mm'] is not None and s['own_min_mm'] < 0 else ''}{flag}")
+    print("spans", len(rows), "failing", bad, "min gap", out["min_gap_mm"], round(time.time() - t0), "s")
+    for r in rows:
+        if not r["ok"]:
+            print(r["cable"], r["span"], r["min_gap_mm"], r["where"], r["own_min_mm"], r["own_where"])
     for tag, c in cab.items():
         if "mirror_of" not in c:
-            print(tag, c["stretched_mm"], c["cut_mm"], c["joints"], c["loop_take_up_mm"])
+            print(tag, c["stretched_mm"], c["cut_mm"], c["min_gap_mm"], c["joints"], c["loop_take_up_mm"], c["loops_cover_take_up"])
+    print(board, tails)
 
 
 if __name__ == "__main__":

@@ -47,6 +47,8 @@ Both knee actuators connect together to the fourth motor driver's M1 terminals, 
 as one pair. Their position wires stay free for now: a later drive board reads them. Until then the board estimates
 the knees' position from time, after finding the home switch.
 
+![The left side's cables](img/e6_routes.png)
+
 **The plugs on the two brackets.** Each side's arm cables run through its hollow pivot shaft, in one piece, to the bracket
 beside the battery tray. There each ends in a latching 3 mm pitch plug, and a short tail runs on to the boards. Every kind of cable
 has its own size of plug (the design intends that no two kinds fit each other: check this on your parts):

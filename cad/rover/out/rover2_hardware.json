@@ -473,6 +473,14 @@
    "total_rm": 15.0
   },
   {
+   "item": "Damper spacer, 4.5 mm, on the 4 mm rod inside the damper",
+   "qty": 2,
+   "where": "CP-H3: bogie stop, front down",
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 0.8
+  },
+  {
    "item": "Rubber grommet, 18 mm hole, for a 21 mm bore",
    "qty": 4,
    "where": "D-039, pivot tube ends",
@@ -505,7 +513,7 @@
    "total_rm": 40.0
   }
  ],
- "total_rm": 711.18,
+ "total_rm": 711.98,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
  "pieces_drawn": 608,
  "a2_pieces": 18,

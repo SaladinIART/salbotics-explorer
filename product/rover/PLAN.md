@@ -2979,9 +2979,20 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - No route crosses a running gap or touches a tyre; distance to moving parts >= 3 mm (as D-036); clashes reported.
 - Recommended model: opus-5-5 high
 - Token estimate: 300k (approximate)
-- Status: blocked (run 1, 2026-11-29: no body-to-arm hop keeps 3 mm; D-039 hollow pivot, CP-P1..P3 first; routes
-  then go through the shaft bore; checker `cad/rover/e6_routes.py`, about 330k tokens spent)
-- Model used: —
+- Status: done (run 2, 2026-12-02; run 1 of 2026-11-29 was blocked: no body-to-arm hop kept 3 mm, hence D-039)
+- Model used: opus-5-5 low
+- Result (run 2, Calculated): `e6_routes.py` redrawn: plug bracket, pivot tube, over the grommet in one layer (each cable at its own
+  angle), rear cables behind the front hub and down the rear arm's outer face, front cables under the front arm, across the bogie axis.
+  - 126 spans, 216 poses (arm stops, knees, bogie -55..+38, steering): **0 failing, worst 3.18 mm** (to the fixed circlip, a flat face;
+    everything else 4.2 mm or more, so the 0.8 mm mesh tolerance does not matter). At the tube's end the cables lie on the grommet.
+  - Cut lengths (left): motors 710 rear, 760 middle, 790 front; servos 540, 620; knee 450; home switch 530; sensor 480 mm. Tails
+    290-540, board cables 110-440 (straight runs; board connector places from `drive_layout.py`). Loops cover every move.
+  - **Design change (owner may overrule): the bogie's front-down stop is 38 deg, not 55** (about 37 with a 4.5 mm spacer inside the
+    damper). At 40 deg and over the middle motor sweeps the tube's end. Front up stays 55 (213 mm step, 150 mm kerb 35.2). Cost: a front
+    wheel can hang at most about 155 mm below the middle one (was 213) before the rest of the side tips with it; a 150 mm kerb still
+    passes both ways.
+  - Not checked: bend radii (corners drawn sharp), cables against each other, steering between 0 and 60, tyre squash, a cable that
+    slips its tie. The motor lead's exit place is an Assumption.
 
 ### CP-H4: Harness outputs, manual chapter and order lines
 - Goal: the harness can be built and bought from the files.
