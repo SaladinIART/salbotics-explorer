@@ -3005,8 +3005,14 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - Tests: the cable list matches the CAD lengths and the pin lists; the manual names only real files and commands.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 150k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-02)
+- Model used: opus-5-5 low
+- Result: `e6_wiring.py` writes `e6_cables.csv` (178 wires to cut), `E6_WIRING.md`, 16 harness lines in the parts list (the RM 110 line
+  is gone; all prices Assumptions, none opened) and the cable table of the new manual chapter 3. MDD3A 3 -> 4.
+  - **Harness 526 g (Calculated on assumed wire masses), not the 200 g allowance: robot 11.69 kg (was 11.37).** Still inside every rule
+    (Calculated): bearings 1.58 worst (rule 1.5), kingpin 1.64, bogie bolt neck 172.8 / 175 MPa, clamp 1.47 (rule 1), knee pins 224 / 250,
+    motor x1.43, slope 5.52 of 10 kg.cm, 6.2 h, tipping 57 deg. FEA rerun at 11.69 kg: see CP-H8.
+  - Order [removed] (was [removed]). 549 tests pass.
 
 ### CP-H5: Staged bench plan
 - Goal: each part is proven on the bench before it goes in the robot.

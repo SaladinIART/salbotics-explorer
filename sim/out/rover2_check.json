@@ -160,61 +160,61 @@
    "tray_handle": 12.0,
    "wall_doubler": 29.6,
    "wheel": 1020.0,
-   "wiring (allowance)": 200.0,
+   "wiring (allowance)": 526.0,
    "fasteners_not_drawn (allowance)": 60.0
   },
-  "total_g": 11365.2,
-  "com_z_mm": 156.3,
+  "total_g": 11691.2,
+  "com_z_mm": 157.4,
   "body_g": 1121.4,
   "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"
  },
  "mass_estimate_cp_r1": {
-  "total_g": 6005.6,
-  "com_z_mm": 137.1
+  "total_g": 6331.6,
+  "com_z_mm": 140.6
  },
  "mass_body_steel_1p5": {
-  "total_g": 7294.2,
+  "total_g": 7620.2,
   "body_g": 2380.1,
   "extra_g": 1288.6,
   "_label": "Calculated (CP-R1 estimate): the D-028 1.5 mm steel body against the D-033 2 mm aluminium one"
  },
  "drive": {
-  "sized_at_kg": 11.37,
+  "sized_at_kg": 11.69,
   "kerb": {
    "front": {
     "ok": true,
-    "drive_force_n": 12.82,
-    "torque_nm": 0.833,
+    "drive_force_n": 13.19,
+    "torque_nm": 0.857,
     "wheel_normals_n": [
-     20.2,
-     22.9,
-     16.8
+     20.8,
+     23.6,
+     17.3
     ]
    },
    "middle": {
     "ok": true,
-    "drive_force_n": 12.52,
-    "torque_nm": 0.814,
+    "drive_force_n": 12.83,
+    "torque_nm": 0.834,
     "wheel_normals_n": [
-     26.7,
-     22.6,
-     16.5
+     27.5,
+     23.3,
+     17.0
     ]
    },
    "rear": {
     "ok": true,
-    "drive_force_n": 9.5,
-    "torque_nm": 0.618,
+    "drive_force_n": 9.91,
+    "torque_nm": 0.644,
     "wheel_normals_n": [
-     18.4,
-     33.5,
-     13.0
+     19.0,
+     34.5,
+     13.3
     ]
    }
   },
-  "kerb_torque_nm": 0.833,
-  "slope_torque_nm": 0.527,
-  "required_stall_kgcm": 17.0,
+  "kerb_torque_nm": 0.857,
+  "slope_torque_nm": 0.542,
+  "required_stall_kgcm": 17.5,
   "wheel_rpm_at_top_speed": 73.5,
   "required_no_load_rpm": 104.9,
   "gearmotors": [
@@ -223,8 +223,8 @@
     "rpm_at_pack": 185.0,
     "stall_kgcm_at_pack": 19.4,
     "top_speed_mps": 0.88,
-    "torque_margin": 1.14,
-    "slope_kgcm": 5.37,
+    "torque_margin": 1.11,
+    "slope_kgcm": 5.52,
     "cont_kgcm": 10.0,
     "fast_enough": true,
     "strong_enough": true,
@@ -235,8 +235,8 @@
     "rpm_at_pack": 138.8,
     "stall_kgcm_at_pack": 25.0,
     "top_speed_mps": 0.66,
-    "torque_margin": 1.47,
-    "slope_kgcm": 5.37,
+    "torque_margin": 1.43,
+    "slope_kgcm": 5.52,
     "cont_kgcm": 10.0,
     "fast_enough": true,
     "strong_enough": true,
@@ -247,8 +247,8 @@
     "rpm_at_pack": 92.5,
     "stall_kgcm_at_pack": 31.4,
     "top_speed_mps": 0.44,
-    "torque_margin": 1.85,
-    "slope_kgcm": 5.37,
+    "torque_margin": 1.8,
+    "slope_kgcm": 5.52,
     "cont_kgcm": 10.0,
     "fast_enough": false,
     "strong_enough": true,
@@ -259,8 +259,8 @@
     "rpm_at_pack": 70.3,
     "stall_kgcm_at_pack": 41.6,
     "top_speed_mps": 0.33,
-    "torque_margin": 2.45,
-    "slope_kgcm": 5.37,
+    "torque_margin": 2.38,
+    "slope_kgcm": 5.52,
     "cont_kgcm": 10.0,
     "fast_enough": false,
     "strong_enough": true,
@@ -272,30 +272,30 @@
    "rpm_at_pack": 138.8,
    "stall_kgcm_at_pack": 25.0,
    "top_speed_mps": 0.66,
-   "torque_margin": 1.47,
-   "slope_kgcm": 5.37,
+   "torque_margin": 1.43,
+   "slope_kgcm": 5.52,
    "cont_kgcm": 10.0,
    "fast_enough": true,
    "strong_enough": true,
    "cool_enough": true
   },
   "gap": null,
-  "steer_torque_kgcm": 2.53,
-  "servo_margin": 3.7
+  "steer_torque_kgcm": 2.6,
+  "servo_margin": 3.6
  },
  "battery": {
-  "avg_motor_pack_w": 7.0,
+  "avg_motor_pack_w": 7.1,
   "pack_wh_usable": 44.4,
-  "run_time_h": 6.3
+  "run_time_h": 6.2
  },
  "tipping": {
-  "side_deg": 58.0,
-  "nose_down_deg": 58.0,
-  "nose_up_deg": 56.9,
-  "lowest_deg": 56.9
+  "side_deg": 57.8,
+  "nose_down_deg": 57.8,
+  "nose_up_deg": 56.7,
+  "lowest_deg": 56.7
  },
  "budget": {
-  "one_robot_parts_rm": 6038.56,
+  "one_robot_parts_rm": 6470.4,
   "plan_total_rm": "[removed]",
   "within_budget": null,
   "two_rovers_fit": null,
@@ -467,8 +467,8 @@
    "source": "Assumption (D-025): a 2S 18650 control pack, as today"
   },
   "wiring_g": {
-   "value": 200.0,
-   "source": "Assumption: wiring, connectors, cable chain over the pivots"
+   "value": 526.0,
+   "source": "Assumption: the harness from its cut lengths (Calculated, E6_WIRING.md, CP-H4) and assumed wire, plug and sleeve masses"
   },
   "fasteners_g": {
    "value": 250.0,

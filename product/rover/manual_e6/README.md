@@ -3,7 +3,7 @@
 **Draft: no Explorer 6 has been built yet.** Every number here is Calculated from the CAD and the sizing sums, or
 an Assumption, until the first build measures it. The tests keep these pages in step with the CAD and the firmware.
 
-The Explorer 6 is the six-wheel, all-terrain robot. It has a steel body, aluminium rocker-bogie suspension, four
+The Explorer 6 is the six-wheel, all-terrain robot. It has an aluminium body, aluminium rocker-bogie suspension, four
 steered corners, a knee in each rocker that lifts the body, and a 12 V drive board under the same ESP32-S3 brain as
 the kit robot.
 
@@ -11,6 +11,7 @@ the kit robot.
 |---|---|
 | [1. Build](01_build.md) | Body, rocker arms and knees, bogies and dampers, six corners, servos and wheels |
 | [2. Set up and test](02_setup_test.md) | Wiring, first power-up, the first drive, the test table, fault cards |
+| [3. Wiring](03_wiring.md) | Cable routes, plugs, cut lengths, making the cables, checks before power |
 | [FYP experiments](fyp_experiments.md) | Kerb climbing against the sums, wheel loads, steering geometry |
 
 Wi-Fi, the phone page and the console are the same as on the kit robot: see chapter 2 of the kit manual.

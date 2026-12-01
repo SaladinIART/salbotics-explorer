@@ -29,7 +29,7 @@ Steering follows one rule: the middle wheels do not steer, so every turn is abou
 ## 2.2 Wiring
 
 The boards' connectors are on the drive board. Each arm cable also has one inline plug, on the bracket inside the body
-(below).
+(chapter 3).
 
 | Plug | Goes to |
 |---|---|
@@ -47,25 +47,7 @@ Both knee actuators connect together to the fourth motor driver's M1 terminals, 
 as one pair. Their position wires stay free for now: a later drive board reads them. Until then the board estimates
 the knees' position from time, after finding the home switch.
 
-![The left side's cables](img/e6_routes.png)
-
-**The plugs on the two brackets.** Each side's arm cables run through its hollow pivot shaft, in one piece, to the bracket
-beside the battery tray. There each ends in a latching 3 mm pitch plug, and a short tail runs on to the boards. Every kind of cable
-has its own size of plug (the design intends that no two kinds fit each other: check this on your parts):
-
-| Cable | Plug | Pins in order |
-|---|---|---|
-| Wheel motor and encoder (3 a side) | 6-way, two rows | M+, M-, encoder GND, encoder 5 V, encoder A, encoder B |
-| Steering servo (2 a side) | 3-way | GND, 6 V, signal |
-| Knee actuator (1 a side) | 5-way | M+, M-, position -, position signal, position + (the last three end capped) |
-| Bogie angle sensor (1 a side) | 4-way | GND, 3.3 V, SDA, SCL |
-| Knee home switch (left side only) | 2-way | switch, GND |
-
-1. Pull a cable through the shaft first, then crimp its plug: the plugs do not pass the shaft with the other cables.
-2. Use silicone wire no thicker than 1.85 mm over its insulation: 20 AWG for power, 24 AWG for the other wires.
-3. Put the pin contacts on the arm cable and the socket contacts on the tail, so no live pin is bare when a plug is out.
-4. Tie each tail's half to the bracket. Label both halves: two motor plugs on one side fit each other.
-5. Switch the robot off before you pull a plug. The plugs are rated for about 30 matings.
+The cables, their plugs and how to make them are in [chapter 3](03_wiring.md).
 
 ## 2.3 First power-up
 

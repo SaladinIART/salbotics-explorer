@@ -1,0 +1,179 @@
+cable,piece,pin,signal,awg,colour,cut_mm,from,to
+MOT-RL,arm cable,1,M+,20,red,710,the motor's 6-way 2.54 mm lead,inline plug pin 1
+MOT-RL,arm cable,2,M-,20,black,710,the motor's 6-way 2.54 mm lead,inline plug pin 2
+MOT-RL,arm cable,3,ENC GND,24,green,710,the motor's 6-way 2.54 mm lead,inline plug pin 3
+MOT-RL,arm cable,4,ENC 5V,24,blue,710,the motor's 6-way 2.54 mm lead,inline plug pin 4
+MOT-RL,arm cable,5,ENC A,24,yellow,710,the motor's 6-way 2.54 mm lead,inline plug pin 5
+MOT-RL,arm cable,6,ENC B,24,white,710,the motor's 6-way 2.54 mm lead,inline plug pin 6
+MOT-RL,tail,1,M+,20,red,330,inline receptacle pin 1,MDD3A1.OUT1A
+MOT-RL,tail,2,M-,20,black,330,inline receptacle pin 2,MDD3A1.OUT1B
+MOT-RL,tail,3,ENC GND,24,green,290,inline receptacle pin 3,J10.GND
+MOT-RL,tail,4,ENC 5V,24,blue,290,inline receptacle pin 4,J10.5V
+MOT-RL,tail,5,ENC A,24,yellow,290,inline receptacle pin 5,J10.A
+MOT-RL,tail,6,ENC B,24,white,290,inline receptacle pin 6,J10.B
+MOT-ML,arm cable,1,M+,20,red,760,the motor's 6-way 2.54 mm lead,inline plug pin 1
+MOT-ML,arm cable,2,M-,20,black,760,the motor's 6-way 2.54 mm lead,inline plug pin 2
+MOT-ML,arm cable,3,ENC GND,24,green,760,the motor's 6-way 2.54 mm lead,inline plug pin 3
+MOT-ML,arm cable,4,ENC 5V,24,blue,760,the motor's 6-way 2.54 mm lead,inline plug pin 4
+MOT-ML,arm cable,5,ENC A,24,yellow,760,the motor's 6-way 2.54 mm lead,inline plug pin 5
+MOT-ML,arm cable,6,ENC B,24,white,760,the motor's 6-way 2.54 mm lead,inline plug pin 6
+MOT-ML,tail,1,M+,20,red,310,inline receptacle pin 1,MDD3A1.OUT2A
+MOT-ML,tail,2,M-,20,black,310,inline receptacle pin 2,MDD3A1.OUT2B
+MOT-ML,tail,3,ENC GND,24,green,320,inline receptacle pin 3,J11.GND
+MOT-ML,tail,4,ENC 5V,24,blue,320,inline receptacle pin 4,J11.5V
+MOT-ML,tail,5,ENC A,24,yellow,320,inline receptacle pin 5,J11.A
+MOT-ML,tail,6,ENC B,24,white,320,inline receptacle pin 6,J11.B
+MOT-FL,arm cable,1,M+,20,red,790,the motor's 6-way 2.54 mm lead,inline plug pin 1
+MOT-FL,arm cable,2,M-,20,black,790,the motor's 6-way 2.54 mm lead,inline plug pin 2
+MOT-FL,arm cable,3,ENC GND,24,green,790,the motor's 6-way 2.54 mm lead,inline plug pin 3
+MOT-FL,arm cable,4,ENC 5V,24,blue,790,the motor's 6-way 2.54 mm lead,inline plug pin 4
+MOT-FL,arm cable,5,ENC A,24,yellow,790,the motor's 6-way 2.54 mm lead,inline plug pin 5
+MOT-FL,arm cable,6,ENC B,24,white,790,the motor's 6-way 2.54 mm lead,inline plug pin 6
+MOT-FL,tail,1,M+,20,red,350,inline receptacle pin 1,MDD3A2.OUT1A
+MOT-FL,tail,2,M-,20,black,350,inline receptacle pin 2,MDD3A2.OUT1B
+MOT-FL,tail,3,ENC GND,24,green,350,inline receptacle pin 3,J12.GND
+MOT-FL,tail,4,ENC 5V,24,blue,350,inline receptacle pin 4,J12.5V
+MOT-FL,tail,5,ENC A,24,yellow,350,inline receptacle pin 5,J12.A
+MOT-FL,tail,6,ENC B,24,white,350,inline receptacle pin 6,J12.B
+MOT-RR,arm cable,1,M+,20,red,710,the motor's 6-way 2.54 mm lead,inline plug pin 1
+MOT-RR,arm cable,2,M-,20,black,710,the motor's 6-way 2.54 mm lead,inline plug pin 2
+MOT-RR,arm cable,3,ENC GND,24,green,710,the motor's 6-way 2.54 mm lead,inline plug pin 3
+MOT-RR,arm cable,4,ENC 5V,24,blue,710,the motor's 6-way 2.54 mm lead,inline plug pin 4
+MOT-RR,arm cable,5,ENC A,24,yellow,710,the motor's 6-way 2.54 mm lead,inline plug pin 5
+MOT-RR,arm cable,6,ENC B,24,white,710,the motor's 6-way 2.54 mm lead,inline plug pin 6
+MOT-RR,tail,1,M+,20,red,540,inline receptacle pin 1,MDD3A2.OUT2A
+MOT-RR,tail,2,M-,20,black,540,inline receptacle pin 2,MDD3A2.OUT2B
+MOT-RR,tail,3,ENC GND,24,green,290,inline receptacle pin 3,J13.GND
+MOT-RR,tail,4,ENC 5V,24,blue,290,inline receptacle pin 4,J13.5V
+MOT-RR,tail,5,ENC A,24,yellow,290,inline receptacle pin 5,J13.A
+MOT-RR,tail,6,ENC B,24,white,290,inline receptacle pin 6,J13.B
+MOT-MR,arm cable,1,M+,20,red,760,the motor's 6-way 2.54 mm lead,inline plug pin 1
+MOT-MR,arm cable,2,M-,20,black,760,the motor's 6-way 2.54 mm lead,inline plug pin 2
+MOT-MR,arm cable,3,ENC GND,24,green,760,the motor's 6-way 2.54 mm lead,inline plug pin 3
+MOT-MR,arm cable,4,ENC 5V,24,blue,760,the motor's 6-way 2.54 mm lead,inline plug pin 4
+MOT-MR,arm cable,5,ENC A,24,yellow,760,the motor's 6-way 2.54 mm lead,inline plug pin 5
+MOT-MR,arm cable,6,ENC B,24,white,760,the motor's 6-way 2.54 mm lead,inline plug pin 6
+MOT-MR,tail,1,M+,20,red,310,inline receptacle pin 1,MDD3A3.OUT1A
+MOT-MR,tail,2,M-,20,black,310,inline receptacle pin 2,MDD3A3.OUT1B
+MOT-MR,tail,3,ENC GND,24,green,320,inline receptacle pin 3,J14.GND
+MOT-MR,tail,4,ENC 5V,24,blue,320,inline receptacle pin 4,J14.5V
+MOT-MR,tail,5,ENC A,24,yellow,320,inline receptacle pin 5,J14.A
+MOT-MR,tail,6,ENC B,24,white,320,inline receptacle pin 6,J14.B
+MOT-FR,arm cable,1,M+,20,red,790,the motor's 6-way 2.54 mm lead,inline plug pin 1
+MOT-FR,arm cable,2,M-,20,black,790,the motor's 6-way 2.54 mm lead,inline plug pin 2
+MOT-FR,arm cable,3,ENC GND,24,green,790,the motor's 6-way 2.54 mm lead,inline plug pin 3
+MOT-FR,arm cable,4,ENC 5V,24,blue,790,the motor's 6-way 2.54 mm lead,inline plug pin 4
+MOT-FR,arm cable,5,ENC A,24,yellow,790,the motor's 6-way 2.54 mm lead,inline plug pin 5
+MOT-FR,arm cable,6,ENC B,24,white,790,the motor's 6-way 2.54 mm lead,inline plug pin 6
+MOT-FR,tail,1,M+,20,red,300,inline receptacle pin 1,MDD3A3.OUT2A
+MOT-FR,tail,2,M-,20,black,300,inline receptacle pin 2,MDD3A3.OUT2B
+MOT-FR,tail,3,ENC GND,24,green,350,inline receptacle pin 3,J15.GND
+MOT-FR,tail,4,ENC 5V,24,blue,350,inline receptacle pin 4,J15.5V
+MOT-FR,tail,5,ENC A,24,yellow,350,inline receptacle pin 5,J15.A
+MOT-FR,tail,6,ENC B,24,white,350,inline receptacle pin 6,J15.B
+SRV-RL,arm cable,1,GND,20,brown,540,3-way servo plug,inline plug pin 1
+SRV-RL,arm cable,2,6V,20,red,540,3-way servo plug,inline plug pin 2
+SRV-RL,arm cable,3,SIG,24,orange,540,3-way servo plug,inline plug pin 3
+SRV-RL,tail,1,GND,20,brown,390,inline receptacle pin 1,J23.GND
+SRV-RL,tail,2,6V,20,red,390,inline receptacle pin 2,J23.V+
+SRV-RL,tail,3,SIG,24,orange,390,inline receptacle pin 3,J23.SIG
+SRV-FL,arm cable,1,GND,20,brown,620,3-way servo plug,inline plug pin 1
+SRV-FL,arm cable,2,6V,20,red,620,3-way servo plug,inline plug pin 2
+SRV-FL,arm cable,3,SIG,24,orange,620,3-way servo plug,inline plug pin 3
+SRV-FL,tail,1,GND,20,brown,410,inline receptacle pin 1,J24.GND
+SRV-FL,tail,2,6V,20,red,410,inline receptacle pin 2,J24.V+
+SRV-FL,tail,3,SIG,24,orange,410,inline receptacle pin 3,J24.SIG
+SRV-RR,arm cable,1,GND,20,brown,540,3-way servo plug,inline plug pin 1
+SRV-RR,arm cable,2,6V,20,red,540,3-way servo plug,inline plug pin 2
+SRV-RR,arm cable,3,SIG,24,orange,540,3-way servo plug,inline plug pin 3
+SRV-RR,tail,1,GND,20,brown,420,inline receptacle pin 1,J25.GND
+SRV-RR,tail,2,6V,20,red,420,inline receptacle pin 2,J25.V+
+SRV-RR,tail,3,SIG,24,orange,420,inline receptacle pin 3,J25.SIG
+SRV-FR,arm cable,1,GND,20,brown,620,3-way servo plug,inline plug pin 1
+SRV-FR,arm cable,2,6V,20,red,620,3-way servo plug,inline plug pin 2
+SRV-FR,arm cable,3,SIG,24,orange,620,3-way servo plug,inline plug pin 3
+SRV-FR,tail,1,GND,20,brown,440,inline receptacle pin 1,J26.GND
+SRV-FR,tail,2,6V,20,red,440,inline receptacle pin 2,J26.V+
+SRV-FR,tail,3,SIG,24,orange,440,inline receptacle pin 3,J26.SIG
+KNEE-L,arm cable,1,M+,20,red,450,the actuator's own 5-wire lead,inline plug pin 1
+KNEE-L,arm cable,2,M-,20,black,450,the actuator's own 5-wire lead,inline plug pin 2
+KNEE-L,arm cable,3,POT -,24,orange,450,the actuator's own 5-wire lead,inline plug pin 3
+KNEE-L,arm cable,4,POT wiper,24,purple,450,the actuator's own 5-wire lead,inline plug pin 4
+KNEE-L,arm cable,5,POT +,24,yellow,450,the actuator's own 5-wire lead,inline plug pin 5
+KNEE-L,tail,1,M+,20,red,510,inline receptacle pin 1,MDD3A4.OUT1A
+KNEE-L,tail,2,M-,20,black,510,inline receptacle pin 2,MDD3A4.OUT1B
+KNEE-L,tail,3,POT -,24,orange,60,inline receptacle pin 3,capped
+KNEE-L,tail,4,POT wiper,24,purple,60,inline receptacle pin 4,capped
+KNEE-L,tail,5,POT +,24,yellow,60,inline receptacle pin 5,capped
+KNEE-R,arm cable,1,M+,20,red,450,the actuator's own 5-wire lead,inline plug pin 1
+KNEE-R,arm cable,2,M-,20,black,450,the actuator's own 5-wire lead,inline plug pin 2
+KNEE-R,arm cable,3,POT -,24,orange,450,the actuator's own 5-wire lead,inline plug pin 3
+KNEE-R,arm cable,4,POT wiper,24,purple,450,the actuator's own 5-wire lead,inline plug pin 4
+KNEE-R,arm cable,5,POT +,24,yellow,450,the actuator's own 5-wire lead,inline plug pin 5
+KNEE-R,tail,1,M+,20,red,390,inline receptacle pin 1,MDD3A4.OUT1A
+KNEE-R,tail,2,M-,20,black,390,inline receptacle pin 2,MDD3A4.OUT1B
+KNEE-R,tail,3,POT -,24,orange,60,inline receptacle pin 3,capped
+KNEE-R,tail,4,POT wiper,24,purple,60,inline receptacle pin 4,capped
+KNEE-R,tail,5,POT +,24,yellow,60,inline receptacle pin 5,capped
+ANG-BOG-L,arm cable,1,GND,24,black,480,4-way plug at the sensor module,inline plug pin 1
+ANG-BOG-L,arm cable,2,3V3,24,red,480,4-way plug at the sensor module,inline plug pin 2
+ANG-BOG-L,arm cable,3,SDA,24,green,480,4-way plug at the sensor module,inline plug pin 3
+ANG-BOG-L,arm cable,4,SCL,24,yellow,480,4-way plug at the sensor module,inline plug pin 4
+ANG-BOG-L,tail,1,GND,24,black,370,inline receptacle pin 1,J20.GND
+ANG-BOG-L,tail,2,3V3,24,red,370,inline receptacle pin 2,J20.3V3
+ANG-BOG-L,tail,3,SDA,24,green,370,inline receptacle pin 3,J20.SDA
+ANG-BOG-L,tail,4,SCL,24,yellow,370,inline receptacle pin 4,J20.SCL
+ANG-BOG-R,arm cable,1,GND,24,black,480,4-way plug at the sensor module,inline plug pin 1
+ANG-BOG-R,arm cable,2,3V3,24,red,480,4-way plug at the sensor module,inline plug pin 2
+ANG-BOG-R,arm cable,3,SDA,24,green,480,4-way plug at the sensor module,inline plug pin 3
+ANG-BOG-R,arm cable,4,SCL,24,yellow,480,4-way plug at the sensor module,inline plug pin 4
+ANG-BOG-R,tail,1,GND,24,black,480,inline receptacle pin 1,J21.GND
+ANG-BOG-R,tail,2,3V3,24,red,480,inline receptacle pin 2,J21.3V3
+ANG-BOG-R,tail,3,SDA,24,green,480,inline receptacle pin 3,J21.SDA
+ANG-BOG-R,tail,4,SCL,24,yellow,480,inline receptacle pin 4,J21.SCL
+SW-HOME,arm cable,1,SW,24,white,530,2-way plug at the switch,inline plug pin 1
+SW-HOME,arm cable,2,GND,24,black,530,2-way plug at the switch,inline plug pin 2
+SW-HOME,tail,1,SW,24,white,430,inline receptacle pin 1,J22.SW
+SW-HOME,tail,2,GND,24,black,430,inline receptacle pin 2,J22.GND
+ANG-DIFF,board cable,1,GND,26,black,240,balance-bar sensor,J19.GND
+ANG-DIFF,board cable,2,3V3,26,red,240,balance-bar sensor,J19.3V3
+ANG-DIFF,board cable,3,SDA,26,green,240,balance-bar sensor,J19.SDA
+ANG-DIFF,board cable,4,SCL,26,yellow,240,balance-bar sensor,J19.SCL
+PWR-MD1,board cable,1,VB+,18,red,200,motor driver 1,J2.VB+
+PWR-MD1,board cable,2,VB-,18,black,200,motor driver 1,J2.VB-
+SIG-MD1,board cable,1,M1A,26,orange,210,motor driver 1,J6.M1A
+SIG-MD1,board cable,2,M1B,26,yellow,210,motor driver 1,J6.M1B
+SIG-MD1,board cable,3,GND,26,black,210,motor driver 1,J6.GND
+SIG-MD1,board cable,4,M2A,26,green,210,motor driver 1,J6.M2A
+SIG-MD1,board cable,5,M2B,26,blue,210,motor driver 1,J6.M2B
+PWR-MD2,board cable,1,VB+,18,red,240,motor driver 2,J3.VB+
+PWR-MD2,board cable,2,VB-,18,black,240,motor driver 2,J3.VB-
+SIG-MD2,board cable,1,M1A,26,orange,240,motor driver 2,J7.M1A
+SIG-MD2,board cable,2,M1B,26,yellow,240,motor driver 2,J7.M1B
+SIG-MD2,board cable,3,GND,26,black,240,motor driver 2,J7.GND
+SIG-MD2,board cable,4,M2A,26,green,240,motor driver 2,J7.M2A
+SIG-MD2,board cable,5,M2B,26,blue,240,motor driver 2,J7.M2B
+PWR-MD3,board cable,1,VB+,18,red,200,motor driver 3,J4.VB+
+PWR-MD3,board cable,2,VB-,18,black,200,motor driver 3,J4.VB-
+SIG-MD3,board cable,1,M1A,26,orange,180,motor driver 3,J8.M1A
+SIG-MD3,board cable,2,M1B,26,yellow,180,motor driver 3,J8.M1B
+SIG-MD3,board cable,3,GND,26,black,180,motor driver 3,J8.GND
+SIG-MD3,board cable,4,M2A,26,green,180,motor driver 3,J8.M2A
+SIG-MD3,board cable,5,M2B,26,blue,180,motor driver 3,J8.M2B
+PWR-MD4,board cable,1,VB+,20,red,240,motor driver 4,J5.VB+
+PWR-MD4,board cable,2,VB-,20,black,240,motor driver 4,J5.VB-
+SIG-MD4,board cable,1,M1A,26,orange,150,motor driver 4,J9.M1A
+SIG-MD4,board cable,2,M1B,26,yellow,150,motor driver 4,J9.M1B
+SIG-MD4,board cable,3,GND,26,black,150,motor driver 4,J9.GND
+BAT,board cable,1,BAT+,14,red,440,"motor pack, through its switch",J1.BAT+
+BAT,board cable,2,BAT-,14,black,440,"motor pack, through its switch",J1.BAT-
+BEC-IN,board cable,1,VOUT,20,red,210,6 V supply input,J28.VOUT
+BEC-IN,board cable,2,GND,20,black,210,6 V supply input,J28.GND
+BEC-OUT,board cable,1,6V,20,red,110,6 V supply output,J27.6V
+BEC-OUT,board cable,2,GND,20,black,110,6 V supply output,J27.GND
+LINK,board cable,1,5V,26,red,140,brain J18,J18.5V
+LINK,board cable,2,GND,26,black,140,brain J18,J18.GND
+LINK,board cable,3,"brain TX (GPIO 41, brain pin 9)",26,green,140,brain J18,J18.B_TX
+LINK,board cable,4,"brain RX (GPIO 42, brain pin 10)",26,white,140,brain J18,J18.B_RX
+CTRL,board cable,1,VIN,20,red,350,"control pack, through its switch",brain.J20.VIN
+CTRL,board cable,2,GND,20,black,350,"control pack, through its switch",brain.J20.GND

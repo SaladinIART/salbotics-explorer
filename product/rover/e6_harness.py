@@ -217,16 +217,13 @@ SPARE = {**{p: "no connection on the board" for p in D.NO_CONNECT if p.startswit
          **{f"J17.{n}": "bench only: SWD debug" for n in ("SWCLK", "GND", "SWDIO")}}
 
 GAPS = [
-    "Parts list: 3 Cytron MDD3A, the drive board drives 4 (3 for wheels, 1 for the knees): CP-H4 order lines.",
-    "Parts list: no 6 V 5 A BEC, 20 A DC motor switch, control switch, XT60 pair, reed switch and magnet, Micro-Fit plugs and "
-    "contacts, 4 mm cable ties or bracket print line: CP-H4.",
-    "CAD: the bend from each tube end to the bracket and the tails are not routed: CP-H3.",
+    "Harness prices in the parts list are all Assumptions: no listing opened.",
+    "Bend radii, cable against cable and the tails' exact paths are not checked (CP-H3 routes are straight between clips).",
     "Same-kind plugs (motors, servos) still fit each other: tags, and the wheel self-test finds a swap. Try every wrong pair of "
     "kinds by hand on the bought parts (keying by circuit count is Design until then).",
     "Contacts crimped with the SN-28B pin crimper: Assumption; pull-test one of each size (PS-43650: 57.8 N at 20 AWG, 22.2 N at "
     "24 AWG) or buy Molex pre-crimped leads.",
-    "The 200 g wiring allowance (Assumption) is likely low for 20 / 24 AWG silicone cables, plugs and brackets: weigh it once "
-    "CP-H3 has the lengths.",
+    "The harness mass (526 g in the sums) rests on assumed wire, plug and sleeve masses: weigh the made harness.",
 ]
 
 
