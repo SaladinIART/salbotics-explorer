@@ -3134,8 +3134,15 @@ to avoid. One CP per run.
   - A test keeps the list in step with the pin map.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-02)
+- Model used: opus-5-5 low
+- Result: `e6_io_list.py` -> `e6_io_list.json` and `E6_IO_LIST.md`: 52 I/O rows (drive board, brain, switches, D-040
+  e-stop), 21 link variables (Drive / Config / Status), 7 fault bits, 3 new variables (surface setup, e-stop pressed,
+  reset needed). Test `test_e6_io_list.py`: every drive-board GPIO listed once, the fields add up to the frame lengths.
+  Mismatches (high): both knees on one MDD3A channel; knee pots capped (time estimate); IMU and lasers not on the
+  Explorer 6 CAD; no hardware e-stop. (Medium): one knee home switch (left); all 30 RP2040 pins used, brain GPIO 47 the
+  only spare; speed gains default 0; per-motor currents are estimates. (Low): 'lift' names on the knee channel.
+  Checked and fine: the steering order remap (kServoChannel) already in main.cpp. 568 tests pass.
 
 ### CP-V3: Safety: hazards, safe states, e-stop design
 - Goal: the robot's hazards and how each is stopped are written down before any logic changes.
