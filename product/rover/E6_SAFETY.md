@@ -1,0 +1,148 @@
+# Explorer 6 safety: hazards, safe states, stop layers, e-stop (CP-V3, D-042)
+
+Internal page. Written before any logic changes (D-040): the operation and motion flowcharts (CP-V5, CP-V7) and the
+firmware (CP-V8) follow it. Every number is labelled; the e-stop's ratings are checked by `e6_estop.py`
+(`e6_estop.json`), the timings against the firmware by `base_station/tests/test_e6_safety.py`.
+
+The robot: 11.72 kg (Calculated, CAD), six wheels at up to 0.50 m/s (Calculated: 73.5 rpm on 130 mm wheels,
+`sim/out/rover2_check.json`), two knee actuators rated 200 N (Supplier-published, Actuonix L16), four steering servos,
+a 3S2P Li-ion motor pack (9.0-12.6 V, 20 A fuse) and a 2S control pack for the brain. It is a teaching and research
+robot, not a certified machine: this page uses the ideas of machine safety (hazard list, stop categories, restart
+interlock) at the level a 12 kg robot at walking speed needs. The e-stop is single-channel and not a certified
+safety function.
+
+## 1. Hazard list
+
+Severity (S): 1 minor (bruise, light pinch), 2 moderate (cut, burn or pinch needing first aid; robot damaged),
+3 serious (injury needing medical care, fire). Likelihood (L): 1 unlikely, 2 possible, 3 likely. Risk = S x L:
+1-2 low, 3-4 medium, 6-9 high. "Before" is without the control; "after" with it.
+
+| ID | Hazard | Cause | S | L | Before | Control | S | L | After | Checked by |
+|---|---|---|---|---|---|---|---|---|---|---|
+| H1 | Moving wheels catch fingers, hair or a loose cable | hands near a turning wheel; wheel-to-body gap | 2 | 2 | 4 | wheels off the ground on the bench until stage 8; software STOP; e-stop; speed cap 0.50 m/s | 2 | 1 | 2 | bench rules, S8.8 |
+| H2 | Pinch at the rocker pivot, bogie pivot and balance bar | the suspension moves as the robot drives or is lifted | 2 | 2 | 4 | no hands in the linkage while it is powered; lift by the body only; motion only on command | 2 | 1 | 2 | manual 2.3 |
+| H3 | Pinch between a knee and the body or rocker | a knee moves (200 N rated, 8 mm/s) | 2 | 2 | 4 | knees move only on a target (hold at power-up); 3 knee stops (DRIVE_BOARD.md 6); slow actuator; e-stop | 2 | 1 | 2 | host tests (CP-V2c), S7.5 |
+| H4 | Pinch at a steering corner | a servo swings the corner (about 2.6 kg.cm needed, MG996R) | 1 | 2 | 2 | servos limp until the first Drive frame; e-stop | 1 | 1 | 1 | host test (CP-R8) |
+| H5 | Runaway: the drive board's firmware hangs with the wheels at their last duty | a firmware fault or a brown-out lock-up on the RP2040 | 2 | 2 | 4 | **new for CP-V8:** RP2040 hardware watchdog (a hang resets it; the PWM pull-downs then brake the wheels); e-stop | 2 | 1 | 2 | CP-V8 host test, bench |
+| H6 | Runaway: the brain hangs or its link to the drive board breaks | firmware fault, J18 cable | 2 | 2 | 4 | drive board watchdog: no Drive frame for 100 ms, wheels braked, knees off | 2 | 1 | 2 | host test (CP-R8), S7.6 |
+| H7 | Runaway: the phone, a program or ROS 2 stops sending | Wi-Fi drop, app closed, node died | 2 | 2 | 4 | drive commands (`rc`, `vel`) must repeat within 300 ms or the robot stops | 2 | 1 | 2 | host tests (CP-P9) |
+| H8 | Runaway: a wheel's encoder reads backwards or not at all | swapped encoder wires, a broken encoder | 2 | 2 | 4 | 3 A current clamp; wheel stall stop (no counts, 0.5 s, CP-V2c); **new for CP-V8:** measured speed opposite to the command for 0.5 s stops that wheel; bench S2.2 checks every direction | 2 | 1 | 2 | S2.2, CP-V8 |
+| H9 | The robot tips or rolls over | too steep a slope or kerb, sideways on a slope | 2 | 2 | 4 | tipping needs 56.7 deg (Calculated); tilt guard stops at 30 deg (IMU); kerb refused when already tilted over 13.7 deg; surface setups (CP-V7) | 2 | 1 | 2 | CP-V7, CP-V10 |
+| H10 | The robot rolls away after the e-stop on a slope | the e-stop cuts the drivers, so the wheels coast (D-042) | 2 | 2 | 4 | on a slope use STOP first (it brakes); the e-stop is for emergencies; coast distance and roll-from-rest measured (CP-V10, S8.12) | 2 | 1 | 2 | CP-V10, S8.12 |
+| H11 | Battery fire | a damaged, over-charged or over-discharged Li-ion cell | 3 | 1 | 3 | a protection board (BMS) on each pack; firmware pack-low stop at 9.6 V; the battery rules in section 5 | 3 | 1 | 3 | section 5 |
+| H12 | Short circuit, wires overheat | a chafed cable, a tool across terminals | 3 | 2 | 6 | 20 A fuse on the drive board; 3 A PTC on the servo supply; 1 A fuse on the e-stop coils; the pack's BMS for the lead before the fuse; sleeved cables, 3 mm clearance to moving parts (CP-H3) | 3 | 1 | 3 | S1.4, S8.5 |
+| H13 | Stored energy: the body drops when the knees let go | power cut with the body on raised knees | 2 | 1 | 2 | the L16's lead screw holds without power (Assumption: to be measured, S8.11); the knees never move at power-up; no hands under the body | 2 | 1 | 2 | S8.11 |
+| H14 | Burns from a hot motor, driver or actuator | a stall held for a long time | 1 | 2 | 2 | 3 A clamp; wheel stall stop 0.5 s; knee progress stop 1 s; IR thermometer checks on the bench | 1 | 1 | 1 | BENCH_2A.md |
+| H15 | A knee keeps running when the I2C bus to the servo board fails | the PCA9685 keeps its last output | 2 | 1 | 2 | the knee stops at its own mechanical end (inside its range); **new for CP-V8:** a failed PCA9685 write is a fault and the brain stops; e-stop | 2 | 1 | 2 | CP-V8 |
+| H16 | Unexpected restart after a stop or when power returns | a phone still holding "forward", a script still running | 2 | 2 | 4 | hardware: e-stop latches, power needs RESET (K2 hold-in); software: reset needed at power-up and whenever motor power returns (D-042, CP-V8) | 2 | 1 | 2 | S8.9, S8.10 |
+| H17 | Lifting strain, dropped robot | 11.7 kg carried by one hand | 2 | 2 | 4 | both hands under the body, switch off first; never lift by an arm or a wheel | 2 | 1 | 2 | manual |
+
+Not a hazard here: the VL53L0X lasers are Class 1 (Supplier-published, ST).
+
+## 2. Safe state of each part when motor power is cut
+
+Motor power is cut by the e-stop, the main switch, the fuse or a flat pack. The brain and the drive board's logic stay
+on (control pack, D-025).
+
+| Part | What it does | Why | The simulation must confirm (CP-V10) |
+|---|---|---|---|
+| Wheels | coast; only gearbox drag | the MDD3A drivers need the motor supply to brake | stopping distance from 0.50 m/s on flat ground; whether the robot rolls from rest on the Slope setup's steepest slope, and how far it rolls from 0.50 m/s there |
+| Steering | limp | the 6 V servo supply is fed from the motor pack | the heading change while the robot coasts with limp corners |
+| Knees | hold where they are | L16 lead screw (Assumption) | the knee force with the body at rest on raised knees (104.6 N worst, Calculated) against the L16's holding force (bench S8.11) |
+| Drive board | stays on; reports the pack under 5 V | powered from the brain over the link (D-025) | - |
+| Brain | stays on; "motor power off", reset needed | control pack (D-025) | - |
+
+When the **control pack** is cut (brain off): the drive board loses its 5 V; the RP2040 stops, the 10 k pull-downs hold
+every driver input low (braked while the motor pack is on), and the PCA9685 loses power (knees stop, servos limp).
+
+## 3. Stop layers
+
+Stop categories as IEC 60204-1 names them: **0** power removed at once; **1** controlled stop, then power removed;
+**2** controlled stop, power left on.
+
+| Layer | Trigger | What stops | Category | Reaction (Design unless marked) |
+|---|---|---|---|---|
+| Hardware e-stop | mushroom pressed (or a coil wire, F2 or K2 lost) | motor pack cut by K1: wheels coast, steering limp, knees hold | 0 | relay release about 20 ms (Assumption), then the coast |
+| Software STOP | Enter on the console, STOP on the phone, `stop`, a program's stop | wheel targets 0 (slowed under the 3 A clamp, then braked), steering holds, knees hold | 2 | next Drive frame (10 ms) plus the drive board's scan (10 ms), then the deceleration |
+| Guards | obstacle (lasers), tilt 30 deg, tipped 60 deg, pack low, stuck | as software STOP | 2 | as software STOP |
+| Drive board faults | kWheelStall, kKneeFault | the stalled wheel / both knees, at once on the drive board; **new for CP-V8:** the brain then stops everything (software STOP) and shows why | 2 | wheel stall 0.5 s (Owner, D-041); knee stops 30 ms to 1 s |
+| Link: brain to drive board | no Drive frame | wheels braked, knees off, servos hold | 2 | 100 ms (kTimeoutMs) |
+| Link: drive board to brain | no Status frame | brain software STOP, "drive board not answering" | 2 | 200 ms (kLinkLostMs) |
+| Link: phone, program, ROS 2 | `rc` or `vel` not repeated | software STOP | 2 | 300 ms (kRemoteHoldMs) |
+| Drive board hang | firmware stops running | **none today**; **new for CP-V8:** RP2040 watchdog resets the board, pull-downs brake | 0 then braked | watchdog time set in CP-V8 (about 50 ms) |
+| Motor power off (D-042) | Status pack_mv under 5 V | brain software STOP, motion refused until reset | - | 10 ms after the reading (CP-V8) |
+| Power-up | brain or motor power comes on | nothing moves: knees hold, servos limp until the first frame, reset needed (CP-V8) | - | - |
+
+**Restart (D-042):** after any e-stop, power returns only with the hardware RESET button. After RESET, and at every
+power-up, the brain still refuses motion until `reset` on the console or Reset on the phone page (CP-V8). PLC view:
+the restart interlock after an e-stop, in hardware and in software.
+
+## 4. The e-stop (D-042)
+
+```
+pack + -- main switch (20 A DC) -- K1 contact 30-87 -- XT60 -- drive board J1 (F1 20 A, motor bus)
+pack + -- main switch -- F2 1 A -- E-stop NC -- node A
+node A -- RESET (NO) -- node B          node A -- K2 NO contact -- node B   (hold-in)
+node B -- K2 coil -- GND                node B -- K1 coil (86-85) -- GND    (1N4007 across each coil)
+```
+
+- **Press:** node A opens, both coils drop, K1 cuts the motor pack. The e-stop breaks only the coils' 0.18 A
+  (Calculated), so a small panel e-stop is enough: its contacts never carry the motor current.
+- **Twist out:** node A closes, but K2's contact is open and RESET is not pressed: nothing comes back.
+- **RESET:** both coils pick up; K2's own contact holds them after RESET is let go.
+- **Why a second relay (K2):** a hold-in taken from K1's switched side (87) would be held live by the drive board's
+  bulk capacitors (940 uF, Design) for a moment after the press, so an e-stop twisted out quickly could re-close K1
+  without RESET. K2's hold-in is fed from the supply side, through the e-stop.
+- **Fail-safe:** a broken coil wire, a blown F2, a dead K2 or a flat pack all leave the motor power off.
+- **Not covered:** K1's contact welding shut. Nothing senses it, so the **daily e-stop check** (section 5) finds it.
+- **Sense (D-042):** the brain sees "motor power off" from the drive board's INA219 (pack_mv under 5 V): no new pin;
+  GPIO 47 stays free. It cannot tell the e-stop from the main switch, and it does not need to: both mean "stopped,
+  reset needed". While the wheels coast, their back-EMF can hold the bus up for a moment, so the brain may see it a
+  little late; the relay has already cut the power.
+- **Places (D-042):** e-stop on the fixed deck at the rear (not the battery hatch, so opening the hatch never pulls its
+  wires), seen and reached from above and behind; RESET on the rear wall beside the motor switch, where a hand will not
+  press it by accident; K1 and K2 inside the tray near the motor switch. Drawn in the CAD in CP-V3a.
+
+Rating checks (`e6_estop.py`, part values are Assumptions typical of each part class: confirm on the bought parts):
+
+| Check | Have | Need |
+|---|---|---|
+| K1 contact against the main fuse | 40 A | 20 A |
+| K1 contact against all six wheels at their limit | 40 A | 18 A |
+| E-stop contact against both coils | 1 A | 0.18 A |
+| RESET contact against both coils | 0.5 A | 0.18 A |
+| K2 contact against both coils | 10 A | 0.18 A |
+| F2 against both coils (twice) | 1 A | 0.36 A |
+| K1 picks up at the pack-low cut-off (9.6 V) | 9.6 V | 8.0 V |
+| K2 picks up at the pack-low cut-off (9.6 V) | 9.6 V | 9.0 V |
+
+Below the 9.6 V cut-off RESET may not pick K2 up: power stays off, the safe side. Once latched, K2 holds far lower.
+
+## 5. Battery and bench rules
+
+The bench rules are in [`BENCH_2A_STAGES.md`](BENCH_2A_STAGES.md) (its header): current-limited supply with the limit
+set before the output is on; each stage gated on the one before; wheels off the ground until stage 8; safety glasses
+for stalls; packs on charge never left alone. First power-up of the robot is stage 7 (bench supply, 12 V, 2 A limit, a
+hand on the switch); the first time on the pack is stage 8 with the e-stop in reach. In addition:
+
+- **Charging:** a balance charger set for Li-ion at the pack's cell count, on a non-flammable surface (tile or a
+  fire-resistant bag), in sight. Never charge a pack that is swollen, dented, hot, wet or was in a crash.
+- **Storage and transport:** packs at about 3.7-3.8 V a cell for storage; main switch off and the e-stop pressed for
+  transport; packs out of the robot if it travels in a car.
+- **Each use:** the **daily e-stop check** before driving: wheels in the air, `wstep 30 2000`, press the e-stop: the
+  wheels must lose power at once; twist it out: nothing may restart until RESET (and `reset`). A fail means K1 or the
+  wiring is faulty: do not drive.
+- **Working on it:** main switch off and the e-stop pressed before a hand goes into the linkage or the tray.
+- **Damage:** a cell that was shorted, punctured or overheated is taken out, kept outside on a non-flammable surface for
+  a day and recycled, never reused.
+
+## 6. Handed on
+
+- **CP-V3a (CAD):** e-stop, RESET, K1, K2 drawn; deck and rear-wall holes; the cables cut and routed; mass.
+- **CP-V7:** the Slope setup tells the operator to use STOP first on a slope (H10); the wheel stall time per setup.
+- **CP-V8 (firmware):** motor-power-off state and the software reset (console and phone); RP2040 hardware watchdog
+  (H5); speed opposite to the command stops a wheel (H8); a failed PCA9685 write is a fault (H15); the brain stops
+  everything on kWheelStall or kKneeFault (section 3).
+- **CP-V10 (simulation):** the coast distances and roll-from-rest (section 2, H10); the knee holding force (H13).
+- **Board routing (after the hold):** a 1 M pull-down on each knee pot wiper, so an open wiper is caught at rest too
+  (DRIVE_BOARD.md section 6).

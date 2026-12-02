@@ -16,14 +16,15 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 | angle sensors | 3 | 3 | 3 |
 | IMU | 1 | 1 | 1 |
 | laser distance sensors | 3 | 3 | 3 |
-| hardware e-stop | 0 | 0 | 0 |
+| hardware e-stop | 0 | 1 (wiring design) | 0 |
 
 ## 2. Mismatches to settle
 
 | Severity | What | Why it matters | Decide in |
 |---|---|---|---|
-| high | No hardware e-stop anywhere (CAD, harness, parts list). | D-040 adds one: switch rating against the 20 A fuse, its place on the body and its sense pin are open. | CP-V3 |
-| medium | The drive board uses all 30 RP2040 pins; the brain has one spare on J18 (GPIO 47). | A new input on the drive board needs a board change (an I2C expander or ADC); outputs can still use the PCA9685's free channels (9-15). The e-stop sense goes to the brain. | CP-V3, CP-V6 |
+| medium | The e-stop, RESET and their two relays are in the wiring design and the parts list (e6_estop.py, D-042) but not drawn in the CAD, and their cables are not cut or routed. | Their holes in the deck and the rear wall, the relays' place in the tray and the cable lengths are open. | CP-V3a |
+| high | The brain has no 'motor power off, reset needed' state yet (D-042). | After RESET restores motor power, a phone or script still sending a drive command would start the wheels at once (E6_SAFETY.md H16). | CP-V8 |
+| medium | The drive board uses all 30 RP2040 pins; the brain has one spare on J18 (GPIO 47). | A new input on the drive board needs a board change (an I2C expander or ADC); outputs can still use the PCA9685's free channels (9-15). The e-stop needs no pin: it is sensed from PACK-V (D-042). | CP-V6 |
 | medium | The speed loop gains default to 0 (Config.kp_x1000, ki_x1000). | Untuned: the wheels run open loop until someone tunes them. CP-V4 writes the tuning procedure; CP-V11 tunes on the simulated motor first. | CP-V4, CP-V11 |
 | medium | Per-motor currents are model estimates; only the pack total is measured (PACK-I). | A stalled or dragging wheel is seen only through speed error and the pack total, not its own current. | CP-V5, CP-V6 |
 | info | Steering order differs between the link (FL, FR, RL, RR) and the PCB (J23-J26 = RL, FL, RR, FR). | Already handled: drive board main.cpp maps it (kServoChannel = [1, 3, 0, 2]), and a test checks it. Listed so nobody 'fixes' one side at the bench. | - |
@@ -80,11 +81,12 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 | TOF-3 | laser distance, front (VL53L0X) | I2C in | brain | I2C 0x2A, always on (carrier J17) | about 0-1.2 m | mm | brain loop | Supplier-published (VL53L0X) |  |
 | CTRL-V | control pack voltage (2S) | analog in (divider 100k / 33k) | brain | GPIO 1 (ADC1) | 6.4-8.4 V | V | brain loop | Calculated (divider) |  |
 | BUZZER | buzzer | digital out | brain | GPIO 2 (NPN on the carrier) | on / off | - | - | Design (CP-P3) |  |
-| SPARE-47 | spare pin on the carrier's J18 header | spare | brain | GPIO 47 (carrier J18) | - | - | - | Design | the only free brain pin on J18 today: e-stop sense candidate (CP-V3 decides) |
+| SPARE-47 | spare pin on the carrier's J18 header | spare | brain | GPIO 47 (carrier J18) | - | - | - | Design | the only free brain pin on J18 today; kept free (D-042: the e-stop is sensed from PACK-V) |
 | SW-MOTOR | motor pack switch (20 A DC, rear wall) | power switch (not sensed) | harness | in the BAT lead to drive board J1 | on / off | - | - | Design (CP-H1) | the brain cannot tell it is off except by PACK-V |
 | SW-CTRL | control pack switch | power switch (not sensed) | harness | CTRL lead to carrier J20 | on / off | - | - | Design (D-025) |  |
-| ESTOP | hardware emergency stop, latching mushroom: cuts the motor pack | safety contact (NEW) | harness | in the motor pack lead, or a relay coil (CP-V3) | pressed / released | - | immediate | Design (D-040) | not in the CAD, harness or parts list yet |
-| ESTOP-SENSE | e-stop pressed, read by the brain (auxiliary contact) | digital in (NEW) | brain | candidate GPIO 47 (carrier J18), CP-V3 decides | pressed / released | - | brain loop | Design (D-040) | so the brain logs it and refuses to restart until reset |
+| ESTOP | hardware emergency stop, latching mushroom (fixed deck, rear): its NC contact feeds the relay coils | safety contact (NEW) | harness | coil circuit of K2 (hold-in) and K1 (in the motor pack + lead), e6_estop.py | pressed / released | - | about 20 ms (relay release) | Design (D-042) | single channel; in the wiring design and parts list; CAD and cables in CP-V3a |
+| RESET | RESET push button (rear wall, beside the motor switch): restores motor power after an e-stop | momentary contact (NEW) | harness | K2 coil feed, e6_estop.py | pressed / released | - | - | Design (D-042) | twisting the e-stop out never restores power on its own |
+| MOTOR-OFF | motor power off (e-stop, main switch, fuse or flat pack), seen by the brain | derived from PACK-V (no new pin) | brain | Status pack_mv from the drive board's INA219 | under 5000 mV = off | mV | 100 Hz | Design (D-042) | cannot tell the e-stop from the main switch: both mean stopped, reset needed |
 
 ## 4. Link variables (the fieldbus tags)
 
@@ -134,5 +136,5 @@ Drive = command, Config = calibration and settings (what CP-V4's procedures set)
 | Name | Type | Where | Default | Evidence | Meaning |
 |---|---|---|---|---|---|
 | `surface_setup` | enum Flat / Rough / Slope / Kerb | brain (from the phone or ROS 2) | Flat | Design (D-040) | operator's choice; one input so an automatic detector can feed it later |
-| `estop_pressed` | bool | brain (ESTOP-SENSE) | - | Design (D-040) | true while the latching e-stop is pressed |
-| `estop_reset_needed` | bool | brain | true at power-up | Design (D-040) | set by any e-stop; cleared only by a deliberate reset |
+| `motor_power_off` | bool | brain (MOTOR-OFF) | - | Design (D-042) | true while the drive board reads the motor pack under 5 V |
+| `reset_needed` | bool | brain | true at power-up | Design (D-042) | set at power-up and when motor power returns; motion refused until `reset` or the phone's Reset |

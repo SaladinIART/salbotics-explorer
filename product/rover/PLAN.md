@@ -3236,6 +3236,33 @@ to avoid. One CP per run.
     rest, under 1.1 % reading error).
 - Recommended model: opus-5-5 medium
 - Token estimate: 70k (approximate)
+- Status: done (2026-12-03)
+- Model used: opus-5-5 low
+- Result: D-042 (owner grill, 6 questions). `E6_SAFETY.md`: 17 hazards rated S x L before and after their control
+  (none left high), the safe state of each part with the motor power cut and what CP-V10 must confirm, the stop
+  layers with IEC 60204-1 categories and reaction times taken from the firmware, the e-stop, battery and bench rules
+  (daily e-stop check). E-stop (`e6_estop.py`, `e6_estop.json`): latching mushroom on the fixed deck (rear), RESET
+  on the rear wall, K1 40 A automotive relay in the motor pack + lead, K2 cube relay as the hold-in fed through the
+  e-stop (a hold-in on K1's switched side would be held live by the drive board's capacitors and could re-close
+  without RESET); 8 rating checks pass (Assumption part values, coils 0.18 A Calculated). Sense: the drive board's
+  INA219 (pack under 5 V), no new pin, GPIO 47 free. The wheels coast after an e-stop (category 0, accepted);
+  STOP brakes (category 2). Parts list +[removed] (Assumption prices), ORDER2 [removed]. Bench S8.8-S8.12. I/O list:
+  e-stop in the wiring design; CAD to CP-V3a; the software reset to CP-V8 (high). Brain reaction to kWheelStall /
+  kKneeFault: software STOP (CP-V8). Open wiper: a 1 M pull-down on each wiper when the board is routed (Design).
+  Found on the way: the drive board has no hardware watchdog (a hung RP2040 keeps the wheels at their last duty) and
+  a failed PCA9685 write is not seen: both to CP-V8. 579 passed, 2 skipped.
+
+### CP-V3a: E-stop, RESET and relays in the CAD and the harness (D-042)
+- Goal: the e-stop circuit of `e6_estop.py` is drawn, cut and routed like every other part.
+- Acceptance criteria:
+  - E-stop (22 mm hole, about a 40 mm head) on the fixed deck at the rear, clear of the hatch, the lid's swing and
+    every moving part over the 81 poses; RESET (12 mm) on the rear wall beside the motor switch; K1 and K2 with
+    their sockets inside the tray near the motor switch; F2 inline.
+  - Their cables in `e6_harness.py` and routed (`e6_routes.py`), the BAT lead through K1; mass report, parts list,
+    datums (a joint and a step for each), wiring sheet regenerated; the I/O list shows the e-stop in the CAD.
+  - All tests pass.
+- Recommended model: opus-5-5 medium
+- Token estimate: 90k (approximate)
 - Status: todo
 - Model used: —
 
@@ -3296,6 +3323,11 @@ to avoid. One CP per run.
 - Goal: the C++ firmware does what CP-V6 and CP-V7 agreed.
 - Acceptance criteria:
   - E-stop sense input and reaction, the surface selector and its guards, and the CP-V6 changes in the C++ logic.
+  - From CP-V3 (`E6_SAFETY.md`, D-042): motor power off (Status pack_mv under 5 V) stops everything and sets
+    "reset needed", also set at power-up; motion only after `reset` on the console or Reset on the phone page;
+    RP2040 hardware watchdog on the drive board (H5); a wheel whose measured speed is opposite to the command for
+    0.5 s is stopped (H8); a failed PCA9685 write is a fault and the brain stops (H15); the brain answers
+    kWheelStall and kKneeFault with a software STOP and a message.
   - New host tests for each; all tests pass; the I/O list test still passes.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 120k (approximate)
@@ -3319,6 +3351,8 @@ to avoid. One CP per run.
   - Scenarios: standing on the CP-R2 terrains (against `rover2_contact.py`), kerb climb at speed, drop off the kerb
     (peak wheel loads against the 3 g rule), the 20 deg slope start and stop, whether the 38 deg bogie stop is hit,
     e-stop power cut in each setup (do the wheels and knees hold).
+  - From CP-V3 (`E6_SAFETY.md` section 2): coast distance from 0.50 m/s on flat ground and down the Slope setup's
+    steepest slope, roll from rest there, the heading change with limp corners; the targets for bench S8.12.
   - Timestep halving check on each result; every result labelled Simulated, with its assumptions listed.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 100k (approximate)
@@ -3386,6 +3420,7 @@ to avoid. One CP per run.
 | CP-V2b | Home switch out, IMU and laser mounts in the CAD | opus-5-5 medium | 100k |
 | CP-V2c | Knee firmware, stall check, I/O list close-out | sonnet-5-5 high | 100k |
 | CP-V3 | Safety: hazards, safe states, e-stop | opus-5-5 medium | 70k |
+| CP-V3a | E-stop, RESET and relays in the CAD and harness | opus-5-5 medium | 90k |
 | CP-V4 | Calibration and tuning flowcharts | sonnet-5-5 high | 80k |
 | CP-V5 | Operation flowcharts as today | opus-5-5 medium | 100k |
 | CP-V6 | Owner review of the "?" steps | opus-5-5 medium | 60k |
@@ -3398,4 +3433,4 @@ to avoid. One CP per run.
 | CP-V13 | Explorer 6 in Gazebo from ROS 2 | sonnet-5-5 high | 120k |
 | CP-V14 | Gazebo surface worlds | sonnet-5-5 high | 80k |
 | CP-V15 | Close-out (D-040) | sonnet-5-5 medium | 50k |
-| | **Total** | | **about 1.6M** |
+| | **Total** | | **about 1.7M** |

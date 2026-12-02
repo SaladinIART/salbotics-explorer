@@ -157,7 +157,21 @@ def stages():
         st("S8.6", "Wheel loads", "kitchen scale under each wheel in turn, the other five on the load blocks", ["kitchen scale", "wheel-load blocks"],
            f"{CON['cases']['flat']['loads_n'][0] / 9.81:.2f} kg a wheel", "Calculated", "each within 20 % of the mean"),
         st("S8.7", "The whole-robot checks", "`BENCH_2A.md`, top to bottom", ["kerb block", "ramp", "IR thermometer", "angle gauge"],
-           "as that sheet", "Calculated", "every row")]))
+           "as that sheet", "Calculated", "every row"),
+        # CP-V3 (D-042): the e-stop and the safe state with the power cut (E6_SAFETY.md)
+        st("S8.8", "E-stop cuts", "wheels in the air, `wstep 30 2000`, press the e-stop", ["none"],
+           "wheels lose power at once, brain stays on, `status` shows the pack under 5 V", "Design",
+           "so; repeat as the daily e-stop check"),
+        st("S8.9", "No restart", "twist the e-stop out at once, then wait 10 s", ["none"],
+           "nothing restarts until RESET", "Design", "so"),
+        st("S8.10", "Reset", "press RESET with the phone still sending forward", ["none"],
+           "power back; the wheels stay still until `reset` (CP-V8)", "Design", "so"),
+        st("S8.11", "Knees hold unpowered", "body on fully raised knees, press the e-stop, wait 1 min; ruler at "
+           "the pivots", ["none"], "no drop (the L16 lead screw holds)", "Assumption",
+           "under 1 mm drop", "mm", 0.0, 1.0),
+        st("S8.12", "Coast and roll", "on the ramp at the Slope setup's angle: from rest, then at 0.5 m/s down "
+           "it, press the e-stop; tape on the ramp", ["ramp"], "set by the simulation (CP-V10)", "Calculated",
+           "as CP-V10, within 50 % (give mm)")]))
     return S
 
 

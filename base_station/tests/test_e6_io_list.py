@@ -43,11 +43,13 @@ def test_link_variables_add_up_to_the_frame_lengths():
 
 def test_d040_items_are_there_and_marked_design():
     by_tag = {r["tag"]: r for r in J["io"]}
-    for t in ("ESTOP", "ESTOP-SENSE"):
-        assert by_tag[t]["evidence"] == "Design (D-040)"
+    for t in ("ESTOP", "RESET", "MOTOR-OFF"):                         # CP-V3 settled the e-stop (D-042)
+        assert by_tag[t]["evidence"] == "Design (D-042)"
+    assert "ESTOP-SENSE" not in by_tag and "PACK-V" in by_tag["MOTOR-OFF"]["type"]   # no new pin: GPIO 47 stays free
     names = {v["name"]: v for v in J["new_variables"]}
     assert set(IO.SURFACES) <= set(names["surface_setup"]["type"].replace("enum ", "").split(" / "))
-    assert all(v["evidence"] == "Design (D-040)" for v in names.values())
+    assert names["surface_setup"]["evidence"] == "Design (D-040)"
+    assert all(names[n]["evidence"] == "Design (D-042)" for n in ("motor_power_off", "reset_needed"))
 
 
 def test_counts_match_the_cad_and_the_link():

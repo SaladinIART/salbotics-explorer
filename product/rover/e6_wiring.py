@@ -15,6 +15,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from e6_estop import PARTS as ESTOP_PARTS
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 H = json.loads((HERE / "e6_harness.json").read_text(encoding="utf-8"))
@@ -132,6 +134,8 @@ def bom_lines(ps):
     add("6 V 5 A BEC (servo supply)", "harness", 1, 35.00, "local or online hobby listing", "Malaysia", "CP-H4; price not seen")
     add("Laser sensor bracket, printed PETG", "harness", 1, 5.00, "own print", "Malaysia",
         "CP-V2b: about 30 g of PETG solid (Calculated in the CAD); the knee home switch it replaces in this list is gone (D-041)")
+    for name, qty, rm, where, label, note in ESTOP_PARTS:            # CP-V3 (D-042): the e-stop circuit, e6_estop.py
+        add(name, "harness", qty, rm, where, "Malaysia", note, label)
     return L
 
 

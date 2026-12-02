@@ -40,7 +40,7 @@ Already there: bench supply (the owner's 36 V current-limited unit (Owner, the e
 
 ### Ramp
 
-18 mm plywood. 20 deg: the sides rise 410 mm over 1128 mm, under a 1200 mm deck. Grip tape on the wheel lines. Check with the angle gauge; chock it. Steps: S8.7. Cut file `bench_rigs/ramp.dxf` (panels side by side, each drawn once).
+18 mm plywood. 20 deg: the sides rise 410 mm over 1128 mm, under a 1200 mm deck. Grip tape on the wheel lines. Check with the angle gauge; chock it. Steps: S8.7, S8.12. Cut file `bench_rigs/ramp.dxf` (panels side by side, each drawn once).
 
 | Panel | Qty | Size mm |
 |---|---|---|

@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE / "pcb"))
 import drive as D  # noqa: E402
 
 OUT_JSON = HERE / "e6_io_list.json"
+ESTOP = json.loads((HERE / "e6_estop.json").read_text(encoding="utf-8"))   # CP-V3 (D-042)
 OUT_MD = HERE / "E6_IO_LIST.md"
 FW = ROOT / "firmware"
 LINK_H = FW / "lib" / "rover_core" / "src" / "drive_link.h"
@@ -215,7 +216,7 @@ def build() -> dict:
         row("BUZZER", "buzzer", "digital out", "brain", f"GPIO {const(cfg_h, 'kBuzzerPin')} (NPN on the carrier)",
             "on / off", "-", "-", "Design (CP-P3)"),
         row("SPARE-47", "spare pin on the carrier's J18 header", "spare", "brain", "GPIO 47 (carrier J18)", "-", "-",
-            "-", "Design", "the only free brain pin on J18 today: e-stop sense candidate (CP-V3 decides)"),
+            "-", "Design", "the only free brain pin on J18 today; kept free (D-042: the e-stop is sensed from PACK-V)"),
     ]
     # ---------------- switches and D-040 additions
     rows += [
@@ -224,12 +225,17 @@ def build() -> dict:
             "the brain cannot tell it is off except by PACK-V"),
         row("SW-CTRL", "control pack switch", "power switch (not sensed)", "harness", "CTRL lead to carrier J20",
             "on / off", "-", "-", "Design (D-025)"),
-        row("ESTOP", "hardware emergency stop, latching mushroom: cuts the motor pack", "safety contact (NEW)",
-            "harness", "in the motor pack lead, or a relay coil (CP-V3)", "pressed / released", "-", "immediate",
-            "Design (D-040)", "not in the CAD, harness or parts list yet"),
-        row("ESTOP-SENSE", "e-stop pressed, read by the brain (auxiliary contact)", "digital in (NEW)", "brain",
-            "candidate GPIO 47 (carrier J18), CP-V3 decides", "pressed / released", "-", "brain loop",
-            "Design (D-040)", "so the brain logs it and refuses to restart until reset"),
+        row("ESTOP", "hardware emergency stop, latching mushroom (fixed deck, rear): its NC contact feeds the relay "
+            "coils", "safety contact (NEW)", "harness", "coil circuit of K2 (hold-in) and K1 (in the motor pack + lead), "
+            "e6_estop.py", "pressed / released", "-", f"about {ESTOP['K1']['release_ms'][0]:.0f} ms (relay release)",
+            "Design (D-042)", "single channel; in the wiring design and parts list; CAD and cables in CP-V3a"),
+        row("RESET", "RESET push button (rear wall, beside the motor switch): restores motor power after an e-stop",
+            "momentary contact (NEW)", "harness", "K2 coil feed, e6_estop.py", "pressed / released", "-", "-",
+            "Design (D-042)", "twisting the e-stop out never restores power on its own"),
+        row("MOTOR-OFF", "motor power off (e-stop, main switch, fuse or flat pack), seen by the brain",
+            "derived from PACK-V (no new pin)", "brain", "Status pack_mv from the drive board's INA219",
+            f"under {ESTOP['sense_mv'][0]} mV = off", "mV", "100 Hz", "Design (D-042)",
+            "cannot tell the e-stop from the main switch: both mean stopped, reset needed"),
     ]
 
     # ---------------- control variables
@@ -245,10 +251,11 @@ def build() -> dict:
         {"name": "surface_setup", "type": "enum " + " / ".join(SURFACES), "where": "brain (from the phone or ROS 2)",
          "default": "Flat", "evidence": "Design (D-040)",
          "meaning": "operator's choice; one input so an automatic detector can feed it later"},
-        {"name": "estop_pressed", "type": "bool", "where": "brain (ESTOP-SENSE)", "default": "-",
-         "evidence": "Design (D-040)", "meaning": "true while the latching e-stop is pressed"},
-        {"name": "estop_reset_needed", "type": "bool", "where": "brain", "default": "true at power-up",
-         "evidence": "Design (D-040)", "meaning": "set by any e-stop; cleared only by a deliberate reset"},
+        {"name": "motor_power_off", "type": "bool", "where": "brain (MOTOR-OFF)", "default": "-",
+         "evidence": "Design (D-042)", "meaning": "true while the drive board reads the motor pack under 5 V"},
+        {"name": "reset_needed", "type": "bool", "where": "brain", "default": "true at power-up",
+         "evidence": "Design (D-042)", "meaning": "set at power-up and when motor power returns; motion refused until "
+                                              "`reset` or the phone's Reset"},
     ]
 
     # ---------------- counts: CAD, harness, firmware
@@ -273,7 +280,8 @@ def build() -> dict:
          const(link_h, "kAngles")),
         ("IMU", len(cad["imu"]), int("IMU" in cables), 1),
         ("laser distance sensors", len(cad["laser_sensors"]), sum(t.startswith("LAS-") for t in cables), len(tof)),
-        ("hardware e-stop", len(cad["e_stop"]), 0, 0),
+        ("hardware e-stop", len(cad["e_stop"]), f"{int(ESTOP['checks']['all_ok'])} (wiring design)",
+         int(bool(re.search(r"reset_needed|motor_power_off", brain)))),
     ]
 
     # ---------------- mismatches, each found from the sources above
@@ -318,17 +326,24 @@ def build() -> dict:
             "not drawn on the Explorer 6 CAD.",
             "The Slope setup's tilt guard and tipped-over check need the IMU fixed level to the body; the lasers need a "
             "clear view forward. Their place, mounting and cables are not designed.", "CP-V3 (safety), CAD later")
+    if not ESTOP["checks"]["all_ok"]:
+        add("high", "The e-stop circuit fails a rating check (e6_estop.json).", "Pick parts that pass.", "CP-V3")
     if not cad["e_stop"]:
-        add("high", "No hardware e-stop anywhere (CAD, harness, parts list).",
-            "D-040 adds one: switch rating against the 20 A fuse, its place on the body and its sense pin are open.",
-            "CP-V3")
+        add("medium", "The e-stop, RESET and their two relays are in the wiring design and the parts list "
+            "(e6_estop.py, D-042) but not drawn in the CAD, and their cables are not cut or routed.",
+            "Their holes in the deck and the rear wall, the relays' place in the tray and the cable lengths are open.",
+            "CP-V3a")
+    if not re.search(r"reset_needed|motor_power_off", brain):
+        add("high", "The brain has no 'motor power off, reset needed' state yet (D-042).",
+            "After RESET restores motor power, a phone or script still sending a drive command would start the wheels "
+            "at once (E6_SAFETY.md H16).", "CP-V8")
     used = {p["gpio"] for p in board["pins"]}
     if len(used) == board["mcu"]["gpio_count"]:
         free_out = sorted(int(x[6:]) for x in D.NO_CONNECT if x.startswith("U4.LED"))
         add("medium", f"The drive board uses all {len(used)} RP2040 pins; the brain has one spare on J18 (GPIO 47).",
             "A new input on the drive board needs a board change (an I2C expander or ADC); outputs can still use the "
-            f"PCA9685's free channels ({free_out[0]}-{free_out[-1]}). The e-stop sense goes to the brain.",
-            "CP-V3, CP-V6")
+            f"PCA9685's free channels ({free_out[0]}-{free_out[-1]}). The e-stop needs no pin: it is sensed from "
+            "PACK-V (D-042).", "CP-V6")
     if any("lift" in p["use"] for p in board["pins"]) or "lift" in board["i2c_devices"][0]["use"]:
         add("low", "The drive board's pin map and schematic still call the knee channel and switch 'lift'.",
             "Two names for one thing cause wiring and reading mistakes at the bench.", "CP-V8 (rename only)")
