@@ -141,20 +141,32 @@ def build() -> dict:
     # ---------------- drive board: knees
     knee_l = [w["to"] for w in cables["KNEE-L"]["cores"] if w["signal"] in ("M+", "M-")]
     knee_r = [w["to"] for w in cables["KNEE-R"]["cores"] if w["signal"] in ("M+", "M-")]
-    rows.append(row("KNEE-DIR", "both knee actuators (Actuonix L16), one driver channel", "on / off + direction out",
-                    "drive", f"PCA9685 0x40 LED4 / LED5 -> {jack('LIFT_A')} / {jack('LIFT_B')} -> MDD3A 4 M1",
-                    "extend / stop / retract", "-", f"{rate_hz} Hz (link)", "Design (D-029)",
-                    "KNEE-L and KNEE-R both on " + ", ".join(sorted(set(knee_l))) if knee_l == knee_r else "separate"))
-    for side in ("L", "R"):
-        pot = [w for w in cables[f"KNEE-{side}"]["cores"] if w["signal"].startswith("POT")]
-        rows.append(row(f"KNEE-POT-{side}", f"{'left' if side == 'L' else 'right'} knee position pot (in the L16)",
-                        "analog in (not wired)", "none", ", ".join(f"{w['signal']}: {w['to']}" for w in pot),
-                        "0-100 % stroke", "%", "-", "Supplier-published (L16 -P has a pot)",
-                        "capped in the harness: the drive board has no analog input for it"))
-    sw = cables["SW-HOME"]
-    rows.append(row("KNEE-HOME", "knee home reed switch (closed = knees fully down)", "digital in (pull-up)", "drive",
-                    f"GPIO {g['input_lift']} ({jack('LIFT_SW_IN')}, cable SW-HOME, side {sw['side']})",
-                    "closed / open", "-", f"{rate_hz} Hz (link)", "Design (D-029)", "one switch, left knee only"))
+    for k, side in enumerate(("L", "R")):
+        name = "left" if side == "L" else "right"
+        a, b = nets[f"KNEE_{side}_A"], nets[f"KNEE_{side}_B"]
+        led = [x.split(".")[1] for x in (a + b) if x.startswith("U4.")]
+        drv = [w["to"] for w in cables[f"KNEE-{side}"]["cores"] if w["signal"] in ("M+", "M-")]
+        rows.append(row(f"KNEE-{side}-DIR", f"{name} knee actuator (Actuonix L16), its own driver channel",
+                        "on / off + direction out", "drive",
+                        f"PCA9685 0x40 {led[0]} / {led[1]} -> {jack(f'KNEE_{side}_A')} / {jack(f'KNEE_{side}_B')} -> "
+                        f"{' / '.join(drv)}", "extend / stop / retract", "-", f"{rate_hz} Hz (link)", "Design (D-041)",
+                        "10k pull-downs: stopped at reset"))
+        pot = {w["signal"]: w["to"] for w in cables[f"KNEE-{side}"]["cores"] if w["signal"].startswith("POT")}
+        wired = all(v != "capped" for v in pot.values())
+        rows.append(row(f"KNEE-POT-{side}", f"{name} knee position pot (in the L16)",
+                        "analog in (ADC)" if wired else "analog in (not wired)", "drive" if wired else "none",
+                        f"GPIO {g['adc'][k]} (ADC{g['adc'][k] - 26}, {pot['POT wiper']}, cable KNEE-{side})" if wired
+                        else ", ".join(f"{s}: {v}" for s, v in pot.items()),
+                        "0-100 % stroke (ends set by calibration)", "%", f"{rate_hz} Hz (link)",
+                        "Supplier-published (L16 -P has a pot) / Design (D-041 wiring)",
+                        "10k + 100 nF filter (1 ms); out of its calibrated ends = broken wire, knee stops"))
+    if "SW-HOME" in cables:
+        sw = cables["SW-HOME"]
+        on_board = any(x.startswith(sw["cores"][0]["to"]) for v in nets.values() for x in v)
+        rows.append(row("KNEE-HOME", "knee home reed switch (closed = knees fully down)",
+                        "digital in" if on_board else "none (removed from the board, D-041)", "drive" if on_board else "none",
+                        f"{sw['cores'][0]['to']} (cable SW-HOME, side {sw['side']})", "closed / open", "-", "-",
+                        "Design (D-029; removed D-041)", "the pots replace homing; CP-V2b takes it out of the CAD and harness"))
     # ---------------- drive board: angle sensors and pack monitor
     for a, name in enumerate(ANGLE):
         j = jack(f"MUX{a}_SDA").split(".")[0]
@@ -170,8 +182,11 @@ def build() -> dict:
     rows.append(row("I2C1", "drive board I2C bus: PCA9685 0x40, INA219 0x41, mux 0x71 (AS5600s behind it)", "I2C bus",
                     "drive", f"GPIO {g['i2c1_sda']} SDA, GPIO {g['i2c1_scl']} SCL", "-", "-", "-",
                     "Design (CP-R5)", "a stuck bus stops servos, knees, angles and pack readings together"))
-    rows.append(row("LED-HB", "drive board heartbeat LED", "digital out", "drive", f"GPIO {g['output_led']} (D3)",
-                    "on / off", "-", "1 Hz blink", "Design"))
+    led = next(x for x in nets["LED_DRV"] if x.startswith(("U1.", "U4.")))
+    rows.append(row("LED-HB", "drive board heartbeat LED", "digital out", "drive",
+                    (f"PCA9685 0x40 {led.split('.')[1]} (D3)" if led.startswith("U4.") else f"GPIO {led[7:]} (D3)"),
+                    "on / off", "-", "1 Hz blink", "Design (D-041: on the PCA9685)",
+                    "a stuck I2C bus stops it too; the brain still sees faults over the link"))
     rows.append(row("LINK-UART", "link to the brain", "UART", "drive",
                     f"GPIO {g['uart0_tx']} TX, GPIO {g['uart0_rx']} RX (J18, cable LINK)",
                     f"{board['link']['baud']} baud, frames at {rate_hz} Hz", "-", f"{rate_hz} Hz",
@@ -239,16 +254,21 @@ def build() -> dict:
     # ---------------- counts: CAD, harness, firmware
     cad = cad_counts(parts)
     knee_channels = len({tuple(knee_l), tuple(knee_r)})
+    fw_knee_channels = 2 if re.search(r"knee_dir\s*\[", main) else 1            # one direction for both, or one each
+    fw_pots = 2 if "adc_read" in main else 0
+    pots_wired = sum(1 for t in ("KNEE-L", "KNEE-R")
+                     if all(w["to"] != "capped" for w in cables[t]["cores"] if w["signal"].startswith("POT")))
     counts = [
         ("wheel motors with encoders", len(cad["wheel_motors"]), sum(t.startswith("MOT-") for t in cables),
          const(link_h, "kWheels6")),
         ("steering servos", len(cad["steering_servos"]), sum(t.startswith("SRV-") for t in cables),
          const(link_h, "kServos")),
         ("knee actuators (separate drive channels)", len(cad["knee_actuators"]),
-         sum(t.startswith("KNEE-") for t in cables), f"{const(link_h, 'kKnees')} in the link, {knee_channels} channel"),
-        ("knee position sensors read", 0, sum(1 for t in ("KNEE-L", "KNEE-R")
-                                             if all(w["to"] != "capped" for w in cables[t]["cores"])), 0),
-        ("knee home switches", len(cad["knee_home_switches"]), int("SW-HOME" in cables), 1),
+         f"{sum(t.startswith('KNEE-') for t in cables)} on {knee_channels} channel(s)",
+         f"{const(link_h, 'kKnees')} in the link, {fw_knee_channels} channel(s)"),
+        ("knee position pots (in the actuators) / wired / read", len(cad["knee_actuators"]), pots_wired, fw_pots),
+        ("knee home switches", len(cad["knee_home_switches"]), int("SW-HOME" in cables),
+         int(bool(re.search(r"kKneeHome\s*=", main)))),
         ("angle sensors", len(cad["angle_sensor_caps"]), sum(t.startswith("ANG-") for t in cables),
          const(link_h, "kAngles")),
         ("IMU", len(cad["imu"]), 0, 1),
@@ -266,11 +286,25 @@ def build() -> dict:
         add("high", "Both knee actuators share one driver channel (" + ", ".join(sorted(set(knee_l))) + ").",
             "The knees cannot move separately, and if one jams or runs slower the other keeps going, twisting the body "
             "between the rockers. The Slope and Kerb setups may want different knee positions per side.", "CP-V3, CP-V6")
-    if all(w["to"] == "capped" for t in ("KNEE-L", "KNEE-R") for w in cables[t]["cores"] if w["signal"].startswith("POT")):
+    elif fw_knee_channels < knee_channels:
+        add("high", "The schematic and harness give each knee its own channel (D-041), but the drive board firmware "
+            "still drives both knees with one direction.",
+            "Until CP-V2c the firmware cannot move or stop one knee alone, so the fix is only on paper.", "CP-V2c")
+    if pots_wired < 2:
         add("high", "The knee pots are capped: knee position is a time estimate (fault bit kKneeEstimated).",
             "D-029 chose L16 actuators with pots, but nothing reads them. A time estimate drifts and cannot see a stall "
             "between the ends. The sims need a real knee angle to compare against.", "CP-V6 (PCB rev 2 later)")
-    if len(cad["knee_home_switches"]) == 1:
+    elif fw_pots < 2:
+        add("high", "The knee pots are wired to GPIO 28 / 29 (D-041), but the firmware does not read them yet: knee "
+            "position is still a time estimate (kKneeEstimated).",
+            "A time estimate drifts and cannot see a stall between the ends; CP-V2c adds the reading, the position loop "
+            "and the broken-wire check.", "CP-V2c")
+    home_wired = "SW-HOME" in cables and any(x == cables["SW-HOME"]["cores"][0]["to"] for v in nets.values() for x in v)
+    if cad["knee_home_switches"] and not home_wired:
+        add("medium", "The knee home switch is still drawn in the CAD and listed in the harness, but D-041 took it off "
+            "the board (J22 not connected).",
+            "A part that is drawn but not wired gets bought and fitted for nothing; the pots replace homing.", "CP-V2b")
+    elif len(cad["knee_home_switches"]) == 1:
         add("medium", "One knee home switch, on the left knee only (CAD and harness).",
             "The right knee is never homed on its own; with the shared channel it is assumed to be where the left is.",
             "CP-V6")
@@ -285,8 +319,10 @@ def build() -> dict:
             "CP-V3")
     used = {p["gpio"] for p in board["pins"]}
     if len(used) == board["mcu"]["gpio_count"]:
+        free_out = sorted(int(x[6:]) for x in D.NO_CONNECT if x.startswith("U4.LED"))
         add("medium", f"The drive board uses all {len(used)} RP2040 pins; the brain has one spare on J18 (GPIO 47).",
-            "Any new input (e-stop sense, knee pots, a second home switch) has no free pin on the drive board today.",
+            "A new input on the drive board needs a board change (an I2C expander or ADC); outputs can still use the "
+            f"PCA9685's free channels ({free_out[0]}-{free_out[-1]}). The e-stop sense goes to the brain.",
             "CP-V3, CP-V6")
     if any("lift" in p["use"] for p in board["pins"]) or "lift" in board["i2c_devices"][0]["use"]:
         add("low", "The drive board's pin map and schematic still call the knee channel and switch 'lift'.",

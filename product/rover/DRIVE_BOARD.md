@@ -9,7 +9,8 @@ so they cannot drift apart. Checked by `base_station/tests/test_drive_board.py` 
 ## 1. Why a second board
 
 Today's carrier counts 4 encoders (the ESP32-S3 has 4 hardware pulse counters) and drives 4 motors at 6 V. Rover 2A
-has 6 wheel motors at 12 V with encoders, 4 steering servos, a lift motor and 3 linkage angle sensors. The brain keeps
+has 6 wheel motors at 12 V with encoders, 4 steering servos, 2 knee actuators with position pots and 3 linkage angle
+sensors. The brain keeps
 what it is good at (Wi-Fi, the phone, the lasers and IMU, the modes, the Auto job, stuck recovery); the drive board
 does the fast, wiring-heavy part (six speed loops, encoders, PWM, servos, angles). PLC view: the brain is the PLC,
 the drive board a remote I/O and drive rack on a fieldbus.
@@ -18,7 +19,7 @@ the drive board a remote I/O and drive rack on a fieldbus.
  control pack 2S --> brain carrier (ESP32-S3, lasers, IMU, Wi-Fi) --5 V, GND, TX, RX--> drive board (RP2040)
                                                                                          |  6 encoders (PIO)
  motor pack 3S2P --20 A fuse--> 4 x MDD3A  <---------- 12 PWM lines (6 PWM slices) ------+
-                 |               3 x 2 wheels, 1 lift                                    |  I2C1:
+                 |               3 x 2 wheels, 1 x 2 knees                               |  I2C1:
                  +--> 6 V 5 A BEC  --> 4 steering servos <-- PCA9685 0x40 --------------+   PCA9685, INA219 0x41,
                                                                                              TCA9548A 0x71 -> 3 x AS5600
 ```
@@ -53,21 +54,23 @@ the drive board a remote I/O and drive rack on a fieldbus.
 | 23 | PWM B middle-right (MDD3A 3 M1B) |
 | 24 | PWM A front-right (MDD3A 3 M2A) |
 | 25 | PWM B front-right (MDD3A 3 M2B) |
-| 26 | I2C1 SDA (servo board, lift, angle mux, pack monitor) |
+| 26 | I2C1 SDA (servo board: servos, knees and heartbeat LED; angle mux; pack monitor) |
 | 27 | I2C1 SCL |
-| 28 | lift bottom switch (input, pull-up) |
-| 29 | heartbeat LED |
+| 28 | left knee pot wiper (ADC2, 10k / 100 nF filter; D-041) |
+| 29 | right knee pot wiper (ADC3, 10k / 100 nF filter; D-041) |
 
 Rules it keeps (checked by the test): UART0 on GPIO 0/1 and I2C1 on 26/27 are pins those blocks can use; each
 encoder's A and B are consecutive pins for one PIO state machine (6 of the 8); each motor's two PWM inputs are the A and
-B outputs of one PWM slice, at 20000 Hz (the MDD3A's limit is 20 kHz). With all 30 pins used there is no spare:
-the lift motor and the servos run from the PCA9685 over I2C instead of GPIO.
+B outputs of one PWM slice, at 20000 Hz (the MDD3A's limit is 20 kHz); the knee pots sit on GPIO 28 / 29, two of
+the RP2040's four ADC pins (26-29). With all 30 pins used there is no spare: the knee motors, the servos and the
+heartbeat LED run from the PCA9685 over I2C instead of GPIO (D-041: the home switch went, the pots took its pin and
+the LED's).
 
 ## 3. I2C devices (bus 1, 400 kHz)
 
 | Address | Part | Use |
 |---|---|---|
-| 0x40 | PCA9685 16-channel PWM | 4 steering servos (ch 0-3, 50 Hz) and the lift motor on MDD3A 4 (ch 4-5, on / off) |
+| 0x40 | PCA9685 16-channel PWM | 4 steering servos (ch 0-3, 50 Hz), left knee on MDD3A 4 M1 (ch 4-5) and right knee on MDD3A 4 M2 (ch 6-7), on / off; heartbeat LED (ch 8) (D-041) |
 | 0x41 | INA219 | motor pack voltage and current (A0 bridged, as the kit's carrier, D-025) |
 | 0x71 | TCA9548A I2C mux | three AS5600 angle sensors share address 0x36: one per mux channel (0, 1, 2); A0 high because the PCA9685 answers its all-call address 0x70 after reset (CP-R5) |
 | 0x36 | AS5600 x 3 (behind the mux) | differential bar, left bogie, right bogie |
@@ -99,11 +102,13 @@ searched again for a sync, so a frame cut short cannot swallow the next one (hos
 Fault bits: kLinkLost (no Drive frame), kCurrentLimit (a motor held to its limit), kKneeHome (the knees' home switch,
 fully down), kAngleSensor (an AS5600 did not answer), kPackLow (motor pack under its cut-off), kKneeEstimated (knee
 positions are time estimates: this PCB has no pot inputs), kKneeFault (homing or a move took too long; a "hold"
-target acknowledges it). CP-R8 (D-029) turned the old lift byte into the two knee targets.
+target acknowledges it). CP-R8 (D-029) turned the old lift byte into the two knee targets. D-041: once CP-V2c's firmware
+reads the pots, kKneeEstimated stays clear, kKneeHome is unused, and a pot reading outside its calibrated ends raises
+kKneeFault.
 
 ## 6. Safety
 
-- Watchdog: no Drive frame for 100 ms -> wheel PWM to 0 (MDD3A brakes), lift off, servos hold; kLinkLost reported
+- Watchdog: no Drive frame for 100 ms -> wheel PWM to 0 (MDD3A brakes), knees off, servos hold; kLinkLost reported
 - Current limit without sensors: each motor's voltage capped at I_max R + Ke w from the Pololu table (3 A, the MDD3A's continuous rating)
 - Pack monitor (INA219): total current and voltage; under the cut-off -> kPackLow and the brain stops
 - Reset state: RP2040 GPIO are inputs at reset; 10 k pull-downs on every PWM line keep the MDD3A inputs low (braked) until the firmware runs
@@ -117,7 +122,7 @@ would stall at 5.5 A (CP-R3). Reversing hard at speed is caught the same way. Th
 
 - CP-R5 (PCB, done: `pcb/DRIVE.md`, `pcb/DRIVE_LAYOUT.md`): this pin map on a bare RP2040 (bare RP2040 (QFN-56) with W25Q16 flash, 12 MHz crystal, AP2112K 3.3 V, JLCPCB assembly (owner, CP-R5): a Pico brings out only 26 of the 30 GPIO),
   the I2C parts on the board, pull-downs on the 12 PWM lines, connectors for 6 encoder motors, 4 MDD3A, 4 servos, the
-  6 V BEC, the lift switch and the link. CP-R5 moved the mux to 0x71 and the fuse to 20 A.
+  6 V BEC, the lift switch and the link (D-041: the switch gives way to the two knee pots). CP-R5 moved the mux to 0x71 and the fuse to 20 A.
 - CP-R8 (firmware): PIO quadrature counting, six speed PI loops at 100 Hz, `limit_volts` on every motor, the watchdog,
   the Status frame.
 - The brain (CP-R9) sends Drive and Config and watches Status with its own watchdog (all_stop on a lost link).

@@ -28,19 +28,19 @@
   {"gpio": 23, "use": "PWM B middle-right (MDD3A 3 M1B)", "kind": "pwm", "motor": 4},
   {"gpio": 24, "use": "PWM A front-right (MDD3A 3 M2A)", "kind": "pwm", "motor": 5},
   {"gpio": 25, "use": "PWM B front-right (MDD3A 3 M2B)", "kind": "pwm", "motor": 5},
-  {"gpio": 26, "use": "I2C1 SDA (servo board, lift, angle mux, pack monitor)", "kind": "i2c1_sda"},
+  {"gpio": 26, "use": "I2C1 SDA (servo board: servos, knees and heartbeat LED; angle mux; pack monitor)", "kind": "i2c1_sda"},
   {"gpio": 27, "use": "I2C1 SCL", "kind": "i2c1_scl"},
-  {"gpio": 28, "use": "lift bottom switch (input, pull-up)", "kind": "input"},
-  {"gpio": 29, "use": "heartbeat LED", "kind": "output"}
+  {"gpio": 28, "use": "left knee pot wiper (ADC2, 10k / 100 nF filter; D-041)", "kind": "adc", "knee": 0},
+  {"gpio": 29, "use": "right knee pot wiper (ADC3, 10k / 100 nF filter; D-041)", "kind": "adc", "knee": 1}
  ],
  "pwm_hz": 20000,
  "i2c_devices": [
-  {"addr": "0x40", "part": "PCA9685 16-channel PWM", "use": "4 steering servos (ch 0-3, 50 Hz) and the lift motor on MDD3A 4 (ch 4-5, on / off)"},
+  {"addr": "0x40", "part": "PCA9685 16-channel PWM", "use": "4 steering servos (ch 0-3, 50 Hz), left knee on MDD3A 4 M1 (ch 4-5) and right knee on MDD3A 4 M2 (ch 6-7), on / off; heartbeat LED (ch 8) (D-041)"},
   {"addr": "0x41", "part": "INA219", "use": "motor pack voltage and current (A0 bridged, as the kit's carrier, D-025)"},
   {"addr": "0x71", "part": "TCA9548A I2C mux", "use": "three AS5600 angle sensors share address 0x36: one per mux channel (0, 1, 2); A0 high because the PCA9685 answers its all-call address 0x70 after reset (CP-R5)"},
   {"addr": "0x36", "part": "AS5600 x 3 (behind the mux)", "use": "differential bar, left bogie, right bogie"}
  ],
- "motor_drivers": {"part": "Cytron MDD3A", "count": 4, "evidence": "Supplier-published: 3 A continuous, 5 A peak, 4-16 V (Cytron, 15 Nov 2026)", "use": "3 for the six wheels, 1 for the lift (one channel spare)"},
+ "motor_drivers": {"part": "Cytron MDD3A", "count": 4, "evidence": "Supplier-published: 3 A continuous, 5 A peak, 4-16 V (Cytron, 15 Nov 2026)", "use": "3 for the six wheels, 1 for the two knees (M1 left, M2 right; D-041)"},
  "power": {
   "motor_pack": {"what": "3S2P Li-ion 18650, 9.0-12.6 V", "feeds": ["4 x MDD3A through a 20 A fuse and a 0.002 ohm shunt (CP-R5: the 2P pack's 20 A limit; all six wheels at the 3 A limit draw 18 A)", "a 6 V 5 A BEC for the servos, through a 3 A PTC"], "evidence": "Design (CP-R1, CP-R3)"},
   "servo_supply": {"what": "6 V 5 A BEC (off-board module) fed from the motor pack through a 3 A PTC", "why": "MG996R 4.8-6 V; 4 servos rarely stall together (Assumption); a wired-in BEC needs no measured footprint (CP-R5)"},
@@ -50,7 +50,7 @@
  },
  "link": {"cable": "6-pin JST-XH: 5 V, GND, TX, RX, and 2 spare (future RS-485 pair)", "baud": 460800, "rate_hz": 100, "timeout_ms": 100},
  "safety": [
-  "Watchdog: no Drive frame for 100 ms -> wheel PWM to 0 (MDD3A brakes), lift off, servos hold; kLinkLost reported",
+  "Watchdog: no Drive frame for 100 ms -> wheel PWM to 0 (MDD3A brakes), knees off, servos hold; kLinkLost reported",
   "Current limit without sensors: each motor's voltage capped at I_max R + Ke w from the Pololu table (3 A, the MDD3A's continuous rating)",
   "Pack monitor (INA219): total current and voltage; under the cut-off -> kPackLow and the brain stops",
   "Reset state: RP2040 GPIO are inputs at reset; 10 k pull-downs on every PWM line keep the MDD3A inputs low (braked) until the firmware runs"

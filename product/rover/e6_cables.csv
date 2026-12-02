@@ -102,19 +102,19 @@ KNEE-L,arm cable,4,POT wiper,24,purple,450,the actuator's own 5-wire lead,inline
 KNEE-L,arm cable,5,POT +,24,yellow,450,the actuator's own 5-wire lead,inline plug pin 5
 KNEE-L,tail,1,M+,20,red,510,inline receptacle pin 1,MDD3A4.OUT1A
 KNEE-L,tail,2,M-,20,black,510,inline receptacle pin 2,MDD3A4.OUT1B
-KNEE-L,tail,3,POT -,24,orange,60,inline receptacle pin 3,capped
-KNEE-L,tail,4,POT wiper,24,purple,60,inline receptacle pin 4,capped
-KNEE-L,tail,5,POT +,24,yellow,60,inline receptacle pin 5,capped
+KNEE-L,tail,3,POT -,24,orange,430,inline receptacle pin 3,J29.GND
+KNEE-L,tail,4,POT wiper,24,purple,430,inline receptacle pin 4,J29.WIPER
+KNEE-L,tail,5,POT +,24,yellow,430,inline receptacle pin 5,J29.3V3
 KNEE-R,arm cable,1,M+,20,red,450,the actuator's own 5-wire lead,inline plug pin 1
 KNEE-R,arm cable,2,M-,20,black,450,the actuator's own 5-wire lead,inline plug pin 2
 KNEE-R,arm cable,3,POT -,24,orange,450,the actuator's own 5-wire lead,inline plug pin 3
 KNEE-R,arm cable,4,POT wiper,24,purple,450,the actuator's own 5-wire lead,inline plug pin 4
 KNEE-R,arm cable,5,POT +,24,yellow,450,the actuator's own 5-wire lead,inline plug pin 5
-KNEE-R,tail,1,M+,20,red,390,inline receptacle pin 1,MDD3A4.OUT1A
-KNEE-R,tail,2,M-,20,black,390,inline receptacle pin 2,MDD3A4.OUT1B
-KNEE-R,tail,3,POT -,24,orange,60,inline receptacle pin 3,capped
-KNEE-R,tail,4,POT wiper,24,purple,60,inline receptacle pin 4,capped
-KNEE-R,tail,5,POT +,24,yellow,60,inline receptacle pin 5,capped
+KNEE-R,tail,1,M+,20,red,390,inline receptacle pin 1,MDD3A4.OUT2A
+KNEE-R,tail,2,M-,20,black,390,inline receptacle pin 2,MDD3A4.OUT2B
+KNEE-R,tail,3,POT -,24,orange,470,inline receptacle pin 3,J30.GND
+KNEE-R,tail,4,POT wiper,24,purple,470,inline receptacle pin 4,J30.WIPER
+KNEE-R,tail,5,POT +,24,yellow,470,inline receptacle pin 5,J30.3V3
 ANG-BOG-L,arm cable,1,GND,24,black,480,4-way plug at the sensor module,inline plug pin 1
 ANG-BOG-L,arm cable,2,3V3,24,red,480,4-way plug at the sensor module,inline plug pin 2
 ANG-BOG-L,arm cable,3,SDA,24,green,480,4-way plug at the sensor module,inline plug pin 3
@@ -165,6 +165,8 @@ PWR-MD4,board cable,2,VB-,20,black,240,motor driver 4,J5.VB-
 SIG-MD4,board cable,1,M1A,26,orange,150,motor driver 4,J9.M1A
 SIG-MD4,board cable,2,M1B,26,yellow,150,motor driver 4,J9.M1B
 SIG-MD4,board cable,3,GND,26,black,150,motor driver 4,J9.GND
+SIG-MD4,board cable,4,M2A,26,green,150,motor driver 4,J9.M2A
+SIG-MD4,board cable,5,M2B,26,blue,150,motor driver 4,J9.M2B
 BAT,board cable,1,BAT+,14,red,440,"motor pack, through its switch",J1.BAT+
 BAT,board cable,2,BAT-,14,black,440,"motor pack, through its switch",J1.BAT-
 BEC-IN,board cable,1,VOUT,20,red,210,6 V supply input,J28.VOUT

@@ -1,5 +1,5 @@
 {
- "one_robot_parts_rm": 6470.4,
+ "one_robot_parts_rm": 6476.2,
  "by_group_rm": {
   "drive": 1868.52,
   "steering": 100.74,
@@ -9,7 +9,7 @@
   "electronics": 718.12,
   "power": 139.2,
   "body": 1271.98,
-  "harness": 502.78
+  "harness": 508.58
  },
  "plans_rm": {
   "two rovers (owner, 2026-11-15)": {
@@ -41,7 +41,7 @@
  },
  "plan_total_rm": "[removed]",
  "two_rovers_fit": null,
- "one_robot_parts_with_generic_motors_rm": 5475.0,
+ "one_robot_parts_with_generic_motors_rm": 5480.8,
  "floor_price_with_generic_motors_rm": "[removed]",
  "budget_rm": null,
  "within_budget": null,

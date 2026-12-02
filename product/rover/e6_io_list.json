@@ -16,13 +16,13 @@
   {
    "what": "knee actuators (separate drive channels)",
    "cad": 2,
-   "harness": 2,
-   "firmware": "2 in the link, 1 channel"
+   "harness": "2 on 2 channel(s)",
+   "firmware": "2 in the link, 1 channel(s)"
   },
   {
-   "what": "knee position sensors read",
-   "cad": 0,
-   "harness": 0,
+   "what": "knee position pots (in the actuators) / wired / read",
+   "cad": 2,
+   "harness": 2,
    "firmware": 0
   },
   {
@@ -394,52 +394,64 @@
    "note": "no position feedback: a hobby servo is open loop to us"
   },
   {
-   "tag": "KNEE-DIR",
-   "device": "both knee actuators (Actuonix L16), one driver channel",
+   "tag": "KNEE-L-DIR",
+   "device": "left knee actuator (Actuonix L16), its own driver channel",
    "type": "on / off + direction out",
    "board": "drive",
-   "pin": "PCA9685 0x40 LED4 / LED5 -> J9.M1A / J9.M1B -> MDD3A 4 M1",
+   "pin": "PCA9685 0x40 LED4 / LED5 -> J9.M1A / J9.M1B -> MDD3A4.OUT1A / MDD3A4.OUT1B",
    "range": "extend / stop / retract",
    "units": "-",
    "rate": "100 Hz (link)",
-   "evidence": "Design (D-029)",
-   "note": "KNEE-L and KNEE-R both on MDD3A4.OUT1A, MDD3A4.OUT1B"
+   "evidence": "Design (D-041)",
+   "note": "10k pull-downs: stopped at reset"
   },
   {
    "tag": "KNEE-POT-L",
    "device": "left knee position pot (in the L16)",
-   "type": "analog in (not wired)",
-   "board": "none",
-   "pin": "POT -: capped, POT wiper: capped, POT +: capped",
-   "range": "0-100 % stroke",
+   "type": "analog in (ADC)",
+   "board": "drive",
+   "pin": "GPIO 28 (ADC2, J29.WIPER, cable KNEE-L)",
+   "range": "0-100 % stroke (ends set by calibration)",
    "units": "%",
-   "rate": "-",
-   "evidence": "Supplier-published (L16 -P has a pot)",
-   "note": "capped in the harness: the drive board has no analog input for it"
+   "rate": "100 Hz (link)",
+   "evidence": "Supplier-published (L16 -P has a pot) / Design (D-041 wiring)",
+   "note": "10k + 100 nF filter (1 ms); out of its calibrated ends = broken wire, knee stops"
+  },
+  {
+   "tag": "KNEE-R-DIR",
+   "device": "right knee actuator (Actuonix L16), its own driver channel",
+   "type": "on / off + direction out",
+   "board": "drive",
+   "pin": "PCA9685 0x40 LED6 / LED7 -> J9.M2A / J9.M2B -> MDD3A4.OUT2A / MDD3A4.OUT2B",
+   "range": "extend / stop / retract",
+   "units": "-",
+   "rate": "100 Hz (link)",
+   "evidence": "Design (D-041)",
+   "note": "10k pull-downs: stopped at reset"
   },
   {
    "tag": "KNEE-POT-R",
    "device": "right knee position pot (in the L16)",
-   "type": "analog in (not wired)",
-   "board": "none",
-   "pin": "POT -: capped, POT wiper: capped, POT +: capped",
-   "range": "0-100 % stroke",
+   "type": "analog in (ADC)",
+   "board": "drive",
+   "pin": "GPIO 29 (ADC3, J30.WIPER, cable KNEE-R)",
+   "range": "0-100 % stroke (ends set by calibration)",
    "units": "%",
-   "rate": "-",
-   "evidence": "Supplier-published (L16 -P has a pot)",
-   "note": "capped in the harness: the drive board has no analog input for it"
+   "rate": "100 Hz (link)",
+   "evidence": "Supplier-published (L16 -P has a pot) / Design (D-041 wiring)",
+   "note": "10k + 100 nF filter (1 ms); out of its calibrated ends = broken wire, knee stops"
   },
   {
    "tag": "KNEE-HOME",
    "device": "knee home reed switch (closed = knees fully down)",
-   "type": "digital in (pull-up)",
-   "board": "drive",
-   "pin": "GPIO 28 (J22.SW, cable SW-HOME, side L)",
+   "type": "none (removed from the board, D-041)",
+   "board": "none",
+   "pin": "J22.SW (cable SW-HOME, side L)",
    "range": "closed / open",
    "units": "-",
-   "rate": "100 Hz (link)",
-   "evidence": "Design (D-029)",
-   "note": "one switch, left knee only"
+   "rate": "-",
+   "evidence": "Design (D-029; removed D-041)",
+   "note": "the pots replace homing; CP-V2b takes it out of the CAD and harness"
   },
   {
    "tag": "ANG-0",
@@ -518,12 +530,12 @@
    "device": "drive board heartbeat LED",
    "type": "digital out",
    "board": "drive",
-   "pin": "GPIO 29 (D3)",
+   "pin": "PCA9685 0x40 LED8 (D3)",
    "range": "on / off",
    "units": "-",
    "rate": "1 Hz blink",
-   "evidence": "Design",
-   "note": ""
+   "evidence": "Design (D-041: on the PCA9685)",
+   "note": "a stuck I2C bus stops it too; the brain still sees faults over the link"
   },
   {
    "tag": "LINK-UART",
@@ -939,21 +951,21 @@
  "mismatches": [
   {
    "severity": "high",
-   "what": "Both knee actuators share one driver channel (MDD3A4.OUT1A, MDD3A4.OUT1B).",
-   "why_it_matters": "The knees cannot move separately, and if one jams or runs slower the other keeps going, twisting the body between the rockers. The Slope and Kerb setups may want different knee positions per side.",
-   "decide_in": "CP-V3, CP-V6"
+   "what": "The schematic and harness give each knee its own channel (D-041), but the drive board firmware still drives both knees with one direction.",
+   "why_it_matters": "Until CP-V2c the firmware cannot move or stop one knee alone, so the fix is only on paper.",
+   "decide_in": "CP-V2c"
   },
   {
    "severity": "high",
-   "what": "The knee pots are capped: knee position is a time estimate (fault bit kKneeEstimated).",
-   "why_it_matters": "D-029 chose L16 actuators with pots, but nothing reads them. A time estimate drifts and cannot see a stall between the ends. The sims need a real knee angle to compare against.",
-   "decide_in": "CP-V6 (PCB rev 2 later)"
+   "what": "The knee pots are wired to GPIO 28 / 29 (D-041), but the firmware does not read them yet: knee position is still a time estimate (kKneeEstimated).",
+   "why_it_matters": "A time estimate drifts and cannot see a stall between the ends; CP-V2c adds the reading, the position loop and the broken-wire check.",
+   "decide_in": "CP-V2c"
   },
   {
    "severity": "medium",
-   "what": "One knee home switch, on the left knee only (CAD and harness).",
-   "why_it_matters": "The right knee is never homed on its own; with the shared channel it is assumed to be where the left is.",
-   "decide_in": "CP-V6"
+   "what": "The knee home switch is still drawn in the CAD and listed in the harness, but D-041 took it off the board (J22 not connected).",
+   "why_it_matters": "A part that is drawn but not wired gets bought and fitted for nothing; the pots replace homing.",
+   "decide_in": "CP-V2b"
   },
   {
    "severity": "high",
@@ -970,14 +982,8 @@
   {
    "severity": "medium",
    "what": "The drive board uses all 30 RP2040 pins; the brain has one spare on J18 (GPIO 47).",
-   "why_it_matters": "Any new input (e-stop sense, knee pots, a second home switch) has no free pin on the drive board today.",
+   "why_it_matters": "A new input on the drive board needs a board change (an I2C expander or ADC); outputs can still use the PCA9685's free channels (9-15). The e-stop sense goes to the brain.",
    "decide_in": "CP-V3, CP-V6"
-  },
-  {
-   "severity": "low",
-   "what": "The drive board's pin map and schematic still call the knee channel and switch 'lift'.",
-   "why_it_matters": "Two names for one thing cause wiring and reading mistakes at the bench.",
-   "decide_in": "CP-V8 (rename only)"
   },
   {
    "severity": "medium",

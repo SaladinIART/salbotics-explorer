@@ -1,4 +1,5 @@
-"""Rover 2A drive board rev 1 schematic as a scripted netlist (CP-R5, D-027). Source of truth for its connections.
+"""Rover 2A drive board schematic as a scripted netlist (CP-R5, D-027; rev 2 changes D-041). Source of truth for its
+connections.
 
     python product/rover/pcb/drive.py          # check the rules (ERC), write drive.net and DRIVE.md
 The GPIO map comes from `product/rover/drive_board.json` (CP-R4), so the board and the firmware's pin map cannot drift
@@ -8,6 +9,10 @@ Built as the owner chose at CP-R5 (2026-11-16): the bare RP2040 chip, its flash,
 PCA9685, INA219 and TCA9548A are small SMT parts that JLCPCB solders; the connectors, fuse holder, big capacitors and
 buttons are through-hole, soldered by hand. A Raspberry Pi Pico would not do: it brings out 26 of the 30 GPIO
 (23, 24, 25 and 29 are used on the Pico itself) and this board needs all 30.
+D-041 (CP-V2a, 2026-12-02): the right knee gets its own MDD3A channel (MDD3A 4 M2 from PCA9685 LED6 / LED7), the two
+knee pots are read on GPIO 28 / 29 (ADC2 / ADC3), the heartbeat LED moves to PCA9685 LED8, and the knee home switch
+goes (its plug J22 stays unconnected until CP-V2b takes it out of the CAD and harness). The rev 1 layout and fab pack
+(`drive_layout.py`, `fab_drive/`) are superseded: re-routed once the hardware hold (D-040) lifts.
 Chip pin names and numbers are KiCad 10's symbol library (Supplier-published: each maker's datasheet);
 `base_station/tests/test_drive_pcb.py` re-reads that library when KiCad is installed.
 """
@@ -57,14 +62,15 @@ def load_board(path: Path = BOARD_JSON) -> dict:
 
 
 def gpio_of(board: dict) -> dict:
-    """kind -> gpio, and per motor its encoder A / B and PWM A / B (A = the lower GPIO)."""
-    g = {"enc": {}, "pwm": {}}
+    """kind -> gpio; per motor its encoder A / B and PWM A / B (A = the lower GPIO); per knee its pot's ADC pin."""
+    g = {"enc": {}, "pwm": {}, "adc": {}}
     for p in board["pins"]:
         if p["kind"] in ("encoder", "pwm"):
             g["enc" if p["kind"] == "encoder" else "pwm"].setdefault(p["motor"], []).append(p["gpio"])
+        elif p["kind"] == "adc":
+            g["adc"][p["knee"]] = p["gpio"]
         else:
-            extra = {"input": "_lift" if "lift" in p["use"] else "", "output": "_led" if "LED" in p["use"] else ""}
-            g[p["kind"] + extra.get(p["kind"], "")] = p["gpio"]
+            g[p["kind"]] = p["gpio"]
     for k in ("enc", "pwm"):
         g[k] = {m: sorted(v) for m, v in g[k].items()}
     return g
@@ -74,13 +80,13 @@ def parts() -> dict:
     """ref: (value, footprint, pin names in pad-number order, note)."""
     P = {
         "U1": ("RP2040", "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm_ThermalVias", RP2040,
-               "Drive board MCU: 6 encoders (PIO), 12 PWM, UART to the brain, I2C"),
+               "Drive board MCU: 6 encoders (PIO), 12 PWM, UART to the brain, I2C, 2 knee pots (ADC)"),
         "U2": ("W25Q16JVSSIQ", "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm", W25Q16, "2 MB QSPI flash (program)"),
         "Y1": ("12 MHz crystal, 3225, CL 10 pF", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", ["X1", "GND", "X2", "GND"],
                "RP2040 clock (Raspberry Pi's minimal design: ABM8-272-T3 or equal)"),
         "U3": ("AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", AP2112, "3.3 V, 600 mA LDO from the brain's 5 V"),
         "U4": ("PCA9685PW", "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm", PCA9685,
-               "16-channel PWM at I2C 0x40: 4 steering servos (50 Hz), lift motor on/off"),
+               "16-channel PWM at I2C 0x40: 4 steering servos (50 Hz), knee motors on/off (left ch 4-5, right ch 6-7), heartbeat LED (ch 8)"),
         "U5": ("INA219AIDCNR", "Package_TO_SOT_SMD:SOT-23-8", INA219,
                "Motor pack volts and current over I2C (A0 to VS: address 0x41), reads shunt R1"),
         "U6": ("TCA9548APWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", TCA9548,
@@ -102,24 +108,31 @@ def parts() -> dict:
                 "Flashing (UF2 drag and drop) and bench power; not used on the robot"),
         "D1": ("SS14", "Diode_SMD:D_SMA", ["K", "A"], "Brain's 5 V in: USB and the brain cannot feed each other"),
         "D2": ("SS14", "Diode_SMD:D_SMA", ["K", "A"], "USB 5 V in"),
-        "D3": ("LED green 0603", "LED_SMD:LED_0603_1608Metric", ["K", "A"], "Heartbeat (GPIO 29)"),
+        "D3": ("LED green 0603", "LED_SMD:LED_0603_1608Metric", ["K", "A"], "Heartbeat (PCA9685 LED8)"),
         "SW1": ("Tact switch 6 mm", "Button_Switch_THT:SW_PUSH_6mm", ["1", "2"], "BOOTSEL: hold at reset for USB flashing"),
         "SW2": ("Tact switch 6 mm", "Button_Switch_THT:SW_PUSH_6mm", ["1", "2"], "RESET (RUN to ground)"),
         "J17": ("Pin header 1x3 2.54", "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
                 ["SWCLK", "GND", "SWDIO"], "SWD debug (Raspberry Pi Debug Probe)"),
         "J18": ("JST-XH 6P", JST.format(n=6), ["5V", "GND", "B_TX", "B_RX", "SP1", "SP2"],
                 "Link to the brain: its 5 V and ground, its TX into GPIO 1, GPIO 0 out to its RX, 2 spare"),
-        "J22": ("JST-XH 2P", JST.format(n=2), ["SW", "GND"], "Lift bottom switch (closed = lift down)"),
+        "J22": ("JST-XH 2P", JST.format(n=2), ["SW", "GND"],
+                "Old knee home switch plug: not connected (D-041; CP-V2b removes it with the switch)"),
+        "J29": ("JST-XH 3P", JST.format(n=3), ["3V3", "WIPER", "GND"], "Left knee pot (L16 -P: POT +, wiper, POT -)"),
+        "J30": ("JST-XH 3P", JST.format(n=3), ["3V3", "WIPER", "GND"], "Right knee pot (L16 -P: POT +, wiper, POT -)"),
         "C4": ("10 uF 16 V X5R", C0805, ["1", "2"], "LDO in"), "C5": ("10 uF 10 V X5R", C0805, ["1", "2"], "LDO out"),
         "C6": ("15 pF C0G", C0603, ["1", "2"], "Crystal load"), "C7": ("15 pF C0G", C0603, ["1", "2"], "Crystal load"),
         "R2": ("27R", R0603, ["1", "2"], "USB D- series"), "R3": ("27R", R0603, ["1", "2"], "USB D+ series"),
         "R4": ("1k", R0603, ["1", "2"], "Crystal drive limit (XOUT)"),
         "R5": ("1k", R0603, ["1", "2"], "BOOTSEL: pulls QSPI_SS low through the button"),
-        "R6": ("1k", R0603, ["1", "2"], "Heartbeat LED"),
+        "R6": ("1k", R0603, ["1", "2"], "Heartbeat LED (PCA9685 output, 3.3 V push-pull)"),
         "R7": ("4.7k", R0603, ["1", "2"], "Main I2C SDA pull-up"), "R8": ("4.7k", R0603, ["1", "2"], "Main I2C SCL pull-up"),
-        "R9": ("10k", R0603, ["1", "2"], "Lift switch pull-up"), "R10": ("1k", R0603, ["1", "2"], "Lift switch series"),
+        "R9": ("100R", R0603, ["1", "2"], "Left knee pot supply: limits the current if its wire is shorted"),
+        "R10": ("10k", R0603, ["1", "2"], "Left knee pot wiper series: limits the current into GPIO 28 if the wiper touches a motor wire in the shared L16 lead"),
+        "R14": ("100R", R0603, ["1", "2"], "Right knee pot supply"),
+        "R15": ("10k", R0603, ["1", "2"], "Right knee pot wiper series (GPIO 29)"),
         "R12": ("10k", R0603, ["1", "2"], "RUN pull-up"), "R13": ("10k", R0603, ["1", "2"], "Mux RESET pull-up"),
-        "C26": ("100 nF", C0603, ["1", "2"], "Lift switch filter"),
+        "C26": ("100 nF", C0603, ["1", "2"], "Left knee pot filter (1 ms with R10)"),
+        "C27": ("100 nF", C0603, ["1", "2"], "Right knee pot filter (1 ms with R15)"),
         "C18": ("1 uF", C0603, ["1", "2"], "VREG_VIN"), "C19": ("1 uF", C0603, ["1", "2"], "VREG_VOUT (1.1 V core)"),
     }
     for i, what in enumerate(["IOVDD pin 1", "IOVDD pin 10", "IOVDD pin 22", "IOVDD pin 33", "IOVDD pin 42",
@@ -132,7 +145,7 @@ def parts() -> dict:
     for ref, what in (("C22", "flash"), ("C23", "PCA9685"), ("C24", "INA219"), ("C25", "mux")):
         P[ref] = ("100 nF", C0603, ["1", "2"], f"{what} supply")
     for k in range(4):                                  # MDD3A boards: supply terminal and signal cable each
-        use = ("lift motor (M1), M2 spare" if k == 3 else
+        use = ("left knee (M1) and right knee (M2)" if k == 3 else
                f"{WHEEL[2 * k]} (M1) and {WHEEL[2 * k + 1]} (M2)")
         P[f"J{2 + k}"] = ("Screw terminal 2P 5.08", TERM, ["VB-", "VB+"], f"MDD3A {k + 1} supply: {use}")
         P[f"J{6 + k}"] = ("JST-XH 6P", JST.format(n=6), MDD3A, f"Cable to MDD3A {k + 1} input pins: {use}")
@@ -144,8 +157,10 @@ def parts() -> dict:
             P[f"R{60 + 2 * m + c}"] = ("15k", R0603, ["1", "2"], f"Encoder {WHEEL[m]} {ch} divider bottom")
         for c, ch in enumerate("AB"):
             P[f"R{20 + 2 * m + c}"] = ("10k", R0603, ["1", "2"], f"PWM {ch} {WHEEL[m]} pull-down (braked at reset)")
-    P["R32"] = ("10k", R0603, ["1", "2"], "Lift A pull-down")
-    P["R33"] = ("10k", R0603, ["1", "2"], "Lift B pull-down")
+    P["R32"] = ("10k", R0603, ["1", "2"], "Left knee A pull-down")
+    P["R33"] = ("10k", R0603, ["1", "2"], "Left knee B pull-down")
+    P["R34"] = ("10k", R0603, ["1", "2"], "Right knee A pull-down")
+    P["R35"] = ("10k", R0603, ["1", "2"], "Right knee B pull-down")
     for s in range(3):
         P[f"J{19 + s}"] = ("JST-XH 4P", JST.format(n=4), ["GND", "3V3", "SDA", "SCL"],
                            f"AS5600 angle sensor on mux channel {s}: " + ["differential bar", "left bogie",
@@ -161,8 +176,8 @@ def parts() -> dict:
 
 
 PARTS = parts()
-NO_CONNECT = ({"U3.NC", "J16.ID", "J18.SP1", "J18.SP2", "U4.LED6", "U4.LED7"}
-              | {f"U4.LED{i}" for i in range(8, 16)} | {f"U6.S{d}{i}" for i in range(3, 8) for d in "DC"}
+NO_CONNECT = ({"U3.NC", "J16.ID", "J18.SP1", "J18.SP2", "J22.SW"}
+              | {f"U4.LED{i}" for i in range(9, 16)} | {f"U6.S{d}{i}" for i in range(3, 8) for d in "DC"}
               | {f"J{6 + k}.5VO" for k in range(4)})
 
 
@@ -172,14 +187,14 @@ def nets(board: dict | None = None) -> dict:
     U = lambda gpio: f"U1.GPIO{gpio}"
     gnd = ["J1.BAT-", "U1.GND", "U1.TESTEN", "U2.GND", "U3.GND", "U4.VSS", "U4.OE", "U4.EXTCLK", "U5.GND",
            "U5.A1", "U6.GND", "U6.A1", "U6.A2", "Y1.GND", "C1.-", "C2.-", "C3.-", "J27.GND", "J28.GND", "J16.GND",
-           "SW1.2", "SW2.2", "J17.GND", "J18.GND", "J22.GND", "D3.K", "J9.M2A", "J9.M2B"]
+           "SW1.2", "SW2.2", "J17.GND", "J18.GND", "J22.GND", "D3.K", "J29.GND", "J30.GND"]
     gnd += [f"U4.A{i}" for i in range(6)] + [f"J{2 + k}.VB-" for k in range(4)] + [f"J{6 + k}.GND" for k in range(4)]
     gnd += [f"J{10 + m}.GND" for m in range(6)] + [f"J{19 + s}.GND" for s in range(3)]
-    gnd += [f"J{23 + s}.GND" for s in range(4)] + ["R32.2", "R33.2"]
+    gnd += [f"J{23 + s}.GND" for s in range(4)] + ["R32.2", "R33.2", "R34.2", "R35.2"]
     gnd += [f"R{20 + i}.2" for i in range(12)] + [f"R{60 + i}.2" for i in range(12)]
-    gnd += [f"C{i}.2" for i in (4, 5, 6, 7, 26)] + [f"C{i}.2" for i in range(10, 26)]
+    gnd += [f"C{i}.2" for i in (4, 5, 6, 7, 26, 27)] + [f"C{i}.2" for i in range(10, 26)]
     v33 = ["U3.VOUT", "C5.1", "U1.ADC_AVDD", "U1.VREG_VIN", "U1.USB_VDD", "U1.IOVDD", "U2.VCC", "U4.VDD", "U5.VS",
-           "U5.A0", "U6.VCC", "U6.A0", "R7.1", "R8.1", "R9.1", "R12.1", "R13.1"]
+           "U5.A0", "U6.VCC", "U6.A0", "R7.1", "R8.1", "R9.1", "R14.1", "R12.1", "R13.1"]
     v33 += [f"C{i}.1" for i in list(range(10, 19)) + [22, 23, 24, 25]] + [f"J{19 + s}.3V3" for s in range(3)]
     v33 += [f"R{90 + i}.1" for i in range(6)]
     n = {
@@ -203,9 +218,14 @@ def nets(board: dict | None = None) -> dict:
         "SDA": [U(g["i2c1_sda"]), "R7.2", "U4.SDA", "U5.SDA", "U6.SDA"],
         "SCL": [U(g["i2c1_scl"]), "R8.2", "U4.SCL", "U5.SCL", "U6.SCL"],
         "MUX_RST": ["U6.RESET", "R13.2"],
-        "LIFT_SW_IN": ["J22.SW", "R10.1"], "LIFT_SW": [U(g["input_lift"]), "R10.2", "R9.2", "C26.1"],
-        "LED_DRV": [U(g["output_led"]), "R6.1"], "LED_A": ["R6.2", "D3.A"],
-        "LIFT_A": ["U4.LED4", "J9.M1A", "R32.1"], "LIFT_B": ["U4.LED5", "J9.M1B", "R33.1"],
+        # knee pots (D-041): 3.3 V through 100R, wiper through 10k into a 100 nF at the ADC pin (ratiometric to ADC_AVDD)
+        "KNEE_POT_L_V": ["R9.2", "J29.3V3"], "KNEE_POT_L_IN": ["J29.WIPER", "R10.1"],
+        "KNEE_POT_L": [U(g["adc"][0]), "R10.2", "C26.1"],
+        "KNEE_POT_R_V": ["R14.2", "J30.3V3"], "KNEE_POT_R_IN": ["J30.WIPER", "R15.1"],
+        "KNEE_POT_R": [U(g["adc"][1]), "R15.2", "C27.1"],
+        "LED_DRV": ["U4.LED8", "R6.1"], "LED_A": ["R6.2", "D3.A"],
+        "KNEE_L_A": ["U4.LED4", "J9.M1A", "R32.1"], "KNEE_L_B": ["U4.LED5", "J9.M1B", "R33.1"],
+        "KNEE_R_A": ["U4.LED6", "J9.M2A", "R34.1"], "KNEE_R_B": ["U4.LED7", "J9.M2B", "R35.1"],
     }
     for m in range(6):
         drv, ch = 6 + m // 2, "M1" if m % 2 == 0 else "M2"
@@ -281,7 +301,7 @@ def trace_width_mm(amps: float, oz: float = 1.0, rise_c: float = 10.0) -> float:
 
 
 MOTOR_LIMIT_A = 3.0          # Design (CP-R4 limit_volts: the MDD3A's continuous rating)
-LIFT_A = 3.0                 # Assumption: lift motor stall on its MDD3A channel (CP-R7 picks the motor)
+KNEE_A = 1.0                 # Assumption: one L16 12 V at stall (as e6_harness knee_stall_a; measure at bench stage 4)
 # (path, design current A, label, part limiting it, rating A, rating label)
 CURRENTS = [
     ("Motor pack in: XT60, fuse, shunt", 6 * MOTOR_LIMIT_A, "Calculated (all 6 wheels held at the 3 A limit)",
@@ -290,7 +310,7 @@ CURRENTS = [
      "R1 power rating", 31.6, "Calculated: sqrt(2 W / 0.002 ohm)"),
     ("Each wheel MDD3A supply terminal (J2-J4)", 2 * MOTOR_LIMIT_A, "Calculated (2 wheels at the limit)",
      "5.08 mm screw terminal", 15.0, "Assumption (typical listing)"),
-    ("Lift MDD3A supply terminal (J5)", LIFT_A, "Assumption (lift motor stall)", "5.08 mm screw terminal", 15.0,
+    ("Knee MDD3A supply terminal (J5)", 2 * KNEE_A, "Assumption (both knees at stall)", "5.08 mm screw terminal", 15.0,
      "Assumption (typical listing)"),
     ("Servo BEC feed (F2, J28)", 3.0, "Design (PTC hold current)", "F2 PTC hold", 3.0,
      "Supplier-published (Bourns MF-R300)"),
@@ -332,9 +352,12 @@ def kicad_netlist(n: dict) -> str:
 def markdown(n: dict, board: dict | None = None) -> str:
     board = board or load_board()
     g = gpio_of(board)
-    L = ["# Rover 2A drive board rev 1: schematic (CP-R5, D-027)", "",
+    L = ["# Rover 2A drive board: schematic (CP-R5, D-027; rev 2 changes D-041)", "",
          "Generated by `product/rover/pcb/drive.py`; do not edit by hand. Concept, not built or tested. Pin map: "
          "`../drive_board.json` (CP-R4); layout and fab pack: `DRIVE_LAYOUT.md`.", "",
+         "**Rev 2 schematic (D-041, CP-V2a):** right knee on its own channel, knee pots read, heartbeat on the PCA9685, "
+         "no home switch. The layout and fab pack in `DRIVE_LAYOUT.md` and `fab_drive/` are still rev 1: superseded, do "
+         "not order; re-routed once the hardware hold (D-040) lifts.", "",
          "Built from the bare RP2040 (owner, 2026-11-16): a Pico brings out only 26 of the 30 GPIO this board uses. "
          "JLCPCB solders the SMT parts (the RP2040 and its flash, crystal and regulator, the PCA9685, INA219, "
          "TCA9548A and the small resistors and capacitors); the connectors, fuse holder, big capacitors and buttons are "
@@ -367,9 +390,15 @@ def markdown(n: dict, board: dict | None = None) -> str:
           "go to an MDD3A input cable (J6-J8) and have 10k pull-downs, so the MDD3A inputs sit low (braked) until the "
           "firmware runs. The MDD3A boards mount on the body (CP-R6); their motor leads go to their own screw terminals, "
           "so motor current does not cross this board, only their supply does.",
-          "- **Servos and lift:** U4 (PCA9685, 0x40) makes the 4 steering servo pulses (220 ohm series, J23-J26) and "
-          "drives the lift's MDD3A (J9, channel M1) on / off from LED4 / LED5; its outputs are low after reset. "
-          "MDD3A 4's channel M2 is tied low (spare).",
+          "- **Servos, knees and heartbeat:** U4 (PCA9685, 0x40) makes the 4 steering servo pulses (220 ohm series, "
+          "J23-J26), drives the knees' MDD3A (J9) on / off: left on M1 from LED4 / LED5, right on M2 from LED6 / LED7 "
+          "(10k pull-downs, so both stop at reset), and blinks the heartbeat LED on LED8. Its outputs are low after reset. "
+          "A stuck I2C bus also stops the heartbeat: the brain still sees the fault over the link.",
+          f"- **Knee pots (L16 -P):** each pot gets 3.3 V through 100 ohm (J29 left, J30 right); the wiper comes back "
+          f"through 10k into 100 nF at GPIO {g['adc'][0]} / {g['adc'][1]} (ADC2 / ADC3, 1 ms filter). The reading is a "
+          "fraction of the same 3.3 V, so the supply's tolerance cancels. The resistors limit the current if a pot wire "
+          "touches a motor wire in the actuator's shared lead. Calibration (CP-V4) records each pot's ends; a reading "
+          "outside them means a broken wire, and the firmware stops that knee (CP-V2c).",
           "- **Angle sensors:** U6 (TCA9548A) at 0x71: the PCA9685 answers the all-call address 0x70 until the "
           "firmware turns it off, so the mux's A0 is high. The three AS5600 (all 0x36) are on channels 0-2 "
           "(J19-J21), each with its own pull-ups.",
@@ -382,7 +411,7 @@ def markdown(n: dict, board: dict | None = None) -> str:
     for p, a, lab, part, r, rl, w2, ok in current_rows():
         L.append(f"| {p} | {a:g} | {lab} | {part} | {r:g} | {rl} | {w2:.2f} | {'yes' if ok else 'NO'} |")
     L += ["", "All six wheels held at the 3 A limit at once (18 A) is the worst case the fuse lets through; add the "
-          "lift and the servos stalled as well and F1 blows: that is its job.", "",
+          "knees and the servos stalled as well and F1 blows: that is its job.", "",
           "## I2C (bus 1)", "", "| Address | Device |", "|---|---|"]
     for a, d in sorted(i2c_map(board).items()):
         L.append(f"| 0x{a:02X} | {d} |")

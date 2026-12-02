@@ -143,14 +143,16 @@ def servo_cable(s):
 
 def knee_cable(side):
     amps = RULES["knee_stall_a"][0]
+    ch, j = (1, "J29") if side == "L" else (2, "J30")              # D-041: own driver channel, pot on the board
     return {"tag": f"KNEE-{side}", "device": f"{'left' if side == 'L' else 'right'} knee actuator (Actuonix "
             "L16-50-150-12-P)", "side": side, "plug": "KNEE", "device_end": "the actuator's own 5-wire lead",
             "colour_source": COLOUR_SRC["knee"], "driver": 4,
-            "cores": [core("M+", "20", "red", "MDD3A4.OUT1A", amps), core("M-", "20", "black", "MDD3A4.OUT1B", amps),
-                      core("POT -", "24", "orange", "capped"), core("POT wiper", "24", "purple", "capped"),
-                      core("POT +", "24", "yellow", "capped")],
-            "note": "Both knees are in parallel on MDD3A 4 M1. This board has no pot input: the 3 pot wires come through "
-                    "the plug and are capped and labelled on the tail, for the board revision (D-029)."}
+            "cores": [core("M+", "20", "red", f"MDD3A4.OUT{ch}A", amps), core("M-", "20", "black", f"MDD3A4.OUT{ch}B", amps),
+                      core("POT -", "24", "orange", f"{j}.GND"), core("POT wiper", "24", "purple", f"{j}.WIPER"),
+                      core("POT +", "24", "yellow", f"{j}.3V3", 0.01)],
+            "note": f"D-041: each knee has its own MDD3A 4 channel (this one M{ch}) and its pot is read on the drive "
+                    f"board's {j}. The pot wires share the actuator's lead with the motor wires: the board's series "
+                    "resistors limit the current if they touch."}
 
 
 def angle_cable(tag, mux, what, side, plug):
@@ -176,7 +178,8 @@ def cables():
     home = {"tag": "SW-HOME", "device": "knee home switch (closed = knees fully down)", "side": "L", "plug": "SW",
             "device_end": "2-way plug at the switch", "colour_source": COLOUR_SRC["other"],
             "cores": [core("SW", "24", "white", "J22.SW"), core("GND", "24", "black", "J22.GND")],
-            "note": "Reed switch on the left knee actuator, magnet on its rod (drawn in the CAD)."}
+            "note": "Reed switch on the left knee actuator, magnet on its rod (drawn in the CAD). D-041: removed with the "
+                    "switch in CP-V2b; J22 is no longer connected on the board."}
     out.append(home)
     d = angle_cable("ANG-DIFF", 0, "balance-bar", None, None)
     d["note"] = "On the deck: runs inside through the deck's cable window; unplugged at the sensor to lift the deck off."
@@ -189,9 +192,7 @@ def cables():
                           [core("VB+", gauge, "red", f"J{1 + k}.VB+", amps),
                            core("VB-", gauge, "black", f"J{1 + k}.VB-", amps)],
                           f"to MDD3A {k} VB+ / VB- screw terminals"))
-        pins = [("M1A", "orange"), ("M1B", "yellow"), ("GND", "black")]
-        if k < 4:
-            pins += [("M2A", "green"), ("M2B", "blue")]
+        pins = [("M1A", "orange"), ("M1B", "yellow"), ("GND", "black"), ("M2A", "green"), ("M2B", "blue")]   # D-041: M2 on all 4
         out.append(inside(f"SIG-MD{k}", f"motor driver {k} inputs",
                           [core(p, "26", col, f"J{5 + k}.{p}") for p, col in pins],
                           f"to MDD3A {k}'s input pins; the 5VO position stays empty; red tag on the M1A end"))
@@ -214,9 +215,8 @@ def cables():
     return out
 
 
-SPARE = {**{p: "no connection on the board" for p in D.NO_CONNECT if p.startswith("J")},
-         "J9.M2A": "tied to ground on the board (MDD3A 4 M2 spare)",
-         "J9.M2B": "tied to ground on the board (MDD3A 4 M2 spare)",
+SPARE = {**{p: "no connection on the board" for p in D.NO_CONNECT
+            if p.startswith("J") and p != "J22.SW"},          # J22.SW: SW-HOME still lands there until CP-V2b
          **{f"J16.{n}": "bench only: USB flashing and bench power" for n in ("VBUS", "D-", "D+", "GND")},
          **{f"J17.{n}": "bench only: SWD debug" for n in ("SWCLK", "GND", "SWDIO")}}
 
@@ -227,7 +227,7 @@ GAPS = [
     "kinds by hand on the bought parts (keying by circuit count is Design until then).",
     "Contacts crimped with the SN-28B pin crimper: Assumption; pull-test one of each size (PS-43650: 57.8 N at 20 AWG, 22.2 N at "
     "24 AWG) or buy Molex pre-crimped leads.",
-    "The harness mass (526 g in the sums) rests on assumed wire, plug and sleeve masses: weigh the made harness.",
+    "The harness mass (E6_WIRING.md's total) rests on assumed wire, plug and sleeve masses: weigh the made harness.",
 ]
 
 

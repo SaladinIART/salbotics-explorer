@@ -10,8 +10,8 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 |---|---|---|---|
 | wheel motors with encoders | 6 | 6 | 6 |
 | steering servos | 4 | 4 | 4 |
-| knee actuators (separate drive channels) | 2 | 2 | 2 in the link, 1 channel |
-| knee position sensors read | 0 | 0 | 0 |
+| knee actuators (separate drive channels) | 2 | 2 on 2 channel(s) | 2 in the link, 1 channel(s) |
+| knee position pots (in the actuators) / wired / read | 2 | 2 | 0 |
 | knee home switches | 1 | 1 | 1 |
 | angle sensors | 3 | 3 | 3 |
 | IMU | 0 | 0 | 1 |
@@ -22,13 +22,12 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 
 | Severity | What | Why it matters | Decide in |
 |---|---|---|---|
-| high | Both knee actuators share one driver channel (MDD3A4.OUT1A, MDD3A4.OUT1B). | The knees cannot move separately, and if one jams or runs slower the other keeps going, twisting the body between the rockers. The Slope and Kerb setups may want different knee positions per side. | CP-V3, CP-V6 |
-| high | The knee pots are capped: knee position is a time estimate (fault bit kKneeEstimated). | D-029 chose L16 actuators with pots, but nothing reads them. A time estimate drifts and cannot see a stall between the ends. The sims need a real knee angle to compare against. | CP-V6 (PCB rev 2 later) |
-| medium | One knee home switch, on the left knee only (CAD and harness). | The right knee is never homed on its own; with the shared channel it is assumed to be where the left is. | CP-V6 |
+| high | The schematic and harness give each knee its own channel (D-041), but the drive board firmware still drives both knees with one direction. | Until CP-V2c the firmware cannot move or stop one knee alone, so the fix is only on paper. | CP-V2c |
+| high | The knee pots are wired to GPIO 28 / 29 (D-041), but the firmware does not read them yet: knee position is still a time estimate (kKneeEstimated). | A time estimate drifts and cannot see a stall between the ends; CP-V2c adds the reading, the position loop and the broken-wire check. | CP-V2c |
+| medium | The knee home switch is still drawn in the CAD and listed in the harness, but D-041 took it off the board (J22 not connected). | A part that is drawn but not wired gets bought and fitted for nothing; the pots replace homing. | CP-V2b |
 | high | The IMU and the three laser sensors are in the firmware, the brain board and the parts list, but not drawn on the Explorer 6 CAD. | The Slope setup's tilt guard and tipped-over check need the IMU fixed level to the body; the lasers need a clear view forward. Their place, mounting and cables are not designed. | CP-V3 (safety), CAD later |
 | high | No hardware e-stop anywhere (CAD, harness, parts list). | D-040 adds one: switch rating against the 20 A fuse, its place on the body and its sense pin are open. | CP-V3 |
-| medium | The drive board uses all 30 RP2040 pins; the brain has one spare on J18 (GPIO 47). | Any new input (e-stop sense, knee pots, a second home switch) has no free pin on the drive board today. | CP-V3, CP-V6 |
-| low | The drive board's pin map and schematic still call the knee channel and switch 'lift'. | Two names for one thing cause wiring and reading mistakes at the bench. | CP-V8 (rename only) |
+| medium | The drive board uses all 30 RP2040 pins; the brain has one spare on J18 (GPIO 47). | A new input on the drive board needs a board change (an I2C expander or ADC); outputs can still use the PCA9685's free channels (9-15). The e-stop sense goes to the brain. | CP-V3, CP-V6 |
 | medium | The speed loop gains default to 0 (Config.kp_x1000, ki_x1000). | Untuned: the wheels run open loop until someone tunes them. CP-V4 writes the tuning procedure; CP-V11 tunes on the simulated motor first. | CP-V4, CP-V11 |
 | medium | Per-motor currents are model estimates; only the pack total is measured (PACK-I). | A stalled or dragging wheel is seen only through speed error and the pack total, not its own current. | CP-V5, CP-V6 |
 | info | Steering order differs between the link (FL, FR, RL, RR) and the PCB (J23-J26 = RL, FL, RR, FR). | Already handled: drive board main.cpp maps it (kServoChannel = [1, 3, 0, 2]), and a test checks it. Listed so nobody 'fixes' one side at the bench. | - |
@@ -66,17 +65,18 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 | SRV-FR | FR corner steering servo (MG996R) | servo pulse out (PCA9685) | drive | PCA9685 0x40 channel 3 (J26.SIG, cable SRV-FR) | +/-60 deg (D-028); centre 1500 us, about 11.1 us a deg | us | 50 Hz | Owner (range) / Assumption (scale) | no position feedback: a hobby servo is open loop to us |
 | SRV-RL | RL corner steering servo (MG996R) | servo pulse out (PCA9685) | drive | PCA9685 0x40 channel 0 (J23.SIG, cable SRV-RL) | +/-60 deg (D-028); centre 1500 us, about 11.1 us a deg | us | 50 Hz | Owner (range) / Assumption (scale) | no position feedback: a hobby servo is open loop to us |
 | SRV-RR | RR corner steering servo (MG996R) | servo pulse out (PCA9685) | drive | PCA9685 0x40 channel 2 (J25.SIG, cable SRV-RR) | +/-60 deg (D-028); centre 1500 us, about 11.1 us a deg | us | 50 Hz | Owner (range) / Assumption (scale) | no position feedback: a hobby servo is open loop to us |
-| KNEE-DIR | both knee actuators (Actuonix L16), one driver channel | on / off + direction out | drive | PCA9685 0x40 LED4 / LED5 -> J9.M1A / J9.M1B -> MDD3A 4 M1 | extend / stop / retract | - | 100 Hz (link) | Design (D-029) | KNEE-L and KNEE-R both on MDD3A4.OUT1A, MDD3A4.OUT1B |
-| KNEE-POT-L | left knee position pot (in the L16) | analog in (not wired) | none | POT -: capped, POT wiper: capped, POT +: capped | 0-100 % stroke | % | - | Supplier-published (L16 -P has a pot) | capped in the harness: the drive board has no analog input for it |
-| KNEE-POT-R | right knee position pot (in the L16) | analog in (not wired) | none | POT -: capped, POT wiper: capped, POT +: capped | 0-100 % stroke | % | - | Supplier-published (L16 -P has a pot) | capped in the harness: the drive board has no analog input for it |
-| KNEE-HOME | knee home reed switch (closed = knees fully down) | digital in (pull-up) | drive | GPIO 28 (J22.SW, cable SW-HOME, side L) | closed / open | - | 100 Hz (link) | Design (D-029) | one switch, left knee only |
+| KNEE-L-DIR | left knee actuator (Actuonix L16), its own driver channel | on / off + direction out | drive | PCA9685 0x40 LED4 / LED5 -> J9.M1A / J9.M1B -> MDD3A4.OUT1A / MDD3A4.OUT1B | extend / stop / retract | - | 100 Hz (link) | Design (D-041) | 10k pull-downs: stopped at reset |
+| KNEE-POT-L | left knee position pot (in the L16) | analog in (ADC) | drive | GPIO 28 (ADC2, J29.WIPER, cable KNEE-L) | 0-100 % stroke (ends set by calibration) | % | 100 Hz (link) | Supplier-published (L16 -P has a pot) / Design (D-041 wiring) | 10k + 100 nF filter (1 ms); out of its calibrated ends = broken wire, knee stops |
+| KNEE-R-DIR | right knee actuator (Actuonix L16), its own driver channel | on / off + direction out | drive | PCA9685 0x40 LED6 / LED7 -> J9.M2A / J9.M2B -> MDD3A4.OUT2A / MDD3A4.OUT2B | extend / stop / retract | - | 100 Hz (link) | Design (D-041) | 10k pull-downs: stopped at reset |
+| KNEE-POT-R | right knee position pot (in the L16) | analog in (ADC) | drive | GPIO 29 (ADC3, J30.WIPER, cable KNEE-R) | 0-100 % stroke (ends set by calibration) | % | 100 Hz (link) | Supplier-published (L16 -P has a pot) / Design (D-041 wiring) | 10k + 100 nF filter (1 ms); out of its calibrated ends = broken wire, knee stops |
+| KNEE-HOME | knee home reed switch (closed = knees fully down) | none (removed from the board, D-041) | none | J22.SW (cable SW-HOME, side L) | closed / open | - | - | Design (D-029; removed D-041) | the pots replace homing; CP-V2b takes it out of the CAD and harness |
 | ANG-0 | balance bar angle sensor (AS5600 module) | I2C in (behind the TCA9548A mux) | drive | mux 0x71 channel 0 -> AS5600 0x36 (J19, cable ANG-DIFF) | 0-4095 raw (12 bit) = 0-360 deg | raw / 0.01 deg | 100 Hz (link) | Supplier-published (AS5600) | zero set by calibration (Config.angle_zero_raw) |
 | ANG-1 | left bogie angle sensor (AS5600 module) | I2C in (behind the TCA9548A mux) | drive | mux 0x71 channel 1 -> AS5600 0x36 (J20, cable ANG-BOG-L) | 0-4095 raw (12 bit) = 0-360 deg | raw / 0.01 deg | 100 Hz (link) | Supplier-published (AS5600) | zero set by calibration (Config.angle_zero_raw) |
 | ANG-2 | right bogie angle sensor (AS5600 module) | I2C in (behind the TCA9548A mux) | drive | mux 0x71 channel 2 -> AS5600 0x36 (J21, cable ANG-BOG-R) | 0-4095 raw (12 bit) = 0-360 deg | raw / 0.01 deg | 100 Hz (link) | Supplier-published (AS5600) | zero set by calibration (Config.angle_zero_raw) |
 | PACK-V | motor pack voltage (INA219) | I2C in | drive | INA219 0x41, bus voltage | 9.0-12.6 V (3S2P) | mV | 100 Hz (link) | Design (CP-R3) |  |
 | PACK-I | motor pack current, all motors together (INA219) | I2C in | drive | INA219 0x41 across the 0.002 ohm shunt R1 | 0-20 A (fuse) | mA | 100 Hz (link) | Design (CP-R5) | the only measured motor current: per-motor currents are model estimates |
 | I2C1 | drive board I2C bus: PCA9685 0x40, INA219 0x41, mux 0x71 (AS5600s behind it) | I2C bus | drive | GPIO 26 SDA, GPIO 27 SCL | - | - | - | Design (CP-R5) | a stuck bus stops servos, knees, angles and pack readings together |
-| LED-HB | drive board heartbeat LED | digital out | drive | GPIO 29 (D3) | on / off | - | 1 Hz blink | Design |  |
+| LED-HB | drive board heartbeat LED | digital out | drive | PCA9685 0x40 LED8 (D3) | on / off | - | 1 Hz blink | Design (D-041: on the PCA9685) | a stuck I2C bus stops it too; the brain still sees faults over the link |
 | LINK-UART | link to the brain | UART | drive | GPIO 0 TX, GPIO 1 RX (J18, cable LINK) | 460800 baud, frames at 100 Hz | - | 100 Hz | Design (CP-R4) | timeout 100 ms -> wheels braked, knees stop |
 | LINK-UART-B | link to the drive board (brain end) | UART | brain | GPIO 41 TX, GPIO 42 RX (carrier J18) | 460800 baud | - | 100 Hz | Design (CP-R9) |  |
 | IMU | IMU, MPU6050 (GY-521): gyro for heading, accelerometer for tilt and tipped-over | I2C in | brain | I2C 0x68 on GPIO 39 / 40 (carrier J13) | +/-500 deg/s gyro; tilt from gravity | deg/s, deg | brain loop | Supplier-published (MPU6050) | level is learnt at start-up: start it on level ground |

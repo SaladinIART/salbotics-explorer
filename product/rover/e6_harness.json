@@ -516,22 +516,23 @@
      "signal": "POT -",
      "awg": "24",
      "colour": "orange",
-     "to": "capped"
+     "to": "J29.GND"
     },
     {
      "signal": "POT wiper",
      "awg": "24",
      "colour": "purple",
-     "to": "capped"
+     "to": "J29.WIPER"
     },
     {
      "signal": "POT +",
      "awg": "24",
      "colour": "yellow",
-     "to": "capped"
+     "to": "J29.3V3",
+     "peak_a": 0.01
     }
    ],
-   "note": "Both knees are in parallel on MDD3A 4 M1. This board has no pot input: the 3 pot wires come through the plug and are capped and labelled on the tail, for the board revision (D-029)."
+   "note": "D-041: each knee has its own MDD3A 4 channel (this one M1) and its pot is read on the drive board's J29. The pot wires share the actuator's lead with the motor wires: the board's series resistors limit the current if they touch."
   },
   {
    "tag": "KNEE-R",
@@ -546,36 +547,37 @@
      "signal": "M+",
      "awg": "20",
      "colour": "red",
-     "to": "MDD3A4.OUT1A",
+     "to": "MDD3A4.OUT2A",
      "peak_a": 1.0
     },
     {
      "signal": "M-",
      "awg": "20",
      "colour": "black",
-     "to": "MDD3A4.OUT1B",
+     "to": "MDD3A4.OUT2B",
      "peak_a": 1.0
     },
     {
      "signal": "POT -",
      "awg": "24",
      "colour": "orange",
-     "to": "capped"
+     "to": "J30.GND"
     },
     {
      "signal": "POT wiper",
      "awg": "24",
      "colour": "purple",
-     "to": "capped"
+     "to": "J30.WIPER"
     },
     {
      "signal": "POT +",
      "awg": "24",
      "colour": "yellow",
-     "to": "capped"
+     "to": "J30.3V3",
+     "peak_a": 0.01
     }
    ],
-   "note": "Both knees are in parallel on MDD3A 4 M1. This board has no pot input: the 3 pot wires come through the plug and are capped and labelled on the tail, for the board revision (D-029)."
+   "note": "D-041: each knee has its own MDD3A 4 channel (this one M2) and its pot is read on the drive board's J30. The pot wires share the actuator's lead with the motor wires: the board's series resistors limit the current if they touch."
   },
   {
    "tag": "ANG-BOG-L",
@@ -668,7 +670,7 @@
      "to": "J22.GND"
     }
    ],
-   "note": "Reed switch on the left knee actuator, magnet on its rod (drawn in the CAD)."
+   "note": "Reed switch on the left knee actuator, magnet on its rod (drawn in the CAD). D-041: removed with the switch in CP-V2b; J22 is no longer connected on the board."
   },
   {
    "tag": "ANG-DIFF",
@@ -945,6 +947,18 @@
      "awg": "26",
      "colour": "black",
      "to": "J9.GND"
+    },
+    {
+     "signal": "M2A",
+     "awg": "26",
+     "colour": "green",
+     "to": "J9.M2A"
+    },
+    {
+     "signal": "M2B",
+     "awg": "26",
+     "colour": "blue",
+     "to": "J9.M2B"
     }
    ],
    "colour_source": "Design: this harness's own colours",
@@ -1857,9 +1871,7 @@
   "J6.5VO": "no connection on the board",
   "J7.5VO": "no connection on the board",
   "J8.5VO": "no connection on the board",
-  "J9.5VO": "no connection on the board",
-  "J9.M2A": "tied to ground on the board (MDD3A 4 M2 spare)",
-  "J9.M2B": "tied to ground on the board (MDD3A 4 M2 spare)"
+  "J9.5VO": "no connection on the board"
  },
  "checks": {
   "unaccounted_board_pins": [],
@@ -1895,6 +1907,6 @@
   "Bend radii, cable against cable and the tails' exact paths are not checked (CP-H3 routes are straight between clips).",
   "Same-kind plugs (motors, servos) still fit each other: tags, and the wheel self-test finds a swap. Try every wrong pair of kinds by hand on the bought parts (keying by circuit count is Design until then).",
   "Contacts crimped with the SN-28B pin crimper: Assumption; pull-test one of each size (PS-43650: 57.8 N at 20 AWG, 22.2 N at 24 AWG) or buy Molex pre-crimped leads.",
-  "The harness mass (526 g in the sums) rests on assumed wire, plug and sleeve masses: weigh the made harness."
+  "The harness mass (E6_WIRING.md's total) rests on assumed wire, plug and sleeve masses: weigh the made harness."
  ]
 }

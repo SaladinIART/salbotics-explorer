@@ -113,7 +113,7 @@ Power: packs out.
 | S6.21 | Board cable PWR-MD3 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
 | S6.22 | Board cable SIG-MD3 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
 | S6.23 | Board cable PWR-MD4 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.24 | Board cable SIG-MD4 (3 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.24 | Board cable SIG-MD4 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
 | S6.25 | Board cable BAT (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
 | S6.26 | Board cable BEC-IN (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
 | S6.27 | Board cable BEC-OUT (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |

@@ -76,11 +76,14 @@ def place() -> dict:
         "J18": (64.0, -47.0, 0),
         # servos: PCA9685, 6 V in, headers at the front
         "U4": (55.0, 10.0, 0), "C23": (49.0, 14.0, 90), "J27": (66.0, -8.0, 0), "C3": (50.0, -10.0, 0),
-        # angle sensors: mux, plugs along the left edge; lift switch
+        # angle sensors: mux, plugs along the left edge; knee pots (D-041: J22 is the old home switch plug, unconnected)
         "U6": (45.0, 30.0, 0), "C25": (40.0, 30.0, 90), "R13": (51.0, 30.0, 90),
         "J22": (65.0, 30.0, 0), "R9": (64.0, 22.0, 0), "R10": (68.0, 22.0, 0), "C26": (72.0, 22.0, 0),
-        # lift MDD3A cable
+        "J29": (74.0, 30.0, 0), "J30": (53.5, 25.0, 0),
+        "R14": (64.0, 25.0, 0), "R15": (68.0, 25.0, 0), "C27": (72.0, 24.5, 0),
+        # knee MDD3A cable and its pull-downs (left M1, right M2)
         "J9": (37.0, -47.0, 0), "R32": (38.0, -39.0, 0), "R33": (41.5, -39.0, 0),
+        "R34": (45.0, -39.0, 0), "R35": (48.5, -39.0, 0),
     }
     for s in range(4):
         P[f"J{23 + s}"] = (66.0 + 4 * s, 8.0, 0)

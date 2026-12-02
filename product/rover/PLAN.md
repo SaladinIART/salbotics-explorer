@@ -3144,6 +3144,56 @@ to avoid. One CP per run.
   only spare; speed gains default 0; per-motor currents are estimates. (Low): 'lift' names on the knee channel.
   Checked and fine: the steering order remap (kServoChannel) already in main.cpp. 568 tests pass.
 
+### CP-V2a: Drive board rev 2 schematic, pin map and cable cores (D-041)
+- Goal: the drive board's schematic, pin map and cable list fix the knee mismatches on paper (no routing, no order).
+- Acceptance criteria:
+  - Right knee on MDD3A 4 M2 from PCA9685 LED6 / LED7 with 10k pull-downs; left knee stays on M1 (LED4 / LED5).
+  - Knee pots on GPIO 28 / 29 (ADC2 / ADC3): 3.3 V through 100 ohm, wiper through 10k into 100 nF; plugs J29 / J30.
+  - Heartbeat LED on PCA9685 LED8; the home switch plug J22 not connected; every 'lift' name on the board is 'knee'.
+  - Cable cores follow (knee motors on their own channels, pot wires to J29 / J30, MDD3A 4 signal cable 5 wires);
+    the I/O list, wiring, costs and bench sheet regenerated; ERC passes; all tests pass.
+  - The rev 1 layout and order files are marked superseded, do not order; the layout and fab tests are skipped with
+    that reason until the re-route (after the hardware hold lifts).
+- Recommended model: sonnet-5-5 high
+- Token estimate: 80k (approximate)
+- Status: done (2026-12-02)
+- Model used: opus-5-5 low
+- Result: `pcb/drive.py` (133 parts, 95 nets, ERC pass), `drive_board.json`, `DRIVE_BOARD.md`, `e6_harness.py`,
+  `e6_io_list.py`; new parts R14, R15, R34, R35, C27, J29, J30 (R9, R10, C26 reused for the left pot) placed clear of
+  the others but not routed. `fab_drive/SUPERSEDED.md` and a banner on `DRIVE_LAYOUT.md`; `drive.kicad_pcb` left as
+  routed rev 1. Inside-tray tail lengths recomputed for the pot wires (`e6_routes.json`, arm routes unchanged).
+  Harness 526 -> 536 g and parts list +RM 5.80 (pot wires run to the board instead of being capped). The I/O list
+  now flags what is left: firmware (CP-V2c), the switch still in the CAD (CP-V2b), IMU and lasers (CP-V2b), e-stop
+  (CP-V3). A strict expected-fail test waits for the firmware's knee pot pins (CP-V2c). 568 pass, 2 skipped, 1 xfail.
+
+### CP-V2b: Cable list and CAD: home switch out, IMU and laser mounts in (D-041)
+- Goal: the CAD and harness match the rev 2 board, and the IMU and lasers have a designed place.
+- Acceptance criteria:
+  - Knee home switch, magnet, its cable SW-HOME, wall plug, route and bench step removed; J22 removed from the board.
+  - IMU (GY-521) screwed flat to the tray near the body's middle, axes along the body's; its cable to the carrier.
+  - The 3 lasers (VL53L0X) on one printed bracket behind a window in the front wall: middle straight ahead, sides
+    angled out, each tilted up so its 25 deg cone meets the floor only past its range (angles from the CAD height).
+  - Mass report, parts list and harness regenerated; the I/O list shows IMU 1 / lasers 3 in the CAD; all tests pass.
+- Recommended model: opus-5-5 medium
+- Token estimate: 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-V2c: Knee firmware, stall check and I/O list close-out (D-041)
+- Goal: the drive board firmware drives each knee on its own channel to a measured position.
+- Acceptance criteria:
+  - Two knee channels (PCA9685 4-5, 6-7); knee pots read on GPIO 28 / 29 (`kKneePot`); position loop per knee to the
+    Drive frame's target; heartbeat on PCA9685 LED8; the home switch code gone.
+  - Stops: a pot reading outside its calibrated ends (broken wire) or a move longer than a full stroke (stall) stops
+    that knee and raises kKneeFault; kKneeEstimated stays clear.
+  - Wheel stall check: drive applied but under a set speed for 0.5 s stops that wheel and raises a fault.
+  - Host tests for each; the strict expected-fail pin test passes and its mark is removed; the I/O list's knee
+    mismatches are closed; all tests pass.
+- Recommended model: sonnet-5-5 high
+- Token estimate: 100k (approximate)
+- Status: todo
+- Model used: —
+
 ### CP-V3: Safety: hazards, safe states, e-stop design
 - Goal: the robot's hazards and how each is stopped are written down before any logic changes.
 - Acceptance criteria:
@@ -3298,6 +3348,9 @@ to avoid. One CP per run.
 |---|---|---|---|
 | CP-V1 | Record D-040 and this plan | haiku-5-5 | 25k |
 | CP-V2 | I/O list | sonnet-5-5 high | 80k |
+| CP-V2a | Drive board rev 2 schematic and cable cores (D-041) | sonnet-5-5 high | 80k |
+| CP-V2b | Home switch out, IMU and laser mounts in the CAD | opus-5-5 medium | 100k |
+| CP-V2c | Knee firmware, stall check, I/O list close-out | sonnet-5-5 high | 100k |
 | CP-V3 | Safety: hazards, safe states, e-stop | opus-5-5 medium | 70k |
 | CP-V4 | Calibration and tuning flowcharts | sonnet-5-5 high | 80k |
 | CP-V5 | Operation flowcharts as today | opus-5-5 medium | 100k |
@@ -3311,4 +3364,4 @@ to avoid. One CP per run.
 | CP-V13 | Explorer 6 in Gazebo from ROS 2 | sonnet-5-5 high | 120k |
 | CP-V14 | Gazebo surface worlds | sonnet-5-5 high | 80k |
 | CP-V15 | Close-out (D-040) | sonnet-5-5 medium | 50k |
-| | **Total** | | **about 1.3M** |
+| | **Total** | | **about 1.6M** |
