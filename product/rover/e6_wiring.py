@@ -66,7 +66,9 @@ def far_end(c):
     if t.startswith(("PWR-MD", "SIG-MD")):
         return f"motor driver {t[-1]}"
     return {"BAT": "motor pack, through its switch", "CTRL": "control pack, through its switch", "LINK": "brain J18",
-            "BEC-IN": "6 V supply input", "BEC-OUT": "6 V supply output", "ANG-DIFF": "balance-bar sensor"}[t]
+            "BEC-IN": "6 V supply input", "BEC-OUT": "6 V supply output", "ANG-DIFF": "balance-bar sensor",
+            "IMU": "IMU (GY-521) header", "LAS-F": "front laser header", "LAS-FL": "front-left laser header",
+            "LAS-FR": "front-right laser header"}[t]
 
 
 def totals(ps):
@@ -128,7 +130,8 @@ def bom_lines(ps):
     add("DC switch 20 A (motor pack) and mini rocker switch (control pack)", "harness", 1, 20.00, "local auto or hobby shop", "Malaysia",
         "CP-H4: check the DC rating; price not seen")
     add("6 V 5 A BEC (servo supply)", "harness", 1, 35.00, "local or online hobby listing", "Malaysia", "CP-H4; price not seen")
-    add("Reed switch and 4 x 2 mm magnet (knee home)", "harness", 1, 5.00, "local or online hobby listing", "Malaysia", "CP-H4; price not seen")
+    add("Laser sensor bracket, printed PETG", "harness", 1, 5.00, "own print", "Malaysia",
+        "CP-V2b: about 30 g of PETG solid (Calculated in the CAD); the knee home switch it replaces in this list is gone (D-041)")
     return L
 
 
@@ -207,7 +210,6 @@ def manual_table():
     for p, n in names:
         t = p + "L"
         rows.append(f"| {n} | {RT['cables'][t]['cut_mm']} mm | {H['plug_kinds'][p.split('-')[0]]['circuits']}-way |")
-    rows.append(f"| Knee home switch (left only) | {RT['cables']['SW-HOME']['cut_mm']} mm | 2-way |")
     return "\n".join(rows)
 
 

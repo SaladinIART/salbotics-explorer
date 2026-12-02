@@ -511,9 +511,49 @@
    "spares": 0,
    "unit_rm": 40.0,
    "total_rm": 40.0
+  },
+  {
+   "item": "M3 F-F standoff 5 mm, nylon (IMU)",
+   "qty": 2,
+   "where": "J30 (drawn)",
+   "spares": 2,
+   "unit_rm": 0.5,
+   "total_rm": 2.0
+  },
+  {
+   "item": "M3 x 6 screw, nylon (IMU: 2 under the floor, 2 on the board)",
+   "qty": 4,
+   "where": "J30",
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.2
+  },
+  {
+   "item": "M3 x 8 button head screw (laser bracket, through the front wall), A2",
+   "qty": 2,
+   "where": "J31",
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 0.8
+  },
+  {
+   "item": "M3 heat-set insert, 5.7 long (laser bracket)",
+   "qty": 2,
+   "where": "J31",
+   "spares": 2,
+   "unit_rm": 0.3,
+   "total_rm": 1.2
+  },
+  {
+   "item": "M2 x 6 self-tapping screw for plastics (laser boards on their seats)",
+   "qty": 6,
+   "where": "J31",
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.6
   }
  ],
- "total_rm": 711.98,
+ "total_rm": 718.78,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
  "pieces_drawn": 608,
  "a2_pieces": 18,

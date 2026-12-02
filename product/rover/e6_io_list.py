@@ -82,8 +82,8 @@ def cad_counts(parts: dict) -> dict:
         "knee_actuators": has(r"actuator_(L|Rt)"),
         "knee_home_switches": has(r"knee_home_sw_\w+"),
         "angle_sensor_caps": has(r"sensor_cap_\w+"),
-        "imu": [k for k in keys if re.search(r"imu|mpu", k, re.I)],
-        "laser_sensors": [k for k in keys if re.search(r"laser|tof|vl53", k, re.I)],
+        "imu": has(r"imu"),                                      # CP-V2b: the GY-521 on the floor
+        "laser_sensors": has(r"tof_(F|FL|FR)"),                   # CP-V2b: the 3 VL53L0X on the front-wall bracket
         "e_stop": [k for k in keys if re.search(r"e_?stop|estop", k, re.I)],
         "switches": has(r"switch_\w+"),
     }
@@ -271,8 +271,8 @@ def build() -> dict:
          int(bool(re.search(r"kKneeHome\s*=", main)))),
         ("angle sensors", len(cad["angle_sensor_caps"]), sum(t.startswith("ANG-") for t in cables),
          const(link_h, "kAngles")),
-        ("IMU", len(cad["imu"]), 0, 1),
-        ("laser distance sensors", len(cad["laser_sensors"]), 0, len(tof)),
+        ("IMU", len(cad["imu"]), int("IMU" in cables), 1),
+        ("laser distance sensors", len(cad["laser_sensors"]), sum(t.startswith("LAS-") for t in cables), len(tof)),
         ("hardware e-stop", len(cad["e_stop"]), 0, 0),
     ]
 
@@ -308,6 +308,11 @@ def build() -> dict:
         add("medium", "One knee home switch, on the left knee only (CAD and harness).",
             "The right knee is never homed on its own; with the shared channel it is assumed to be where the left is.",
             "CP-V6")
+    if not cad["knee_home_switches"] and re.search(r"kKneeHome\s*=", main):
+        add("high", "The drive board firmware still homes the knees on a switch that is no longer fitted (kKneeHome; "
+            "D-041 removed the switch, its cable and J22).",
+            "On a built robot the first knee move would run to the stroke timer and stop with kKneeFault; CP-V2c "
+            "replaces homing with the pots.", "CP-V2c")
     if not cad["imu"] or not cad["laser_sensors"]:
         add("high", "The IMU and the three laser sensors are in the firmware, the brain board and the parts list, but "
             "not drawn on the Explorer 6 CAD.",

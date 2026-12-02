@@ -44,7 +44,6 @@ The lengths already hold 10 % and one loop for every joint the cable crosses. Cu
 | Front steering servo | 620 mm | 3-way |
 | Knee actuator | 450 mm | 5-way |
 | Bogie angle sensor | 480 mm | 4-way |
-| Knee home switch (left only) | 530 mm | 2-way |
 
 <!-- end of cable table -->
 

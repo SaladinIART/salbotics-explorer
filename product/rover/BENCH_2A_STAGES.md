@@ -37,7 +37,7 @@ Power: 12 V, limit 3.5 A (5 A supply).
 | S2.5 | No-load current | through its MDD3A, full speed | clamp meter | 0.2 A (Supplier-published) | | under 0.4 A |  |
 | S2.6 | Firmware current limit | stalled on the torque arm by the board's own command, 2 s | clamp meter, torque arm | 3.0 A (Calculated) | | 2.4 to 3.5 A |  |
 | S2.7 | Torque at the limit | as S2.6: the 200 mm arm presses the kitchen scale | torque arm, kitchen scale | 0.72 kg on the scale (14.3 kg.cm) (Calculated) | | within 25 % |  |
-| S2.8 | Heat, 5 minutes on the slope load | a strap over the wheel, luggage scale reading 0.85 kg (its pull less the slack side), turning slowly; then the IR thermometer | luggage scale, IR thermometer, clamp meter | about 1.28 A (5.52 kg.cm) (Calculated) | | motor can under 60 C (Assumption) |  |
+| S2.8 | Heat, 5 minutes on the slope load | a strap over the wheel, luggage scale reading 0.85 kg (its pull less the slack side), turning slowly; then the IR thermometer | luggage scale, IR thermometer, clamp meter | about 1.29 A (5.54 kg.cm) (Calculated) | | motor can under 60 C (Assumption) |  |
 | S2.9 | Driver heat | the MDD3A chip at the end of S2.8 | IR thermometer | warm (Assumption) | | under 70 C |  |
 
 **Gate 2: all 9 rows passed. Date, by: ____________**
@@ -66,10 +66,9 @@ Power: 12 V, limit 1.5 A.
 | S4.2 | Full stroke, no load | stopwatch, 50 mm out | none | 6.25 s (8 mm/s) (Supplier-published) | | within 15 % | stroke time (`kstroke`) |
 | S4.3 | Stroke length | rule, eye to eye, in and out | none | 50 mm (118 to 168) (Supplier-published) | | 49 to 51 mm |  |
 | S4.4 | Current at the end stop | clamp meter, under 1 s | clamp meter | 1.0 A (Assumption) | | under 1.0 A |  |
-| S4.5 | Push | push down on the luggage-scale hook or a platform, 12 V | luggage scale | 200 N rated, 104.3 N needed at most (Supplier-published / Calculated) | | over the need x 1.3 |  |
-| S4.6 | Home switch | magnet to the reed switch: closed fully in, open a few mm out | multimeter | closed at home only (Design) | | both |  |
+| S4.5 | Push | push down on the luggage-scale hook or a platform, 12 V | luggage scale | 200 N rated, 104.6 N needed at most (Supplier-published / Calculated) | | over the need x 1.3 |  |
 
-**Gate 4: all 6 rows passed. Date, by: ____________**
+**Gate 4: all 5 rows passed. Date, by: ____________**
 
 ## Stage 5: Sensors
 
@@ -104,24 +103,27 @@ Power: packs out.
 | S6.12 | Cable KNEE-R (5 wires, KNEE plug) | every pin end to end, then each pin to every other pin and to the body; again on one wire while a helper turns the arm, knee, bogie and steering to both stops | multimeter | end to end under 1 ohm; everything else open (Design) | | no open, no short, in any pose |  |
 | S6.13 | Cable ANG-BOG-L (4 wires, ANG plug) | every pin end to end, then each pin to every other pin and to the body; again on one wire while a helper turns the arm, knee, bogie and steering to both stops | multimeter | end to end under 1 ohm; everything else open (Design) | | no open, no short, in any pose |  |
 | S6.14 | Cable ANG-BOG-R (4 wires, ANG plug) | every pin end to end, then each pin to every other pin and to the body; again on one wire while a helper turns the arm, knee, bogie and steering to both stops | multimeter | end to end under 1 ohm; everything else open (Design) | | no open, no short, in any pose |  |
-| S6.15 | Cable SW-HOME (2 wires, SW plug) | every pin end to end, then each pin to every other pin and to the body; again on one wire while a helper turns the arm, knee, bogie and steering to both stops | multimeter | end to end under 1 ohm; everything else open (Design) | | no open, no short, in any pose |  |
-| S6.16 | Board cable ANG-DIFF (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.17 | Board cable PWR-MD1 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.18 | Board cable SIG-MD1 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.19 | Board cable PWR-MD2 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.20 | Board cable SIG-MD2 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.21 | Board cable PWR-MD3 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.22 | Board cable SIG-MD3 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.23 | Board cable PWR-MD4 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.24 | Board cable SIG-MD4 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.25 | Board cable BAT (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.26 | Board cable BEC-IN (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.27 | Board cable BEC-OUT (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.28 | Board cable LINK (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.29 | Board cable CTRL (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.30 | Wrong plugs | try each kind of inline plug in every other kind's receptacle by hand, unpowered | none | no two kinds mate (keyed by circuit count) (Design) | | none latches |  |
+| S6.15 | Board cable ANG-DIFF (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.16 | Board cable PWR-MD1 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.17 | Board cable SIG-MD1 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.18 | Board cable PWR-MD2 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.19 | Board cable SIG-MD2 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.20 | Board cable PWR-MD3 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.21 | Board cable SIG-MD3 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.22 | Board cable PWR-MD4 (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.23 | Board cable SIG-MD4 (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.24 | Board cable BAT (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.25 | Board cable BEC-IN (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.26 | Board cable BEC-OUT (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.27 | Board cable LINK (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.28 | Board cable CTRL (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.29 | Board cable IMU (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.30 | Board cable LAS-FL (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.31 | Board cable LAS-FR (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.32 | Board cable LAS-F (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.33 | Wrong plugs | try each kind of inline plug in every other kind's receptacle by hand, unpowered | none | no two kinds mate (keyed by circuit count) (Design) | | none latches |  |
 
-**Gate 6: all 30 rows passed. Date, by: ____________**
+**Gate 6: all 33 rows passed. Date, by: ____________**
 
 ## Stage 7: First power-up of the robot
 
@@ -144,9 +146,9 @@ Power: 3S pack charged, the 20 A switch in reach.
 
 | Step | Check | How | Tools | Expected (label) | Measured | Pass when | Feeds |
 |---|---|---|---|---|---|---|---|
-| S8.1 | Mass | the finished robot hung from the luggage scale | luggage scale | 11.69 kg (Calculated (CAD)) | | within 10 % | robot mass |
+| S8.1 | Mass | the finished robot hung from the luggage scale | luggage scale | 11.72 kg (Calculated (CAD)) | | within 10 % | robot mass |
 | S8.2 | Wheel mass | one wheel with its hub | kitchen scale | 170 g (Supplier-published) | | within 20 % | wheel mass |
-| S8.3 | Damper rate | hang a known weight on the bogie's front wheel, film the drop: torque (N.m) over speed (rad/s) | kitchen scale, phone camera | 1.077 N.m.s/rad (useful 1.077 or more to 0.509) (Calculated) | | within a factor of 2 | damper rate |
+| S8.3 | Damper rate | hang a known weight on the bogie's front wheel, film the drop: torque (N.m) over speed (rad/s) | kitchen scale, phone camera | 1.08 N.m.s/rad (useful 1.08 or more to 0.51) (Calculated) | | within a factor of 2 | damper rate |
 | S8.4 | Pack voltage | at J1, charged | multimeter | 12.6 V (Supplier-published) | | 12.2 to 12.6 V |  |
 | S8.5 | Switch and fuse | switch off under power: motors dead, brain alive | none | brain stays on (Design) | | so |  |
 | S8.6 | Wheel loads | kitchen scale under each wheel in turn, the other five on the load blocks | kitchen scale, wheel-load blocks | 1.95 kg a wheel (Calculated) | | each within 20 % of the mean |  |

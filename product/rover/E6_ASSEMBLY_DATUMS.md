@@ -59,6 +59,8 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | J28 | FIX-ROD | rocker_tube, rocker_tsp, rocker_sw_a, rocker_sw_b ... | Box tube between two sandwich plates (D-035): the plates' laser holes set the tube; the M4 bolts clamp through crush spacers inside the tube | The tube arms' length and angle set the corner positions. |
 | J29 | FLOAT | plug_bracket, inline_plugs, tray | Printed bracket on two screws through round floor holes | Must only not touch; clear of the battery lift. |
 | J27 | FLOAT | bec, switch_motor, switch_control | BEC on 2 screws in oblong holes; switches snap into cut-outs 0.3 over | Must only not touch. |
+| J30 | FLOAT | imu, standoffs_imu, tray | GY-521 on 2 nylon standoffs, screwed from under the floor; its X arrow forward, board flat | Level is learnt at start-up and the axes are mapped in the firmware: it must only sit flat and square (a few degrees off is taken out on the bench). |
+| J31 | FLOAT | nose_bracket, tof_F, tof_FL, tof_FR ... | Printed bracket on 2 M3 screws through the front wall into heat-set inserts; each laser board on 2 M2 screws on its seat, the chip in the seat's pocket, centred on its window | The seats set each view's direction (3 deg up, sides 30 deg out); the windows leave a 2 deg margin round each view. |
 
 ## Dowel and slot sizes (Calculated)
 
@@ -94,9 +96,9 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 | Step | What | Tools |
 |---|---|---|
 | 1 | Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in | 25 mm ground bar, 2.8 drill, 3H7 reamer, 2 and 3 mm keys |
-| 2 | Floor: tray dowels, drive board, servo supply, plug brackets; wire the drive board and the plug tails now | Small hammer, 5.5 mm nut driver, PH2 |
+| 2 | Floor: tray dowels, drive board, servo supply, plug brackets, IMU; wire the drive board and the plug tails now | Small hammer, 5.5 mm nut driver, PH2 |
 | 3 | Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors) | 5.5 mm nut driver, PH2 |
-| 4 | Motor drivers on the walls, switches in the rear wall | 5.5 mm nut driver, PH1 |
+| 4 | Motor drivers on the walls, switches in the rear wall, laser bracket on the front wall | 5.5 mm nut driver, PH1 |
 | 5 | Deck, differential bracket, hatch posts | 2.5 mm key, 5.5 mm spanner |
 | 6 | Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig | 42H7 pivot seat (bored), 22H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner |
 | 7 | Balance bar and links, set level | 5.5 mm spanner, gauge block, 1.5 mm key |

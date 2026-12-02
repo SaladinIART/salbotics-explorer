@@ -122,9 +122,7 @@ def stages():
            0.0, 1.0),
         st("S4.5", "Push", "push down on the luggage-scale hook or a platform, 12 V", ["luggage scale"],
            f"{ACT['force_rated_n']:.0f} N rated, {ACT['force_max_n']} N needed at most", "Supplier-published / Calculated",
-           "over the need x 1.3", "N", round(ACT["force_max_n"] * 1.3, 1), 400.0),
-        st("S4.6", "Home switch", "magnet to the reed switch: closed fully in, open a few mm out", ["multimeter"], "closed at home only", "Design",
-           "both")]))
+           "over the need x 1.3", "N", round(ACT["force_max_n"] * 1.3, 1), 400.0)]))
     S.append((5, "Sensors", "USB power", [
         st("S5.1", "Three angle sensors", "`status` with each on its own plug (J19, J20, J21)", ["USB cable"], "all answer", "Design", "no fault"),
         st("S5.2", "Angle scale", "turn a magnet 90 deg on the angle gauge", ["angle gauge"], "90 deg", "Supplier-published", "88 to 92", "deg", 88.0,

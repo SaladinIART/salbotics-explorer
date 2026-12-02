@@ -165,8 +165,7 @@ JOINTS = [
      "holes": "servo-plate holes (oblong, below); servo ears 4.5 (Supplier)",
      "oblong": oblong(3.2, ["servo_case", "standoff_tilt", "ream_wander", "laser_pos"]),
      "tool": "Printed centring pin, 2.5 mm key, PH2 for the servo ears"},
-    {"id": "J14", "parts": ["actuator", "actuator_rod", "pin_knee_rear", "pin_knee_front", "spacer_knee_rear", "spacer_knee_front",
-                            "knee_home_sw", "knee_home_magnet"],
+    {"id": "J14", "parts": ["actuator", "actuator_rod", "pin_knee_rear", "pin_knee_front", "spacer_knee_rear", "spacer_knee_front"],
      "class": "PIN", "datum": "Stepped steel pins: 8 mm in 8H7 holes in the arms, 4 mm ends through the actuator eyes (4.25, Supplier-published); "
               "the front one has a flange and an M8 nut on the lever",
      "why": "The eyes have their own play; the geometry needs only the hole positions (laser).",
@@ -228,6 +227,18 @@ JOINTS = [
     {"id": "J27", "parts": ["bec", "switch_motor", "switch_control"], "class": "FLOAT",
      "datum": "BEC on 2 screws in oblong holes; switches snap into cut-outs 0.3 over", "why": "Must only not touch.",
      "oblong": oblong(3.4, ["pcb_hole", "laser_pos"]), "holes": "2 x M3; 2 cut-outs", "tool": "PH1"},
+    # CP-V2b (D-041)
+    {"id": "J30", "parts": ["imu", "standoffs_imu", "tray"], "class": "FLOAT",
+     "datum": "GY-521 on 2 nylon standoffs, screwed from under the floor; its X arrow forward, board flat",
+     "why": "Level is learnt at start-up and the axes are mapped in the firmware: it must only sit flat and square "
+            "(a few degrees off is taken out on the bench).",
+     "holes": "2 x M3 round in the floor", "tool": "PH1, 5.5 mm nut driver"},
+    {"id": "J31", "parts": ["nose_bracket", "tof_F", "tof_FL", "tof_FR", "tray"], "class": "FLOAT",
+     "datum": "Printed bracket on 2 M3 screws through the front wall into heat-set inserts; each laser board on 2 M2 "
+              "screws on its seat, the chip in the seat's pocket, centred on its window",
+     "why": "The seats set each view's direction (3 deg up, sides 30 deg out); the windows leave a 2 deg margin round "
+            "each view.",
+     "holes": "2 x M3 round in the front wall; 3 windows", "tool": "PH1, soldering iron (inserts)"},
 ]
 
 # ---------------------------------------------------------------- build order (each part's step; tools; notes)
@@ -235,13 +246,15 @@ STEPS = [
     (1, "Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in",
      ["tray", "wall_doubler", "rocker_block", "rocker_shaft", "spacer_shaft", "pivot_grommet"],
      "25 mm ground bar, 2.8 drill, 3H7 reamer, 2 and 3 mm keys"),
-    (2, "Floor: tray dowels, drive board, servo supply, plug brackets; wire the drive board and the plug tails now",
-     ["pin_tray", "standoffs_drive", "drive_board", "bec", "plug_bracket", "inline_plugs"], "Small hammer, 5.5 mm nut driver, PH2"),
+    (2, "Floor: tray dowels, drive board, servo supply, plug brackets, IMU; wire the drive board and the plug tails now",
+     ["pin_tray", "standoffs_drive", "drive_board", "bec", "plug_bracket", "inline_plugs", "standoffs_imu", "imu"],
+     "Small hammer, 5.5 mm nut driver, PH2"),
     (3, "Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors)",
      ["standoffs_shelf", "elec_shelf", "standoffs_brain", "brain"], "5.5 mm nut driver, PH2"),
-    (4, "Motor drivers on the walls, switches in the rear wall",
+    (4, "Motor drivers on the walls, switches in the rear wall, laser bracket on the front wall",
      ["standoffs_mdd3a_1", "standoffs_mdd3a_2", "standoffs_mdd3a_3", "standoffs_mdd3a_4",
-      "mdd3a_1", "mdd3a_2", "mdd3a_3", "mdd3a_4", "switch_motor", "switch_control"], "5.5 mm nut driver, PH1"),
+      "mdd3a_1", "mdd3a_2", "mdd3a_3", "mdd3a_4", "switch_motor", "switch_control", "nose_bracket", "tof_F", "tof_FL",
+      "tof_FR"], "5.5 mm nut driver, PH1"),
     (5, "Deck, differential bracket, hatch posts", ["deck", "diff_bracket", "hatch_posts"], "2.5 mm key, 5.5 mm spanner"),
     (6, "Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig",
      ["rocker", "rocker_ring", "rocker_doubler", "bearing_rocker_a", "bearing_rocker_b", "head_R", "head_doubler_R", "head_pad_R",
@@ -252,7 +265,7 @@ STEPS = [
      "5.5 mm spanner, gauge block, 1.5 mm key"),
     (8, "Front arms, knee actuators, bogie pivot bolt",
      ["front_arm", "front_doubler", "front_ring", "bearing_front_a", "bearing_front_b", "bogie_bolt", "pin_knee_front", "spacer_knee_front",
-      "pin_damper_top", "actuator", "actuator_rod", "bogie_nut", "knee_home_sw", "knee_home_magnet",
+      "pin_damper_top", "actuator", "actuator_rod", "bogie_nut",
       "front_arm_tube", "front_arm_tsp", "front_sw_a", "front_sw_b", "front_dbl_b"],
      "42H7 pivot seat (bored), circlip pliers, 10H7 and 8H7 reamers, 3 mm key, 7, 13 and 16 mm spanners"),
     (9, "Bogies, their heads (jig-reamed), dampers, bogie angle sensor",
@@ -279,7 +292,7 @@ STEPS = [
 # exactly and the parts on the bench with them, and the screw is checked against those): (joint, what, parts, why)
 _ST = {n: set(ps) for n, _, ps, _ in STEPS}
 SUB_REAR = _ST[6]
-SUB_FRONT = _ST[8] - {"actuator", "actuator_rod", "knee_home_sw", "knee_home_magnet"}
+SUB_FRONT = _ST[8] - {"actuator", "actuator_rod"}
 SUB_BOGIE = _ST[9] - {"damper", "damper_rod"}
 BENCH = [("J17", "differential bracket to deck", {"deck", "diff_bracket"},
           "bracket screwed to the deck before the deck goes on: the brain carrier is under these screws afterwards"),

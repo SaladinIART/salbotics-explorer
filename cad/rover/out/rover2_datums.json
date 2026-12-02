@@ -301,9 +301,7 @@
     "pin_knee_rear",
     "pin_knee_front",
     "spacer_knee_rear",
-    "spacer_knee_front",
-    "knee_home_sw",
-    "knee_home_magnet"
+    "spacer_knee_front"
    ],
    "class": "PIN",
    "datum": "Stepped steel pins: 8 mm in 8H7 holes in the arms, 4 mm ends through the actuator eyes (4.25, Supplier-published); the front one has a flange and an M8 nut on the lever",
@@ -601,6 +599,34 @@
    },
    "holes": "2 x M3; 2 cut-outs",
    "tool": "PH1"
+  },
+  {
+   "id": "J30",
+   "parts": [
+    "imu",
+    "standoffs_imu",
+    "tray"
+   ],
+   "class": "FLOAT",
+   "datum": "GY-521 on 2 nylon standoffs, screwed from under the floor; its X arrow forward, board flat",
+   "why": "Level is learnt at start-up and the axes are mapped in the firmware: it must only sit flat and square (a few degrees off is taken out on the bench).",
+   "holes": "2 x M3 round in the floor",
+   "tool": "PH1, 5.5 mm nut driver"
+  },
+  {
+   "id": "J31",
+   "parts": [
+    "nose_bracket",
+    "tof_F",
+    "tof_FL",
+    "tof_FR",
+    "tray"
+   ],
+   "class": "FLOAT",
+   "datum": "Printed bracket on 2 M3 screws through the front wall into heat-set inserts; each laser board on 2 M2 screws on its seat, the chip in the seat's pocket, centred on its window",
+   "why": "The seats set each view's direction (3 deg up, sides 30 deg out); the windows leave a 2 deg margin round each view.",
+   "holes": "2 x M3 round in the front wall; 3 windows",
+   "tool": "PH1, soldering iron (inserts)"
   }
  ],
  "steps": [
@@ -619,14 +645,16 @@
   },
   {
    "step": 2,
-   "what": "Floor: tray dowels, drive board, servo supply, plug brackets; wire the drive board and the plug tails now",
+   "what": "Floor: tray dowels, drive board, servo supply, plug brackets, IMU; wire the drive board and the plug tails now",
    "parts": [
     "pin_tray",
     "standoffs_drive",
     "drive_board",
     "bec",
     "plug_bracket",
-    "inline_plugs"
+    "inline_plugs",
+    "standoffs_imu",
+    "imu"
    ],
    "tools": "Small hammer, 5.5 mm nut driver, PH2"
   },
@@ -643,7 +671,7 @@
   },
   {
    "step": 4,
-   "what": "Motor drivers on the walls, switches in the rear wall",
+   "what": "Motor drivers on the walls, switches in the rear wall, laser bracket on the front wall",
    "parts": [
     "standoffs_mdd3a_1",
     "standoffs_mdd3a_2",
@@ -654,7 +682,11 @@
     "mdd3a_3",
     "mdd3a_4",
     "switch_motor",
-    "switch_control"
+    "switch_control",
+    "nose_bracket",
+    "tof_F",
+    "tof_FL",
+    "tof_FR"
    ],
    "tools": "5.5 mm nut driver, PH1"
   },
@@ -721,8 +753,6 @@
     "actuator",
     "actuator_rod",
     "bogie_nut",
-    "knee_home_sw",
-    "knee_home_magnet",
     "front_arm_tube",
     "front_arm_tsp",
     "front_sw_a",
@@ -880,7 +910,7 @@
   ]
  ],
  "coverage": {
-  "parts": 134,
+  "parts": 138,
   "no_joint": [],
   "no_step": []
  },

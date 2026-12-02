@@ -3176,8 +3176,17 @@ to avoid. One CP per run.
   - Mass report, parts list and harness regenerated; the I/O list shows IMU 1 / lasers 3 in the CAD; all tests pass.
 - Recommended model: opus-5-5 medium
 - Token estimate: 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-02)
+- Model used: opus-5-5 low
+- Result: switch, magnet, SW-HOME cable and its plug site, route, bench step S4.6 and J22 gone (drive board 132 parts,
+  ERC pass). IMU on 2 nylon standoffs on the floor at x 38, y 66 (beside the drive board, under the shelf's edge; the
+  body's middle is at x 5), X arrow forward. Lasers on a printed PETG bracket (about 30 g) screwed through the front
+  wall: optical centres 220 mm up, middle straight ahead, sides 30 deg out, all tilted up 3 deg (Calculated from the
+  height, view and range + 1 deg for build error); three windows (the AC said one: three keep the wall stronger). New
+  CAD check: the 25 deg views clear every part over 81 arm, knee, bogie and steering poses; at rest the floor is met at
+  1.33 m (range 1.2 m). Known limit: with the knees raised the body pitches nose down and the lasers meet the floor at
+  about 0.54 m (carried to CP-V7). Cables IMU and LAS-F / FL / FR to the brain's J13 / J15-17. CAD 11,105 -> 11,139 g.
+  The I/O list now shows IMU 1 / 1 / 1 and lasers 3 / 3 / 3 (CAD / harness / firmware).
 
 ### CP-V2c: Knee firmware, stall check and I/O list close-out (D-041)
 - Goal: the drive board firmware drives each knee on its own channel to a measured position.
@@ -3188,7 +3197,9 @@ to avoid. One CP per run.
     that knee and raises kKneeFault; kKneeEstimated stays clear.
   - Wheel stall check: drive applied but under a set speed for 0.5 s stops that wheel and raises a fault.
   - Host tests for each; the strict expected-fail pin test passes and its mark is removed; the I/O list's knee
-    mismatches are closed; all tests pass.
+    mismatches are closed (including "firmware still homes on a switch that is gone"); all tests pass.
+  - The knee text follows the firmware: DRIVE_BOARD.md section 6, the manual's chapter 2 knee paragraph and fault
+    table, bench step S7.5 (no homing).
 - Recommended model: sonnet-5-5 high
 - Token estimate: 100k (approximate)
 - Status: todo
@@ -3253,6 +3264,8 @@ to avoid. One CP per run.
   - Flowcharts for selecting a setup, changing setups while moving, each guard (slows, warns, stops) and the kerb
     approach; the known limit (kerb refused when already tilted over 13.7 deg) included.
   - The selector designed as one input so an automatic detector can feed it later.
+  - Lasers with the knees raised meet the floor at about 0.54 m (CP-V2b, `rover2_checks.json` sensors): the
+    obstacle rule takes the floor distance for the knee position, so the floor is not read as an obstacle.
 - Recommended model: opus-5-5 medium
 - Token estimate: 80k (approximate)
 - Status: todo

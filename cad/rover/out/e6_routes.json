@@ -27,8 +27,7 @@
     "MOT": 5.4,
     "SRV": 4.1,
     "KNEE": 5.0,
-    "ANG": 4.3,
-    "SW": 3.2
+    "ANG": 4.3
    },
    "source": "Calculated in e6_harness.json from assumed wire sizes (Assumption)"
   },
@@ -478,143 +477,6 @@
      -137.3,
      150.0,
      184.3
-    ]
-   }
-  ],
-  "SW-HOME": [
-   {
-    "clip": "P",
-    "group": "B",
-    "xyz": [
-     -55.0,
-     68.2,
-     223.2
-    ]
-   },
-   {
-    "clip": "I1",
-    "group": "B",
-    "xyz": [
-     -34.0,
-     62.0,
-     209.1
-    ]
-   },
-   {
-    "clip": "I2",
-    "group": "B",
-    "xyz": [
-     -9.0,
-     62.0,
-     195.0
-    ]
-   },
-   {
-    "clip": "I3",
-    "group": "B",
-    "xyz": [
-     0.0,
-     75.0,
-     195.0
-    ]
-   },
-   {
-    "clip": "X",
-    "group": "B",
-    "xyz": [
-     -1.6,
-     146.4,
-     200.3
-    ]
-   },
-   {
-    "clip": "h0",
-    "group": "R",
-    "xyz": [
-     -3.8,
-     148.2,
-     207.4
-    ]
-   },
-   {
-    "clip": "h1",
-    "group": "R",
-    "xyz": [
-     -32.8,
-     147.8,
-     217.9
-    ]
-   },
-   {
-    "clip": "h2",
-    "group": "R",
-    "xyz": [
-     -74.8,
-     146.6,
-     196.3
-    ]
-   },
-   {
-    "clip": "r1",
-    "group": "R",
-    "xyz": [
-     -87.0,
-     134.6,
-     206.1
-    ]
-   },
-   {
-    "clip": "r2",
-    "group": "R",
-    "xyz": [
-     -104.0,
-     134.6,
-     200.4
-    ]
-   },
-   {
-    "clip": "r3",
-    "group": "R",
-    "xyz": [
-     -138.0,
-     134.6,
-     169.2
-    ]
-   },
-   {
-    "clip": "rk",
-    "group": "R",
-    "xyz": [
-     -150.0,
-     139.0,
-     160.0
-    ]
-   },
-   {
-    "clip": "a1",
-    "group": "A",
-    "xyz": [
-     -156.7,
-     150.0,
-     173.8
-    ]
-   },
-   {
-    "clip": "a2",
-    "group": "A",
-    "xyz": [
-     -113.0,
-     150.0,
-     196.0
-    ]
-   },
-   {
-    "clip": "e",
-    "group": "A",
-    "xyz": [
-     -82.1,
-     150.0,
-     214.8
     ]
    }
   ],
@@ -1531,20 +1393,20 @@
     18.6,
     18.6
    ],
-   "min_gap_mm": 9.87,
+   "min_gap_mm": 10.08,
    "where": {
-    "part": "knee_home_sw",
-    "group": "A",
+    "part": "motor_M",
+    "group": "G",
     "pose": [
      20.0,
-     23.6,
-     -55.0,
+     -21.8,
+     38.0,
      -60.0
     ],
     "at": [
-     -59.0,
-     144.9,
-     217.2
+     -57.0,
+     146.6,
+     216.8
     ]
    },
    "own_min_mm": 0.9,
@@ -2138,20 +2000,20 @@
     32.5,
     32.5
    ],
-   "min_gap_mm": 8.29,
+   "min_gap_mm": 8.91,
    "where": {
-    "part": "knee_home_sw",
-    "group": "A",
+    "part": "motor_M",
+    "group": "G",
     "pose": [
      20.0,
-     23.6,
-     -55.0,
+     -21.8,
+     38.0,
      -60.0
     ],
     "at": [
-     -55.4,
-     146.8,
-     219.2
+     -43.7,
+     147.3,
+     220.7
     ]
    },
    "own_min_mm": 12.83,
@@ -2182,20 +2044,20 @@
     18.1,
     18.1
    ],
-   "min_gap_mm": 7.95,
+   "min_gap_mm": 14.35,
    "where": {
-    "part": "knee_home_sw",
+    "part": "actuator",
     "group": "A",
     "pose": [
-     20.0,
+     0.0,
      23.6,
      -55.0,
      -60.0
     ],
     "at": [
-     -64.7,
-     143.2,
-     220.3
+     -73.3,
+     139.7,
+     197.2
     ]
    },
    "own_min_mm": 1.55,
@@ -2688,20 +2550,20 @@
     39.9,
     39.9
    ],
-   "min_gap_mm": 5.48,
+   "min_gap_mm": 9.06,
    "where": {
-    "part": "knee_home_sw",
-    "group": "A",
+    "part": "front_doubler",
+    "group": "F",
     "pose": [
-     20.0,
-     23.6,
+     0.0,
+     0.0,
      -55.0,
      -60.0
     ],
     "at": [
-     -54.2,
-     146.9,
-     221.6
+     -34.8,
+     147.8,
+     214.7
     ]
    },
    "own_min_mm": null,
@@ -2719,20 +2581,20 @@
     18.6,
     18.6
    ],
-   "min_gap_mm": 5.06,
+   "min_gap_mm": 10.41,
    "where": {
-    "part": "knee_home_sw",
+    "part": "actuator",
     "group": "A",
     "pose": [
-     20.0,
+     0.0,
      23.6,
      -55.0,
      -60.0
     ],
     "at": [
-     -68.4,
-     143.2,
-     223.0
+     -79.3,
+     138.0,
+     200.6
     ]
    },
    "own_min_mm": 1.1,
@@ -2968,567 +2830,6 @@
      -132.6,
      150.0,
      232.2
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "P-I1",
-   "groups": [
-    "B",
-    "B"
-   ],
-   "len_mm": [
-    26.1,
-    26.1
-   ],
-   "min_gap_mm": null,
-   "where": null,
-   "own_min_mm": 15.04,
-   "own_where": {
-    "part": "rocker_block_L",
-    "pose": [
-     -20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -34.0,
-     62.0,
-     209.1
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "I1-I2",
-   "groups": [
-    "B",
-    "B"
-   ],
-   "len_mm": [
-    28.7,
-    28.7
-   ],
-   "min_gap_mm": null,
-   "where": null,
-   "own_min_mm": 16.85,
-   "own_where": {
-    "part": "brain",
-    "pose": [
-     -20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -19.0,
-     62.0,
-     200.6
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "I2-I3",
-   "groups": [
-    "B",
-    "B"
-   ],
-   "len_mm": [
-    15.8,
-    15.8
-   ],
-   "min_gap_mm": null,
-   "where": null,
-   "own_min_mm": 5.26,
-   "own_where": {
-    "part": "pivot_grommet_L",
-    "pose": [
-     -20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -3.0,
-     70.7,
-     195.0
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "I3-X",
-   "groups": [
-    "B",
-    "B"
-   ],
-   "len_mm": [
-    71.6,
-    71.6
-   ],
-   "min_gap_mm": 5.87,
-   "where": {
-    "part": "bearing_front_b",
-    "group": "F",
-    "pose": [
-     20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -1.5,
-     140.4,
-     199.8
-    ]
-   },
-   "own_min_mm": 2.13,
-   "own_where": {
-    "part": "pivot_grommet_L",
-    "pose": [
-     -20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -1.5,
-     143.4,
-     200.0
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "X-h0",
-   "groups": [
-    "B",
-    "R"
-   ],
-   "len_mm": [
-    7.7,
-    8.3
-   ],
-   "min_gap_mm": 6.26,
-   "where": {
-    "part": "bearing_front_b",
-    "group": "F",
-    "pose": [
-     0.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -3.1,
-     147.6,
-     205.0
-    ]
-   },
-   "own_min_mm": 1.09,
-   "own_where": {
-    "part": "pivot_grommet_L",
-    "pose": [
-     0.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -2.3,
-     147.0,
-     202.7
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "h0-h1",
-   "groups": [
-    "R",
-    "R"
-   ],
-   "len_mm": [
-    30.8,
-    30.8
-   ],
-   "min_gap_mm": 4.36,
-   "where": {
-    "part": "fast_body_J02",
-    "group": "B",
-    "pose": [
-     -20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -10.6,
-     148.2,
-     205.4
-    ]
-   },
-   "own_min_mm": 2.13,
-   "own_where": {
-    "part": "pivot_grommet_L",
-    "pose": [
-     0.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -3.8,
-     148.2,
-     207.4
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "h1-h2",
-   "groups": [
-    "R",
-    "R"
-   ],
-   "len_mm": [
-    47.3,
-    47.3
-   ],
-   "min_gap_mm": 4.3,
-   "where": {
-    "part": "knee_home_sw",
-    "group": "A",
-    "pose": [
-     20.0,
-     23.6,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -55.2,
-     147.0,
-     223.7
-    ]
-   },
-   "own_min_mm": null,
-   "own_where": null,
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "h2-r1",
-   "groups": [
-    "R",
-    "R"
-   ],
-   "len_mm": [
-    19.7,
-    19.7
-   ],
-   "min_gap_mm": 5.36,
-   "where": {
-    "part": "knee_home_sw",
-    "group": "A",
-    "pose": [
-     20.0,
-     23.6,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -71.0,
-     144.9,
-     223.7
-    ]
-   },
-   "own_min_mm": 2.0,
-   "own_where": {
-    "part": "rocker_tube",
-    "pose": [
-     -20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -85.5,
-     134.6,
-     175.7
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "r1-r2",
-   "groups": [
-    "R",
-    "R"
-   ],
-   "len_mm": [
-    17.9,
-    17.9
-   ],
-   "min_gap_mm": 9.11,
-   "where": {
-    "part": "actuator",
-    "group": "A",
-    "pose": [
-     -20.0,
-     23.6,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -99.6,
-     134.6,
-     164.5
-    ]
-   },
-   "own_min_mm": 2.0,
-   "own_where": {
-    "part": "rocker_tube",
-    "pose": [
-     -20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -85.5,
-     134.6,
-     175.7
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "r2-r3",
-   "groups": [
-    "R",
-    "R"
-   ],
-   "len_mm": [
-    46.1,
-    46.1
-   ],
-   "min_gap_mm": 4.84,
-   "where": {
-    "part": "actuator",
-    "group": "A",
-    "pose": [
-     0.0,
-     23.6,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -112.5,
-     134.6,
-     192.6
-    ]
-   },
-   "own_min_mm": 2.0,
-   "own_where": {
-    "part": "rocker_tube",
-    "pose": [
-     -20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -99.6,
-     134.6,
-     164.5
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "r3-rk",
-   "groups": [
-    "R",
-    "R"
-   ],
-   "len_mm": [
-    15.7,
-    15.7
-   ],
-   "min_gap_mm": 13.73,
-   "where": {
-    "part": "actuator",
-    "group": "A",
-    "pose": [
-     0.0,
-     23.6,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -138.0,
-     134.6,
-     169.2
-    ]
-   },
-   "own_min_mm": 2.0,
-   "own_where": {
-    "part": "rocker_tube",
-    "pose": [
-     -20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -120.9,
-     134.6,
-     123.6
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "rk-a1",
-   "groups": [
-    "R",
-    "A"
-   ],
-   "len_mm": [
-    18.4,
-    19.0
-   ],
-   "min_gap_mm": 11.74,
-   "where": {
-    "part": "spacer_knee_rear",
-    "group": "R",
-    "pose": [
-     0.0,
-     23.6,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -157.7,
-     150.0,
-     172.6
-    ]
-   },
-   "own_min_mm": 2.4,
-   "own_where": {
-    "part": "actuator",
-    "pose": [
-     20.0,
-     0.0,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -154.5,
-     150.0,
-     228.7
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "a1-a2",
-   "groups": [
-    "A",
-    "A"
-   ],
-   "len_mm": [
-    49.0,
-    49.0
-   ],
-   "min_gap_mm": 11.74,
-   "where": {
-    "part": "spacer_knee_rear",
-    "group": "R",
-    "pose": [
-     20.0,
-     -21.8,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -154.4,
-     150.0,
-     228.8
-    ]
-   },
-   "own_min_mm": 1.4,
-   "own_where": {
-    "part": "actuator",
-    "pose": [
-     0.0,
-     23.6,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -112.0,
-     150.0,
-     190.4
-    ]
-   },
-   "ok": true
-  },
-  {
-   "cable": "SW-HOME",
-   "span": "a2-e",
-   "groups": [
-    "A",
-    "A"
-   ],
-   "len_mm": [
-    36.2,
-    36.2
-   ],
-   "min_gap_mm": 17.29,
-   "where": {
-    "part": "fast_rocker_J16",
-    "group": "R",
-    "pose": [
-     -20.0,
-     23.6,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -92.0,
-     150.0,
-     164.3
-    ]
-   },
-   "own_min_mm": 1.4,
-   "own_where": {
-    "part": "actuator",
-    "pose": [
-     0.0,
-     23.6,
-     -55.0,
-     -60.0
-    ],
-    "at": [
-     -112.0,
-     150.0,
-     190.4
     ]
    },
    "ok": true
@@ -5917,22 +5218,6 @@
    "cut_mm": 450,
    "min_gap_mm": 3.46
   },
-  "SW-HOME": {
-   "stretched_mm": 432.2,
-   "shortest_pose_mm": 431.1,
-   "joints": [
-    "pivot",
-    "actuator"
-   ],
-   "loop_mm": 50.0,
-   "loop_take_up_mm": {
-    "X-h0": 0.5,
-    "rk-a1": 0.6
-   },
-   "loops_cover_take_up": true,
-   "cut_mm": 530,
-   "min_gap_mm": 4.3
-  },
   "MOT-FL": {
    "stretched_mm": 624.7,
    "shortest_pose_mm": 572.6,
@@ -6133,7 +5418,11 @@
   "BEC-IN": 210,
   "BEC-OUT": 110,
   "LINK": 140,
-  "CTRL": 350
+  "CTRL": 350,
+  "IMU": 240,
+  "LAS-FL": 100,
+  "LAS-FR": 100,
+  "LAS-F": 110
  },
  "tails_cut_mm": {
   "MOT-RL": {
@@ -6185,9 +5474,6 @@
   },
   "ANG-BOG-R": {
    "J21": 480
-  },
-  "SW-HOME": {
-   "J22": 430
   }
  },
  "min_gap_mm": 3.18,

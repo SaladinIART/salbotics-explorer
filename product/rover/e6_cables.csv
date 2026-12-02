@@ -131,10 +131,6 @@ ANG-BOG-R,tail,1,GND,24,black,480,inline receptacle pin 1,J21.GND
 ANG-BOG-R,tail,2,3V3,24,red,480,inline receptacle pin 2,J21.3V3
 ANG-BOG-R,tail,3,SDA,24,green,480,inline receptacle pin 3,J21.SDA
 ANG-BOG-R,tail,4,SCL,24,yellow,480,inline receptacle pin 4,J21.SCL
-SW-HOME,arm cable,1,SW,24,white,530,2-way plug at the switch,inline plug pin 1
-SW-HOME,arm cable,2,GND,24,black,530,2-way plug at the switch,inline plug pin 2
-SW-HOME,tail,1,SW,24,white,430,inline receptacle pin 1,J22.SW
-SW-HOME,tail,2,GND,24,black,430,inline receptacle pin 2,J22.GND
 ANG-DIFF,board cable,1,GND,26,black,240,balance-bar sensor,J19.GND
 ANG-DIFF,board cable,2,3V3,26,red,240,balance-bar sensor,J19.3V3
 ANG-DIFF,board cable,3,SDA,26,green,240,balance-bar sensor,J19.SDA
@@ -179,3 +175,22 @@ LINK,board cable,3,"brain TX (GPIO 41, brain pin 9)",26,green,140,brain J18,J18.
 LINK,board cable,4,"brain RX (GPIO 42, brain pin 10)",26,white,140,brain J18,J18.B_RX
 CTRL,board cable,1,VIN,20,red,350,"control pack, through its switch",brain.J20.VIN
 CTRL,board cable,2,GND,20,black,350,"control pack, through its switch",brain.J20.GND
+IMU,board cable,1,GND,26,black,240,IMU (GY-521) header,brain.J13.GND
+IMU,board cable,2,3V3,26,red,240,IMU (GY-521) header,brain.J13.3V3
+IMU,board cable,3,SDA,26,green,240,IMU (GY-521) header,brain.J13.SDA
+IMU,board cable,4,SCL,26,yellow,240,IMU (GY-521) header,brain.J13.SCL
+LAS-FL,board cable,1,GND,26,black,100,front-left laser header,brain.J15.GND
+LAS-FL,board cable,2,3V3,26,red,100,front-left laser header,brain.J15.3V3
+LAS-FL,board cable,3,SDA,26,green,100,front-left laser header,brain.J15.SDA
+LAS-FL,board cable,4,SCL,26,yellow,100,front-left laser header,brain.J15.SCL
+LAS-FL,board cable,5,XSHUT,26,white,100,front-left laser header,brain.J15.XSHUT
+LAS-FR,board cable,1,GND,26,black,100,front-right laser header,brain.J16.GND
+LAS-FR,board cable,2,3V3,26,red,100,front-right laser header,brain.J16.3V3
+LAS-FR,board cable,3,SDA,26,green,100,front-right laser header,brain.J16.SDA
+LAS-FR,board cable,4,SCL,26,yellow,100,front-right laser header,brain.J16.SCL
+LAS-FR,board cable,5,XSHUT,26,white,100,front-right laser header,brain.J16.XSHUT
+LAS-F,board cable,1,GND,26,black,110,front laser header,brain.J17.GND
+LAS-F,board cable,2,3V3,26,red,110,front laser header,brain.J17.3V3
+LAS-F,board cable,3,SDA,26,green,110,front laser header,brain.J17.SDA
+LAS-F,board cable,4,SCL,26,yellow,110,front laser header,brain.J17.SCL
+LAS-F,board cable,5,XSHUT,26,white,110,front laser header,brain.J17.XSHUT

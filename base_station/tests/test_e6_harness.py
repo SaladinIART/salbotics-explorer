@@ -31,8 +31,19 @@ def test_every_board_pin_is_used_once_or_spare():
 def test_the_devices_are_all_there():
     tags = set(BY_TAG)
     assert {f"MOT-{w}" for w in H.SHORT} <= tags and {f"SRV-{s}" for s in H.SERVOS} <= tags
-    assert {"KNEE-L", "KNEE-R", "SW-HOME", "ANG-DIFF", "ANG-BOG-L", "ANG-BOG-R", "BAT", "BEC-IN", "BEC-OUT",
-            "LINK", "CTRL"} <= tags
+    assert {"KNEE-L", "KNEE-R", "ANG-DIFF", "ANG-BOG-L", "ANG-BOG-R", "BAT", "BEC-IN", "BEC-OUT",
+            "LINK", "CTRL", "IMU", "LAS-F", "LAS-FL", "LAS-FR"} <= tags
+    assert "SW-HOME" not in tags and not any(p.startswith("J22.") for c in H.cables() for w in c["cores"] for p in [w["to"]])
+
+
+def test_imu_and_lasers_go_to_the_brain_carriers_plugs():
+    # CP-V2b (D-041): pins as product/rover/pcb/carrier.py's J13 (IMU) and J15 / J16 / J17 (lasers)
+    want = {"IMU": "J13", "LAS-FL": "J15", "LAS-FR": "J16", "LAS-F": "J17"}
+    for tag, j in want.items():
+        c = BY_TAG[tag]
+        assert c["plug"] is None and all(w["to"].startswith(f"brain.{j}.") for w in c["cores"]), tag
+        assert [w["signal"] for w in c["cores"]][:4] == ["GND", "3V3", "SDA", "SCL"]
+    assert all(BY_TAG[t]["cores"][-1]["signal"] == "XSHUT" for t in ("LAS-F", "LAS-FL", "LAS-FR"))
 
 
 def test_motor_cables_follow_the_schematic():
@@ -69,7 +80,7 @@ def test_wires_and_plugs_are_within_their_ratings():
     k = J["checks"]
     assert k["plug_peak_within_rating"] and k["plug_wires_fit_contacts"] and k["bundle_passes_bore"]
     assert max(k["bundle_mm"].values()) <= J["rules"]["bore_mm"]["value"]
-    assert J["rules"]["motor_slope_a"]["value"] == 1.28                # CP-H4: 11.69 kg with the harness
+    assert J["rules"]["motor_slope_a"]["value"] == 1.29                # CP-V2b: 11.72 kg (IMU, lasers, bracket)
 
 
 def test_plug_pin_maps_and_labels():
@@ -78,7 +89,7 @@ def test_plug_pin_maps_and_labels():
             cores = BY_TAG[p["tag"]]["cores"]
             assert p["pins"] == len(cores) and [m["signal"] for m in p["pin_map"]] == [w["signal"] for w in cores]
             assert BY_TAG[p["tag"]]["side"] == side
-    assert J["checks"]["plug_count"] == {"L": 8, "R": 7}
+    assert J["checks"]["plug_count"] == {"L": 7, "R": 7}            # CP-V2b: the home switch plug is gone
     assert {p["tag"] for ps in J["plugs"].values() for p in ps} == {c["tag"] for c in J["cables"] if c["plug"]}
     for r in J["rules"].values():
         assert r["source"].split(":")[0] in ("Calculated", "Supplier-published", "Assumption", "Design", "Owner") or \
@@ -90,8 +101,8 @@ def test_plug_pin_maps_and_labels():
 
 def test_each_kind_has_its_own_plug():
     kinds = J["plug_kinds"]
-    assert len({(k["circuits"], k["rows"]) for k in kinds.values()}) == len(kinds) == 5
-    assert len({k["plug"] for k in kinds.values()}) == len({k["receptacle"] for k in kinds.values()}) == 5
+    assert len({(k["circuits"], k["rows"]) for k in kinds.values()}) == len(kinds) == 4
+    assert len({k["plug"] for k in kinds.values()}) == len({k["receptacle"] for k in kinds.values()}) == 4
     text = json.dumps(J)
     assert "GX12" not in text and "front_wall" not in text and "no knee home switch drawn" not in text
 
@@ -116,4 +127,6 @@ def test_the_cad_draws_them_clear():
     assert not chk["electronics"]["clashes"] and not chk["electronics"]["lift_path_hits"]
     assert g["lift_path_to_plugs"] >= 3.0 and g["inline_plugs_L_to_tray"] >= 3.0 and g["inline_plugs_L_to_deck"] >= 3.0
     assert g["inline_plugs_L_to_drive_board"] >= 10.0 and g["inline_plugs_L_to_rocker_block_L"] >= 10.0
-    assert {"knee_home_sw", "knee_home_magnet"} <= set(chk["mass"]["by_part_g"])   # the home switch is drawn
+    parts = set(chk["mass"]["by_part_g"])
+    assert not {"knee_home_sw", "knee_home_magnet"} & parts                         # D-041: the pots replace it
+    assert {"imu", "standoffs_imu", "nose_bracket", "tof"} <= parts                  # CP-V2b: drawn

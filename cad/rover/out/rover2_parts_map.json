@@ -204,6 +204,36 @@
 "kind": "Control switch",
 "joint": null
 },
+"imu": {
+"stage": 2,
+"kind": "IMU (GY-521)",
+"joint": null
+},
+"standoffs_imu": {
+"stage": 2,
+"kind": "Standoffs",
+"joint": null
+},
+"tof_F": {
+"stage": 2,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": null
+},
+"tof_FL": {
+"stage": 2,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": null
+},
+"tof_FR": {
+"stage": 2,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": null
+},
+"nose_bracket": {
+"stage": 2,
+"kind": "Laser sensor bracket (printed)",
+"joint": null
+},
 "fast_body_J01": {
 "stage": 6,
 "kind": "Fasteners",
@@ -1372,16 +1402,6 @@
 "actuator_rod_Rt": {
 "stage": 4,
 "kind": "Knee actuator (L16)",
-"joint": null
-},
-"knee_home_sw_L": {
-"stage": 6,
-"kind": "Knee home reed switch",
-"joint": null
-},
-"knee_home_magnet_L": {
-"stage": 6,
-"kind": "Knee home magnet",
 "joint": null
 },
 "damper_L": {

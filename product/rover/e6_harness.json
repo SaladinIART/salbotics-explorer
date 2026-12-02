@@ -6,7 +6,7 @@
    "source": "Calculated: the drive board's firmware limit per motor (DRIVE_BOARD.md section 6)"
   },
   "motor_slope_a": {
-   "value": 1.28,
+   "value": 1.29,
    "source": "Calculated: the 20 deg slope torque on Pololu's 12 V table (5.5 A stall, 0.2 A no-load, 27 kg.cm stall: Supplier-published)"
   },
   "servo_stall_a": {
@@ -650,29 +650,6 @@
    ]
   },
   {
-   "tag": "SW-HOME",
-   "device": "knee home switch (closed = knees fully down)",
-   "side": "L",
-   "plug": "SW",
-   "device_end": "2-way plug at the switch",
-   "colour_source": "Design: this harness's own colours",
-   "cores": [
-    {
-     "signal": "SW",
-     "awg": "24",
-     "colour": "white",
-     "to": "J22.SW"
-    },
-    {
-     "signal": "GND",
-     "awg": "24",
-     "colour": "black",
-     "to": "J22.GND"
-    }
-   ],
-   "note": "Reed switch on the left knee actuator, magnet on its rod (drawn in the CAD). D-041: removed with the switch in CP-V2b; J22 is no longer connected on the board."
-  },
-  {
    "tag": "ANG-DIFF",
    "device": "balance-bar angle sensor (AS5600 module)",
    "side": null,
@@ -1093,6 +1070,164 @@
    ],
    "colour_source": "Design: this harness's own colours",
    "note": "the switch sits in the + lead; not a drive board cable"
+  },
+  {
+   "tag": "IMU",
+   "device": "IMU (GY-521) on the floor to the brain board's J13",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "GND",
+     "awg": "26",
+     "colour": "black",
+     "to": "brain.J13.GND"
+    },
+    {
+     "signal": "3V3",
+     "awg": "26",
+     "colour": "red",
+     "to": "brain.J13.3V3",
+     "peak_a": 0.01
+    },
+    {
+     "signal": "SDA",
+     "awg": "26",
+     "colour": "green",
+     "to": "brain.J13.SDA"
+    },
+    {
+     "signal": "SCL",
+     "awg": "26",
+     "colour": "yellow",
+     "to": "brain.J13.SCL"
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "Dupont 4-way at the IMU's header (VCC GND SCL SDA: read the board), JST-XH 4P at J13"
+  },
+  {
+   "tag": "LAS-FL",
+   "device": "front-left laser (VL53L0X) on the front-wall bracket to the brain board's J15",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "GND",
+     "awg": "26",
+     "colour": "black",
+     "to": "brain.J15.GND"
+    },
+    {
+     "signal": "3V3",
+     "awg": "26",
+     "colour": "red",
+     "to": "brain.J15.3V3",
+     "peak_a": 0.02
+    },
+    {
+     "signal": "SDA",
+     "awg": "26",
+     "colour": "green",
+     "to": "brain.J15.SDA"
+    },
+    {
+     "signal": "SCL",
+     "awg": "26",
+     "colour": "yellow",
+     "to": "brain.J15.SCL"
+    },
+    {
+     "signal": "XSHUT",
+     "awg": "26",
+     "colour": "white",
+     "to": "brain.J15.XSHUT"
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "Dupont 6-way at the sensor's header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours; GPIO1 empty), JST-XH 5P at the brain board"
+  },
+  {
+   "tag": "LAS-FR",
+   "device": "front-right laser (VL53L0X) on the front-wall bracket to the brain board's J16",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "GND",
+     "awg": "26",
+     "colour": "black",
+     "to": "brain.J16.GND"
+    },
+    {
+     "signal": "3V3",
+     "awg": "26",
+     "colour": "red",
+     "to": "brain.J16.3V3",
+     "peak_a": 0.02
+    },
+    {
+     "signal": "SDA",
+     "awg": "26",
+     "colour": "green",
+     "to": "brain.J16.SDA"
+    },
+    {
+     "signal": "SCL",
+     "awg": "26",
+     "colour": "yellow",
+     "to": "brain.J16.SCL"
+    },
+    {
+     "signal": "XSHUT",
+     "awg": "26",
+     "colour": "white",
+     "to": "brain.J16.XSHUT"
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "Dupont 6-way at the sensor's header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours; GPIO1 empty), JST-XH 5P at the brain board"
+  },
+  {
+   "tag": "LAS-F",
+   "device": "front laser (VL53L0X) on the front-wall bracket to the brain board's J17",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "GND",
+     "awg": "26",
+     "colour": "black",
+     "to": "brain.J17.GND"
+    },
+    {
+     "signal": "3V3",
+     "awg": "26",
+     "colour": "red",
+     "to": "brain.J17.3V3",
+     "peak_a": 0.02
+    },
+    {
+     "signal": "SDA",
+     "awg": "26",
+     "colour": "green",
+     "to": "brain.J17.SDA"
+    },
+    {
+     "signal": "SCL",
+     "awg": "26",
+     "colour": "yellow",
+     "to": "brain.J17.SCL"
+    },
+    {
+     "signal": "XSHUT",
+     "awg": "26",
+     "colour": "white",
+     "to": "brain.J17.XSHUT"
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "Dupont 6-way at the sensor's header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours; GPIO1 empty), JST-XH 5P at the brain board"
   }
  ],
  "plug_kinds": {
@@ -1126,14 +1261,6 @@
    "rows": 1,
    "plug": "43640-0401",
    "receptacle": "43645-0400",
-   "source": "Supplier-published: Molex series numbers (PS-43650, distributor listings); Assumption: the exact part numbers, confirm when ordering"
-  },
-  "SW": {
-   "for": "knee home switch",
-   "circuits": 2,
-   "rows": 1,
-   "plug": "43640-0201",
-   "receptacle": "43645-0200",
    "source": "Supplier-published: Molex series numbers (PS-43650, distributor listings); Assumption: the exact part numbers, confirm when ordering"
   }
  },
@@ -1450,40 +1577,6 @@
      {
       "pin": 4,
       "signal": "SCL"
-     }
-    ]
-   },
-   {
-    "tag": "SW-HOME",
-    "kind": "SW",
-    "pins": 2,
-    "rows": 1,
-    "plug": "43640-0201",
-    "receptacle": "43645-0200",
-    "site": {
-     "face": "out",
-     "row": 4,
-     "x_mm": [
-      -97.0,
-      -55.0
-     ],
-     "y_mm": [
-      64.0,
-      72.5
-     ],
-     "z_mm": [
-      219.7,
-      226.7
-     ]
-    },
-    "pin_map": [
-     {
-      "pin": 1,
-      "signal": "SW"
-     },
-     {
-      "pin": 2,
-      "signal": "GND"
      }
     ]
    }
@@ -1882,18 +1975,17 @@
   "plug_wires_fit_contacts": true,
   "plug_kinds_differ": true,
   "plug_count": {
-   "L": 8,
+   "L": 7,
    "R": 7
   },
   "cable_od_mm": {
    "MOT": 5.4,
    "SRV": 4.1,
    "KNEE": 5.0,
-   "ANG": 4.3,
-   "SW": 3.2
+   "ANG": 4.3
   },
   "bundle_mm": {
-   "L": 15.9,
+   "L": 15.4,
    "R": 15.4
   },
   "bundle_passes_bore": true,

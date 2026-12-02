@@ -52,12 +52,12 @@
    },
    "n_cases": 52,
    "worst_case": "both front wheels on the 150 mm kerb / left / masses at the body",
-   "vm_away_max_mpa": 70.0,
-   "vm_peak_max_mpa": 73.6,
-   "u_max_mm": 1.176,
-   "stress_ratio_max": 0.725,
-   "plate_vm_away_max_mpa": 70.0,
-   "tube_vm_away_max_mpa": 31.9,
+   "vm_away_max_mpa": 70.2,
+   "vm_peak_max_mpa": 73.9,
+   "u_max_mm": 1.179,
+   "stress_ratio_max": 0.727,
+   "plate_vm_away_max_mpa": 70.2,
+   "tube_vm_away_max_mpa": 32.0,
    "stress_margin": 1.38,
    "deflection_rule": "clearance (D-036, judged in main)",
    "deflection_margin": 0.85,
@@ -68,125 +68,23 @@
     "1050 nodes on the edges where the fused parts meet are not judged: the model bonds them, so it has a sharp re-entrant corner there that the real bolted parts do not",
     "19567 tube nodes judged at 120.0 MPa (6061-T6), the rest at 96.5 MPa"
    ],
-   "run_s": 1726.7,
+   "run_s": 1038.2,
    "cases": {
     "flat / left / masses where they are": {
-     "vm_away_mpa": 23.8,
-     "vm_peak_mpa": 28.5,
-     "u_max_mm": 0.38,
-     "applied_n": [
-      0.0,
-      0.0,
-      52.38
-     ],
-     "vm_away_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.247,
-     "stress_ratio_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 23.8,
-     "tube_vm_away_mpa": 14.2,
-     "u_max_at_mm": [
-      -50.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      -0.058,
-      -0.102,
-      0.361
-     ]
-    },
-    "flat / right / masses where they are": {
-     "vm_away_mpa": 23.8,
-     "vm_peak_mpa": 28.5,
-     "u_max_mm": 0.38,
-     "applied_n": [
-      0.0,
-      0.0,
-      52.38
-     ],
-     "vm_away_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.247,
-     "stress_ratio_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 23.8,
-     "tube_vm_away_mpa": 14.2,
-     "u_max_at_mm": [
-      -50.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      -0.058,
-      -0.102,
-      0.361
-     ]
-    },
-    "front-left on a 150 mm block / left / masses where they are": {
-     "vm_away_mpa": 51.5,
-     "vm_peak_mpa": 51.5,
-     "u_max_mm": 0.784,
-     "applied_n": [
-      28.09,
-      0.0,
-      39.78
-     ],
-     "vm_away_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio": 0.533,
-     "stress_ratio_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 51.5,
-     "tube_vm_away_mpa": 19.6,
-     "u_max_at_mm": [
-      -48.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      0.572,
-      0.482,
-      0.235
-     ]
-    },
-    "front-left on a 150 mm block / right / masses where they are": {
      "vm_away_mpa": 23.9,
      "vm_peak_mpa": 28.6,
      "u_max_mm": 0.381,
      "applied_n": [
       0.0,
       0.0,
-      52.62
+      52.68
      ],
      "vm_away_at_mm": [
       39.5,
       163.0,
       183.4
      ],
-     "stress_ratio": 0.247,
+     "stress_ratio": 0.248,
      "stress_ratio_at_mm": [
       39.5,
       163.0,
@@ -203,405 +101,31 @@
      "u_max_vector_mm": [
       -0.059,
       -0.102,
-      0.362
+      0.363
      ]
     },
-    "both front wheels on the 150 mm kerb / left / masses where they are": {
-     "vm_away_mpa": 51.6,
-     "vm_peak_mpa": 51.6,
-     "u_max_mm": 0.787,
-     "applied_n": [
-      28.26,
-      0.0,
-      40.02
-     ],
-     "vm_away_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio": 0.535,
-     "stress_ratio_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 51.6,
-     "tube_vm_away_mpa": 19.6,
-     "u_max_at_mm": [
-      -48.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      0.574,
-      0.483,
-      0.236
-     ]
-    },
-    "both front wheels on the 150 mm kerb / right / masses where they are": {
-     "vm_away_mpa": 51.6,
-     "vm_peak_mpa": 51.6,
-     "u_max_mm": 0.787,
-     "applied_n": [
-      28.26,
-      0.0,
-      40.02
-     ],
-     "vm_away_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio": 0.535,
-     "stress_ratio_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 51.6,
-     "tube_vm_away_mpa": 19.6,
-     "u_max_at_mm": [
-      -48.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      0.574,
-      0.483,
-      0.236
-     ]
-    },
-    "front and middle wheels on the kerb, rear below / left / masses where they are": {
-     "vm_away_mpa": 20.1,
-     "vm_peak_mpa": 24.1,
-     "u_max_mm": 0.32,
-     "applied_n": [
-      0.0,
-      0.0,
-      42.12
-     ],
-     "vm_away_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.208,
-     "stress_ratio_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 20.1,
-     "tube_vm_away_mpa": 12.0,
-     "u_max_at_mm": [
-      -50.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      -0.049,
-      -0.086,
-      0.305
-     ]
-    },
-    "front and middle wheels on the kerb, rear below / right / masses where they are": {
-     "vm_away_mpa": 20.1,
-     "vm_peak_mpa": 24.1,
-     "u_max_mm": 0.32,
-     "applied_n": [
-      0.0,
-      0.0,
-      42.12
-     ],
-     "vm_away_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.208,
-     "stress_ratio_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 20.1,
-     "tube_vm_away_mpa": 12.0,
-     "u_max_at_mm": [
-      -50.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      -0.049,
-      -0.086,
-      0.305
-     ]
-    },
-    "rear-left on a 150 mm block / left / masses where they are": {
-     "vm_away_mpa": 28.3,
-     "vm_peak_mpa": 33.8,
-     "u_max_mm": 0.451,
-     "applied_n": [
-      0.0,
-      0.0,
-      64.8
-     ],
-     "vm_away_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.293,
-     "stress_ratio_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 28.3,
-     "tube_vm_away_mpa": 16.9,
-     "u_max_at_mm": [
-      -50.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      -0.069,
-      -0.121,
-      0.429
-     ]
-    },
-    "rear-left on a 150 mm block / right / masses where they are": {
-     "vm_away_mpa": 21.9,
-     "vm_peak_mpa": 26.2,
-     "u_max_mm": 0.349,
-     "applied_n": [
-      0.0,
-      0.0,
-      47.1
-     ],
-     "vm_away_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.227,
-     "stress_ratio_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 21.9,
-     "tube_vm_away_mpa": 13.1,
-     "u_max_at_mm": [
-      -50.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      -0.054,
-      -0.094,
-      0.332
-     ]
-    },
-    "middle-left over a 100 mm ditch / left / masses where they are": {
-     "vm_away_mpa": 37.3,
-     "vm_peak_mpa": 42.4,
-     "u_max_mm": 0.523,
-     "applied_n": [
-      21.21,
-      0.0,
-      50.91
-     ],
-     "vm_away_at_mm": [
-      28.0,
-      163.0,
-      186.0
-     ],
-     "stress_ratio": 0.386,
-     "stress_ratio_at_mm": [
-      28.0,
-      163.0,
-      186.0
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 37.3,
-     "tube_vm_away_mpa": 17.8,
-     "u_max_at_mm": [
-      -48.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      0.301,
-      0.261,
-      0.34
-     ]
-    },
-    "middle-left over a 100 mm ditch / right / masses where they are": {
-     "vm_away_mpa": 23.8,
-     "vm_peak_mpa": 28.5,
-     "u_max_mm": 0.379,
-     "applied_n": [
-      0.0,
-      0.0,
-      52.32
-     ],
-     "vm_away_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.246,
-     "stress_ratio_at_mm": [
-      39.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 23.8,
-     "tube_vm_away_mpa": 14.2,
-     "u_max_at_mm": [
-      -50.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      -0.058,
-      -0.102,
-      0.361
-     ]
-    },
-    "both front wheels in a 100 mm ditch / left / masses where they are": {
-     "vm_away_mpa": 36.0,
-     "vm_peak_mpa": 38.9,
-     "u_max_mm": 0.487,
-     "applied_n": [
-      -21.21,
-      0.0,
-      50.9
-     ],
-     "vm_away_at_mm": [
-      212.7,
-      163.0,
-      185.4
-     ],
-     "stress_ratio": 0.373,
-     "stress_ratio_at_mm": [
-      212.7,
-      163.0,
-      185.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 36.0,
-     "tube_vm_away_mpa": 16.6,
-     "u_max_at_mm": [
-      288.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      -0.282,
-      0.244,
-      0.313
-     ]
-    },
-    "both front wheels in a 100 mm ditch / right / masses where they are": {
-     "vm_away_mpa": 36.0,
-     "vm_peak_mpa": 38.9,
-     "u_max_mm": 0.487,
-     "applied_n": [
-      -21.21,
-      0.0,
-      50.9
-     ],
-     "vm_away_at_mm": [
-      212.7,
-      163.0,
-      185.4
-     ],
-     "stress_ratio": 0.373,
-     "stress_ratio_at_mm": [
-      212.7,
-      163.0,
-      185.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 36.0,
-     "tube_vm_away_mpa": 16.6,
-     "u_max_at_mm": [
-      288.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      -0.282,
-      0.244,
-      0.313
-     ]
-    },
-    "cross-axle: front-left up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 34.9,
-     "vm_peak_mpa": 39.7,
-     "u_max_mm": 0.486,
-     "applied_n": [
-      19.16,
-      0.0,
-      45.97
-     ],
-     "vm_away_at_mm": [
-      28.0,
-      163.0,
-      186.0
-     ],
-     "stress_ratio": 0.361,
-     "stress_ratio_at_mm": [
-      28.0,
-      163.0,
-      186.0
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 34.9,
-     "tube_vm_away_mpa": 16.6,
-     "u_max_at_mm": [
-      -48.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      0.28,
-      0.243,
-      0.314
-     ]
-    },
-    "cross-axle: front-left up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 23.8,
+    "flat / right / masses where they are": {
+     "vm_away_mpa": 23.9,
      "vm_peak_mpa": 28.6,
-     "u_max_mm": 0.38,
+     "u_max_mm": 0.381,
      "applied_n": [
       0.0,
       0.0,
-      52.5
+      52.68
      ],
      "vm_away_at_mm": [
       39.5,
       163.0,
       183.4
      ],
-     "stress_ratio": 0.247,
+     "stress_ratio": 0.248,
      "stress_ratio_at_mm": [
       39.5,
       163.0,
       183.4
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 23.8,
+     "plate_vm_away_mpa": 23.9,
      "tube_vm_away_mpa": 14.3,
      "u_max_at_mm": [
       -50.0,
@@ -611,65 +135,541 @@
      "u_max_vector_mm": [
       -0.059,
       -0.102,
-      0.362
+      0.363
      ]
     },
-    "diagonal: front-left and rear-right up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 33.2,
-     "vm_peak_mpa": 37.8,
-     "u_max_mm": 0.46,
+    "front-left on a 150 mm block / left / masses where they are": {
+     "vm_away_mpa": 51.7,
+     "vm_peak_mpa": 51.7,
+     "u_max_mm": 0.787,
      "applied_n": [
-      17.78,
+      28.28,
       0.0,
-      42.66
+      40.04
      ],
      "vm_away_at_mm": [
-      28.0,
+      29.4,
       163.0,
-      186.0
+      185.7
      ],
-     "stress_ratio": 0.344,
+     "stress_ratio": 0.535,
      "stress_ratio_at_mm": [
-      28.0,
+      29.4,
       163.0,
-      186.0
+      185.7
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 33.2,
-     "tube_vm_away_mpa": 15.7,
+     "plate_vm_away_mpa": 51.7,
+     "tube_vm_away_mpa": 19.7,
      "u_max_at_mm": [
       -48.2,
       280.0,
       156.8
      ],
      "u_max_vector_mm": [
-      0.266,
-      0.231,
-      0.297
+      0.574,
+      0.484,
+      0.236
      ]
     },
-    "diagonal: front-left and rear-right up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 26.8,
-     "vm_peak_mpa": 32.1,
-     "u_max_mm": 0.428,
+    "front-left on a 150 mm block / right / masses where they are": {
+     "vm_away_mpa": 24.0,
+     "vm_peak_mpa": 28.7,
+     "u_max_mm": 0.383,
      "applied_n": [
       0.0,
       0.0,
-      60.78
+      52.92
      ],
      "vm_away_at_mm": [
       39.5,
       163.0,
       183.4
      ],
-     "stress_ratio": 0.278,
+     "stress_ratio": 0.249,
      "stress_ratio_at_mm": [
       39.5,
       163.0,
       183.4
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 26.8,
+     "plate_vm_away_mpa": 24.0,
+     "tube_vm_away_mpa": 14.4,
+     "u_max_at_mm": [
+      -50.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      -0.059,
+      -0.103,
+      0.364
+     ]
+    },
+    "both front wheels on the 150 mm kerb / left / masses where they are": {
+     "vm_away_mpa": 51.8,
+     "vm_peak_mpa": 51.8,
+     "u_max_mm": 0.79,
+     "applied_n": [
+      28.44,
+      0.0,
+      40.27
+     ],
+     "vm_away_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio": 0.537,
+     "stress_ratio_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 51.8,
+     "tube_vm_away_mpa": 19.7,
+     "u_max_at_mm": [
+      -48.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      0.576,
+      0.485,
+      0.237
+     ]
+    },
+    "both front wheels on the 150 mm kerb / right / masses where they are": {
+     "vm_away_mpa": 51.8,
+     "vm_peak_mpa": 51.8,
+     "u_max_mm": 0.79,
+     "applied_n": [
+      28.44,
+      0.0,
+      40.27
+     ],
+     "vm_away_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio": 0.537,
+     "stress_ratio_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 51.8,
+     "tube_vm_away_mpa": 19.7,
+     "u_max_at_mm": [
+      -48.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      0.576,
+      0.485,
+      0.237
+     ]
+    },
+    "front and middle wheels on the kerb, rear below / left / masses where they are": {
+     "vm_away_mpa": 20.2,
+     "vm_peak_mpa": 24.2,
+     "u_max_mm": 0.322,
+     "applied_n": [
+      0.0,
+      0.0,
+      42.36
+     ],
+     "vm_away_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.209,
+     "stress_ratio_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 20.2,
+     "tube_vm_away_mpa": 12.1,
+     "u_max_at_mm": [
+      -50.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      -0.05,
+      -0.086,
+      0.306
+     ]
+    },
+    "front and middle wheels on the kerb, rear below / right / masses where they are": {
+     "vm_away_mpa": 20.2,
+     "vm_peak_mpa": 24.2,
+     "u_max_mm": 0.322,
+     "applied_n": [
+      0.0,
+      0.0,
+      42.36
+     ],
+     "vm_away_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.209,
+     "stress_ratio_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 20.2,
+     "tube_vm_away_mpa": 12.1,
+     "u_max_at_mm": [
+      -50.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      -0.05,
+      -0.086,
+      0.306
+     ]
+    },
+    "rear-left on a 150 mm block / left / masses where they are": {
+     "vm_away_mpa": 28.4,
+     "vm_peak_mpa": 34.0,
+     "u_max_mm": 0.453,
+     "applied_n": [
+      0.0,
+      0.0,
+      65.16
+     ],
+     "vm_away_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.294,
+     "stress_ratio_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 28.4,
+     "tube_vm_away_mpa": 17.0,
+     "u_max_at_mm": [
+      -50.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      -0.07,
+      -0.122,
+      0.431
+     ]
+    },
+    "rear-left on a 150 mm block / right / masses where they are": {
+     "vm_away_mpa": 22.0,
+     "vm_peak_mpa": 26.4,
+     "u_max_mm": 0.351,
+     "applied_n": [
+      0.0,
+      0.0,
+      47.4
+     ],
+     "vm_away_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.228,
+     "stress_ratio_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 22.0,
+     "tube_vm_away_mpa": 13.2,
+     "u_max_at_mm": [
+      -50.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      -0.054,
+      -0.094,
+      0.334
+     ]
+    },
+    "middle-left over a 100 mm ditch / left / masses where they are": {
+     "vm_away_mpa": 37.4,
+     "vm_peak_mpa": 42.6,
+     "u_max_mm": 0.526,
+     "applied_n": [
+      21.35,
+      0.0,
+      51.24
+     ],
+     "vm_away_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio": 0.388,
+     "stress_ratio_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 37.4,
+     "tube_vm_away_mpa": 17.9,
+     "u_max_at_mm": [
+      -48.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      0.302,
+      0.262,
+      0.342
+     ]
+    },
+    "middle-left over a 100 mm ditch / right / masses where they are": {
+     "vm_away_mpa": 23.9,
+     "vm_peak_mpa": 28.6,
+     "u_max_mm": 0.381,
+     "applied_n": [
+      0.0,
+      0.0,
+      52.68
+     ],
+     "vm_away_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.248,
+     "stress_ratio_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 23.9,
+     "tube_vm_away_mpa": 14.3,
+     "u_max_at_mm": [
+      -50.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      -0.059,
+      -0.102,
+      0.363
+     ]
+    },
+    "both front wheels in a 100 mm ditch / left / masses where they are": {
+     "vm_away_mpa": 36.1,
+     "vm_peak_mpa": 39.1,
+     "u_max_mm": 0.489,
+     "applied_n": [
+      -21.34,
+      0.0,
+      51.21
+     ],
+     "vm_away_at_mm": [
+      212.7,
+      163.0,
+      185.4
+     ],
+     "stress_ratio": 0.374,
+     "stress_ratio_at_mm": [
+      212.7,
+      163.0,
+      185.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 36.1,
+     "tube_vm_away_mpa": 16.7,
+     "u_max_at_mm": [
+      288.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      -0.283,
+      0.245,
+      0.315
+     ]
+    },
+    "both front wheels in a 100 mm ditch / right / masses where they are": {
+     "vm_away_mpa": 36.1,
+     "vm_peak_mpa": 39.1,
+     "u_max_mm": 0.489,
+     "applied_n": [
+      -21.34,
+      0.0,
+      51.21
+     ],
+     "vm_away_at_mm": [
+      212.7,
+      163.0,
+      185.4
+     ],
+     "stress_ratio": 0.374,
+     "stress_ratio_at_mm": [
+      212.7,
+      163.0,
+      185.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 36.1,
+     "tube_vm_away_mpa": 16.7,
+     "u_max_at_mm": [
+      288.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      -0.283,
+      0.245,
+      0.315
+     ]
+    },
+    "cross-axle: front-left up 100 mm / left / masses where they are": {
+     "vm_away_mpa": 35.0,
+     "vm_peak_mpa": 39.9,
+     "u_max_mm": 0.488,
+     "applied_n": [
+      19.28,
+      0.0,
+      46.28
+     ],
+     "vm_away_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio": 0.363,
+     "stress_ratio_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 35.0,
+     "tube_vm_away_mpa": 16.7,
+     "u_max_at_mm": [
+      -48.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      0.281,
+      0.244,
+      0.316
+     ]
+    },
+    "cross-axle: front-left up 100 mm / right / masses where they are": {
+     "vm_away_mpa": 24.0,
+     "vm_peak_mpa": 28.7,
+     "u_max_mm": 0.382,
+     "applied_n": [
+      0.0,
+      0.0,
+      52.86
+     ],
+     "vm_away_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.248,
+     "stress_ratio_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 24.0,
+     "tube_vm_away_mpa": 14.3,
+     "u_max_at_mm": [
+      -50.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      -0.059,
+      -0.103,
+      0.364
+     ]
+    },
+    "diagonal: front-left and rear-right up 100 mm / left / masses where they are": {
+     "vm_away_mpa": 33.4,
+     "vm_peak_mpa": 38.0,
+     "u_max_mm": 0.463,
+     "applied_n": [
+      17.9,
+      0.0,
+      42.96
+     ],
+     "vm_away_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio": 0.346,
+     "stress_ratio_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 33.4,
+     "tube_vm_away_mpa": 15.8,
+     "u_max_at_mm": [
+      -48.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      0.268,
+      0.232,
+      0.298
+     ]
+    },
+    "diagonal: front-left and rear-right up 100 mm / right / masses where they are": {
+     "vm_away_mpa": 27.0,
+     "vm_peak_mpa": 32.3,
+     "u_max_mm": 0.43,
+     "applied_n": [
+      0.0,
+      0.0,
+      61.14
+     ],
+     "vm_away_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.279,
+     "stress_ratio_at_mm": [
+      39.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 27.0,
      "tube_vm_away_mpa": 16.1,
      "u_max_at_mm": [
       -50.0,
@@ -678,33 +678,33 @@
      ],
      "u_max_vector_mm": [
       -0.066,
-      -0.115,
-      0.407
+      -0.116,
+      0.409
      ]
     },
     "20 deg uphill / left / masses where they are": {
-     "vm_away_mpa": 37.4,
-     "vm_peak_mpa": 44.5,
-     "u_max_mm": 0.42,
+     "vm_away_mpa": 37.5,
+     "vm_peak_mpa": 44.7,
+     "u_max_mm": 0.421,
      "applied_n": [
-      13.68,
+      13.76,
       0.0,
-      37.57
+      37.81
      ],
      "vm_away_at_mm": [
       28.0,
       163.0,
       186.0
      ],
-     "stress_ratio": 0.387,
+     "stress_ratio": 0.389,
      "stress_ratio_at_mm": [
       28.0,
       163.0,
       186.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 37.4,
-     "tube_vm_away_mpa": 16.9,
+     "plate_vm_away_mpa": 37.5,
+     "tube_vm_away_mpa": 17.0,
      "u_max_at_mm": [
       -46.3,
       280.0,
@@ -713,32 +713,32 @@
      "u_max_vector_mm": [
       0.238,
       0.207,
-      0.277
+      0.279
      ]
     },
     "20 deg uphill / right / masses where they are": {
-     "vm_away_mpa": 37.4,
-     "vm_peak_mpa": 44.5,
-     "u_max_mm": 0.42,
+     "vm_away_mpa": 37.5,
+     "vm_peak_mpa": 44.7,
+     "u_max_mm": 0.421,
      "applied_n": [
-      13.68,
+      13.76,
       0.0,
-      37.57
+      37.81
      ],
      "vm_away_at_mm": [
       28.0,
       163.0,
       186.0
      ],
-     "stress_ratio": 0.387,
+     "stress_ratio": 0.389,
      "stress_ratio_at_mm": [
       28.0,
       163.0,
       186.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 37.4,
-     "tube_vm_away_mpa": 16.9,
+     "plate_vm_away_mpa": 37.5,
+     "tube_vm_away_mpa": 17.0,
      "u_max_at_mm": [
       -46.3,
       280.0,
@@ -747,119 +747,119 @@
      "u_max_vector_mm": [
       0.238,
       0.207,
-      0.277
+      0.279
      ]
     },
     "20 deg downhill / left / masses where they are": {
-     "vm_away_mpa": 47.2,
-     "vm_peak_mpa": 53.8,
-     "u_max_mm": 0.534,
+     "vm_away_mpa": 47.4,
+     "vm_peak_mpa": 54.0,
+     "u_max_mm": 0.536,
      "applied_n": [
-      -21.07,
+      -21.18,
       0.0,
-      57.85
+      58.18
      ],
      "vm_away_at_mm": [
       212.7,
       163.0,
       185.4
      ],
-     "stress_ratio": 0.489,
+     "stress_ratio": 0.491,
      "stress_ratio_at_mm": [
       212.7,
       163.0,
       185.4
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 47.2,
-     "tube_vm_away_mpa": 21.2,
+     "plate_vm_away_mpa": 47.4,
+     "tube_vm_away_mpa": 21.3,
      "u_max_at_mm": [
       286.3,
       280.0,
       155.5
      ],
      "u_max_vector_mm": [
-      -0.298,
-      0.26,
-      0.358
+      -0.3,
+      0.261,
+      0.36
      ]
     },
     "20 deg downhill / right / masses where they are": {
-     "vm_away_mpa": 47.2,
-     "vm_peak_mpa": 53.8,
-     "u_max_mm": 0.534,
+     "vm_away_mpa": 47.4,
+     "vm_peak_mpa": 54.0,
+     "u_max_mm": 0.536,
      "applied_n": [
-      -21.07,
+      -21.18,
       0.0,
-      57.85
+      58.18
      ],
      "vm_away_at_mm": [
       212.7,
       163.0,
       185.4
      ],
-     "stress_ratio": 0.489,
+     "stress_ratio": 0.491,
      "stress_ratio_at_mm": [
       212.7,
       163.0,
       185.4
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 47.2,
-     "tube_vm_away_mpa": 21.2,
+     "plate_vm_away_mpa": 47.4,
+     "tube_vm_away_mpa": 21.3,
      "u_max_at_mm": [
       286.3,
       280.0,
       155.5
      ],
      "u_max_vector_mm": [
-      -0.298,
-      0.26,
-      0.358
+      -0.3,
+      0.261,
+      0.36
      ]
     },
     "20 deg side slope / left / masses where they are": {
-     "vm_away_mpa": 30.8,
-     "vm_peak_mpa": 41.6,
-     "u_max_mm": 0.501,
+     "vm_away_mpa": 30.9,
+     "vm_peak_mpa": 41.7,
+     "u_max_mm": 0.503,
      "applied_n": [
       0.0,
-      8.93,
-      24.52
+      8.99,
+      24.7
      ],
      "vm_away_at_mm": [
       39.5,
       163.0,
       183.4
      ],
-     "stress_ratio": 0.319,
+     "stress_ratio": 0.32,
      "stress_ratio_at_mm": [
       39.5,
       163.0,
       183.4
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 30.8,
-     "tube_vm_away_mpa": 19.6,
+     "plate_vm_away_mpa": 30.9,
+     "tube_vm_away_mpa": 19.7,
      "u_max_at_mm": [
       -50.0,
       280.0,
       175.0
      ],
      "u_max_vector_mm": [
-      0.003,
+      0.004,
       -0.059,
-      0.498
+      0.499
      ]
     },
     "20 deg side slope / right / masses where they are": {
-     "vm_away_mpa": 15.5,
-     "vm_peak_mpa": 19.5,
-     "u_max_mm": 0.301,
+     "vm_away_mpa": 15.6,
+     "vm_peak_mpa": 19.6,
+     "u_max_mm": 0.302,
      "applied_n": [
       0.0,
-      -26.91,
-      73.9
+      -27.03,
+      74.26
      ],
      "vm_away_at_mm": [
       94.4,
@@ -873,7 +873,7 @@
       171.2
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 15.5,
+     "plate_vm_away_mpa": 15.6,
      "tube_vm_away_mpa": 6.7,
      "u_max_at_mm": [
       -50.0,
@@ -881,33 +881,33 @@
       161.0
      ],
      "u_max_vector_mm": [
-      -0.215,
-      -0.21,
-      0.011
+      -0.216,
+      -0.211,
+      0.012
      ]
     },
     "20 deg side slope, front-left up 100 mm / left / masses where they are": {
-     "vm_away_mpa": 41.9,
-     "vm_peak_mpa": 54.2,
-     "u_max_mm": 0.693,
+     "vm_away_mpa": 42.1,
+     "vm_peak_mpa": 54.4,
+     "u_max_mm": 0.695,
      "applied_n": [
-      8.2,
-      7.78,
-      19.7
+      8.29,
+      7.85,
+      19.9
      ],
      "vm_away_at_mm": [
       28.0,
       163.0,
       186.0
      ],
-     "stress_ratio": 0.435,
+     "stress_ratio": 0.436,
      "stress_ratio_at_mm": [
       28.0,
       163.0,
       186.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 41.9,
+     "plate_vm_away_mpa": 42.1,
      "tube_vm_away_mpa": 23.0,
      "u_max_at_mm": [
       -48.2,
@@ -915,19 +915,19 @@
       156.8
      ],
      "u_max_vector_mm": [
-      0.346,
-      0.321,
-      0.507
+      0.348,
+      0.323,
+      0.508
      ]
     },
     "20 deg side slope, front-left up 100 mm / right / masses where they are": {
-     "vm_away_mpa": 15.5,
-     "vm_peak_mpa": 19.5,
-     "u_max_mm": 0.301,
+     "vm_away_mpa": 15.6,
+     "vm_peak_mpa": 19.6,
+     "u_max_mm": 0.302,
      "applied_n": [
       0.0,
-      -26.91,
-      73.9
+      -27.05,
+      74.32
      ],
      "vm_away_at_mm": [
       94.4,
@@ -941,7 +941,7 @@
       171.2
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 15.5,
+     "plate_vm_away_mpa": 15.6,
      "tube_vm_away_mpa": 6.7,
      "u_max_at_mm": [
       -50.0,
@@ -949,121 +949,19 @@
       161.0
      ],
      "u_max_vector_mm": [
-      -0.215,
-      -0.21,
-      0.011
+      -0.216,
+      -0.212,
+      0.012
      ]
     },
     "flat / left / masses at the body": {
-     "vm_away_mpa": 41.8,
-     "vm_peak_mpa": 50.1,
-     "u_max_mm": 0.663,
-     "applied_n": [
-      0.0,
-      0.0,
-      114.72
-     ],
-     "vm_away_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.433,
-     "stress_ratio_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 41.8,
-     "tube_vm_away_mpa": 24.8,
-     "u_max_at_mm": [
-      290.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      0.102,
-      -0.178,
-      0.63
-     ]
-    },
-    "flat / right / masses at the body": {
-     "vm_away_mpa": 41.8,
-     "vm_peak_mpa": 50.1,
-     "u_max_mm": 0.663,
-     "applied_n": [
-      0.0,
-      0.0,
-      114.72
-     ],
-     "vm_away_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.433,
-     "stress_ratio_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 41.8,
-     "tube_vm_away_mpa": 24.8,
-     "u_max_at_mm": [
-      290.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      0.102,
-      -0.178,
-      0.63
-     ]
-    },
-    "front-left on a 150 mm block / left / masses at the body": {
-     "vm_away_mpa": 69.8,
-     "vm_peak_mpa": 69.8,
-     "u_max_mm": 1.173,
-     "applied_n": [
-      64.05,
-      0.0,
-      90.69
-     ],
-     "vm_away_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio": 0.723,
-     "stress_ratio_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 69.8,
-     "tube_vm_away_mpa": 27.3,
-     "u_max_at_mm": [
-      -49.5,
-      280.0,
-      158.7
-     ],
-     "u_max_vector_mm": [
-      0.834,
-      0.706,
-      0.427
-     ]
-    },
-    "front-left on a 150 mm block / right / masses at the body": {
      "vm_away_mpa": 41.9,
      "vm_peak_mpa": 50.2,
-     "u_max_mm": 0.664,
+     "u_max_mm": 0.665,
      "applied_n": [
       0.0,
       0.0,
-      114.96
+      115.02
      ],
      "vm_away_at_mm": [
       200.5,
@@ -1087,391 +985,17 @@
      "u_max_vector_mm": [
       0.103,
       -0.179,
-      0.631
+      0.632
      ]
     },
-    "both front wheels on the 150 mm kerb / left / masses at the body": {
-     "vm_away_mpa": 70.0,
-     "vm_peak_mpa": 70.0,
-     "u_max_mm": 1.176,
-     "applied_n": [
-      64.23,
-      0.0,
-      90.93
-     ],
-     "vm_away_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio": 0.725,
-     "stress_ratio_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 70.0,
-     "tube_vm_away_mpa": 27.4,
-     "u_max_at_mm": [
-      -49.5,
-      280.0,
-      158.7
-     ],
-     "u_max_vector_mm": [
-      0.836,
-      0.707,
-      0.429
-     ]
-    },
-    "both front wheels on the 150 mm kerb / right / masses at the body": {
-     "vm_away_mpa": 70.0,
-     "vm_peak_mpa": 70.0,
-     "u_max_mm": 1.176,
-     "applied_n": [
-      64.23,
-      0.0,
-      90.93
-     ],
-     "vm_away_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio": 0.725,
-     "stress_ratio_at_mm": [
-      29.4,
-      163.0,
-      185.7
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 70.0,
-     "tube_vm_away_mpa": 27.4,
-     "u_max_at_mm": [
-      -49.5,
-      280.0,
-      158.7
-     ],
-     "u_max_vector_mm": [
-      0.836,
-      0.707,
-      0.429
-     ]
-    },
-    "front and middle wheels on the kerb, rear below / left / masses at the body": {
-     "vm_away_mpa": 38.1,
-     "vm_peak_mpa": 45.6,
-     "u_max_mm": 0.604,
-     "applied_n": [
-      0.0,
-      0.0,
-      104.46
-     ],
-     "vm_away_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.395,
-     "stress_ratio_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 38.1,
-     "tube_vm_away_mpa": 22.6,
-     "u_max_at_mm": [
-      290.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      0.093,
-      -0.162,
-      0.574
-     ]
-    },
-    "front and middle wheels on the kerb, rear below / right / masses at the body": {
-     "vm_away_mpa": 38.1,
-     "vm_peak_mpa": 45.6,
-     "u_max_mm": 0.604,
-     "applied_n": [
-      0.0,
-      0.0,
-      104.46
-     ],
-     "vm_away_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.395,
-     "stress_ratio_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 38.1,
-     "tube_vm_away_mpa": 22.6,
-     "u_max_at_mm": [
-      290.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      0.093,
-      -0.162,
-      0.574
-     ]
-    },
-    "rear-left on a 150 mm block / left / masses at the body": {
-     "vm_away_mpa": 46.3,
-     "vm_peak_mpa": 55.5,
-     "u_max_mm": 0.735,
-     "applied_n": [
-      0.0,
-      0.0,
-      127.14
-     ],
-     "vm_away_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.48,
-     "stress_ratio_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 46.3,
-     "tube_vm_away_mpa": 27.5,
-     "u_max_at_mm": [
-      290.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      0.113,
-      -0.198,
-      0.698
-     ]
-    },
-    "rear-left on a 150 mm block / right / masses at the body": {
-     "vm_away_mpa": 39.9,
-     "vm_peak_mpa": 47.8,
-     "u_max_mm": 0.632,
-     "applied_n": [
-      0.0,
-      0.0,
-      109.44
-     ],
-     "vm_away_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.413,
-     "stress_ratio_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 39.9,
-     "tube_vm_away_mpa": 23.7,
-     "u_max_at_mm": [
-      290.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      0.098,
-      -0.17,
-      0.601
-     ]
-    },
-    "middle-left over a 100 mm ditch / left / masses at the body": {
-     "vm_away_mpa": 52.8,
-     "vm_peak_mpa": 60.6,
-     "u_max_mm": 0.831,
-     "applied_n": [
-      45.18,
-      0.0,
-      108.44
-     ],
-     "vm_away_at_mm": [
-      28.0,
-      163.0,
-      186.0
-     ],
-     "stress_ratio": 0.548,
-     "stress_ratio_at_mm": [
-      28.0,
-      163.0,
-      186.0
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 52.8,
-     "tube_vm_away_mpa": 27.2,
-     "u_max_at_mm": [
-      -48.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      0.457,
-      0.396,
-      0.57
-     ]
-    },
-    "middle-left over a 100 mm ditch / right / masses at the body": {
-     "vm_away_mpa": 41.8,
-     "vm_peak_mpa": 50.1,
-     "u_max_mm": 0.662,
-     "applied_n": [
-      0.0,
-      0.0,
-      114.66
-     ],
-     "vm_away_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio": 0.433,
-     "stress_ratio_at_mm": [
-      200.5,
-      163.0,
-      183.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 41.8,
-     "tube_vm_away_mpa": 24.8,
-     "u_max_at_mm": [
-      290.0,
-      280.0,
-      175.0
-     ],
-     "u_max_vector_mm": [
-      0.102,
-      -0.178,
-      0.63
-     ]
-    },
-    "both front wheels in a 100 mm ditch / left / masses at the body": {
-     "vm_away_mpa": 54.3,
-     "vm_peak_mpa": 58.3,
-     "u_max_mm": 0.829,
-     "applied_n": [
-      -45.18,
-      0.0,
-      108.44
-     ],
-     "vm_away_at_mm": [
-      212.7,
-      163.0,
-      185.4
-     ],
-     "stress_ratio": 0.563,
-     "stress_ratio_at_mm": [
-      212.7,
-      163.0,
-      185.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 54.3,
-     "tube_vm_away_mpa": 27.1,
-     "u_max_at_mm": [
-      288.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      -0.455,
-      0.394,
-      0.57
-     ]
-    },
-    "both front wheels in a 100 mm ditch / right / masses at the body": {
-     "vm_away_mpa": 54.3,
-     "vm_peak_mpa": 58.3,
-     "u_max_mm": 0.829,
-     "applied_n": [
-      -45.18,
-      0.0,
-      108.44
-     ],
-     "vm_away_at_mm": [
-      212.7,
-      163.0,
-      185.4
-     ],
-     "stress_ratio": 0.563,
-     "stress_ratio_at_mm": [
-      212.7,
-      163.0,
-      185.4
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 54.3,
-     "tube_vm_away_mpa": 27.1,
-     "u_max_at_mm": [
-      288.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      -0.455,
-      0.394,
-      0.57
-     ]
-    },
-    "cross-axle: front-left up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 50.4,
-     "vm_peak_mpa": 57.8,
-     "u_max_mm": 0.793,
-     "applied_n": [
-      43.13,
-      0.0,
-      103.51
-     ],
-     "vm_away_at_mm": [
-      28.0,
-      163.0,
-      186.0
-     ],
-     "stress_ratio": 0.523,
-     "stress_ratio_at_mm": [
-      28.0,
-      163.0,
-      186.0
-     ],
-     "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 50.4,
-     "tube_vm_away_mpa": 26.0,
-     "u_max_at_mm": [
-      -48.2,
-      280.0,
-      156.8
-     ],
-     "u_max_vector_mm": [
-      0.436,
-      0.378,
-      0.544
-     ]
-    },
-    "cross-axle: front-left up 100 mm / right / masses at the body": {
+    "flat / right / masses at the body": {
      "vm_away_mpa": 41.9,
      "vm_peak_mpa": 50.2,
-     "u_max_mm": 0.664,
+     "u_max_mm": 0.665,
      "applied_n": [
       0.0,
       0.0,
-      114.84
+      115.02
      ],
      "vm_away_at_mm": [
       200.5,
@@ -1486,40 +1010,516 @@
      ],
      "stress_ratio_in": "plate",
      "plate_vm_away_mpa": 41.9,
-     "tube_vm_away_mpa": 24.8,
+     "tube_vm_away_mpa": 24.9,
      "u_max_at_mm": [
       290.0,
       280.0,
       175.0
      ],
      "u_max_vector_mm": [
-      0.102,
-      -0.178,
-      0.631
+      0.103,
+      -0.179,
+      0.632
      ]
     },
-    "diagonal: front-left and rear-right up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 48.8,
-     "vm_peak_mpa": 56.0,
-     "u_max_mm": 0.768,
+    "front-left on a 150 mm block / left / masses at the body": {
+     "vm_away_mpa": 70.0,
+     "vm_peak_mpa": 70.0,
+     "u_max_mm": 1.177,
      "applied_n": [
-      41.75,
+      64.25,
       0.0,
-      100.19
+      90.95
+     ],
+     "vm_away_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio": 0.726,
+     "stress_ratio_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 70.0,
+     "tube_vm_away_mpa": 27.4,
+     "u_max_at_mm": [
+      -49.5,
+      280.0,
+      158.7
+     ],
+     "u_max_vector_mm": [
+      0.837,
+      0.708,
+      0.429
+     ]
+    },
+    "front-left on a 150 mm block / right / masses at the body": {
+     "vm_away_mpa": 42.0,
+     "vm_peak_mpa": 50.4,
+     "u_max_mm": 0.666,
+     "applied_n": [
+      0.0,
+      0.0,
+      115.26
+     ],
+     "vm_away_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.435,
+     "stress_ratio_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 42.0,
+     "tube_vm_away_mpa": 24.9,
+     "u_max_at_mm": [
+      290.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      0.103,
+      -0.179,
+      0.633
+     ]
+    },
+    "both front wheels on the 150 mm kerb / left / masses at the body": {
+     "vm_away_mpa": 70.2,
+     "vm_peak_mpa": 70.2,
+     "u_max_mm": 1.179,
+     "applied_n": [
+      64.4,
+      0.0,
+      91.18
+     ],
+     "vm_away_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio": 0.727,
+     "stress_ratio_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 70.2,
+     "tube_vm_away_mpa": 27.5,
+     "u_max_at_mm": [
+      -49.5,
+      280.0,
+      158.7
+     ],
+     "u_max_vector_mm": [
+      0.839,
+      0.709,
+      0.43
+     ]
+    },
+    "both front wheels on the 150 mm kerb / right / masses at the body": {
+     "vm_away_mpa": 70.2,
+     "vm_peak_mpa": 70.2,
+     "u_max_mm": 1.179,
+     "applied_n": [
+      64.4,
+      0.0,
+      91.18
+     ],
+     "vm_away_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio": 0.727,
+     "stress_ratio_at_mm": [
+      29.4,
+      163.0,
+      185.7
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 70.2,
+     "tube_vm_away_mpa": 27.5,
+     "u_max_at_mm": [
+      -49.5,
+      280.0,
+      158.7
+     ],
+     "u_max_vector_mm": [
+      0.839,
+      0.709,
+      0.43
+     ]
+    },
+    "front and middle wheels on the kerb, rear below / left / masses at the body": {
+     "vm_away_mpa": 38.2,
+     "vm_peak_mpa": 45.7,
+     "u_max_mm": 0.605,
+     "applied_n": [
+      0.0,
+      0.0,
+      104.7
+     ],
+     "vm_away_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.395,
+     "stress_ratio_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 38.2,
+     "tube_vm_away_mpa": 22.6,
+     "u_max_at_mm": [
+      290.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      0.093,
+      -0.163,
+      0.575
+     ]
+    },
+    "front and middle wheels on the kerb, rear below / right / masses at the body": {
+     "vm_away_mpa": 38.2,
+     "vm_peak_mpa": 45.7,
+     "u_max_mm": 0.605,
+     "applied_n": [
+      0.0,
+      0.0,
+      104.7
+     ],
+     "vm_away_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.395,
+     "stress_ratio_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 38.2,
+     "tube_vm_away_mpa": 22.6,
+     "u_max_at_mm": [
+      290.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      0.093,
+      -0.163,
+      0.575
+     ]
+    },
+    "rear-left on a 150 mm block / left / masses at the body": {
+     "vm_away_mpa": 46.5,
+     "vm_peak_mpa": 55.7,
+     "u_max_mm": 0.737,
+     "applied_n": [
+      0.0,
+      0.0,
+      127.5
+     ],
+     "vm_away_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.482,
+     "stress_ratio_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 46.5,
+     "tube_vm_away_mpa": 27.6,
+     "u_max_at_mm": [
+      290.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      0.114,
+      -0.198,
+      0.7
+     ]
+    },
+    "rear-left on a 150 mm block / right / masses at the body": {
+     "vm_away_mpa": 40.0,
+     "vm_peak_mpa": 47.9,
+     "u_max_mm": 0.634,
+     "applied_n": [
+      0.0,
+      0.0,
+      109.74
+     ],
+     "vm_away_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.414,
+     "stress_ratio_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 40.0,
+     "tube_vm_away_mpa": 23.7,
+     "u_max_at_mm": [
+      290.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      0.098,
+      -0.171,
+      0.603
+     ]
+    },
+    "middle-left over a 100 mm ditch / left / masses at the body": {
+     "vm_away_mpa": 53.0,
+     "vm_peak_mpa": 60.8,
+     "u_max_mm": 0.833,
+     "applied_n": [
+      45.33,
+      0.0,
+      108.77
      ],
      "vm_away_at_mm": [
       28.0,
       163.0,
       186.0
      ],
-     "stress_ratio": 0.506,
+     "stress_ratio": 0.55,
      "stress_ratio_at_mm": [
       28.0,
       163.0,
       186.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 48.8,
+     "plate_vm_away_mpa": 53.0,
+     "tube_vm_away_mpa": 27.3,
+     "u_max_at_mm": [
+      -48.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      0.458,
+      0.397,
+      0.572
+     ]
+    },
+    "middle-left over a 100 mm ditch / right / masses at the body": {
+     "vm_away_mpa": 41.9,
+     "vm_peak_mpa": 50.2,
+     "u_max_mm": 0.665,
+     "applied_n": [
+      0.0,
+      0.0,
+      115.02
+     ],
+     "vm_away_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.434,
+     "stress_ratio_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 41.9,
+     "tube_vm_away_mpa": 24.9,
+     "u_max_at_mm": [
+      290.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      0.103,
+      -0.179,
+      0.632
+     ]
+    },
+    "both front wheels in a 100 mm ditch / left / masses at the body": {
+     "vm_away_mpa": 54.5,
+     "vm_peak_mpa": 58.5,
+     "u_max_mm": 0.832,
+     "applied_n": [
+      -45.32,
+      0.0,
+      108.75
+     ],
+     "vm_away_at_mm": [
+      212.7,
+      163.0,
+      185.4
+     ],
+     "stress_ratio": 0.565,
+     "stress_ratio_at_mm": [
+      212.7,
+      163.0,
+      185.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 54.5,
+     "tube_vm_away_mpa": 27.1,
+     "u_max_at_mm": [
+      288.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      -0.457,
+      0.395,
+      0.572
+     ]
+    },
+    "both front wheels in a 100 mm ditch / right / masses at the body": {
+     "vm_away_mpa": 54.5,
+     "vm_peak_mpa": 58.5,
+     "u_max_mm": 0.832,
+     "applied_n": [
+      -45.32,
+      0.0,
+      108.75
+     ],
+     "vm_away_at_mm": [
+      212.7,
+      163.0,
+      185.4
+     ],
+     "stress_ratio": 0.565,
+     "stress_ratio_at_mm": [
+      212.7,
+      163.0,
+      185.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 54.5,
+     "tube_vm_away_mpa": 27.1,
+     "u_max_at_mm": [
+      288.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      -0.457,
+      0.395,
+      0.572
+     ]
+    },
+    "cross-axle: front-left up 100 mm / left / masses at the body": {
+     "vm_away_mpa": 50.6,
+     "vm_peak_mpa": 58.0,
+     "u_max_mm": 0.795,
+     "applied_n": [
+      43.25,
+      0.0,
+      103.82
+     ],
+     "vm_away_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio": 0.524,
+     "stress_ratio_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 50.6,
+     "tube_vm_away_mpa": 26.1,
+     "u_max_at_mm": [
+      -48.2,
+      280.0,
+      156.8
+     ],
+     "u_max_vector_mm": [
+      0.437,
+      0.379,
+      0.546
+     ]
+    },
+    "cross-axle: front-left up 100 mm / right / masses at the body": {
+     "vm_away_mpa": 42.0,
+     "vm_peak_mpa": 50.3,
+     "u_max_mm": 0.666,
+     "applied_n": [
+      0.0,
+      0.0,
+      115.2
+     ],
+     "vm_away_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio": 0.435,
+     "stress_ratio_at_mm": [
+      200.5,
+      163.0,
+      183.4
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 42.0,
+     "tube_vm_away_mpa": 24.9,
+     "u_max_at_mm": [
+      290.0,
+      280.0,
+      175.0
+     ],
+     "u_max_vector_mm": [
+      0.103,
+      -0.179,
+      0.633
+     ]
+    },
+    "diagonal: front-left and rear-right up 100 mm / left / masses at the body": {
+     "vm_away_mpa": 49.0,
+     "vm_peak_mpa": 56.1,
+     "u_max_mm": 0.77,
+     "applied_n": [
+      41.88,
+      0.0,
+      100.5
+     ],
+     "vm_away_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio": 0.508,
+     "stress_ratio_at_mm": [
+      28.0,
+      163.0,
+      186.0
+     ],
+     "stress_ratio_in": "plate",
+     "plate_vm_away_mpa": 49.0,
      "tube_vm_away_mpa": 25.2,
      "u_max_at_mm": [
       -48.2,
@@ -1527,34 +1527,34 @@
       156.8
      ],
      "u_max_vector_mm": [
-      0.422,
-      0.366,
-      0.527
+      0.424,
+      0.367,
+      0.528
      ]
     },
     "diagonal: front-left and rear-right up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 44.9,
-     "vm_peak_mpa": 53.8,
-     "u_max_mm": 0.711,
+     "vm_away_mpa": 45.0,
+     "vm_peak_mpa": 53.9,
+     "u_max_mm": 0.713,
      "applied_n": [
       0.0,
       0.0,
-      123.12
+      123.48
      ],
      "vm_away_at_mm": [
       200.5,
       163.0,
       183.4
      ],
-     "stress_ratio": 0.465,
+     "stress_ratio": 0.466,
      "stress_ratio_at_mm": [
       200.5,
       163.0,
       183.4
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 44.9,
-     "tube_vm_away_mpa": 26.6,
+     "plate_vm_away_mpa": 45.0,
+     "tube_vm_away_mpa": 26.7,
      "u_max_at_mm": [
       290.0,
       280.0,
@@ -1562,32 +1562,32 @@
      ],
      "u_max_vector_mm": [
       0.11,
-      -0.191,
-      0.676
+      -0.192,
+      0.678
      ]
     },
     "20 deg uphill / left / masses at the body": {
-     "vm_away_mpa": 52.3,
-     "vm_peak_mpa": 63.1,
-     "u_max_mm": 0.709,
+     "vm_away_mpa": 52.4,
+     "vm_peak_mpa": 63.3,
+     "u_max_mm": 0.711,
      "applied_n": [
-      34.99,
+      35.09,
       0.0,
-      96.15
+      96.39
      ],
      "vm_away_at_mm": [
       28.0,
       163.0,
       186.0
      ],
-     "stress_ratio": 0.542,
+     "stress_ratio": 0.543,
      "stress_ratio_at_mm": [
       28.0,
       163.0,
       186.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 52.3,
+     "plate_vm_away_mpa": 52.4,
      "tube_vm_away_mpa": 26.6,
      "u_max_at_mm": [
       -46.3,
@@ -1595,33 +1595,33 @@
       155.5
      ],
      "u_max_vector_mm": [
-      0.369,
-      0.323,
-      0.513
+      0.37,
+      0.324,
+      0.514
      ]
     },
     "20 deg uphill / right / masses at the body": {
-     "vm_away_mpa": 52.3,
-     "vm_peak_mpa": 63.1,
-     "u_max_mm": 0.709,
+     "vm_away_mpa": 52.4,
+     "vm_peak_mpa": 63.3,
+     "u_max_mm": 0.711,
      "applied_n": [
-      34.99,
+      35.09,
       0.0,
-      96.15
+      96.39
      ],
      "vm_away_at_mm": [
       28.0,
       163.0,
       186.0
      ],
-     "stress_ratio": 0.542,
+     "stress_ratio": 0.543,
      "stress_ratio_at_mm": [
       28.0,
       163.0,
       186.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 52.3,
+     "plate_vm_away_mpa": 52.4,
      "tube_vm_away_mpa": 26.6,
      "u_max_at_mm": [
       -46.3,
@@ -1629,121 +1629,121 @@
       155.5
      ],
      "u_max_vector_mm": [
-      0.369,
-      0.323,
-      0.513
+      0.37,
+      0.324,
+      0.514
      ]
     },
     "20 deg downhill / left / masses at the body": {
-     "vm_away_mpa": 65.0,
-     "vm_peak_mpa": 73.6,
-     "u_max_mm": 0.858,
+     "vm_away_mpa": 65.2,
+     "vm_peak_mpa": 73.9,
+     "u_max_mm": 0.86,
      "applied_n": [
-      -42.38,
+      -42.49,
       0.0,
-      116.43
+      116.76
      ],
      "vm_away_at_mm": [
       212.7,
       163.0,
       185.4
      ],
-     "stress_ratio": 0.674,
+     "stress_ratio": 0.676,
      "stress_ratio_at_mm": [
       212.7,
       163.0,
       185.4
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 65.0,
-     "tube_vm_away_mpa": 31.9,
+     "plate_vm_away_mpa": 65.2,
+     "tube_vm_away_mpa": 32.0,
      "u_max_at_mm": [
       286.3,
       280.0,
       155.5
      ],
      "u_max_vector_mm": [
-      -0.445,
-      0.389,
-      0.621
+      -0.447,
+      0.39,
+      0.623
      ]
     },
     "20 deg downhill / right / masses at the body": {
-     "vm_away_mpa": 65.0,
-     "vm_peak_mpa": 73.6,
-     "u_max_mm": 0.858,
+     "vm_away_mpa": 65.2,
+     "vm_peak_mpa": 73.9,
+     "u_max_mm": 0.86,
      "applied_n": [
-      -42.38,
+      -42.49,
       0.0,
-      116.43
+      116.76
      ],
      "vm_away_at_mm": [
       212.7,
       163.0,
       185.4
      ],
-     "stress_ratio": 0.674,
+     "stress_ratio": 0.676,
      "stress_ratio_at_mm": [
       212.7,
       163.0,
       185.4
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 65.0,
-     "tube_vm_away_mpa": 31.9,
+     "plate_vm_away_mpa": 65.2,
+     "tube_vm_away_mpa": 32.0,
      "u_max_at_mm": [
       286.3,
       280.0,
       155.5
      ],
      "u_max_vector_mm": [
-      -0.445,
-      0.389,
-      0.621
+      -0.447,
+      0.39,
+      0.623
      ]
     },
     "20 deg side slope / left / masses at the body": {
-     "vm_away_mpa": 44.7,
-     "vm_peak_mpa": 64.0,
-     "u_max_mm": 0.753,
+     "vm_away_mpa": 44.8,
+     "vm_peak_mpa": 64.1,
+     "u_max_mm": 0.755,
      "applied_n": [
       0.0,
-      30.24,
-      83.1
+      30.32,
+      83.28
      ],
      "vm_away_at_mm": [
       200.5,
       163.0,
       183.4
      ],
-     "stress_ratio": 0.463,
+     "stress_ratio": 0.464,
      "stress_ratio_at_mm": [
       200.5,
       163.0,
       183.4
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 44.7,
-     "tube_vm_away_mpa": 29.4,
+     "plate_vm_away_mpa": 44.8,
+     "tube_vm_away_mpa": 29.5,
      "u_max_at_mm": [
       289.5,
       280.0,
       158.7
      ],
      "u_max_vector_mm": [
-      -0.073,
-      0.101,
-      0.743
+      -0.074,
+      0.102,
+      0.744
      ]
     },
     "20 deg side slope / right / masses at the body": {
-     "vm_away_mpa": 26.5,
-     "vm_peak_mpa": 42.1,
-     "u_max_mm": 0.625,
+     "vm_away_mpa": 26.6,
+     "vm_peak_mpa": 42.2,
+     "u_max_mm": 0.627,
      "applied_n": [
       0.0,
-      -48.22,
-      132.48
+      -48.34,
+      132.84
      ],
      "vm_away_at_mm": [
       93.8,
@@ -1757,7 +1757,7 @@
       153.6
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 26.5,
+     "plate_vm_away_mpa": 26.6,
      "tube_vm_away_mpa": 14.3,
      "u_max_at_mm": [
       -50.0,
@@ -1765,183 +1765,182 @@
       175.0
      ],
      "u_max_vector_mm": [
-      -0.385,
-      -0.41,
+      -0.386,
+      -0.411,
       0.273
      ]
     },
     "20 deg side slope, front-left up 100 mm / left / masses at the body": {
-     "vm_away_mpa": 59.7,
-     "vm_peak_mpa": 73.1,
-     "u_max_mm": 1.108,
+     "vm_away_mpa": 59.9,
+     "vm_peak_mpa": 73.3,
+     "u_max_mm": 1.111,
      "applied_n": [
-      30.74,
-      29.09,
-      73.78
+      30.82,
+      29.16,
+      73.97
      ],
      "vm_away_at_mm": [
       28.0,
       163.0,
       186.0
      ],
-     "stress_ratio": 0.619,
+     "stress_ratio": 0.62,
      "stress_ratio_at_mm": [
       28.0,
       163.0,
       186.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 59.7,
-     "tube_vm_away_mpa": 31.7,
+     "plate_vm_away_mpa": 59.9,
+     "tube_vm_away_mpa": 31.8,
      "u_max_at_mm": [
       -48.2,
       280.0,
       156.8
      ],
      "u_max_vector_mm": [
-      0.623,
-      0.575,
-      0.714
+      0.625,
+      0.576,
+      0.715
      ]
     },
     "20 deg side slope, front-left up 100 mm / right / masses at the body": {
-     "vm_away_mpa": 26.5,
-     "vm_peak_mpa": 42.1,
-     "u_max_mm": 0.625,
+     "vm_away_mpa": 26.6,
+     "vm_peak_mpa": 42.3,
+     "u_max_mm": 0.627,
      "applied_n": [
       0.0,
-      -48.22,
-      132.48
+      -48.38,
+      132.9
      ],
      "vm_away_at_mm": [
       93.8,
       163.0,
       153.6
      ],
-     "stress_ratio": 0.275,
+     "stress_ratio": 0.276,
      "stress_ratio_at_mm": [
       93.8,
       163.0,
       153.6
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 26.5,
-     "tube_vm_away_mpa": 14.3,
+     "plate_vm_away_mpa": 26.6,
+     "tube_vm_away_mpa": 14.4,
      "u_max_at_mm": [
       -50.0,
       280.0,
       175.0
      ],
      "u_max_vector_mm": [
-      -0.385,
-      -0.41,
-      0.273
+      -0.386,
+      -0.412,
+      0.274
      ]
     }
    },
    "side_push": {
     "n_cases": 416,
     "in_rule": false,
-    "stress_ratio_max": 1.288,
-    "vm_away_max_mpa": 124.3,
-    "u_max_mm": 2.481,
+    "stress_ratio_max": 1.291,
+    "vm_away_max_mpa": 124.6,
+    "u_max_mm": 2.488,
     "stress_ok": false,
     "groups": {
      "one wheel / masses where they are": {
-      "stress_ratio_max": 1.098,
-      "u_max_mm": 2.086
+      "stress_ratio_max": 1.101,
+      "u_max_mm": 2.093
      },
      "one wheel / masses at the body": {
-      "stress_ratio_max": 1.288,
-      "u_max_mm": 2.481
+      "stress_ratio_max": 1.291,
+      "u_max_mm": 2.488
      },
      "all three / masses where they are": {
-      "stress_ratio_max": 1.098,
-      "u_max_mm": 2.086
+      "stress_ratio_max": 1.101,
+      "u_max_mm": 2.093
      },
      "all three / masses at the body": {
-      "stress_ratio_max": 1.288,
-      "u_max_mm": 2.481
+      "stress_ratio_max": 1.291,
+      "u_max_mm": 2.488
      }
     },
     "n_over_stress": 26,
     "n_over_1mm": 123,
     "worst_stress": {
      "both front wheels on the 150 mm kerb / left wheel M pushed out / masses at the body": {
-      "vm_away_mpa": 124.3,
-      "vm_peak_mpa": 126.3,
-      "u_max_mm": 2.481,
+      "vm_away_mpa": 124.6,
+      "vm_peak_mpa": 126.7,
+      "u_max_mm": 2.488,
       "applied_n": [
-       64.23,
-       39.93,
-       90.93
+       64.4,
+       40.04,
+       91.18
       ],
       "vm_away_at_mm": [
        28.0,
        163.0,
        186.0
       ],
-      "stress_ratio": 1.288,
+      "stress_ratio": 1.291,
       "stress_ratio_at_mm": [
        28.0,
        163.0,
        186.0
       ],
       "stress_ratio_in": "plate",
-      "plate_vm_away_mpa": 124.3,
-      "tube_vm_away_mpa": 60.6,
+      "plate_vm_away_mpa": 124.6,
+      "tube_vm_away_mpa": 60.7,
       "u_max_at_mm": [
        -49.5,
        280.0,
        158.7
       ],
       "u_max_vector_mm": [
-       1.656,
-       1.483,
-       1.101
+       1.661,
+       1.487,
+       1.104
       ]
      }
     },
     "worst_deflection": {
      "both front wheels on the 150 mm kerb / left wheel M pushed out / masses at the body": {
-      "vm_away_mpa": 124.3,
-      "vm_peak_mpa": 126.3,
-      "u_max_mm": 2.481,
+      "vm_away_mpa": 124.6,
+      "vm_peak_mpa": 126.7,
+      "u_max_mm": 2.488,
       "applied_n": [
-       64.23,
-       39.93,
-       90.93
+       64.4,
+       40.04,
+       91.18
       ],
       "vm_away_at_mm": [
        28.0,
        163.0,
        186.0
       ],
-      "stress_ratio": 1.288,
+      "stress_ratio": 1.291,
       "stress_ratio_at_mm": [
        28.0,
        163.0,
        186.0
       ],
       "stress_ratio_in": "plate",
-      "plate_vm_away_mpa": 124.3,
-      "tube_vm_away_mpa": 60.6,
+      "plate_vm_away_mpa": 124.6,
+      "tube_vm_away_mpa": 60.7,
       "u_max_at_mm": [
        -49.5,
        280.0,
        158.7
       ],
       "u_max_vector_mm": [
-       1.656,
-       1.483,
-       1.101
+       1.661,
+       1.487,
+       1.104
       ]
      }
     },
     "_label": "Calculated: D-039 full rule, half of a wheel's 3 g load sideways (Assumption) on one wheel or all three of a side"
    },
-   "picture": "out/fea/bogie.png",
-   "loads_at_kg": 11.69
+   "picture": "out/fea/bogie.png"
   },
   "rocker": {
    "objects": [
@@ -5849,31 +5848,31 @@
    },
    "n_cases": 6,
    "worst_case": "side outward",
-   "vm_away_max_mpa": 51.0,
-   "vm_peak_max_mpa": 53.8,
-   "u_max_mm": 0.985,
-   "stress_ratio_max": 0.529,
-   "plate_vm_away_max_mpa": 51.0,
+   "vm_away_max_mpa": 51.2,
+   "vm_peak_max_mpa": 53.9,
+   "u_max_mm": 0.988,
+   "stress_ratio_max": 0.53,
+   "plate_vm_away_max_mpa": 51.2,
    "tube_vm_away_max_mpa": 0.0,
    "stress_margin": 1.89,
    "deflection_rule": "flat 1 mm",
-   "deflection_margin": 1.02,
-   "low_stress_volume_share": 0.975,
+   "deflection_margin": 1.01,
+   "low_stress_volume_share": 0.974,
    "stress_ok": true,
    "ok": true,
    "notes": [
     "'servo torque into the kingpin' acts on the support itself (goes straight to the support)"
    ],
-   "run_s": 109.9,
+   "run_s": 70.5,
    "cases": {
     "vertical": {
      "vm_away_mpa": 19.0,
-     "vm_peak_mpa": 21.1,
-     "u_max_mm": 0.295,
+     "vm_peak_mpa": 21.2,
+     "u_max_mm": 0.296,
      "applied_n": [
       0.0,
       0.0,
-      103.5
+      103.8
      ],
      "vm_away_at_mm": [
       -244.8,
@@ -5895,18 +5894,18 @@
      ],
      "u_max_vector_mm": [
       -0.0,
-      0.294,
+      0.295,
       -0.018
      ]
     },
     "drive forward": {
-     "vm_away_mpa": 23.4,
+     "vm_away_mpa": 23.5,
      "vm_peak_mpa": 35.3,
-     "u_max_mm": 0.345,
+     "u_max_mm": 0.346,
      "applied_n": [
       37.73,
       0.0,
-      103.5
+      103.8
      ],
      "vm_away_at_mm": [
       -227.3,
@@ -5920,7 +5919,7 @@
       101.5
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 23.4,
+     "plate_vm_away_mpa": 23.5,
      "u_max_at_mm": [
       -270.0,
       215.0,
@@ -5928,25 +5927,25 @@
      ],
      "u_max_vector_mm": [
       0.093,
-      0.329,
+      0.33,
       -0.046
      ]
     },
     "drive back": {
      "vm_away_mpa": 23.3,
      "vm_peak_mpa": 34.3,
-     "u_max_mm": 0.344,
+     "u_max_mm": 0.345,
      "applied_n": [
       -37.73,
       0.0,
-      103.5
+      103.8
      ],
      "vm_away_at_mm": [
       -252.7,
       221.0,
       101.5
      ],
-     "stress_ratio": 0.241,
+     "stress_ratio": 0.242,
      "stress_ratio_at_mm": [
       -252.7,
       221.0,
@@ -5962,31 +5961,31 @@
      "u_max_vector_mm": [
       -0.093,
       0.329,
-      -0.045
+      -0.046
      ]
     },
     "side outward": {
-     "vm_away_mpa": 51.0,
-     "vm_peak_mpa": 53.8,
-     "u_max_mm": 0.985,
+     "vm_away_mpa": 51.2,
+     "vm_peak_mpa": 53.9,
+     "u_max_mm": 0.988,
      "applied_n": [
       0.0,
-      51.75,
-      103.5
+      51.9,
+      103.8
      ],
      "vm_away_at_mm": [
       -244.8,
       221.0,
       113.0
      ],
-     "stress_ratio": 0.529,
+     "stress_ratio": 0.53,
      "stress_ratio_at_mm": [
       -244.8,
       221.0,
       113.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 51.0,
+     "plate_vm_away_mpa": 51.2,
      "u_max_at_mm": [
       -240.0,
       215.0,
@@ -5994,18 +5993,18 @@
      ],
      "u_max_vector_mm": [
       0.0,
-      0.981,
+      0.984,
       -0.086
      ]
     },
     "side inward": {
-     "vm_away_mpa": 20.1,
-     "vm_peak_mpa": 48.2,
-     "u_max_mm": 0.396,
+     "vm_away_mpa": 20.2,
+     "vm_peak_mpa": 48.3,
+     "u_max_mm": 0.397,
      "applied_n": [
       0.0,
-      -51.75,
-      103.5
+      -51.9,
+      103.8
      ],
      "vm_away_at_mm": [
       -241.1,
@@ -6019,7 +6018,7 @@
       140.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 20.1,
+     "plate_vm_away_mpa": 20.2,
      "u_max_at_mm": [
       -240.0,
       215.0,
@@ -6027,25 +6026,25 @@
      ],
      "u_max_vector_mm": [
       -0.0,
-      -0.393,
+      -0.394,
       0.05
      ]
     },
     "steer at servo stall": {
      "vm_away_mpa": 20.9,
-     "vm_peak_mpa": 22.8,
-     "u_max_mm": 0.314,
+     "vm_peak_mpa": 22.9,
+     "u_max_mm": 0.315,
      "applied_n": [
       0.0,
       0.0,
-      103.5
+      103.8
      ],
      "vm_away_at_mm": [
       -244.8,
       221.0,
       101.5
      ],
-     "stress_ratio": 0.216,
+     "stress_ratio": 0.217,
      "stress_ratio_at_mm": [
       -244.8,
       221.0,
@@ -6060,13 +6059,12 @@
      ],
      "u_max_vector_mm": [
       0.007,
-      0.314,
+      0.315,
       -0.021
      ]
     }
    },
-   "picture": "out/fea/knuckle.png",
-   "loads_at_kg": 11.69
+   "picture": "out/fea/knuckle.png"
   },
   "head_rear": {
    "objects": [
@@ -11621,7 +11619,7 @@
      "gap_mm": 11.69,
      "local_u_mm": {
       "rocker": 0.095,
-      "bogie": 0.383
+      "bogie": 0.384
      }
     }
    },
@@ -11737,7 +11735,7 @@
      "gap_mm": 11.69,
      "local_u_mm": {
       "rocker": 0.095,
-      "bogie": 0.383
+      "bogie": 0.384
      }
     }
    },
@@ -11761,7 +11759,7 @@
      "gap_mm": 5.9,
      "local_u_mm": {
       "front_arm": 0.0,
-      "bogie": 0.295
+      "bogie": 0.296
      }
     }
    },
@@ -11853,7 +11851,7 @@
      ],
      "gap_mm": 63.0,
      "local_u_mm": {
-      "bogie": 0.582
+      "bogie": 0.584
      }
     }
    },
@@ -11877,7 +11875,7 @@
      ],
      "gap_mm": 27.06,
      "local_u_mm": {
-      "bogie": 0.664,
+      "bogie": 0.665,
       "rocker": 0.114,
       "front_arm": 0.213
      }
@@ -11918,7 +11916,7 @@
     "left_mm": 38.85,
     "left_peak_method_mm": 36.22,
     "method": "local deflection",
-    "left_with_play_mm": 37.43,
+    "left_with_play_mm": 37.42,
     "governing_pose": {
      "pose_deg": [
       -20.0,
@@ -11927,7 +11925,7 @@
      ],
      "gap_mm": 39.7,
      "local_u_mm": {
-      "bogie": 0.732,
+      "bogie": 0.734,
       "rocker": 0.114,
       "front_arm": 0.0
      }

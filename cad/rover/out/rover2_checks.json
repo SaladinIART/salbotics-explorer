@@ -440,9 +440,72 @@
       ],
       20.0
      ]
+    },
+    "imu": {
+     "x": 38.0,
+     "y": 66.0,
+     "board": [
+      21.0,
+      16.0,
+      1.6
+     ],
+     "holes_dx": 15.0,
+     "holes_y": -5.5,
+     "standoff": 5.0,
+     "chip": [
+      4.0,
+      4.0,
+      1.0
+     ],
+     "plug": [
+      11.0,
+      16.0,
+      4.0
+     ]
+    },
+    "tof": {
+     "z": 220.0,
+     "fov": 25.0,
+     "range": 1200.0,
+     "tilt": 3.0,
+     "x_mid": 180.0,
+     "x_side": 174.0,
+     "y_side": 34.0,
+     "yaw_side": 30.0,
+     "board": [
+      25.0,
+      10.7,
+      1.6
+     ],
+     "m2_dx": 20.0,
+     "aperture_r": 2.0,
+     "margin_deg": 2.0,
+     "window_margin": 1.0,
+     "seat_border": 3.0,
+     "pocket_d": 1.5,
+     "plate_t": 3.0,
+     "plate_z": [
+      204.0,
+      238.0
+     ],
+     "plate_hy": 56.0,
+     "screws": [
+      [
+       21.0,
+       232.0
+      ],
+      [
+       -21.0,
+       232.0
+      ]
+     ],
+     "boss_r": 4.0,
+     "boss_l": 8.0,
+     "insert_r": 2.0,
+     "insert_l": 6.0
     }
    },
-   "source": "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts 12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x 12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), battery tray 1.5 mm 5052, 3 mm locating dowels"
+   "source": "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts 12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x 12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), battery tray 1.5 mm 5052, 3 mm locating dowels. CP-V2b (D-041): Supplier-published: VL53L0X view 25 deg (ST datasheet), about 1.2 m range (I/O list); Assumption: GY-521 21 x 16 x 1.6 with 2 x 3 mm holes on 15 mm, 2.5 mm in from the edge opposite its header; VL53L0X board 25 x 10.7 x 1.6 (GY-530 type, as the FYP bracket) with 2 M2 holes on 20 mm: measure both before printing; Design: IMU and laser places, 220 mm laser height, 30 deg side yaw, a 2 deg margin round each view through the bracket and the 1 mm-margin windows; Calculated: the tilt (see _TOF_TILT)"
   },
   "allowances_g": {
    "value": {
@@ -513,7 +576,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 1.047,
+   "value": 1.077,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -42672,155 +42735,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 104.3,
+   "force_max_n": 104.6,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 1.92,
-   "per_side_weight_n": 57.3,
+   "margin": 1.91,
+   "per_side_weight_n": 57.5,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     62.9
+     63.0
     ],
     [
      -19.8,
      164.6,
      26.3,
-     63.5
+     63.7
     ],
     [
      -17.8,
      162.4,
      23.8,
-     64.2
+     64.4
     ],
     [
      -15.8,
      160.1,
      21.2,
-     64.9
+     65.1
     ],
     [
      -13.8,
      157.9,
      18.6,
-     65.7
+     65.9
     ],
     [
      -11.8,
      155.6,
      16.0,
-     66.5
+     66.7
     ],
     [
      -9.8,
      153.3,
      13.4,
-     67.4
+     67.6
     ],
     [
      -7.8,
      151.1,
      10.7,
-     68.4
+     68.6
     ],
     [
      -5.8,
      148.8,
      8.0,
-     69.4
+     69.6
     ],
     [
      -3.8,
      146.6,
      5.3,
-     70.5
+     70.7
     ],
     [
      -1.8,
      144.3,
      2.5,
-     71.7
+     71.9
     ],
     [
      0.2,
      142.1,
      -0.3,
-     73.0
+     73.2
     ],
     [
      2.2,
      139.9,
      -3.1,
-     74.4
+     74.6
     ],
     [
      4.2,
      137.8,
      -5.9,
-     75.9
+     76.1
     ],
     [
      6.2,
      135.7,
      -8.8,
-     77.6
+     77.9
     ],
     [
      8.2,
      133.6,
      -11.6,
-     79.5
+     79.7
     ],
     [
      10.2,
      131.5,
      -14.5,
-     81.6
+     81.9
     ],
     [
      12.2,
      129.5,
      -17.4,
-     83.9
+     84.2
     ],
     [
      14.2,
      127.5,
      -20.4,
-     86.6
+     86.8
     ],
     [
      16.2,
      125.6,
      -23.3,
-     89.5
+     89.7
     ],
     [
      18.2,
      123.7,
      -26.3,
-     92.8
+     93.1
     ],
     [
      20.2,
      121.9,
      -29.2,
-     96.6
+     96.8
     ],
     [
      22.2,
      120.2,
      -32.2,
-     100.9
+     101.2
     ],
     [
      23.6,
      119.0,
      -34.3,
-     104.3
+     104.6
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -42858,6 +42921,51 @@
    "plug_cable_room_to_post_x": 30.0
   },
   "note": "Calculated (CP-E2): the tray and both packs come straight up through the hatch opening; the carrier sits on its own shelf so the drive board's connectors are reached with the shelf off"
+ },
+ "sensors": {
+  "tilt_deg": 3.0,
+  "height_mm": 220.0,
+  "yaw_side_deg": 30.0,
+  "fov_deg": 25.0,
+  "range_mm": 1200.0,
+  "windows_mm": [
+   [
+    "F",
+    -5.3,
+    5.3,
+    215.2,
+    225.8
+   ],
+   [
+    "FL",
+    34.5,
+    52.3,
+    212.6,
+    229.7
+   ],
+   [
+    "FR",
+    -52.3,
+    -34.5,
+    212.6,
+    229.7
+   ]
+  ],
+  "poses": 81,
+  "hits": [],
+  "hit_count": 0,
+  "floor_at_mm": {
+   "F_rest": 1333.0,
+   "FL_rest": 1333.0,
+   "FR_rest": 1333.0,
+   "F_knees_lowered": 6540.0,
+   "FL_knees_lowered": 4639.0,
+   "FR_knees_lowered": 4639.0,
+   "F_knees_raised": 537.0,
+   "FL_knees_raised": 573.0,
+   "FR_knees_raised": 573.0
+  },
+  "note": "Calculated (CP-V2b): view cones against the robot's parts, and the floor reach along the bottom edge on flat ground. The tilt is set at rest; with the knees raised the body pitches nose down and the lasers see the floor sooner (floor_at_mm): the firmware must know the floor distance for the knee position. On a slope or a step the floor ahead is higher: the lasers see it sooner"
  },
  "fasteners": {
   "rows": [
@@ -49635,8 +49743,8 @@
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 1.047,
-  "rate_linear_ns_m": 3419.0,
+  "rate_nms_rad": 1.077,
+  "rate_linear_ns_m": 3517.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -49649,7 +49757,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 11105.1,
+  "cad_g": 11138.5,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -49738,11 +49846,10 @@
    "horn": 20.0,
    "horn_ball": 8.0,
    "hub": 42.8,
+   "imu": 5.0,
    "inline_plugs": 0.0,
    "kingpin": 92.6,
    "kingpin_nut": 21.6,
-   "knee_home_magnet": 0.3,
-   "knee_home_sw": 2.0,
    "knuckle": 819.8,
    "link": 5.8,
    "mdd3a_1": 25.0,
@@ -49752,6 +49859,7 @@
    "motor": 1230.0,
    "motor_pack": 330.0,
    "motor_shaft": 20.2,
+   "nose_bracket": 29.7,
    "pin_damper_bottom": 5.2,
    "pin_damper_top": 6.0,
    "pin_knee_front": 30.4,
@@ -49780,6 +49888,7 @@
    "standoffs": 20.5,
    "standoffs_brain": 2.6,
    "standoffs_drive": 2.1,
+   "standoffs_imu": 0.6,
    "standoffs_mdd3a_1": 1.5,
    "standoffs_mdd3a_2": 1.5,
    "standoffs_mdd3a_3": 1.5,
@@ -49787,25 +49896,28 @@
    "standoffs_shelf": 9.0,
    "switch_control": 6.0,
    "switch_motor": 20.0,
-   "tray": 832.0,
+   "tof": 1.5,
+   "tof_FL": 1.5,
+   "tof_FR": 1.5,
+   "tray": 828.0,
    "tray_handle": 12.0,
    "wall_doubler": 29.6,
    "wheel": 1020.0
   },
   "com_cad_mm": [
-   3.9,
+   4.4,
    -0.1,
-   155.6
+   155.8
   ],
   "allowances_g": {
    "wiring": 526.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 11691.1,
-  "com_z_with_allowances_mm": 157.4,
-  "com_x_with_allowances_mm": 3.7,
-  "cp_r1_total_g": 11365.2,
-  "cp_r1_com_z_mm": 156.3
+  "total_g": 11724.5,
+  "com_z_with_allowances_mm": 157.5,
+  "com_x_with_allowances_mm": 4.2,
+  "cp_r1_total_g": 11691.2,
+  "cp_r1_com_z_mm": 157.4
  },
  "flats": {
   "rocker_L": {
@@ -50730,10 +50842,10 @@
     520.3,
     381.6
    ],
-   "mass_g": 829.0,
-   "cad_mass_g": 832.0,
+   "mass_g": 824.9,
+   "cad_mass_g": 828.0,
    "flat_vs_cad": -0.004,
-   "holes": 66,
+   "holes": 73,
    "reamed": [],
    "min_hole_to_edge_mm": 4.1,
    "min_hole_to_bend_mm": 6.2,
@@ -51112,7 +51224,9 @@
   "electronics_no_clash": true,
   "battery_tray_lifts_out": true,
   "fasteners_no_clash": true,
-  "fastener_lengths_ok": true
+  "fastener_lengths_ok": true,
+  "laser_views_clear": true,
+  "laser_floor_past_range_at_rest": true
  },
  "all_ok": true
 }

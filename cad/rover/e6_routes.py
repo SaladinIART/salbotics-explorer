@@ -85,13 +85,13 @@ def pol(r, deg, y):
 
 
 # lanes: order number per cable, spacing so neighbours sit side by side
-RL = {"MOT-RL": 0, "SRV-RL": 1, "KNEE-L": 2, "SW-HOME": 3}
-RZ = {"MOT-RL": 0.0, "SRV-RL": 5.0, "KNEE-L": 9.8, "SW-HOME": 14.0}
+RL = {"MOT-RL": 0, "SRV-RL": 1, "KNEE-L": 2}
+RZ = {"MOT-RL": 0.0, "SRV-RL": 5.0, "KNEE-L": 9.8}
 FL = {"MOT-FL": 0.0, "SRV-FL": 5.0, "ANG-BOG-L": 9.5, "MOT-ML": 14.5}
 IN0 = (0.0, 75.0, ZR)
 X = (0.0, 144.5, ZR)
 # the rim: each cable bends over the grommet at its own angle (single layer), then the fan closes to r 40
-RIM = {"MOT-RL": (172, 163), "SRV-RL": (149, 156.5), "KNEE-L": (127, 150.5), "SW-HOME": (107, 145),
+RIM = {"MOT-RL": (172, 163), "SRV-RL": (149, 156.5), "KNEE-L": (127, 150.5),
        "MOT-FL": (-20, -52), "SRV-FL": (-45, -59), "ANG-BOG-L": (-65, -65), "MOT-ML": (-88, -72)}
 YF = 148.2
 
@@ -108,10 +108,10 @@ def chains():
             i, dz = RL[tag], RZ[tag]
             c += [("h0", "R", pol(13.0, RIM[tag][0], YF)), ("h1", "R", pol(40, RIM[tag][1], 147.8)), ("h2", "R", (-61.0 - 4.6 * i, 146.6, 196.0 + dz * 0.02)),
                   ("r1", "R", (-75.0 - 4 * i, 134.6, 193.5 + dz * 0.9)), ("r2", "R", (-104.0, 134.6, 192.0 + dz * 0.6))]
-            if tag in ("KNEE-L", "SW-HOME"):
+            if tag == "KNEE-L":
                 c += [("r3", "R", (-138.0, 134.6, 165.0 + (dz - 9.8))), ("rk", "R", (-150.0, 139.0, 160.0))]
                 c += [("a1", "A", apt(8.0, -14.0))]
-                c += [("e", "A", apt(30.0, -13.0))] if tag == "KNEE-L" else [("a2", "A", apt(57.0, -13.0)), ("e", "A", apt(93.0, -9.5))]
+                c += [("e", "A", apt(30.0, -13.0))]
             else:
                 o = 0.0 if tag == "MOT-RL" else 6.0
                 c += [("r3", "R", (-125.0 - o, 134.6, 160.0)), ("r4", "R", (-150.0, 120.0 + o, 154.0)), ("r5", "R", (-195.0, 117.0 + o, 150.5)),
@@ -175,6 +175,16 @@ def inside_points():
     pts["brain"] = (e["carrier"]["x"] + 60.0, 0.0, B.Z_FLOOR + B.ST + e["shelf"]["standoff"] + 14.0)
     pts["brain_rear"] = (e["carrier"]["x"] - 60.0, 40.0, pts["brain"][2])
     pts["ANG-DIFF"] = (B.X_DIFF, 0.0, B.Z_TOP + 20.0)
+    # CP-V2b (D-041): the IMU's plug and each laser's, and the brain carrier's plugs for them (pcb/layout.py places,
+    # board centre on the carrier's x; the board's y taken as the robot's, Assumption as for the drive board)
+    im = e["imu"]
+    pts["IMU"] = (im["x"], im["y"] + im["board"][1] / 2 + im["plug"][1], B.Z_FLOOR + B.ST + im["standoff"] + 3.0)
+    for n, pl in B.ELY.tof_frames(e["tof"], B.XB1 - B.ST).items():
+        q = pl.multVec(B.V(-16.0, 0.0, -e["tof"]["board"][1] / 2))
+        pts[f"LAS-{n}"] = (q.x, q.y, q.z)
+    lay = (ROOT / "product" / "rover" / "pcb" / "layout.py").read_text(encoding="utf-8")
+    for n, x, y in re.findall(r'"(J1[3-7])": \((-?[\d.]+), (-?[\d.]+), ', lay):
+        pts[f"brain.{n}"] = (e["carrier"]["x"] + float(x), float(y), pts["brain"][2])
     return pts
 
 
@@ -192,6 +202,8 @@ def legs(tag):
         return ["BEC", first]
     if tag == "ANG-DIFF":
         return ["ANG-DIFF", first]
+    if tag == "IMU" or tag.startswith("LAS-"):                # CP-V2b: up the wall or bracket to the brain carrier
+        return [tag, "brain." + c["cores"][0]["to"].split(".")[1]]
     return [first, "MDD3A" + tag[-1]]                        # PWR-MDn, SIG-MDn
 
 
@@ -402,9 +414,7 @@ def main():
             for be in betas:
                 _, _, _, _, _, act, dmp, _, _ = B.pose_side({}, {}, {}, {}, {}, phi=phi, knee=kn, beta=be)
                 ext[(phi, kn, be)] = [(g, n, *tess(x)) for g, n, x in
-                                      (("A", "actuator", act["actuator"]), ("A", "knee_home_sw", act["knee_home_sw"]),
-                                       ("AR", "actuator_rod", act["actuator_rod"]),
-                                       ("AR", "knee_home_magnet", act["knee_home_magnet"]),
+                                      (("A", "actuator", act["actuator"]), ("AR", "actuator_rod", act["actuator_rod"]),
                                        ("D", "damper", dmp["damper"]), ("DR", "damper_rod", dmp["damper_rod"]))]
                 poses += [(phi, kn, be, sg) for sg in (-60.0, 0.0, 60.0)]
     tmp = Path(tempfile.mkdtemp(dir=os.environ.get("ROVER2_TMP", "D:/tmp"))) / "mesh.pkl"

@@ -51,6 +51,11 @@ CA = {k: v["value"] for k, v in CON["assumptions"].items()}
 
 # ---------------------------------------------------------------- inputs (every number labelled)
 _DECK_T = 1.5                                                 # CP-M11 (D-037): the deck sheet, see "deck_t_mm"
+# CP-V2b (D-041): the lasers' height, view and range set their upward tilt: the bottom edge of the view may reach the
+# floor only beyond the range (measured along that edge, as the sensor reads it), at rest on flat ground; + 1 deg for
+# build and tyre error (Design), rounded up to the next whole degree
+_TOF_Z, _TOF_FOV, _TOF_RANGE, _TOF_SPARE = 220.0, 25.0, 1200.0, 1.0
+_TOF_TILT = float(math.ceil(_TOF_FOV / 2 - math.degrees(math.asin(_TOF_Z / _TOF_RANGE)) + _TOF_SPARE))
 IN = {
     "wheel_d_mm": (GEO["wheel_d_mm"], "Calculated (CP-R1 layout)"),
     "wheel_w_mm": (SA["tyre_width_mm"], "Assumption (CP-R1): 130 mm crawler tyre about 50 mm wide"),
@@ -150,11 +155,24 @@ IN = {
         "hatch": {"opening_x": (-170.0, -33.0), "opening_hy": 50.0, "overlap": 8.0, "t": 2.0, "deck_t": _DECK_T,
                   "screw_x": -101.5, "screw_y": 54.0, "post_y": 20.0},
         "switches": {"motor": (-65.0, 225.0, (16.0, 26.0), 26.0), "control": (65.0, 225.0, (15.0, 21.0), 20.0)},   # CP-E5b: 230 -> 225, 7 mm off the wall top
+        # CP-V2b (D-041): IMU on the floor beside the drive board, under the shelf's edge; lasers on the front wall
+        "imu": {"x": 38.0, "y": 66.0, "board": (21.0, 16.0, 1.6), "holes_dx": 15.0, "holes_y": -5.5, "standoff": 5.0,
+                "chip": (4.0, 4.0, 1.0), "plug": (11.0, 16.0, 4.0)},
+        "tof": {"z": _TOF_Z, "fov": _TOF_FOV, "range": _TOF_RANGE, "tilt": _TOF_TILT, "x_mid": 180.0, "x_side": 174.0,
+                "y_side": 34.0, "yaw_side": 30.0, "board": (25.0, 10.7, 1.6), "m2_dx": 20.0, "aperture_r": 2.0,
+                "margin_deg": 2.0, "window_margin": 1.0, "seat_border": 3.0, "pocket_d": 1.5, "plate_t": 3.0,
+                "plate_z": (204.0, 238.0), "plate_hy": 56.0, "screws": [(21.0, 232.0), (-21.0, 232.0)],
+                "boss_r": 4.0, "boss_l": 8.0, "insert_r": 2.0, "insert_l": 6.0},
     }, "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the "
        "carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts "
        "12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x "
        "12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 "
-       "body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), battery tray 1.5 mm 5052, 3 mm locating dowels"),
+       "body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), battery tray 1.5 mm 5052, 3 mm locating dowels. "
+       "CP-V2b (D-041): Supplier-published: VL53L0X view 25 deg (ST datasheet), about 1.2 m range (I/O list); Assumption: "
+       "GY-521 21 x 16 x 1.6 with 2 x 3 mm holes on 15 mm, 2.5 mm in from the edge opposite its header; VL53L0X board 25 x "
+       "10.7 x 1.6 (GY-530 type, as the FYP bracket) with 2 M2 holes on 20 mm: measure both before printing; Design: IMU "
+       "and laser places, 220 mm laser height, 30 deg side yaw, a 2 deg margin round each view through the bracket and "
+       "the 1 mm-margin windows; Calculated: the tilt (see _TOF_TILT)"),
     "allowances_g": ({"wiring": SA["wiring_g"], "fasteners_not_drawn": 60.0},
                      "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors; CP-E4 drew "
                      "the bolts, nuts, washers, dowels and e-clips: 60 g left for rivnuts, hub and wheel screws, M2 "
@@ -802,6 +820,10 @@ def tray():
         cuts.append(cyl((x, sy * (HW_B + 1), z), (0, -sy, 0), M3 / 2, t + 2))
     for y, z, (w, h) in EL_INFO["rear_wall_cuts"]:            # switches in the rear end wall
         cuts.append(box(XB0 - 1, y - w / 2, z - h / 2, t + 2, w, h))
+    for _, y0, y1, z0, z1 in EL_INFO["front_wall_windows"]:   # CP-V2b: a window in front of each laser
+        cuts.append(box(XB1 - t - 1, y0, z0, t + 2, y1 - y0, z1 - z0))
+    for y, z in EL_INFO["front_wall_screws"]:                 # and the laser bracket's 2 screws
+        cuts.append(cyl((XB1 + 1, y, z), (-1, 0, 0), M3 / 2, t + 2))
     return s.cut(cuts)
 
 
@@ -822,7 +844,7 @@ LIP_Y = HW_B - ST - P["body_bend_r_mm"] - (2 * ST + P["body_bend_r_mm"]) - M3 / 
 # CP-E2: boards, packs and the battery tray (electronics_layout.py); BOARD_AT kept for the hop study's overrides
 BOARD_AT = {"drive_board": (65.0, 0.0, Z_FLOOR + ST + 8.0), "brain": (65.0, 0.0, Z_FLOOR + ST + 47.0),
             "motor_pack": (-101.5, 0.0, Z_FLOOR + ST), "control_pack": (-101.5, 0.0, Z_FLOOR + ST + 22.5)}
-EL_PARTS, EL_INFO = ELY.build(P["elec"], Z_FLOOR + ST, Z_TOP, HW_B - ST, XB0 + ST)
+EL_PARTS, EL_INFO = ELY.build(P["elec"], Z_FLOOR + ST, Z_TOP, HW_B - ST, XB0 + ST, XB1 - ST, ST)
 FLOOR_HOLES = list(EL_INFO["floor_holes"])                  # drive board, shelf legs, tray pins
 
 
@@ -1185,21 +1207,8 @@ def tube_parts(key):
 def actuator_parts(a, k):
     """L16 between the rear-arm pin a and the front-arm pin k (x-z, posed): body from the rear eye, rod to the front."""
     body, rod, L = BP.actuator(a, k, Y_BAND_C, ACT)
-    return {"actuator": body, "actuator_rod": rod, **knee_home_parts(a, k, L)}, L
-
-
-# CP-H3 (D-038): the knee home switch. "Knees fully down" is the actuator fully in (119 mm, closed 118): a reed switch in
-# a printed holder on the underside of the actuator's tube, and a 4 x 2 mm magnet on the underside of the rod's clevis,
-# 2.5 mm from the holder's end at home; it opens a few mm out. No contact, the same 2 wires (closed = home). The left
-# knee only (one input on the board). Sizes Assumption (Design until a part is bought); holder and magnet glued.
-HOME_SW = {"u0": 96.0, "u1": 108.5, "n0": -12.5, "n1": -6.0, "w_y": 6.0, "mag_d": 4.0, "mag_t": 2.0, "mag_back": 6.0}
-
-
-def knee_home_parts(a, k, L):
-    h = HOME_SW
-    sw = BP._box(h["u0"], Y_BAND_C - h["w_y"] / 2, h["n0"], h["u1"] - h["u0"], h["w_y"], h["n1"] - h["n0"])
-    mag = BP._cyl((L - h["mag_back"], Y_BAND_C, -ACT["eye_w"] / 2), (0, 0, -1), h["mag_d"] / 2, h["mag_t"])
-    return {"knee_home_sw": BP._place(sw, a, k), "knee_home_magnet": BP._place(mag, a, k)}
+    return {"actuator": body, "actuator_rod": rod}, L
+    # CP-V2b (D-041): the knee home switch (CP-H3) is gone: the actuator's own pot gives the knee position
 
 
 def damper_parts(pa, pb):
@@ -2103,11 +2112,17 @@ def laser_files(allp):
 STEEL_PARTS = ("kingpin", "bogie_bolt", "motor_shaft", "pin_",
                "spacer_", "fast_", "bogie_sleeve", "bogie_nut")
 EL_BOUGHT_G = {"plug_bracket": 0.0, "inline_plugs": 0.0,   # CP-P3: in the 200 g wiring allowance
-               "pivot_grommet": 1.0, "knee_home_sw": 2.0, "knee_home_magnet": 0.3, "mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
-               "hatch_posts": 4.0}   # Assumption (CP-E2): no masses published; the boards' own masses as before
+               "pivot_grommet": 1.0, "mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
+               "hatch_posts": 4.0,   # Assumption (CP-E2): no masses published; the boards' own masses as before
+               "imu": 5.0, "tof_": 1.5}  # Assumption (CP-V2b): GY-521 with its plug, VL53L0X board as the FYP bracket
+
+
+PETG = 1.27 / 1000.0                                          # g/mm3, Supplier-published (typical PETG filament)
 
 
 def density(name):
+    if name.startswith("nose_bracket"):
+        return PETG                                              # CP-V2b: printed, solid (the print's infill only lightens it)
     if name.startswith(("servo_plate", "motor_shaft")):
         return STEEL if name.startswith("motor_shaft") else ALU
     if name.startswith(("battery_tray", "deck_hatch")):
@@ -2231,6 +2246,54 @@ def elec_checks(body):
                     "carrier sits on its own shelf so the drive board's connectors are reached with the shelf off"}
 
 
+# ---------------------------------------------------------------- CP-V2b: the lasers' views
+def sensor_view_checks(body, sides):
+    """CP-V2b (D-041): each laser's 25 deg view, 220 mm long (past every part of the robot ahead of it), against every
+    part: the body's at rest, both sides' arms and corners over the rocker, knee, bogie and steering ends (the right side
+    is the left's mirror image, so the mirrored left poses cover it). And where the view's bottom edge meets the floor on
+    flat ground at rest and at both knee ends, measured along that edge (as the sensor reads it)."""
+    t = P["elec"]["tof"]
+    fr = ELY.tof_frames(t, XB1 - ST)
+    cones = {n: ELY.view_cone(t, pl, 0.0, 220.0) for n, pl in fr.items()}
+    own = ("tof_", "nose_bracket")
+    hits = []
+
+    def check(name, s, pose):
+        for n, c in cones.items():
+            if s.BoundBox.intersect(c.BoundBox) and s.common(c).Volume > 0.01:
+                hits.append([n, name, pose])
+    for k, s in body.items():
+        if not k.startswith(own):
+            check(k, s, "rest")
+    lim_r, lim_b, lim_dn, lim_s = P["diff_stop_deg"], P["bogie_stop_deg"], P["bogie_stop_down_deg"], P["steer_lock_deg"]
+    poses = 0
+    for phi in (-lim_r, 0.0, lim_r):
+        for knee in (KNEE_LO, 0.0, KNEE_HI):
+            for beta in (-lim_b, 0.0, lim_dn):
+                for sig in (-lim_s, 0.0, lim_s):
+                    R, F, B, KR, KF, act, dmp, _, _ = pose_side(*sides, phi=phi, knee=knee, beta=beta, sig=sig)
+                    poses += 1
+                    for k, s in {**R, **F, **B, **KR, **KF, **act, **dmp}.items():
+                        for side, sh in (("L", s), ("Rt", mirror_y(s))):
+                            check(f"{k}_{side}", sh, [phi, round(knee, 1), beta, sig])
+    floor = {}
+    for tag, kn in (("rest", 0.0), ("knees_lowered", KNEE_LO), ("knees_raised", KNEE_HI)):
+        a, H, _, _ = flat_pose(kn)
+        pw = App.Placement(V(0, 0, H - Z_ROCK), App.Rotation()).multiply(rot((0, 0, Z_ROCK), (0, 1, 0), -a))
+        for n, pl in fr.items():
+            q = pw.multiply(pl)
+            d = q.Rotation.multVec(V(1, 0, 0))
+            dip = t["fov"] / 2 - math.degrees(math.asin(max(-1.0, min(1.0, d.z))))   # bottom edge below level
+            floor[f"{n}_{tag}"] = round(q.Base.z / math.sin(math.radians(dip)), 0) if dip > 0 else 1e9
+    return {"tilt_deg": t["tilt"], "height_mm": t["z"], "yaw_side_deg": t["yaw_side"], "fov_deg": t["fov"],
+            "range_mm": t["range"], "windows_mm": [[n] + [round(v, 1) for v in w] for n, *w in EL_INFO["front_wall_windows"]],
+            "poses": poses, "hits": hits[:20], "hit_count": len(hits), "floor_at_mm": floor,
+            "note": "Calculated (CP-V2b): view cones against the robot's parts, and the floor reach along the bottom edge on "
+                    "flat ground. The tilt is set at rest; with the knees raised the body pitches nose down and the "
+                    "lasers see the floor sooner (floor_at_mm): the firmware must know the floor distance for the knee "
+                    "position. On a slope or a step the floor ahead is higher: the lasers see it sooner"}
+
+
 # ---------------------------------------------------------------- CP-E4: dowels (side-specific) and fastener checks
 def _r(c, a, r=14.0):
     return (c[0] + r * math.cos(math.radians(a)), c[1] + r * math.sin(math.radians(a)))
@@ -2334,7 +2397,8 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
     (1, ("tray", "wall_doubler", "rocker_block", "rocker_shaft"), "body"),
     (2, ("drive_board", "standoffs_drive", "standoffs_shelf", "elec_shelf", "standoffs_brain", "brain", "mdd3a",
          "standoffs_mdd3a", "bec", "switch_", "battery_tray", "pin_tray", "motor_pack", "control_pack", "tray_handle",
-         "plug_bracket", "inline_plugs", "deck", "hatch_posts", "diff_bracket"), "deck"),
+         "plug_bracket", "inline_plugs", "imu", "standoffs_imu", "nose_bracket", "tof_", "deck", "hatch_posts",
+         "diff_bracket"), "deck"),
     (3, ("rocker", "bearing_rocker", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "diff_bar", "link", "bar_ball",
          "sensor_cap_diff"), "rear arm"),
     (4, ("front_arm", "front_doubler", "front_ring", "bearing_front", "pin_knee_front", "spacer_knee_front", "pin_damper_top", "actuator"), "front arm"),
@@ -2359,7 +2423,8 @@ KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler
         "sensor_cap": "Angle sensor cap", "head": "Corner head", "head_doubler": "Corner head doubler", "head_pad": "Corner head pad",
         "knuckle": "Knuckle", "motor": "Wheel motor", "hub": "Hub", "wheel": "130 mm wheel", "servo": "Steering servo",
         "servo_plate": "Servo plate", "standoffs": "Standoffs", "kingpin": "Kingpin", "bearing": "Ball bearing",
-        "knee_home_sw": "Knee home reed switch", "knee_home_magnet": "Knee home magnet"}
+        "imu": "IMU (GY-521)", "standoffs_imu": "Standoffs", "tof_": "Laser distance sensor (VL53L0X)",
+        "nose_bracket": "Laser sensor bracket (printed)"}
 
 
 def part_stage(n):
@@ -2404,8 +2469,7 @@ def main():
     allp = dict(body)
     for k, v in left.items():
         allp[f"{k}_L"] = v
-        if not k.startswith("knee_home"):                     # CP-H3: the home switch on the left knee only
-            allp[f"{k}_Rt"] = mirror_y(v)
+        allp[f"{k}_Rt"] = mirror_y(v)
     allp.update(dparts)
     hw_rows = [dict(r, side="both" if r["group"] == "body" else "L+Rt") for r in KIT.rows] + add_dowels(allp)
     f_hits = fastener_checks(allp, hw_rows)
@@ -2420,6 +2484,7 @@ def main():
 
     ms = masses(allp)
     lift = knee_lift(ms["total_g"])
+    view = sensor_view_checks(body, sides)
     ebox = elec_checks(body)
     lr = sw["length_range_mm"]
     damper = {"arm_mm": P["damper_arm_mm"], "rate_nms_rad": P["damper_rate_nms_rad"],
@@ -2449,6 +2514,9 @@ def main():
         "battery_tray_lifts_out": not ebox["lift_path_hits"],
         "fasteners_no_clash": not f_hits,
         "fastener_lengths_ok": all(r["ok"] for r in hw_rows),
+        "laser_views_clear": not view["hits"],
+        "laser_floor_past_range_at_rest": all(v >= P["elec"]["tof"]["range"] for k, v in view["floor_at_mm"].items()
+                                              if k.endswith("_rest")),
     }
     res = {
         "inputs": {k: {"value": v[0], "source": v[1]} for k, v in IN.items()},
@@ -2510,6 +2578,7 @@ def main():
                                  "bar ends on the link length at rest (an approximate linkage, Calculated here)"},
         "knee_lift": lift,
         "electronics": ebox,
+        "sensors": view,
         "fasteners": {"rows": hw_rows, "clashes": f_hits, "drawn": len(hw_rows)},
         "damper": damper,
         "mass": ms,

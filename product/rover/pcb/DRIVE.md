@@ -20,7 +20,6 @@ Built from the bare RP2040 (owner, 2026-11-16): a Pico brings out only 26 of the
 | SW2 | Tact switch 6 mm | 1, 2 | RESET (RUN to ground) |
 | J17 | Pin header 1x3 2.54 | SWCLK, GND, SWDIO | SWD debug (Raspberry Pi Debug Probe) |
 | J18 | JST-XH 6P | 5V, GND, B_TX, B_RX, SP1, SP2 | Link to the brain: its 5 V and ground, its TX into GPIO 1, GPIO 0 out to its RX, 2 spare |
-| J22 | JST-XH 2P | SW, GND | Old knee home switch plug: not connected (D-041; CP-V2b removes it with the switch) |
 | J29 | JST-XH 3P | 3V3, WIPER, GND | Left knee pot (L16 -P: POT +, wiper, POT -) |
 | J30 | JST-XH 3P | 3V3, WIPER, GND | Right knee pot (L16 -P: POT +, wiper, POT -) |
 | J2 | Screw terminal 2P 5.08 | VB-, VB+ | MDD3A 1 supply: rear-left (M1) and middle-left (M2) |
@@ -156,7 +155,7 @@ All six wheels held at the 3 A limit at once (18 A) is the worst case the fuse l
 | ENC5_A_5V | J15.A, R50.1 |
 | ENC5_B | R51.2, R71.1, U1.GPIO13 |
 | ENC5_B_5V | J15.B, R51.1 |
-| GND | J1.BAT-, U1.GND, U1.TESTEN, U2.GND, U3.GND, U4.VSS, U4.OE, U4.EXTCLK, U5.GND, U5.A1, U6.GND, U6.A1, U6.A2, Y1.GND, C1.-, C2.-, C3.-, J27.GND, J28.GND, J16.GND, SW1.2, SW2.2, J17.GND, J18.GND, J22.GND, D3.K, J29.GND, J30.GND, U4.A0, U4.A1, U4.A2, U4.A3, U4.A4, U4.A5, J2.VB-, J3.VB-, J4.VB-, J5.VB-, J6.GND, J7.GND, J8.GND, J9.GND, J10.GND, J11.GND, J12.GND, J13.GND, J14.GND, J15.GND, J19.GND, J20.GND, J21.GND, J23.GND, J24.GND, J25.GND, J26.GND, R32.2, R33.2, R34.2, R35.2, R20.2, R21.2, R22.2, R23.2, R24.2, R25.2, R26.2, R27.2, R28.2, R29.2, R30.2, R31.2, R60.2, R61.2, R62.2, R63.2, R64.2, R65.2, R66.2, R67.2, R68.2, R69.2, R70.2, R71.2, C4.2, C5.2, C6.2, C7.2, C26.2, C27.2, C10.2, C11.2, C12.2, C13.2, C14.2, C15.2, C16.2, C17.2, C18.2, C19.2, C20.2, C21.2, C22.2, C23.2, C24.2, C25.2 |
+| GND | J1.BAT-, U1.GND, U1.TESTEN, U2.GND, U3.GND, U4.VSS, U4.OE, U4.EXTCLK, U5.GND, U5.A1, U6.GND, U6.A1, U6.A2, Y1.GND, C1.-, C2.-, C3.-, J27.GND, J28.GND, J16.GND, SW1.2, SW2.2, J17.GND, J18.GND, D3.K, J29.GND, J30.GND, U4.A0, U4.A1, U4.A2, U4.A3, U4.A4, U4.A5, J2.VB-, J3.VB-, J4.VB-, J5.VB-, J6.GND, J7.GND, J8.GND, J9.GND, J10.GND, J11.GND, J12.GND, J13.GND, J14.GND, J15.GND, J19.GND, J20.GND, J21.GND, J23.GND, J24.GND, J25.GND, J26.GND, R32.2, R33.2, R34.2, R35.2, R20.2, R21.2, R22.2, R23.2, R24.2, R25.2, R26.2, R27.2, R28.2, R29.2, R30.2, R31.2, R60.2, R61.2, R62.2, R63.2, R64.2, R65.2, R66.2, R67.2, R68.2, R69.2, R70.2, R71.2, C4.2, C5.2, C6.2, C7.2, C26.2, C27.2, C10.2, C11.2, C12.2, C13.2, C14.2, C15.2, C16.2, C17.2, C18.2, C19.2, C20.2, C21.2, C22.2, C23.2, C24.2, C25.2 |
 | KNEE_L_A | U4.LED4, J9.M1A, R32.1 |
 | KNEE_L_B | U4.LED5, J9.M1B, R33.1 |
 | KNEE_POT_L | U1.GPIO28, R10.2, C26.1 |
@@ -220,4 +219,4 @@ All six wheels held at the 3 A limit at once (18 A) is the worst case the fuse l
 | XOUT | U1.XOUT, R4.1 |
 | XTAL2 | R4.2, Y1.X2, C7.1 |
 
-No-connect: J16.ID, J18.SP1, J18.SP2, J22.SW, J6.5VO, J7.5VO, J8.5VO, J9.5VO, U3.NC, U4.LED10, U4.LED11, U4.LED12, U4.LED13, U4.LED14, U4.LED15, U4.LED9, U6.SC3, U6.SC4, U6.SC5, U6.SC6, U6.SC7, U6.SD3, U6.SD4, U6.SD5, U6.SD6, U6.SD7.
+No-connect: J16.ID, J18.SP1, J18.SP2, J6.5VO, J7.5VO, J8.5VO, J9.5VO, U3.NC, U4.LED10, U4.LED11, U4.LED12, U4.LED13, U4.LED14, U4.LED15, U4.LED9, U6.SC3, U6.SC4, U6.SC5, U6.SC6, U6.SC7, U6.SD3, U6.SD4, U6.SD5, U6.SD6, U6.SD7.

@@ -7,6 +7,7 @@ named solids for the body group.
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import FreeCAD as App
@@ -68,7 +69,7 @@ def plug_bracket(b, plugs, floor_top):
     return s, Part.makeCompound(out)
 
 
-def build(E, floor_top, deck_under, wall_y, rear_wall_x):
+def build(E, floor_top, deck_under, wall_y, rear_wall_x, front_wall_x, wall_t):
     """E: IN["elec"] values. Returns (parts, info): parts are named solids; info lists the hole sets the tray, deck and
     walls must carry."""
     p, info = {}, {}
@@ -174,7 +175,86 @@ def build(E, floor_top, deck_under, wall_y, rear_wall_x):
     for name, (y, z, cut, depth) in sw.items():
         p[f"switch_{name}"] = _box(rear_wall_x, y - cut[0] / 2, z - cut[1] / 2, depth, cut[0], cut[1])
     info["rear_wall_cuts"] = [(y, z, cut) for y, z, cut, _ in sw.values()]
+    # ------------------------------------------------ CP-V2b (D-041): IMU on the floor, lasers behind the front wall
+    ip, ih = imu(E["imu"], floor_top)
+    p.update(ip)
+    info["floor_holes"] += ih
+    tp, win, scr = tof_bracket(E["tof"], front_wall_x, wall_t)
+    p.update(tp)
+    info["front_wall_windows"], info["front_wall_screws"] = win, scr
     return p, info
+
+
+def imu(m, floor_top):
+    """CP-V2b (D-041): the GY-521 flat on 2 standoffs on the floor, its long edge along x (the board's X arrow forward),
+    the right-angle header on its +y edge with the Dupont plug. Returns (parts, floor holes)."""
+    bl, bw, bt = m["board"]
+    z = floor_top + m["standoff"]
+    x, y = m["x"], m["y"]
+    holes = [(x + sx * m["holes_dx"] / 2, y + m["holes_y"]) for sx in (-1, 1)]
+    board = _cbox(x, y, z, bl, bw, bt).cut([_cyl((hx, hy, z - 1), (0, 0, 1), 1.5, bt + 2) for hx, hy in holes])
+    pl, pw, ph = m["plug"]
+    body = Part.makeCompound([board, _cbox(x, y, z + bt, *m["chip"]),
+                              _box(x - pl / 2, y + bw / 2, z + bt, pl, pw, ph)])
+    st = Part.makeCompound([_cyl((hx, hy, floor_top), (0, 0, 1), 2.75, m["standoff"]) for hx, hy in holes])
+    return {"imu": body, "standoffs_imu": st}, holes
+
+
+def tof_frames(t, wall_x):
+    """CP-V2b: each laser's optical centre (on its board's front face) and placement: yaw about z, then tilted up."""
+    out = {}
+    for name, x, y, yaw in (("F", t["x_mid"], 0.0, 0.0), ("FL", t["x_side"], t["y_side"], t["yaw_side"]),
+                            ("FR", t["x_side"], -t["y_side"], -t["yaw_side"])):
+        out[name] = App.Placement(V(x, y, t["z"]), App.Rotation(yaw, -t["tilt"], 0.0))
+    return out
+
+
+def _local(shape, pl):
+    s = shape.copy()
+    s.Placement = pl.multiply(s.Placement)
+    return s
+
+
+def view_cone(t, pl, extra_deg, length, r0=None):
+    """The sensor's view (half angle fov/2 + extra) from a disc of radius r0 on its front face, `length` along its axis."""
+    r0 = t["aperture_r"] if r0 is None else r0
+    r1 = r0 + length * math.tan(math.radians(t["fov"] / 2 + extra_deg))
+    return _local(Part.makeCone(r0, r1, length, V(0, 0, 0), V(1, 0, 0)), pl)
+
+
+def tof_bracket(t, wall_x, wall_t):
+    """CP-V2b (D-041): the printed bracket for the 3 VL53L0X behind their windows in the front wall. A 3 mm plate on the
+    wall's inside face, a seat block for each sensor (its board on the seat's back face, the chip in a pocket, 2 M2
+    screws), screwed through the wall into heat-set inserts in 2 bosses. Returns (parts, window rectangles, wall screws)."""
+    fr = tof_frames(t, wall_x)
+    bw, bh, bt = t["board"]
+    pt, z0, z1, hy = t["plate_t"], t["plate_z"][0], t["plate_z"][1], t["plate_hy"]
+    br = _box(wall_x - pt, -hy, z0, pt, 2 * hy, z1 - z0)
+    seats, cuts, parts = [], [], {}
+    sw, sh = bw / 2 + t["seat_border"], bh / 2 + t["seat_border"]
+    for n, pl in fr.items():
+        seats.append(_local(_box(0.0, -sw, -sh, 40.0, 2 * sw, 2 * sh), pl))
+        cuts.append(view_cone(t, pl, t["margin_deg"], 60.0))
+        cuts.append(_local(_box(-0.1, -(bw / 2 - 2.0), -(bh / 2 - 1.0), t["pocket_d"] + 0.1, bw - 4.0, bh - 2.0), pl))
+        cuts += [_local(_cyl((-0.1, s * t["m2_dx"] / 2, 0.0), (1, 0, 0), 0.8, 6.0), pl) for s in (-1, 1)]
+        board = _box(-bt, -bw / 2, -bh / 2, bt, bw, bh).cut(
+            [_cyl((-bt - 1, s * t["m2_dx"] / 2, 0.0), (1, 0, 0), 1.1, bt + 2) for s in (-1, 1)])
+        chip = _box(0.0, -2.2, -1.2, 1.0, 4.4, 2.4)
+        plug = _box(-bt - 16.0, -8.0, -bh / 2, 16.0, 16.0, 3.0)      # straight 6-way header and Dupont plug, behind
+        parts[f"tof_{n}"] = _local(Part.makeCompound([board, chip, plug]), pl)
+    br = br.fuse(seats).removeSplitter()
+    br = br.cut(_box(wall_x, -200.0, z0 - 50.0, 100.0, 400.0, z1 - z0 + 100.0))   # nothing into the wall
+    bosses = [_cyl((wall_x - pt, y, z), (-1, 0, 0), t["boss_r"], t["boss_l"]) for y, z in t["screws"]]
+    br = br.fuse(bosses).removeSplitter()
+    br = br.cut(cuts + [_cyl((wall_x + 1, y, z), (-1, 0, 0), t["insert_r"], t["insert_l"] + 1) for y, z in t["screws"]])
+    parts["nose_bracket"] = br
+    windows = []
+    slab = _box(wall_x, -150.0, z0 - 50.0, wall_t, 300.0, z1 - z0 + 100.0)
+    for n, pl in fr.items():
+        b = view_cone(t, pl, t["margin_deg"], 60.0).common(slab).BoundBox
+        m = t["window_margin"]
+        windows.append((n, b.YMin - m, b.YMax + m, b.ZMin - m, b.ZMax + m))
+    return parts, windows, list(t["screws"])
 
 
 def lift_path(parts, z_top):

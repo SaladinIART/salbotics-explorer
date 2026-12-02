@@ -39,7 +39,7 @@ The boards' connectors are on the drive board. Each arm cable also has one inlin
 | J6-J9 | the four motor drivers' inputs |
 | J2-J5 | the four motor drivers' power |
 | J19-J21 | angle sensors: balance bar, left bogie, right bogie |
-| J22 | the knees' home switch, closed when the knees are fully down |
+| J29, J30 | the left and right knees' position sensors |
 | J23-J26 | steering servos: rear-left, front-left, rear-right, front-right |
 | J27, J28 | the 6 V servo supply's output and input |
 

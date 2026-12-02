@@ -31,7 +31,9 @@ def test_cut_lengths_follow_the_rule_and_the_loops_cover_the_moves():
         assert c["loop_mm"] == sum(loops[j] for j in c["joints"]) and c["joints"][0] == "pivot", t
         assert c["cut_mm"] == math.ceil((c["stretched_mm"] * f + c["loop_mm"]) / 10) * 10
         assert c["loops_cover_take_up"] and sum(c["loop_take_up_mm"].values()) <= c["loop_mm"] + 0.1 * c["stretched_mm"]
-    assert all(R["cables"][t]["mirror_of"] == t[:-1] + "L" for t in R["cables"] if t.endswith("R") and t != "SW-HOME")
+    assert all(R["cables"][t]["mirror_of"] == t[:-1] + "L" for t in R["cables"] if t.endswith("R"))
+    assert "SW-HOME" not in R["cables"]
+    assert {"IMU", "LAS-F", "LAS-FL", "LAS-FR"} <= set(R["board_cables_cut_mm"])   # CP-V2b: inside, to the brain
 
 
 def test_routes_start_at_the_plugs_drawn_in_the_harness():

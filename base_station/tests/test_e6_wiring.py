@@ -59,5 +59,5 @@ def test_manual_names_only_real_things():
     for k, v in W.H["plug_kinds"].items():
         assert f"{v['circuits']}-way" in MAN
     for t, c in W.RT["cables"].items():
-        if t.endswith("L") or t == "SW-HOME":
+        if t.endswith("L"):
             assert f"{c['cut_mm']} mm" in MAN

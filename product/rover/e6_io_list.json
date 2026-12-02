@@ -27,8 +27,8 @@
   },
   {
    "what": "knee home switches",
-   "cad": 1,
-   "harness": 1,
+   "cad": 0,
+   "harness": 0,
    "firmware": 1
   },
   {
@@ -39,14 +39,14 @@
   },
   {
    "what": "IMU",
-   "cad": 0,
-   "harness": 0,
+   "cad": 1,
+   "harness": 1,
    "firmware": 1
   },
   {
    "what": "laser distance sensors",
-   "cad": 0,
-   "harness": 0,
+   "cad": 3,
+   "harness": 3,
    "firmware": 3
   },
   {
@@ -440,18 +440,6 @@
    "rate": "100 Hz (link)",
    "evidence": "Supplier-published (L16 -P has a pot) / Design (D-041 wiring)",
    "note": "10k + 100 nF filter (1 ms); out of its calibrated ends = broken wire, knee stops"
-  },
-  {
-   "tag": "KNEE-HOME",
-   "device": "knee home reed switch (closed = knees fully down)",
-   "type": "none (removed from the board, D-041)",
-   "board": "none",
-   "pin": "J22.SW (cable SW-HOME, side L)",
-   "range": "closed / open",
-   "units": "-",
-   "rate": "-",
-   "evidence": "Design (D-029; removed D-041)",
-   "note": "the pots replace homing; CP-V2b takes it out of the CAD and harness"
   },
   {
    "tag": "ANG-0",
@@ -962,16 +950,10 @@
    "decide_in": "CP-V2c"
   },
   {
-   "severity": "medium",
-   "what": "The knee home switch is still drawn in the CAD and listed in the harness, but D-041 took it off the board (J22 not connected).",
-   "why_it_matters": "A part that is drawn but not wired gets bought and fitted for nothing; the pots replace homing.",
-   "decide_in": "CP-V2b"
-  },
-  {
    "severity": "high",
-   "what": "The IMU and the three laser sensors are in the firmware, the brain board and the parts list, but not drawn on the Explorer 6 CAD.",
-   "why_it_matters": "The Slope setup's tilt guard and tipped-over check need the IMU fixed level to the body; the lasers need a clear view forward. Their place, mounting and cables are not designed.",
-   "decide_in": "CP-V3 (safety), CAD later"
+   "what": "The drive board firmware still homes the knees on a switch that is no longer fitted (kKneeHome; D-041 removed the switch, its cable and J22).",
+   "why_it_matters": "On a built robot the first knee move would run to the stroke timer and stop with kKneeFault; CP-V2c replaces homing with the pots.",
+   "decide_in": "CP-V2c"
   },
   {
    "severity": "high",

@@ -11,7 +11,7 @@ buttons are through-hole, soldered by hand. A Raspberry Pi Pico would not do: it
 (23, 24, 25 and 29 are used on the Pico itself) and this board needs all 30.
 D-041 (CP-V2a, 2026-12-02): the right knee gets its own MDD3A channel (MDD3A 4 M2 from PCA9685 LED6 / LED7), the two
 knee pots are read on GPIO 28 / 29 (ADC2 / ADC3), the heartbeat LED moves to PCA9685 LED8, and the knee home switch
-goes (its plug J22 stays unconnected until CP-V2b takes it out of the CAD and harness). The rev 1 layout and fab pack
+goes (its plug J22 was removed in CP-V2b, with the switch in the CAD and harness). The rev 1 layout and fab pack
 (`drive_layout.py`, `fab_drive/`) are superseded: re-routed once the hardware hold (D-040) lifts.
 Chip pin names and numbers are KiCad 10's symbol library (Supplier-published: each maker's datasheet);
 `base_station/tests/test_drive_pcb.py` re-reads that library when KiCad is installed.
@@ -115,8 +115,6 @@ def parts() -> dict:
                 ["SWCLK", "GND", "SWDIO"], "SWD debug (Raspberry Pi Debug Probe)"),
         "J18": ("JST-XH 6P", JST.format(n=6), ["5V", "GND", "B_TX", "B_RX", "SP1", "SP2"],
                 "Link to the brain: its 5 V and ground, its TX into GPIO 1, GPIO 0 out to its RX, 2 spare"),
-        "J22": ("JST-XH 2P", JST.format(n=2), ["SW", "GND"],
-                "Old knee home switch plug: not connected (D-041; CP-V2b removes it with the switch)"),
         "J29": ("JST-XH 3P", JST.format(n=3), ["3V3", "WIPER", "GND"], "Left knee pot (L16 -P: POT +, wiper, POT -)"),
         "J30": ("JST-XH 3P", JST.format(n=3), ["3V3", "WIPER", "GND"], "Right knee pot (L16 -P: POT +, wiper, POT -)"),
         "C4": ("10 uF 16 V X5R", C0805, ["1", "2"], "LDO in"), "C5": ("10 uF 10 V X5R", C0805, ["1", "2"], "LDO out"),
@@ -176,7 +174,7 @@ def parts() -> dict:
 
 
 PARTS = parts()
-NO_CONNECT = ({"U3.NC", "J16.ID", "J18.SP1", "J18.SP2", "J22.SW"}
+NO_CONNECT = ({"U3.NC", "J16.ID", "J18.SP1", "J18.SP2"}
               | {f"U4.LED{i}" for i in range(9, 16)} | {f"U6.S{d}{i}" for i in range(3, 8) for d in "DC"}
               | {f"J{6 + k}.5VO" for k in range(4)})
 
@@ -187,7 +185,7 @@ def nets(board: dict | None = None) -> dict:
     U = lambda gpio: f"U1.GPIO{gpio}"
     gnd = ["J1.BAT-", "U1.GND", "U1.TESTEN", "U2.GND", "U3.GND", "U4.VSS", "U4.OE", "U4.EXTCLK", "U5.GND",
            "U5.A1", "U6.GND", "U6.A1", "U6.A2", "Y1.GND", "C1.-", "C2.-", "C3.-", "J27.GND", "J28.GND", "J16.GND",
-           "SW1.2", "SW2.2", "J17.GND", "J18.GND", "J22.GND", "D3.K", "J29.GND", "J30.GND"]
+           "SW1.2", "SW2.2", "J17.GND", "J18.GND", "D3.K", "J29.GND", "J30.GND"]
     gnd += [f"U4.A{i}" for i in range(6)] + [f"J{2 + k}.VB-" for k in range(4)] + [f"J{6 + k}.GND" for k in range(4)]
     gnd += [f"J{10 + m}.GND" for m in range(6)] + [f"J{19 + s}.GND" for s in range(3)]
     gnd += [f"J{23 + s}.GND" for s in range(4)] + ["R32.2", "R33.2", "R34.2", "R35.2"]

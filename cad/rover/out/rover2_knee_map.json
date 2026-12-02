@@ -169,6 +169,36 @@
 "kind": "Control switch",
 "joint": "lower"
 },
+"lower__imu": {
+"stage": 1,
+"kind": "IMU (GY-521)",
+"joint": "lower"
+},
+"lower__standoffs_imu": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "lower"
+},
+"lower__tof_F": {
+"stage": 1,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": "lower"
+},
+"lower__tof_FL": {
+"stage": 1,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": "lower"
+},
+"lower__tof_FR": {
+"stage": 1,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": "lower"
+},
+"lower__nose_bracket": {
+"stage": 1,
+"kind": "Laser sensor bracket (printed)",
+"joint": "lower"
+},
 "lower__fast_body_J01": {
 "stage": 1,
 "kind": "Fasteners",
@@ -809,16 +839,6 @@
 "kind": "Knee actuator (L16)",
 "joint": "lower"
 },
-"lower__knee_home_sw": {
-"stage": 1,
-"kind": "Knee home reed switch",
-"joint": "lower"
-},
-"lower__knee_home_magnet": {
-"stage": 1,
-"kind": "Knee home magnet",
-"joint": "lower"
-},
 "lower__damper": {
 "stage": 1,
 "kind": "Oil damper",
@@ -997,6 +1017,36 @@
 "rest__switch_control": {
 "stage": 1,
 "kind": "Control switch",
+"joint": "rest"
+},
+"rest__imu": {
+"stage": 1,
+"kind": "IMU (GY-521)",
+"joint": "rest"
+},
+"rest__standoffs_imu": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "rest"
+},
+"rest__tof_F": {
+"stage": 1,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": "rest"
+},
+"rest__tof_FL": {
+"stage": 1,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": "rest"
+},
+"rest__tof_FR": {
+"stage": 1,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": "rest"
+},
+"rest__nose_bracket": {
+"stage": 1,
+"kind": "Laser sensor bracket (printed)",
 "joint": "rest"
 },
 "rest__fast_body_J01": {
@@ -1639,16 +1689,6 @@
 "kind": "Knee actuator (L16)",
 "joint": "rest"
 },
-"rest__knee_home_sw": {
-"stage": 1,
-"kind": "Knee home reed switch",
-"joint": "rest"
-},
-"rest__knee_home_magnet": {
-"stage": 1,
-"kind": "Knee home magnet",
-"joint": "rest"
-},
 "rest__damper": {
 "stage": 1,
 "kind": "Oil damper",
@@ -1827,6 +1867,36 @@
 "raise__switch_control": {
 "stage": 1,
 "kind": "Control switch",
+"joint": "raise"
+},
+"raise__imu": {
+"stage": 1,
+"kind": "IMU (GY-521)",
+"joint": "raise"
+},
+"raise__standoffs_imu": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "raise"
+},
+"raise__tof_F": {
+"stage": 1,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": "raise"
+},
+"raise__tof_FL": {
+"stage": 1,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": "raise"
+},
+"raise__tof_FR": {
+"stage": 1,
+"kind": "Laser distance sensor (VL53L0X)",
+"joint": "raise"
+},
+"raise__nose_bracket": {
+"stage": 1,
+"kind": "Laser sensor bracket (printed)",
 "joint": "raise"
 },
 "raise__fast_body_J01": {
@@ -2467,16 +2537,6 @@
 "raise__actuator_rod": {
 "stage": 1,
 "kind": "Knee actuator (L16)",
-"joint": "raise"
-},
-"raise__knee_home_sw": {
-"stage": 1,
-"kind": "Knee home reed switch",
-"joint": "raise"
-},
-"raise__knee_home_magnet": {
-"stage": 1,
-"kind": "Knee home magnet",
 "joint": "raise"
 },
 "raise__damper": {

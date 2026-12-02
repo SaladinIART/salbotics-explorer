@@ -70,10 +70,8 @@ MDD3A_WALL = {1: "L", 2: "L", 3: "R", 4: "R"}                # CAD: mdd3a_1, 2 o
 PLUGS = {                                                     # kind: (circuits, rows, plug housing, receptacle housing)
     "MOT": (6, 2, "43020-0601", "43025-0600"), "SRV": (3, 1, "43640-0301", "43645-0300"),
     "KNEE": (5, 1, "43640-0501", "43645-0500"), "ANG": (4, 1, "43640-0401", "43645-0400"),
-    "SW": (2, 1, "43640-0201", "43645-0200"),
 }
-PLUG_KIND = {"MOT": "wheel motor and encoder", "SRV": "steering servo", "KNEE": "knee actuator", "ANG": "angle sensor",
-             "SW": "knee home switch"}
+PLUG_KIND = {"MOT": "wheel motor and encoder", "SRV": "steering servo", "KNEE": "knee actuator", "ANG": "angle sensor"}
 PLUG_L = 42.0                                                 # mated pair with the start of its wires
 BRACKET = {                                                   # left side, robot frame (mm); the right is its mirror image
     "x_mm": [-98.0, -68.0], "y_mm": [60.0, 64.0], "z_top_mm": 238.0, "foot_y_mm": 86.0, "foot_t_mm": 3.0,
@@ -85,7 +83,7 @@ BRACKET = {                                                   # left side, robot
               "half latches off it; ties pass in grooves behind the other face's plugs",
 }
 SITES = {                                                     # tag without its side letter: (face, row)
-    "MOT-R": ("out", 0), "MOT-M": ("out", 1), "MOT-F": ("out", 2), "SW-HOME": ("out", 3),
+    "MOT-R": ("out", 0), "MOT-M": ("out", 1), "MOT-F": ("out", 2),
     "SRV-R": ("in", 0), "SRV-F": ("in", 1), "ANG-BOG-": ("in", 2), "KNEE-": ("in", 3),
 }
 
@@ -97,7 +95,7 @@ def plug_size(kind):
 
 
 def site(tag, side):
-    face, row = SITES[tag if tag == "SW-HOME" else tag[:-1]]
+    face, row = SITES[tag[:-1]]
     w, h = plug_size(tag.split("-")[0])
     y0, y1 = BRACKET["y_mm"]
     y = [y1, y1 + h] if face == "out" else [y0 - h, y0]
@@ -175,12 +173,6 @@ def cables():
     out = [motor_cable(m) for m in range(6)] + [servo_cable(s) for s in range(4)] + [knee_cable("L"), knee_cable("R")]
     out.append(angle_cable("ANG-BOG-L", 1, "left bogie", "L", "ANG"))
     out.append(angle_cable("ANG-BOG-R", 2, "right bogie", "R", "ANG"))
-    home = {"tag": "SW-HOME", "device": "knee home switch (closed = knees fully down)", "side": "L", "plug": "SW",
-            "device_end": "2-way plug at the switch", "colour_source": COLOUR_SRC["other"],
-            "cores": [core("SW", "24", "white", "J22.SW"), core("GND", "24", "black", "J22.GND")],
-            "note": "Reed switch on the left knee actuator, magnet on its rod (drawn in the CAD). D-041: removed with the "
-                    "switch in CP-V2b; J22 is no longer connected on the board."}
-    out.append(home)
     d = angle_cable("ANG-DIFF", 0, "balance-bar", None, None)
     d["note"] = "On the deck: runs inside through the deck's cable window; unplugged at the sensor to lift the deck off."
     out.append(d)
@@ -212,11 +204,23 @@ def cables():
                   [core("VIN", "20", "red", "brain.J20.VIN", 0.6), core("GND", "20", "black", "brain.J20.GND", 0.6)],
                   "the switch sits in the + lead; not a drive board cable")
     out.append(ctrl)
+    # CP-V2b (D-041): the IMU on the floor and the three lasers on the front-wall bracket, to the brain carrier's plugs
+    out.append(inside("IMU", "IMU (GY-521) on the floor to the brain board's J13",
+                      [core(s, "26", c, f"brain.J13.{s}", 0.01 if s == "3V3" else None) for s, c in I2C_CORES],
+                      "Dupont 4-way at the IMU's header (VCC GND SCL SDA: read the board), JST-XH 4P at J13"))
+    for tag, j, what in (("LAS-FL", "J15", "front-left"), ("LAS-FR", "J16", "front-right"), ("LAS-F", "J17", "front")):
+        out.append(inside(tag, f"{what} laser (VL53L0X) on the front-wall bracket to the brain board's {j}",
+                          [core(s, "26", c, f"brain.{j}.{s}", 0.02 if s == "3V3" else None)
+                           for s, c in I2C_CORES + [("XSHUT", "white")]],
+                          "Dupont 6-way at the sensor's header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours; "
+                          "GPIO1 empty), JST-XH 5P at the brain board"))
     return out
 
 
-SPARE = {**{p: "no connection on the board" for p in D.NO_CONNECT
-            if p.startswith("J") and p != "J22.SW"},          # J22.SW: SW-HOME still lands there until CP-V2b
+I2C_CORES = [("GND", "black"), ("3V3", "red"), ("SDA", "green"), ("SCL", "yellow")]
+
+
+SPARE = {**{p: "no connection on the board" for p in D.NO_CONNECT if p.startswith("J")},
          **{f"J16.{n}": "bench only: USB flashing and bench power" for n in ("VBUS", "D-", "D+", "GND")},
          **{f"J17.{n}": "bench only: SWD debug" for n in ("SWCLK", "GND", "SWDIO")}}
 

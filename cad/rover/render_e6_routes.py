@@ -56,7 +56,7 @@ def main():
         for a, b in zip(P, P[1:]):
             pts, tris = tube(a, b, d[k] / 2)
             pieces.append((pts, tris, COL[k], False))
-        labels.append((P[-1], {"MOT-RL": "Rear motor", "SRV-RL": "Rear servo", "KNEE-L": "Knee actuator", "SW-HOME": "Knee home switch",
+        labels.append((P[-1], {"MOT-RL": "Rear motor", "SRV-RL": "Rear servo", "KNEE-L": "Knee actuator",
                                "MOT-FL": "Front motor", "SRV-FL": "Front servo", "ANG-BOG-L": "Bogie angle sensor",
                                "MOT-ML": "Middle motor"}[tag]))
     plt, fig, ax = RS.new_fig("Explorer 6: the left side's cables", "Drawn from the CAD. Wheels, deck and fasteners hidden. Cables are "

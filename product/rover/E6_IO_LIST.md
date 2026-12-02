@@ -12,10 +12,10 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 | steering servos | 4 | 4 | 4 |
 | knee actuators (separate drive channels) | 2 | 2 on 2 channel(s) | 2 in the link, 1 channel(s) |
 | knee position pots (in the actuators) / wired / read | 2 | 2 | 0 |
-| knee home switches | 1 | 1 | 1 |
+| knee home switches | 0 | 0 | 1 |
 | angle sensors | 3 | 3 | 3 |
-| IMU | 0 | 0 | 1 |
-| laser distance sensors | 0 | 0 | 3 |
+| IMU | 1 | 1 | 1 |
+| laser distance sensors | 3 | 3 | 3 |
 | hardware e-stop | 0 | 0 | 0 |
 
 ## 2. Mismatches to settle
@@ -24,8 +24,7 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 |---|---|---|---|
 | high | The schematic and harness give each knee its own channel (D-041), but the drive board firmware still drives both knees with one direction. | Until CP-V2c the firmware cannot move or stop one knee alone, so the fix is only on paper. | CP-V2c |
 | high | The knee pots are wired to GPIO 28 / 29 (D-041), but the firmware does not read them yet: knee position is still a time estimate (kKneeEstimated). | A time estimate drifts and cannot see a stall between the ends; CP-V2c adds the reading, the position loop and the broken-wire check. | CP-V2c |
-| medium | The knee home switch is still drawn in the CAD and listed in the harness, but D-041 took it off the board (J22 not connected). | A part that is drawn but not wired gets bought and fitted for nothing; the pots replace homing. | CP-V2b |
-| high | The IMU and the three laser sensors are in the firmware, the brain board and the parts list, but not drawn on the Explorer 6 CAD. | The Slope setup's tilt guard and tipped-over check need the IMU fixed level to the body; the lasers need a clear view forward. Their place, mounting and cables are not designed. | CP-V3 (safety), CAD later |
+| high | The drive board firmware still homes the knees on a switch that is no longer fitted (kKneeHome; D-041 removed the switch, its cable and J22). | On a built robot the first knee move would run to the stroke timer and stop with kKneeFault; CP-V2c replaces homing with the pots. | CP-V2c |
 | high | No hardware e-stop anywhere (CAD, harness, parts list). | D-040 adds one: switch rating against the 20 A fuse, its place on the body and its sense pin are open. | CP-V3 |
 | medium | The drive board uses all 30 RP2040 pins; the brain has one spare on J18 (GPIO 47). | A new input on the drive board needs a board change (an I2C expander or ADC); outputs can still use the PCA9685's free channels (9-15). The e-stop sense goes to the brain. | CP-V3, CP-V6 |
 | medium | The speed loop gains default to 0 (Config.kp_x1000, ki_x1000). | Untuned: the wheels run open loop until someone tunes them. CP-V4 writes the tuning procedure; CP-V11 tunes on the simulated motor first. | CP-V4, CP-V11 |
@@ -69,7 +68,6 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 | KNEE-POT-L | left knee position pot (in the L16) | analog in (ADC) | drive | GPIO 28 (ADC2, J29.WIPER, cable KNEE-L) | 0-100 % stroke (ends set by calibration) | % | 100 Hz (link) | Supplier-published (L16 -P has a pot) / Design (D-041 wiring) | 10k + 100 nF filter (1 ms); out of its calibrated ends = broken wire, knee stops |
 | KNEE-R-DIR | right knee actuator (Actuonix L16), its own driver channel | on / off + direction out | drive | PCA9685 0x40 LED6 / LED7 -> J9.M2A / J9.M2B -> MDD3A4.OUT2A / MDD3A4.OUT2B | extend / stop / retract | - | 100 Hz (link) | Design (D-041) | 10k pull-downs: stopped at reset |
 | KNEE-POT-R | right knee position pot (in the L16) | analog in (ADC) | drive | GPIO 29 (ADC3, J30.WIPER, cable KNEE-R) | 0-100 % stroke (ends set by calibration) | % | 100 Hz (link) | Supplier-published (L16 -P has a pot) / Design (D-041 wiring) | 10k + 100 nF filter (1 ms); out of its calibrated ends = broken wire, knee stops |
-| KNEE-HOME | knee home reed switch (closed = knees fully down) | none (removed from the board, D-041) | none | J22.SW (cable SW-HOME, side L) | closed / open | - | - | Design (D-029; removed D-041) | the pots replace homing; CP-V2b takes it out of the CAD and harness |
 | ANG-0 | balance bar angle sensor (AS5600 module) | I2C in (behind the TCA9548A mux) | drive | mux 0x71 channel 0 -> AS5600 0x36 (J19, cable ANG-DIFF) | 0-4095 raw (12 bit) = 0-360 deg | raw / 0.01 deg | 100 Hz (link) | Supplier-published (AS5600) | zero set by calibration (Config.angle_zero_raw) |
 | ANG-1 | left bogie angle sensor (AS5600 module) | I2C in (behind the TCA9548A mux) | drive | mux 0x71 channel 1 -> AS5600 0x36 (J20, cable ANG-BOG-L) | 0-4095 raw (12 bit) = 0-360 deg | raw / 0.01 deg | 100 Hz (link) | Supplier-published (AS5600) | zero set by calibration (Config.angle_zero_raw) |
 | ANG-2 | right bogie angle sensor (AS5600 module) | I2C in (behind the TCA9548A mux) | drive | mux 0x71 channel 2 -> AS5600 0x36 (J21, cable ANG-BOG-R) | 0-4095 raw (12 bit) = 0-360 deg | raw / 0.01 deg | 100 Hz (link) | Supplier-published (AS5600) | zero set by calibration (Config.angle_zero_raw) |
