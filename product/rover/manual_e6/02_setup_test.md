@@ -43,9 +43,9 @@ The boards' connectors are on the drive board. Each arm cable also has one inlin
 | J23-J26 | steering servos: rear-left, front-left, rear-right, front-right |
 | J27, J28 | the 6 V servo supply's output and input |
 
-Both knee actuators connect together to the fourth motor driver's M1 terminals, because the drive board drives them
-as one pair. Their position wires stay free for now: a later drive board reads them. Until then the board estimates
-the knees' position from time, after finding the home switch.
+The left knee actuator connects to the fourth motor driver's M1 terminals and the right one to its M2, so each
+knee moves on its own. Each actuator's position wires go to J29 (left) and J30 (right): the drive board reads the
+knee's real position from them. There is no home switch.
 
 The cables, their plugs and how to make them are in [chapter 3](03_wiring.md).
 
@@ -58,8 +58,16 @@ The cables, their plugs and how to make them are in [chapter 3](03_wiring.md).
 4. On a flat floor, type `azero`: the balance bar and both bogies now read 0°. Then set each corner straight
    with `ctrim fl 1500` (and `fr`, `rl`, `rr`), adjusting the number until the wheel points straight ahead. The
    settings are saved and sent to the drive board.
-5. Type `knee drive`. The knees first go down to the home switch, then up to mid-stroke: about 3 s up from the
-   bottom. Nothing moves until you ask: a fresh start never drops the body.
+5. Teach the drive board where the knees' ends are (once, and again after changing an actuator). Robot on its
+   stand, wheels off the ground:
+   - `kpot reset`, then `knee down`. Both knees run down to their ends; after about a second there the board stops
+     them and the console says `knees stopped`. That is expected here.
+   - `kpot down`, then `knee hold` (clears the stop).
+   - `knee up`, wait for `knees stopped`, then `kpot up` and `knee hold`.
+   - `kpot` shows both pots' ends. If it says `NOT calibrated`, an end was not reached, or a pot reads backwards
+     (see the fault cards).
+6. Type `knee drive`. The knees go straight to mid-stroke: about 3 s from the bottom. Nothing moves until you ask:
+   a fresh start never drops the body.
 
 ## 2.4 Test table
 
@@ -95,6 +103,7 @@ is free, the console says `Free again (try` with the try that worked.
 | `drive board NOT answering` | J18 unplugged or swapped, or the drive board has no power | check the cable; the drive board's LED blinks once a second when it runs |
 | `a wheel is held to its 3 A limit` | a wheel is blocked or a motor stalled | clear the wheel; check the wheel turns freely by hand |
 | `an angle sensor does not answer` | J19-J21 unplugged, or a sensor cap off | plug it in; seat the cap over the magnet |
-| `knees stopped: a move took too long` | an actuator stalled, or the home switch is not closing | check both actuators move; check J22; then `knee hold` |
+| `knees stopped: a knee pot reads off its ends...` (outside `kpot`) | a knee's position wire is loose or broken (J29 / J30), an actuator jammed, or a knee ran the wrong way | check the J29 / J30 plugs and both actuators move freely; then `knee hold`. A knee that ran the wrong way: its motor wires are swapped at the driver (body went down for `knee up`) or, during `kpot`, its pot reads backwards |
+| `a wheel had drive but did not turn for 0.5 s` | a wheel is jammed, or its motor or encoder cable is off | clear the wheel; check its plugs; then `stop` |
 | `Inchworm: two cycles gained under 2 cm` | the wheels dig in, or the belly is fully grounded | free it by hand; avoid that ground |
 | `Another wheel moved` (self-test) | a motor or encoder cable is in another wheel's plug | match the plugs to the wiring table |

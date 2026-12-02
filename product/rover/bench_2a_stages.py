@@ -139,7 +139,9 @@ def stages():
            "under 2 A, no limit light", "A", 0.0, 2.0),
         st("S7.4", "Steering", "`vel 0 0.01`, `vel 0.2 2`", ["angle gauge"], "0 and 60 deg at the outer corners", "Owner (D-028)", "no rubbing, no "
            "cable pulled"),
-        st("S7.5", "Knees", "`knee drive`, `knee up`, `knee down`", ["bench supply"], "homes, then moves both", "Design", "no fault"),
+        st("S7.5", "Knees", "`kpot` calibration (manual 2.3), then `knee drive`, `knee up`, `knee down`, and a "
+           "J29 plug pulled during a move", ["bench supply"], "each knee to its target within 1 %; the pulled plug "
+           "stops both", "Design", "no fault, then kKneeFault"),
         st("S7.6", "Stop", "unplug J18 while the wheels turn", ["none"], "brakes within 0.1 s", "Design", "brakes")]))
     S.append((8, "On the pack, then the whole robot", "3S pack charged, the 20 A switch in reach", [
         st("S8.1", "Mass", "the finished robot hung from the luggage scale", ["luggage scale"], f"{MASS:.2f} kg", "Calculated (CAD)", "within 10 %", "kg",

@@ -379,8 +379,13 @@ void r2_poll(uint32_t now) {
     if (on & link::kAngleSensor) Serial.println("Six-wheel: an angle sensor does not answer (J19-J21).");
     if (on & link::kPackLow) Serial.println("Six-wheel: motor pack low (drive board).");
     if (on & link::kKneeFault) {
-      Serial.println("Six-wheel: knees stopped: a move took too long (stalled, or the home switch). `knee hold` clears.");
+      Serial.println("Six-wheel: knees stopped: a knee pot reads off its ends (wire), or a knee stalled or ran the "
+                     "wrong way. `knee hold` clears.");
       note("Knees stopped: check them, then knee hold");
+    }
+    if (on & link::kWheelStall) {
+      Serial.println("Six-wheel: a wheel had drive but did not turn for 0.5 s: it is off until its speed is 0 (`stop`).");
+      note("Wheel stalled: check it, then stop");
     }
     if (on & link::kLinkLost) Serial.println("Six-wheel: the drive board lost our frames (watchdog).");
   }
@@ -1706,6 +1711,7 @@ void handle_line(const char* line) {
     case Cmd::kCornerTrim:
     case Cmd::kAngleZero:
     case Cmd::kBoardPid:
+    case Cmd::kKneePot:
     case Cmd::kKneeStroke: {
       if (!is_rover2()) {
         Serial.println("Six-wheel chassis only (chassis sixwheel).");
@@ -1718,6 +1724,28 @@ void handle_line(const char* line) {
         g_r2cfg.kp_x1000 = (uint16_t)lroundf(c.a * 1000.0f);
         g_r2cfg.ki_x1000 = (uint16_t)lroundf(c.b * 1000.0f);
       }
+      bool pot_set = false;
+      if (c.cmd == Cmd::kKneePot && c.a > 0.0f) {         // CP-V2c: take the ends where the knees stand
+        if (c.a == 3.0f) {
+          const link::Config d;
+          for (int k = 0; k < link::kKnees; ++k) {
+            g_r2cfg.knee_pot_lo[k] = d.knee_pot_lo[k];
+            g_r2cfg.knee_pot_hi[k] = d.knee_pot_hi[k];
+          }
+          pot_set = true;
+        } else if (!g_r2.link_ok(millis())) {
+          Serial.println("kpot: the drive board is not answering.");
+          break;
+        } else {
+          for (int k = 0; k < link::kKnees; ++k) {
+            const uint16_t raw = r2::pot_raw_here(g_r2cfg.knee_pot_lo[k], g_r2cfg.knee_pot_hi[k],
+                                                  g_r2.last().knee_pm[k]);
+            if (c.a == 1.0f) g_r2cfg.knee_pot_lo[k] = raw;
+            else g_r2cfg.knee_pot_hi[k] = raw;
+          }
+          pot_set = true;
+        }
+      }
       if (c.cmd == Cmd::kAngleZero) {
         if (!g_r2.link_ok(millis())) {
           Serial.println("azero: the drive board is not answering.");
@@ -1727,7 +1755,8 @@ void handle_line(const char* line) {
           g_r2cfg.angle_zero_raw[k] = r2::zero_here(g_r2cfg.angle_zero_raw[k], g_r2.last().angle_cdeg[k]);
       }
       const bool changed = c.cmd == Cmd::kAngleZero || (c.cmd == Cmd::kCornerTrim && c.wheel >= 0) ||
-                           (c.cmd == Cmd::kKneeStroke && c.a > 0.0f) || (c.cmd == Cmd::kBoardPid && c.a > 0.0f);
+                           (c.cmd == Cmd::kKneeStroke && c.a > 0.0f) || (c.cmd == Cmd::kBoardPid && c.a > 0.0f) ||
+                           pot_set;
       if (changed) {
         g_prefs.putBytes("r2cfg", &g_r2cfg, sizeof g_r2cfg);
         r2_send_config();
@@ -1736,6 +1765,9 @@ void handle_line(const char* line) {
       for (int k = 0; k < 4; ++k) Serial.printf(" %s %u us", kCorner[k], g_r2cfg.servo_us_centre[k]);
       Serial.printf(" | knee stroke %u ms | angle zeros %u %u %u", g_r2cfg.knee_stroke_ms, g_r2cfg.angle_zero_raw[0],
                     g_r2cfg.angle_zero_raw[1], g_r2cfg.angle_zero_raw[2]);
+      for (int k = 0; k < link::kKnees; ++k)
+        Serial.printf(" | %s knee pot %u-%u%s", k ? "right" : "left", g_r2cfg.knee_pot_lo[k], g_r2cfg.knee_pot_hi[k],
+                      r2::pot_calibrated(g_r2cfg.knee_pot_lo[k], g_r2cfg.knee_pot_hi[k]) ? "" : " (NOT calibrated)");
       if (g_r2cfg.kp_x1000) Serial.printf(" | speed loop kp %.3f ki %.3f\n", g_r2cfg.kp_x1000 / 1000.0f,
                                           g_r2cfg.ki_x1000 / 1000.0f);
       else Serial.println(" | speed loop: the board's defaults (kp 0.05, ki 0.5)");

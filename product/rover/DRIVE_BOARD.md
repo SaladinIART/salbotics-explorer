@@ -92,19 +92,19 @@ Frame: `0xA5 0x5A`, type, length, payload (little-endian), CRC-16/CCITT-FALSE ov
 | Type | Direction | Payload |
 |---|---|---|
 | Drive (1) | brain to board, 100 Hz | 6 wheel speed targets (0.1 rpm), 4 steering angles (0.01 deg), 2 knee targets (permille: 0 body down, 500 drive, 1000 up; 0xFFFF hold), flags (brake, servos limp), a sequence number |
-| Config (2) | brain to board, at start and on change | counts per wheel turn (4480: 64 CPR x 70:1), speed PI gains, motor current limit, servo centres, knee stroke time (6250 ms), the 3 angle sensors' rest readings |
-| Status (0x81) | board to brain, 100 Hz | 6 encoder counts, 6 measured speeds, 6 estimated currents, 3 linkage angles, motor pack voltage and current, fault bits, the last sequence number, 2 knee positions (permille) |
+| Config (2) | brain to board, at start and on change | counts per wheel turn (4480: 64 CPR x 70:1), speed PI gains, motor current limit, servo centres, knee stroke time (6250 ms), the 3 angle sensors' rest readings, each knee pot's readings at fully down and fully up (`kpot`; the whole ADC range until calibrated), the wheel stall time (500 ms) |
+| Status (0x81) | board to brain, 100 Hz | 6 encoder counts, 6 measured speeds, 6 estimated currents, 3 linkage angles, motor pack voltage and current, fault bits, the last sequence number, 2 knee positions (permille, from the pots) |
 
 Both frames together use under a quarter of the line. The receiver is a byte-by-byte state machine: it checks the
 type's length before collecting a payload and the CRC after; a broken frame is dropped and the bytes it had taken are
 searched again for a sync, so a frame cut short cannot swallow the next one (host test).
 
-Fault bits: kLinkLost (no Drive frame), kCurrentLimit (a motor held to its limit), kKneeHome (the knees' home switch,
-fully down), kAngleSensor (an AS5600 did not answer), kPackLow (motor pack under its cut-off), kKneeEstimated (knee
-positions are time estimates: this PCB has no pot inputs), kKneeFault (homing or a move took too long; a "hold"
-target acknowledges it). CP-R8 (D-029) turned the old lift byte into the two knee targets. D-041: once CP-V2c's firmware
-reads the pots, kKneeEstimated stays clear, kKneeHome is unused, and a pot reading outside its calibrated ends raises
-kKneeFault.
+Fault bits: kLinkLost (no Drive frame), kCurrentLimit (a motor held to its limit), kAngleSensor (an AS5600 did not
+answer), kPackLow (motor pack under its cut-off), kKneeFault (a knee pot off its ends, or a knee stalled, ran the wrong
+way or took too long: both knees stopped; a "hold" target acknowledges it), kWheelStall (a wheel driven but not
+turning: that wheel stopped until its target is 0). CP-R8 (D-029) turned the old lift byte into the two knee targets.
+CP-V2c (D-041): bit 2 (kKneeHome, the removed switch) is free, and kKneeEstimated is never set: the pots give the
+position.
 
 ## 6. Safety
 
@@ -112,11 +112,30 @@ kKneeFault.
 - Current limit without sensors: each motor's voltage capped at I_max R + Ke w from the Pololu table (3 A, the MDD3A's continuous rating)
 - Pack monitor (INA219): total current and voltage; under the cut-off -> kPackLow and the brain stops
 - Reset state: RP2040 GPIO are inputs at reset; 10 k pull-downs on every PWM line keep the MDD3A inputs low (braked) until the firmware runs
+- Knees (CP-V2c, D-041): each on its own channel, positioned from its pot; a pot reading off its calibrated ends (broken wire), under 1 % of travel the right way in 1 s (stalled, or wires swapped), or a move longer than 1.3 x the stroke time stops both knees with kKneeFault; a hold target clears it once the pot reads in range
+- Wheel stall (CP-V2c, D-041): drive applied (2 V or more) but the wheel under 2 rpm for 0.5 s stops that wheel with kWheelStall until the brain asks it for 0
 
 The **current limit** needs no sensor: a brushed motor's current is (V - Ke w) / R. From Pololu's 12 V table (5.5 A
 stall, 0.2 A and 150 rpm no-load at the wheel), R = 2.18 ohm; the board caps each motor's voltage at 3 A x R + Ke w,
 so a stalled wheel draws at most 3 A (the MDD3A's continuous rating, under its 5 A peak) although the motor itself
 would stall at 5.5 A (CP-R3). Reversing hard at speed is caught the same way. The pack's INA219 watches the total.
+
+The **knees** (CP-V2c, D-041) move only when the brain gives a target, so power-up never drops the body. Each knee is
+read from the pot inside its actuator, so the board sees the knee itself, not a guess from time. Three checks stop
+both knees, because one knee moving alone twists the body between the rockers:
+
+| Check | Trips when | What it catches |
+|---|---|---|
+| Pot range | the reading is within 1 % of an ADC rail, or 2.5 % past a calibrated end, for 30 ms | the pot's 3.3 V or GND wire open, a short |
+| Progress | driven for 1 s with under 1 % of travel the right way (a free knee does 16 %) | a jammed actuator, a dead motor channel, swapped motor or pot wires |
+| Time | one move longer than 1.3 x the full stroke time | a knee far too slow (low pack, binding) |
+
+Known gap: an open **wiper** wire is not seen by the range check (the board has no pull-down on the wiper, so the
+100 nF holds the last reading); the progress check catches it within 1 s of the next move. A 1 M pull-down on each
+wiper (when the board is routed) would make the range check catch it too, for under 1.1 % reading error.
+
+A **wheel** that has 2 V or more but turns under 2 rpm for 0.5 s (Config) is switched off and raises kWheelStall;
+it stays off until the brain asks it for 0. The other wheels carry on: the brain decides what to do.
 
 ## 7. What CP-R5 and CP-R8 take from here
 
@@ -142,12 +161,16 @@ RP2040 are LGPL). The decisions are in the host-tested core
   motors are mirrored: their counts and duties are negated in `main.cpp` (check on the bench).
 - **Servos:** 1500 us centre (Config trim) + 11.1 us per deg (Assumption), clamped to +/-60 deg; no pulse until the
   first Drive frame and when the brain asks for limp; held where they were when the link is lost.
-- **Knees on this PCB:** both actuators on MDD3A 4 M1 (PCA9685 channels 4-5, on/off), so they follow the mean of the
-  two targets; no pot input, so the position is estimated from time (6.25 s full stroke) after homing down to the
-  switch on J22. Nothing moves until the brain sends a target (default hold), so power-up never drops the body. A
-  move or homing longer than 1.3 x the stroke time stops them with kKneeFault. A PCB revision adds M2 and an ADC
-  for the pots (D-029).
+- **Knees (CP-V2c, D-041, rev 2 board):** left on MDD3A 4 M1 (PCA9685 channels 4-5), right on M2 (6-7), on / off.
+  Each pot is read on the ADC (GPIO 28 / 29, four samples averaged) and scaled between its calibrated ends to
+  permille. A knee starts when its target is over 2 % away and stops within 0.5 %; a knee pushed off its target is
+  brought back. The stops are in section 6. **Calibration** (`kpot`, saved on the brain): `kpot reset`, then
+  `knee down` (each actuator runs to its end and the progress check stops it), `kpot down`, `knee hold`, `knee up`,
+  `kpot up`, `knee hold`. The pot must read higher as the knee extends.
+- **Heartbeat:** the LED on PCA9685 LED8 (D-041) blinks at 1 Hz when all is well and 5 Hz with any fault; it stops if
+  the board or its I2C bus hangs.
+- **Wheel stall:** see section 6.
 - **Watchdog:** no Drive frame for 100 ms: wheels braked, knees stopped, servos held, kLinkLost.
 - **Build:** `python firmware/tools/build_drive_board.py` (CMake, Ninja, arm-none-eabi GCC; no pico host tools),
-  writes the .elf, .bin and a .uf2 (18.6 kB). Flash: hold BOOTSEL, press RESET, copy the .uf2.
+  writes the .elf, .bin and a .uf2 (about 20 kB since CP-V2c). Flash: hold BOOTSEL, press RESET, copy the .uf2.
 

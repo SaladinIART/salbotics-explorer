@@ -53,6 +53,8 @@
   "Watchdog: no Drive frame for 100 ms -> wheel PWM to 0 (MDD3A brakes), knees off, servos hold; kLinkLost reported",
   "Current limit without sensors: each motor's voltage capped at I_max R + Ke w from the Pololu table (3 A, the MDD3A's continuous rating)",
   "Pack monitor (INA219): total current and voltage; under the cut-off -> kPackLow and the brain stops",
-  "Reset state: RP2040 GPIO are inputs at reset; 10 k pull-downs on every PWM line keep the MDD3A inputs low (braked) until the firmware runs"
+  "Reset state: RP2040 GPIO are inputs at reset; 10 k pull-downs on every PWM line keep the MDD3A inputs low (braked) until the firmware runs",
+  "Knees (CP-V2c, D-041): each on its own channel, positioned from its pot; a pot reading off its calibrated ends (broken wire), under 1 % of travel the right way in 1 s (stalled, or wires swapped), or a move longer than 1.3 x the stroke time stops both knees with kKneeFault; a hold target clears it once the pot reads in range",
+  "Wheel stall (CP-V2c, D-041): drive applied (2 V or more) but the wheel under 2 rpm for 0.5 s stops that wheel with kWheelStall until the brain asks it for 0"
  ]
 }

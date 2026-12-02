@@ -1,13 +1,16 @@
 // Rover 2A drive board firmware (CP-R8, D-027 / D-029): the RP2040 hardware layer around drive_core.h.
 // Pin map: product/rover/DRIVE_BOARD.md (drive_board.json). Build: firmware/drive_board/README.md (pico-sdk, BSD-3).
 //
-// Every 10 ms: read the six encoder counts (PIO), the knee home switch, three AS5600 (through the TCA9548A) and the
-// INA219; run Board::step(); write the twelve PWM lines and the PCA9685 (servos, knee motor); send a Status frame.
+// Every 10 ms: read the six encoder counts (PIO), the two knee pots (ADC), three AS5600 (through the TCA9548A) and
+// the INA219; run Board::step(); write the twelve PWM lines and the PCA9685 (servos, the two knee channels, the
+// heartbeat LED); send a Status frame.
 // UART bytes are taken by an interrupt into a ring and parsed in the loop; a Drive frame feeds the watchdog.
+// CP-V2c (D-041, rev 2 board): knee pots on GPIO 28 / 29, right knee on MDD3A 4 M2, LED on PCA9685 LED8; no switch.
 #include <initializer_list>
 #include <math.h>
 #include <stdio.h>
 
+#include "hardware/adc.h"
 #include "hardware/clocks.h"
 #include "hardware/gpio.h"
 #include "hardware/i2c.h"
@@ -29,12 +32,16 @@ constexpr uint kUartTx = 0, kUartRx = 1;
 constexpr uint kEncA[drive::kWheels6] = {2, 4, 6, 8, 10, 12};        // RL, ML, FL, RR, MR, FR; B = A + 1
 constexpr uint kPwmA[drive::kWheels6] = {14, 16, 18, 20, 22, 24};    // B = A + 1, same PWM slice
 constexpr bool kRightSide[drive::kWheels6] = {false, false, false, true, true, true};   // Design: mirrored motors
-constexpr uint kSda = 26, kScl = 27, kKneeHome = 28, kLed = 29;
+constexpr uint kSda = 26, kScl = 27;
+constexpr uint kKneePot[drive::kKnees] = {28, 29};                   // left, right pot wipers: ADC2, ADC3 (D-041)
 constexpr uint32_t kPwmHz = 20000;                                  // the MDD3A's limit
 constexpr uint8_t kPca = 0x40, kIna = 0x41, kMux = 0x71, kAs5600 = 0x36;
 // PCA9685 channel of each link servo (link order FL, FR, RL, RR, drive_link.h). The PCB wires channels 0-3 to
 // J23-J26 = rear-left, front-left, rear-right, front-right (pcb/DRIVE.md), so the order differs: map it here.
 constexpr uint8_t kServoChannel[drive::kServos] = {1, 3, 0, 2};
+constexpr uint8_t kKneeChannel[drive::kKnees] = {4, 6};               // MDD3A 4 M1A (M1B = +1), M2A (M2B = +1)
+constexpr uint8_t kHeartbeatChannel = 8;                             // PCA9685 LED8 drives the LED (D-041)
+constexpr int kPcaChannels = 9;                                      // 0-8 written each scan
 constexpr float kShuntOhm = 0.002f;                                 // CP-R5
 constexpr uint kI2cTimeoutUs = 2000;
 
@@ -141,11 +148,12 @@ void pca_init() {
   sleep_ms(1);
 }
 
-// Channels 0-3 servo pulses (us, 0 = off), channels 4-5 the knee motor's MDD3A M1A / M1B (full on or full off).
-void pca_write(const uint16_t* servo_us, int8_t knee_dir) {
-  uint8_t b[1 + 6 * 4];
+// Channels 0-3 servo pulses (us, 0 = off); 4-5 the left knee's MDD3A M1A / M1B and 6-7 the right knee's M2A / M2B
+// (full on or full off); 8 the heartbeat LED.
+void pca_write(const uint16_t* servo_us, const int8_t* knee_dir, bool led) {
+  uint8_t b[1 + kPcaChannels * 4];
   b[0] = 0x06;                                                        // LED0_ON_L, auto-increment
-  for (int ch = 0; ch < 6; ++ch) {
+  for (int ch = 0; ch < kPcaChannels; ++ch) {
     uint16_t on = 0, off = 0;
     if (ch < 4) {
       int link_s = 0;                                                 // which link servo this channel carries
@@ -154,7 +162,9 @@ void pca_write(const uint16_t* servo_us, int8_t knee_dir) {
       if (servo_us[link_s] == 0) off = 0x1000;                        // full off
       else off = (uint16_t)(servo_us[link_s] * 4096u / 20000u);
     } else {
-      const bool high = (ch == 4 && knee_dir > 0) || (ch == 5 && knee_dir < 0);
+      bool high = ch == kHeartbeatChannel && led;
+      for (int k = 0; k < drive::kKnees; ++k)
+        high |= (ch == kKneeChannel[k] && knee_dir[k] > 0) || (ch == kKneeChannel[k] + 1 && knee_dir[k] < 0);
       if (high) on = 0x1000;
       else off = 0x1000;
     }
@@ -164,6 +174,14 @@ void pca_write(const uint16_t* servo_us, int8_t knee_dir) {
     b[4 + ch * 4] = off >> 8;
   }
   i2c_wr(kPca, b, sizeof b);
+}
+
+// Knee pot: four ADC samples averaged (the board's 10k / 100 nF already filters at 1 ms). ADC input = GPIO - 26.
+uint16_t pot_read(int k) {
+  adc_select_input(kKneePot[k] - 26);
+  uint32_t sum = 0;
+  for (int i = 0; i < 4; ++i) sum += adc_read();
+  return (uint16_t)(sum / 4);
 }
 
 void ina_read(float* v, float* a) {
@@ -212,11 +230,8 @@ void link_send(const link::Status& s) {
 int main() {
   // outputs first: the PWM lines are pulled down on the board, so the MDD3A inputs stay low (braked) until here
   pwm_init_all();
-  gpio_init(kLed);
-  gpio_set_dir(kLed, GPIO_OUT);
-  gpio_init(kKneeHome);
-  gpio_set_dir(kKneeHome, GPIO_IN);
-  gpio_pull_up(kKneeHome);
+  adc_init();
+  for (uint pin : kKneePot) adc_gpio_init(pin);                       // analogue: digital input and pulls off
 
   uart_init(kUart, link::kBaud);
   gpio_set_function(kUartTx, GPIO_FUNC_UART);
@@ -249,17 +264,14 @@ int main() {
     ina_read(&pack_v, &pack_a);
     in.pack_v = pack_v;
     in.pack_a = pack_a;
-    in.knee_home = !gpio_get(kKneeHome);                              // closed switch pulls it low
+    for (int k = 0; k < drive::kKnees; ++k) in.knee_raw[k] = pot_read(k);
 
     const drive::Outputs o = g_board.step(in, now_ms, 1.0f / drive::kLoopHz);
     for (int w = 0; w < drive::kWheels6; ++w) pwm_write(w, o.duty[w]);
-    pca_write(o.servo_us, o.knee_dir);
     const link::Status s = g_board.status();
-    link_send(s);
-
-    // heartbeat: 1 Hz when all is well, 5 Hz with any fault other than the knee estimate flag
-    const bool fault = s.faults & ~link::kKneeEstimated & ~link::kKneeHome;
+    // heartbeat on the PCA9685 (D-041): 1 Hz when all is well, 5 Hz with any fault; it stops if the I2C bus hangs
     ++tick;
-    gpio_put(kLed, (tick / (fault ? 10 : 50)) & 1);
+    pca_write(o.servo_us, o.knee_dir, (tick / (s.faults ? 10 : 50)) & 1);
+    link_send(s);
   }
 }

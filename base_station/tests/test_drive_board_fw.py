@@ -4,8 +4,6 @@ import json
 import re
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[2]
 BOARD = json.loads((ROOT / "product" / "rover" / "drive_board.json").read_text(encoding="utf-8"))
 MAIN = (ROOT / "firmware" / "drive_board" / "main.cpp").read_text(encoding="utf-8")
@@ -40,12 +38,15 @@ def test_bus_switch_led_and_uart_pins():
     assert BOARD["pwm_hz"] == const("kPwmHz")[0]
 
 
-@pytest.mark.xfail(strict=True, reason="D-041: the knee pots moved to GPIO 28 / 29 and the LED to the PCA9685; the "
-                                       "drive board firmware follows in CP-V2c (then drop this mark)")
 def test_knee_pot_pins_match_and_the_old_switch_and_led_pins_are_gone():
+    # D-041 (CP-V2c): the knee pots on GPIO 28 / 29, the LED on PCA9685 LED8, each knee on its own channel
     adc = sorted((p["knee"], p["gpio"]) for p in BOARD["pins"] if p["kind"] == "adc")
     assert const("kKneePot") == [g for _, g in adc]
     assert "kKneeHome =" not in MAIN and "kLed =" not in MAIN
+    pca = next(d["use"] for d in BOARD["i2c_devices"] if d["part"].startswith("PCA9685"))
+    assert "ch 4-5" in pca and "ch 6-7" in pca and "ch 8" in pca
+    assert const("kKneeChannel") == [4, 6] and const("kHeartbeatChannel") == [8]
+    assert "hardware_adc" in (FW / "drive_board" / "CMakeLists.txt").read_text(encoding="utf-8")
 
 
 def test_i2c_addresses_match():

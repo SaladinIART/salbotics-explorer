@@ -11,6 +11,6 @@ pico_sdk_init()
 add_executable(rover2_drive main.cpp)
 target_include_directories(rover2_drive PRIVATE ${CMAKE_CURRENT_LIST_DIR} ${CMAKE_CURRENT_LIST_DIR}/../lib/rover_core/src)
 target_compile_options(rover2_drive PRIVATE -Wall -Wno-unused-function)
-target_link_libraries(rover2_drive pico_stdlib hardware_pio hardware_pwm hardware_i2c hardware_uart hardware_irq)
+target_link_libraries(rover2_drive pico_stdlib hardware_pio hardware_pwm hardware_i2c hardware_uart hardware_irq hardware_adc)
 pico_enable_stdio_uart(rover2_drive 0)   # UART0 is the link, not a console
 pico_enable_stdio_usb(rover2_drive 0)

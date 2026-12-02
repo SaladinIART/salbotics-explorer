@@ -105,7 +105,8 @@ def test_console_commands_exist():
 
 @pytest.mark.parametrize("message", [
     "Six-wheel: drive board link on J18", "drive board NOT answering",
-    "a wheel is held to its 3 A limit", "an angle sensor does not answer", "knees stopped: a move took too long",
+    "a wheel is held to its 3 A limit", "an angle sensor does not answer", "knees stopped: a knee pot reads off its ends",
+        "a wheel had drive but did not turn for 0.5 s",
     "Stuck: help me", "Free again (try", "drive board not answering", "two cycles gained under 2 cm",
     "Another wheel moved",
 ])

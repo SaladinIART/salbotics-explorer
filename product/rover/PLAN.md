@@ -3202,8 +3202,22 @@ to avoid. One CP per run.
     table, bench step S7.5 (no homing).
 - Recommended model: sonnet-5-5 high
 - Token estimate: 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-03)
+- Model used: opus-5-5 low
+- Result: `drive_core.h` has one `Knee` per side on its own PCA9685 pair (4-5, 6-7), positioned from its pot (GPIO
+  28 / 29, `kKneePot`, four ADC samples) between calibrated ends in Config (`knee_pot_lo` / `hi`; the whole ADC range
+  until calibrated); starts at 2 % off target, stops within 0.5 %, brings back a knee pushed off. Stops, latched as
+  kKneeFault and holding both knees (one alone twists the body): pot within 1 % of a rail or 2.5 % past an end for
+  30 ms; under 1 % travel the right way in 1 s (stall, or swapped motor / pot wires); a move over 1.3 x the stroke.
+  "hold" clears it once the pot reads in range. kKneeEstimated never set; kKneeHome retired (bit 2 free). Wheel
+  stall: 2 V or more but under 2 rpm (Assumptions) for `wheel_stall_ms` (500, Owner D-041) switches that wheel off
+  with kWheelStall until its target is 0. Heartbeat LED on PCA9685 LED8. Brain: `kpot [down|up|reset]` takes the
+  ends where the knees stop (manual 2.3), messages for both faults. 13 new host tests (24 in test_drive_core /
+  link, all 290 firmware host tests pass; one Zig cache error passed on re-run); both firmwares build (drive board
+  UF2 20.4 kB, brain RAM 15.6 %, flash 17.0 %). The strict expected-fail pin test passes and its mark is gone; the
+  I/O list shows no knee mismatch. DRIVE_BOARD.md sections 5, 6 and 8, drive_board.json safety, manual chapter 2
+  (knee wiring, `kpot` steps, fault cards) and chapter 3 (home-switch leftovers from CP-V2b), bench S7.5. 571 passed,
+  2 skipped. Not checked on hardware: pot direction, real ends, ADC noise, the stall thresholds.
 
 ### CP-V3: Safety: hazards, safe states, e-stop design
 - Goal: the robot's hazards and how each is stopped are written down before any logic changes.
@@ -3215,6 +3229,11 @@ to avoid. One CP per run.
     STOP, link loss on each link; stop category and reaction time for each.
   - E-stop added to the wiring design (switch rating against the 20 A fuse, relay if needed, the brain's sense input).
   - Battery handling and bench safety rules (current-limited supply, first power-up) referenced from the bench plan.
+  - The brain's reaction to kWheelStall (CP-V2c: today a message only; the board has already stopped that wheel)
+    and to kKneeFault, with their stop category.
+  - Open wiper wire (CP-V2c, `DRIVE_BOARD.md` section 6): not seen by the pot range check, only by the progress
+    check on the next move. Decide whether the routed board gets a 1 M pull-down on each wiper (catches it at
+    rest, under 1.1 % reading error).
 - Recommended model: opus-5-5 medium
 - Token estimate: 70k (approximate)
 - Status: todo
@@ -3266,6 +3285,8 @@ to avoid. One CP per run.
   - The selector designed as one input so an automatic detector can feed it later.
   - Lasers with the knees raised meet the floor at about 0.54 m (CP-V2b, `rover2_checks.json` sensors): the
     obstacle rule takes the floor distance for the knee position, so the floor is not read as an obstacle.
+  - Wheel stall time per setup (CP-V2c, Config `wheel_stall_ms`, 500 ms): the Kerb setup and the inchworm may push
+    a wheel against an edge for longer; settle in the simulation that 0.5 s does not stop a good climb.
 - Recommended model: opus-5-5 medium
 - Token estimate: 80k (approximate)
 - Status: todo

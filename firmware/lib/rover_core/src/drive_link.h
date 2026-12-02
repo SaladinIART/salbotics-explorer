@@ -8,6 +8,8 @@
 // PLC view: like a fieldbus cyclic exchange (outputs one way, inputs back), with a watchdog on each end: no fresh
 // frame for 100 ms and the outputs go to their safe state (motors braked, knees stopped, servos held).
 // CP-R8 (D-029): the old lift byte became two knee targets, and the status carries the knee positions.
+// CP-V2c (D-041): Config carries each knee pot's calibrated ends and the wheel stall time; kKneeHome is retired (the
+// switch is gone) and kWheelStall added.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -49,8 +51,13 @@ struct Config {
   uint16_t servo_us_centre[kServos] = {1500, 1500, 1500, 1500};
   uint16_t knee_stroke_ms = 6250;         // full knee stroke time (L16: 50 mm at 8 mm/s, Supplier-published)
   uint16_t angle_zero_raw[kAngles] = {2048, 2048, 2048};   // AS5600 raw reading (0-4095) at the rest pose
+  // Knee pot ADC readings (0-4095) at fully down and fully up, per knee (left, right). The defaults are the whole ADC
+  // range, "not calibrated": the knees still move (to find their ends, `kpot`), checked only against the rails.
+  uint16_t knee_pot_lo[kKnees] = {0, 0};        // Owner (bench): pot reading with the knee fully down, `kpot down`
+  uint16_t knee_pot_hi[kKnees] = {4095, 4095};  // Owner (bench): pot reading with the knee fully up, `kpot up`
+  uint16_t wheel_stall_ms = 500;          // Owner (D-041): drive applied but the wheel not turning this long -> stop it
 };
-constexpr int kConfigLen = 2 * 4 + kServos * 2 + 2 + kAngles * 2;
+constexpr int kConfigLen = 2 * 4 + kServos * 2 + 2 + kAngles * 2 + kKnees * 2 * 2 + 2;
 
 // Board -> brain, 100 Hz.
 struct Status {
@@ -62,18 +69,19 @@ struct Status {
   int16_t pack_ma = 0;                    // motor pack current (INA219)
   uint8_t faults = 0;                     // Fault bits
   uint8_t seq = 0;                        // the last Drive seq received
-  uint16_t knee_pm[kKnees] = {};          // knee positions, permille (time estimates while kKneeEstimated)
+  uint16_t knee_pm[kKnees] = {};          // knee positions, permille, from the pots between their calibrated ends
 };
 constexpr int kStatusLen = kWheels6 * 4 + kWheels6 * 2 * 2 + kAngles * 2 + 2 + 2 + 2 + kKnees * 2;
 
 enum Fault : uint8_t {
   kLinkLost = 1 << 0,      // no Drive frame for kTimeoutMs: outputs safe
   kCurrentLimit = 1 << 1,  // a motor is being held to its current limit
-  kKneeHome = 1 << 2,      // the knees' home switch (fully down end) is closed
+  // 1 << 2 is free: it was kKneeHome, the knees' home switch, which D-041 removed (the pots give the position)
   kAngleSensor = 1 << 3,   // an angle sensor did not answer
   kPackLow = 1 << 4,       // motor pack under its cut-off
-  kKneeEstimated = 1 << 5, // knee positions are time estimates (this board has no pot inputs; D-029, PCB rev later)
-  kKneeFault = 1 << 6,     // homing or a move took too long (stalled actuator or a broken switch): knees stopped
+  kKneeEstimated = 1 << 5, // knee positions are time estimates: never set since CP-V2c reads the pots (D-041)
+  kKneeFault = 1 << 6,     // a knee pot off its ends (wire), or a knee stalled or ran the wrong way: both stop
+  kWheelStall = 1 << 7,    // a wheel had drive but did not turn for wheel_stall_ms: that wheel stopped (CP-V2c)
 };
 
 // ---------------------------------------------------------------- CRC and byte packing
@@ -131,6 +139,9 @@ inline int pack(const Config& c, uint8_t* out) {
   for (int i = 0; i < kServos; ++i) w.u16(c.servo_us_centre[i]);
   w.u16(c.knee_stroke_ms);
   for (int i = 0; i < kAngles; ++i) w.u16(c.angle_zero_raw[i]);
+  for (int i = 0; i < kKnees; ++i) w.u16(c.knee_pot_lo[i]);
+  for (int i = 0; i < kKnees; ++i) w.u16(c.knee_pot_hi[i]);
+  w.u16(c.wheel_stall_ms);
   return w.n;
 }
 inline void unpack(const uint8_t* in, Config* c) {
@@ -142,6 +153,9 @@ inline void unpack(const uint8_t* in, Config* c) {
   for (int i = 0; i < kServos; ++i) c->servo_us_centre[i] = r.u16();
   c->knee_stroke_ms = r.u16();
   for (int i = 0; i < kAngles; ++i) c->angle_zero_raw[i] = r.u16();
+  for (int i = 0; i < kKnees; ++i) c->knee_pot_lo[i] = r.u16();
+  for (int i = 0; i < kKnees; ++i) c->knee_pot_hi[i] = r.u16();
+  c->wheel_stall_ms = r.u16();
 }
 inline int pack(const Status& s, uint8_t* out) {
   Writer w{out};

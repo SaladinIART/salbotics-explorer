@@ -61,7 +61,7 @@ void test_status_and_config_round_trip() {               // board -> brain, and 
   s.angle_cdeg[1] = -3520;
   s.pack_mv = 11850;
   s.pack_ma = -150;
-  s.faults = kCurrentLimit | kKneeHome;
+  s.faults = kCurrentLimit | kWheelStall;
   s.seq = 7;
   uint8_t f[80];
   Parser p;
@@ -75,17 +75,24 @@ void test_status_and_config_round_trip() {               // board -> brain, and 
   TEST_ASSERT_EQUAL_INT(-3520, t.angle_cdeg[1]);
   TEST_ASSERT_EQUAL_INT(11850, t.pack_mv);
   TEST_ASSERT_EQUAL_INT(-150, t.pack_ma);
-  TEST_ASSERT_EQUAL_INT(kCurrentLimit | kKneeHome, t.faults);
+  TEST_ASSERT_EQUAL_INT(kCurrentLimit | kWheelStall, t.faults);
   Config c;
   c.counts_per_rev = 4480;
   c.current_limit_ma = 2500;
   c.servo_us_centre[2] = 1530;
+  c.knee_pot_lo[1] = 287;                                   // CP-V2c: the pot ends and the stall time travel too
+  c.knee_pot_hi[0] = 3811;
+  c.wheel_stall_ms = 700;
   TEST_ASSERT_EQUAL_INT(1, feed_all(p, f, frame(Type::kConfig, c, f)));
   Config d;
   unpack(p.payload(), &d);
   TEST_ASSERT_EQUAL_INT(4480, d.counts_per_rev);
   TEST_ASSERT_EQUAL_INT(2500, d.current_limit_ma);
   TEST_ASSERT_EQUAL_INT(1530, d.servo_us_centre[2]);
+  TEST_ASSERT_EQUAL_INT(287, d.knee_pot_lo[1]);
+  TEST_ASSERT_EQUAL_INT(3811, d.knee_pot_hi[0]);
+  TEST_ASSERT_EQUAL_INT(4095, d.knee_pot_hi[1]);
+  TEST_ASSERT_EQUAL_INT(700, d.wheel_stall_ms);
 }
 
 void test_corrupted_frames_are_dropped_and_the_parser_resyncs() {

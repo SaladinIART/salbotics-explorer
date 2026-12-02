@@ -17,19 +17,19 @@
    "what": "knee actuators (separate drive channels)",
    "cad": 2,
    "harness": "2 on 2 channel(s)",
-   "firmware": "2 in the link, 1 channel(s)"
+   "firmware": "2 in the link, 2 channel(s)"
   },
   {
    "what": "knee position pots (in the actuators) / wired / read",
    "cad": 2,
    "harness": 2,
-   "firmware": 0
+   "firmware": 2
   },
   {
    "what": "knee home switches",
    "cad": 0,
    "harness": 0,
-   "firmware": 1
+   "firmware": 0
   },
   {
    "what": "angle sensors",
@@ -792,6 +792,33 @@
    "role": "calibration / setting, brain -> drive board, every 2 s"
   },
   {
+   "frame": "Config",
+   "field": "knee_pot_lo",
+   "c_type": "uint16_t",
+   "count": "kKnees",
+   "default": "{0, 0}",
+   "meaning": "Owner (bench): pot reading with the knee fully down, `kpot down`",
+   "role": "calibration / setting, brain -> drive board, every 2 s"
+  },
+  {
+   "frame": "Config",
+   "field": "knee_pot_hi",
+   "c_type": "uint16_t",
+   "count": "kKnees",
+   "default": "{4095, 4095}",
+   "meaning": "Owner (bench): pot reading with the knee fully up, `kpot up`",
+   "role": "calibration / setting, brain -> drive board, every 2 s"
+  },
+  {
+   "frame": "Config",
+   "field": "wheel_stall_ms",
+   "c_type": "uint16_t",
+   "count": "1",
+   "default": "500",
+   "meaning": "Owner (D-041): drive applied but the wheel not turning this long -> stop it",
+   "role": "calibration / setting, brain -> drive board, every 2 s"
+  },
+  {
    "frame": "Status",
    "field": "counts",
    "c_type": "int32_t",
@@ -869,7 +896,7 @@
    "c_type": "uint16_t",
    "count": "kKnees",
    "default": "{}",
-   "meaning": "knee positions, permille (time estimates while kKneeEstimated)",
+   "meaning": "knee positions, permille, from the pots between their calibrated ends",
    "role": "feedback, drive board -> brain, every frame"
   }
  ],
@@ -885,11 +912,6 @@
    "meaning": "a motor is being held to its current limit"
   },
   {
-   "bit": 2,
-   "name": "kKneeHome",
-   "meaning": "the knees' home switch (fully down end) is closed"
-  },
-  {
    "bit": 3,
    "name": "kAngleSensor",
    "meaning": "an angle sensor did not answer"
@@ -902,12 +924,17 @@
   {
    "bit": 5,
    "name": "kKneeEstimated",
-   "meaning": "knee positions are time estimates (this board has no pot inputs; D-029, PCB rev later)"
+   "meaning": "knee positions are time estimates: never set since CP-V2c reads the pots (D-041)"
   },
   {
    "bit": 6,
    "name": "kKneeFault",
-   "meaning": "homing or a move took too long (stalled actuator or a broken switch): knees stopped"
+   "meaning": "a knee pot off its ends (wire), or a knee stalled or ran the wrong way: both stop"
+  },
+  {
+   "bit": 7,
+   "name": "kWheelStall",
+   "meaning": "a wheel had drive but did not turn for wheel_stall_ms: that wheel stopped (CP-V2c)"
   }
  ],
  "new_variables": [
@@ -937,24 +964,6 @@
   }
  ],
  "mismatches": [
-  {
-   "severity": "high",
-   "what": "The schematic and harness give each knee its own channel (D-041), but the drive board firmware still drives both knees with one direction.",
-   "why_it_matters": "Until CP-V2c the firmware cannot move or stop one knee alone, so the fix is only on paper.",
-   "decide_in": "CP-V2c"
-  },
-  {
-   "severity": "high",
-   "what": "The knee pots are wired to GPIO 28 / 29 (D-041), but the firmware does not read them yet: knee position is still a time estimate (kKneeEstimated).",
-   "why_it_matters": "A time estimate drifts and cannot see a stall between the ends; CP-V2c adds the reading, the position loop and the broken-wire check.",
-   "decide_in": "CP-V2c"
-  },
-  {
-   "severity": "high",
-   "what": "The drive board firmware still homes the knees on a switch that is no longer fitted (kKneeHome; D-041 removed the switch, its cable and J22).",
-   "why_it_matters": "On a built robot the first knee move would run to the stroke timer and stop with kKneeFault; CP-V2c replaces homing with the pots.",
-   "decide_in": "CP-V2c"
-  },
   {
    "severity": "high",
    "what": "No hardware e-stop anywhere (CAD, harness, parts list).",

@@ -246,8 +246,20 @@ void test_azero_takes_the_reading_as_the_new_zero() {
   TEST_ASSERT_INT_WITHIN(5, 0, (int)drive::angle_cdeg(2048 + 1234 * 4096 / 36000, z));   // the board now reads 0
 }
 
+void test_kpot_takes_the_reading_at_an_end() {
+  TEST_ASSERT_EQUAL_UINT16(287, pot_raw_here(0, 4095, 70));           // not calibrated: permille of the whole range
+  TEST_ASSERT_EQUAL_UINT16(3800, pot_raw_here(300, 3800, 1000));
+  TEST_ASSERT_EQUAL_UINT16(1350, pot_raw_here(300, 3800, 300));
+  TEST_ASSERT_TRUE(pot_calibrated(300, 3800));
+  TEST_ASSERT_FALSE(pot_calibrated(0, 4095));                         // the defaults: not calibrated
+  TEST_ASSERT_FALSE(pot_calibrated(300, 4095));                       // only the bottom end taken
+  TEST_ASSERT_FALSE(pot_calibrated(300, 1000));                       // too close: an end was not reached
+  TEST_ASSERT_FALSE(pot_calibrated(3800, 300));                       // reversed: the pot falls as the knee extends
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_kpot_takes_the_reading_at_an_end);
   RUN_TEST(test_tightest_arc_from_the_lock);
   RUN_TEST(test_azero_takes_the_reading_as_the_new_zero);
   RUN_TEST(test_self_test_passes_a_good_board_and_names_faults);

@@ -13,7 +13,7 @@ plug on the bracket beside the battery tray. A short tail runs on to the boards.
 
 At the end of the shaft the cables bend over the rubber grommet side by side, in one layer. The four cables of the rear arm go back
 behind the front arm's hub. The four cables of the front arm go down and forward under the front arm, then across the bogie's
-axis. The right side is the mirror image, without the home switch.
+axis. The right side is the mirror image.
 
 ## 3.2 The plugs
 
@@ -25,9 +25,8 @@ has its own size of plug (the design intends that no two kinds fit each other: c
 |---|---|---|
 | Wheel motor and encoder (3 a side) | 6-way, two rows | M+, M-, encoder GND, encoder 5 V, encoder A, encoder B |
 | Steering servo (2 a side) | 3-way | GND, 6 V, signal |
-| Knee actuator (1 a side) | 5-way | M+, M-, position -, position signal, position + (the last three end capped) |
+| Knee actuator (1 a side) | 5-way | M+, M-, position -, position signal, position + (the position wires go on to J29 left, J30 right) |
 | Bogie angle sensor (1 a side) | 4-way | GND, 3.3 V, SDA, SCL |
-| Knee home switch (left side only) | 2-way | switch, GND |
 
 ## 3.3 Cut lengths
 
@@ -57,7 +56,7 @@ Tails and board cables are in the cable list your kit came with.
 4. Tie each tail's half to the bracket. Label both halves: two motor plugs on one side fit each other.
 5. Switch the robot off before you pull a plug. The plugs are rated for about 30 matings.
 6. Fit the board cables first: the shelf covers the drive board's connectors.
-7. Pull one side's cables through the shaft, motors first, the home switch last.
+7. Pull one side's cables through the shaft, largest first (motors).
 8. Tie the cables at the arm's bolts. Leave a loop at the pivot, at the bogie, at each steered corner and at the knee actuator.
 9. Before the last tie, turn every joint to both stops by hand: the arm, the knee, the bogie and the steering. No cable may pull
    tight or come within 3 mm of a part that moves past it.

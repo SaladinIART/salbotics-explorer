@@ -352,6 +352,18 @@ inline uint16_t zero_here(uint16_t old_zero, int16_t angle_cdeg) {
   return (uint16_t)(((raw % 4096) + 4096) % 4096);
 }
 
+// kpot (CP-V2c, D-041): the pot reading at a knee's present place, from the permille the drive board reports between
+// the ends it has now (the whole ADC range until calibrated). Taken with the knee stopped at an end, it is that end.
+inline uint16_t pot_raw_here(uint16_t lo, uint16_t hi, uint16_t pm) {
+  return (uint16_t)lroundf(lo + pm * ((float)hi - (float)lo) / 1000.0f);
+}
+constexpr int kPotMinSpanRaw = 1000;                // Design: ends closer than a quarter of the ADC range = not found
+// Both ends taken (a real end never reads exactly 0 or 4095: the board faults within 1 % of a rail), far enough
+// apart and the right way round (the reading rises as the knee extends).
+inline bool pot_calibrated(uint16_t lo, uint16_t hi) {
+  return lo != 0 && hi != 4095 && (int)hi - (int)lo >= kPotMinSpanRaw;
+}
+
 inline int16_t mps_to_rpm_x10(float mps) {
   return (int16_t)lroundf(mps * 60.0f / ((float)M_PI * kWheelD) * 10.0f);
 }

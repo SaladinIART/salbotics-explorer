@@ -212,6 +212,13 @@ void test_six_wheel_settings_commands() {
   TEST_ASSERT_EQUAL_FLOAT(0.08f, c.a);
   TEST_ASSERT_EQUAL_FLOAT(0.6f, c.b);
   TEST_ASSERT_TRUE(parse_command("bpid 0 1").cmd == Cmd::kBadArgs);
+  c = parse_command("kpot");                                          // CP-V2c
+  TEST_ASSERT_TRUE(c.cmd == Cmd::kKneePot);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.a);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, parse_command("kpot down").a);
+  TEST_ASSERT_EQUAL_FLOAT(2.0f, parse_command("kpot up").a);
+  TEST_ASSERT_EQUAL_FLOAT(3.0f, parse_command("kpot reset").a);
+  TEST_ASSERT_TRUE(parse_command("kpot middle").cmd == Cmd::kBadArgs);
 }
 
 int main(int, char**) {

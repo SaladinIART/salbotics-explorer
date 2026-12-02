@@ -51,6 +51,7 @@ enum class Cmd : uint8_t {
   kAngleZero, // azero                six-wheel: the linkage angles read 0 here (on a flat floor; saved)
   kKneeStroke, // kstroke [ms]         six-wheel: the knees' full stroke time (saved)
   kBoardPid,  // bpid [kp ki]          six-wheel: the drive board's wheel speed loop gains (saved)
+  kKneePot,   // kpot [down|up|reset]  six-wheel: the knee pots' ends, taken where the knees stand (saved, CP-V2c)
   kUnknown,
   kBadArgs,
 };
@@ -91,6 +92,7 @@ inline const char* help_text() {
          "  azero                     six-wheel: zero the bar and bogie angles here (flat floor, saved)\n"
          "  kstroke [ms]              six-wheel: show or set the knees' full stroke time (saved)\n"
          "  bpid [kp ki]              six-wheel: show or set the drive board's speed loop (V/rpm, V/rpm.s)\n"
+         "  kpot [down|up|reset]      six-wheel: knee pot ends: knees stopped fully down / up, or forget (saved)\n"
          "  traction [on|off]         traction control: a spinning wheel is slowed to its partner's speed (saved)\n"
          "Forklift Auto job:\n"
          "  job                       start the pick-and-drop job with the saved settings\n"
@@ -302,6 +304,15 @@ inline Command parse_command(const char* line) {
     if (nt != 3 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) || c.a <= 0.0f ||
         c.a > 1.0f || c.b < 0.0f || c.b > 10.0f)
       return bad();
+  } else if (!strcmp(w, "kpot")) {
+    c.cmd = Cmd::kKneePot;                                 // a: 0 show, 1 down, 2 up, 3 reset
+    if (nt > 2) return bad();
+    if (nt == 2) {
+      if (!strcmp(tok[1], "down")) c.a = 1.0f;
+      else if (!strcmp(tok[1], "up")) c.a = 2.0f;
+      else if (!strcmp(tok[1], "reset")) c.a = 3.0f;
+      else return bad();
+    }
   } else if (!strcmp(w, "kstroke")) {
     c.cmd = Cmd::kKneeStroke;                              // a: 0 show, else ms
     if (nt > 2) return bad();

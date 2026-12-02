@@ -135,7 +135,7 @@ Power: bench supply in J1, 12 V, limit 2 A, wheels in the air, a hand on the swi
 | S7.2 | Self-test | `service`, then `test` | bench supply | 12 of 12 checks (Design) | | 12 of 12 |  |
 | S7.3 | All six at speed | `wstep 60 3000` | bench supply | under 1.5 A after the start (Calculated) | | under 2 A, no limit light |  |
 | S7.4 | Steering | `vel 0 0.01`, `vel 0.2 2` | angle gauge | 0 and 60 deg at the outer corners (Owner (D-028)) | | no rubbing, no cable pulled |  |
-| S7.5 | Knees | `knee drive`, `knee up`, `knee down` | bench supply | homes, then moves both (Design) | | no fault |  |
+| S7.5 | Knees | `kpot` calibration (manual 2.3), then `knee drive`, `knee up`, `knee down`, and a J29 plug pulled during a move | bench supply | each knee to its target within 1 %; the pulled plug stops both (Design) | | no fault, then kKneeFault |  |
 | S7.6 | Stop | unplug J18 while the wheels turn | none | brakes within 0.1 s (Design) | | brakes |  |
 
 **Gate 7: all 6 rows passed. Date, by: ____________**

@@ -183,7 +183,7 @@ def md(ps):
           "2. Plug tails: crimp the receptacle end, tie each receptacle to its bracket place, run the tail to the board, crimp or screw "
           "the board end. Do not fit a tail you have not buzzed out.",
           "3. Arm cables: solder or plug the device end, sleeve, then pull all of one side through the pivot tube, largest first (motors), "
-          "home switch last. Crimp the inline plug after the pull.",
+          "sensors last. Crimp the inline plug after the pull.",
           "4. Tie the cables at the clip points (bolts of the arms) with the loops of the cut-length rule at the pivot, the bogie, the "
           "steering corners and the actuator. Turn every joint to both stops by hand before the last tie.",
           "5. Buzz out (below) before the first power.", "", "## Notes", "",
@@ -191,7 +191,7 @@ def md(ps):
           "- Pin contacts on the arm cable, sockets on the tail (the live side).",
           "- Crimp: wire barrel on bare copper, insulation barrel on insulation; pull-test one of each size: 57.8 N at 20 AWG, 22.2 N at 24 AWG "
           "(Supplier-published, PS-43650).",
-          "- Solder only at the XT60, the switches, the packs and the home switch; heat-shrink over each joint.",
+          "- Solder only at the XT60, the switches and the packs; heat-shrink over each joint.",
           "- Check the motor, servo and knee lead colours with a meter: their colours are not confirmed.", "",
           "## Continuity list (robot unpowered, packs out)", "",
           "For each arm cable: every pin end to end (under 1 ohm, Design), every pin to every other pin and to the body (open). Repeat while "
