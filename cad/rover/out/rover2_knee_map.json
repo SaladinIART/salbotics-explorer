@@ -169,6 +169,26 @@
 "kind": "Control switch",
 "joint": "lower"
 },
+"lower__estop": {
+"stage": 1,
+"kind": "Emergency stop (latching)",
+"joint": "lower"
+},
+"lower__reset_button": {
+"stage": 1,
+"kind": "RESET button",
+"joint": "lower"
+},
+"lower__relay_k1": {
+"stage": 1,
+"kind": "Motor power relay K1",
+"joint": "lower"
+},
+"lower__relay_k2": {
+"stage": 1,
+"kind": "Hold-in relay K2",
+"joint": "lower"
+},
 "lower__imu": {
 "stage": 1,
 "kind": "IMU (GY-521)",
@@ -1019,6 +1039,26 @@
 "kind": "Control switch",
 "joint": "rest"
 },
+"rest__estop": {
+"stage": 1,
+"kind": "Emergency stop (latching)",
+"joint": "rest"
+},
+"rest__reset_button": {
+"stage": 1,
+"kind": "RESET button",
+"joint": "rest"
+},
+"rest__relay_k1": {
+"stage": 1,
+"kind": "Motor power relay K1",
+"joint": "rest"
+},
+"rest__relay_k2": {
+"stage": 1,
+"kind": "Hold-in relay K2",
+"joint": "rest"
+},
 "rest__imu": {
 "stage": 1,
 "kind": "IMU (GY-521)",
@@ -1867,6 +1907,26 @@
 "raise__switch_control": {
 "stage": 1,
 "kind": "Control switch",
+"joint": "raise"
+},
+"raise__estop": {
+"stage": 1,
+"kind": "Emergency stop (latching)",
+"joint": "raise"
+},
+"raise__reset_button": {
+"stage": 1,
+"kind": "RESET button",
+"joint": "raise"
+},
+"raise__relay_k1": {
+"stage": 1,
+"kind": "Motor power relay K1",
+"joint": "raise"
+},
+"raise__relay_k2": {
+"stage": 1,
+"kind": "Hold-in relay K2",
 "joint": "raise"
 },
 "raise__imu": {

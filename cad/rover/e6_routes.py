@@ -182,6 +182,13 @@ def inside_points():
     for n, pl in B.ELY.tof_frames(e["tof"], B.XB1 - B.ST).items():
         q = pl.multVec(B.V(-16.0, 0.0, -e["tof"]["board"][1] / 2))
         pts[f"LAS-{n}"] = (q.x, q.y, q.z)
+    # CP-V3a (D-042): the e-stop's contact block under the deck, RESET's terminals behind the rear wall, the relay
+    # sockets' tops
+    es, rs = e["estop"], e["reset"]
+    pts["ESTOP"] = (es["x"], es["y"], B.Z_TOP - es["ring_t"] - es["block"][2])
+    pts["RESET"] = (B.XB0 + B.ST + rs["depth"], rs["y"], rs["z"])
+    for k, r in e["relays"].items():
+        pts[k] = (r["x"], r["y"], B.Z_FLOOR + B.ST + r["size"][2])
     lay = (ROOT / "product" / "rover" / "pcb" / "layout.py").read_text(encoding="utf-8")
     for n, x, y in re.findall(r'"(J1[3-7])": \((-?[\d.]+), (-?[\d.]+), ', lay):
         pts[f"brain.{n}"] = (e["carrier"]["x"] + float(x), float(y), pts["brain"][2])
@@ -193,7 +200,13 @@ def legs(tag):
     c = CABLES[tag]
     first = c["cores"][0]["to"].split(".")[0]
     if tag == "BAT":
-        return ["pack_motor", "switch_motor", "J1"]
+        return ["pack_motor", "switch_motor", "K1", "J1"]        # CP-V3a: K1 in the + lead
+    if tag == "ESTOP":
+        return ["ESTOP", "K2", "K1"]
+    if tag == "RESET":
+        return ["RESET", "K2"]
+    if tag == "RELAY-GND":
+        return ["K1", "J28"]
     if tag == "CTRL":
         return ["pack_control", "switch_control", "brain_rear"]
     if tag == "LINK":

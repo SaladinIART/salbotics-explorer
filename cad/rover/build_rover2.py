@@ -163,10 +163,23 @@ IN = {
                 "margin_deg": 2.0, "window_margin": 1.0, "seat_border": 3.0, "pocket_d": 1.5, "plate_t": 3.0,
                 "plate_z": (204.0, 238.0), "plate_hy": 56.0, "screws": [(21.0, 232.0), (-21.0, 232.0)],
                 "boss_r": 4.0, "boss_l": 8.0, "insert_r": 2.0, "insert_l": 6.0},
+        # CP-V3a (D-042, E6_SAFETY.md): e-stop on the fixed deck's right strip (the hatch covers y +-58: a 30 mm head
+        # clears it by 2 mm, a 40 mm one would stop the hatch lifting off), between the lip bolts at x -148.75 and
+        # -87.25; RESET on the rear wall beside the motor switch; K1 and K2 on the floor in the rear right corner
+        "estop": {"x": -118.0, "y": -75.0, "head_d": 30.0, "head_h": 32.0, "hole_d": 22.3, "thread_d": 22.0,
+                  "ring_d": 32.0, "ring_t": 4.0, "block": (30.0, 30.0, 40.0), "lip_notch": 36.0,
+                  "reach_d": 60.0, "reach_h": 80.0},
+        "reset": {"y": -83.0, "z": 225.0,   # 6 mm from the side bend line in the flat (sheet rule)
+                  "hole_d": 12.2, "thread_d": 12.0, "cap_d": 16.0, "proud": 4.0,
+                  "nut_d": 16.0, "depth": 25.0},
+        "relays": {"K1": {"x": -158.0, "y": -78.0, "size": (28.0, 28.0, 42.0)},
+                   "K2": {"x": -127.0, "y": -80.0, "size": (30.0, 22.0, 28.0)}},
     }, "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the "
        "carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts "
        "12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x "
-       "12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 "
+       "12; 2-cell 18650 holder 77 x 41 x 21; CP-V3a: 22 mm e-stop with a 30 mm head 32 tall, 1 NC block 30 x 30 x 40 "
+       "under a 32 mm ring nut, 12 mm RESET (16 mm cap and nut, 25 deep), ISO mini relay on its socket 28 x 28 x 42, cube "
+       "relay on its socket 30 x 22 x 28 (all typical, confirm on the bought parts); 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 "
        "body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), battery tray 1.5 mm 5052, 3 mm locating dowels. "
        "CP-V2b (D-041): Supplier-published: VL53L0X view 25 deg (ST datasheet), about 1.2 m range (I/O list); Assumption: "
        "GY-521 21 x 16 x 1.6 with 2 x 3 mm holes on 15 mm, 2.5 mm in from the edge opposite its header; VL53L0X board 25 x "
@@ -820,6 +833,11 @@ def tray():
         cuts.append(cyl((x, sy * (HW_B + 1), z), (0, -sy, 0), M3 / 2, t + 2))
     for y, z, (w, h) in EL_INFO["rear_wall_cuts"]:            # switches in the rear end wall
         cuts.append(box(XB0 - 1, y - w / 2, z - h / 2, t + 2, w, h))
+    for y, z, d in EL_INFO["rear_wall_round_holes"]:          # CP-V3a: the RESET button
+        cuts.append(cyl((XB0 - 1, y, z), (1, 0, 0), d / 2, t + 2))
+    n0, n1, sy = EL_INFO["lip_notch"]                         # CP-V3a: the lip cut back under the e-stop's ring nut
+    cuts.append(box(n0, -HW_B + t + 4.0 if sy < 0 else HW_B - LIP - 1.0, Z_TOP - t - 1, n1 - n0, LIP - 3.0, t + 1.5))
+                                                              # 2 t + r from the lip bend (sheet rule)
     for _, y0, y1, z0, z1 in EL_INFO["front_wall_windows"]:   # CP-V2b: a window in front of each laser
         cuts.append(box(XB1 - t - 1, y0, z0, t + 2, y1 - y0, z1 - z0))
     for y, z in EL_INFO["front_wall_screws"]:                 # and the laser bracket's 2 screws
@@ -869,6 +887,7 @@ DECK_WIN = [(_HT["opening_x"][0], _HT["opening_x"][1], -_HT["opening_hy"], _HT["
 DECK_HOLES = [(X_DIFF + sx * 12.0, sy * 12.0, M3) for sx in (-1, 1) for sy in (-1, 1)]   # differential bracket
 DECK_HOLES += [(x, y, 6.0) for x, y in EL_INFO["hatch_screws"]]   # M4 rivnuts for the hatch's thumb screws
 DECK_HOLES += [(x, y, M3) for x in (-160.0, -140.0, 140.0, 160.0) for y in (-60.0, -40.0, 40.0, 60.0)]  # sensor grid
+DECK_HOLES += list(EL_INFO["deck_round_holes"])                # CP-V3a (D-042): the e-stop's 22.3 mm hole
 
 
 def _yz_wall(x0, pts, t=AT):
@@ -2114,7 +2133,8 @@ STEEL_PARTS = ("kingpin", "bogie_bolt", "motor_shaft", "pin_",
 EL_BOUGHT_G = {"plug_bracket": 0.0, "inline_plugs": 0.0,   # CP-P3: in the 200 g wiring allowance
                "pivot_grommet": 1.0, "mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
                "hatch_posts": 4.0,   # Assumption (CP-E2): no masses published; the boards' own masses as before
-               "imu": 5.0, "tof_": 1.5}  # Assumption (CP-V2b): GY-521 with its plug, VL53L0X board as the FYP bracket
+               "imu": 5.0, "tof_": 1.5,  # Assumption (CP-V2b): GY-521 with its plug, VL53L0X board as the FYP bracket
+               "estop": 45.0, "reset_button": 6.0, "relay_k1": 35.0, "relay_k2": 25.0}  # Assumption (CP-V3a): with sockets
 
 
 PETG = 1.27 / 1000.0                                          # g/mm3, Supplier-published (typical PETG filament)
@@ -2255,6 +2275,8 @@ def sensor_view_checks(body, sides):
     t = P["elec"]["tof"]
     fr = ELY.tof_frames(t, XB1 - ST)
     cones = {n: ELY.view_cone(t, pl, 0.0, 220.0) for n, pl in fr.items()}
+    ex, ey, ez, er, eh = EL_INFO["estop_reach"]                # CP-V3a (D-042): room for a hand above the e-stop
+    cones["estop_reach"] = cyl((ex, ey, ez), (0, 0, 1), er, eh)
     own = ("tof_", "nose_bracket")
     hits = []
 
@@ -2285,7 +2307,13 @@ def sensor_view_checks(body, sides):
             d = q.Rotation.multVec(V(1, 0, 0))
             dip = t["fov"] / 2 - math.degrees(math.asin(max(-1.0, min(1.0, d.z))))   # bottom edge below level
             floor[f"{n}_{tag}"] = round(q.Base.z / math.sin(math.radians(dip)), 0) if dip > 0 else 1e9
+    reach = [h for h in hits if h[0] == "estop_reach"]
+    hits = [h for h in hits if h[0] != "estop_reach"]
     return {"tilt_deg": t["tilt"], "height_mm": t["z"], "yaw_side_deg": t["yaw_side"], "fov_deg": t["fov"],
+            "estop_reach": {"centre_mm": [ex, ey], "from_z_mm": round(ez, 1), "d_mm": 2 * er, "h_mm": eh,
+                            "hits": reach[:20], "hit_count": len(reach),
+                            "note": "Calculated (CP-V3a): a 60 mm wide, 80 mm tall space above the e-stop's head, "
+                                    "against every part at rest and the arms and corners over the same poses"},
             "range_mm": t["range"], "windows_mm": [[n] + [round(v, 1) for v in w] for n, *w in EL_INFO["front_wall_windows"]],
             "poses": poses, "hits": hits[:20], "hit_count": len(hits), "floor_at_mm": floor,
             "note": "Calculated (CP-V2b): view cones against the robot's parts, and the floor reach along the bottom edge on "
@@ -2397,7 +2425,8 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
     (1, ("tray", "wall_doubler", "rocker_block", "rocker_shaft"), "body"),
     (2, ("drive_board", "standoffs_drive", "standoffs_shelf", "elec_shelf", "standoffs_brain", "brain", "mdd3a",
          "standoffs_mdd3a", "bec", "switch_", "battery_tray", "pin_tray", "motor_pack", "control_pack", "tray_handle",
-         "plug_bracket", "inline_plugs", "imu", "standoffs_imu", "nose_bracket", "tof_", "deck", "hatch_posts",
+         "plug_bracket", "inline_plugs", "imu", "standoffs_imu", "nose_bracket", "tof_", "relay_", "reset_button",
+         "deck", "estop", "hatch_posts",
          "diff_bracket"), "deck"),
     (3, ("rocker", "bearing_rocker", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "diff_bar", "link", "bar_ball",
          "sensor_cap_diff"), "rear arm"),
@@ -2424,7 +2453,8 @@ KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler
         "knuckle": "Knuckle", "motor": "Wheel motor", "hub": "Hub", "wheel": "130 mm wheel", "servo": "Steering servo",
         "servo_plate": "Servo plate", "standoffs": "Standoffs", "kingpin": "Kingpin", "bearing": "Ball bearing",
         "imu": "IMU (GY-521)", "standoffs_imu": "Standoffs", "tof_": "Laser distance sensor (VL53L0X)",
-        "nose_bracket": "Laser sensor bracket (printed)"}
+        "nose_bracket": "Laser sensor bracket (printed)", "estop": "Emergency stop (latching)",
+        "reset_button": "RESET button", "relay_k1": "Motor power relay K1", "relay_k2": "Hold-in relay K2"}
 
 
 def part_stage(n):
@@ -2515,6 +2545,7 @@ def main():
         "fasteners_no_clash": not f_hits,
         "fastener_lengths_ok": all(r["ok"] for r in hw_rows),
         "laser_views_clear": not view["hits"],
+        "estop_reach_clear": not view["estop_reach"]["hits"],
         "laser_floor_past_range_at_rest": all(v >= P["elec"]["tof"]["range"] for k, v in view["floor_at_mm"].items()
                                               if k.endswith("_rest")),
     }

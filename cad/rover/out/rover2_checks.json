@@ -503,9 +503,57 @@
      "boss_l": 8.0,
      "insert_r": 2.0,
      "insert_l": 6.0
+    },
+    "estop": {
+     "x": -118.0,
+     "y": -75.0,
+     "head_d": 30.0,
+     "head_h": 32.0,
+     "hole_d": 22.3,
+     "thread_d": 22.0,
+     "ring_d": 32.0,
+     "ring_t": 4.0,
+     "block": [
+      30.0,
+      30.0,
+      40.0
+     ],
+     "lip_notch": 36.0,
+     "reach_d": 60.0,
+     "reach_h": 80.0
+    },
+    "reset": {
+     "y": -83.0,
+     "z": 225.0,
+     "hole_d": 12.2,
+     "thread_d": 12.0,
+     "cap_d": 16.0,
+     "proud": 4.0,
+     "nut_d": 16.0,
+     "depth": 25.0
+    },
+    "relays": {
+     "K1": {
+      "x": -158.0,
+      "y": -78.0,
+      "size": [
+       28.0,
+       28.0,
+       42.0
+      ]
+     },
+     "K2": {
+      "x": -127.0,
+      "y": -80.0,
+      "size": [
+       30.0,
+       22.0,
+       28.0
+      ]
+     }
     }
    },
-   "source": "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts 12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x 12; 2-cell 18650 holder 77 x 41 x 21; 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), battery tray 1.5 mm 5052, 3 mm locating dowels. CP-V2b (D-041): Supplier-published: VL53L0X view 25 deg (ST datasheet), about 1.2 m range (I/O list); Assumption: GY-521 21 x 16 x 1.6 with 2 x 3 mm holes on 15 mm, 2.5 mm in from the edge opposite its header; VL53L0X board 25 x 10.7 x 1.6 (GY-530 type, as the FYP bracket) with 2 M2 holes on 20 mm: measure both before printing; Design: IMU and laser places, 220 mm laser height, 30 deg side yaw, a 2 deg margin round each view through the bracket and the 1 mm-margin windows; Calculated: the tilt (see _TOF_TILT)"
+   "source": "Supplier-published: Cytron MDD3A 48.26 x 41.66 mm, 4 x 3 mm holes on 43.18 x 36.58 (datasheet rev 1.0, as the carrier footprint); the drive and carrier outlines and holes from their KiCad layouts. Assumption: MDD3A parts 12 mm tall; ESP32-S3-DevKitC-1 69 x 28 x 13.3 on its sockets; LM2596 module 43 x 21 x 14; 6 V 5 A BEC 50 x 26 x 12; 2-cell 18650 holder 77 x 41 x 21; CP-V3a: 22 mm e-stop with a 30 mm head 32 tall, 1 NC block 30 x 30 x 40 under a 32 mm ring nut, 12 mm RESET (16 mm cap and nut, 25 deep), ISO mini relay on its socket 28 x 28 x 42, cube relay on its socket 30 x 22 x 28 (all typical, confirm on the bought parts); 3S BMS 56 x 21 x 4, 2S BMS 45 x 16 x 4; 20 A toggle (motor) 26 x 16 body 26 deep, mini rocker (control) 21 x 15, 20 deep. Design (CP-E2, owner: removable tray): the rest; hatch 2 mm 5052 (1.5 mm steel weighed 209 g), battery tray 1.5 mm 5052, 3 mm locating dowels. CP-V2b (D-041): Supplier-published: VL53L0X view 25 deg (ST datasheet), about 1.2 m range (I/O list); Assumption: GY-521 21 x 16 x 1.6 with 2 x 3 mm holes on 15 mm, 2.5 mm in from the edge opposite its header; VL53L0X board 25 x 10.7 x 1.6 (GY-530 type, as the FYP bracket) with 2 M2 holes on 20 mm: measure both before printing; Design: IMU and laser places, 220 mm laser height, 30 deg side yaw, a 2 deg margin round each view through the bracket and the 1 mm-margin windows; Calculated: the tilt (see _TOF_TILT)"
   },
   "allowances_g": {
    "value": {
@@ -576,7 +624,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 1.077,
+   "value": 1.08,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -42735,155 +42783,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 104.6,
+   "force_max_n": 105.5,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 1.91,
-   "per_side_weight_n": 57.5,
+   "margin": 1.9,
+   "per_side_weight_n": 58.0,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     63.0
+     63.6
     ],
     [
      -19.8,
      164.6,
      26.3,
-     63.7
+     64.3
     ],
     [
      -17.8,
      162.4,
      23.8,
-     64.4
+     65.0
     ],
     [
      -15.8,
      160.1,
      21.2,
-     65.1
+     65.7
     ],
     [
      -13.8,
      157.9,
      18.6,
-     65.9
+     66.5
     ],
     [
      -11.8,
      155.6,
      16.0,
-     66.7
+     67.3
     ],
     [
      -9.8,
      153.3,
      13.4,
-     67.6
+     68.2
     ],
     [
      -7.8,
      151.1,
      10.7,
-     68.6
+     69.2
     ],
     [
      -5.8,
      148.8,
      8.0,
-     69.6
+     70.2
     ],
     [
      -3.8,
      146.6,
      5.3,
-     70.7
+     71.3
     ],
     [
      -1.8,
      144.3,
      2.5,
-     71.9
+     72.5
     ],
     [
      0.2,
      142.1,
      -0.3,
-     73.2
+     73.8
     ],
     [
      2.2,
      139.9,
      -3.1,
-     74.6
+     75.3
     ],
     [
      4.2,
      137.8,
      -5.9,
-     76.1
+     76.8
     ],
     [
      6.2,
      135.7,
      -8.8,
-     77.9
+     78.6
     ],
     [
      8.2,
      133.6,
      -11.6,
-     79.7
+     80.5
     ],
     [
      10.2,
      131.5,
      -14.5,
-     81.9
+     82.6
     ],
     [
      12.2,
      129.5,
      -17.4,
-     84.2
+     85.0
     ],
     [
      14.2,
      127.5,
      -20.4,
-     86.8
+     87.6
     ],
     [
      16.2,
      125.6,
      -23.3,
-     89.7
+     90.6
     ],
     [
      18.2,
      123.7,
      -26.3,
-     93.1
+     93.9
     ],
     [
      20.2,
      121.9,
      -29.2,
-     96.8
+     97.7
     ],
     [
      22.2,
      120.2,
      -32.2,
-     101.2
+     102.1
     ],
     [
      23.6,
      119.0,
      -34.3,
-     104.6
+     105.5
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -42927,6 +42975,18 @@
   "height_mm": 220.0,
   "yaw_side_deg": 30.0,
   "fov_deg": 25.0,
+  "estop_reach": {
+   "centre_mm": [
+    -118.0,
+    -75.0
+   ],
+   "from_z_mm": 279.5,
+   "d_mm": 60.0,
+   "h_mm": 80.0,
+   "hits": [],
+   "hit_count": 0,
+   "note": "Calculated (CP-V3a): a 60 mm wide, 80 mm tall space above the e-stop's head, against every part at rest and the arms and corners over the same poses"
+  },
   "range_mm": 1200.0,
   "windows_mm": [
    [
@@ -49743,8 +49803,8 @@
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 1.077,
-  "rate_linear_ns_m": 3517.0,
+  "rate_nms_rad": 1.08,
+  "rate_linear_ns_m": 3527.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -49757,7 +49817,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 11138.5,
+  "cad_g": 11244.9,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -49789,12 +49849,13 @@
    "control_pack": 130.0,
    "damper": 60.0,
    "damper_rod": 0.0,
-   "deck": 259.8,
+   "deck": 258.3,
    "deck_hatch": 95.6,
    "diff_bar": 34.1,
    "diff_bracket": 17.5,
    "drive_board": 80.0,
    "elec_shelf": 77.8,
+   "estop": 45.0,
    "fast_body_J01": 9.2,
    "fast_body_J02": 22.8,
    "fast_body_J16": 5.1,
@@ -49867,6 +49928,9 @@
    "pin_tray": 0.3,
    "pivot_grommet": 2.0,
    "plug_bracket": 0.0,
+   "relay_k1": 35.0,
+   "relay_k2": 25.0,
+   "reset_button": 6.0,
    "rocker": 275.4,
    "rocker_block": 321.5,
    "rocker_doubler": 74.7,
@@ -49899,25 +49963,25 @@
    "tof": 1.5,
    "tof_FL": 1.5,
    "tof_FR": 1.5,
-   "tray": 828.0,
+   "tray": 824.9,
    "tray_handle": 12.0,
    "wall_doubler": 29.6,
    "wheel": 1020.0
   },
   "com_cad_mm": [
-   4.4,
-   -0.1,
-   155.8
+   3.1,
+   -0.9,
+   156.3
   ],
   "allowances_g": {
    "wiring": 526.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 11724.5,
-  "com_z_with_allowances_mm": 157.5,
-  "com_x_with_allowances_mm": 4.2,
-  "cp_r1_total_g": 11691.2,
-  "cp_r1_com_z_mm": 157.4
+  "total_g": 11830.9,
+  "com_z_with_allowances_mm": 158.0,
+  "com_x_with_allowances_mm": 2.9,
+  "cp_r1_total_g": 11724.7,
+  "cp_r1_com_z_mm": 157.5
  },
  "flats": {
   "rocker_L": {
@@ -50842,10 +50906,10 @@
     520.3,
     381.6
    ],
-   "mass_g": 824.9,
-   "cad_mass_g": 828.0,
-   "flat_vs_cad": -0.004,
-   "holes": 73,
+   "mass_g": 824.2,
+   "cad_mass_g": 824.9,
+   "flat_vs_cad": -0.001,
+   "holes": 76,
    "reamed": [],
    "min_hole_to_edge_mm": 4.1,
    "min_hole_to_bend_mm": 6.2,
@@ -50865,10 +50929,10 @@
     367.5,
     222.2
    ],
-   "mass_g": 259.2,
-   "cad_mass_g": 259.8,
+   "mass_g": 257.6,
+   "cad_mass_g": 258.3,
    "flat_vs_cad": -0.003,
-   "holes": 32,
+   "holes": 33,
    "reamed": [],
    "min_hole_to_edge_mm": 8.75,
    "min_hole_to_bend_mm": 7.71,
@@ -51226,6 +51290,7 @@
   "fasteners_no_clash": true,
   "fastener_lengths_ok": true,
   "laser_views_clear": true,
+  "estop_reach_clear": true,
   "laser_floor_past_range_at_rest": true
  },
  "all_ok": true

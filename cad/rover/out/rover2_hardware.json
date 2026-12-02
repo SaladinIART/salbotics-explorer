@@ -551,9 +551,25 @@
    "spares": 2,
    "unit_rm": 0.2,
    "total_rm": 1.6
+  },
+  {
+   "item": "M3 x 10 pan head screw and nut (relay sockets, through the floor), A2",
+   "qty": 2,
+   "where": "J34",
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 0.8
+  },
+  {
+   "item": "Double-sided foam tape pad 20 x 20 (relay sockets against turning)",
+   "qty": 2,
+   "where": "J34",
+   "spares": 2,
+   "unit_rm": 0.5,
+   "total_rm": 2.0
   }
  ],
- "total_rm": 718.78,
+ "total_rm": 721.58,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
  "pieces_drawn": 608,
  "a2_pieces": 18,

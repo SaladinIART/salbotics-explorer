@@ -228,7 +228,8 @@ def build() -> dict:
         row("ESTOP", "hardware emergency stop, latching mushroom (fixed deck, rear): its NC contact feeds the relay "
             "coils", "safety contact (NEW)", "harness", "coil circuit of K2 (hold-in) and K1 (in the motor pack + lead), "
             "e6_estop.py", "pressed / released", "-", f"about {ESTOP['K1']['release_ms'][0]:.0f} ms (relay release)",
-            "Design (D-042)", "single channel; in the wiring design and parts list; CAD and cables in CP-V3a"),
+            "Design (D-042)", "single channel; drawn and cabled (CP-V3a)" if cad_counts(parts)["e_stop"] and "ESTOP" in
+            cables else "single channel; in the wiring design and parts list; CAD and cables in CP-V3a"),
         row("RESET", "RESET push button (rear wall, beside the motor switch): restores motor power after an e-stop",
             "momentary contact (NEW)", "harness", "K2 coil feed, e6_estop.py", "pressed / released", "-", "-",
             "Design (D-042)", "twisting the e-stop out never restores power on its own"),
@@ -280,7 +281,7 @@ def build() -> dict:
          const(link_h, "kAngles")),
         ("IMU", len(cad["imu"]), int("IMU" in cables), 1),
         ("laser distance sensors", len(cad["laser_sensors"]), sum(t.startswith("LAS-") for t in cables), len(tof)),
-        ("hardware e-stop", len(cad["e_stop"]), f"{int(ESTOP['checks']['all_ok'])} (wiring design)",
+        ("hardware e-stop", len(cad["e_stop"]), int("ESTOP" in cables),
          int(bool(re.search(r"reset_needed|motor_power_off", brain)))),
     ]
 
@@ -328,7 +329,7 @@ def build() -> dict:
             "clear view forward. Their place, mounting and cables are not designed.", "CP-V3 (safety), CAD later")
     if not ESTOP["checks"]["all_ok"]:
         add("high", "The e-stop circuit fails a rating check (e6_estop.json).", "Pick parts that pass.", "CP-V3")
-    if not cad["e_stop"]:
+    if not cad["e_stop"] or "ESTOP" not in cables:
         add("medium", "The e-stop, RESET and their two relays are in the wiring design and the parts list "
             "(e6_estop.py, D-042) but not drawn in the CAD, and their cables are not cut or routed.",
             "Their holes in the deck and the rear wall, the relays' place in the tray and the cable lengths are open.",

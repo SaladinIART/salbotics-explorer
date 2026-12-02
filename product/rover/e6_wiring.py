@@ -67,10 +67,11 @@ def far_end(c):
     t = c["tag"]
     if t.startswith(("PWR-MD", "SIG-MD")):
         return f"motor driver {t[-1]}"
-    return {"BAT": "motor pack, through its switch", "CTRL": "control pack, through its switch", "LINK": "brain J18",
+    return {"BAT": "motor pack, through its switch and K1", "CTRL": "control pack, through its switch", "LINK": "brain J18",
             "BEC-IN": "6 V supply input", "BEC-OUT": "6 V supply output", "ANG-DIFF": "balance-bar sensor",
             "IMU": "IMU (GY-521) header", "LAS-F": "front laser header", "LAS-FL": "front-left laser header",
-            "LAS-FR": "front-right laser header"}[t]
+            "LAS-FR": "front-right laser header", "ESTOP": "e-stop contact block (deck)",
+            "RESET": "RESET button (rear wall)", "RELAY-GND": "relay K1 socket, 85"}[t]
 
 
 def totals(ps):

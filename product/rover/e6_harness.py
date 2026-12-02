@@ -188,9 +188,23 @@ def cables():
         out.append(inside(f"SIG-MD{k}", f"motor driver {k} inputs",
                           [core(p, "26", col, f"J{5 + k}.{p}") for p, col in pins],
                           f"to MDD3A {k}'s input pins; the 5VO position stays empty; red tag on the M1A end"))
-    out.append(inside("BAT", "motor pack (3S2P) through the 20 A DC switch on the rear wall",
+    out.append(inside("BAT", "motor pack (3S2P) through the 20 A DC switch on the rear wall and relay K1",
                       [core("BAT+", "14", "red", "J1.BAT+", 20.0), core("BAT-", "14", "black", "J1.BAT-", 20.0)],
-                      "XT60 at the board; the switch sits in the + lead after the pack's protection board"))
+                      "XT60 at the board; the switch, then K1 (in at socket 30, out at 87: 6.3 mm receptacles), sit "
+                      "in the + lead after the pack's protection board (D-042)"))
+    # CP-V3a (D-042, e6_estop.py): the e-stop's coil circuit. Short jumpers on the relay sockets (not listed): K2's
+    # coil + and contact out to K1's 86 (node B); K2's coil - to K1's 85.
+    out.append(inside("ESTOP", "e-stop (NC block) on the deck to the relays",
+                      [core("FEED", "24", "red", "K1.30", 0.2), core("NODE-A", "24", "orange", "K2.A", 0.2)],
+                      "FEED: a piggy-back spade on K1's 30 with F2 (1 A blade fuse) inline beside it; NODE-A to K2's "
+                      "contact common; ring or fork terminals at the e-stop's block"))
+    out.append(inside("RESET", "RESET button in the rear wall to the hold-in relay K2",
+                      [core("A", "24", "orange", "K2.A", 0.2), core("B", "24", "violet", "K2.B", 0.2)],
+                      "A beside NODE-A on K2's common; B to K2's coil + (node B); solder at the button"))
+    out.append(inside("RELAY-GND", "the relays' coil return to the drive board's GND",
+                      [core("GND", "24", "black", "J28.GND", 0.2)],
+                      "from K1's 85 (with K2's coil - jumpered to it) to J28's GND screw, in one twin ferrule with BEC-IN's "
+                      "GND (every drive board GND pin is in use)"))
     out.append(inside("BEC-IN", "6 V 5 A BEC input",
                       [core("VOUT", "20", "red", "J28.VOUT", 3.0), core("GND", "20", "black", "J28.GND", 3.0)]))
     out.append(inside("BEC-OUT", "6 V 5 A BEC output",

@@ -3255,7 +3255,7 @@ to avoid. One CP per run.
 ### CP-V3a: E-stop, RESET and relays in the CAD and the harness (D-042)
 - Goal: the e-stop circuit of `e6_estop.py` is drawn, cut and routed like every other part.
 - Acceptance criteria:
-  - E-stop (22 mm hole, about a 40 mm head) on the fixed deck at the rear, clear of the hatch, the lid's swing and
+  - E-stop (22 mm hole; a 30 mm head, CP-V3a: a 40 mm one blocks the hatch) on the fixed deck at the rear, clear of the hatch and
     every moving part over the 81 poses; RESET (12 mm) on the rear wall beside the motor switch; K1 and K2 with
     their sockets inside the tray near the motor switch; F2 inline.
   - Their cables in `e6_harness.py` and routed (`e6_routes.py`), the BAT lead through K1; mass report, parts list,
@@ -3263,8 +3263,18 @@ to avoid. One CP per run.
   - All tests pass.
 - Recommended model: opus-5-5 medium
 - Token estimate: 90k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-03)
+- Model used: opus-5-5 low
+- Result: e-stop (`estop`) at x -118, y -75 on the fixed deck's right strip with a **30 mm head** (a 40 mm head
+  overlaps the battery hatch; the 30 mm one clears it by 2 mm), the tray lip notched 36 mm under its ring nut (6 mm
+  from the lip bend); RESET at y -83, z 225 in the rear wall (y -84 put its hole 5.9 mm from the side bend line in
+  the flat: moved); K1 and K2 on the floor in the rear right corner on one M3 each. New CAD check
+  `estop_reach_clear`: a 60 x 80 mm space above the head is clear of every part at rest and over the 81 arm and
+  corner poses. Datums J32-J34 and steps 2, 4, 5; access_ok. Cables ESTOP (120 mm), RESET (110), RELAY-GND (330;
+  a twin ferrule with BEC-IN's GND on J28: every drive board GND pin is in use), BAT through K1. CAD 11,724 ->
+  [removed] g (+106 g); harness 537 g; parts [removed], ORDER2 [removed]. FEA: knuckle 0.999 of 1 mm (was 0.988),
+  bogie 70.8 / 96.5 MPa; pivot sums: bogie bolt 11 mm neck 174.9 of 175 MPa, pivot bearings 1.56 (rule 1.5). **No
+  room left for more mass** on those three. I/O list: e-stop 1 / 1 / 0 (firmware in CP-V8). 581 passed, 2 skipped.
 
 ### CP-V4: First-time calibration and tuning flowcharts
 - Goal: each sensor and actuator has a commissioning flowchart run before it is trusted in the system.

@@ -175,6 +175,11 @@ def build(E, floor_top, deck_under, wall_y, rear_wall_x, front_wall_x, wall_t):
     for name, (y, z, cut, depth) in sw.items():
         p[f"switch_{name}"] = _box(rear_wall_x, y - cut[0] / 2, z - cut[1] / 2, depth, cut[0], cut[1])
     info["rear_wall_cuts"] = [(y, z, cut) for y, z, cut, _ in sw.values()]
+    # ------------------------------------------------ CP-V3a (D-042): e-stop on the fixed deck, RESET, the two relays
+    ep, ei = estop_parts(E, floor_top, deck_under, rear_wall_x, wall_t)
+    p.update(ep)
+    info.update(ei)
+    info["floor_holes"] += ei["relay_holes"]
     # ------------------------------------------------ CP-V2b (D-041): IMU on the floor, lasers behind the front wall
     ip, ih = imu(E["imu"], floor_top)
     p.update(ip)
@@ -182,6 +187,39 @@ def build(E, floor_top, deck_under, wall_y, rear_wall_x, front_wall_x, wall_t):
     tp, win, scr = tof_bracket(E["tof"], front_wall_x, wall_t)
     p.update(tp)
     info["front_wall_windows"], info["front_wall_screws"] = win, scr
+    return p, info
+
+
+def estop_parts(E, floor_top, deck_under, rear_wall_x, wall_t):
+    """CP-V3a (D-042): the e-stop through the fixed deck (head above, ring nut and contact block under it), the RESET
+    button through the rear wall, relays K1 and K2 on the floor. Returns (parts, info): the deck hole, the tray lip's
+    notch under the ring nut, the rear-wall hole, the relays' floor holes and the e-stop's reach volume (kept clear)."""
+    es, rs, rl = E["estop"], E["reset"], E["relays"]
+    top = deck_under + E["hatch"]["deck_t"]
+    x, y = es["x"], es["y"]
+    under = deck_under - es["ring_t"]
+    bx, by, bd = es["block"]
+    estop = Part.makeCompound([
+        _cyl((x, y, top), (0, 0, 1), es["head_d"] / 2, es["head_h"]),                       # bezel and mushroom
+        _cyl((x, y, under), (0, 0, 1), es["thread_d"] / 2, top - under),                    # threaded body, through
+        _cyl((x, y, under), (0, 0, 1), es["ring_d"] / 2, es["ring_t"]),                     # ring nut under the deck
+        _cbox(x, y, under - bd, bx, by, bd)])                                                 # contact block (1 NC)
+    xo = rear_wall_x - wall_t                                                                 # rear wall outer face
+    reset = Part.makeCompound([
+        _cyl((xo - rs["proud"], rs["y"], rs["z"]), (1, 0, 0), rs["cap_d"] / 2, rs["proud"]),      # cap outside
+        _cyl((xo, rs["y"], rs["z"]), (1, 0, 0), rs["thread_d"] / 2, wall_t),                       # through the wall
+        _cyl((rear_wall_x, rs["y"], rs["z"]), (1, 0, 0), rs["nut_d"] / 2, rs["depth"])])          # nut, body, lugs
+    p = {"estop": estop, "reset_button": reset}
+    holes = []
+    for k in ("K1", "K2"):
+        r = rl[k]
+        p[f"relay_{k.lower()}"] = _cbox(r["x"], r["y"], floor_top, *r["size"])
+        holes.append((r["x"], r["y"]))                                                         # socket's centre screw
+    n0, n1 = x - es["lip_notch"] / 2, x + es["lip_notch"] / 2
+    info = {"deck_round_holes": [(x, y, es["hole_d"])], "lip_notch": (n0, n1, 1.0 if y > 0 else -1.0),
+            "rear_wall_round_holes": [(rs["y"], rs["z"], rs["hole_d"])], "relay_holes": holes,
+            "estop_reach": (x, y, top + es["head_h"] + 1.0, es["reach_d"] / 2, es["reach_h"]),
+            "estop_head_top_z": top + es["head_h"]}
     return p, info
 
 

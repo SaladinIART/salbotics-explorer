@@ -39,7 +39,7 @@ K2 = {"part": "12 V cube relay, 1 changeover contact, about 10 A (control relay 
       "contact_a": (10.0, "Assumption: typical; it carries only the coil currents"),
       "coil_ohm": (400.0, "Assumption: typical 0.36 W 12 V cube relay"),
       "must_operate_v": (9.0, "Assumption: typical 75 % of 12 V; confirm")}
-ESTOP = {"part": "22 mm latching mushroom e-stop, twist to release, 1 NC contact block (red head, yellow ring)",
+ESTOP = {"part": "22 mm latching mushroom e-stop, 30 mm head, twist to release, 1 NC contact block (red head, yellow ring)",
          "contact_a_dc": (1.0, "Assumption: a 22 mm contact block at 24 V DC, inductive (DC-13 class); confirm"),
          "release": "twist to release (latching)"}
 RESET = {"part": "12 mm momentary push button, 1 NO, flush (green or black)",
@@ -50,7 +50,7 @@ HUMAN_RELEASE_S = (0.5, "Assumption: the quickest twist-out of a pressed e-stop"
 SENSE_MV = (5000, "Design (D-042): pack_mv under this = motor power off (e-stop, main switch, fuse or flat pack)")
 
 PARTS = [  # name, quantity, price RM each, where, label, note (for the parts list)
-    ("E-stop: 22 mm latching mushroom with 1 NC block", 1, 15.00, "local electrical or online listing", "Assumption",
+    ("E-stop: 22 mm latching mushroom, 30 mm head, with 1 NC block", 1, 15.00, "local electrical or online listing", "Assumption",
      "CP-V3 (D-042): fixed deck, rear; price not seen"),
     ("RESET push button 12 mm, momentary NO, flush", 1, 3.00, "local electrical or online listing", "Assumption",
      "CP-V3 (D-042): rear wall beside the motor switch; price not seen"),
@@ -99,7 +99,7 @@ def build():
             "f2_a": F2_A, "diodes": DIODES, "pack_v": PACK_V, "fuse_a": FUSE_A, "worst_motor_a": WORST_MOTOR_A,
             "sense_mv": SENSE_MV, "pack_low_v": PACK_LOW_V, "human_release_s": HUMAN_RELEASE_S,
             "places": {"estop": "fixed deck, rear (not the battery hatch)", "reset": "rear wall, beside the motor switch",
-                       "relays": "inside the tray, near the motor switch", "cad": "CP-V3a"},
+                       "relays": "inside the tray, near the motor switch", "cad": "drawn (CP-V3a): e-stop x -118 y -75, RESET y -83 z 225"},
             "parts": [dict(zip(("name", "qty", "rm_each", "where", "label", "note"), p)) for p in PARTS],
             "checks": checks()}
 

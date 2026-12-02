@@ -51,8 +51,8 @@
   },
   {
    "what": "hardware e-stop",
-   "cad": 0,
-   "harness": "1 (wiring design)",
+   "cad": 1,
+   "harness": 1,
    "firmware": 0
   }
  ],
@@ -667,7 +667,7 @@
    "units": "-",
    "rate": "about 20 ms (relay release)",
    "evidence": "Design (D-042)",
-   "note": "single channel; in the wiring design and parts list; CAD and cables in CP-V3a"
+   "note": "single channel; drawn and cabled (CP-V3a)"
   },
   {
    "tag": "RESET",
@@ -976,12 +976,6 @@
   }
  ],
  "mismatches": [
-  {
-   "severity": "medium",
-   "what": "The e-stop, RESET and their two relays are in the wiring design and the parts list (e6_estop.py, D-042) but not drawn in the CAD, and their cables are not cut or routed.",
-   "why_it_matters": "Their holes in the deck and the rear wall, the relays' place in the tray and the cable lengths are open.",
-   "decide_in": "CP-V3a"
-  },
   {
    "severity": "high",
    "what": "The brain has no 'motor power off, reset needed' state yet (D-042).",

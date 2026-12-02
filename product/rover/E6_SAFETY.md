@@ -4,7 +4,7 @@ Internal page. Written before any logic changes (D-040): the operation and motio
 firmware (CP-V8) follow it. Every number is labelled; the e-stop's ratings are checked by `e6_estop.py`
 (`e6_estop.json`), the timings against the firmware by `base_station/tests/test_e6_safety.py`.
 
-The robot: 11.72 kg (Calculated, CAD), six wheels at up to 0.50 m/s (Calculated: 73.5 rpm on 130 mm wheels,
+The robot: 11.83 kg (Calculated, CAD), six wheels at up to 0.50 m/s (Calculated: 73.5 rpm on 130 mm wheels,
 `sim/out/rover2_check.json`), two knee actuators rated 200 N (Supplier-published, Actuonix L16), four steering servos,
 a 3S2P Li-ion motor pack (9.0-12.6 V, 20 A fuse) and a 2S control pack for the brain. It is a teaching and research
 robot, not a certified machine: this page uses the ideas of machine safety (hazard list, stop categories, restart
@@ -27,7 +27,7 @@ Severity (S): 1 minor (bruise, light pinch), 2 moderate (cut, burn or pinch need
 | H6 | Runaway: the brain hangs or its link to the drive board breaks | firmware fault, J18 cable | 2 | 2 | 4 | drive board watchdog: no Drive frame for 100 ms, wheels braked, knees off | 2 | 1 | 2 | host test (CP-R8), S7.6 |
 | H7 | Runaway: the phone, a program or ROS 2 stops sending | Wi-Fi drop, app closed, node died | 2 | 2 | 4 | drive commands (`rc`, `vel`) must repeat within 300 ms or the robot stops | 2 | 1 | 2 | host tests (CP-P9) |
 | H8 | Runaway: a wheel's encoder reads backwards or not at all | swapped encoder wires, a broken encoder | 2 | 2 | 4 | 3 A current clamp; wheel stall stop (no counts, 0.5 s, CP-V2c); **new for CP-V8:** measured speed opposite to the command for 0.5 s stops that wheel; bench S2.2 checks every direction | 2 | 1 | 2 | S2.2, CP-V8 |
-| H9 | The robot tips or rolls over | too steep a slope or kerb, sideways on a slope | 2 | 2 | 4 | tipping needs 56.7 deg (Calculated); tilt guard stops at 30 deg (IMU); kerb refused when already tilted over 13.7 deg; surface setups (CP-V7) | 2 | 1 | 2 | CP-V7, CP-V10 |
+| H9 | The robot tips or rolls over | too steep a slope or kerb, sideways on a slope | 2 | 2 | 4 | tipping needs 56.6 deg (Calculated); tilt guard stops at 30 deg (IMU); kerb refused when already tilted over 13.7 deg; surface setups (CP-V7) | 2 | 1 | 2 | CP-V7, CP-V10 |
 | H10 | The robot rolls away after the e-stop on a slope | the e-stop cuts the drivers, so the wheels coast (D-042) | 2 | 2 | 4 | on a slope use STOP first (it brakes); the e-stop is for emergencies; coast distance and roll-from-rest measured (CP-V10, S8.12) | 2 | 1 | 2 | CP-V10, S8.12 |
 | H11 | Battery fire | a damaged, over-charged or over-discharged Li-ion cell | 3 | 1 | 3 | a protection board (BMS) on each pack; firmware pack-low stop at 9.6 V; the battery rules in section 5 | 3 | 1 | 3 | section 5 |
 | H12 | Short circuit, wires overheat | a chafed cable, a tool across terminals | 3 | 2 | 6 | 20 A fuse on the drive board; 3 A PTC on the servo supply; 1 A fuse on the e-stop coils; the pack's BMS for the lead before the fuse; sleeved cables, 3 mm clearance to moving parts (CP-H3) | 3 | 1 | 3 | S1.4, S8.5 |
@@ -48,7 +48,7 @@ on (control pack, D-025).
 |---|---|---|---|
 | Wheels | coast; only gearbox drag | the MDD3A drivers need the motor supply to brake | stopping distance from 0.50 m/s on flat ground; whether the robot rolls from rest on the Slope setup's steepest slope, and how far it rolls from 0.50 m/s there |
 | Steering | limp | the 6 V servo supply is fed from the motor pack | the heading change while the robot coasts with limp corners |
-| Knees | hold where they are | L16 lead screw (Assumption) | the knee force with the body at rest on raised knees (104.6 N worst, Calculated) against the L16's holding force (bench S8.11) |
+| Knees | hold where they are | L16 lead screw (Assumption) | the knee force with the body at rest on raised knees (105.5 N worst, Calculated) against the L16's holding force (bench S8.11) |
 | Drive board | stays on; reports the pack under 5 V | powered from the brain over the link (D-025) | - |
 | Brain | stays on; "motor power off", reset needed | control pack (D-025) | - |
 
@@ -101,7 +101,7 @@ node B -- K2 coil -- GND                node B -- K1 coil (86-85) -- GND    (1N4
   little late; the relay has already cut the power.
 - **Places (D-042):** e-stop on the fixed deck at the rear (not the battery hatch, so opening the hatch never pulls its
   wires), seen and reached from above and behind; RESET on the rear wall beside the motor switch, where a hand will not
-  press it by accident; K1 and K2 inside the tray near the motor switch. Drawn in the CAD in CP-V3a.
+  press it by accident; K1 and K2 inside the tray near the motor switch. Drawn in the CAD (CP-V3a): the e-stop at x -118, y -75 with a **30 mm head** (a 40 mm head would overlap the battery hatch and stop it lifting off), the tray lip cut back under its ring nut; RESET at y -83, z 225; the relays on the floor in the rear right corner; a 60 mm x 80 mm space above the head kept clear over every arm and corner pose.
 
 Rating checks (`e6_estop.py`, part values are Assumptions typical of each part class: confirm on the bought parts):
 
@@ -138,7 +138,7 @@ hand on the switch); the first time on the pack is stage 8 with the e-stop in re
 
 ## 6. Handed on
 
-- **CP-V3a (CAD):** e-stop, RESET, K1, K2 drawn; deck and rear-wall holes; the cables cut and routed; mass.
+- **CP-V3a (CAD):** done: e-stop, RESET, K1, K2 drawn; deck and rear-wall holes; the cables cut; mass +106 g (robot 11.83 kg).
 - **CP-V7:** the Slope setup tells the operator to use STOP first on a slope (H10); the wheel stall time per setup.
 - **CP-V8 (firmware):** motor-power-off state and the software reset (console and phone); RP2040 hardware watchdog
   (H5); speed opposite to the command stops a wheel (H8); a failed PCA9685 write is a fault (H15); the brain stops

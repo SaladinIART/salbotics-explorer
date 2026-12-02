@@ -23,7 +23,7 @@ PRICE_RM = [  # (regex on the item, RM each): Assumption, local retail, zinc-pla
     (r"Loctite", 40.00), (r"M3 x", 0.20), (r"M4 x", 0.30), (r"M8 x", 1.50), (r"ISO 4032 M3|ISO 10511 M3", 0.10),
     (r"ISO 4032 M4|ISO 10511 M4", 0.15), (r"ISO 4032 M8|ISO 10511 M8", 0.50), (r"ISO 7089", 0.05),
     (r"ISO 8734", 0.60), (r"ISO 6799", 0.20), (r"rivnut", 0.40), (r"standoff", 0.50), (r"spacer", 0.20),
-    (r"set screw|M2", 0.20), (r"thumb", 1.50), (r"heat-set insert", 0.30)]
+    (r"set screw|M2", 0.20), (r"thumb", 1.50), (r"heat-set insert", 0.30), (r"foam tape", 0.50)]
 PRICE_SOURCE = "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %"
 SPARES = 0.10                     # Design: 10 % spares, at least 2 of each
 
@@ -55,6 +55,8 @@ NOT_DRAWN = [  # (item, qty per robot, where) -- Design / Assumption, listed so 
     ("M3 x 8 button head screw (laser bracket, through the front wall), A2", 2, "J31"),
     ("M3 heat-set insert, 5.7 long (laser bracket)", 2, "J31"),
     ("M2 x 6 self-tapping screw for plastics (laser boards on their seats)", 6, "J31"),
+    ("M3 x 10 pan head screw and nut (relay sockets, through the floor), A2", 2, "J34"),
+    ("Double-sided foam tape pad 20 x 20 (relay sockets against turning)", 2, "J34"),
 ]
 
 

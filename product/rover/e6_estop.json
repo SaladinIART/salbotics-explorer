@@ -36,7 +36,7 @@
   ]
  },
  "estop": {
-  "part": "22 mm latching mushroom e-stop, twist to release, 1 NC contact block (red head, yellow ring)",
+  "part": "22 mm latching mushroom e-stop, 30 mm head, twist to release, 1 NC contact block (red head, yellow ring)",
   "contact_a_dc": [
    1.0,
    "Assumption: a 22 mm contact block at 24 V DC, inductive (DC-13 class); confirm"
@@ -84,11 +84,11 @@
   "estop": "fixed deck, rear (not the battery hatch)",
   "reset": "rear wall, beside the motor switch",
   "relays": "inside the tray, near the motor switch",
-  "cad": "CP-V3a"
+  "cad": "drawn (CP-V3a): e-stop x -118 y -75, RESET y -83 z 225"
  },
  "parts": [
   {
-   "name": "E-stop: 22 mm latching mushroom with 1 NC block",
+   "name": "E-stop: 22 mm latching mushroom, 30 mm head, with 1 NC block",
    "qty": 1,
    "rm_each": 15.0,
    "where": "local electrical or online listing",

@@ -24,7 +24,9 @@ def test_every_board_pin_is_used_once_or_spare():
     board = {f"{r}.{p}" for r, part in H.D.PARTS.items() if r.startswith("J") for p in part[2]}
     used = [w["to"] for c in J["cables"] for w in c["cores"] if w["to"].startswith("J")]
     spare = set(J["drive_board_spares"])
-    assert len(used) == len(set(used))                        # no pin wired twice
+    twin = {"J28.GND"}                                        # CP-V3a: BEC-IN's GND and RELAY-GND in one twin ferrule
+    assert len(used) - len(set(used)) == 1 and {u for u in used if used.count(u) > 1} == twin   # no other pin twice
+    assert {c["tag"] for c in J["cables"] for w in c["cores"] if w["to"] in twin} == {"BEC-IN", "RELAY-GND"}
     assert not set(used) & spare and set(used) | spare == board
 
 
@@ -32,7 +34,7 @@ def test_the_devices_are_all_there():
     tags = set(BY_TAG)
     assert {f"MOT-{w}" for w in H.SHORT} <= tags and {f"SRV-{s}" for s in H.SERVOS} <= tags
     assert {"KNEE-L", "KNEE-R", "ANG-DIFF", "ANG-BOG-L", "ANG-BOG-R", "BAT", "BEC-IN", "BEC-OUT",
-            "LINK", "CTRL", "IMU", "LAS-F", "LAS-FL", "LAS-FR"} <= tags
+            "LINK", "CTRL", "IMU", "LAS-F", "LAS-FL", "LAS-FR", "ESTOP", "RESET", "RELAY-GND"} <= tags
     assert "SW-HOME" not in tags and not any(p.startswith("J22.") for c in H.cables() for w in c["cores"] for p in [w["to"]])
 
 
@@ -44,6 +46,16 @@ def test_imu_and_lasers_go_to_the_brain_carriers_plugs():
         assert c["plug"] is None and all(w["to"].startswith(f"brain.{j}.") for w in c["cores"]), tag
         assert [w["signal"] for w in c["cores"]][:4] == ["GND", "3V3", "SDA", "SCL"]
     assert all(BY_TAG[t]["cores"][-1]["signal"] == "XSHUT" for t in ("LAS-F", "LAS-FL", "LAS-FR"))
+
+
+def test_estop_circuit_cables_follow_the_circuit():
+    # CP-V3a (D-042, product/rover/e6_estop.py): the e-stop feeds from K1's 30 (F2 inline) to node A on K2; RESET
+    # bridges node A to node B; the coils return to the drive board's GND
+    es, rs, gnd = BY_TAG["ESTOP"], BY_TAG["RESET"], BY_TAG["RELAY-GND"]
+    assert [w["to"] for w in es["cores"]] == ["K1.30", "K2.A"] and "F2" in es["note"]
+    assert [w["to"] for w in rs["cores"]] == ["K2.A", "K2.B"] and [w["to"] for w in gnd["cores"]] == ["J28.GND"]
+    assert all(c["plug"] is None and all(w["awg"] == "24" for w in c["cores"]) for c in (es, rs, gnd))
+    assert "K1" in BY_TAG["BAT"]["device"] and "87" in BY_TAG["BAT"]["note"]
 
 
 def test_motor_cables_follow_the_schematic():
@@ -80,7 +92,7 @@ def test_wires_and_plugs_are_within_their_ratings():
     k = J["checks"]
     assert k["plug_peak_within_rating"] and k["plug_wires_fit_contacts"] and k["bundle_passes_bore"]
     assert max(k["bundle_mm"].values()) <= J["rules"]["bore_mm"]["value"]
-    assert J["rules"]["motor_slope_a"]["value"] == 1.29                # CP-V2b: 11.72 kg (IMU, lasers, bracket)
+    assert J["rules"]["motor_slope_a"]["value"] == 1.3                 # CP-V3a: 11.83 kg (e-stop, RESET, relays)
 
 
 def test_plug_pin_maps_and_labels():

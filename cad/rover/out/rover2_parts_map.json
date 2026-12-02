@@ -204,6 +204,26 @@
 "kind": "Control switch",
 "joint": null
 },
+"estop": {
+"stage": 2,
+"kind": "Emergency stop (latching)",
+"joint": null
+},
+"reset_button": {
+"stage": 2,
+"kind": "RESET button",
+"joint": null
+},
+"relay_k1": {
+"stage": 2,
+"kind": "Motor power relay K1",
+"joint": null
+},
+"relay_k2": {
+"stage": 2,
+"kind": "Hold-in relay K2",
+"joint": null
+},
 "imu": {
 "stage": 2,
 "kind": "IMU (GY-521)",

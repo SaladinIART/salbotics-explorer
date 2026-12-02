@@ -163,8 +163,13 @@ SIG-MD4,board cable,2,M1B,26,yellow,150,motor driver 4,J9.M1B
 SIG-MD4,board cable,3,GND,26,black,150,motor driver 4,J9.GND
 SIG-MD4,board cable,4,M2A,26,green,150,motor driver 4,J9.M2A
 SIG-MD4,board cable,5,M2B,26,blue,150,motor driver 4,J9.M2B
-BAT,board cable,1,BAT+,14,red,440,"motor pack, through its switch",J1.BAT+
-BAT,board cable,2,BAT-,14,black,440,"motor pack, through its switch",J1.BAT-
+BAT,board cable,1,BAT+,14,red,480,"motor pack, through its switch and K1",J1.BAT+
+BAT,board cable,2,BAT-,14,black,480,"motor pack, through its switch and K1",J1.BAT-
+ESTOP,board cable,1,FEED,24,red,120,e-stop contact block (deck),K1.30
+ESTOP,board cable,2,NODE-A,24,orange,120,e-stop contact block (deck),K2.A
+RESET,board cable,1,A,24,orange,110,RESET button (rear wall),K2.A
+RESET,board cable,2,B,24,violet,110,RESET button (rear wall),K2.B
+RELAY-GND,board cable,1,GND,24,black,330,"relay K1 socket, 85",J28.GND
 BEC-IN,board cable,1,VOUT,20,red,210,6 V supply input,J28.VOUT
 BEC-IN,board cable,2,GND,20,black,210,6 V supply input,J28.GND
 BEC-OUT,board cable,1,6V,20,red,110,6 V supply output,J27.6V

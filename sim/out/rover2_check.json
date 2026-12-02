@@ -50,12 +50,13 @@
    "control_pack": 130.0,
    "damper": 60.0,
    "damper_rod": 0.0,
-   "deck": 259.8,
+   "deck": 258.3,
    "deck_hatch": 95.6,
    "diff_bar": 34.1,
    "diff_bracket": 17.5,
    "drive_board": 80.0,
    "elec_shelf": 77.8,
+   "estop": 45.0,
    "fast_body_J01": 9.2,
    "fast_body_J02": 22.8,
    "fast_body_J16": 5.1,
@@ -128,6 +129,9 @@
    "pin_tray": 0.3,
    "pivot_grommet": 2.0,
    "plug_bracket": 0.0,
+   "relay_k1": 35.0,
+   "relay_k2": 25.0,
+   "reset_button": 6.0,
    "rocker": 275.4,
    "rocker_block": 321.5,
    "rocker_doubler": 74.7,
@@ -160,65 +164,65 @@
    "tof": 1.5,
    "tof_FL": 1.5,
    "tof_FR": 1.5,
-   "tray": 828.0,
+   "tray": 824.9,
    "tray_handle": 12.0,
    "wall_doubler": 29.6,
    "wheel": 1020.0,
    "wiring (allowance)": 526.0,
    "fasteners_not_drawn (allowance)": 60.0
   },
-  "total_g": 11724.7,
-  "com_z_mm": 157.5,
-  "body_g": 1117.4,
+  "total_g": 11831.1,
+  "com_z_mm": 158.0,
+  "body_g": 1112.8,
   "_label": "Calculated (CP-R6 CAD, cad/rover/out/rover2_checks.json): drawn parts plus CP-R1 allowances"
  },
  "mass_estimate_cp_r1": {
-  "total_g": 6331.6,
-  "com_z_mm": 140.6
+  "total_g": 6342.6,
+  "com_z_mm": 140.7
  },
  "mass_body_steel_1p5": {
-  "total_g": 7620.2,
+  "total_g": 7631.2,
   "body_g": 2380.1,
   "extra_g": 1288.6,
   "_label": "Calculated (CP-R1 estimate): the D-028 1.5 mm steel body against the D-033 2 mm aluminium one"
  },
  "drive": {
-  "sized_at_kg": 11.72,
+  "sized_at_kg": 11.83,
   "kerb": {
    "front": {
     "ok": true,
-    "drive_force_n": 13.23,
-    "torque_nm": 0.86,
+    "drive_force_n": 13.35,
+    "torque_nm": 0.868,
     "wheel_normals_n": [
-     20.8,
-     23.7,
-     17.3
+     21.0,
+     23.9,
+     17.5
     ]
    },
    "middle": {
     "ok": true,
-    "drive_force_n": 12.87,
-    "torque_nm": 0.836,
+    "drive_force_n": 12.96,
+    "torque_nm": 0.843,
     "wheel_normals_n": [
-     27.6,
-     23.4,
-     17.0
+     27.9,
+     23.6,
+     17.2
     ]
    },
    "rear": {
     "ok": true,
-    "drive_force_n": 9.95,
-    "torque_nm": 0.647,
+    "drive_force_n": 10.1,
+    "torque_nm": 0.657,
     "wheel_normals_n": [
-     19.1,
-     34.6,
+     19.3,
+     35.0,
      13.4
     ]
    }
   },
-  "kerb_torque_nm": 0.86,
-  "slope_torque_nm": 0.543,
-  "required_stall_kgcm": 17.5,
+  "kerb_torque_nm": 0.868,
+  "slope_torque_nm": 0.548,
+  "required_stall_kgcm": 17.7,
   "wheel_rpm_at_top_speed": 73.5,
   "required_no_load_rpm": 104.9,
   "gearmotors": [
@@ -227,8 +231,8 @@
     "rpm_at_pack": 185.0,
     "stall_kgcm_at_pack": 19.4,
     "top_speed_mps": 0.88,
-    "torque_margin": 1.11,
-    "slope_kgcm": 5.54,
+    "torque_margin": 1.1,
+    "slope_kgcm": 5.59,
     "cont_kgcm": 10.0,
     "fast_enough": true,
     "strong_enough": true,
@@ -239,8 +243,8 @@
     "rpm_at_pack": 138.8,
     "stall_kgcm_at_pack": 25.0,
     "top_speed_mps": 0.66,
-    "torque_margin": 1.42,
-    "slope_kgcm": 5.54,
+    "torque_margin": 1.41,
+    "slope_kgcm": 5.59,
     "cont_kgcm": 10.0,
     "fast_enough": true,
     "strong_enough": true,
@@ -251,8 +255,8 @@
     "rpm_at_pack": 92.5,
     "stall_kgcm_at_pack": 31.4,
     "top_speed_mps": 0.44,
-    "torque_margin": 1.79,
-    "slope_kgcm": 5.54,
+    "torque_margin": 1.78,
+    "slope_kgcm": 5.59,
     "cont_kgcm": 10.0,
     "fast_enough": false,
     "strong_enough": true,
@@ -263,8 +267,8 @@
     "rpm_at_pack": 70.3,
     "stall_kgcm_at_pack": 41.6,
     "top_speed_mps": 0.33,
-    "torque_margin": 2.37,
-    "slope_kgcm": 5.54,
+    "torque_margin": 2.35,
+    "slope_kgcm": 5.59,
     "cont_kgcm": 10.0,
     "fast_enough": false,
     "strong_enough": true,
@@ -276,30 +280,30 @@
    "rpm_at_pack": 138.8,
    "stall_kgcm_at_pack": 25.0,
    "top_speed_mps": 0.66,
-   "torque_margin": 1.42,
-   "slope_kgcm": 5.54,
+   "torque_margin": 1.41,
+   "slope_kgcm": 5.59,
    "cont_kgcm": 10.0,
    "fast_enough": true,
    "strong_enough": true,
    "cool_enough": true
   },
   "gap": null,
-  "steer_torque_kgcm": 2.61,
+  "steer_torque_kgcm": 2.63,
   "servo_margin": 3.6
  },
  "battery": {
-  "avg_motor_pack_w": 7.1,
+  "avg_motor_pack_w": 7.2,
   "pack_wh_usable": 44.4,
   "run_time_h": 6.2
  },
  "tipping": {
-  "side_deg": 57.8,
-  "nose_down_deg": 57.8,
-  "nose_up_deg": 56.7,
-  "lowest_deg": 56.7
+  "side_deg": 57.7,
+  "nose_down_deg": 57.7,
+  "nose_up_deg": 56.6,
+  "lowest_deg": 56.6
  },
  "budget": {
-  "one_robot_parts_rm": 6513.8,
+  "one_robot_parts_rm": 6518.6,
   "plan_total_rm": "[removed]",
   "within_budget": null,
   "two_rovers_fit": null,
@@ -471,8 +475,8 @@
    "source": "Assumption (D-025): a 2S 18650 control pack, as today"
   },
   "wiring_g": {
-   "value": 526.0,
-   "source": "Assumption: the harness from its cut lengths (Calculated, E6_WIRING.md, CP-H4) and assumed wire, plug and sleeve masses"
+   "value": 537.0,
+   "source": "Assumption: the harness from its cut lengths (Calculated, E6_WIRING.md, CP-H4; CP-V3a: the e-stop cables) and assumed wire, plug and sleeve masses"
   },
   "fasteners_g": {
    "value": 250.0,

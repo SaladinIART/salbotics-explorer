@@ -61,6 +61,9 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | J27 | FLOAT | bec, switch_motor, switch_control | BEC on 2 screws in oblong holes; switches snap into cut-outs 0.3 over | Must only not touch. |
 | J30 | FLOAT | imu, standoffs_imu, tray | GY-521 on 2 nylon standoffs, screwed from under the floor; its X arrow forward, board flat | Level is learnt at start-up and the axes are mapped in the firmware: it must only sit flat and square (a few degrees off is taken out on the bench). |
 | J31 | FLOAT | nose_bracket, tof_F, tof_FL, tof_FR ... | Printed bracket on 2 M3 screws through the front wall into heat-set inserts; each laser board on 2 M2 screws on its seat, the chip in the seat's pocket, centred on its window | The seats set each view's direction (3 deg up, sides 30 deg out); the windows leave a 2 deg margin round each view. |
+| J32 | FLOAT | estop, deck | 22 mm e-stop through a round hole in the fixed deck, clamped by its ring nut from under the deck (the tray lip is cut back there); its anti-turn tab, if it has one, in a 3 mm notch filed at the hole's edge | Must only be reached and seen: the head clears the hatch by 2 mm; the contact block clears the relays and the plug bracket. |
+| J33 | FLOAT | reset_button, tray | 12 mm button through a round hole in the rear wall, its nut inside | Must only not touch. |
+| J34 | FLOAT | relay_k1, relay_k2, tray | Each relay's socket on one M3 screw through a round floor hole (and a pad of double-sided foam tape against turning) | Must only not touch; the relays plug into their sockets after wiring. |
 
 ## Dowel and slot sizes (Calculated)
 
@@ -96,10 +99,10 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 | Step | What | Tools |
 |---|---|---|
 | 1 | Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in | 25 mm ground bar, 2.8 drill, 3H7 reamer, 2 and 3 mm keys |
-| 2 | Floor: tray dowels, drive board, servo supply, plug brackets, IMU; wire the drive board and the plug tails now | Small hammer, 5.5 mm nut driver, PH2 |
+| 2 | Floor: tray dowels, drive board, servo supply, plug brackets, IMU, relay sockets; wire the drive board, the relay sockets and the plug tails now | Small hammer, 5.5 mm nut driver, PH2 |
 | 3 | Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors) | 5.5 mm nut driver, PH2 |
-| 4 | Motor drivers on the walls, switches in the rear wall, laser bracket on the front wall | 5.5 mm nut driver, PH1 |
-| 5 | Deck, differential bracket, hatch posts | 2.5 mm key, 5.5 mm spanner |
+| 4 | Motor drivers on the walls, switches and RESET in the rear wall, laser bracket on the front wall | 5.5 mm nut driver, PH1, 16 mm spanner |
+| 5 | Deck, differential bracket, hatch posts; the e-stop through the deck, then wired to its relays | 2.5 mm key, 5.5 mm spanner, 32 mm spanner |
 | 6 | Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig | 42H7 pivot seat (bored), 22H7 reamer, 3H7 reamer, printed square jig, 2.5 mm key, 13 mm spanner |
 | 7 | Balance bar and links, set level | 5.5 mm spanner, gauge block, 1.5 mm key |
 | 8 | Front arms, knee actuators, bogie pivot bolt | 42H7 pivot seat (bored), circlip pliers, 10H7 and 8H7 reamers, 3 mm key, 7, 13 and 16 mm spanners |

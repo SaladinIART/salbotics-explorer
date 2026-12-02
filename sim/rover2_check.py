@@ -83,7 +83,7 @@ ASSUMPTIONS = {
     "drive_board_g": (80.0, "Assumption: 12 V drive board, 3 dual drivers, RP2040, servo driver"),
     "motor_pack_g": (330.0, "Assumption: 3S2P 18650 pack: 6 cells x 47 g + holder and BMS"),
     "control_pack_g": (130.0, "Assumption (D-025): a 2S 18650 control pack, as today"),
-    "wiring_g": (526.0, "Assumption: the harness from its cut lengths (Calculated, E6_WIRING.md, CP-H4) and assumed wire, plug and sleeve masses"),
+    "wiring_g": (537.0, "Assumption: the harness from its cut lengths (Calculated, E6_WIRING.md, CP-H4; CP-V3a: the e-stop cables) and assumed wire, plug and sleeve masses"),
     "fasteners_g": (250.0, "Assumption: bolts, nuts, standoffs (today's robot: 124 g)"),
     "deck_items_z_mm": (40.0, "Assumption: electronics and packs sit 40 mm above the tray floor"),
     # --- motors: a typical seller table, to be confirmed in CP-R3 ---

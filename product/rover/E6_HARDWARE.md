@@ -4,7 +4,7 @@ Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4)
 
 Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 608 pieces per robot, 18 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
-Hardware total about RM 718.78 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
+Hardware total about RM 721.58 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
 
 ## Bought list (drawn parts)
 
@@ -84,6 +84,8 @@ Hardware total about RM 718.78 with 10 % spares (Assumption: local hardware-shop
 | M3 x 8 button head screw (laser bracket, through the front wall), A2 | 2 | J31 | 0.8 |
 | M3 heat-set insert, 5.7 long (laser bracket) | 2 | J31 | 1.2 |
 | M2 x 6 self-tapping screw for plastics (laser boards on their seats) | 6 | J31 | 1.6 |
+| M3 x 10 pan head screw and nut (relay sockets, through the floor), A2 | 2 | J34 | 0.8 |
+| Double-sided foam tape pad 20 x 20 (relay sockets against turning) | 2 | J34 | 2.0 |
 
 ## Per joint (Calculated)
 

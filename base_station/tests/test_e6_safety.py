@@ -96,3 +96,15 @@ def test_handed_on_items_are_in_the_plan():
     v8 = plan[plan.index("### CP-V8:"):plan.index("### CP-V9:")]
     for words in ("watchdog", "reset", "PCA9685", "opposite"):
         assert words in v8, words
+
+
+def test_estop_is_drawn_reachable_and_cabled():
+    # CP-V3a (D-042): drawn, clear of every part, a hand's room above it over all poses, in the harness and the list
+    chk = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
+    parts = set(chk["mass"]["by_part_g"])
+    assert {"estop", "reset_button", "relay_k1", "relay_k2"} <= parts
+    assert chk["checks"]["estop_reach_clear"] and chk["checks"]["electronics_no_clash"]
+    assert chk["checks"]["battery_tray_lifts_out"] and chk["sensors"]["estop_reach"]["hit_count"] == 0
+    io = json.loads((R / "e6_io_list.json").read_text(encoding="utf-8"))
+    row = next(r for r in io["counts"] if r["what"] == "hardware e-stop")
+    assert row["cad"] == 1 and row["harness"] == 1

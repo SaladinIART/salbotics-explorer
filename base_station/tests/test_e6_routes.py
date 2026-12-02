@@ -34,6 +34,7 @@ def test_cut_lengths_follow_the_rule_and_the_loops_cover_the_moves():
     assert all(R["cables"][t]["mirror_of"] == t[:-1] + "L" for t in R["cables"] if t.endswith("R"))
     assert "SW-HOME" not in R["cables"]
     assert {"IMU", "LAS-F", "LAS-FL", "LAS-FR"} <= set(R["board_cables_cut_mm"])   # CP-V2b: inside, to the brain
+    assert {"ESTOP", "RESET", "RELAY-GND"} <= set(R["board_cables_cut_mm"])        # CP-V3a: the e-stop circuit
 
 
 def test_routes_start_at_the_plugs_drawn_in_the_harness():

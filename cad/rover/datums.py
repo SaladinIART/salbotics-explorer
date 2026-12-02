@@ -239,6 +239,20 @@ JOINTS = [
      "why": "The seats set each view's direction (3 deg up, sides 30 deg out); the windows leave a 2 deg margin round "
             "each view.",
      "holes": "2 x M3 round in the front wall; 3 windows", "tool": "PH1, soldering iron (inserts)"},
+    # CP-V3a (D-042)
+    {"id": "J32", "parts": ["estop", "deck"], "class": "FLOAT",
+     "datum": "22 mm e-stop through a round hole in the fixed deck, clamped by its ring nut from under the deck (the "
+              "tray lip is cut back there); its anti-turn tab, if it has one, in a 3 mm notch filed at the hole's edge",
+     "why": "Must only be reached and seen: the head clears the hatch by 2 mm; the contact block clears the relays "
+            "and the plug bracket.",
+     "holes": "1 x 22.3 round in the deck", "tool": "the e-stop's ring spanner or a 32 mm spanner, file"},
+    {"id": "J33", "parts": ["reset_button", "tray"], "class": "FLOAT",
+     "datum": "12 mm button through a round hole in the rear wall, its nut inside", "why": "Must only not touch.",
+     "holes": "1 x 12.2 round in the rear wall", "tool": "16 mm spanner"},
+    {"id": "J34", "parts": ["relay_k1", "relay_k2", "tray"], "class": "FLOAT",
+     "datum": "Each relay's socket on one M3 screw through a round floor hole (and a pad of double-sided foam tape "
+              "against turning)", "why": "Must only not touch; the relays plug into their sockets after wiring.",
+     "holes": "2 x M3 round in the floor", "tool": "PH1, 5.5 mm nut driver"},
 ]
 
 # ---------------------------------------------------------------- build order (each part's step; tools; notes)
@@ -246,16 +260,19 @@ STEPS = [
     (1, "Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in",
      ["tray", "wall_doubler", "rocker_block", "rocker_shaft", "spacer_shaft", "pivot_grommet"],
      "25 mm ground bar, 2.8 drill, 3H7 reamer, 2 and 3 mm keys"),
-    (2, "Floor: tray dowels, drive board, servo supply, plug brackets, IMU; wire the drive board and the plug tails now",
-     ["pin_tray", "standoffs_drive", "drive_board", "bec", "plug_bracket", "inline_plugs", "standoffs_imu", "imu"],
+    (2, "Floor: tray dowels, drive board, servo supply, plug brackets, IMU, relay sockets; wire the drive board, the "
+        "relay sockets and the plug tails now",
+     ["pin_tray", "standoffs_drive", "drive_board", "bec", "plug_bracket", "inline_plugs", "standoffs_imu", "imu",
+      "relay_k1", "relay_k2"],
      "Small hammer, 5.5 mm nut driver, PH2"),
     (3, "Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors)",
      ["standoffs_shelf", "elec_shelf", "standoffs_brain", "brain"], "5.5 mm nut driver, PH2"),
-    (4, "Motor drivers on the walls, switches in the rear wall, laser bracket on the front wall",
+    (4, "Motor drivers on the walls, switches and RESET in the rear wall, laser bracket on the front wall",
      ["standoffs_mdd3a_1", "standoffs_mdd3a_2", "standoffs_mdd3a_3", "standoffs_mdd3a_4",
-      "mdd3a_1", "mdd3a_2", "mdd3a_3", "mdd3a_4", "switch_motor", "switch_control", "nose_bracket", "tof_F", "tof_FL",
-      "tof_FR"], "5.5 mm nut driver, PH1"),
-    (5, "Deck, differential bracket, hatch posts", ["deck", "diff_bracket", "hatch_posts"], "2.5 mm key, 5.5 mm spanner"),
+      "mdd3a_1", "mdd3a_2", "mdd3a_3", "mdd3a_4", "switch_motor", "switch_control", "reset_button", "nose_bracket",
+      "tof_F", "tof_FL", "tof_FR"], "5.5 mm nut driver, PH1, 16 mm spanner"),
+    (5, "Deck, differential bracket, hatch posts; the e-stop through the deck, then wired to its relays",
+     ["deck", "diff_bracket", "hatch_posts", "estop"], "2.5 mm key, 5.5 mm spanner, 32 mm spanner"),
     (6, "Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig",
      ["rocker", "rocker_ring", "rocker_doubler", "bearing_rocker_a", "bearing_rocker_b", "head_R", "head_doubler_R", "head_pad_R",
       "bearing_head_a_R", "bearing_head_b_R", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "standoffs_R",
