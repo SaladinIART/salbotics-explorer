@@ -92,7 +92,7 @@ def test_wires_and_plugs_are_within_their_ratings():
     k = J["checks"]
     assert k["plug_peak_within_rating"] and k["plug_wires_fit_contacts"] and k["bundle_passes_bore"]
     assert max(k["bundle_mm"].values()) <= J["rules"]["bore_mm"]["value"]
-    assert J["rules"]["motor_slope_a"]["value"] == 1.3                 # CP-V3a: 11.83 kg (e-stop, RESET, relays)
+    assert J["rules"]["motor_slope_a"]["value"] == 1.29                # CP-V3b: 11.77 kg (titanium bogie bolt)
 
 
 def test_plug_pin_maps_and_labels():

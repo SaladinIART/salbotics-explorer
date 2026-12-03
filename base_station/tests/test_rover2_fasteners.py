@@ -21,7 +21,7 @@ def test_fasteners_drawn_and_checked():
 
 def test_every_item_is_a_named_standard():
     for r in CAD["fasteners"]["rows"]:
-        assert r["item"].startswith(STD) or r["item"] == "Turned bogie bolt 12 x 75 (A2)", r["item"]   # CP-P1e: a turned part
+        assert r["item"].startswith(STD) or r["item"].startswith("Turned bogie bolt 12 x 75 (titanium grade 5"), r["item"]   # CP-P1e: turned; D-043
 
 
 def test_tapped_engagement_and_motor_screws():

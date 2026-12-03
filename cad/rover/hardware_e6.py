@@ -19,12 +19,12 @@ ROOT = HERE.parents[1]
 DOC = ROOT / "product" / "rover" / "E6_HARDWARE.md"
 
 PRICE_RM = [  # (regex on the item, RM each): Assumption, local retail, zinc-plated 8.8 / A2 +50 %
-    (r"ISO 7379", 8.00), (r"Turned bogie bolt", 60.00), (r"ISO 403[25] M10", 0.80), (r"DIN 471", 0.80), (r"Pivot spacer", 5.00), (r"grommet", 0.50), (r"ISO 4032 M6", 0.20), (r"ISO 4035 M6", 0.20), (r"spacer 8.1|sleeve", 1.50), (r"DIN 988", 15.00),
+    (r"ISO 7379", 8.00), (r"Turned bogie bolt", 80.00), (r"ISO 403[25] M10", 0.80), (r"DIN 471", 0.80), (r"Pivot spacer", 5.00), (r"grommet", 0.50), (r"ISO 4032 M6", 0.20), (r"ISO 4035 M6", 0.20), (r"spacer 8.1|sleeve", 1.50), (r"DIN 988", 15.00),
     (r"Loctite", 40.00), (r"M3 x", 0.20), (r"M4 x", 0.30), (r"M8 x", 1.50), (r"ISO 4032 M3|ISO 10511 M3", 0.10),
     (r"ISO 4032 M4|ISO 10511 M4", 0.15), (r"ISO 4032 M8|ISO 10511 M8", 0.50), (r"ISO 7089", 0.05),
     (r"ISO 8734", 0.60), (r"ISO 6799", 0.20), (r"rivnut", 0.40), (r"standoff", 0.50), (r"spacer", 0.20),
-    (r"set screw|M2", 0.20), (r"thumb", 1.50), (r"heat-set insert", 0.30), (r"foam tape", 0.50)]
-PRICE_SOURCE = "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %"
+    (r"set screw|M2", 0.20), (r"thumb", 1.50), (r"heat-set insert", 0.30), (r"foam tape", 0.50), (r"Anti-seize", 15.00)]
+PRICE_SOURCE = "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)"
 SPARES = 0.10                     # Design: 10 % spares, at least 2 of each
 
 NOT_DRAWN = [  # (item, qty per robot, where) -- Design / Assumption, listed so the kit is complete
@@ -57,6 +57,7 @@ NOT_DRAWN = [  # (item, qty per robot, where) -- Design / Assumption, listed so 
     ("M2 x 6 self-tapping screw for plastics (laser boards on their seats)", 6, "J31"),
     ("M3 x 10 pan head screw and nut (relay sockets, through the floor), A2", 2, "J34"),
     ("Double-sided foam tape pad 20 x 20 (relay sockets against turning)", 2, "J34"),
+    ("Anti-seize compound, 10 g (titanium bogie bolt's M10 thread, D-043)", 1, "J05"),
 ]
 
 

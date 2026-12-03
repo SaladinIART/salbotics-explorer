@@ -52,12 +52,13 @@ HUB_Y = {"rocker": sum(_stack("61905 bearings, rear")) / 2,
 RULE = {
     "bearing_margin_min": (1.5, "Owner (CP-P2, 2026-11-30): static margin at least 1.5 in every case"),
     "side_factor": LD.RULE["side_factor"],
-    "pivot_c0_n": (BRG["c0_n"], "Supplier-published: 61905 distributor listings (check the maker's sheet)"),
+    "pivot_c0_n": (BRG["c0_n"], "Supplier-published: 61905 at 4.6 kN, the top of the distributor listings; Owner (D-043): bought only from a maker whose own sheet says so"),
     "pivot_play_mm": (0.02, "Assumption: radial play of a CN thin-section 25 mm bearing, 5-20 um; the worst taken"),
     "bogie_c0_n": (BBRG["c0_n"], "Supplier-published: 6201-2Z (SKF, Schaeffler)"),
     "bogie_spacing_mm": (BBRG["B"], "Design (CAD): 6201 pair centres, face to face in the bogie hub"),
-    "bogie_bolt_allow_mpa": (175.0, "Design: yield / 2; Assumption: 1.4301 / 1.4305 cold-drawn (C700), yield 350 MPa, to be "
-                                    "confirmed by the bar's certificate; stainless for the angle sensor's magnet"),
+    "bogie_bolt_allow_mpa": (415.0, "Design: yield / 2; Owner (D-043): titanium grade 5 (Ti-6Al-4V) bar, yield "
+                             "830 MPa (Supplier-published typical, to be confirmed by the bar's certificate); "
+                             "non-magnetic for the angle sensor's magnet on its end"),
     "bogie_nut_torque_nm": (17.0, "Design: M10 on the bogie bolt, 8500 N, 147 MPa in the thread"),
     "kingpin_c0_n": (P["bearing"]["c0_n"], "Supplier-published: 608 (catalogue value; check the maker's sheet)"),
     "kingpin_spacing_mm": (KING["spacing"], "Design (CAD): 608 pair centres, a 3 mm spacer between them"),

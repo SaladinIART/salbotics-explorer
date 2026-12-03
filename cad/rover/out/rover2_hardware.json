@@ -329,12 +329,12 @@
    "total_rm": 8.4
   },
   {
-   "item": "Turned bogie bolt 12 x 75",
+   "item": "Turned bogie bolt 12 x 75 (titanium grade 5, Ti-6Al-4V; anti-seize on the thread, D-043)",
    "qty": 2,
    "of_which_a2": 2,
    "spares": 2,
-   "unit_rm": 60.0,
-   "total_rm": 300.0
+   "unit_rm": 80.0,
+   "total_rm": 400.0
   }
  ],
  "not_drawn": [
@@ -567,10 +567,18 @@
    "spares": 2,
    "unit_rm": 0.5,
    "total_rm": 2.0
+  },
+  {
+   "item": "Anti-seize compound, 10 g (titanium bogie bolt's M10 thread, D-043)",
+   "qty": 1,
+   "where": "J05",
+   "spares": 0,
+   "unit_rm": 15.0,
+   "total_rm": 15.0
   }
  ],
- "total_rm": 721.58,
- "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %",
+ "total_rm": 836.58,
+ "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)",
  "pieces_drawn": 608,
  "a2_pieces": 18,
  "lengths_ok": true,

@@ -4,7 +4,7 @@ Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4)
 
 Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 608 pieces per robot, 18 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
-Hardware total about RM 721.58 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 %).
+Hardware total about RM 836.58 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)).
 
 ## Bought list (drawn parts)
 
@@ -51,7 +51,7 @@ Hardware total about RM 721.58 with 10 % spares (Assumption: local hardware-shop
 | ISO 8734 3 x 16 m6 | 8 | 0 | 2 | 0.6 | 6.0 |
 | ISO 8734 3 x 20 m6 | 8 | 0 | 2 | 0.6 | 6.0 |
 | ISO 8734 3 x 8 m6 | 12 | 0 | 2 | 0.6 | 8.4 |
-| Turned bogie bolt 12 x 75 | 2 | 2 | 2 | 60.0 | 300.0 |
+| Turned bogie bolt 12 x 75 (titanium grade 5, Ti-6Al-4V; anti-seize on the thread, D-043) | 2 | 2 | 2 | 80.0 | 400.0 |
 
 ## Not drawn, but in the kit
 
@@ -86,6 +86,7 @@ Hardware total about RM 721.58 with 10 % spares (Assumption: local hardware-shop
 | M2 x 6 self-tapping screw for plastics (laser boards on their seats) | 6 | J31 | 1.6 |
 | M3 x 10 pan head screw and nut (relay sockets, through the floor), A2 | 2 | J34 | 0.8 |
 | Double-sided foam tape pad 20 x 20 (relay sockets against turning) | 2 | J34 | 2.0 |
+| Anti-seize compound, 10 g (titanium bogie bolt's M10 thread, D-043) | 1 | J05 | 15.0 |
 
 ## Per joint (Calculated)
 
@@ -103,7 +104,7 @@ Hardware total about RM 721.58 with 10 % spares (Assumption: local hardware-shop
 | J04 | front doubler and arm to hub ring (countersunk) | ISO 10642 M3 x 14 | 6 | 8.0 | alu | 6.0 |
 | J05 | bogie arm and inner ring to outer ring (countersunk) | ISO 10642 M3 x 20 | 6 | 14.0 | alu | 6.0 |
 | J05 | bogie bearings' outer nut (drawn in bogie_nut) | ISO 4035 M10 (A2) | 2 | None | nut | - |
-| J05 | bogie pivot bolt, turned (drawn as bogie_bolt) | Turned bogie bolt 12 x 75 (A2) | 2 | None | nut | - |
+| J05 | bogie pivot bolt, turned (drawn as bogie_bolt) | Turned bogie bolt 12 x 75 (titanium grade 5, Ti-6Al-4V; anti-seize on the thread, D-043) | 2 | None | nut | - |
 | J05 | dowel (round) | ISO 8734 3 x 20 m6 | 4 | 22.0 | dowel | - |
 | J06 | corner head R to arm | ISO 4762 M3 x 14 | 8 | 8.0 | nyloc | - |
 | J06 | dowel (round) | ISO 8734 3 x 8 m6 | 2 | 8.0 | dowel | - |

@@ -4,7 +4,7 @@ Internal page. Written before any logic changes (D-040): the operation and motio
 firmware (CP-V8) follow it. Every number is labelled; the e-stop's ratings are checked by `e6_estop.py`
 (`e6_estop.json`), the timings against the firmware by `base_station/tests/test_e6_safety.py`.
 
-The robot: 11.83 kg (Calculated, CAD), six wheels at up to 0.50 m/s (Calculated: 73.5 rpm on 130 mm wheels,
+The robot: 11.77 kg (Calculated, CAD), six wheels at up to 0.50 m/s (Calculated: 73.5 rpm on 130 mm wheels,
 `sim/out/rover2_check.json`), two knee actuators rated 200 N (Supplier-published, Actuonix L16), four steering servos,
 a 3S2P Li-ion motor pack (9.0-12.6 V, 20 A fuse) and a 2S control pack for the brain. It is a teaching and research
 robot, not a certified machine: this page uses the ideas of machine safety (hazard list, stop categories, restart
@@ -48,7 +48,7 @@ on (control pack, D-025).
 |---|---|---|---|
 | Wheels | coast; only gearbox drag | the MDD3A drivers need the motor supply to brake | stopping distance from 0.50 m/s on flat ground; whether the robot rolls from rest on the Slope setup's steepest slope, and how far it rolls from 0.50 m/s there |
 | Steering | limp | the 6 V servo supply is fed from the motor pack | the heading change while the robot coasts with limp corners |
-| Knees | hold where they are | L16 lead screw (Assumption) | the knee force with the body at rest on raised knees (105.5 N worst, Calculated) against the L16's holding force (bench S8.11) |
+| Knees | hold where they are | L16 lead screw (Assumption) | the knee force with the body at rest on raised knees (105.0 N worst, Calculated) against the L16's holding force (bench S8.11) |
 | Drive board | stays on; reports the pack under 5 V | powered from the brain over the link (D-025) | - |
 | Brain | stays on; "motor power off", reset needed | control pack (D-025) | - |
 
@@ -138,7 +138,7 @@ hand on the switch); the first time on the pack is stage 8 with the e-stop in re
 
 ## 6. Handed on
 
-- **CP-V3a (CAD):** done: e-stop, RESET, K1, K2 drawn; deck and rear-wall holes; the cables cut; mass +106 g (robot 11.83 kg).
+- **CP-V3a (CAD):** done: e-stop, RESET, K1, K2 drawn; deck and rear-wall holes; the cables cut; mass +106 g (robot 11.83 kg; 11.77 kg after the titanium bogie bolt, D-043).
 - **CP-V7:** the Slope setup tells the operator to use STOP first on a slope (H10); the wheel stall time per setup.
 - **CP-V8 (firmware):** motor-power-off state and the software reset (console and phone); RP2040 hardware watchdog
   (H5); speed opposite to the command stops a wheel (H8); a failed PCA9685 write is a fault (H15); the brain stops

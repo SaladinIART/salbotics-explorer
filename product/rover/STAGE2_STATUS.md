@@ -35,8 +35,8 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-12-02 after the harness 
 
 | What | The sums say | Why it matters |
 |---|---|---|
-| Explorer 6 mass | 11.83 kg (D-039 full-rule pivots, bogie hubs and kingpins; no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.41, slope 5.54 of 10 kg.cm continuous, run time 6.2 h, tipping 57 deg |
-| Knee actuator force | 105.5 N of 200 N | the L16 class (D-029 correction) |
+| Explorer 6 mass | 11.77 kg (D-039 full-rule pivots, bogie hubs and kingpins; no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.42, slope 5.54 of 10 kg.cm continuous, run time 6.2 h, tipping 57 deg |
+| Knee actuator force | 105.0 N of 200 N | the L16 class (D-029 correction) |
 | Knee stroke time | 6.25 s | the knee estimate and the inchworm's roll speed |
 | Servo scale | 11.1 us per deg | corner angles: spin 46 / 43 deg |
 | Bogie damper | 2,952 N.s/m at a 17.5 mm arm | soft landing off a kerb |
@@ -49,7 +49,7 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-12-02 after the harness 
   - A 150 mm kerb from a slope steeper than 13.7 deg lifts its front wheels (CP-R2).
   - The bogie's front-down stop is 38 deg, not 55 (CP-H3): the middle motor would sweep the cables at the pivot tube's end.
   - The harness (526 g in the sums) is calculated on assumed wire masses; every route is drawn straight between clips.
-  - Little room left at 11.83 kg: knuckle 0.999 of 1 mm, bogie bolt neck 174.9 of 175 MPa, pivot bearings 1.56 (rule 1.5): no room for more mass (CP-V3a).
+  - Margins at 11.77 kg (D-043, 10 % target): bogie bolt now titanium, neck 174.1 of 415 MPa; arm pivot bearings 1.68 with a 4.6 kN 61905 (rule 1.5); knuckle still 0.999 of 1 mm until its gusset (CP-V3c); bogie 6201 1.61 and kingpin 608 1.63 meet the rule but sit inside the 10 % band.
   - The knees run together on one channel, with time-estimated positions, until a drive-board revision adds the
     second channel and the pot ADC (D-029).
   - The self-test (`test`) checks each wheel's direction and encoder, not the steering or the knees.

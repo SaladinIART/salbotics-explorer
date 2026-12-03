@@ -3276,6 +3276,39 @@ to avoid. One CP per run.
   bogie 70.8 / 96.5 MPa; pivot sums: bogie bolt 11 mm neck 174.9 of 175 MPa, pivot bearings 1.56 (rule 1.5). **No
   room left for more mass** on those three. I/O list: e-stop 1 / 1 / 0 (firmware in CP-V8). 581 passed, 2 skipped.
 
+### CP-V3b: Bogie bolt bar and pivot bearing rating (D-043, spec only)
+- Goal: the bogie bolt and the pivot bearings get 10 % headroom without any CAD change.
+- Acceptance criteria:
+  - D-043 recorded.
+  - The bolt's allowable from titanium grade 5 (labelled; 1.4057 dropped: magnetic), its neck stress at most 90 % of it.
+  - The pivot bearing C0 4.6 kN, labelled with the maker's-sheet condition; margin at least 1.65 in every case.
+  - The parts list, hardware list and bolt item name the bar and the bearing condition.
+  - Pivot sums rerun, status page updated, all tests pass.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: 40k (approximate)
+- Status: done (2026-12-03)
+- Model used: opus-5-5 low
+- Result: bogie bolt in titanium grade 5 (Ti-6Al-4V, yield 830 typical, allowable 415 MPa; anti-seize on its M10
+  thread; about RM 120 each, Assumption): neck 174.1 MPa (42 %). The first pick, 1.4057 QT800, was dropped: it is
+  magnetic and the bogie angle sensor's magnet is glued on the bolt's end. Its CAD density is titanium's: robot
+  11,831 -> 11,773 g. 61905 C0 4.6 kN (bought only from a maker whose sheet says so): arm pivot bearings 1.68 (rear
+  and front). Also seen: bogie 6201 1.61 and kingpin 608 1.63 meet the 1.5 rule but sit inside the 10 % band (not in
+  D-043's list: owner to decide). Knuckle unchanged at 0.999 mm (CP-V3c). Parts [removed], ORDER2 [removed].
+  581 + 1 tests pass.
+
+### CP-V3c: Knuckle gusset (D-043)
+- Goal: the knuckle bends 0.90 mm or less in every FEA case.
+- Acceptance criteria:
+  - A bolted gusset across each knuckle's bend: drawn, holes, a joint and a step; clear of the tyre, the motor and
+    the steering over all poses.
+  - FEA 0.90 mm or less and the stress within its allowable.
+  - Mass report and every mass-dependent sum rerun; the bearings still 1.65 or more, the bolt within its 10 %.
+  - All tests pass.
+- Recommended model: opus-5-5 medium
+- Token estimate: 120k (approximate)
+- Status: todo
+- Model used: —
+
 ### CP-V4: First-time calibration and tuning flowcharts
 - Goal: each sensor and actuator has a commissioning flowchart run before it is trusted in the system.
 - Acceptance criteria:
@@ -3431,6 +3464,8 @@ to avoid. One CP per run.
 | CP-V2c | Knee firmware, stall check, I/O list close-out | sonnet-5-5 high | 100k |
 | CP-V3 | Safety: hazards, safe states, e-stop | opus-5-5 medium | 70k |
 | CP-V3a | E-stop, RESET and relays in the CAD and harness | opus-5-5 medium | 90k |
+| CP-V3b | Bogie bolt bar and pivot bearing rating | sonnet-5-5 medium | 40k |
+| CP-V3c | Knuckle gusset | opus-5-5 medium | 120k |
 | CP-V4 | Calibration and tuning flowcharts | sonnet-5-5 high | 80k |
 | CP-V5 | Operation flowcharts as today | opus-5-5 medium | 100k |
 | CP-V6 | Owner review of the "?" steps | opus-5-5 medium | 60k |

@@ -110,9 +110,10 @@ IN = {
     "bearing": ({"d": 8.0, "D": 22.0, "B": 7.0, "ir_od": 12.1, "mass_g": 12.0, "c0_n": 1370.0},
                 "Supplier-published: 608 ball bearing 8 x 22 x 7, static rating 1.37 kN (catalogue value; check the maker's "
                 "sheet); Assumption: 12 g, inner ring OD 12.1: measure. Owner (D-039, full rule 2026-11-30): two a kingpin"),
-    "pivot_bearing": ({"d": 25.0, "D": 42.0, "B": 9.0, "ir_od": 30.5, "or_id": 37.0, "mass_g": 45.0, "c0_n": 4300.0},
+    "pivot_bearing": ({"d": 25.0, "D": 42.0, "B": 9.0, "ir_od": 30.5, "or_id": 37.0, "mass_g": 45.0, "c0_n": 4600.0},
                       "Supplier-published: 61905 ball bearing 25 x 42 x 9, static rating 4.3 to 4.6 kN (distributor "
-                      "listings, the lowest taken; check the maker's sheet); Assumption: 45 g, ring lands (inner ring OD "
+                      "listings); Owner (D-043): bought only from a maker whose own sheet gives C0 >= 4.6 kN (check "
+                      "that sheet before buying); Assumption: 45 g, ring lands (inner ring OD "
                       "30.5, outer ring ID 37): measure. Owner (D-039, full rule 2026-11-30): two a hub on the 25 mm "
                       "hollow shaft, centres 9 mm apart"),
     "bogie_bearing": ({"d": 12.0, "D": 32.0, "B": 10.0, "ir_od": 18.3, "or_id": 27.0, "mass_g": 37.0, "c0_n": 3100.0},
@@ -1401,7 +1402,7 @@ def make_kit():
     base = {"stack_mm": None, "end": "nut", "engagement_mm": None, "ok": True, "washers": 0, "washer": None,
             "head_p": [X_BOG, Y_BHUB, Z_BOG], "axis": [0, -1, 0]}
     K.rows.append(dict(base, joint="J05", group="front", what="bogie pivot bolt, turned (drawn as bogie_bolt)",
-                       item="Turned bogie bolt 12 x 75 (A2)", a2=True, own=["bogie_bolt", "front_arm"], nut="ISO 4032 M10",
+                       item="Turned bogie bolt 12 x 75 (titanium grade 5, Ti-6Al-4V; anti-seize on the thread, D-043)", a2=True, own=["bogie_bolt", "front_arm"], nut="ISO 4032 M10",
                        washers=1, washer="ISO 7089 10"))
     K.rows.append(dict(base, joint="J05", group="front", what="bogie bearings' outer nut (drawn in bogie_nut)",
                        item="ISO 4035 M10 (A2)", a2=True, own=["bogie_bolt", "bearing_bogie_b"], nut=None))
@@ -2140,7 +2141,12 @@ EL_BOUGHT_G = {"plug_bracket": 0.0, "inline_plugs": 0.0,   # CP-P3: in the 200 g
 PETG = 1.27 / 1000.0                                          # g/mm3, Supplier-published (typical PETG filament)
 
 
+TI = 4.43 / 1000.0                                            # g/mm3, Supplier-published (Ti-6Al-4V, grade 5)
+
+
 def density(name):
+    if name.startswith("bogie_bolt"):
+        return TI                                                # D-043: titanium grade 5, non-magnetic (the angle magnet)
     if name.startswith("nose_bracket"):
         return PETG                                              # CP-V2b: printed, solid (the print's infill only lightens it)
     if name.startswith(("servo_plate", "motor_shaft")):

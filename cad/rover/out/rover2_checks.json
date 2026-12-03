@@ -180,9 +180,9 @@
     "ir_od": 30.5,
     "or_id": 37.0,
     "mass_g": 45.0,
-    "c0_n": 4300.0
+    "c0_n": 4600.0
    },
-   "source": "Supplier-published: 61905 ball bearing 25 x 42 x 9, static rating 4.3 to 4.6 kN (distributor listings, the lowest taken; check the maker's sheet); Assumption: 45 g, ring lands (inner ring OD 30.5, outer ring ID 37): measure. Owner (D-039, full rule 2026-11-30): two a hub on the 25 mm hollow shaft, centres 9 mm apart"
+   "source": "Supplier-published: 61905 ball bearing 25 x 42 x 9, static rating 4.3 to 4.6 kN (distributor listings); Owner (D-043): bought only from a maker whose own sheet gives C0 >= 4.6 kN (check that sheet before buying); Assumption: 45 g, ring lands (inner ring OD 30.5, outer ring ID 37): measure. Owner (D-039, full rule 2026-11-30): two a hub on the 25 mm hollow shaft, centres 9 mm apart"
   },
   "bogie_bearing": {
    "value": {
@@ -557,7 +557,7 @@
   },
   "allowances_g": {
    "value": {
-    "wiring": 526.0,
+    "wiring": 537.0,
     "fasteners_not_drawn": 60.0
    },
    "source": "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors; CP-E4 drew the bolts, nuts, washers, dowels and e-clips: 60 g left for rivnuts, hub and wheel screws, M2 sensor-cap screws, cable clips)"
@@ -624,7 +624,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 1.08,
+   "value": 1.09,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -42783,155 +42783,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 105.5,
+   "force_max_n": 105.0,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
    "margin": 1.9,
-   "per_side_weight_n": 58.0,
+   "per_side_weight_n": 57.7,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     63.6
+     63.3
     ],
     [
      -19.8,
      164.6,
      26.3,
-     64.3
+     64.0
     ],
     [
      -17.8,
      162.4,
      23.8,
-     65.0
+     64.7
     ],
     [
      -15.8,
      160.1,
      21.2,
-     65.7
+     65.4
     ],
     [
      -13.8,
      157.9,
      18.6,
-     66.5
+     66.2
     ],
     [
      -11.8,
      155.6,
      16.0,
-     67.3
+     67.0
     ],
     [
      -9.8,
      153.3,
      13.4,
-     68.2
+     67.9
     ],
     [
      -7.8,
      151.1,
      10.7,
-     69.2
+     68.8
     ],
     [
      -5.8,
      148.8,
      8.0,
-     70.2
+     69.9
     ],
     [
      -3.8,
      146.6,
      5.3,
-     71.3
+     71.0
     ],
     [
      -1.8,
      144.3,
      2.5,
-     72.5
+     72.2
     ],
     [
      0.2,
      142.1,
      -0.3,
-     73.8
+     73.5
     ],
     [
      2.2,
      139.9,
      -3.1,
-     75.3
+     74.9
     ],
     [
      4.2,
      137.8,
      -5.9,
-     76.8
+     76.5
     ],
     [
      6.2,
      135.7,
      -8.8,
-     78.6
+     78.2
     ],
     [
      8.2,
      133.6,
      -11.6,
-     80.5
+     80.1
     ],
     [
      10.2,
      131.5,
      -14.5,
-     82.6
+     82.2
     ],
     [
      12.2,
      129.5,
      -17.4,
-     85.0
+     84.5
     ],
     [
      14.2,
      127.5,
      -20.4,
-     87.6
+     87.2
     ],
     [
      16.2,
      125.6,
      -23.3,
-     90.6
+     90.1
     ],
     [
      18.2,
      123.7,
      -26.3,
-     93.9
+     93.5
     ],
     [
      20.2,
      121.9,
      -29.2,
-     97.7
+     97.2
     ],
     [
      22.2,
      120.2,
      -32.2,
-     102.1
+     101.6
     ],
     [
      23.6,
      119.0,
      -34.3,
-     105.5
+     105.0
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -47764,7 +47764,7 @@
     "joint": "J05",
     "group": "front",
     "what": "bogie pivot bolt, turned (drawn as bogie_bolt)",
-    "item": "Turned bogie bolt 12 x 75 (A2)",
+    "item": "Turned bogie bolt 12 x 75 (titanium grade 5, Ti-6Al-4V; anti-seize on the thread, D-043)",
     "a2": true,
     "own": [
      "bogie_bolt",
@@ -49803,8 +49803,8 @@
  },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 1.08,
-  "rate_linear_ns_m": 3527.0,
+  "rate_nms_rad": 1.09,
+  "rate_linear_ns_m": 3559.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -49817,7 +49817,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 11244.9,
+  "cad_g": 11175.8,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -49833,7 +49833,7 @@
    "bearing_rocker_b": 90.0,
    "bec": 30.0,
    "bogie": 299.2,
-   "bogie_bolt": 158.7,
+   "bogie_bolt": 89.5,
    "bogie_nut": 37.5,
    "bogie_ring_in": 82.6,
    "bogie_ring_out": 83.3,
@@ -49969,19 +49969,19 @@
    "wheel": 1020.0
   },
   "com_cad_mm": [
-   3.1,
+   2.3,
    -0.9,
-   156.3
+   156.4
   ],
   "allowances_g": {
-   "wiring": 526.0,
+   "wiring": 537.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 11830.9,
-  "com_z_with_allowances_mm": 158.0,
-  "com_x_with_allowances_mm": 2.9,
-  "cp_r1_total_g": 11724.7,
-  "cp_r1_com_z_mm": 157.5
+  "total_g": 11772.8,
+  "com_z_with_allowances_mm": 158.1,
+  "com_x_with_allowances_mm": 2.2,
+  "cp_r1_total_g": 11831.1,
+  "cp_r1_com_z_mm": 158.0
  },
  "flats": {
   "rocker_L": {

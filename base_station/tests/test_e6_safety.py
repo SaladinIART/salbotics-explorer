@@ -108,3 +108,16 @@ def test_estop_is_drawn_reachable_and_cabled():
     io = json.loads((R / "e6_io_list.json").read_text(encoding="utf-8"))
     row = next(r for r in io["counts"] if r["what"] == "hardware e-stop")
     assert row["cad"] == 1 and row["harness"] == 1
+
+
+def test_d043_headroom_on_the_bolt_and_the_arm_pivot_bearings():
+    # CP-V3b (D-043): titanium bogie bolt (non-magnetic: the angle sensor's magnet is on it), 61905 at 4.6 kN
+    p = json.loads((ROOT / "sim" / "out" / "rover2_pivot.json").read_text(encoding="utf-8"))
+    allow = p["rules"]["bogie_bolt_allow_mpa"] if "rules" in p else None
+    src = (ROOT / "sim" / "rover2_pivot.py").read_text(encoding="utf-8")
+    assert "titanium grade 5" in src and "(415.0," in src
+    neck = p["bogie_bolt"]["11 mm neck, inner end"]["stress_mpa"]
+    assert neck <= 0.9 * 415.0
+    for hub in ("rear", "front"):
+        ms = [v["margin"] for v in p["bearings"][hub].values() if isinstance(v, dict) and "margin" in v]
+        assert ms and min(ms) >= 1.65, hub
