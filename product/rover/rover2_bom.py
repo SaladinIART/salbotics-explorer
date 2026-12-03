@@ -1,4 +1,6 @@
-"""CP-R3 (D-027): rover 2A's costed parts list (rover2_bom.csv) against the [removed] budget and the [removed] rule.
+"""Costs here are ESTIMATED (supplier list prices on the dated row, assumed rates; see NOTICE.md).
+
+CP-R3 (D-027): rover 2A's costed parts list (rover2_bom.csv) against the [removed] budget and the [removed] rule.
 
     python product/rover/rover2_bom.py   -> product/rover/rover2_bom.json and a printed summary
 

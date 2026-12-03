@@ -1,4 +1,6 @@
-"""CP-B2 (D-032): crawler 2B's costed parts list (crawler_bom.csv), its order list and the cutting-shop quote request,
+"""Costs here are ESTIMATED (supplier list prices on the dated row, assumed rates; see NOTICE.md).
+
+CP-B2 (D-032): crawler 2B's costed parts list (crawler_bom.csv), its order list and the cutting-shop quote request,
 written from the CSV and the CP-B1 CAD. Nothing is bought or sent; the cost is reported, not gated.
 
     python product/rover/crawler_bom.py   -> crawler_bom.json, CRAWLER_ORDER.md, CRAWLER_QUOTE.md

@@ -1,14 +1,19 @@
-# Licensing status
+# License
 
-This repository is **public for reading, all rights reserved** by Salbotics (SaladinIART). No license is granted yet: you may read and link to it, but reuse needs written permission until a license is added for a release.
+Everything in this repository (firmware, tools, CAD scripts, simulations, data and docs) is released under the
+[MIT License](LICENSE), copyright (c) 2026 Salbotics (SaladinIART).
 
-Planned licenses for public releases (decided per release in `docs/DECISIONS.md`):
+Not covered: build guides, courses, workshop material, assembled kits and test services sold by Salbotics live
+outside this repository and are not open.
 
-| Content | Planned license | Why |
-|---|---|---|
-| Measured data and test protocols | CC-BY-4.0 | Free to reuse with credit; builds reputation and trust |
-| Core firmware and base-station tools | MIT | Community adoption; compatible with reused MIT code |
-| Hardware design files | CERN-OHL-P v2 | Permissive open hardware |
-| Build guides, courses, workshop material, assembled kits, test services | Commercial (not open) | Funds the next phase |
+Robots that move can hurt people and break things. Read [docs/SAFETY.md](docs/SAFETY.md) before building or
+powering anything here; the MIT "as is" terms apply.
 
 Third-party material and its licenses: [references/THIRD_PARTY.md](references/THIRD_PARTY.md).
+
+## Costs are estimates
+
+Every cost in this repository (`unit_rm`, `total_rm` and any "RM" figure in parts lists, plans, decisions and
+scripts) is an **estimated cost** in Malaysian ringgit, worked out from suppliers' published list prices on the
+date shown next to it, with assumed exchange rates (for example [removed] per USD). They are planning figures for a
+prototype: not quotes, not what was paid, and not a Salbotics sale price. Check current supplier prices before buying.

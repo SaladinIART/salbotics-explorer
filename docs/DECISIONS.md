@@ -600,3 +600,13 @@ Numbers are shared with the private the earlier test bed repo: entries keep thei
 - **Falsifier / reopen:** no 61905 with a published C0 of 4.6 kN can be bought, or the titanium bar's certificate
   shows a yield under 400 MPa.
 - **Plan:** `product/rover/PLAN.md` CP-V3b (spec), CP-V3c (gusset).
+
+## D-044 (2026-12-04): MIT license for the whole repository; costs stated as estimates (owner)
+
+- **Context:** the repo went public on 2026-12-04 with no license ("all rights reserved") and RM figures from
+  supplier list prices in the parts lists, plan, decisions and scripts.
+- **Decision:** everything in this repository is MIT-licensed (`LICENSE`), replacing the per-content plan
+  (CC-BY / MIT / CERN-OHL-P). Prices stay, labelled as estimated costs (`NOTICE.md`, README, BOM scripts), because
+  removing them would break the parts lists and their checks. Paid courses, guides, kits and services stay outside the repo.
+- **Trade-off:** MIT has no patent or hardware-specific terms and lets anyone sell copies of the designs.
+- **Falsifier / reopen:** a design needs patent protection, or a kit buyer is misled by a cost figure.

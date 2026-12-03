@@ -40,4 +40,6 @@ Generated CAD (`*.FCStd`, `*.step`) is not committed: run the scripts, or downlo
 
 Explorer 6 and Gecko came out of the earlier test bed, a private wheel-leg test bed in the same Salbotics family. Decision numbers (D-0xx) are shared between the two repos.
 
-Copyright and licensing: [NOTICE.md](NOTICE.md).
+License: MIT ([LICENSE](LICENSE)); details in [NOTICE.md](NOTICE.md).
+
+**Costs are estimates.** Every "RM" figure (columns `unit_rm` / `total_rm` in the parts lists) is an estimated cost from published supplier list prices on the date shown, with assumed exchange rates: planning figures, not quotes or sale prices. See [NOTICE.md](NOTICE.md#costs-are-estimates).

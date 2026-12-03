@@ -1,4 +1,6 @@
-"""Hardware list per joint for the two-deck rover body, CP-R3 of product/rover/PLAN.md (D-022).
+"""Costs here are ESTIMATED (supplier list prices on the dated row, assumed rates; see NOTICE.md).
+
+Hardware list per joint for the two-deck rover body, CP-R3 of product/rover/PLAN.md (D-022).
 
     python cad/rover/hardware_bom.py
 Reads cad/rover/out/hardware_joints.json (written by build_rover.py: every modelled joint with its stage and

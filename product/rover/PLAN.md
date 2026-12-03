@@ -1,5 +1,7 @@
 # Modular steel robot kit ("rover", working name): plan
 
+> Costs in this plan are **estimates** from supplier list prices on the dates shown (see `NOTICE.md`), not quotes or sale prices.
+
 Decision: D-021 (2026-11-09). Market research: [removed link].
 Working name only. Never use "TorqueLab" or a public product name until it is chosen and MyIPO-checked.
 
