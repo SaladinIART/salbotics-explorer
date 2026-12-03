@@ -3303,6 +3303,8 @@ to avoid. One CP per run.
     the steering over all poses.
   - FEA 0.90 mm or less and the stress within its allowable.
   - Mass report and every mass-dependent sum rerun; the bearings still 1.65 or more, the bolt within its 10 %.
+  - Owner (2026-12-03, after CP-V3b): the bogie 6201 (1.61) and kingpin 608 (1.63) bearings also at 1.65 or more;
+    how (bearing rating, spacing or size) settled in a short grill at the start of this CP.
   - All tests pass.
 - Recommended model: opus-5-5 medium
 - Token estimate: 120k (approximate)
