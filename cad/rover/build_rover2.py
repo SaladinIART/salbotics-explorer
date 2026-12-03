@@ -221,10 +221,11 @@ IN = {
                       "Supplier-published: ISO 7379 shoulder bolt d 8 (shoulder f9, thread M6 x 11, head 13 x 5.5, 4 mm "
                       "socket), ISO 4032 M6 nut 10 AF x 5.2, ISO 7089 6 washer 12 x 1.6; Owner (CP-E5): shoulder bolts "
                       "for the kingpins (8 x 20 since CP-P1f)"),
-    "inner_stack": ({"spacer_od": 12.0, "bottom": 2.0, "pair": 3.0, "knee_spacer": 0.8, "kingpin_top": 1.0},
+    "inner_stack": ({"spacer_od": 12.0, "bottom": 2.0, "pair": 4.0, "knee_spacer": 0.8, "kingpin_top": 0.0},
                     "Design (CP-E5, CP-P1f): kingpin inner-ring spacers (8.1 bore, 12 OD: the inner rings only) set every "
                     "running gap; the shim under the kingpin head is chosen on assembly "
-                    "(DIN 988 8 x 14 shims), see E6_FITS.md"),
+                    "(DIN 988 8 x 14 shims), see E6_FITS.md. D-043 (CP-V3c): the pair spacer 3 -> 4 mm (centres 11 mm, the static "
+                    "margin 1.63 -> 1.65 or more); the head shim's nominal 1 -> 0 so the ISO 7379 8 x 20 still fits"),
     "as5600": ({"board_l": 20.0, "board_w": 13.5, "board_t": 1.6, "wall": 1.5, "board_y": 10.5},
                "Supplier-published (listing): small AS5600 breakout 20 x 13.5 mm, 2 x M3 on 15 mm; Design: 1.5 mm walls, "
                "board 10.5 mm in from the cap's open face (magnet 2.5 mm on the bolt end 6 mm out, about 1 mm air gap); "
@@ -290,12 +291,14 @@ Y_BOGIE = Y_BAND0 + BAND_W + 4.0                              # bogie plate inne
 # on the front arm, 12 mm, an 11 mm neck past the damper's rod (3 mm rule), a 16 mm collar through the plate, the seat.
 BH = {"bore": 22.5, "ring_t": 10.0, "hub_r": 27.5, "bolt_r": 21.75, "ang": (30, 150, 270), "fl_r": 14.0, "fl_t": 4.4, "fl_rim": (12.0, 3.0), "root_r": 7.0,
       "d": 12.0, "neck_d": 11.0, "neck": (144.9, 156.0), "collar_d": 16.0, "collar_y0": 160.0, "thread": 10.0,
-      "nut_s": 16.0, "nut_m": 8.4, "thin_m": 5.0, "washer": (20.0, 2.0)}
+      "nut_s": 16.0, "nut_m": 8.4, "thin_m": 5.0, "washer": (20.0, 2.0),
+      "gap": 1.0}   # D-043 (CP-V3c): the 6201 pair 1 mm apart (an inner-ring spacer); the outer one 1 mm proud of its ring
 Y_BSEAT = Y_BOGIE + AT                                        # the seat's shoulder (167)
 Y_BHUB = Y_BSEAT + 2 * BH["ring_t"]                           # hub's outer face (187)
 Y_BFL = Y_FRONT + 2 * AT                                      # the bolt's flange on the front arm's doubler (139)
 Y_PB0 = Y_BAND_C - DMP["rod_end_d"] / 2 - 1.4                 # damper bottom pin's inner end (145.1), its clip by the eye
-Y_BEND = Y_BHUB + BH["thin_m"] + 2.0                          # the bolt's outer end, under the magnet (194)
+Y_BOUT = Y_BHUB + BH["gap"]                                   # D-043: the outer bearing's outer face (188), the nut on it
+Y_BEND = Y_BOUT + BH["thin_m"] + 2.0                          # the bolt's outer end, under the magnet (195)
 HUB_R = 20.0                                                  # hub and arm half width (Design: 40 mm deep arms)
 DOUBLER_D = 40.0                                              # 4 mm doubler discs at the bearing hubs (Design)
 PIV = {"hub_r": 32.5, "bolt_r": 26.75, "ring_od": 28.0, "slit": 1.0, "pinch_z": -19.0, "pinch_dy": 5.0, "grommet_t": 1.0,
@@ -325,20 +328,21 @@ KL = P["knee_lever"]
 K_PT = (KL["r"] * math.cos(math.radians(KL["angle_deg"])), Z_ROCK + KL["r"] * math.sin(math.radians(KL["angle_deg"])))
 
 # corner stack (z): knuckle top 138-142, washer, head doubler 143-147, head 147-151, standoffs 151-171, servo plate
-KT = 6.0                                                      # CP-M3b (D-035): knuckle from 6 mm 5052, no flanges
-KR = 6.0                                                      # its inner bend radius (Assumption: 1 x thickness)
+KT = 7.0                                                      # CP-V3c (D-043): knuckle from 7 mm 5052 (6 mm bent 0.999 of
+                                                              # the 1 mm rule; CP-M3b, D-035: no flanges)
+KR = KT                                                       # its inner bend radius (Assumption: 1 x thickness)
 Z_KN_TOP = RW * 2 + 12.0 + AT - KT                            # knuckle top plate underside (top face kept at 142) (CP-E5: 12 over the tyre,
                                                               # room for the kingpin's M6 thread and nut, was 8)
 HT = 3.0                                                      # CP-M10 (D-037): heads from 3 mm 5052 (was 4 mm)
 HR = 3.0                                                      # their inner bend radius (Assumption: 1 x thickness)
-DT = KT                                                       # CP-M10: head doubler from the 6 mm knuckle plate (was
+DT = 6.0                                                      # CP-M10: head doubler from 6 mm plate (D-043: kept 6, the knuckle went 7) (was
                                                               # 4 mm): the two 3.9 mm bearing rings need a 7.8 mm seat
-PT = KT                                                       # CP-P1f: the pad over the head, 6 mm plate as well
+PT = 6.0                                                      # CP-P1f: the pad over the head, 6 mm plate (D-043: kept 6)
 SEAT = DT + HT + PT                                           # the kingpin seat: doubler, head, pad (15 mm)
 Z_KN_FACE = Z_KN_TOP + KT                                     # knuckle top face (146): 2 spacer, 608, 3 spacer, 608, 1 spacer
 Z_HD_DBL = Z_KN_FACE + 3.0                                    # the bearings stand 1 mm out of the seat both ends
 Z_KB0 = Z_KN_FACE + P["inner_stack"]["bottom"]                # lower 608's underside (148)
-Z_KB1 = Z_KB0 + BRG["B"] + P["inner_stack"]["pair"]           # upper 608's underside (158): centres 10 mm apart
+Z_KB1 = Z_KB0 + BRG["B"] + P["inner_stack"]["pair"]           # upper 608's underside (159): centres 11 mm apart (D-043)
 Z_HEAD = Z_HD_DBL + DT                                        # head horizontal leg underside (149)
 STANDOFF = 20.0
 Z_SPLATE = Z_HEAD + HT + PT + STANDOFF                             # servo plate underside (172)
@@ -365,7 +369,7 @@ POCKETED = ("head_rocker", "head_bogie", "knuckle", "rocker", "bogie", "diff_bar
                                                               # pockets the web rule checks (CP-M5, CP-M6)
 PK = {"head_y0": 20.0, "head_y1": 27.0, "head_hx": 19.5,       # head web window: y_face + 20 .. Y_W - 27, x +/-19.5
       "dbl_y": 17.0, "dbl_w": 6.0, "dbl_x": 7.0,               # doubler slots: centre y +/-17, 6 wide, ends x +/-7
-      "kn_up": (33.5, 51.0), "kn_rib": 4.5, "kn_hx": 21.0,     # knuckle drop: windows over the motor (z - Z_AX), out to
+      "kn_up": (33.5, 45.0), "kn_rib": 4.5, "kn_hx": 21.0,   # D-043: top 51 -> 45, 2 t + r from the 7 mm bend     # knuckle drop: windows over the motor (z - Z_AX), out to
       "kn_up_hx": 13.0,                                        # x 13 (CP-P2 run 3, was 21: 1.11 mm at 11.3 kg, rule 1),
       "kn_lo": (-21.0, -12.0), "kn_lo_x0": 11.0,               # a 9 mm rib between; slots under it, x 11..21
       # CP-M6: arm windows (s along the arm from its pivot, half width across): rear arm between the tube's root bolts
@@ -934,6 +938,9 @@ def head(y_face, c):
     return s.cut(cuts)
 
 
+CB_MOT = KT - 6.0                                             # D-043: counterbore depth under the motor screws' heads
+
+
 def knuckle(kx):
     """Bent part (5052): top plate over the tyre (kingpin), drop plate inboard of the wheel carrying the motor face.
     CP-M3b (D-035): 6 mm plate, 60 wide, one bend, no flanges (the 4 mm flanged knuckle failed at its reliefs)."""
@@ -951,6 +958,8 @@ def knuckle(kx):
         a = math.radians(30 + 60 * i)
         cuts.append(cyl((kx + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP - 1, zc + MOT["face_circle_d"] / 2 * math.sin(a)),
                         (0, 1, 0), M3 / 2, KT + 2))
+        cuts.append(cyl((kx + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP + KT - CB_MOT, zc + MOT["face_circle_d"] / 2 *
+                         math.sin(a)), (0, 1, 0), 3.25, CB_MOT + 1))   # D-043: 6.5 x 1 counterbore for the button head
     for z0, z1, xa, xb in ((*PK["kn_up"], PK["kn_rib"], PK["kn_up_hx"]), (*PK["kn_lo"], PK["kn_lo_x0"], PK["kn_hx"])):   # CP-M5 (CP-M4 map)
         for sx in (-1, 1):
             xs = sorted((kx + sx * xa, kx + sx * xb))
@@ -1009,9 +1018,10 @@ def kingpin(kx):
     z0 = Z_KN_TOP                                            # knuckle top plate underside
     nut = cyl((kx, Y_W, z0 - wt), (0, 0, 1), wd / 2, wt).fuse(
         FS._hex((kx, Y_W, z0 - wt), (0, 0, -1), SB["nut_s"], SB["nut_thin_m"])).removeSplitter()   # ISO 4035 thin nut (CP-M3b)
-    spacers = Part.makeCompound([inner_ring((kx, Y_W, 0), "z", Z_KN_FACE, Z_KB0),
-                                 inner_ring((kx, Y_W, 0), "z", Z_KB0 + BRG["B"], Z_KB1),
-                                 inner_ring((kx, Y_W, 0), "z", z_b_top, z_head)])
+    rings = [inner_ring((kx, Y_W, 0), "z", Z_KN_FACE, Z_KB0), inner_ring((kx, Y_W, 0), "z", Z_KB0 + BRG["B"], Z_KB1)]
+    if z_head - z_b_top > 0.05:                               # D-043: the head shim's nominal is 0 (chosen on assembly)
+        rings.append(inner_ring((kx, Y_W, 0), "z", z_b_top, z_head))
+    spacers = Part.makeCompound(rings)
     return pin, nut, spacers
 
 
@@ -1028,12 +1038,12 @@ def bogie_bolt():
         Part.makeCone(BH["fl_r"], BH["fl_rim"][0], BH["fl_t"] - BH["fl_rim"][1], V(c[0], Y_BFL + BH["fl_rim"][1], c[1]), V(*ax)),
         Part.makeCone(BH["root_r"], BH["neck_d"] / 2, n0 - Y_BFL - BH["fl_t"], V(c[0], Y_BFL + BH["fl_t"], c[1]), V(*ax)), seg(n0, n1, BH["neck_d"]),
         seg(n1, BH["collar_y0"], BH["d"]), seg(BH["collar_y0"], Y_BSEAT, BH["collar_d"]), seg(Y_BSEAT, Y_BHUB, BH["d"]),
-        seg(Y_BHUB, Y_BEND, BH["thread"])])
+        seg(Y_BHUB, Y_BOUT, BH["d"]), seg(Y_BOUT, Y_BEND, BH["thread"])])
     wd, wt = BH["washer"]
     bore = seg(0, 400, BH["thread"])
     nuts = Part.makeCompound([seg(Y_FRONT - wt, Y_FRONT, wd).cut(bore),
                               FS._hex((c[0], Y_FRONT - wt, c[1]), (0, -1, 0), BH["nut_s"], BH["nut_m"]).cut(bore),
-                              FS._hex((c[0], Y_BHUB, c[1]), ax, BH["nut_s"], BH["thin_m"]).cut(bore)])
+                              FS._hex((c[0], Y_BOUT, c[1]), ax, BH["nut_s"], BH["thin_m"]).cut(bore)])
     return s, nuts
 
 
@@ -1042,7 +1052,7 @@ def bogie_bearings():
     def ring(a):
         p = (X_BOG, a, Z_BOG)
         return cyl(p, (0, 1, 0), BBRG["D"] / 2, BBRG["B"]).cut(cyl(p, (0, 1, 0), BBRG["d"] / 2, BBRG["B"]))
-    return ring(Y_BSEAT), ring(Y_BSEAT + BBRG["B"])
+    return ring(Y_BSEAT), ring(Y_BSEAT + BBRG["B"] + BH["gap"])       # D-043: 1 mm apart
 
 
 def bearings(c, axis, face0, span):
@@ -1242,7 +1252,7 @@ def bogie_sensor_cap():
     bolt, which is fixed to the front arm: the board turns with the bogie around the magnet."""
     # CP-P1e: a base disc on the hub's outer ring (55 mm, 21 bore, clear of the inner ring), a round skirt over the thin
     # nut, then the board's box; the magnet sits on the bolt's end (2.5 mm, about 1 mm air gap)
-    y0 = Y_BHUB + BH["thin_m"] + 1.0
+    y0 = Y_BOUT + BH["thin_m"] + 1.0
     b = dict(P["as5600"], board_y=Y_BEND + 2.5 + 2.0 - y0)
     box_ = BP.sensor_cap(b, (X_BOG, Z_BOG), y0, math.degrees(math.atan2(_u[1], _u[0])), b["board_y"] + 1.6 + 1.5)
 
@@ -1415,8 +1425,8 @@ def make_kit():
     for grp, c in (("kn_R", "R"), ("bogie", "M"), ("kn_F", "F")):
         for i in range(MOT["face_holes"]):
             a = math.radians(30 + 60 * i)
-            K.screw(grp, "J10", (X_AX[c] + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP + KT,
-                                 zm + MOT["face_circle_d"] / 2 * math.sin(a)), (0, -1, 0), 3, KT, head="button",
+            K.screw(grp, "J10", (X_AX[c] + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP + KT - CB_MOT,
+                                 zm + MOT["face_circle_d"] / 2 * math.sin(a)), (0, -1, 0), 3, KT - CB_MOT, head="button",
                     end="steel", eng_avail=MOT["hole_depth"], washer_head=False, own=(f"knuckle_{c}", f"motor_{c}"),
                     clear_in=(f"knuckle_{c}",), what=f"motor {c} to knuckle")
     # ---- CP-M3c: tube joints (M4, nyloc; the front arm's countersunk from the inner sandwich plate, plain nut outside)
@@ -2588,6 +2598,7 @@ def main():
                                      "pinch_d": 4.0, "hinge_z": [PSH["od"] / 2, BLOCK["slit_top"][0]],
                                      "wall_pts": BLOCK_PTS, "floor_pts": [(x, BLOCK["z0"]) for x in BLOCK_FLOOR_X],
                                      "lip_pts": [(x, BLOCK["z1"]) for x in BLOCK_LIP_X]},
+                      "bogie_bearings": {"spacing": BBRG["B"] + BH["gap"]},      # D-043 (CP-V3c)
                       "kingpin": {"seat_z": (Z_KB0 + Z_KB1 + BRG["B"]) / 2, "spacing": Z_KB1 - Z_KB0, "face_z": Z_KN_FACE,
                                   "spacer_d": IS["spacer_od"], "d": SB["d"], "thread": SB["thread"], "head_z": Z_HEAD,
                                   "servo_plate_z": Z_SPLATE},

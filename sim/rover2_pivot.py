@@ -55,13 +55,14 @@ RULE = {
     "pivot_c0_n": (BRG["c0_n"], "Supplier-published: 61905 at 4.6 kN, the top of the distributor listings; Owner (D-043): bought only from a maker whose own sheet says so"),
     "pivot_play_mm": (0.02, "Assumption: radial play of a CN thin-section 25 mm bearing, 5-20 um; the worst taken"),
     "bogie_c0_n": (BBRG["c0_n"], "Supplier-published: 6201-2Z (SKF, Schaeffler)"),
-    "bogie_spacing_mm": (BBRG["B"], "Design (CAD): 6201 pair centres, face to face in the bogie hub"),
+    "bogie_spacing_mm": (LD.LAY["bogie_bearings"]["spacing"], "Design (CAD): 6201 pair centres, 1 mm apart in the bogie "
+                         "hub (D-043, CP-V3c)"),
     "bogie_bolt_allow_mpa": (415.0, "Design: yield / 2; Owner (D-043): titanium grade 5 (Ti-6Al-4V) bar, yield "
                              "830 MPa (Supplier-published typical, to be confirmed by the bar's certificate); "
                              "non-magnetic for the angle sensor's magnet on its end"),
     "bogie_nut_torque_nm": (17.0, "Design: M10 on the bogie bolt, 8500 N, 147 MPa in the thread"),
     "kingpin_c0_n": (P["bearing"]["c0_n"], "Supplier-published: 608 (catalogue value; check the maker's sheet)"),
-    "kingpin_spacing_mm": (KING["spacing"], "Design (CAD): 608 pair centres, a 3 mm spacer between them"),
+    "kingpin_spacing_mm": (KING["spacing"], "Design (CAD): 608 pair centres, a 4 mm spacer between them (D-043)"),
     "kingpin_allow_mpa": (320.0, "Design: 8.8 as the least, yield 640 / 2; ISO 7379 bolts are 12.9 (Supplier-published)"),
     "kingpin_nut_torque_nm": (6.0, "Design: M6, 5000 N, 249 MPa in the thread; a thin 04 nut's proof load is 7.6 kN"),
     "wide_c0_n": (4300.0, "Supplier-published: 61905 25 x 42 x 9, 4.3-4.6 kN in distributor listings, the lowest taken"),
