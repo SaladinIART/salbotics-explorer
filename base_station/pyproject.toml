@@ -1,7 +1,7 @@
 [project]
-name = "testbed-base"
+name = "salbotics-explorer-tests"
 version = "0.1.0"
-description = "the earlier test bed base-station tools (telemetry logger, commands, simulated robot)"
+description = "Explorer 6 and Gecko checks: CAD, sim, BOM, manual and firmware-tooling tests"
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]

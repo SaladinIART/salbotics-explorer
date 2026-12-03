@@ -8,23 +8,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 firmware/src/secrets.h
-cad/bench_rig/out/mesh.json
-cad/bench_rig/out/mesh_*.json
-cad/wheel_leg/out/mesh.json
-sim/out/testbed.xml
-cad/robot/out/mesh_*.json
 
-# B-3 product build output (built from the repo, never committed)
-product/bench_guide/out/
-# B-4 private business records (customer data, never committed)
-[removed: business detail]
-product/characterization_service/jobs.csv
-product/workshop/feedback.csv
-cad/testbed/out/mesh_*.json
-sim/out/testbed_b.xml
 # FreeCAD backups and the views log
 *.FCBak
-cad/views/freecad_views.log
 cad/rover/out/steps_mesh.json
 cad/rover/out/*_mesh.json
 # KiCad per-user state, routing scratch and the unzipped Gerbers (the zip is the fab file)
@@ -40,3 +26,11 @@ product/rover/manual/out/
 product/rover/manual_e6/out/
 product/rover/manual_gecko/out/
 cad/rover/out/web/
+
+# Generated CAD and 3D exports: rebuilt by the scripts, kept on D:/SALBOTICS_CONTINUITY/explorer,
+# milestone copies attached to GitHub Releases
+cad/rover/out/*.FCStd
+cad/rover/out/*.step
+cad/rover/out/*.stl
+product/rover/pcb/*.step
+product/site/model.js

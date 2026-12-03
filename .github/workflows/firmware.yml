@@ -1,0 +1,50 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Host unit tests
+        run: pio test -d firmware -e native
+      - name: Build rover ESP32-S3 firmware
+        run: pio run -d firmware -e rover
+      - name: Build every SalboticsRobot example (CP-P8)
+        run: python firmware/tools/build_examples.py
+      - name: Package the Arduino IDE zip
+        run: python firmware/tools/make_arduino_zip.py
+  ros2-bridge:
+    runs-on: ubuntu-latest
+    container: ros:jazzy-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: apt-get update && apt-get install -y --no-install-recommends python3-websocket
+      - name: Build the bridge (CP-P9)
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          mkdir -p /tmp/ws/src && cp -r ros2/salbotics_robot_bridge /tmp/ws/src/
+          cd /tmp/ws && colcon build
+          source install/setup.bash
+          python3 -c "import salbotics_robot_bridge.bridge_node as b; print('bridge imports OK')"
+          ros2 pkg executables salbotics_robot_bridge | grep bridge
+  base-station:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r base_station/requirements.txt
+      - name: Tests
+        working-directory: base_station
+        run: python -m pytest -q

@@ -1,6 +1,6 @@
 # Licensing status
 
-This repository is **private, all rights reserved** by Salbotics (SaladinIART) until a release is made.
+This repository is **public for reading, all rights reserved** by Salbotics (SaladinIART). No license is granted yet: you may read and link to it, but reuse needs written permission until a license is added for a release.
 
 Planned licenses for public releases (decided per release in `docs/DECISIONS.md`):
 

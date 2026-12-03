@@ -52,7 +52,7 @@ def test_reamed_holes_are_pilots_and_assembly_holes_left_out():
     assert 3.0 in deck                                            # M4 rivnut holes stay 6.0 (the body sheet is not reamed)
 
 
-def test_every_flat_is_quoted():
-    q = (ROOT / "product" / "rover" / "QUOTE2_REQUEST.md").read_text(encoding="utf-8")
+def test_every_flat_is_exported():
+    # The supplier quote request stays in the private repo; here every flat must at least have its DXF.
     for name in FL:
-        assert re.search(rf"`{name}_flat\.dxf`", q), name
+        assert (ROOT / "cad" / "rover" / "out" / "quote2" / f"{name}_flat.dxf").exists(), name

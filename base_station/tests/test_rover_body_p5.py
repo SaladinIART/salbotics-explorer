@@ -62,7 +62,4 @@ def test_laser_bracket_points_three_ways_and_bolts_to_the_grid():
     assert list(c["beams_blocked_by_forklift"]) == ["front"]
     assert c["with_forklift"]["front_sensor_gap_to_mast_mm"] < 3.0 <= c["with_forklift"]["bracket_and_side_sensors_min_gap_mm"]
 
-
-def test_quote_request_lists_the_new_steel():
-    q = (ROOT / "product" / "rover" / "QUOTE_REQUEST.md").read_text(encoding="utf-8")
-    assert "laser_bracket_flat.dxf" in q and "103 cut-outs" in q and "103 lubang" in q
+# Checks against the supplier quote, order and kit-price files live in another repository.
