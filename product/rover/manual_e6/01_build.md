@@ -6,7 +6,7 @@
 - two bogies with oil dampers;
 - six corner modules, four of them steered, on 130 mm wheels.
 
-**Size and mass:** 620 x 560 x 282 mm and 11.8 kg (Calculated, CAD).
+**Size and mass:** 620 x 560 x 282 mm and 11.9 kg (Calculated, CAD).
 **Time:** about 6 hours (Assumption).
 **Tools:** 2.5 mm and 3 mm hex keys, 5.5, 10, 13 and 17 mm spanners, a torque wrench, a small file, thread-locker (medium strength), and a
 vice or a bearing press for the bearings.
@@ -46,8 +46,8 @@ vice or a bearing press for the bearings.
 | Kerb, straight on | 150 mm (the geometry allows 213 mm) | Calculated (sizing) |
 | Tipping | lowest 57° | Calculated (sizing) |
 | Knees | body +29 mm / -34 mm from driving height | Calculated (CAD) |
-| Knee actuator force | 105 N needed at most, 200 N rated | Calculated (CAD) / Supplier-published |
-| Mass | 11.8 kg | Calculated (CAD) |
+| Knee actuator force | 106 N needed at most, 200 N rated | Calculated (CAD) / Supplier-published |
+| Mass | 11.9 kg | Calculated (CAD) |
 
 ## 1.2 Parts
 

@@ -3308,8 +3308,16 @@ to avoid. One CP per run.
   - All tests pass.
 - Recommended model: opus-5-5 medium
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-03)
+- Model used: opus-5-5 low
+- Result: the gusset was not buildable (the tyre fills the bend's inner corner); owner chose 7 mm plate. Knuckle 7 mm
+  (head doubler and pad kept 6 mm, bend radius 7): upper windows smaller (top 45, x 5.5-14), lower slots closed
+  (no room for a 1.5 t web), the kingpin 6H7 and 2 lock holes drilled and reamed after the bend (19.3 mm from it,
+  rule 21: off the flat file), motor screws counterbored 1 mm (M3 x 8 kept), M3 x 35 for the middle-corner lock
+  bolts. FEA 0.616 mm (stress 37.3 / 96.5). Bearings: kingpin 608 pair spacer 3 -> 4 mm (head shim nominal 0, ISO
+  7379 8 x 20 kept): 1.76; bogie 6201 pair 1 mm apart (inner-ring spacer; the outer bearing 1 mm proud of its ring,
+  bolt end and cap +1): 1.74; arm pivots 1.66; bolt neck 176.4 / 415 MPa. Robot 11,773 -> 11,933 g. All CAD checks,
+  access and datums pass; parts [removed], ORDER2 [removed]. 583 tests pass.
 
 ### CP-V4: First-time calibration and tuning flowcharts
 - Goal: each sensor and actuator has a commissioning flowchart run before it is trusted in the system.

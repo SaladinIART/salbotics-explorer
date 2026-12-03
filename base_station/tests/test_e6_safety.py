@@ -121,3 +121,13 @@ def test_d043_headroom_on_the_bolt_and_the_arm_pivot_bearings():
     for hub in ("rear", "front"):
         ms = [v["margin"] for v in p["bearings"][hub].values() if isinstance(v, dict) and "margin" in v]
         assert ms and min(ms) >= 1.65, hub
+
+
+def test_d043_knuckle_and_every_bearing_pair():
+    # CP-V3c (D-043): 7 mm knuckle at most 0.90 mm; bogie 6201 and kingpin 608 pairs spaced 1 mm wider, 1.65 or more
+    fea = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_fea.json").read_text(encoding="utf-8"))
+    assert fea["parts"]["knuckle"]["u_max_mm"] <= 0.90 and fea["parts"]["knuckle"]["stress_ok"]
+    p = json.loads((ROOT / "sim" / "out" / "rover2_pivot.json").read_text(encoding="utf-8"))
+    for hub in ("rear", "front", "bogie", "kingpin"):
+        ms = [v["margin"] for v in p["bearings"][hub].values() if isinstance(v, dict) and "margin" in v]
+        assert ms and min(ms) >= 1.65, hub

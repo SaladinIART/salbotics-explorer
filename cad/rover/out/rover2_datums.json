@@ -1328,7 +1328,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1340,7 +1340,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1352,7 +1352,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1364,7 +1364,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1376,7 +1376,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 3.8,
+   "clear_in_service_mm": 4.8,
    "blocked_in_service_by": "hub_R_L",
    "ok_in_service": false
   },
@@ -1388,7 +1388,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_R_L",
    "ok_in_service": false
   },
@@ -1400,7 +1400,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1412,7 +1412,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1424,7 +1424,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1436,7 +1436,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1448,7 +1448,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 3.8,
+   "clear_in_service_mm": 4.8,
    "blocked_in_service_by": "hub_M_L",
    "ok_in_service": false
   },
@@ -1460,7 +1460,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_M_L",
    "ok_in_service": false
   },
@@ -1472,7 +1472,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -1484,7 +1484,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -1496,7 +1496,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -1508,7 +1508,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },
@@ -1520,7 +1520,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 3.8,
+   "clear_in_service_mm": 4.8,
    "blocked_in_service_by": "hub_F_L",
    "ok_in_service": false
   },
@@ -1532,7 +1532,7 @@
    "clear_at_fit_mm": 60.0,
    "blocked_at_fit_by": null,
    "ok_at_fit": true,
-   "clear_in_service_mm": 5.6,
+   "clear_in_service_mm": 6.7,
    "blocked_in_service_by": "wheel_F_L",
    "ok_in_service": false
   },

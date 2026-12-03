@@ -369,8 +369,8 @@ POCKETED = ("head_rocker", "head_bogie", "knuckle", "rocker", "bogie", "diff_bar
                                                               # pockets the web rule checks (CP-M5, CP-M6)
 PK = {"head_y0": 20.0, "head_y1": 27.0, "head_hx": 19.5,       # head web window: y_face + 20 .. Y_W - 27, x +/-19.5
       "dbl_y": 17.0, "dbl_w": 6.0, "dbl_x": 7.0,               # doubler slots: centre y +/-17, 6 wide, ends x +/-7
-      "kn_up": (33.5, 45.0), "kn_rib": 4.5, "kn_hx": 21.0,   # D-043: top 51 -> 45, 2 t + r from the 7 mm bend     # knuckle drop: windows over the motor (z - Z_AX), out to
-      "kn_up_hx": 13.0,                                        # x 13 (CP-P2 run 3, was 21: 1.11 mm at 11.3 kg, rule 1),
+      "kn_up": (33.5, 45.0), "kn_rib": 5.5, "kn_hx": 11.0,   # D-043: top 51 -> 45; rib 9 -> 11; lower slots closed (no room for a 1.5 t web at 7 mm)     # knuckle drop: windows over the motor (z - Z_AX), out to
+      "kn_up_hx": 14.0,                                        # x 14 (D-043: 8.5 wide for the 4 mm corners; CP-P2 run 3, was 21: 1.11 mm at 11.3 kg, rule 1),
       "kn_lo": (-21.0, -12.0), "kn_lo_x0": 11.0,               # a 9 mm rib between; slots under it, x 11..21
       # CP-M6: arm windows (s along the arm from its pivot, half width across): rear arm between the tube's root bolts
       # (s 90) and the knee pin (s 170); each bogie leg between its tube joints' bolts (s 40, 76); the differential
@@ -961,6 +961,8 @@ def knuckle(kx):
         cuts.append(cyl((kx + MOT["face_circle_d"] / 2 * math.cos(a), Y_DROP + KT - CB_MOT, zc + MOT["face_circle_d"] / 2 *
                          math.sin(a)), (0, 1, 0), 3.25, CB_MOT + 1))   # D-043: 6.5 x 1 counterbore for the button head
     for z0, z1, xa, xb in ((*PK["kn_up"], PK["kn_rib"], PK["kn_up_hx"]), (*PK["kn_lo"], PK["kn_lo_x0"], PK["kn_hx"])):   # CP-M5 (CP-M4 map)
+        if xb - xa < 0.5:
+            continue                                         # D-043 (CP-V3c): that window closed
         for sx in (-1, 1):
             xs = sorted((kx + sx * xa, kx + sx * xb))
             c = Part.makeBox(xs[1] - xs[0], KT + 2, z1 - z0, V(xs[0], Y_DROP - 1, Z_AX + z0))
@@ -2046,6 +2048,12 @@ def _instances_bent():
     return out
 
 
+# D-043 (CP-V3c): on the 7 mm knuckle the top plate's kingpin hole (6H7) and its two lock holes sit 19.3 mm from the
+# bend (the 2 t + r rule asks 21): they are drilled and reamed in a jig after bending, so the bend cannot distort them;
+# they are left off the flat file and the hole-to-bend rule
+AFTER_BEND = {"knuckle"}
+
+
 def laser_files(allp):
     """CP-E5b: every laser part's DXF from its 3D part (outline, holes, slots, windows); reamed holes as pilots; the
     same blank shares one file (with its quantity), left and right files where the dowels differ."""
@@ -2093,6 +2101,11 @@ def laser_files(allp):
                 sides = {("Rt" if k.endswith("Rt") else "L") for k, *_ in ins}
                 fname = f"{name}_{'R' if sides == {'Rt'} else 'L' if sides == {'L'} else i + 1}"
             k, mat, t, ol, feats, strips, m3d, reamed = ins[0]
+            after = []                                        # D-043 (CP-V3c): holes drilled and reamed after the bend
+            if name in AFTER_BEND and strips:
+                u_end = max(max(s_[1], s_[2]) for s_ in strips if s_[0] != "poly")
+                after = [f for f in feats if f[0] == "c" and f[1][0] > u_end]
+                feats = [f for f in feats if f not in after]
             d = QP.Dxf()
             d.polygon(ol)
             FE.write(d, feats)
@@ -2133,6 +2146,7 @@ def laser_files(allp):
                           "mass_g": round(mass, 1), "cad_mass_g": round(m3d, 1),
                           "flat_vs_cad": round(mass / m3d - 1, 3), "holes": len(feats),
                           "reamed": sorted(set(reamed)), "min_hole_to_edge_mm": edge,
+                          "drilled_after_bend": len(after),
                           "min_hole_to_bend_mm": tb, "bends": len(strips), "pockets": len(pk),
                           "min_pocket_web_mm": web, "pocket_web_rule_mm": pocket_web(t) if pk else None, "ok": ok}
     return res

@@ -129,7 +129,7 @@
    "total_rm": 5.4
   },
   {
-   "item": "ISO 4762 M3 x 30",
+   "item": "ISO 4762 M3 x 35",
    "qty": 4,
    "of_which_a2": 0,
    "spares": 2,
@@ -441,12 +441,20 @@
    "total_rm": 0.0
   },
   {
-   "item": "Inner-ring spacers 8.1 x 12 x 2.0, 3.0 and 1.0 (drawn; kingpins, 3 each)",
-   "qty": 18,
+   "item": "Inner-ring spacers 8.1 x 12 x 2.0 and 4.0 (drawn; kingpins, 2 each; D-043: the 1.0 head shim now 0, DIN 988 on assembly)",
+   "qty": 12,
    "where": "CP-P1f stacks",
    "spares": 2,
+   "unit_rm": 15.0,
+   "total_rm": 210.0
+  },
+  {
+   "item": "Inner-ring spacer 12.1 x 16 x 1.0 between the bogie 6201s (D-043)",
+   "qty": 2,
+   "where": "J05",
+   "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 4.0
+   "total_rm": 0.8
   },
   {
    "item": "Pivot spacer 25.1 x 28 x 6.0 (drawn; block to rear hub)",
@@ -577,7 +585,7 @@
    "total_rm": 15.0
   }
  ],
- "total_rm": 836.58,
+ "total_rm": 1043.38,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)",
  "pieces_drawn": 608,
  "a2_pieces": 18,
