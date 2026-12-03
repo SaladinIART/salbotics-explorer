@@ -7,7 +7,33 @@ Two small field robots that share one brain (an ESP32-S3 carrier board, the same
 
 > Status: design, simulation and desk checks are done; nothing has been built or bench-tested yet. Every number in this repo carries an evidence label (Assumption / Calculated / Simulated / Bench-tested / Physically validated, see [docs/EVIDENCE.md](docs/EVIDENCE.md)).
 
-Design decisions are mine; CAD scripts, calculations and firmware were written with AI assistance (Claude, Codex), and the commit history shows it.
+## How AI was used in this project
+
+*As of 4 December 2026.*
+
+**Tools:** Claude Code with Claude Opus 5.5 (high effort) wrote almost every commit; each commit's `Co-Authored-By` line names the model. OpenAI Codex with GPT-6.2 Astra (medium reasoning) reviews selected work independently, run read-only.
+
+**What the AI did:** wrote most of the CAD scripts, calculation scripts, firmware, tests and render scripts, and first drafts of many documents.
+
+**What I did:**
+- Set the requirements and limits, and split the work into checkpoints (CPs).
+- Made the design decisions. Each one is in [docs/DECISIONS.md](docs/DECISIONS.md) with its reason and what would make me reopen it.
+- Set pass/fail criteria **before** each check runs; changing them later needs a decision entry ([docs/EVIDENCE.md](docs/EVIDENCE.md)).
+- Reviewed the output, rejected or redirected what was wrong, and checked key numbers by hand.
+
+**How it is checked:**
+- 406 Python checks tie the CAD, simulations, parts lists and manuals together (all pass, 4 Dec 2026), plus firmware host tests.
+- A second AI model reviews selected work independently.
+- Every number carries an evidence label (see the status note above).
+
+**Evidence status:** design, simulation and desk checks only. **Nothing has been built or bench-tested yet.** A passing software check proves code behaviour, not robot behaviour.
+
+**Mistakes the AI made, and how they were caught:**
+1. **Bearings over their rating.** Claude Opus 5.5 recommended 6705 bearings without checking their rating and left out the arm's side moment. Following the load into the joint showed about 1,647 N on each bearing against about 838 N static (Calculated). The first fix also failed a later check. The pivots were re-sized and rechecked (D-039 reopened on 30 Nov 2026; D-043).
+2. **A force sweep that missed its endpoint.** The knee-actuator table stepped in 2° and stopped short of the end of travel, where force is highest. The independent Codex review caught it; the peak went from 78 N to 80.4 N (D-029 correction, 18 Nov 2026).
+3. **Wiring that didn't match across documents.** An I/O list generated from the pin map, schematic, harness, CAD and firmware found both knees on one motor channel, knee position sensors not read, the IMU and distance sensors missing from the CAD, and no hardware e-stop. All were corrected on paper before any board was ordered (D-041, D-042).
+
+**Data:** no employer or confidential data was given to AI tools.
 
 ## Where things are
 
