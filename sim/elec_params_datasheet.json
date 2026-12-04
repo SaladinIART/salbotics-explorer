@@ -9,7 +9,7 @@
     "no_load_current_a": 0.15,
     "quiescent_current_a": 0.01,
     "_sources": {
-      "stall_torque_nm": "seller label 13 kg*cm at 6 V (docs/TESTBED_PLAN.md, D-010)",
+      "stall_torque_nm": "seller label 13 kg*cm at 6 V (D-010)",
       "stall_current_a": "Assumption, same as sim/power_budget.py servo_stall_a",
       "no_load_speed_rad_s": "seller label 0.17 s/60 deg at 6 V",
       "no_load_current_a": "Assumption, typical metal-gear standard servo while moving unloaded",

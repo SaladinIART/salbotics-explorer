@@ -87,4 +87,4 @@ def test_decision_records_the_results():
     assert f"{RES['loads']['required_stall_kgcm']} kg·cm" in cp2
     assert f"+/-{O.CADC['swing']['stop_deg']} deg" in cp2
 
-# Checks against the supplier quote, order and kit-price files live in another repository.
+# Supplier quote, order and kit-price files are kept outside this repository, so nothing here checks them.

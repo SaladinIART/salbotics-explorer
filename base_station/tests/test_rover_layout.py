@@ -121,4 +121,4 @@ def test_generated_documents_are_current():
     assert L.BOM_FILE.read_text(encoding="utf-8") == L.jlc_bom()
     assert L.CPL_FILE.read_text(encoding="utf-8") == L.jlc_cpl()
 
-# Checks against the supplier quote, order and kit-price files live in another repository.
+# Supplier quote, order and kit-price files are kept outside this repository, so nothing here checks them.

@@ -1,4 +1,4 @@
-"""CP-R3: electrical power of the earlier test bed actuators from output torque and speed (D-013).
+"""CP-R3: electrical power of small servo and wheel actuators from output torque and speed (D-013).
 
 Model per actuator (brushed DC motor + gearbox seen at the output shaft, ideal PWM driver, no regeneration):
     R    = V / I_stall                      winding resistance seen from the rail

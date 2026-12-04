@@ -16,7 +16,7 @@ Load cases per wheel (4 wheels, all driven, skid steering):
 - Steered turn (forklift setup, D-024): the rear bogie steers, so every wheel rolls on its own circle and nothing
   scrubs: each wheel only pushes against rolling resistance, F = crr * m * g / 4.
 Design torque = worst case x mass_stress x dynamic. Required stall torque = design torque x gate_margin
-(same factors as the earlier test bed Gate A).
+(same factors as the earlier test bed).
 """
 from __future__ import annotations
 

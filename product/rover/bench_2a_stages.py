@@ -38,7 +38,7 @@ DAMP = CON["dampers"]
 US_DEG, STROKE_S = 11.1, 6.25                                 # what the firmware assumes; the steps judge the readings against these
 ACT = CAD["knee_lift"]["actuator"]
 
-SUPPLY = ("Bench supply: the owner's 36 V current-limited unit (Owner, the earlier test bed Phase A). It must give 12 V at 5 A for stage 2. Set the "
+SUPPLY = ("Bench supply: the owner's 36 V current-limited unit (Owner). It must give 12 V at 5 A for stage 2. Set the "
           "limit with the output off, then switch on.")
 
 

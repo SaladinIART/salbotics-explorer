@@ -30,7 +30,7 @@ BUY = [  # tool (the name the steps use), item, qty, RM, evidence, note
     ("plywood", "Plywood 18 mm, 1220 x 2440, cut to size", 2, 110.0, "Assumption", "offcuts do; price not seen"),
     ("screws", "Wood screws 4 x 40, grip tape 50 mm x 5 m, strap 25 mm", 1, 40.0, "Assumption", "price not seen"),
 ]
-OWNED = {"bench supply": "the owner's 36 V current-limited unit (Owner, the earlier test bed Phase A)", "phone camera": "the owner's phone (stopwatch, slow motion)",
+OWNED = {"bench supply": "the owner's 36 V current-limited unit (Owner)", "phone camera": "the owner's phone (stopwatch, slow motion)",
          "none": "no tool"}
 
 T = 18.0                                                      # plywood

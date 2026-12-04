@@ -60,4 +60,4 @@ def test_hardware_md_lists_every_stage(res, tmp_path):
     for st, name in HB.STAGES.items():
         assert f"{st}. **{name}.**" in text
 
-# Checks against the supplier quote, order and kit-price files live in another repository.
+# Supplier quote, order and kit-price files are kept outside this repository, so nothing here checks them.

@@ -217,14 +217,14 @@
     "ramp_deg": 15.0,
     "rolling_resistance": 0.03,
     "tyre_mu": 0.8,
-    "_mu_note": "Rubber on smooth floor or competition mat, Assumption; the earlier test bed's sim swept 0.3-0.9"
+    "_mu_note": "Rubber on smooth floor or competition mat, Assumption; an earlier test-bed sim swept 0.3-0.9"
   },
   "factors": {
     "mass_stress": 1.2,
     "dynamic": 1.5,
     "gate_margin": 2.0,
     "motor_efficiency": 0.4,
-    "_note": "Same factors as an earlier project and the earlier test bed (cad/testbed/testbed.json). Motor efficiency for small brushed gearmotors under load is an Assumption."
+    "_note": "Same factors as the earlier test bed. Motor efficiency for small brushed gearmotors under load is an Assumption."
   },
   "duty_for_runtime": {
     "_evidence": "Assumption: a lesson or line-follow session",

@@ -64,7 +64,7 @@ Generated CAD (`*.FCStd`, `*.step`) is not committed: run the scripts, or downlo
 
 ## Related
 
-Explorer 6 and Gecko came out of the earlier test bed, a private wheel-leg test bed in the same Salbotics family. Decision numbers (D-0xx) are shared between the two repos.
+Explorer 6 and Gecko grew out of an earlier wheel-leg test bed. Decision numbers (D-0xx) are shared with another repository, so gaps in the sequence are expected.
 
 License: MIT ([LICENSE](LICENSE)); details in [NOTICE.md](NOTICE.md).
 

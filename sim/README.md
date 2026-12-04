@@ -1,35 +1,31 @@
-# the earlier test bed simulation (CP-7)
+# Simulation and sizing sums
 
-MuJoCo model generated from the same parameter files as the CAD (`cad/wheel_leg/wheel_leg.json`), so the sim and CAD can't drift apart. Evidence label: **Simulated**. All unknowns are in `testbed_model.SIM_ASSUMPTIONS` and copied into every result file.
+Desk calculations for Explorer 6 (rover 2A), Gecko (crawler 2B) and the earlier steel rover kit. Each script reads
+the CAD or parameter files, writes a JSON result to `sim/out/` and prints a summary. Evidence label of the outputs:
+**Calculated** (or **Simulated** where a model runs over time); the inputs keep their own labels (Assumption,
+Supplier-published, Owner). Nothing here is measured until the owner's bench results arrive (`bench_owner.py`).
 
-```
-python sim/testbed_model.py      # writes sim/out/testbed.xml, prints mass (1.055 kg)
-python sim/scenarios.py         # all scenarios -> sim/out/scenarios.json + scenarios.png
-python sim/leg_torque_screen.py # Calculated quasi-static torque screen (CP-6 input)
-```
-
-![scenarios](out/scenarios.png)
-
-## Results v1 (2026-10-27)
-
-| Scenario | Key result | Numerics |
+| Script | What it answers | Output |
 |---|---|---|
-| Synchronized transform (all feet together, 3 s) | Deck 75 → 146 mm, **tilt 0.1°**, knee peak about 0.21 N·m | Peaks vary >5% with half timestep (servo chatter); level/height resolved |
-| Independent transform (one leg at a time, diagonal order) | **Tilt 15.8°**, knee peak 0.39 N·m, takes twice as long | Resolved |
-| Drive straight 0.10 m/s | 0.1001 m/s, no drift | Resolved (hip peak noisy) |
-| Turn in place μ = 0.3 / 0.6 / 0.9 | Effectiveness 0.70 / 0.51 / 0.36 of the no-slip ideal | μ = 0.3 resolved; 0.6 and 0.9 still change >5% at half step. **Not steady within 3 s** |
-| Power cut in the raised pose | Deck drops 110 mm in 1.5 s | Resolved; assumes zero unpowered holding torque (CP-4 measures the real value) |
+| `rover_sizing.py` | Drive sizing for the four-wheel steel kit: ramp, acceleration and turn load cases (D-021) | `out/rover_sizing.json` |
+| `forklift_check.py` | Forklift pack: tipping, axle loads, steering and lift drive (D-021, D-024) | `out/forklift_check.json` |
+| `power_split.py` | Two-pack power split: current per pack, run time, brown-out (D-025) | `out/power_split.json` |
+| `offroad_check.py` | Off-road pack: pivoting front axle, kerb climb, tyres (D-026) | `out/offroad_check.json` |
+| `righting_check.py` | Can a rounded shell roll the robot back onto its wheels? | `out/righting_check.json`, `.png` |
+| `rover2_check.py` | Explorer 6 sizing: mass and centre of mass, rocker-bogie geometry, drive (D-027) | `out/rover2_check.json` |
+| `rover2_contact.py` | Do all six wheels keep the ground on steps, ditches and slopes? (standing still) | `out/rover2_contact.json` |
+| `rover2_hop.py` | Is a hop module worth fitting? (D-030) | `out/rover2_hop.json` |
+| `rover2_loads.py` | Explorer 6 load cases and mass baseline for the weight reduction (D-033) | `out/rover2_loads.json` |
+| `rover2_pivot.py` | Arm pivot bearings and bolts the FEA does not cover (D-039) | `out/rover2_pivot.json` |
+| `crawler_adhesion.py` | Gecko: what the adhesion module must give to stay on a steel wall | `out/crawler_adhesion.json` |
+| `crawler_drive.py` | Gecko: four wheels or two tracks over a weld bead | `out/crawler_drive.json` |
+| `crawler_transition.py` | Gecko: could it drive from the floor onto the wall by itself? | `out/crawler_transition.json` |
+| `crawler_magwheel.py` | Gecko: what a crawler on magnetic wheels would take (D-032) | `out/crawler_magwheel.json` |
+| `elec_model.py` | Electrical power of a small servo or gearmotor from torque and speed (D-013), with `elec_params_datasheet.json` | used by tests |
+| `bench_owner.py` | Feeds the owner's measured bench values back into the sums (D-038) | used by the sums |
 
-## What this means
+Run any script from the repository root, for example `python sim/rover2_check.py`. The tests in
+`base_station/tests/` re-run the sums and check the results.
 
-- **I2 (transformation):** in this model, synchronized transformation needs about half the knee torque and stays level. Independent leg-by-leg raising tilts the body 16°. This is simulated support for an earlier project's synchronized-linkage choice (S1/S51), and the physical test is CP-9.
-- **Turning:** more grip means *less* effective skid-steer turning (sideways scrub). This is the same mechanism as an earlier project's S46/S50 hold, at small scale. The friction value is an Assumption until CP-10 measures it.
-- **I4 (latch):** without holding torque, the raised pose collapses. A mechanical latch (or measured servo friction, CP-4) is needed.
-
-## Known limits (kept visible)
-
-- Servo = ideal position loop with a torque cap (Assumption 1.0 N·m, kp 8 N·m/rad). Real MG946R dynamics, backlash and deadband are unknown until CP-4.
-- Wheel = velocity actuator with 0.2 N·m cap (Assumption, N20 has no datasheet).
-- Contact model is MuJoCo soft contact. Turning needs a 0.25 ms timestep (at 1 ms, μ = 0.3 turned the wrong way; D-007).
-- Pending for CP-7 completion: one-leg sim vs bench comparison once CP-4 data exists.
-
+Explorer 6 is only modelled standing still here (`rover2_contact.py`) and in the FEA. Moving simulation is planned
+under D-040.

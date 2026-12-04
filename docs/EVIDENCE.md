@@ -1,6 +1,6 @@
 # Evidence labels
 
-Same vocabulary as the an earlier project lab. Every published number carries exactly one label.
+Every published number carries exactly one label.
 
 | Label | Meaning | Example |
 |---|---|---|

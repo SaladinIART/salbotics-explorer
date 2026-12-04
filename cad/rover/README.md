@@ -4,7 +4,6 @@ Standard base body: a 2 mm mild steel bottom plate (front and rear bumper flange
 40 mm M3 brass standoff columns, 4 identical bent L-brackets for the JGA25-370 motors, 65 mm wheels, ESP32-S3,
 2 motor drivers and the power parts. Every M3 hex bolt, nut, flat and spring washer and standoff is modelled.
 Spec: `rover.json`. Shared holes and slots: `features.py`. Plan: `product/rover/PLAN.md`.
-3D viewer (private): [removed link]
 
 ```
 "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover.py

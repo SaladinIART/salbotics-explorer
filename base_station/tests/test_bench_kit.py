@@ -34,4 +34,4 @@ def test_rigs_have_the_owners_sizes():
     assert abs(math.hypot(side[2][1], side[1][0]) - 1200.0) < 0.2
     assert r["torque arm"]["panels"][0][3][0][0] - 20.0 == K.ARM == 200.0
 
-# Checks against the supplier quote, order and kit-price files live in another repository.
+# Supplier quote, order and kit-price files are kept outside this repository, so nothing here checks them.

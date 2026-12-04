@@ -2,7 +2,7 @@
 
 Each entry: Question / Evidence / Alternatives / Trade-off / Falsifier / Reopen condition.
 
-Numbers are shared with the private the earlier test bed repo: entries keep their original D-number, and a new decision takes the next free number in either repo (next: **D-044**). Entries that concern only the earlier test bed or the business are kept there, so gaps in the sequence are expected.
+Numbers are shared with another repository: entries keep their original D-number, and a new decision takes the next free number (next: **D-045**). Decisions that do not concern Explorer 6 or Gecko are kept elsewhere, so gaps in the sequence are expected.
 
 ## D-022 (2026-11-09): Rover body redesign: two-deck sandwich on M3 hardware (owner, grill)
 - **Context:** owner asked for a body built to common hardware: the Shopee 800-piece stainless hex bolt, nut, spring
@@ -484,7 +484,7 @@ Numbers are shared with the private the earlier test bed repo: entries keep thei
 - **Context:** Explorer 6 is designed on paper (11.69 kg, 561 tests) but nothing is built or measured: every number is
   Calculated, Supplier-published or an Assumption. The carrier and drive PCBs (rev 1) have gerbers and a JLCPCB quote
   but were never ordered. Explorer 6 is only modelled standing still (`sim/rover2_contact.py`, FEA); the moving MuJoCo
-  models exist only for the earlier the earlier test bed robots. Its only stops are software (Enter in the Serial Monitor, STOP on
+  models exist only for earlier test-bed robots. Its only stops are software (Enter in the Serial Monitor, STOP on
   the phone, link watchdogs). The owner builds alone, with little time, experience or money to lose.
 - **Decision (owner, eight grill questions):**
   1. **Hold** the PCB orders and all hardware buying until the simulation work below is done.

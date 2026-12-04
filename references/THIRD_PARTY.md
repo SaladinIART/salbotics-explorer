@@ -1,6 +1,6 @@
 # Third-party projects and licenses
 
-| Project | URL | License | How the earlier test bed may use it |
+| Project | URL | License | How this project may use it |
 |---|---|---|---|
 | SpotMicroESP32-Leika | https://github.com/runeharlyk/SpotMicroESP32-Leika | MIT | Reuse code with attribution (web UI, MuJoCo approach) |
 | spotMicro | https://github.com/mike4192/spotMicro | MIT | Reuse kinematics ideas/code with attribution |
@@ -13,6 +13,5 @@
 | awesome-wheeled-legged | https://github.com/XinLang2019/awesome-wheeled-legged | - | Reading list |
 | PicoClaw_LineRobo (owner) | https://github.com/SaladinIART/PicoClaw_LineRobo | MIT | Telemetry/logger architecture |
 | Salbotics Robotics Academy (owner) | SaladinIART/salbotics-robotics-academy | owner | Companion app for workshops |
-| an earlier project lab (owner) | local: [removed path] | owner, private | Evidence method, requirements; supplier documents stay there |
 
 Review this table at the end of every CP that adds outside material.
