@@ -84,9 +84,9 @@ def test_motor_choice_states_its_gap():
     assert d["servo_margin"] >= 2.0
 
 
-def test_budget_and_run_time():
-    b = OUT["budget"]
-    assert R.A["budget_rm"] is None and b["within_budget"] is None and b["plan_total_rm"] > 0   # reported, not gated
+def test_cost_and_run_time():
+    b = OUT["cost"]
+    assert b["one_robot_parts_rm"] > 0                          # reported, not gated
     assert b["_label"].startswith("CP-R3")                      # the sourced parts list, not CP-R1's guesses
     assert OUT["battery"]["run_time_h"] > 2
     assert OUT["tipping"]["lowest_deg"] > 30 + 10                # the tip guard's 30 deg stop plus a 10 deg margin

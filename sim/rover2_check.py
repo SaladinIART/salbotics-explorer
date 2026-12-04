@@ -8,7 +8,7 @@ What it answers:
    on with all six wheels on the ground, from a quasi-static model (below).
 3. Torque per wheel for the kerb, a 20 deg grass slope and steering; which 12 V gearmotor does it at 0.5 m/s.
 4. Corner steering servo torque, 3S battery run time, static tipping angles.
-5. A first split of the [removed] rover budget (CP-R3 replaces it with sourced prices).
+5. The parts cost of one robot (CP-R3's sourced list; a first Assumption split before it).
 
 The climbing model (one side, side view, both sides climbing together): when the left and right rockers turn the same
 way the differential bar holds them to the body, so the body and both rockers act as one rigid frame and only the
@@ -46,7 +46,6 @@ ASSUMPTIONS = {
                        "D-027)"),
     "body_material": ("aluminium", "Owner (D-033): 5052-H32 tray, deck, hatch and wall doublers"),
     "link_t_mm": (4.0, "Owner: 3-4 mm aluminium rockers and bogies (D-027); 4 mm taken"),
-    "budget_rm": (None, "Owner (2026-11-17, after CP-R11): no budget limit while the concept is made to work; the cost is reported, not gated (was [removed], [removed] D-027, [removed] D-029, [removed])"),
     # --- ground ---
     "mu_kerb": (0.8, "Assumption: rubber on a dry concrete kerb (the kit's tyre_mu)"),
     "mu_grass": (0.6, "Assumption: rubber tread on dry short grass (offroad_check.py)"),
@@ -544,29 +543,24 @@ def tipping(g, mb):
             "lowest_deg": round(min(side, nose, tail), 1)}
 
 
-def budget_sketch():
+def cost_sketch():
     """CP-R3's sourced parts list (product/rover/rover2_bom.json) once it exists; else CP-R1's first split."""
     bom = ROOT / "product" / "rover" / "rover2_bom.json"
     if bom.exists():
         b = json.loads(bom.read_text(encoding="utf-8"))
-        return {"one_robot_parts_rm": b["one_robot_parts_rm"], "plan_total_rm": b["plan_total_rm"],
-                "within_budget": b["within_budget"], "two_rovers_fit": b["two_rovers_fit"],
+        return {"one_robot_parts_rm": b["one_robot_parts_rm"],
                 "_label": "CP-R3: product/rover/rover2_bom.csv (sources and labels per line)"}
-    return _first_budget_sketch()
+    return _first_cost_sketch()
 
 
-def _first_budget_sketch():
-    """A first split of the [removed] (Assumption prices; CP-R3 sources every line)."""
+def _first_cost_sketch():
+    """A first parts-cost split for one robot (Assumption prices; CP-R3 sources every line)."""
     lines = {"6 gearmotors with encoders (12 V)": 6 * 45, "6 wheels 140 mm": 6 * 25, "4 steering servos": 4 * 35,
              "bearings, shafts, rod ends": 120, "2 dampers": 60, "3 angle sensors": 45, "belly-lift motor and parts": 60,
              "3S2P pack, BMS, charger": 160, "aluminium body (laser cut, bent, 1 robot)": 250,
              "aluminium linkage (laser or water cut)": 250, "drive board PCB and parts (5 boards made)": 450,
              "wiring, connectors, fasteners": 120}
-    one = sum(lines.values())
-    plan = {"parts for one prototype": one, "second set of parts (spares, a second rover)": one,
-            "tools, test rigs and jigs (kerb rig, wheel-load scale)": "[removed]", "shipping and re-cuts": "[removed]"}
-    return {"one_robot_parts_rm": one, "lines_rm": lines, "plan_rm": plan, "plan_total_rm": sum(plan.values()),
-            "within_budget": None if A["budget_rm"] is None else sum(plan.values()) <= A["budget_rm"],
+    return {"one_robot_parts_rm": sum(lines.values()), "lines_rm": lines,
             "_label": "Assumption prices (Malaysian online listings, rounded); CP-R3 replaces each with a sourced price"}
 
 
@@ -617,7 +611,7 @@ def run():
         "drive": dn,
         "battery": battery(g, mb, dn["choice"]),
         "tipping": tipping(g, mb),
-        "budget": budget_sketch(),
+        "cost": cost_sketch(),
         "search": {"designs_tried": len(rows), "designs_meeting_step": sum(r["max_step_mm"] >= A["step_mm"] for r in rows)},
         "assumptions": {k: {"value": v[0], "source": v[1]} for k, v in ASSUMPTIONS.items()},
         "_note": "Quasi-static side-view model, both sides climbing together (the differential bar locks the rockers "
@@ -640,7 +634,7 @@ def main():
     print(f"Kerb torque {d['kerb_torque_nm']} N.m, slope {d['slope_torque_nm']} N.m, need stall {d['required_stall_kgcm']} "
           f"kg.cm, no-load {d['required_no_load_rpm']} rpm -> {d['choice']['name'] if d['choice'] else 'NONE'}")
     print(f"Servo {d['steer_torque_kgcm']} kg.cm (x{d['servo_margin']}); battery {res['battery']}; tipping {res['tipping']}")
-    print(f"Budget plan RM {res['budget']['plan_total_rm']} (one robot's parts RM {res['budget']['one_robot_parts_rm']})")
+    print(f"Parts cost about RM {res['cost']['one_robot_parts_rm']} (one robot, estimate)")
 
 
 if __name__ == "__main__":

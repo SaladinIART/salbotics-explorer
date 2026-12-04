@@ -44,11 +44,11 @@ Spares: 10 % rounded up, at least 2 of each.
 | M3 brass male-female hex, 40 mm | 6 | 8 | 2.44 | 19.52 |
 | **Total** | | | | **68.32** |
 
-Seller: Shopee (Screw, Bolts & Nuts Skru -VIRAL DIY), minimum order 2 per length. Assumption: listing shows [removed] by length; per-length price not read (captcha), so every length is budgeted at the top price. The cheapest length is [removed], so this line may come in lower.
+Seller: Shopee (Screw, Bolts & Nuts Skru -VIRAL DIY), minimum order 2 per length. Assumption: listing shows RM 0.35-2.44 by length; per-length price not read (captcha), so every length is costed at the top price. The cheapest length is RM 0.35, so this line may come in lower.
 
 Bolts, nuts and washers: one 800 pcs stainless hex bolt, nut, spring + flat washer set M3-M6 at RM 38.01 (Shopee maomao23.my, Pulau Pinang, Supplier-published). This robot uses 267 pieces of it including spares. Bolt lengths needed: M3 x 8, M3 x 10. The listing does not say how many M3 of each length are in the set (Assumption): count them on arrival and top up M3 x 8 at a local hardware shop if short.
 
-Kit cost estimate (for pricing later, not the prototype budget): set pieces at [removed] each plus standoffs at the top price is about [removed] of hardware per robot, without spares.
+Kit cost estimate: set pieces at RM 0.048 each plus standoffs at the top price is about RM 60.30 of hardware per robot, without spares.
 
 ## Parts with no hardware
 

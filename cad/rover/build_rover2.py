@@ -75,7 +75,7 @@ IN = {
     "steel_density": (SA["steel_density"], "Supplier-published: 7.85 g/cm3"),
     "alu_density": (SA["alu_density"], "Supplier-published: 2.70 g/cm3"),
     "body_bend_r_mm": (2.0, "Assumption: 2 mm 5052-H32 bends at an inner radius of 1 x thickness (as the 4 mm "
-                            "parts; the shop confirms with QUOTE2_REQUEST.md)"),
+                            "parts; the shop confirms)"),
     "body_k": (0.40, "Assumption: K factor for air-bent 5052 at r = t (as the 4 mm parts)"),
     "alu_bend_r_mm": (4.0, "Assumption: 5052-H32 aluminium bends at an inner radius of 1 x thickness; 6061-T6 must not "
                             "be bent: bent parts are 5052, flat parts may be either"),

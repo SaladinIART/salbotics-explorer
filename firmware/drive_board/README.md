@@ -14,7 +14,7 @@ pip install cmake ninja
 python firmware/tools/build_drive_board.py
 ```
 
-- **pico-sdk:** set `PICO_SDK_PATH` (default `[removed path]`, tag 2.1.1, no submodules needed).
+- **pico-sdk:** set `PICO_SDK_PATH` (default `../tools/pico-sdk` beside this repository's folder, tag 2.1.1, no submodules needed).
 - **Toolchain:** set `PICO_TOOLCHAIN_PATH` (default: PlatformIO's `toolchain-gccarmnoneeabi`).
 - **Output:** the build writes `firmware/.pio/drive_board/rover2_drive.uf2`.
 

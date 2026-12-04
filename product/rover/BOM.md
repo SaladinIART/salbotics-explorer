@@ -8,7 +8,7 @@ hardest case is the line follower's skid point turn: **4.42 kg·cm** (it was 5.9
 Update 2026-11-14 (CP-B1, D-025): the second (control) pack adds 132 g, so the line follower's point turn now
 needs **4.65 kg·cm**: the motor gives 1.8x.
 
-## Budget (D-021 cap [removed] cash)
+## Parts cost (estimate)
 
 | Group | RM |
 |---|---:|
@@ -18,13 +18,11 @@ needs **4.65 kg·cm**: the motor gives 1.8x.
 | Cells and charger (prototype only) | 48.50 |
 | Line follower pack: 4 IR modules + ADS1115 (CP-10) | 27.10 |
 | Shipping (about 7 sellers) | 35.00 |
-| Steel plate + deck + 4 L-brackets (+ sensor bracket, CP-10), 1 set (placeholder until the quotes) | 250.00 |
+| Steel plate + deck + 4 L-brackets (+ sensor bracket, CP-10), 1 set (placeholder, Assumption) | 250.00 |
 | **Total** | **789.33** |
 
-Headroom [removed]: the steel set (with the sensor bracket) can cost up to about [removed] and the prototype still
-fits the cap.
-[removed] of the total is Assumption-priced (no live per-item price seen): mostly the steel placeholder, the
-standoffs (budgeted at the listing's top price), wire and shipping.
+RM 366 of the total is Assumption-priced (no live per-item price seen): mostly the steel placeholder, the
+standoffs (costed at the listing's top price), wire and shipping.
 
 Fasteners per joint, spares and the assembly order: [`HARDWARE.md`](HARDWARE.md) (CP-R3, generated from the CAD).
 

@@ -11,43 +11,11 @@
   "body": 1603.38,
   "harness": 541.38
  },
- "plans_rm": {
-  "two rovers (owner, 2026-11-15)": {
-   "parts for the prototype": "[removed]",
-   "second rover": "[removed]",
-   "bench comparison motors": "[removed]",
-   "tools, test rigs and jigs": "[removed]",
-   "shipping and re-cuts": "[removed]",
-   "spares (servos, a driver, re-cut plates)": "[removed]",
-   "total_rm": "[removed]"
-  },
-  "one rover and spares": {
-   "parts for the prototype": "[removed]",
-   "bench comparison motors": "[removed]",
-   "tools, test rigs and jigs": "[removed]",
-   "shipping and re-cuts": "[removed]",
-   "spares (servos, a driver, re-cut plates)": "[removed]",
-   "total_rm": "[removed]"
-  }
- },
- "plan_rm": {
-  "parts for the prototype": "[removed]",
-  "second rover": "[removed]",
-  "bench comparison motors": "[removed]",
-  "tools, test rigs and jigs": "[removed]",
-  "shipping and re-cuts": "[removed]",
-  "spares (servos, a driver, re-cut plates)": "[removed]",
-  "total_rm": "[removed]"
- },
- "plan_total_rm": "[removed]",
- "two_rovers_fit": null,
+ "bench_comparison_motors_rm": 168.0,
+ "bench_kit_rm": 735.9,
  "one_robot_parts_with_generic_motors_rm": 5845.0,
- "floor_price_with_generic_motors_rm": "[removed]",
- "budget_rm": null,
- "within_budget": null,
- "budget_note": "Owner (2026-11-17): no limit during the concept stage; the cost is reported, not gated",
+ "cost_note": "Owner (2026-11-17): the cost is reported, not gated, while the concept is made to work",
  "price_seen_share": 0.509,
- "floor_price_30pct_rule_rm": "[removed]",
  "motors_share_of_parts": 0.273,
  "rates": {
   "RM per USD": {
@@ -59,5 +27,5 @@
    "source": "Assumption"
   }
  },
- "_note": "Prototype prices (1 robot, retail, mostly single units). The floor price uses them; batch prices, cheaper motors (if the bench comparison passes) and the aluminium sheet and plate quotes (CP-R11) will lower it."
+ "_note": "Estimated costs: prototype prices (1 robot, retail, mostly single units). Batch prices and cheaper motors (if the bench comparison passes) would lower them."
 }

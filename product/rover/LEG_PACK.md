@@ -4,8 +4,7 @@
 **Answer (desk check, label torques):** only just, and **not on the MG946R servos the test bed uses**. In leg mode the
 steel body weighs about 2.39 kg, twice the test bed's 1.2 kg. Its best chance is 7.4 V bus servos (STS3215 class) **and**
 a lighter top deck, and since the second battery pack (D-025, +125 g) even that passes **only if the servo reaches its
-higher listed torque** (1.88x at the low listing). The 8 servos cost about [removed] about half of the leg pack's
-[removed] test price ([removed], [removed]).
+higher listed torque** (1.88x at the low listing). The 8 servos cost about RM 715 (estimate).
 **Status:** the servo choice waits for **measured** servo torque (the MG946R and the ST3215), and both are still
 unmeasured. Calculation: `sim/leg_pack_check.py`
 (`sim/out/leg_pack_check.json`), tests `base_station/tests/test_rover_leg_pack.py`.
@@ -42,8 +41,7 @@ The earlier test bed for comparison: 1.2 kg, knee 0.53 N·m, needs 1.05 N·m.
    torque. The deck has the same holes as the steel one (cut from the same DXF).
 2. **The 12 V ST3215 has the most margin but does not fit this base.** The robot runs on 2 cells (7.2 V), and a
    12 V supply for 8 servos would mean a 3-cell battery: a base change, not a pack.
-3. **Cost:** 8 STS3215 at about [removed] plus a bus adapter is about [removed] (Assumption), against [removed]'s [removed] test
-   price. Re-check the price and the 7.4 V torque against the seller's datasheet when the servo torque is measured.
+3. **Cost:** 8 STS3215 at about RM 85 plus a bus adapter is about RM 715 (Assumption). Re-check the price and the 7.4 V torque against the seller's datasheet when the servo torque is measured.
 4. **Next:** measure one STS3215 7.4 V on a torque test axis at 7.4 V; it passes if
    the measured stall is at least 1.72 N·m with the acrylic deck (the 1.62 N·m low listing gives only 1.88x: the carrier PCB and IMU added about 95 g in CP-P5, the control pack 125 g in D-025). Then design the leg brackets on the bottom
    plate's motor-bracket holes, and the acrylic deck (same DXF as the steel deck).

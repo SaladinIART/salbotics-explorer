@@ -1,4 +1,4 @@
-"""CP-R3 (D-027): rover 2A's parts list is sourced and labelled, inside the budget, and fed back into the sums."""
+"""CP-R3 (D-027): rover 2A's parts list is sourced and labelled, and fed back into the sums."""
 import csv
 import importlib.util
 import json
@@ -29,13 +29,9 @@ def test_every_line_has_a_source_a_date_and_a_label():
             assert "rate: Assumption" in r["note"] or "RM 4.10/USD" in r["note"], r["item"]
 
 
-def test_budget_plan_reports_two_rovers_without_a_limit():
-    assert B.BUDGET_RM is None                                # owner, 2026-11-17: no limit during the concept stage
-    assert OUT["within_budget"] is None and OUT["two_rovers_fit"] is None and "concept" in OUT["budget_note"]
-    assert OUT["plan_rm"]["second rover"] == OUT["one_robot_parts_rm"]
-    assert abs(sum(v for k, v in OUT["plan_rm"].items() if k != "total_rm") - OUT["plan_total_rm"]) < 0.05
+def test_parts_cost_is_reported_not_gated():
+    assert "not gated" in OUT["cost_note"]                    # owner, 2026-11-17: no limit during the concept stage
     assert abs(sum(OUT["by_group_rm"].values()) - OUT["one_robot_parts_rm"]) < 0.05
-    assert OUT["floor_price_30pct_rule_rm"] == round(OUT["one_robot_parts_rm"] / 0.7, 2)
     assert OUT["one_robot_parts_with_generic_motors_rm"] < OUT["one_robot_parts_rm"]
 
 
@@ -45,7 +41,7 @@ def test_the_sums_use_the_sourced_motor_and_it_meets_both_targets():
     assert d["choice"]["fast_enough"] and d["choice"]["strong_enough"] and d["gap"] is None
     motor = next(r for r in ROWS if r["item"].startswith("Gearmotor"))
     assert "70:1" in motor["item"] and "27 kg.cm stall" in motor["note"] and "150 rpm" in motor["note"]
-    assert SIZE["budget"]["one_robot_parts_rm"] == OUT["one_robot_parts_rm"]
+    assert SIZE["cost"]["one_robot_parts_rm"] == OUT["one_robot_parts_rm"]
     # the motor stalls above the prototype driver's peak: the drive board must limit current (CP-R4)
     driver = next(r for r in ROWS if "MDD3A" in r["item"])
     assert "5 A peak" in driver["note"] and "5.5 A" in driver["note"] and "CP-R4" in driver["note"]

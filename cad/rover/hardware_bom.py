@@ -73,8 +73,8 @@ BOLT_SET = {"item": "800 pcs stainless hex bolt, nut, spring + flat washer set M
             "seller": "Shopee maomao23.my", "ships_from": "Pulau Pinang", "evidence": "Supplier-published"}
 STANDOFF = {"item": "M3 brass male-female hex standoff", "rm_each": 2.44, "rm_low": 0.35, "min_qty": 2,
             "seller": "Shopee (Screw, Bolts & Nuts Skru -VIRAL DIY)", "ships_from": "Malaysia",
-            "evidence": "Assumption: listing shows [removed] by length; per-length price not read (captcha), "
-                        "so every length is budgeted at the top price"}
+            "evidence": "Assumption: listing shows RM 0.35-2.44 by length; per-length price not read (captcha), "
+                        "so every length is costed at the top price"}
 
 
 def spares(n: int) -> int:
@@ -170,7 +170,7 @@ def write_md(res, path):
           f"{', '.join(f'M3 x {b}' for b in res['bolt_lengths_needed'])}. The listing does not say how many M3 "
           "of each length are in the set (Assumption): count them on arrival and top up M3 x 8 at a local "
           "hardware shop if short.", "",
-          f"Kit cost estimate (for pricing later, not the prototype budget): set pieces at RM "
+          f"Kit cost estimate: set pieces at RM "
           f"{res['rm_per_set_piece']:.3f} each plus standoffs at the top price is about RM "
           f"{res['kit_hardware_rm_estimate']:.2f} of hardware per robot, without spares.", "",
           "## Parts with no hardware", ""]

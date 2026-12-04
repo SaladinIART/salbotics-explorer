@@ -2,8 +2,7 @@
 
 Concept only: nothing is bought or built. CAD `cad/rover/build_forklift.py` (checks in
 `cad/rover/out/forklift_checks.json`), calculations `sim/forklift_check.py` (`sim/out/forklift_check.json`), tests
-[removed: business detail]
-test price; [removed] before D-024).
+`base_station/tests/test_rover_forklift.py`. The steering bogie is part of the pack (D-024).
 
 ![Forklift pack concept](manual/img/forklift_pack.png)
 
@@ -137,9 +136,8 @@ Steering parts (D-024, `product/rover/kit_bom.csv`):
 | Standoffs, bolts, horn screws | | 8.00 | 5.00 | Assumption |
 | Longer rear motor cables (2), servo supply, I2C lead | | 10.00 | 6.00 | Assumption (`WIRING.md`) |
 
-The whole pack (forklift and steering) costs [removed] for 1 kit, [removed] at 10 and [removed] at 50
-(`TIERS.md`). At [removed] that is [removed] at 50 kits, under the owner's [removed] rule, so the test price is [removed] ([removed] at 50
-[removed: business detail]
+The whole pack's parts (forklift and steering) cost about RM 311.90 for 1 kit, RM 235.00 at 10 and RM 190.10 at 50
+(estimates). Check the Shopee prices before the pack's build CP.
 
 ## Lesson outline (drafted as [chapter 5](manual/05_forklift.md), CP-S6; corrected after the pack is built and measured)
 

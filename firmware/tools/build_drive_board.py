@@ -1,7 +1,7 @@
 """Build the rover 2A drive board firmware (CP-R8) and make a UF2 for drag-and-drop flashing.
 
     python firmware/tools/build_drive_board.py [build_dir]
-Needs: the pico-sdk (BSD-3) in PICO_SDK_PATH (default [removed path]), CMake and Ninja
+Needs: the pico-sdk (BSD-3) in PICO_SDK_PATH (default: tools/pico-sdk beside the repository folder), CMake and Ninja
 (`pip install cmake ninja`), and an arm-none-eabi GCC (default: PlatformIO's toolchain-gccarmnoneeabi). No pico
 host tools are needed: the PIO program is assembled in quad4.pio.h and the UF2 is written here.
 Writes <build_dir>/rover2_drive.elf, .bin and .uf2. Flash: hold BOOTSEL (SW1), press RESET (SW2), copy the .uf2 to
@@ -18,7 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "drive_board"
-SDK = Path(os.environ.get("PICO_SDK_PATH", "[removed path]"))
+SDK = Path(os.environ.get("PICO_SDK_PATH", Path(__file__).resolve().parents[3] / "tools" / "pico-sdk"))
 TOOLCHAIN = Path(os.environ.get("PICO_TOOLCHAIN_PATH",
                                 Path.home() / ".platformio" / "packages" / "toolchain-gccarmnoneeabi"))
 UF2_FAMILY_RP2040 = 0xE48BFF56
