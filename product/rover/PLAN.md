@@ -6,8 +6,7 @@ Decision: D-021 (2026-11-09).
 Working name only. Never use "TorqueLab" or a public product name until it is chosen and MyIPO-checked.
 
 **Product:** one standard 2 mm mild steel 4-wheel body (ESP32-S3, 2S 18650 with cells bought locally) plus add-on
-packs: line follower first, remote control, forklift, legs last. Premium: [removed] for base + line follower +
-[removed: business detail]
+packs: line follower first, remote control, forklift, legs last. Users: FYP, polytechnic and university students.
 
 **Defaults set by Claude, confirmed by the owner 2026-11-09 (CP-1):**
 - Wheels: 4 rubber wheels about 65 mm on 25 mm-class geared motors with encoders, skid steering. Mecanum wheels are a
@@ -84,58 +83,31 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
 ### CP-4: Electronics and power BOM
 - Goal: the base's electronics, priced from Malaysian sellers.
 - Acceptance criteria: BOM with seller, price and date for each part; wiring diagram; power path (2S cells, protection
-  board, fuse, switch, 5-6 V regulator, motor drivers); total within the [removed] cap together with the steel quote.
+  board, fuse, switch, 5-6 V regulator, motor drivers).
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 50k (approximate)
-- Status: done 2026-11-09 (steel price is a [removed] placeholder until the CP-3 quotes)
+- Status: done 2026-11-09 (steel price is a RM 250 placeholder, Assumption)
 - Model used: opus-5.5 (Claude Code)
 - Results (`product/rover/bom.csv`, `product/rover/BOM.md`):
-  - 20 lines with seller, ships-from, price and date (Cytron, Shopee, Lazada, 9 Nov). Total [removed] including
-    [removed] steel placeholder: [removed] under the [removed] cap.
-  - Motor: JGA25-370 6 V 170 rpm with encoder, [removed] (estimate 8.3 kg·cm stall, 204 rpm at 7.2 V; firmware caps
+  - 20 lines with seller, ships-from, price and date (Cytron, Shopee, Lazada, 9 Nov). Total about RM 688.54 including
+    the RM 250 steel placeholder (estimate).
+  - Motor: JGA25-370 6 V 170 rpm with encoder, RM 29.48 (estimate 8.3 kg·cm stall, 204 rpm at 7.2 V; firmware caps
     the average motor voltage at 7.2 V). One 6 V 280 rpm bought to compare at CP-9.
   - Power path (2S cells, 15 A protection board, 10 A fuse, switch, 2 x MDD3A, LM2596 5 V, battery divider) and
     ESP32-S3 pin map in BOM.md. Encoders on 3.3 V.
   - CAD change: motor screw holes are now 6 mm slots and the boss hole 9 mm, because no datasheet confirmed the
     motor's screw spacing; steel can be ordered before the motors arrive. All CAD checks still pass.
 
-### [removed: business detail]
-- Goal: a B-1 form for this product using CAD renders, and the owner's demand and test gate.
-- [removed: business detail]
-  items and a lecturer branch; `analyze.py` scores it; the gate is written into D-021. Owner runs 10 student and
-  2 lecturer interviews while the prototype is built.
-- Recommended model: sonnet-4-6 medium
-- Token estimate: about 40k (approximate)
-- Status: done 2026-11-09 (interviews are the owner's step and run while the prototype is built)
-- Model used: opus-5.5 (Claude Code)
-- [removed: business detail]
-  - [removed: business detail]
-    [removed: business detail]
-  - [removed: business detail]
-    rover above the kit questions. `INTERVIEW_SCRIPT.md` Part B updated (English and Malay).
-  - `tracker.csv` v3 header (empty), `import_form.py` applies the email rule to the ladder columns, `analyze.py` v3
-    [removed: business detail]
-  - [removed: business detail]
-    [removed: business detail]
+### CP-5: Market check (kept outside this repository)
+- Status: done 2026-11-09. The market and pricing work is kept outside this repository.
 
-### CP-6: Prototype buy list and order (owner)
-- Goal: order the prototype parts inside [removed].
-- Acceptance criteria: final buy list with links; owner approves and orders; receipts logged in `docs/BUDGET.csv`.
-- Recommended model: haiku-4-5 low
-- Token estimate: about 15k (approximate)
-- Status: in progress (2026-11-09). Order list ready: `product/rover/ORDER.md` from `order_list.py` (links,
-  checks, one section per seller; [removed] to order now, [removed] after CP-8 added the 5 V diode; steel after the quotes); 21 planned lines in
-  `docs/BUDGET.csv`. Waiting for the owner to order and mark lines `ordered <date>`.
-  Final order pack (2026-11-13): the after-PCB stage merged into order now (the carrier design is done), so one
-  Cytron and one VIRAL DIY order; the carrier PCB alone waits "after measuring" (the LM2596 legs, DevKit rows and
-  XT30 polarity must be checked on real parts first) with JLCPCB ordering steps in `ORDER.md`. The two vague cable
-  lines are replaced by the parts to make the cables in `cables.csv` (JST-XH set, Dupont housings, JST-PH motor
-  plugs, XT30 lead, IDC socket, spades, 18/24/26 AWG wire, pin and ferrule crimpers). The inline fuse holder is
-  removed from `bom.csv` and `kit_bom.csv` (the fuse holder is on the carrier, F1), so each kit costs RM 2.80 less.
-  Cytron prices rechecked unchanged (ADS1115: new link, backorder until 1 Dec); Shopee needs a login, so its 9 Nov
-  prices stay. Prototype [removed] of [removed]: order now [removed], PCB [removed], shipping [removed] (15 online
-  sellers), steel may cost up to RM 322.61. 2 new tests in `test_rover_order_list.py`; 273 Python tests pass.
-- Model used: opus-5-5 (list); opus-5.5 (final order pack)
+### CP-6: Prototype buy list (owner)
+- Status: buy list made 2026-11-09, final pack 2026-11-13; the order list and its totals are kept outside this
+  repository. The two vague cable lines became the parts to make the cables in `cables.csv` (JST-XH set, Dupont
+  housings, JST-PH motor plugs, XT30 lead, IDC socket, spades, 18/24/26 AWG wire, pin and ferrule crimpers); the
+  inline fuse holder was dropped (the fuse holder is on the carrier, F1). The carrier PCB waits until the LM2596
+  legs, DevKit rows and XT30 polarity are checked on real parts.
+- Model used: opus-5-5 (list); opus-5.5 (final pack)
 
 ### CP-7: Base firmware and self-test
 - Goal: ESP32-S3 firmware for driving, encoders and a self-test the manual can use.
@@ -180,7 +152,7 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
     step vs the CAD joints, pin table vs `rover_config.h`, test ranges vs the self-test, console commands and
     quoted messages vs the firmware, CAD masses and clearances, pictures).
   - Found while reviewing: (1) USB and the 5 V regulator meet at the board's 5V pin during the self-test, so a
-    1N5819 diode was added in the 5 V line (regulator now set to 5.2 V); `bom.csv` [removed], order now [removed].
+    1N5819 diode was added in the 5 V line (regulator now set to 5.2 V); `bom.csv` about RM 762.23.
     (2) Two firmware messages fixed (see CP-7).
   - Assumptions to check at CP-9: encoder wire colours, motor face thread depth, holder and regulator hole
     positions, whether the DevKitC-1 blocks USB back-feed, BMS wake-up, step times.
@@ -222,7 +194,7 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
     both ways at 40 % (13.6 s per lap, bar within 14 mm of the line); a too-soft controller loses the line and stops.
   - Printable track `manual/track_oval_a4.pdf` (plan + 13 A4 tiles at 1:1); lesson with predict-then-measure lap
     table, tuning table and fault cards; `test_rover_manual.py` checks it against the CAD, firmware and track.
-  - Parts added to `bom.csv` ([removed] total) and the bracket to `QUOTE_REQUEST.md`.
+  - Parts added to `bom.csv` (about RM 789.33 in all) and the bracket to the steel drawings.
 
 ### CP-11: Forklift pack concept
 - Goal: mast, lift drive and forks for the same body.
@@ -248,8 +220,8 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
 - Model used: opus-5-5
 - Results ([`LEG_PACK.md`](LEG_PACK.md)): leg-mode mass about 2.17 kg with the steel deck. The MG946R
   fails 2x with any deck. The 7.4 V STS3215 class passes only with a 3 mm acrylic leg-mode deck (1.74 kg, 2.12x on
-  its lower listed torque). The 12 V ST3215 passes easily but needs a 3S battery. 8 servos about [removed] about half
-  of [removed]'s [removed] test price. 6 tests reuse the earlier test bed's torque screen.
+  its lower listed torque). The 12 V ST3215 passes easily but needs a 3S battery. 8 servos about RM 715 (estimate).
+  6 tests reuse the earlier test bed's torque screen.
 
 ## Model and token table
 
@@ -259,7 +231,7 @@ Rule: one checkpoint per run, then stop for approval (owner's CLAUDE.md).
 | CP-2 | Base body CAD (2 mm steel) | sonnet-4-6 high | 90k |
 | CP-3 | Quote pack for steel shops | sonnet-4-6 medium | 50k |
 | CP-4 | Electronics and power BOM | sonnet-4-6 medium | 50k |
-| [removed: business detail]
+| CP-5 | Market check (kept outside this repository) | sonnet-4-6 medium | 40k |
 | CP-6 | Prototype buy list and order | haiku-4-5 low | 15k |
 | CP-7 | Base firmware and self-test | sonnet-4-6 medium | 60k |
 | CP-8 | Manual chapters 1-3 | sonnet-4-6 medium | 60k |
@@ -301,15 +273,15 @@ as an Assumption and CP-R3 checks them against the set when it arrives.
   it at 0.5). Servo x5.4; about 7.6 h run time on a 3S2P pack; tipping 47.1 deg at the lowest.
 - Model used: opus-5-5
 
-### CP-R3: Hardware list and budget
+### CP-R3: Hardware list and parts cost
 - Goal: count every bolt, nut, washer and standoff and update the parts list.
 - Acceptance criteria: fastener table per joint (size, length, quantity); standoff lengths and counts with prices;
-  `bom.csv` and the budget updated (still within [removed]); assembly order notes for the manual (CP-8).
+  `bom.csv` updated; assembly order notes for the manual (CP-8).
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 30k (approximate)
 - Status: done (2026-11-09). `product/rover/HARDWARE.md` generated from the CAD joints (7 joint types, 36
-  joints incl. 4 not modelled yet), 18 brass standoffs [removed] at the listing's top price, 800-pc bolt set
-  [removed]; `bom.csv` total [removed] ([removed] under the cap; steel may cost up to about [removed]).
+  joints incl. 4 not modelled yet), 18 brass standoffs RM 53.68 at the listing's top price, 800-pc bolt set
+  RM 38.01; `bom.csv` total about RM 761.73 (estimate).
 - Model used: opus-5-5
 
 | CP | Task | Recommended model | Token estimate (approximate) |
@@ -319,11 +291,10 @@ as an Assumption and CP-R3 checks them against the set when it arrives.
 | CP-R3 | Hardware list and budget | sonnet-4-6 medium | 30k |
 | | **Total** | | **about 180k** |
 
-## [removed: business detail]
+## Upgrade P (D-023, 2026-11-11): FYP platform
 
-[removed: business detail]
-[removed: business detail]
-cap [removed]. The wiring and assembly manuals the owner asked for on 2026-11-11 land in CP-P10, once the PCB and the
+Users: university and polytechnic FYP students. Lead tier FYP Pro. Tiers: Body kit, Starter, FYP Pro, packs.
+Carrier PCB replaces hand wiring (rev 1 with the MDD3A modules on standoffs above it, CP-P4). The wiring and assembly manuals the owner asked for on 2026-11-11 land in CP-P10, once the PCB and the
 body changes are fixed.
 
 **Order now (owner):** everything in ORDER.md except the wire/connector line, the resistor/buzzer/diode line and the
@@ -332,40 +303,21 @@ body changes are fixed.
 ### CP-P1: Tier spec and costing
 - Goal: fix what is in each tier and what each costs at 1, 10 and 50 kits.
 - Acceptance criteria:
-  - [removed: business detail]
+  - Contents per tier (Body kit, Starter, FYP Pro, forklift).
   - IMU and laser distance sensor models chosen with local prices and links (Supplier-published or Assumption).
-  - Cost per tier at 1/10/50 (generated from `bom.csv` by a script, with tests); gross margin at each test price;
-    a margin target set with the owner.
-  - Prototype budget re-checked against [removed].
+  - Parts cost per tier at 1/10/50 (generated from `bom.csv` by a script, with tests).
 - Recommended model: sonnet-4-6 medium
 - Token estimate: about 50k (approximate)
 - Status: done 2026-11-11
 - Model used: opus-5.5 (Claude Code)
-- Results (`product/rover/kit_cost.py`, `kit_bom.csv`, `TIERS.md`; 8 tests in `base_station/tests/test_rover_tiers.py`):
+- Results (the tier costing script and its tests are kept outside this repository):
   - Sensors: GY-521 MPU6050 IMU RM 10.50 (RM 9.90 for 10+) and VL53L0X V2 laser sensor RM 25.00 (RM 22.50 for 10+),
     both Cytron, Supplier-published 11 Nov. Three VL53L0X share address 0x29: the carrier PCB needs XSHUT lines to
     give them new addresses at start (CP-P3).
-  - At the D-023 test prices the kits lost money until rev 2 (FYP Pro [removed]: [removed] at 10 kits). Owner's rule: at
-    least [removed] at 50 kits with the rev 2 board. List prices: Body [removed] Starter [removed] FYP Pro [removed] ([removed] rev 2,
-    [removed: business detail]
-  - Prototype: [removed] of the [removed] cap (order now [removed]; after the PCB [removed]; steel may cost up to
-    [removed]). `order_list.py` has the new cap and an "after PCB" stage.
+  - Prototype parts: about RM 1,139.83 (estimate).
 
-### [removed: business detail]
-- Goal: test the new tiers and prices with students and lecturers.
-- [removed: business detail]
-  [removed: business detail]
-  prototype passes CP-9); tests updated.
-- Recommended model: sonnet-4-6 medium
-- Token estimate: about 35k (approximate)
-- Status: done 2026-11-11 (form ready; the owner builds the Google Form and runs the interviews)
-- Model used: opus-5.5 (Claude Code)
-- [removed: business detail]
-  [removed: business detail]
-  [removed: business detail]
-  [removed: business detail]
-  [removed: business detail]
-  the form quotes the TIERS.md list prices. Gate change logged as a D-023 amendment.
+### CP-P2: Market check v2 (kept outside this repository)
+- Status: done 2026-11-11. The market and pricing work is kept outside this repository.
 
 ### CP-P3: Carrier PCB rev 1 schematic
 - Goal: one board that joins every electrical part with keyed plugs.
@@ -397,9 +349,8 @@ body changes are fixed.
   deck grid (-100, +/-40), (40, +/-40); 26 mm cable hole. High-current copper drawn first: 6 mm for 8.2 A (needs
   5.47), 3.5 mm for 5.2 A. MDD3As move onto 10 mm standoffs with a 6-wire cable (their pins point up); XT30 and
   diode pin order fixed against KiCad. Fab pack in `pcb/fab/` (Gerber zip, JLCPCB BOM and placement, DRC
-  report), `carrier.step` for CP-P5, `LAYOUT.md`. JLCPCB quote 12 Nov: 5 boards [removed] with UPS ([removed] a
-  board), 50 boards [removed] ([removed]). Prototype [removed] of [removed]; FYP Pro rev 1 margin [removed] at 10,
-  20 % at 50 (rev 2 39 %, unchanged). 12 tests in `test_rover_layout.py`. Open: measure the LM2596 legs, DevKit
+  report), `carrier.step` for CP-P5, `LAYOUT.md`. JLCPCB price 12 Nov: about RM 31.82 a board for 5 boards with
+  shipping, about RM 10.43 a board for 50 (estimates). 12 tests in `test_rover_layout.py`. Open: measure the LM2596 legs, DevKit
   rows and pin order before ordering (LAYOUT.md list).
 - Model used: opus-5.5 (Claude Code)
 
@@ -420,7 +371,7 @@ body changes are fixed.
   engagement); base 2,382 g, sizing re-run (CAD and sizing agree). Line and forklift packs rebuilt (pass; forklift
   static margin 2.12, was 1.95). Leg pack: margin narrowed (recommended STS3215 + acrylic still passes, 2.01x).
   HARDWARE.md, quote pack (plate DXF, QUOTE_REQUEST part 5), manual pictures (new steps 6-8 and laser), chapter 2
-  steps and costs updated; Starter still meets the [removed] rule (10 mm standoffs drop out in rev 2). 5 tests in
+  steps and costs updated (10 mm standoffs drop out in rev 2). 5 tests in
   `test_rover_body_p5.py`. Open: measure the GY-521 and VL53L0X boards' hole spacing before ordering steel.
 - Model used: opus-5.5 (Claude Code)
 
@@ -538,7 +489,7 @@ body changes are fixed.
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
 | CP-P1 | Tier spec and costing | sonnet-4-6 medium | 50k |
-| [removed: business detail]
+| CP-P2 | Market check v2 (kept outside this repository) | sonnet-4-6 medium | 35k |
 | CP-P3 | Carrier PCB rev 1 schematic | opus-4-7 high | 80k |
 | CP-P4 | Carrier PCB layout and fab pack | sonnet-4-6 high | 80k |
 | CP-P5 | Body CAD update for carrier and sensors | sonnet-4-6 high | 70k |
@@ -572,7 +523,7 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
   F1 note: all motors, lift and servo stalled together (about 10.4 A) can blow F1, by design. `layout.py`: J19 at
   (17, 22.5), F3 at (29, 23) beside the IMU plug; Freerouting + KiCad DRC 0 errors, 0 unconnected (25 silkscreen
   warnings, unchanged); fab pack, BOM/CPL, renders, STEP regenerated. Carrier parts RM 18.65 -> 19.95; kit carrier
-  [removed] (1 / 10 / 50); prototype total [removed] of [removed]. Wiring manual plug map lists
+  RM 71.77 / 56.96 / 45.39 (1 / 10 / 50, estimates). Wiring manual plug map lists
   J14 and J19 as forklift-pack plugs; landing page carrier model and print re-exported. 281 tests pass.
 - Model used: opus-5.5 (Claude Code)
 
@@ -638,14 +589,13 @@ body. The servo (PCA9685 on J14, 6 V module in the pack) sets the angle; the rea
 
 ### CP-S5: Forklift pack documents and page
 - Goal: bring the forklift pack's documents, costs and the landing page up to the steered design.
-- Acceptance criteria: `FORKLIFT.md`, manual chapter, kit BOM and price against the [removed] rule, servo and longer
+- Acceptance criteria: `FORKLIFT.md`, manual chapter, kit BOM and cost, servo and longer
   rear motor cables in the wiring manual, landing page 3D forklift setup with the bogie; tests.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 70k (approximate)
 - Status: done (2026-11-13). Kit BOM: 7 steering lines (PCA9685 RM 18.90 and LM2596 RM 3.00 Supplier-published,
-  Cytron 13 Nov; servo, bearing, steel, hardware, cables Assumption); forklift pack [removed]
-  [removed: business detail]
-  TIERS.md). Servo sums now use Cytron's published 10.2 kg.cm (servo alone 2.8x its steady limit, helped 0.19x).
+  Cytron 13 Nov; servo, bearing, steel, hardware, cables Assumption); forklift pack parts RM 311.90 / 235.00 / 190.10
+  at 1 / 10 / 50 (estimates; D-024 amendment). Servo sums now use Cytron's published 10.2 kg.cm (servo alone 2.8x its steady limit, helped 0.19x).
   Wiring manual: forklift pack cables `MOT-RL-FK`, `MOT-RR-FK` (500 mm with a 100 mm swing loop), `SRV-PWR`,
   `SRV-6V`, `I2C-SRV`; the arm's cable hole grew 12 -> 16 mm so a JST-XH 4P passes (CAD re-run, all pass, 892 g).
   The full chapter 5 stays with the pack's build CP (as planned in CP-11); `FORKLIFT.md` outline gains steering
@@ -822,23 +772,18 @@ not change.
   BatteryTest experiment text for two packs (CP-B5); nothing run on a board (CP-9).
 - Model used: opus-5.5 (Claude Code)
 
-### CP-B5: Parts, prices and manuals for two packs
-- Goal: bring the BOMs, order list, prices and manuals up to two packs.
-- Acceptance criteria: `bom.csv`, `kit_bom.csv`, `ORDER.md` (second BMS, holder, INA219, switch, fuse, 2 more cells
-  for the prototype), `docs/BUDGET.csv`; tier costs and each price checked against the [removed] rule (owner sets any new
-  price); `WIRING.md` power path and new cables; manual chapters 1-2 and 5; FYP guide battery experiment; landing
+### CP-B5: Parts, costs and manuals for two packs
+- Goal: bring the BOMs, costs and manuals up to two packs.
+- Acceptance criteria: parts lists (second BMS, holder, INA219, switch, fuse, 2 more cells for the prototype);
+  tier costs; `WIRING.md` power path and new cables; manual chapters 1-2 and 5; FYP guide battery experiment; landing
   page; tests.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 80k (approximate)
-- Status: done (2026-11-14). Owner (grill): **Starter [removed]** (was 699: [removed] at 50 kits rev 2, now [removed]) and the
-  **prototype cap [removed]** (was [removed]; D-025 amendment). `bom.csv` (one robot): 2 protection boards, 2 holders,
-  2 rocker switches, 4 cells, INA219 breakout (Cytron [removed], Supplier-published 14 Nov; header order still an
-  Assumption), crimps for 2 switches; prototype [removed] ([removed] headroom for the steel); `ORDER.md` and
-  `docs/BUDGET.csv` regenerated. `kit_bom.csv`: BMS, holder and switch x 2, INA219 [removed] (rev 2:
-  the chip on the board, [removed] Assumption), cable set + [removed] for `CTRL`. `TIERS.md`: every tier with electronics
-  [removed: business detail]
-  [removed: business detail]
-  4 cells. `WIRING.md` power path drawn as two packs (and why), the build page's power diagram as two chains.
+- Status: done (2026-11-14). Parts list (one robot): 2 protection boards, 2 holders,
+  2 rocker switches, 4 cells, INA219 breakout (Cytron RM 29.00, Supplier-published 14 Nov; header order still an
+  Assumption), crimps for 2 switches; prototype about RM 1,318.94 (estimate). Kit parts: BMS, holder and switch x 2, INA219 RM 29.00 / 27.50 / 27.50 (rev 2:
+  the chip on the board, RM 5 Assumption), cable set + RM 2 for `CTRL`. Every tier with electronics costs
+  about RM 45 more in parts at 1 kit. "You bring" is now 4 cells. `WIRING.md` power path drawn as two packs (and why), the build page's power diagram as two chains.
   Manual: chapter 2 (two packs and why, INA219, step 4 with 2 holders / boards / switches and the moved IMU, cable
   table, power-up checks 1-7 per pack, `status` with both packs), chapter 1 (two switches), chapter 5 (motor switch
   for the servo module, both switches). FYP experiment 6: two packs, predicted motor pack 7.1 h vs control pack
@@ -1096,8 +1041,7 @@ Starter / FYP Pro body (not combined with the line follower or the forklift). **
 (about 32 mm clearance). **Motors:** if the sums show the 170 rpm JGA25-370 too weak, the pack swaps to a lower-rpm
 gearbox variant (same body, mount, encoder; firmware motor-type setting). **Protection:** a dry-weather deck cover,
 no IP rating, "dry ground only". **Firmware:** saved chassis setting (wheel size, motor type), IMU tilt warning and
-stop, and wheel-slip warnings. **Price:** costed first, Claude proposes a price that meets the [removed] rule, the owner
-approves before it is used anywhere. **Teaching:** manual chapter 7, FYP experiments 9 and 10, BUILD_LOG rows, the
+stop, and wheel-slip warnings. **Cost:** costed first. **Teaching:** manual chapter 7, FYP experiments 9 and 10, BUILD_LOG rows, the
 product page and 3D viewer. Claude's defaults (CP-O1 sums confirm or change them): axle swing about +/-15 deg on
 stops; tilt warning 20 deg, stop 30 deg; cover of 1 mm steel on the existing deck columns with slots for the
 switches, USB and laser beams.
@@ -1170,23 +1114,20 @@ switches, USB and laser beams.
   examples were not rebuilt (no example changed).
 - Model used: opus-5-5 (Claude Code)
 
-### CP-O4: Parts, costing and price proposal
-- Goal: the pack's parts list and a price the owner approves.
+### CP-O4: Parts and costing
+- Goal: the pack's parts list and its cost.
 - Acceptance criteria:
-  - `bom.csv`, `kit_bom.csv`, order list rows (links, Supplier-published prices with dates).
-  - Cost at 1, 10 and 50 kits; a proposed price meeting the [removed] rule, put to the owner before it is used.
+  - Parts list rows (links, Supplier-published prices with dates).
+  - Cost at 1, 10 and 50 kits.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 50k (approximate)
-- Status: done (2026-11-15). Owner approved **[removed]** (15 Nov). `kit_bom.csv` tier `offroad` (6 rows): steel (plate,
-  cradle, hangers, cover; Assumption until the steel quote), 4 x JGA25-370 77 rpm 1:78 (same seller and price as
+- Status: done (2026-11-15). Kit parts, off-road tier (6 rows): steel (plate,
+  cradle, hangers, cover; Assumption until the steel price is known), 4 x JGA25-370 77 rpm 1:78 (same seller and price as
   the 170 rpm, Assumption: Shopee needs a login), 4 x 100 mm tyres (Assumption: no local listing with size, hub
   and price; must take the kit's 4 mm hex coupler, Cytron RM 4.50-5.50, 15 Nov), pivot hardware, 6 x 70 mm
-  standoffs, packaging. Parts per pack [removed] (1 / 10 / 50 / rev 2). Floor for the
-  [removed] rule [removed]. **[removed]** (proposed, owner approved): [removed] (rule), [removed] at 50 kits with today's board (the pack's parts hardly
-  change with rev 2), 17 % in a 10-kit batch; [removed] would make 34 % / 26 % / 9 %. `kit_cost.py` tier "Off-road
-  pack", TIERS.md regenerated; `test_offroad_pack_parts_and_price`. The pack's parts are **not** in
-  the prototype order (`bom.csv`): it is at [removed] of the [removed] cap; they become their own order after
-  CP-9. 332 Python tests pass.
+  standoffs, packaging. Parts per pack RM 407.56 / 321.56 / 246.00 / 209.80 (1 / 10 / 50 / rev 2,
+  estimates). The pack's parts are **not** in the prototype parts list; they are bought separately after CP-9.
+  332 Python tests pass.
 - Model used: opus-5-5 (Claude Code)
 
 ### CP-O5: Manual chapter 7 "Off-road pack"
@@ -1230,17 +1171,17 @@ switches, USB and laser beams.
 ### CP-O7: Product page and 3D viewer
 - Goal: customers see the off-road pack.
 - Acceptance criteria:
-  - [removed: business detail]
+  - Off-road preset and layer in the 3D viewer; a pack card; "Packs that bolt on" line.
   - Site tests pass; checked in the browser.
 - Recommended model: sonnet-5-5 high
 - Token estimate: about 80k (approximate)
-- [removed: business detail]
+- Status: done (2026-11-15). Page: a pack card "Off-road pack" (kerbs about 25 mm straight on, D-026),
   "Packs that bolt on" line, FYP guide list items 9 and 10; configurator: preset "Pro + Off-road", pack toggle
-  "Off-road" (takes the line follower and the forklift off, and they take it off), price [removed] with FYP Pro,
+  "Off-road" (takes the line follower and the forklift off, and they take it off),
   its own note; preset tabs 4 across (2 x 2 on phones). Viewer: a simplified off-road model `offroad.js`
   (`model_export.py --offroad`, 58 parts, 1.61 MB, no cables or detail, M3 hardware out) loaded only when picked
   and shown in place of the robot. Checked in the browser: loads with no console errors, framed on first load and
-  after switching, price and toggles right, phone width fine. Tests: off-road price in the configurator,
+  after switching, toggles right, phone width fine. Tests: off-road pack in the configurator,
   `test_offroad_pack_on_the_page` (card, preset, lazy load, parts, materials, size, no internal names, experiments);
   internal plan ids kept out of the page; 337 Python pass. Site README. **Plan O (CP-O1..O7) complete.**
 - Model used: opus-5-5 (Claude Code)
@@ -1352,8 +1293,8 @@ all wheels stalled while driven; with the lasers, the front distance unchanged w
 
 ## Off-road stage 2 (2026-11-15): rover 2A and wall crawler 2B (D-027)
 
-Owner (grill, 2026-11-15): [removed] development budget (2A about [removed] 2B about [removed] [removed] reserve);
-**raised after CP-R3 to [removed]: 2A [removed] for two rovers** (D-027); **2A [removed] after CP-R7** (knee actuators, D-029); **no budget limit after CP-R11** (owner: make the concept work first, cut the cost later).
+Owner (grill, 2026-11-15): the cost is reported with each CP and does not gate it (D-027, D-029: make the concept
+work first, cut the cost later).
 **Rover 2A** first: six wheels on a rocker-bogie with soft dampers, the 4 corner wheels steered, a 150 mm kerb
 straight on, 0.5 m/s, steel body and aluminium linkage, a 12 V drive board under the ESP32-S3 brain, the FYP Pro
 sensors plus linkage angles, an active belly lift and an inchworm gait to get unstuck (a jump leg studied later).
@@ -1364,7 +1305,7 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
 - Goal: know the size, mass, motors and battery that meet the 150 mm kerb and 0.5 m/s.
 - Acceptance criteria:
   - `sim/rover2_check.py`: mass budget, wheel size (130-150 mm), rocker-bogie link lengths for a 150 mm step, torque per wheel (kerb, 20 deg slope, steering), motor and gearbox choice (12 V class), 3S battery run time, tipping angles.
-  - Every input labelled; the [removed] split sketched (parts per robot against tooling).
+  - Every input labelled; a first cost split sketched (parts per robot against tooling).
   - Python tests: output current, inputs labelled, the kerb and speed targets met or the gap stated.
 - Recommended model: opus-5-5 high
 - Token estimate: about 100k (approximate)
@@ -1376,7 +1317,7 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   of which the 2 mm steel body is 2.6 kg (1.5 mm would save 0.65 kg: for the owner). Worst wheel torque 0.56 N.m
   (the middle wheel at the kerb): need 11.4 kg.cm stall. **JGA37-520 1:56** (Assumption table) is strong enough
   (x1.47) but on 3S reaches **0.47 m/s, not 0.5** (stated gap). Servo x6; about 8.7 h run time on a 3S2P pack;
-  tipping 51.9 deg at the lowest; budget plan [removed] of [removed]. 9 tests. CP-R3 replaces the Assumption masses,
+  tipping 51.9 deg at the lowest; first cost sketch about RM 5,250 (estimate). 9 tests. CP-R3 replaces the Assumption masses,
   motor table and prices.
 - Model used: opus-5-5
 
@@ -1401,10 +1342,10 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
 - Model used: opus-5-5
 
 ### CP-R3: Parts research and costed BOM (2A)
-- Goal: a priced, sourced parts list inside [removed]; nothing bought.
+- Goal: a priced, sourced parts list; nothing bought.
 - Acceptance criteria:
   - Motors with encoders, wheels, bearings, 4 steering servos, dampers, angle sensors, the lift actuator, 3S pack and charger, drive-board parts: each with a source, price and evidence label (MIT/Apache/BSD/CC-BY for design files).
-  - Prototype total and per-robot parts cost; the [removed] rule price estimate for the owner.
+  - Per-robot parts cost.
   - Tests: every line has a label and a source.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 80k (approximate)
@@ -1415,9 +1356,7 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   each; 2 generic JGB37-520 (RM 84, Fruugo MY) for a bench comparison as the cheaper production option. Its 5.5 A
   stall exceeds the MDD3A's 5 A peak (RM 39.06, Cytron): **the drive board must limit current (CP-R4)**. Wheels
   2.2 inch 130 mm crawler sets, MG996R (Waveshare USD 4.99), RC oil dampers, AS5600 angle sensors (RM 69 / 10),
-  3S2P of Cytron cells. **One rover's parts [removed]** (motors 50 %); two rovers did not fit in [removed] (RM
-  [removed]), so the **owner raised 2A to [removed] for two rovers** (bench motors, rigs, shipping, [removed] of spares).
-  [removed] rule floor [removed] per rover at prototype prices (about [removed] with generic motors). Fed back
+  3S2P of Cytron cells. **One rover's parts about RM 3,725** (motors 50 %, estimate). Fed back
   into CP-R1 / R2 (motor table, mass 7.88 kg). 4 tests; 369 Python tests pass.
 - Model used: opus-5-5
 
@@ -1506,7 +1445,7 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   steering) with no clash; body +28.8 / -34.3 mm (pitching 7 deg); the 150 mm ridge case cleared from x -151 mm
   forward; actuator 78 N of 200 N (corrected 2026-11-18 to 80.4 N: the sweep missed the +23.6 deg end; D-029); damper 71-100 mm inside its stroke; 16 flats pass; mass 9.02 kg (fed back:
   motor x1.85, tipping 56 deg); pictures in `cad/rover/out/rover2_img/` (7 build steps, knee poses, pivot stack).
-  The two L16s (about [removed]) push the two-rover plan to [removed] over the [removed] budget: **owner raised 2A to [removed]** (D-029).
+  The two L16s cost about RM 574 a rover (estimate, D-029).
   Electronics for the knees (second MDD3A channel, an ADC for the pots) wait for the owner.
 - Model used: opus-5-5 (about 230k, over the estimate: the knee concept and three CAD re-runs)
 
@@ -1577,20 +1516,17 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
   passes. Not checked on hardware (the crawl speed assumes the wheels and the knees agree; the bench sets it).
 - Model used: opus-5-5
 
-### CP-R11: 2A quote pack and order list
-- Goal: files for the steel and aluminium shops and the parts order; nothing bought.
+### CP-R11: 2A shop drawings and parts list
+- Goal: files for the steel and aluminium shops and the parts list; nothing bought.
 - Acceptance criteria:
-  - Quote request in English and Malay, flats, the order list with links; inside [removed].
+  - Flats and the parts list with links.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 60k (approximate)
-- Status: done (2026-11-17), files only; nothing sent or bought. `product/rover/rover2_quote.py` writes
-  [`QUOTE2_REQUEST.md`](QUOTE2_REQUEST.md) (16 part types from the CAD: 3 in 1.5 mm steel, 13 in 4 / 10 mm
-  aluminium, bends counted from the DXFs, 2 and 10 sets, English and Malay, no internal names; asks the shops to
-  confirm 4 mm 5052 at r 4 mm and the 16 mm bearing holes) and [`ORDER2.md`](ORDER2.md) (every BOM line for two
-  rovers by supplier, with links). Price checks: the **Actuonix L16 is GBP 73.85 at RobotShop UK, about RM 406**
-  (Digi-Key [removed] ex VAT), not the [removed] assumed; no Malaysian F688ZZ price found ([removed] each kept as an
-  Assumption). Two-rover plan [removed] over the [removed] budget: **owner: no budget limit while the concept is made
-  to work** (cost reported, not gated; spares [removed]). 4 tests.
+- Status: done (2026-11-17), files only; nothing sent or bought. 16 part types from the CAD (3 in 1.5 mm steel,
+  13 in 4 / 10 mm aluminium, bends counted from the DXFs); the shops must confirm 4 mm 5052 at r 4 mm and the
+  16 mm bearing holes. The shop request and the parts order are kept outside this repository. Price checks: the **Actuonix L16 is GBP 73.85 at RobotShop UK, about RM 406**
+  (Digi-Key EUR 84.99 ex VAT), not the RM 287 assumed; no Malaysian F688ZZ price found (RM 3 each kept as an
+  Assumption). Owner: the cost is reported, not gated, while the concept is made to work. 4 tests.
 - Model used: opus-5-5
 
 ### CP-R12: 2A bench build and test (owner)
@@ -1692,13 +1628,13 @@ tracks and floor-to-wall are studied, then the owner decides. One CP per run; no
 ### CP-W4: Crawler decision gate (owner)
 - Goal: the owner picks the crawler's design so its build plan can be written.
 - Acceptance criteria:
-  - The owner's choices from CP-W1..W3 recorded; a 2B build plan (CPs) drafted inside [removed].
+  - The owner's choices from CP-W1..W3 recorded; a 2B build plan (CPs) drafted.
 - Recommended model: opus-5-5 medium
 - Token estimate: about 40k (approximate)
 - Status: done (2026-11-18). Owner (D-032): **magnet plate first** (the swappable bay kept for a fan later),
   **four 60 mm wheels**, **placed on the wall by a person** (D-027) with an optional later study of a magnetic-wheel,
   two-segment crawler for self-transition. The crawler 2B build plan below (CP-B1..B7); parts about RM 750 per
-  crawler (Assumption, reported not gated, as 2A), inside the [removed].
+  crawler (Assumption, reported not gated, as 2A).
 - Model used: opus-5-5
 
 | CP | Task | Recommended model | Token estimate (approximate) |
@@ -1760,12 +1696,10 @@ A light inspection crawler for steel walls:
 - Recommended model: sonnet-5-5 medium
 - Token estimate: about 50k (approximate)
 - Status: done (2026-11-18). `product/rover/crawler_bom.csv` (10 lines, each with a source, date and label) and
-  `crawler_bom.py` writing `crawler_bom.json`, [`CRAWLER_ORDER.md`](CRAWLER_ORDER.md) (two crawlers, with links) and
-  [`CRAWLER_QUOTE.md`](CRAWLER_QUOTE.md) (the plate and the keeper from the CP-B1 flats, English and Malay, "wall-climbing
-  educational robot", no internal names). Prices seen: N20 encoder motor about USD 7.50 (E-S Motor, RobotShop), Pololu
+  `crawler_bom.py` writing `crawler_bom.json` (the order list and the shop request are kept outside this
+  repository). Prices seen: N20 encoder motor about USD 7.50 (E-S Motor, RobotShop), Pololu
   60 x 8 mm wheel pair USD 6.75, MDD3A and cells (Cytron); N52 30 x 10 x 15 mm not priced online (N33SH EUR 3.90:
-  [removed] each assumed). **One crawler about [removed] two [removed]** (reported, not gated; under the [removed] the plan
-  set). 3 tests.
+  RM 25 each assumed). **One crawler about RM 789** (estimate, reported, not gated). 3 tests.
 - Model used: opus-5-5
 
 ### CP-B3: Brain firmware: crawler chassis and wall safety
@@ -2937,9 +2871,9 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
     push; the owner's full rule named the pivot, clamp and body. Gaps with a side push are not checked. Owner accepted (2026-12-01).
   - Regenerated: fits, datums, hardware, parts list, order, quote pack, harness rating (1.25 A), manual, bench sheets,
     status, pictures. Manual corrected beyond the numbers: 4 head screws (it said 2), 3 mm heads and 6 mm knuckles (it said 4).
-    Quote text: bearing seats are drawn small and bored (it still asked for 16 mm holes), posts must be 6061-T6.
-  - Order [removed] (was [removed]): bearings priced per type and turned parts added (no ringgit price for the 61905 and no
-    quote for the turned parts: Assumptions; 6201 and 608 prices from search listings, pages not opened).
+    Shop text: bearing seats are drawn small and bored (it still asked for 16 mm holes), posts must be 6061-T6.
+  - Parts list: bearings priced per type and turned parts added (no ringgit price for the 61905 and no
+    price for the turned parts: Assumptions; 6201 and 608 prices from search listings, pages not opened).
   - Not done: mesh convergence (bogie) not rerun on the new hub; bonded parts, coarse body mesh, as before.
 
 ### CP-P3: Inline plugs and bracket in the harness
@@ -3002,8 +2936,8 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - Generated `product/rover/e6_cables.csv` and `product/rover/E6_WIRING.md` (cut lengths, pin maps, tags, order of
     wiring, solder and continuity notes).
   - A wiring chapter in `manual_e6/` in customer wording (Explorer 6, no internal ids), licence rules kept.
-  - Order / BOM lines: silicone wire by size and colour, braided sleeve, heat-shrink, Micro-Fit plugs, contacts, clips, JST-XH
-    leads; prices labelled (no budget gate); the [removed] Assumption line replaced.
+  - BOM lines: silicone wire by size and colour, braided sleeve, heat-shrink, Micro-Fit plugs, contacts, clips, JST-XH
+    leads; prices labelled; the RM 110 Assumption line replaced.
   - Tests: the cable list matches the CAD lengths and the pin lists; the manual names only real files and commands.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 150k (approximate)
@@ -3014,7 +2948,7 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
   - **Harness 526 g (Calculated on assumed wire masses), not the 200 g allowance: robot 11.69 kg (was 11.37).** Still inside every rule
     (Calculated): bearings 1.58 worst (rule 1.5), kingpin 1.64, bogie bolt neck 172.8 / 175 MPa, clamp 1.47 (rule 1), knee pins 224 / 250,
     motor x1.43, slope 5.52 of 10 kg.cm, 6.2 h, tipping 57 deg. FEA rerun at 11.69 kg: see CP-H8.
-  - Order [removed] (was [removed]). 549 tests pass.
+  - 549 tests pass.
 
 ### CP-H5: Staged bench plan
 - Goal: each part is proven on the bench before it goes in the robot.
@@ -3054,7 +2988,7 @@ CP-P1..P3 also name the older carrier-robot CPs above: use the titles.
 - Status: done (2026-12-02)
 - Model used: opus-5-5 low
 - Result: `bench_kit.py` -> `E6_BENCH_KIT.md`, four rigs as DXF and dimensioned pictures in `bench_rigs/` (150 mm kerb block, 1.2 m ramp at 20 deg,
-  200 mm torque arm, wheel-load blocks), a bench-kit section in `ORDER2.md`; its [removed] replaces the [removed] tools line. All prices are
+  200 mm torque arm, wheel-load blocks), a bench-kit cost of about RM 735.9 (estimate). All prices are
   Assumptions (none opened). Every tool a step names is bought, made or already there (test).
 
 ### CP-H7: Results file and feedback
@@ -3248,7 +3182,7 @@ to avoid. One CP per run.
   e-stop (a hold-in on K1's switched side would be held live by the drive board's capacitors and could re-close
   without RESET); 8 rating checks pass (Assumption part values, coils 0.18 A Calculated). Sense: the drive board's
   INA219 (pack under 5 V), no new pin, GPIO 47 free. The wheels coast after an e-stop (category 0, accepted);
-  STOP brakes (category 2). Parts list +[removed] (Assumption prices), ORDER2 [removed]. Bench S8.8-S8.12. I/O list:
+  STOP brakes (category 2). Parts list +RM 35 (Assumption prices). Bench S8.8-S8.12. I/O list:
   e-stop in the wiring design; CAD to CP-V3a; the software reset to CP-V8 (high). Brain reaction to kWheelStall /
   kKneeFault: software STOP (CP-V8). Open wiper: a 1 M pull-down on each wiper when the board is routed (Design).
   Found on the way: the drive board has no hardware watchdog (a hung RP2040 keeps the wheels at their last duty) and
@@ -3274,7 +3208,7 @@ to avoid. One CP per run.
   `estop_reach_clear`: a 60 x 80 mm space above the head is clear of every part at rest and over the 81 arm and
   corner poses. Datums J32-J34 and steps 2, 4, 5; access_ok. Cables ESTOP (120 mm), RESET (110), RELAY-GND (330;
   a twin ferrule with BEC-IN's GND on J28: every drive board GND pin is in use), BAT through K1. CAD 11,724 ->
-  [removed] g (+106 g); harness 537 g; parts [removed], ORDER2 [removed]. FEA: knuckle 0.999 of 1 mm (was 0.988),
+  11,831 g (+106 g); harness 537 g; parts RM 6,518.6. FEA: knuckle 0.999 of 1 mm (was 0.988),
   bogie 70.8 / 96.5 MPa; pivot sums: bogie bolt 11 mm neck 174.9 of 175 MPa, pivot bearings 1.56 (rule 1.5). **No
   room left for more mass** on those three. I/O list: e-stop 1 / 1 / 0 (firmware in CP-V8). 581 passed, 2 skipped.
 
@@ -3295,7 +3229,7 @@ to avoid. One CP per run.
   magnetic and the bogie angle sensor's magnet is glued on the bolt's end. Its CAD density is titanium's: robot
   11,831 -> 11,773 g. 61905 C0 4.6 kN (bought only from a maker whose sheet says so): arm pivot bearings 1.68 (rear
   and front). Also seen: bogie 6201 1.61 and kingpin 608 1.63 meet the 1.5 rule but sit inside the 10 % band (not in
-  D-043's list: owner to decide). Knuckle unchanged at 0.999 mm (CP-V3c). Parts [removed], ORDER2 [removed].
+  D-043's list: owner to decide). Knuckle unchanged at 0.999 mm (CP-V3c). Parts RM 6,633.6.
   581 + 1 tests pass.
 
 ### CP-V3c: Knuckle gusset (D-043)
@@ -3319,7 +3253,7 @@ to avoid. One CP per run.
   bolts. FEA 0.616 mm (stress 37.3 / 96.5). Bearings: kingpin 608 pair spacer 3 -> 4 mm (head shim nominal 0, ISO
   7379 8 x 20 kept): 1.76; bogie 6201 pair 1 mm apart (inner-ring spacer; the outer bearing 1 mm proud of its ring,
   bolt end and cap +1): 1.74; arm pivots 1.66; bolt neck 176.4 / 415 MPa. Robot 11,773 -> 11,933 g. All CAD checks,
-  access and datums pass; parts [removed], ORDER2 [removed]. 583 tests pass.
+  access and datums pass; parts RM 6,840.4. 583 tests pass.
 
 ### CP-V4: First-time calibration and tuning flowcharts
 - Goal: each sensor and actuator has a commissioning flowchart run before it is trusted in the system.
