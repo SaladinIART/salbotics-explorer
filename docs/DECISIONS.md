@@ -43,16 +43,15 @@ Numbers are shared with another repository: entries keep their original D-number
      the carrier: 43.5 x 21.5 mm needed, about 16 x 17 mm free). Carrier rev 1 gets a fused battery output for it:
      F3 (1.1 A hold PTC, the same part as F2) and J19 (2-pin screw terminal).
   6. **Product:** steering is part of the forklift pack (servo, PCA9685, 6 V module, bogie steel, bearing, longer
-     rear motor cables). The [removed] test price is re-checked against the [removed] rule.
+     rear motor cables).
   7. **Timing:** all of it now, before the first build (CP-9).
 - **Impact:** checkpoints CP-S1..CP-S5 in `product/rover/PLAN.md`. The robot gets about 220 mm longer with the
   forklift (wheelbase about 300 mm, Calculated in CP-S2). The leftover rear motor channels are not freed.
 - **Reopen if:** CP-S2 shows the bogie cannot swing +/-90 deg clear of the body and mast, or CP-S3 shows the robot
-  tips with the raised rated load in a turn, or the forklift's length is rejected in the interviews.
+  tips with the raised rated load in a turn, or the forklift turns out too long to use.
 - **Amendment (2026-11-13, CP-S5, owner):** with the steering parts (servo, PCA9685, 6 V module, bearing, arm and
-  bogie steel, hardware, cables) the forklift pack costs [removed] at 50 kits; [removed] would make 3 %, under the 30 %
-  [removed: business detail]
-  chapter is written in the pack's build CP; the steering lessons are in `FORKLIFT.md`'s outline.
+  bogie steel, hardware, cables) the forklift pack's parts cost about RM 190.10 a kit at 50 kits (estimate). The
+  full forklift chapter is written in the pack's build CP; the steering lessons are in `FORKLIFT.md`'s outline.
 
 ## D-025 (2026-11-14): Separate control and motor batteries on every robot (owner, grill)
 - **Context:** one 2S 18650 pack feeds the motors and, through the 5.2 V regulator, the ESP32. A stall pulls the
@@ -81,9 +80,9 @@ Numbers are shared with another repository: entries keep their original D-number
   pack adds 132 g (Assumption parts), so the line follower's point turn needs 4.65 kg·cm (was 4.42; motor about 8.3,
   1.8x).
 - **Impact:** carrier PCB rev 1 (second input, split rails, INA219; not ordered yet), bottom-plate layout and a second
-  switch hole, firmware battery handling, BOMs, prices of every tier, wiring manual and manual chapters 1, 2 and 5.
+  switch hole, firmware battery handling, BOMs, costs of every tier, wiring manual and manual chapters 1, 2 and 5.
 - **Reopen if:** the second pack does not fit the bottom plate with the steering arm and switch clearances (CP-B3), or
-  the tier prices fail the [removed] rule and the owner prefers one pack with a hold-up supply instead.
+  the owner prefers one pack with a hold-up supply instead.
 - **Amendment (2026-11-14, CP-B2, owner):** motor current is measured on a **0.01 ohm 2 W shunt on the carrier**
   (R11, standing): a standard INA219 module's 0.1 ohm resistor is rated for about 3.2 A, the motor pack draws up to
   8-10 A on a stall. The owner chose a **standard INA219 module with its 0.1 ohm resistor removed** (one desolder per
@@ -92,11 +91,9 @@ Numbers are shared with another repository: entries keep their original D-number
   possible; the carrier keeps one ground plane and keeps the current paths apart (motor returns in the power block,
   the control pack's input J20 at the front-left by the regulator).
 - **Amendment (2026-11-14, CP-B5, owner):** the second pack (protection board, holder, rocker switch), the INA219
-  module (Cytron [removed], [removed] for 10 or more, 14 Nov) and the longer cable set raise every kit with
-  electronics by about [removed] at 1 kit. Starter at [removed] made [removed] at 50 kits (rev 2), under the [removed] rule: the
-  [removed: business detail]
-  one-robot prototype (2 more cells, the second pack's parts, the INA219) comes to [removed], so the owner raised
-  the **prototype cap from [removed] to [removed]** (amends D-023). Students now bring 4 cells.
+  module (Cytron RM 29.00, RM 27.50 for 10 or more, 14 Nov) and the longer cable set raise every kit with
+  electronics by about RM 45 at 1 kit. The one-robot prototype (2 more cells, the second pack's parts, the INA219)
+  comes to about RM 1,318.94 (estimate). Students now bring 4 cells.
 
 ## D-026 (2026-11-14): Off-road pack with a pivoting front axle (owner, grill)
 - **Context:** the rigid body (14 mm clearance, 65 mm wheels) stops at a door threshold or thick grass, and on uneven
@@ -113,7 +110,7 @@ Numbers are shared with another repository: entries keep their original D-number
   6. **Protection:** a dry-weather deck cover, no IP rating ("dry ground only").
   7. **Firmware:** a saved chassis setting (wheel size, motor type), IMU tilt warning and stop, and wheel-slip
      warnings.
-  8. **Price:** costed first (CP-O4); Claude proposes a price meeting the [removed] rule, the owner approves it.
+  8. **Cost:** costed first (CP-O4).
   9. **Teaching:** manual chapter 7, FYP experiments 9 and 10, the product page and 3D viewer.
 - **Result (CP-O1, `sim/offroad_check.py`, Calculated from labelled Assumptions):**
   - Mass about 3.15 kg (base 2.51 kg), centre of mass about 56 mm up (36 mm today): the body rises 17.5 mm.
@@ -149,17 +146,16 @@ Numbers are shared with another repository: entries keep their original D-number
   1 mm steel cover, 413 g). The sums (`sim/offroad_check.py`, now from the CAD): each motor needs 8.58 kg·cm (the
   77 rpm gearbox, x1.4); steps straight on about 22 mm (27 mm with soft tread); lowest tipping angle 45.5 deg nose
   down, so the 30 deg stop keeps 15.5 deg. A clear 3 mm acrylic cover would weigh about half the steel one.
-- **Price (owner, 2026-11-15, CP-O4):** the off-road pack is **[removed]** (Claude's proposal): parts [removed] for one,
-  [removed] at 50 kits, [removed] at 50 with rev 2 (`kit_bom.csv`, mostly Assumptions until the steel quote and the
-  seller confirm the 1:78 motor and the tyre); [removed] gross margin under the rule, [removed] at 50 kits with today's board,
-  [removed] in a 10-kit batch. Floor for the [removed] rule: [removed].
+- **Cost (2026-11-15, CP-O4):** the off-road pack's parts cost about RM 407.56 for one, RM 246.00 a kit at 50 kits,
+  RM 209.80 at 50 with rev 2 (estimates, mostly Assumptions until the steel price and the seller confirm the 1:78
+  motor and the tyre).
 
 ## D-027 (2026-11-15): Off-road stage 2: a six-wheel rover and a wall crawler sharing one brain (owner, grill)
 - **Context:** the off-road pack (D-026) climbs about 22 mm straight on. The owner wants all terrain: more wheels,
   suspension, every wheel on the ground, getting unstuck (even jumping), and climbing walls.
 - **Decisions (owner, grill on stage 2):**
-  1. **Budget:** [removed] to develop stage 2 (parts, steel, PCBs, tools, rigs): rover 2A about [removed] crawler
-     2B about [removed] [removed] kept back. Selling prices come later from the parts cost ([removed] rule).
+  1. **Scope:** stage 2 covers parts, steel, PCBs, tools and rigs for rover 2A and crawler 2B; the cost is
+     reported with each CP.
   2. **Two robots, one brain:** the ESP32-S3 carrier, phone app, firmware and FYP guide are shared; each robot is
      built for its own job (all terrain wants weight and travel, walls want lightness).
   3. **Rover 2A suspension:** six wheels on a **rocker-bogie** with a differential bar and **soft dampers** on the
@@ -177,10 +173,7 @@ Numbers are shared with another repository: entries keep their original D-number
       (magnet plate for steel walls, or a fan with a skirt for smooth walls); **wheels against tracks** and the
       **floor-to-wall transition** are desk studies first, then the owner decides.
   12. **Order:** rover 2A designed and built first; crawler 2B as desk studies alongside.
-- **Budget raised (owner, 2026-11-15, after CP-R3):** one rover's parts cost [removed] (the sourced list), so two
-  rovers did not fit in [removed]. **Rover 2A: [removed] for two rovers** (two sets of parts, bench motors, rigs,
-  shipping, about [removed] of spares); crawler 2B keeps [removed] and the reserve [removed]: **stage 2 total RM
-  13,000**.
+- **Parts cost (2026-11-15, after CP-R3):** one rover's parts cost about RM 3,725 (the sourced list, estimate).
 - **Plan:** `product/rover/PLAN.md`, "Off-road stage 2" (CP-R1..R14, CP-W1..W4).
 
 ## D-028 (2026-11-17): Rover 2A mechanism layout for the CAD (owner, grill at CP-R6)
@@ -222,13 +215,10 @@ Numbers are shared with another repository: entries keep their original D-number
   the pivots; it pitches about 7 deg while doing so (the body follows the rear arms); the 150 mm ridge case is
   cleared from x -151 mm to the front of the belly; actuator force at most 78 N against 200 N rated. The wheels
   must roll while the knees move (the wheelbase changes by up to 35 mm).
-- **Budget raised (owner, 2026-11-17):** the two L16 actuators (about [removed] a rover, price Assumption) put the
-  two-rover plan at [removed]: **rover 2A [removed]** (was [removed]); stage 2 total [removed].
-- **Budget limit raised (owner, 2026-11-17, after CP-R11):** the L16 seen at about [removed] each put the plan at
-  [removed]: first a [removed] limit, then (same day) **no budget limit while the concept is made to work**: the
-  cost is still reported (BOM, ORDER2.md) but no longer gates a CP. Why (owner): Malaysian tools and materials were
-  the reason for the limits, but a working concept needs quality and precision, and logistics add cost; cutting the
-  cost comes after the concept works. Spares fixed at [removed].
+- **Actuator cost (2026-11-17):** the two L16 actuators are about RM 574 a rover (price Assumption).
+- **Cost rule (owner, 2026-11-17, after CP-R11):** while the concept is made to work, the cost is reported (BOM)
+  but does not gate a CP. Why (owner): a working concept needs quality and precision; cutting the cost comes after
+  the concept works.
 - **Correction (2026-11-18, found by the Codex review of public note N-001; owner go):**
   1. **Actuator force 80.4 N, not 78 N:** the 2 deg force table stepped from -21.8 deg and stopped at +22.2 deg, so
      it missed the +23.6 deg end, where the force is highest. `knee_lift()` now takes the maximum from a 0.1 deg
