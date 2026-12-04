@@ -61,7 +61,7 @@ Snapshot, 2026-11-18; Explorer 6 numbers refreshed 2026-12-02 after the harness 
 
 ## Next, when the parts arrive
 
-1. Order with `ORDER2.md` and `CRAWLER_ORDER.md`; send `QUOTE2_REQUEST.md` and `CRAWLER_QUOTE.md` to the shops.
+1. Order the parts and the shop-cut parts (the order lists and shop requests are kept outside this repository).
 2. Explorer 6 first (CP-R12): stage by stage with `BENCH_2A_STAGES.md` (tools and rigs: `E6_BENCH_KIT.md`), the harness from `E6_WIRING.md`,
    readings into `bench_2a_results.json` (`bench_results.py`), then `BENCH_2A.md`.
 3. Gecko: the magnet rig (CP-B4) before the build (CP-B5).

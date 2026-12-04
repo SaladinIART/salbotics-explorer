@@ -433,8 +433,8 @@ def fab_pack():
 DOC_FILE = HERE / "LAYOUT.md"
 BOM_FILE = FAB / "carrier_rev1_bom_jlc.csv"
 CPL_FILE = FAB / "carrier_rev1_cpl_jlc.csv"
-# JLCPCB online quote, 12 Nov 2026, not signed in (Supplier-published): (boards, board price USD, UPS shipping USD)
-QUOTE = {"date": "2026-11-12", "maker": "JLCPCB online quote (cart.jlcpcb.com/quote, not signed in)",
+# JLCPCB online price calculator, 12 Nov 2026, not signed in (Supplier-published): (boards, board price USD, UPS shipping USD)
+QUOTE = {"date": "2026-11-12", "maker": "JLCPCB online price calculator, not signed in",
          "spec": "2 layers, FR-4 TG135, 1.6 mm, 1 oz copper, HASL, green, 160 x 106 mm, 5-6 day build",
          "rows": [(5, 12.20, 26.60), (50, 75.90, 51.27)], "usd_rm": 4.10,
          "usd_rm_note": "Assumption: USD/MYR was about 4.06 on 1 Nov 2026, rounded up"}
@@ -447,7 +447,7 @@ BOARD_PARTS = [
     ("Shunt 0.01 ohm 2 W, 1 % (D-025)", 1, 1.50), ("Pin socket 1x6 2.54 mm (INA219 module, D-025)", 1, 0.50),
     ("Pin header strip for the LM2596 legs", 1, 0.20),
 ]
-SOLDER_HOURS, LABOUR_RM_H = 0.5, 40.0      # Assumption: hand soldering 40 THT parts; owner's rate (TIERS.md)
+SOLDER_HOURS, LABOUR_RM_H = 0.5, 40.0      # Assumption: hand soldering 40 THT parts at an assumed hourly rate
 
 
 def quote_rows():
@@ -556,11 +556,11 @@ def markdown():
           "| `kicad_pos.csv`, `drc.json`, `freerouting.log` | KiCad placement, DRC report, router log |",
           "| `../carrier.step` | 3D model for the body CAD (CP-P5) |", "",
           "Order settings: " + QUOTE["spec"] + ". Leave everything else at the default.", "",
-          f"## Quote ({QUOTE['date']}, {QUOTE['maker']})", "",
-          "| Boards | Boards (USD) | UPS express (USD) | Total (RM) | Per board (RM) |", "|---:|---:|---:|---:|---:|"]
+          f"## Bare board cost estimate ({QUOTE['date']}, {QUOTE['maker']})", "",
+          "| Boards made | Per board with UPS shipping (RM, estimate) |", "|---:|---:|"]
     for n, b, s, rm, per in quote_rows():
-        L.append(f"| {n} | {b:.2f} | {s:.2f} | {rm:.2f} | {per:.2f} |")
-    L += ["", f"Supplier-published prices; RM at {QUOTE['usd_rm']:.2f} per USD ({QUOTE['usd_rm_note']}). Bare "
+        L.append(f"| {n} | {per:.2f} |")
+    L += ["", f"From supplier-published prices; RM at {QUOTE['usd_rm']:.2f} per USD ({QUOTE['usd_rm_note']}). Bare "
           "boards: assembly by hand (prototype). Slower shipping options cost less.", "",
           "## Parts on one board (Assumption prices)", "", "| Part | Qty | RM each |", "|---|---:|---:|"]
     for name, q, p in BOARD_PARTS:

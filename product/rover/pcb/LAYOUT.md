@@ -49,14 +49,14 @@ Ground returns through the bottom-layer pour; no signal tracks may cross the pow
 
 Order settings: 2 layers, FR-4 TG135, 1.6 mm, 1 oz copper, HASL, green, 160 x 106 mm, 5-6 day build. Leave everything else at the default.
 
-## Quote (2026-11-12, JLCPCB online quote (cart.jlcpcb.com/quote, not signed in))
+## Bare board cost estimate (2026-11-12, JLCPCB online price calculator, not signed in)
 
-| Boards | Boards (USD) | UPS express (USD) | Total (RM) | Per board (RM) |
-|---:|---:|---:|---:|---:|
-| 5 | 12.20 | 26.60 | 159.08 | 31.82 |
-| 50 | 75.90 | 51.27 | 521.40 | 10.43 |
+| Boards made | Per board with UPS shipping (RM, estimate) |
+|---:|---:|
+| 5 | 31.82 |
+| 50 | 10.43 |
 
-Supplier-published prices; RM at 4.10 per USD (Assumption: USD/MYR was about 4.06 on 1 Nov 2026, rounded up). Bare boards: assembly by hand (prototype). Slower shipping options cost less.
+From supplier-published prices; RM at 4.10 per USD (Assumption: USD/MYR was about 4.06 on 1 Nov 2026, rounded up). Bare boards: assembly by hand (prototype). Slower shipping options cost less.
 
 ## Parts on one board (Assumption prices)
 
