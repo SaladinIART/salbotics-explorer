@@ -3332,8 +3332,16 @@ to avoid. One CP per run.
   - Mermaid flowcharts in the repo, so they render on GitHub.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-05)
+- Model used: opus-5-5 low
+- Result: `E6_COMMISSIONING.md`: where every value lives (the brain's `r2cfg` block in flash, sent to the drive board
+  as a Config frame), the order, 7 Mermaid flowcharts, 17 commissioning fault cards. Seven firmware gaps found
+  (G1 to G7): no six-wheel command for counts a turn; no one-wheel speed step logging the drive board's own rpm and
+  volts; servo scale built in; no angle sign setting or written convention; tilt "level" re-taken at every start-up
+  (started on a 20 deg slope, the 30 deg tilt stop would act only at 50 deg, past the 45.5 deg tip angle); no current
+  offset; `status` shows no raw per-wheel counts. Test `base_station/tests/test_e6_commissioning.py` keeps the charts,
+  cards, gaps, console commands and Config fields in step. Not checked: the Mermaid rendering (no renderer here;
+  check on GitHub after the next push).
 
 ### CP-V5: Operation flowcharts, as the firmware does it today
 - Goal: the owner can see exactly what the existing firmware does, step by step.
@@ -3352,6 +3360,8 @@ to avoid. One CP per run.
 - Acceptance criteria:
   - One question at a time with a recommendation; each answer recorded (D-040 notes or a new decision).
   - The list of firmware changes for CP-V8 written.
+  - From CP-V4 (`E6_COMMISSIONING.md` section 9): keep, change or drop gaps G1 to G7, and pick the sign convention
+    for the bar and bogie angles (G4).
 - Recommended model: opus-5-5 medium
 - Token estimate: 60k (approximate)
 - Status: todo
@@ -3383,6 +3393,7 @@ to avoid. One CP per run.
     RP2040 hardware watchdog on the drive board (H5); a wheel whose measured speed is opposite to the command for
     0.5 s is stopped (H8); a failed PCA9685 write is a fault and the brain stops (H15); the brain answers
     kWheelStall and kKneeFault with a software STOP and a message.
+  - From CP-V4: the commissioning gaps G1 to G7 the owner keeps in CP-V6 (`E6_COMMISSIONING.md` section 9).
   - New host tests for each; all tests pass; the I/O list test still passes.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 120k (approximate)
