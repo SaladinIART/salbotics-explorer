@@ -8,6 +8,8 @@
 // What happens then depends on who drives (rover_stuck_response): the robot driving itself (go, turn, square, line
 // following, a sketch's move, the Auto job) tries to free itself 3 times; a person driving gets "stuck" and the
 // wheels stop. PLC view: the detector is a set of watchdog timers, the recovery a small step chain.
+// CP-V8b (D-045 6): on Explorer 6 it reads the six measured wheels with the drive board's applied volts, and the
+// measured body twist, instead of the four virtual side-average wheels.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -31,8 +33,11 @@ inline const char* stuck_sign_text(StuckSign s) {
 
 // What the detector reads every scan.
 struct StuckInputs {
-  const float* volts = nullptr;   // the wheels' commanded voltage (kWheels)
-  const float* rpm = nullptr;     // their measured speed (kWheels, forward positive)
+  const float* volts = nullptr;   // the wheels' commanded voltage (`wheels` of them)
+  const float* rpm = nullptr;     // their measured speed (forward positive)
+  int wheels = kWheels;           // 4 on the kit; 6 on Explorer 6 (CP-V8b)
+  bool twist_given = false;       // Explorer 6: the measured twist below, not the four-wheel sums
+  float v_mps = 0.0f, w_rads = 0.0f;
   bool front_ok = false;          // a front laser sees something within reach...
   float front_m = 0.0f;           // ...this far away
   bool gyro_ok = false;           // the IMU's yaw rate is valid...
@@ -46,7 +51,7 @@ class StuckDetector {
   // Returns the sign the first scan it is seen (then starts afresh), else kNone.
   StuckSign update(const StuckInputs& in) {
     int driven = 0, stalled = 0;
-    for (int w = 0; w < kWheels; ++w) {
+    for (int w = 0; w < in.wheels; ++w) {
       if (fabsf(in.volts[w]) >= kStallVolts) {
         ++driven;
         if (fabsf(in.rpm[w]) < kStallRpm) ++stalled;
@@ -56,9 +61,13 @@ class StuckDetector {
     stall_s_ = (driven >= 2 && stalled == driven) ? stall_s_ + in.dt_s : 0.0f;
     if (stall_s_ >= kStallHoldS) return found(StuckSign::kStalled);
 
-    const float vl = 0.5f * (rpm_to_mps(in.rpm[kFL]) + rpm_to_mps(in.rpm[kRL]));
-    const float vr = 0.5f * (rpm_to_mps(in.rpm[kFR]) + rpm_to_mps(in.rpm[kRR]));
-    const float v = 0.5f * (vl + vr), w_enc = (vr - vl) / in.track_m;
+    float v = in.v_mps, w_enc = in.w_rads;
+    if (!in.twist_given) {
+      const float vl = 0.5f * (rpm_to_mps(in.rpm[kFL]) + rpm_to_mps(in.rpm[kRL]));
+      const float vr = 0.5f * (rpm_to_mps(in.rpm[kFR]) + rpm_to_mps(in.rpm[kRR]));
+      v = 0.5f * (vl + vr);
+      w_enc = (vr - vl) / in.track_m;
+    }
 
     // 2. no progress: forward along the encoders, the front distance unchanged
     if (in.front_ok && v > kStuckForwardMps && fabsf(w_enc) < kStuckTurnRadS) {

@@ -3393,8 +3393,21 @@ to avoid. One CP per run.
     against the code.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 140k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-06)
+- Model used: opus-5-5
+- Result: new `rover_setups.h` (the four-row table, `Selector`, `speed_limit()`, `speed_cap_factor()`, `floor_m()` /
+  `floor_mask()`, `KerbGate`, `Edge`, `config_for()`); `rover2.h` `Steering` (spin / arcs / straight) in
+  `Rover2::step()`; `rover_stuck.h` reads any number of wheels and a given twist; console `setup [name]`, four phone
+  buttons, `set` in the telemetry and the status line. Wired into `SalboticsRobot.cpp` for the six-wheel only.
+  `E6_OPERATION.md` charts 3 and 6 redrawn (Q13, Q15, E2 marked done); `E6_MOTION.md` checked and made precise;
+  manual 2.3a, test table and fault cards. 227 firmware host tests (11 new) and 431 base-station tests pass; brain
+  and drive board build. Choices made for the owner, to confirm: corners straight = within 2 deg (Design); front
+  wheels touching = middle front laser under 80 mm or a front wheel over 1.5 A (Assumption); the kerb gate arms again
+  after backing up, leaving Kerb or 1 s standing still (Design); Kerb with the tilt not yet known is refused; the floor
+  line is carried on below drive height; the speed cap scales both sides by the faster one; the Slope arc runs no
+  faster than the faster side asked; the setup does not move the knees; the current limit is sent per setup (3 A in
+  all). Found, not changed: the drive board's stall trip (500 ms in Flat) and the brain's STOP on it come before the
+  stuck detector's 1 s "stalled", so on Explorer 6 that sign will rarely start a recovery (settle in CP-V11).
 
 ### CP-V8c: Commissioning commands (G1-G7)
 - Goal: every step in `E6_COMMISSIONING.md` can be run with the firmware as drawn.

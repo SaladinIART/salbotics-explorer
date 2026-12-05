@@ -131,11 +131,12 @@ void test_telemetry_json() {
   t.r2_corner[0] = 46.0f;
   t.r2_faults = 0x20;
   TEST_ASSERT_GREATER_THAN_INT(0, telemetry_json(t, false, true, buf, sizeof buf));
-  TEST_ASSERT_NOT_NULL(strstr(buf, "\"r2\":{\"link\":1,\"ang\":[12.5,-3.0,0.0],\"knee\":[500,500],\"cor\":[46,0,0,0],\"df\":32,\"gate\":\"\"}"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"r2\":{\"link\":1,\"ang\":[12.5,-3.0,0.0],\"knee\":[500,500],\"cor\":[46,0,0,0],\"df\":32,\"set\":\"flat\",\"gate\":\"\"}"));
   t.r2_gate = "reset needed";                     // CP-V8a: what holds motion back, shown on every phone
   TEST_ASSERT_GREATER_THAN_INT(0, telemetry_json(t, false, true, buf, sizeof buf));
-  TEST_ASSERT_NOT_NULL(strstr(buf, "\"df\":32,\"gate\":\"reset needed\"},\"wall\""));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"df\":32,\"set\":\"flat\",\"gate\":\"reset needed\"},\"wall\""));
   TEST_ASSERT_TRUE(web_allowed(Cmd::kReset));
+  TEST_ASSERT_TRUE(web_allowed(Cmd::kSetup));                // CP-V8b: the four setup buttons
   t.r2 = false;                                  // the wall crawler: heading, module, guard state
   t.wall = true;
   t.wall_on = true;
@@ -222,6 +223,7 @@ void test_telemetry_json_forklift() {
     for (int k = 0; k < 4; ++k) r.r2_corner[k] = -60.0f;
     r.r2_faults = 255;
     r.r2_gate = "the IMU was not found: check it, then restart";
+    r.r2_setup = "rough";
     const int m = telemetry_json(r, true, true, buf, sizeof buf);
     TEST_ASSERT_GREATER_THAN_INT(0, m);
     TEST_ASSERT_LESS_THAN_INT(860, m);

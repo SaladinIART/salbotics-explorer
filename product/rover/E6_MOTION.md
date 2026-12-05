@@ -1,12 +1,12 @@
-# Explorer 6: motion and the four surface setups (CP-V7)
+# Explorer 6: motion and the four surface setups (CP-V7, built in CP-V8b)
 
 How Explorer 6 is moved on each surface: four setups the operator selects, what each one limits, and the guards that
 slow it down, warn or stop it. Decided by the owner in D-040 (four setups, operator selects, robot guards) and D-046
 (2026-12-06: power-up setup, changes while moving, the kerb gates, starting values).
 
-This is the design the firmware is built to in CP-V8. Today's firmware has no setups (`E6_OPERATION.md` gap E2). Every
-value is a starting value with its label. The simulator settles them in CP-V11, and the bench rechecks them on
-the robot.
+The firmware follows this design since CP-V8b: the table is one data table in
+`firmware/lib/rover_core/src/rover_setups.h`, and `E6_OPERATION.md` charts 3 and 6 trace the code. Every value is a
+starting value with its label. The simulator settles them in CP-V11, and the bench rechecks them on the robot.
 
 ## 1. The four setups
 
@@ -26,7 +26,8 @@ the start-up gate and the stuck recovery. Tipping needs 56.8 deg (Calculated, `s
 **Lasers and the floor.** The three front lasers tilt 3 deg up. They meet the floor at about 1.33 m with the knees at
 drive height and about 0.54 m with the knees fully up (Calculated, CP-V2b, `rover2_checks.json` sensors). The
 obstacle rule ignores any reading past 90 % of the floor distance for the knees' present position, interpolated
-straight between those two points (Assumption), so the floor is never read as an obstacle. The largest stop gap,
+straight between those two points and carried on along the same line below drive height (Assumption), so the floor
+is never read as an obstacle. The largest stop gap,
 120 mm + 0.4 s at 0.50 m/s = 0.32 m, stays inside 90 % of 0.54 m = 0.49 m, so the guard still works with the knees up.
 
 ## 2. One selector input
@@ -42,7 +43,8 @@ flowchart LR
 ```
 
 Every source calls the same request, and the gates do not care who asked. An automatic detector added later is
-just one more source. It gets no special path and no way around the gates.
+just one more source. It gets no special path and no way around the gates. The phone's buttons send the console
+line `setup <name>`, so both arrive the same way; a refusal is printed on the console and shown on every phone.
 
 ## 3. Selecting a setup, and changing it while moving
 
@@ -58,8 +60,8 @@ flowchart TD
   K1 -- no --> AP["Apply; speed ramps down<br/>at the soft-start rate (14.4 V/s)"]
   M -- no --> K2{"New = Kerb?"}
   K2 -- no --> AP2["Apply at once"]
-  K2 -- yes --> KG{"Corners straight and<br/>tilt 13.7 deg or less?"}
-  KG -- no --> R2["Refused: 'straighten the wheels' or<br/>'too steep for a kerb (over 13.7 deg)'"]
+  K2 -- yes --> KG{"Corners within 2 deg of straight,<br/>tilt known and 13.7 deg or less?"}
+  KG -- no --> R2["Refused: 'straighten the wheels first',<br/>'the tilt is not known yet' or<br/>'too steep for a kerb (over 13.7 deg)'"]
   KG -- yes --> AP2
 ```
 
@@ -93,6 +95,11 @@ flowchart TD
 What each guard does: **slows** (the speed cap, the Flat tilt cap, the spin-to-arc swap), **warns** (the tilt warn
 angle, kerb close) or **stops** (the tilt stop, the obstacle stop, plus every D-045 stop).
 
+How the code applies them: the speed cap scales both virtual sides together so the faster one stays at the limit
+(the turn keeps its shape). The tightest arc in Slope goes forward at the turn rate asked for times the tightest
+radius, no faster than the faster side asked for. In Kerb the turn part is dropped and the corners stay at 0. Each
+warning shows once each time it comes on.
+
 ## 5. The kerb approach
 
 ```mermaid
@@ -115,9 +122,11 @@ flowchart TD
   UP --> STAY(["Stays in Kerb until the operator<br/>picks another setup"])
 ```
 
-"Before the front wheels touch" is read from the drive board: the front wheels' current rises against the kerb
-face, or the front laser reads under 80 mm (Design: about the bumper's reach). After that the climb pitches the body on
-purpose, so the 13.7 deg gate stops applying. The 30 deg held stop still applies.
+"Before the front wheels touch" is read from the drive board: a front wheel's current goes over 1.5 A against the
+kerb face (Assumption: half its 3 A limit), or the middle front laser reads under 80 mm (Design: about the bumper's
+reach). After that the climb pitches the body on purpose, so the 13.7 deg gate stops applying. The 30 deg held stop
+still applies. The gate arms again after backing up, leaving Kerb, or standing still for 1 s (Design), so a second
+approach is checked again. While the tilt is not known yet, forward is refused in Kerb.
 
 ## 6. What the simulator must settle (CP-V11)
 
@@ -129,4 +138,4 @@ purpose, so the 13.7 deg gate stops applying. The 30 deg held stop still applies
 | Rough stall time | 800 ms | a wheel pausing on a stone does not trip |
 | Flat tilt warn | 10 deg | a ramp the operator should notice |
 | Floor-distance rule | 90 %, linear in knee position | laser rays on the simulated floor at three knee positions |
-| Kerb touch signal | current rise or laser under 80 mm | which one fires first, and reliably |
+| Kerb touch signal | front wheel over 1.5 A or laser under 80 mm | which one fires first, and reliably |

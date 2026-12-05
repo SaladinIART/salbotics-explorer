@@ -84,6 +84,7 @@ inline bool web_allowed(Cmd c) {
     case Cmd::kLineCal: case Cmd::kResume: case Cmd::kVelocity: case Cmd::kFork: case Cmd::kForkHome:
     case Cmd::kJob:                     // CP-F8: start, pause, resume, stop, take over the Auto job
     case Cmd::kReset:                   // CP-V8a: Reset on the phone after the motor power was off (D-042)
+    case Cmd::kSetup:                   // CP-V8b: the four setup buttons (D-046)
       return true;
     default:
       return false;
@@ -139,6 +140,7 @@ struct Telemetry {
   float r2_corner[4] = {};          // corner steering FL, FR, RL, RR, deg
   uint8_t r2_faults = 0;            // drive board fault bits (drive_link.h)
   const char* r2_gate = "";         // CP-V8a: what holds motion back ("reset needed", ...), "" = nothing
+  const char* r2_setup = "flat";    // CP-V8b: the active surface setup
   // the wall crawler (chassis crawler). JSON "wall": null on the other chassis.
   bool wall = false;
   bool wall_on = false;             // on a wall (gravity in the robot's plane)
@@ -219,7 +221,7 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
                  (unsigned)t.r2_faults);
   if (t.r2 && n >= 0 && n < end - p) {  // CP-V8a: ,"gate":"..."}
     p += n;
-    n = snprintf(p, end - p, ",\"gate\":");
+    n = snprintf(p, end - p, ",\"set\":\"%s\",\"gate\":", t.r2_setup);
     if (n < 0 || n >= end - p) return 0;
     p += n;
     detail::json_str(p, end, t.r2_gate);

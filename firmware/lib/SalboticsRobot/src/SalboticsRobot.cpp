@@ -41,6 +41,7 @@
 #include "rover_motion.h"
 #include "rover_safety.h"
 #include "rover_selftest.h"
+#include "rover_setups.h"
 #include "rover_steer.h"
 #include "rover_stuck.h"
 #include "rover_lift.h"
@@ -154,6 +155,11 @@ safety::ResetLatch g_reset;             // motion only after `reset` (or phone R
 safety::TiltHold g_tilt_hold;           // over 30 deg: held stop, a person's moves at up to 20 %, released under 27
 bool g_test_failed = false;             // the last six-wheel self-test failed (prefs "r2testfail")
 safety::StartWait g_start_shown = safety::StartWait::kNone;
+// CP-V8b (D-046): the surface setup and its guards (rover_setups.h)
+setups::Selector g_setup;               // Flat at power-up, not saved
+setups::KerbGate g_kerb_gate;
+setups::Edge g_flat_warn, g_kerb_close, g_kerb_refused, g_steer_note;
+uint16_t g_sent_stall = 0;              // the wheel_stall_ms the drive board has now
 // CP-B3: crawler 2B on a wall (chassis crawler)
 wall::Reading g_wall;
 wall::SlideGuard g_slide;
@@ -177,6 +183,7 @@ bool g_tof_ok[kTofSensors] = {};
 TofFilter g_tof_f[kTofSensors];
 uint16_t g_tof_mm[kTofSensors] = {kTofFarMm, kTofFarMm, kTofFarMm};
 bool g_laser_show = false, g_obstacle_on = true;
+uint16_t g_obst_mm[kTofSensors] = {kTofFarMm, kTofFarMm, kTofFarMm};   // CP-V8b: the floor rule applied (six-wheel)
 uint32_t g_last_laser_show = 0;
 constexpr uint32_t kMoveHoldMs = 200;  // closed-loop moves refresh the motion hold every scan
 
@@ -343,8 +350,29 @@ link::Config g_r2cfg;                  // the six-wheel settings sent to the dri
 
 void r2_send_config() {
   uint8_t f[link::kMaxPayload + 6];
-  const int n = link::frame(link::Type::kConfig, g_r2cfg, f);
+  // CP-V8b: the saved settings with the active setup's stall time and current limit (Kerb's while crawling)
+  const link::Config c = setups::config_for(g_r2cfg, g_setup.active(), g_inch.active());
+  g_sent_stall = c.wheel_stall_ms;
+  const int n = link::frame(link::Type::kConfig, c, f);
   Serial1.write(f, n);
+}
+
+// CP-V8b: what the setup gates read (E6_MOTION section 3)
+bool r2_moving() {
+  for (int i = 0; i < r2::kWheels6; ++i)
+    if (fabsf(g_r2.last().wheel_rpm_x10[i] / 10.0f) > setups::kMovingRpm) return true;
+  return false;
+}
+const char* r2_request_setup(setups::Source src, setups::Setup want) {
+  setups::Context cx;
+  cx.moving = r2_moving();
+  for (int k = 0; k < r2::kServos; ++k) cx.max_corner_deg = fmaxf(cx.max_corner_deg, fabsf(g_r2.corner_deg(k)));
+  cx.tilt_known = g_tilt.level_known();
+  cx.tilt_deg = g_tilt.angle_deg();
+  const setups::Setup was = g_setup.active();
+  const char* why = g_setup.request(src, want, cx);
+  if (!why && g_setup.active() != was) r2_send_config();   // the new stall time and current limit, now
+  return why;
 }
 
 void r2_setup() {
@@ -396,8 +424,7 @@ void r2_poll(uint32_t now) {
       Serial.println("Six-wheel: knees stopped: a knee pot reads off its ends (wire), or a knee stalled or ran the "
                      "wrong way. `knee hold` clears.");
     if (on & link::kWheelStall)
-      Serial.printf("Six-wheel: a wheel had drive but did not turn for %u ms: the robot stopped.\n",
-                    g_r2cfg.wheel_stall_ms);
+      Serial.printf("Six-wheel: a wheel had drive but did not turn for %u ms: the robot stopped.\n", g_sent_stall);
     if (on & link::kWheelReversed)
       Serial.println("Six-wheel: a wheel turned against its command for 0.5 s (motor or encoder leads swapped, or "
                      "pushed back): the robot stopped.");
@@ -477,7 +504,12 @@ void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
       recover_give_up(StuckSign::kNoProgress);
     }
   } else {
-    o = g_r2.step(left, right, brake, g_knee_pm, g_traction_on, dt_s);
+    o = g_r2.step(left, right, brake, g_knee_pm, g_traction_on, dt_s, setups::row(g_setup.active()).steer);
+    if (g_steer_note.rose(o.steer_limited)) {   // CP-V8b: said once each time it starts
+      const bool kerb = g_setup.active() == setups::Setup::kKerb;
+      Serial.println(kerb ? "Kerb: steering locked straight." : "Slope: no spin on a slope; the tightest arc instead.");
+      note(kerb ? "Kerb: steering locked straight" : "Slope: no spin, tightest arc instead");
+    }
   }
   g_traction_held = o.traction;
   uint8_t f[link::kMaxPayload + 6];
@@ -495,10 +527,10 @@ void r2_print_status() {
     return;
   }
   Serial.printf("six-wheel | bar %.1f, bogies L %.1f R %.1f deg | knees %u / %u permille | corners FL %.0f FR %.0f "
-                "RL %.0f RR %.0f deg | pack %.2f V %.2f A | faults 0x%02X%s%s%s\n", s.angle_cdeg[0] / 100.0f,
+                "RL %.0f RR %.0f deg | pack %.2f V %.2f A | faults 0x%02X | setup %s%s%s%s\n", s.angle_cdeg[0] / 100.0f,
                 s.angle_cdeg[1] / 100.0f, s.angle_cdeg[2] / 100.0f, s.knee_pm[0], s.knee_pm[1], g_r2.corner_deg(0),
                 g_r2.corner_deg(1), g_r2.corner_deg(2), g_r2.corner_deg(3), s.pack_mv / 1000.0f, s.pack_ma / 1000.0f,
-                s.faults, g_reset.needed() ? " | RESET NEEDED" : "", g_tilt_hold.held() ? " | TILT HOLD (20 %)" : "",
+                s.faults, g_setup.row_now().name, g_reset.needed() ? " | RESET NEEDED" : "", g_tilt_hold.held() ? " | TILT HOLD (20 %)" : "",
                 g_test_failed ? " | SELF-TEST FAILED" : "");
 }
 
@@ -593,6 +625,9 @@ void ina_poll(uint32_t now) {
   g_power.motor = g_mbatt.update(ina219::bus_volts(ina219::be16(bus)), now);
 }
 
+bool obst_on() {                        // CP-V8b: the setup decides on the six-wheel (Kerb: off, a warning instead)
+  return g_obstacle_on && any_tof() && (!is_rover2() || g_setup.row_now().obstacle_stop);
+}
 bool motors_ok() { return g_power.motors_allowed() && (!is_crawler() || (g_module_ok && !g_slide.tripped())); }
 
 // CP-F5: anything turning or about to turn the wheels (the lift waits for this to be false). A wheel under
@@ -772,6 +807,7 @@ void tof_poll() {
 }
 
 bool any_tof() { return g_tof_ok[0] || g_tof_ok[1] || g_tof_ok[2]; }
+bool obst_on();                         // CP-V8b: the obstacle stop is on (off in the Kerb setup)
 
 // --- Line pack I/O ---
 bool ads_write(uint8_t reg, uint16_t v) {
@@ -915,10 +951,10 @@ void print_pose() {
 }
 
 bool blocked_ahead(const char* what) {
-  if (!g_obstacle_on || !any_tof()) return false;
-  const int k = obstacle_ahead(g_tof_mm, 0.0f, true, g_lift.present());
+  if (!obst_on()) return false;
+  const int k = obstacle_ahead(g_obst_mm, 0.0f, true, g_lift.present());
   if (k < 0) return false;
-  Serial.printf("%s refused: obstacle %u mm ahead (%s sensor).\n", what, g_tof_mm[k], tof_name(k));
+  Serial.printf("%s refused: obstacle %u mm ahead (%s sensor).\n", what, g_obst_mm[k], tof_name(k));
   return true;
 }
 
@@ -1093,11 +1129,11 @@ void stuck_report(StuckSign why) {
 // Closed-loop move: planner -> wheel speeds -> speed PID per wheel -> volts. Runs inside the scan.
 void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
   // In an Auto job the job pauses for obstacles itself (it sees the same lasers every scan)
-  if (g_obstacle_on && any_tof() && g_plan.moving_forward() && g_modes.mode() != OpMode::kAuto) {
-    const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, g_lift.present());
+  if (obst_on() && g_plan.moving_forward() && g_modes.mode() != OpMode::kAuto) {
+    const int k = obstacle_ahead(g_obst_mm, g_odo.speed_mps(), true, g_lift.present());
     if (k >= 0) {
       char why[64];
-      snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_tof_mm[k], tof_name(k));
+      snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_obst_mm[k], tof_name(k));
       all_stop(why);
       beep(2, 100);
       return;
@@ -1563,6 +1599,7 @@ void telemetry(uint32_t now) {
     for (int k = 0; k < 2; ++k) t.r2_knee[k] = s.knee_pm[k];
     for (int k = 0; k < 4; ++k) t.r2_corner[k] = g_r2.corner_deg(k);
     t.r2_faults = s.faults;
+    t.r2_setup = g_setup.row_now().name;   // CP-V8b
     if (!g_modes.start_done()) t.r2_gate = safety::start_wait_why(safety::start_wait(t.r2_link, g_imu_ok));
     else if (g_reset.needed()) t.r2_gate = "reset needed";
     else if (g_tilt_hold.held()) t.r2_gate = "tilt over 30 deg: 20 % by hand";
@@ -1850,6 +1887,27 @@ void handle_line(const char* line) {
       }
       break;
     }
+    case Cmd::kSetup: {                  // CP-V8b (D-046)
+      if (!is_rover2()) {
+        Serial.println("setup: six-wheel chassis only (chassis sixwheel).");
+        break;
+      }
+      if (c.a > 0.0f) {
+        const setups::Setup want = (setups::Setup)((int)c.a - 1);
+        if (const char* why = r2_request_setup(setups::Source::kConsole, want)) {
+          Serial.printf("Setup %s refused: %s.\n", setups::row(want).name, why);
+          note("Setup refused: %s.", why);
+          break;
+        }
+        note("Setup: %s.", g_setup.row_now().name);
+      }
+      const setups::Row& sr = g_setup.row_now();
+      Serial.printf("Setup %s: up to %.2f m/s, %s, stall %u ms, tilt warning %.0f deg, obstacle stop %s.\n", sr.name,
+                    sr.speed_mps, sr.steer == r2::Steering::kSpin ? "arcs and spins" :
+                    (sr.steer == r2::Steering::kArcs ? "arcs only" : "straight only"), sr.stall_ms, sr.warn_deg,
+                    sr.obstacle_stop ? "on" : "off (a warning under 300 mm)");
+      break;
+    }
     case Cmd::kKnee:                     // CP-R9
       if (!is_rover2()) {
         Serial.println("knee: six-wheel chassis only (chassis sixwheel).");
@@ -2061,6 +2119,14 @@ void scan(uint32_t now, float dt_s) {
       if (fabsf(g_rpm[w]) > 0.5f) still = false;
     }
   }
+  if (is_rover2()) {                   // CP-V8b (D-046): the floor at the knees' present height is not an obstacle
+    const link::Status& ks = g_r2.last();
+    setups::floor_mask(g_tof_mm, g_obst_mm, kTofSensors, (uint16_t)((ks.knee_pm[0] + ks.knee_pm[1]) / 2), kTofFarMm);
+    if (setups::config_for(g_r2cfg, g_setup.active(), g_inch.active()).wheel_stall_ms != g_sent_stall)
+      r2_send_config();                // the crawl started or ended: its stall time
+  } else {
+    for (int k = 0; k < kTofSensors; ++k) g_obst_mm[k] = g_tof_mm[k];
+  }
   float raw = 0.0f;
   const bool gyro_ok = g_imu_ok && imu_read(&raw);
   g_gyro = gyro_ok ? g_gbias.update(raw, still, dt_s) : 0.0f;
@@ -2112,11 +2178,11 @@ void scan(uint32_t now, float dt_s) {
     if (g_plan.active()) {
       move_scan(now, dt_s, move_v);
     } else if (g_vel && g_guard.allowed(now)) {
-      if (g_obstacle_on && any_tof() && g_vel_v > 0.0f) {
-        const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, g_lift.present());
+      if (obst_on() && g_vel_v > 0.0f) {
+        const int k = obstacle_ahead(g_obst_mm, g_odo.speed_mps(), true, g_lift.present());
         if (k >= 0) {
           char why[64];
-          snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_tof_mm[k], tof_name(k));
+          snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_obst_mm[k], tof_name(k));
           all_stop(why);
           beep(2, 100);
         }
@@ -2131,12 +2197,12 @@ void scan(uint32_t now, float dt_s) {
       }
     }
     // Open-loop drive / rc forward: the obstacle stop applies too (FYP Pro)
-    if (!closed && g_obstacle_on && any_tof() && g_guard.allowed(now) && g_line_mode == LineMode::kOff &&
+    if (!closed && obst_on() && g_guard.allowed(now) && g_line_mode == LineMode::kOff &&
         g_target_v[kFL] + g_target_v[kFR] > 0.5f) {
-      const int k = obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, g_lift.present());
+      const int k = obstacle_ahead(g_obst_mm, g_odo.speed_mps(), true, g_lift.present());
       if (k >= 0) {
         char why[64];
-        snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_tof_mm[k], tof_name(k));
+        snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_obst_mm[k], tof_name(k));
         all_stop(why);
         beep(2, 100);
       }
@@ -2230,10 +2296,25 @@ void scan(uint32_t now, float dt_s) {
     si.volts = volts;
     si.rpm = g_rpm;
     for (int k = 0; k < kTofSensors; ++k) {       // the front lasers; the forklift's middle one looks at the load
-      if (!g_tof_ok[k] || (k == 2 && g_lift.present()) || g_tof_mm[k] >= kTofFarMm) continue;
-      const float m = g_tof_mm[k] / 1000.0f;
+      if (!g_tof_ok[k] || (k == 2 && g_lift.present()) || g_obst_mm[k] >= kTofFarMm) continue;
+      const float m = g_obst_mm[k] / 1000.0f;
       si.front_m = si.front_ok ? fminf(si.front_m, m) : m;
       si.front_ok = true;
+    }
+    float v6[r2::kWheels6] = {}, rpm6[r2::kWheels6] = {};
+    if (is_rover2()) {                 // CP-V8b (D-045 6): the six measured wheels, the board's applied volts
+      const link::Status& ws = g_r2.last();
+      const link::MotorModel mm;       // volts back from the board's model current: V = I R + Ke rpm
+      for (int i = 0; i < r2::kWheels6; ++i) {
+        rpm6[i] = ws.wheel_rpm_x10[i] / 10.0f;
+        v6[i] = ws.current_ma[i] / 1000.0f * mm.r_ohm() + mm.ke_v_per_rpm() * rpm6[i];
+      }
+      si.volts = v6;
+      si.rpm = rpm6;
+      si.wheels = r2::kWheels6;
+      si.twist_given = true;
+      si.v_mps = g_r2.v();
+      si.w_rads = g_r2.w();
     }
     si.gyro_ok = gyro_ok;
     si.gyro = g_gyro;
@@ -2260,6 +2341,38 @@ void scan(uint32_t now, float dt_s) {
     const float v = 0.25f * (volts[kFL] + volts[kRL] + volts[kFR] + volts[kRR]);
     const float f = wall::down_cap(g_wall, v);
     for (int w = 0; w < kWheels; ++w) volts[w] *= f;
+  }
+  if (is_rover2()) {                   // CP-V8b (D-046): the setup's guards, every scan (E6_MOTION section 4)
+    const bool tk = g_tilt.level_known();
+    const float td = g_tilt.angle_deg();
+    const setups::Setup su = g_setup.active();
+    const float k = max_wheel_mps() / kMotorMaxVolts;
+    const float lim = setups::speed_limit(su, tk, td);
+    const float f = setups::speed_cap_factor(0.5f * (volts[kFL] + volts[kRL]) * k,
+                                             0.5f * (volts[kFR] + volts[kRR]) * k, lim);
+    for (int w = 0; w < kWheels; ++w) volts[w] *= f;   // the ramp brings the speed down at the soft-start rate
+    if (g_flat_warn.rose(su == setups::Setup::kFlat && tk && td > setups::row(su).warn_deg)) {
+      Serial.printf("Tilt %.0f deg: select Slope. Speed capped to %.2f m/s.\n", td, setups::kFlatTiltCapMps);
+      note("Tilt warning: select Slope (speed capped)");
+    }
+    const bool kerb = su == setups::Setup::kKerb;
+    const uint16_t near_mm = g_obst_mm[0] < g_obst_mm[1] ? (g_obst_mm[0] < g_obst_mm[2] ? g_obst_mm[0] : g_obst_mm[2])
+                                                         : (g_obst_mm[1] < g_obst_mm[2] ? g_obst_mm[1] : g_obst_mm[2]);
+    if (g_kerb_close.rose(kerb && any_tof() && near_mm < setups::kKerbWarnMm)) {
+      Serial.println("Kerb close: keep straight.");
+      note("Kerb close: keep straight");
+    }
+    const link::Status& ks = g_r2.last();
+    const float front_a = (ks.current_ma[2] > ks.current_ma[5] ? ks.current_ma[2] : ks.current_ma[5]) / 1000.0f;
+    const float vcmd = 0.25f * (volts[kFL] + volts[kRL] + volts[kFR] + volts[kRR]) * k;
+    const bool refuse = g_kerb_gate.step(kerb, vcmd, r2_moving(), tk, td, any_tof() ? g_obst_mm[2] : kTofFarMm,
+                                         front_a, dt_s) && vcmd > 0.0f;
+    if (refuse)
+      for (int w = 0; w < kWheels; ++w) volts[w] = 0.0f;
+    if (g_kerb_refused.rose(refuse)) {
+      Serial.println("Forward refused: tilt over 13.7 deg before the front wheels touch the kerb; back off.");
+      note("Forward refused: too steep for the kerb; back off");
+    }
   }
   if (is_rover2() && g_tilt_hold.held()) {   // CP-V8a (D-045 3): a person's moves at up to 20 % while held
     const float lim = safety::kTiltCreep * kMotorMaxVolts;

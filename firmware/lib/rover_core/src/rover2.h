@@ -37,6 +37,10 @@ constexpr float kAlignFullRad = 5.0f * (float)M_PI / 180.0f;    // Design: wheel
 constexpr float kAlignStopRad = 25.0f * (float)M_PI / 180.0f;   // ...and stopped while a corner is 25 deg off
 constexpr uint32_t kLinkLostMs = 200;             // Design: no Status for 200 ms = the drive board is gone
 
+// CP-V8b (D-046): what the surface setup lets the steering do. kArcs: a spin asked for becomes the tightest arc
+// forward; kStraight: the turn part is dropped and the corners stay at 0.
+enum class Steering : uint8_t { kSpin, kArcs, kStraight };
+
 struct WheelPos {
   float x, y;
   int servo;                                      // -1: a middle wheel (not steered)
@@ -378,12 +382,25 @@ class Rover2 {
     link::Drive drive;
     float v = 0, w = 0;                           // the twist sent (after the clamp and the alignment pause)
     bool clamped = false, spin = false;
+    bool steer_limited = false;                   // CP-V8b: the setup changed the turn (spin to arc, or dropped)
     uint8_t traction = 0;                         // wheels held back this scan (bit per wheel, drive-link order)
   };
   // left / right: the virtual skid robot's wheel surface speeds (m/s); brake: all wheels to 0 at once.
-  Out step(float left, float right, bool brake, uint16_t knee_pm, bool traction_on, float dt) {
+  // steer: the surface setup's steering rule (CP-V8b).
+  Out step(float left, float right, bool brake, uint16_t knee_pm, bool traction_on, float dt,
+           Steering steer = Steering::kSpin) {
     Out o;
-    const float v = 0.5f * (left + right), w = (right - left) / (kTrackM * kSkidTrackFactor);
+    float v = 0.5f * (left + right), w = (right - left) / (kTrackM * kSkidTrackFactor);
+    if (steer == Steering::kStraight && fabsf(w) >= 1e-4f) {
+      w = 0.0f;
+      o.steer_limited = true;
+    } else if (steer == Steering::kArcs && fabsf(v) < kSpinBelowMps && fabsf(w) >= 1e-4f) {
+      // no spin: the tightest arc forward, no faster than the faster virtual wheel was asked to go
+      const float arc_v = fminf(fabsf(w) * min_radius(), fmaxf(fabsf(left), fabsf(right)));
+      w = copysignf(arc_v / min_radius(), w);
+      v = arc_v;
+      o.steer_limited = true;
+    }
     const Cmd c = kinematics(v, w);
     const float f = steer_.step(c, dt);
     o.clamped = c.clamped;

@@ -1,4 +1,4 @@
-# Explorer 6: what the firmware does today (CP-V5, CP-V8a)
+# Explorer 6: what the firmware does today (CP-V5, CP-V8a, CP-V8b)
 
 Six flowcharts trace exactly what the firmware does, step by step, from the source. They describe the code as it is,
 not as it should be. Every choice someone made on the owner's behalf is marked **?Qn** and listed in section 7 with
@@ -6,8 +6,8 @@ the value CP-V5 found and its evidence label; the owner's answers (D-045, 2026-1
 Section 8 lists what D-040 asks for and where it stands.
 
 Charts 1, 2, 4 and 5 were redrawn on 2026-12-06 to the CP-V8a code (the D-042 and D-045 stops, latches and
-permissives, `rover_safety.h`). Charts 3 and 6 still show the CP-V5 code; CP-V8b redraws them with the surface setups
-and the six-wheel stuck detector.
+permissives, `rover_safety.h`). Charts 3 and 6 were redrawn the same day to the CP-V8b code (the four surface setups,
+`rover_setups.h`, and the six-wheel stuck detector). The setups themselves: `E6_MOTION.md`.
 
 Two computers run Explorer 6:
 
@@ -118,15 +118,24 @@ flowchart TD
   A(["scan(), every 20 ms ?Q4"]) --> P["Control pack (GPIO divider) and motor pack<br/>(from the drive board's Status, scaled 3S -> 2S) ?Q8"]
   P --> PO{"Motors allowed?<br/>(packs OK or Low)"}
   PO -- no --> PS["all_stop(reason): wheels, knees hold,<br/>job ends, 3 beeps"]
-  PO -- yes --> R["r2_poll: read Status frames, print new fault bits,<br/>resend Config every 2 s ?Q19"]
+  PO -- yes --> R["r2_poll: read Status frames; STOP on a stall,<br/>knee, output or reversed-wheel fault;<br/>resend Config every 2 s ?Q19"]
   PS --> R
   R --> V["Rebuild the four virtual wheels' speed<br/>from the six measured ones"]
-  V --> I["IMU: gyro bias (learned at rest), odometry,<br/>tilt and slip (section 5)"]
-  I --> W{"What drives?"}
+  V --> SW{"Start-up still waiting?<br/>(drive board, IMU)"}
+  SW -- yes --> SWM["'Start-up: ...' message; no motion"]
+  SW -- no --> FM
+  SWM --> FM
+  FM["Floor rule: a front laser reading at 90 % of the<br/>floor distance (knee height) or further = nothing there.<br/>Stall time changed (crawl on/off)? Config again"]
+  FM --> I["IMU: gyro bias (learned at rest), odometry,<br/>tilt and slip, tilt hold (section 5)"]
+  I --> H{"Held? reset needed, self-test failed,<br/>or tilt hold"}
+  H -- "yes, a program drives" --> HS["all_stop: a program may not move now"]
+  H -- "no, or a person drives" --> W
+  HS --> W
+  W{"What drives?"}
   W -- "self-test" --> WT["WheelTest: one wheel at a time"]
   W -- "go / turn / square" --> WP["Planner -> wheel speeds"]
-  W -- "vel (phone, ROS 2)" --> WV["Twist -> wheel speeds;<br/>obstacle check ahead ?Q10"]
-  W -- "rc / drive / motor / sketch" --> WO["Percent -> volts;<br/>obstacle check ahead ?Q10"]
+  W -- "vel (phone, ROS 2)" --> WV["Twist -> wheel speeds (x 0.2 in a tilt hold);<br/>obstacle check ahead, not in Kerb ?Q10"]
+  W -- "rc / drive / motor / sketch" --> WO["Percent -> volts;<br/>obstacle check ahead, not in Kerb ?Q10"]
   WP --> G
   WV --> G
   WO --> G
@@ -136,11 +145,22 @@ flowchart TD
   G -- yes --> T{"Tipped (over 60 deg)?"}
   T -- yes --> TZ["volts to 0"]
   T -- no --> ST["Stuck detector (section 6)"]
-  ST --> RA["Soft-start ramp, 14.4 V/s ?Q7"]
-  TZ --> RA
+  ST --> SC["Setup speed cap: the faster virtual side at most<br/>the setup's speed; Flat over 10 deg: 0.25 m/s + warning"]
+  TZ --> SC
+  SC --> KW{"Kerb?"}
+  KW -- no --> CR
+  KW -- yes --> KC["Under 300 mm: 'Kerb close: keep straight' (once)"]
+  KC --> KG{"Forward, front wheels not yet touching,<br/>tilt unknown or over 13.7 deg?"}
+  KG -- yes --> KZ["volts to 0; 'Forward refused ... back off' (once)"]
+  KG -- no --> CR
+  KZ --> CR
+  CR{"Tilt hold?"} -- yes --> CRC["each wheel at most 20 % of full volts"]
+  CR -- no --> RA
+  CRC --> RA
+  RA["Soft-start ramp, 14.4 V/s ?Q7"]
   GL --> RA
   GS --> RA
-  RA --> K["r2_output: virtual left / right -> Rover2::step:<br/>corner angles, six wheel rpm, align pause ?Q11,<br/>traction ?Q12, brake flag, knee target"]
+  RA --> K["r2_output: virtual left / right -> Rover2::step with the<br/>setup's steering (spin / arcs only / straight only):<br/>corner angles, six wheel rpm, align pause ?Q11,<br/>traction ?Q12, brake flag, knee target"]
   K --> F["Drive frame to the drive board"]
   F --> L{"Drive board answered in the last 200 ms? ?Q5"}
   L -- no --> LS["all_stop('drive board not answering')"]
@@ -149,8 +169,16 @@ flowchart TD
   WT --> RA
 ```
 
-Traced to: `SalboticsRobot.cpp` `scan()`, `r2_poll()`, `r2_virtual_encoders()`, `r2_output()`, `all_stop()`;
-`rover2.h` `Rover2::step()`, `SteerTracker::step()`, `traction()`.
+The kerb gate counts the front wheels as touching when the middle front laser reads under 80 mm or a front wheel
+draws over 1.5 A; it arms again after backing up, leaving Kerb, or standing still for 1 s. Picking a setup
+(`setup <name>`, the four phone buttons) goes through one selector: Flat at power-up; while moving only a slower setup,
+never Kerb; Kerb only when stopped with the corners within 2 deg of straight and the tilt known and at most 13.7 deg.
+The setup's stall time goes to the drive board in Config (`wheel_stall_ms`); the inchworm crawl uses Kerb's.
+
+Traced to: `SalboticsRobot.cpp` `scan()`, `r2_poll()`, `r2_virtual_encoders()`, `r2_output()`, `r2_request_setup()`,
+`r2_send_config()`, `obst_on()`, `all_stop()`; `rover_setups.h` `Selector`, `speed_limit()`, `speed_cap_factor()`,
+`floor_mask()`, `KerbGate`, `config_for()`; `rover_safety.h` `start_wait()`, `TiltHold`; `rover2.h` `Rover2::step()`,
+`SteerTracker::step()`, `traction()`.
 
 ## 4. Drive board scan, 100 Hz
 
@@ -269,9 +297,9 @@ Traced to: `SalboticsRobot.cpp` `all_stop()`, `scan()`, `tilt_and_slip()`, `r2_p
 ```mermaid
 flowchart TD
   A(["Every brain scan, unless: tipped, a self-test, Service,<br/>an inchworm or a knee move is running"]) --> D["StuckDetector ?Q15"]
-  D --> D1{"Stalled: 2 or more wheels at 3 V or more,<br/>all under 3 rpm, for 1 s"}
-  D --> D2{"No progress: 10 cm of wheel travel,<br/>front laser distance hardly changed"}
-  D --> D3{"No turn: wheels say 30 deg,<br/>gyro sees under a quarter"}
+  D --> D1{"Stalled: of the six real wheels, 2 or more at 3 V<br/>or more (the board's applied volts), all under 3 rpm, for 1 s"}
+  D --> D2{"No progress: 10 cm of travel (measured body speed),<br/>front laser distance hardly changed (floor rule applied)"}
+  D --> D3{"No turn: the measured body twist says 30 deg,<br/>gyro sees under a quarter"}
   D --> D4{"Timed out: a go / turn took<br/>2 x its time + 2 s"}
   D1 -- yes --> W
   D2 -- yes --> W
@@ -292,11 +320,17 @@ flowchart TD
   T3 -.->|"two cycles under 2 cm,<br/>or a knee fault"| GU
 ```
 
-On Explorer 6 the detector reads the brain's four virtual wheels, each the average of a side, not the six real ones
-?Q15.
+On Explorer 6 the detector reads the six real wheels: their measured rpm from the Status frame, and the volts the
+drive board applies, rebuilt from its model current as V = I R + Ke rpm (`link::MotorModel`). Travel and twist are
+the body speed and turn rate fitted to the six measured wheels (`Rover2::v()`, `w()`) ?Q15.
 
-Traced to: `rover_stuck.h` `StuckDetector`, `stuck_response()`, `Recovery`; `SalboticsRobot.cpp` `recover_stuck()`,
-`recover_apply()`, `recover_give_up()`, `stuck_report()`; `rover2.h` `Inchworm`.
+Note for the owner: the drive board's own stall trip (2 V, under 2 rpm, for the setup's stall time, 500 ms in Flat)
+comes before this 1 s "stalled" sign, and the brain STOPs on it (CP-V8a). So on Explorer 6 "stalled" will rarely
+start a recovery; "no progress" and "no turn" still will. CP-V11 (the simulator) is where to settle it.
+
+Traced to: `rover_stuck.h` `StuckDetector` (`StuckInputs::wheels`, `twist_given`), `stuck_response()`, `Recovery`;
+`SalboticsRobot.cpp` `scan()` step 3e, `recover_stuck()`, `recover_apply()`, `recover_give_up()`, `stuck_report()`;
+`rover2.h` `Inchworm`, `Rover2::v()`, `w()`.
 
 ## 7. The "?" steps: choices made for the owner
 
@@ -314,9 +348,9 @@ Traced to: `rover_stuck.h` `StuckDetector`, `stuck_response()`, `Recovery`; `Sal
 | Q10 | Obstacle stop: 120 mm plus 0.4 s at the current speed, forward only, any front laser | 120 mm + 0.4 s | Design / Assumption | `kStopBaseMm`, `kStopTimeS` | keep |
 | Q11 | Steering: corner angles estimated at 5 rad/s (no feedback); wheels slow when a corner is over 5 deg from its target, stop at 25 deg | 5 rad/s, 5 / 25 deg | Assumption / Design | `rover2.h` `SteerTracker` | keep |
 | Q12 | Traction: a wheel faster than the fitted body speed by 15 % + 10 rpm is held back | 15 % + 10 rpm | Assumption | `traction()` | keep |
-| Q13 | Wheel stall on the board: 2 V or more and under 2 rpm for 500 ms, that wheel only; the brain prints and drives on | 500 ms | Owner (D-041) / Assumption | `drive_core.h`, `r2_poll()` | per surface setup (CP-V7); the brain now STOPs on it (CP-V8a) |
+| Q13 | Wheel stall on the board: 2 V or more and under 2 rpm for 500 ms, that wheel only; the brain prints and drives on | 500 ms | Owner (D-041) / Assumption | `drive_core.h`, `r2_poll()` | per surface setup (CP-V7); the brain now STOPs on it (CP-V8a); **per setup, done (CP-V8b)** |
 | Q14 | Current limit 3 A a motor, from the motor model (not measured) | 3 A | Supplier-published (MDD3A) / Calculated | `current_limit_ma`, `MotorModel` | keep |
-| Q15 | Stuck: stalled = 2 or more wheels at 3 V, all under 3 rpm, 1 s; read from four virtual wheels on Explorer 6 | 3 V, 3 rpm, 1 s | Design | `rover_config.h`, `StuckDetector` | change: the six real wheels and the board's volts |
+| Q15 | Stuck: stalled = 2 or more wheels at 3 V, all under 3 rpm, 1 s; read from four virtual wheels on Explorer 6 | 3 V, 3 rpm, 1 s | Design | `rover_config.h`, `StuckDetector` | change: the six real wheels and the board's volts; **done (CP-V8b)** |
 | Q16 | Self-recovery only while the robot drives itself; a person driving gets a stop and a message | as listed | Owner (CP-T2) | `stuck_response()` | keep |
 | Q17 | Recovery: 3 tries (back 10 cm + aim 20 deg; knees up + back; inchworm up to 4 cycles) | as listed | Owner (CP-T2, CP-R10) | `Recovery` | keep |
 | Q18 | Drive board pack low (9.6 V) is a status bit only; the brain's own levels decide | bit only | Design | `Board::step()` | keep |
@@ -330,7 +364,7 @@ Traced to: `rover_stuck.h` `StuckDetector`, `stuck_response()`, `Recovery`; `Sal
 | Gap | D-040 / D-042 asks | Found (CP-V5) | D-045 |
 |---|---|---|---|
 | E1 | E-stop sensed, and motion only after a software reset too (D-042) | the e-stop reads as "motor pack absent": an all_stop. The relay latch needs the RESET button, but the firmware has no `reset` of its own: once power is back, the next command moves the robot, at once if a phone joystick is still sending | CP-V8 (D-042); **done (CP-V8a)** |
-| E2 | Four operator-selected surface setups: Flat, Rough, Slope, Kerb | none: one set of speeds, guards and stall times | CP-V7 |
+| E2 | Four operator-selected surface setups: Flat, Rough, Slope, Kerb | none: one set of speeds, guards and stall times | CP-V7; **done (CP-V8b)** |
 | E3 | The brain stops on kWheelStall and kKneeFault (CP-V3) | it prints and drives on; kCurrentLimit, kAngleSensor and board pack low are printed only | CP-V8 (STOP on stall and knee fault; the others stay messages); **done (CP-V8a)** |
 | E4 | RP2040 hardware watchdog (CP-V3, H5) | none on either chip | CP-V8; **done (CP-V8a)**, drive board |
 | E5 | A wheel turning against its command for 0.5 s is stopped (CP-V3, H8) | not checked | CP-V8; **done (CP-V8a)** |

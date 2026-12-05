@@ -75,6 +75,25 @@ The cables, their plugs and how to make them are in [chapter 3](03_wiring.md).
 7. Still in service mode, run the self-test (first row of the test table), then type `service off` for the rest.
    If the self-test fails, the robot refuses to move until a later self-test passes, even after a restart.
 
+## 2.3a Surface setups
+
+Pick the setup for the ground before you drive: `setup flat`, `setup rough`, `setup slope` or `setup kerb` on the
+console, or the four buttons under Drive on the phone. `setup` alone shows the active one; every phone shows it too.
+It starts in Flat after every power-up.
+
+| Setup | Top speed | Turning | Obstacle stop |
+|---|---|---|---|
+| Flat | 0.50 m/s | arcs and spins on the spot | on |
+| Rough (grass, gravel) | 0.35 m/s | arcs and spins on the spot | on |
+| Slope (up to 20°) | 0.25 m/s | arcs only: a spin becomes the tightest arc | on |
+| Kerb (up to 150 mm, straight on) | 0.15 m/s | straight only: the corners stay straight | off: `Kerb close: keep straight` under 300 mm |
+
+- While moving you can only pick a slower setup, never Kerb. Stop first for a faster one.
+- Kerb needs the robot stopped, the wheels straight and the body at 13.7° or less. In Kerb, forward is refused if the
+  body tilts over 13.7° before the front wheels touch the kerb: back off and try from flatter ground.
+- In Flat, a tilt over 10° says `select Slope` and holds the speed to 0.25 m/s.
+- The lasers ignore the floor ahead, so a long clear view is not read as an obstacle.
+
 ## 2.4 Test table
 
 | Test | Command | Expected | Measured |
@@ -86,8 +105,11 @@ The cables, their plugs and how to make them are in [chapter 3](03_wiring.md).
 | Knees up | `knee up` | the body rises about 29 mm | |
 | Knees down | `knee down` | the body sits down about 34 mm | |
 | Knees back | `knee drive` | driving height | |
-| On the floor: kerb | `go 60` toward a 150 mm kerb | climbs it; the bogie turns about 35° as the front wheel goes up | |
-| Top speed | `drive 100 0` for 3 s | about 0.52 m/s | |
+| Setups | `setup` with each name, robot standing | `Setup kerb: up to 0.15 m/s, straight only` (and so on); the phone shows the same | |
+| Faster while moving | `setup slope`, `drive 30 0`, then `setup flat` at once | `Setup flat refused: stop first to pick a faster setup or Kerb` | |
+| Slope: no spin | `setup slope`, `vel 0 1` | the tightest arc forward instead; `Slope: no spin on a slope` | |
+| On the floor: kerb | `setup kerb`, then `go 60` straight toward a 150 mm kerb | `Kerb close: keep straight`, then it climbs at 0.15 m/s; the bogie turns about 35° as the front wheel goes up | |
+| Top speed | `setup flat`, `drive 100 0` for 3 s | about 0.50 m/s (the Flat limit) | |
 | Link lost | unplug J18 while driving | the wheels brake at once; the console says `drive board not answering` | |
 
 ## 2.5 When it gets stuck (FYP Pro)
@@ -116,5 +138,9 @@ is free, the console says `Free again (try` with the try that worked.
 | `motor power off (e-stop)` / `RESET NEEDED` | the e-stop was pressed or the motor pack switched off | release the e-stop, press RESET on the robot, then `reset` (or Reset on the phone) |
 | `tilted` ... `held; drive it off by hand` | the body tilted over 30° | drive it off with the phone pad or `rc` at up to 20 %; full speed returns under 27° |
 | `the last self-test FAILED` | a wheel failed the self-test | fix it, then `service` and `test` until it passes |
+| `Setup ... refused: stop first to pick a faster setup or Kerb` | a faster setup or Kerb was picked while moving | stop, then pick it again |
+| `Setup kerb refused: straighten the wheels first` | a corner is more than 2° off straight | drive a little straight ahead, stop, pick Kerb again |
+| `Setup kerb refused: too steep for a kerb` / `Forward refused: too steep for the kerb` | the body tilts over 13.7° | back off to flatter ground, line up square to the kerb |
+| `Tilt ... select Slope` | in Flat on ground over 10° | pick Slope: the speed is held to 0.25 m/s until you do |
 | `Inchworm: two cycles gained under 2 cm` | the wheels dig in, or the belly is fully grounded | free it by hand; avoid that ground |
 | `Another wheel moved` (self-test) | a motor or encoder cable is in another wheel's plug | match the plugs to the wiring table |

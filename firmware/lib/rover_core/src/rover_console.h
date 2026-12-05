@@ -53,6 +53,7 @@ enum class Cmd : uint8_t {
   kBoardPid,  // bpid [kp ki]          six-wheel: the drive board's wheel speed loop gains (saved)
   kKneePot,   // kpot [down|up|reset]  six-wheel: the knee pots' ends, taken where the knees stand (saved, CP-V2c)
   kReset,     // reset                six-wheel: motion allowed again after motor power was off (CP-V8a, D-042)
+  kSetup,     // setup [flat|rough|slope|kerb]   six-wheel: show or pick the surface setup (CP-V8b, D-046)
   kUnknown,
   kBadArgs,
 };
@@ -95,6 +96,7 @@ inline const char* help_text() {
          "  bpid [kp ki]              six-wheel: show or set the drive board's speed loop (V/rpm, V/rpm.s)\n"
          "  kpot [down|up|reset]      six-wheel: knee pot ends: knees stopped fully down / up, or forget (saved)\n"
          "  reset                     six-wheel: allow motion again after the motor power was off (e-stop)\n"
+         "  setup [flat|rough|slope|kerb]  six-wheel: show or pick the surface setup (Flat at power-up)\n"
          "  traction [on|off]         traction control: a spinning wheel is slowed to its partner's speed (saved)\n"
          "Forklift Auto job:\n"
          "  job                       start the pick-and-drop job with the saved settings\n"
@@ -191,6 +193,16 @@ inline Command parse_command(const char* line) {
   else if (!strcmp(w, "zero")) c.cmd = Cmd::kZero;
   else if (!strcmp(w, "resume")) c.cmd = Cmd::kResume;
   else if (!strcmp(w, "reset")) c.cmd = Cmd::kReset;
+  else if (!strcmp(w, "setup")) {
+    c.cmd = Cmd::kSetup;                                   // a: 0 show, 1 flat, 2 rough, 3 slope, 4 kerb
+    if (nt > 2) return bad();
+    if (nt == 2) {
+      const char* const names[] = {"flat", "rough", "slope", "kerb"};
+      for (int k = 0; k < 4; ++k)
+        if (!strcmp(tok[1], names[k])) c.a = (float)(k + 1);
+      if (c.a == 0.0f) return bad();
+    }
+  }
   else if (!strcmp(w, "drive")) {
     c.cmd = Cmd::kDrive;
     if (nt < 3 || nt > 4 || !detail::parse_float(tok[1], &c.a) || !detail::parse_float(tok[2], &c.b) ||

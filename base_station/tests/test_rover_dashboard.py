@@ -49,7 +49,7 @@ def test_page_sends_only_commands_a_phone_may_use():
     allowed_cmds = set(re.findall(r"case Cmd::(k\w+):", WEBH.split("inline bool web_allowed")[1].split("default:")[0]))
     word_to_cmd = {"rc": "kRemote", "stop": "kStop", "go": "kGo", "turn": "kTurn", "square": "kSquare",
                    "home": "kHome", "obst": "kObstacle", "spid": "kSpeedPid", "lpid": "kLinePid", "lgo": "kLineGo",
-                   "fork": "kFork", "fhome": "kForkHome", "job": "kJob", "reset": "kReset"}
+                   "fork": "kFork", "fhome": "kForkHome", "job": "kJob", "reset": "kReset", "setup": "kSetup"}
     for w in words - {"take", "release"}:
         assert f'!strcmp(w, "{w}")' in CONSOLE, w                    # the console parser knows it
         assert word_to_cmd[w] in allowed_cmds, w                       # and a phone may send it
