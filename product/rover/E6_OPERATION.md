@@ -1,9 +1,13 @@
-# Explorer 6: what the firmware does today (CP-V5)
+# Explorer 6: what the firmware does today (CP-V5, CP-V8a)
 
-Six flowcharts trace exactly what the existing firmware does, step by step, from the source on 2026-12-05. They
-describe the code as it is, not as it should be. Every choice someone made on the owner's behalf is marked
-**?Qn** and listed in section 7 with the value it uses today and its evidence label, for the owner's review in CP-V6. The owner's answers (D-045, 2026-12-05) are in the last column of sections 7 and 8; the charts still show today's code until CP-V8 changes it.
-Section 8 lists what D-040 asks for that the firmware does not do yet.
+Six flowcharts trace exactly what the firmware does, step by step, from the source. They describe the code as it is,
+not as it should be. Every choice someone made on the owner's behalf is marked **?Qn** and listed in section 7 with
+the value CP-V5 found and its evidence label; the owner's answers (D-045, 2026-12-05) are in its last column.
+Section 8 lists what D-040 asks for and where it stands.
+
+Charts 1, 2, 4 and 5 were redrawn on 2026-12-06 to the CP-V8a code (the D-042 and D-045 stops, latches and
+permissives, `rover_safety.h`). Charts 3 and 6 still show the CP-V5 code; CP-V8b redraws them with the surface setups
+and the six-wheel stuck detector.
 
 Two computers run Explorer 6:
 
@@ -25,59 +29,87 @@ Nothing here has run on Explorer 6 hardware (it is not built). The logic is cove
 ```mermaid
 flowchart TD
   subgraph DB["Drive board: main()"]
-    D1["PWM lines up first: MDD3A inputs low = braked<br/>(10 k pull-downs hold them until here)"] --> D2["ADC, UART, I2C, PCA9685, encoders"]
+    D1["PWM lines up first: MDD3A inputs low = braked<br/>(10 k pull-downs hold them until here)"] --> D2["ADC, UART, I2C, PCA9685 (a failed write -> kOutputFault), encoders"]
     D2 --> D3["Config = built-in defaults<br/>(4480 counts, 1500 us centres...)"]
-    D3 --> D4["100 Hz loop starts. No Drive frame yet:<br/>wheels braked, servos limp ?Q3,<br/>knees stopped"]
+    D3 --> D3W{"Restarted by the<br/>hardware watchdog?"}
+    D3W -- yes --> D3F["kOutputFault until the brain's STOP"]
+    D3W -- no --> D3A
+    D3F --> D3A["Arm the watchdog: 100 ms"]
+    D3A --> D4["100 Hz loop starts. No Drive frame yet:<br/>wheels braked, servos limp ?Q3,<br/>knees stopped"]
   end
   subgraph BR["Brain: core_setup()"]
     B1["Motor pins 0, encoders"] --> B2["Read saved settings: chassis, gains,<br/>trims, Wi-Fi (Preferences 'rover')"]
     B2 --> B3["I2C: INA219, line pack, IMU, lasers,<br/>steering board - each found or not, printed"]
-    B3 --> B4["Six-wheel: load r2cfg, open J18,<br/>send Config; knees HOLD until 'knee' ?Q2"]
+    B3 --> B4["Six-wheel: load r2cfg and the self-test flag,<br/>open J18, send Config; knees HOLD until 'knee' ?Q2;<br/>reset needed (set at power-up)"]
     B4 --> B5["Wi-Fi access point (phone page)"]
-    B5 --> B6["Mode: Start-up -> Manual,<br/>whatever was or was not found ?Q1"]
-    B6 --> B7["One beep. 50 Hz scan starts"]
+    B5 --> B7["One beep. 50 Hz scan starts, mode Start-up"]
   end
   B4 -.->|"Config frame"| D4
-  B7 --> S{"Owner types 'service', then 'test'<br/>(robot on its stand)"}
+  B7 --> G{"Every scan: drive board answering<br/>and IMU found? ?Q1"}
+  G -- "no" --> GW["Stay in Start-up; the reason on every phone<br/>('waiting for the drive board', 'IMU not found')"]
+  GW --> G
+  G -- "yes" --> GL{"Any laser found?"}
+  GL -- no --> GN["Warning on every phone;<br/>obstacle stop OFF"]
+  GL -- yes --> M
+  GN --> M["Mode: Manual"]
+  M --> R{"'reset' on the console or<br/>Reset on the phone?"}
+  R -- "refused: board silent or<br/>motor power still off" --> R
+  R -- yes --> RD["Motion allowed"]
+  RD --> S{"Owner types 'service', then 'test'<br/>(robot on its stand)"}
   S --> T["Six-wheel self-test (rover2.h WheelTest):<br/>each wheel forward, then back, at 40 rpm ?Q20"]
   T --> TC{"Right sign, within 30 %,<br/>the other five under 5 rpm?"}
-  TC -- "all 12" --> TP["SELF-TEST PASS, one long beep"]
-  TC -- "any fails" --> TF["FAIL with a hint per wheel: no counts, reversed,<br/>another wheel moved, too slow, too fast; 3 beeps"]
-  TF --> TX["Nothing is blocked by a failed test ?Q21"]
+  TC -- "all 12" --> TP["SELF-TEST PASS, one long beep;<br/>the flag cleared and saved"]
+  TC -- "any fails" --> TF["FAIL with a hint per wheel; 3 beeps;<br/>the flag set and saved ?Q21"]
+  TF --> TX["Motion refused (Service bench work and knee moves excepted)<br/>until a later test passes, across restarts"]
 ```
 
-Traced to: `drive_board/main.cpp` `main()`; `SalboticsRobot.cpp` `core_setup()`, `r2_setup()`; `rover_modes.h`
-`ModeMachine::started()`; `rover2.h` `WheelTest`; `SalboticsRobot.cpp` `r2_output()` (runs the test).
+`service` also works in Start-up, so bench work can start before the gate passes; `service off` goes back to Start-up
+until it has.
+
+Traced to: `drive_board/main.cpp` `main()`, `pca_init()`; `drive_core.h` `Board::watchdog_restart()`;
+`SalboticsRobot.cpp` `core_setup()`, `r2_setup()`, `scan()`; `rover_safety.h` `start_wait()`, `ResetLatch::reset()`;
+`rover_modes.h` `ModeMachine::started()`, `ModeMachine::enter_service()`; `rover2.h` `WheelTest`;
+`SalboticsRobot.cpp` `r2_output()` (runs the test).
 
 ## 2. Who is in charge: the mode state machine
 
 ```mermaid
 stateDiagram-v2
   [*] --> StartUp
-  StartUp --> Manual: setup() finished (no checks gate it) ?Q1
+  StartUp --> Manual: six-wheel - drive board answering and IMU found ?Q1 (other chassis - setup() finished)
+  StartUp --> Service: 'service' (bench work before the gate)
+  Service --> StartUp: 'service off', gate not passed yet
   Manual --> Service: 'service', wheels still, lift idle
   Service --> Manual: 'service off' (stops everything)
-  Manual --> AutoJob: job start (phone or console)
+  Manual --> AutoJob: job start (forklift only; refused on the six-wheel)
   AutoJob --> TakenOver: a person drives
   TakenOver --> AutoJob: job resume
   AutoJob --> Manual: job done, failed or STOP
   TakenOver --> Manual: job stopped
 ```
 
-| Mode | Console | Phone / ROS 2 | Student sketch | Bench commands (`test`, `cal`, `motor`, setting `strim`) |
+| Mode | Console | Phone / ROS 2 | Student sketch | Bench commands (`test`, `cal`, `motor`, setting `strim`, `ctrim`, `azero`, `bpid`, `kpot`, `kstroke`) |
 |---|---|---|---|---|
-| Start-up | STOP, status, help only | watch, STOP | no | no |
+| Start-up | STOP, status, help, settings shown, `service` | watch, STOP | no | no |
 | Manual | everything but bench | drive | drive | no |
 | Service | everything | watch, STOP | no | yes |
 | Auto job | no motion | watch, STOP, pause | no | no |
 | Taken over | drive | drive | drive | no |
 
-STOP is accepted in every mode, from every source. The six-wheel settings (`ctrim`, `azero`, `bpid`, `kpot`,
-`kstroke`) and `knee` are **not** bench commands: they work in Manual too ?Q22.
+STOP is accepted in every mode, from every source. The six-wheel settings change only in Service; shown without a
+value they work anywhere ?Q22. `knee` moves work in Manual and Service.
 
-The Auto job is the forklift's pick-and-drop job (`rover_job.h`); Explorer 6 has no job of its own yet (section 8).
+On the six-wheel, four interlocks sit in front of every command that moves something, in every mode:
 
-Traced to: `rover_modes.h` `ModeMachine`, `is_bench_cmd()`, `console_allows()`, `remote_may_move()`.
+| Interlock | Refuses | Cleared by |
+|---|---|---|
+| Reset needed (power-up, motor power off) | every move, knee moves too | `reset` / phone Reset, with the board answering and the pack over 5 V |
+| Tilt held (over 30 deg) | everything but `rc` and `vel` (the phone pad), which are capped at 20 % | the tilt under 27 deg |
+| Self-test failed (saved) | every move except `test`, `motor` and `knee` in Service | a self-test that passes |
+| `job` | always: "no Explorer 6 job yet" | - |
+
+Traced to: `rover_modes.h` `ModeMachine`, `is_bench_cmd()`, `console_allows()`, `remote_may_move()`;
+`rover_safety.h` `motion_refused()`; `SalboticsRobot.cpp` `handle_line()`.
 
 ## 3. Brain scan, 50 Hz
 
@@ -124,90 +156,113 @@ Traced to: `SalboticsRobot.cpp` `scan()`, `r2_poll()`, `r2_virtual_encoders()`, 
 
 ```mermaid
 flowchart TD
-  A(["main() loop, every 10 ms"]) --> L["link_poll: Drive frame feeds the watchdog;<br/>Config frame replaces the settings"]
+  A(["main() loop, every 10 ms;<br/>feeds the 100 ms hardware watchdog"]) --> L["link_poll: Drive frame feeds the watchdog;<br/>Config frame replaces the settings"]
   L --> IN["Read: six encoders (right side sign flipped), three AS5600,<br/>INA219 pack volts and amps, two knee pots"]
   IN --> WD{"Drive frame in the last 100 ms? ?Q5"}
   WD -- no --> BR["kLinkLost; every wheel braked;<br/>servos hold their last angle ?Q3; knees stop"]
-  WD -- yes --> BF{"Brake flag?"}
+  WD -- yes --> OF{"PCA9685 write failed,<br/>or latched kOutputFault?"}
+  OF -- yes --> BR3["kOutputFault: every wheel braked, knees stop;<br/>cleared when the brain asks all wheels 0<br/>and knees hold with a good write"]
+  OF -- no --> BF{"Brake flag?"}
   BF -- yes --> BR2["Every wheel braked"]
   BF -- no --> SL["Per wheel: rpm (filtered) -> feed-forward + PI<br/>-> volts clamped to the 3 A model limit ?Q14"]
   SL --> STL{"2 V or more but under 2 rpm<br/>for 500 ms? ?Q13"}
   STL -- yes --> SO["That wheel off: kWheelStall,<br/>until the brain asks it for 0"]
-  STL -- no --> SV
+  STL -- no --> REV{"Turning against its command<br/>(over 2 rpm) for 0.5 s?"}
+  REV -- yes --> RO["That wheel off: kWheelReversed,<br/>until the brain asks it for 0"]
+  REV -- no --> SV
   SO --> SV
+  RO --> SV
   BR --> SV
   BR2 --> SV
+  BR3 --> SV
   SV["Servos: limp before the first Drive frame,<br/>else centre + angle x 11.1 us/deg"] --> KN["Knees: each to its target from its pot;<br/>pot off its ends, no progress in 1 s, wrong way<br/>or 1.3 x stroke -> kKneeFault, both stop"]
   KN --> AN["Angles: raw - zero; a silent sensor -> kAngleSensor"]
   AN --> PK["Pack under 9.6 V -> kPackLow (a bit only) ?Q18"]
-  PK --> OUT["Write the twelve PWM lines; PCA9685: servos,<br/>knees, heartbeat LED 1 Hz (5 Hz with a fault)"]
+  PK --> OUT["Write the twelve PWM lines; PCA9685: servos,<br/>knees, heartbeat LED 1 Hz (5 Hz with a fault);<br/>its result is the next scan's outputs_ok"]
   OUT --> ST["Status frame to the brain"]
   ST --> A
 ```
 
-Traced to: `drive_board/main.cpp` `main()`, `link_poll()`; `drive_core.h` `Board::step()`, `WheelLoop::step()`,
+Traced to: `drive_board/main.cpp` `main()`, `link_poll()`, `pca_write()`; `drive_core.h` `Board::step()`, `WheelLoop::step()`,
 `Knee::step()`, `servo_us()`, `angle_cdeg()`; `drive_link.h` `Watchdog`.
 
 ## 5. Faults, stops and watchdogs
 
-Every source of a stop and what the firmware does with it today.
+Every source of a stop and what the firmware does with it (CP-V8a code).
 
 ```mermaid
 flowchart LR
   subgraph SRC["What happens"]
     S1["STOP: Enter on the console,<br/>phone STOP, ROS 2 stop"]
-    S2["Motor pack cut-off or absent<br/>(also: e-stop pressed, K1 open)"]
+    S2["Motor power off: e-stop (K1 open)<br/>or pack switched off: pack under 5 V"]
+    S2b["Motor pack cut-off or absent<br/>(brain's own levels)"]
     S3["Drive board silent 200 ms"]
     S4["Brain silent 100 ms"]
+    S4b["Drive board scan hung 100 ms"]
     S5["rc not repeated in 300 ms"]
-    S6["Tilt crosses 30 deg ?Q9"]
+    S6["Tilt over 30 deg ?Q9"]
     S7["Tipped over 60 deg"]
     S8["Obstacle inside the stop gap"]
-    S9["Wheel stall (board)"]
+    S9["Wheel stall, wheel turning against<br/>its command (board) ?Q13"]
     S10["Knee fault (board)"]
+    S10b["PCA9685 write failed, or the board<br/>restarted by its watchdog"]
     S11["Current limit, angle sensor,<br/>board pack low"]
   end
   subgraph ACT["What the firmware does"]
     A1["all_stop(reason): targets 0, wheels braked,<br/>knees hold, job ends, message on every phone"]
+    A1R["... and RESET NEEDED: every move refused,<br/>wheels braked, knees hold"]
     A2["Drive board brakes every wheel by itself,<br/>servos hold, knees stop"]
+    A2b["RP2040 restarts: PWM braked from the first line;<br/>kOutputFault reported"]
     A3["Volts 0 every scan until under 30 deg"]
-    A4["That wheel off on the board;<br/>the brain only prints ?Q13"]
-    A5["Both knees stop on the board;<br/>the brain only prints"]
+    A3T["Held: a person's rc / pad moves at up to 20 %;<br/>no self-driven, recovery or knee moves"]
+    A4["The board stops that wheel or both knees;<br/>the brain STOPs the robot"]
+    A4b["The board brakes every wheel and stops the knees;<br/>the brain STOPs and resends Config"]
     A6["Printed only"]
   end
   S1 --> A1
   S2 --> A1
+  S2 --> A1R
+  S2b --> A1
   S3 --> A1
   S4 --> A2
+  S4b --> A2b
+  A2b --> A4b
   S5 --> A1
   S6 --> A1
+  S6 --> A3T
   S7 --> A1
   S7 --> A3
   S8 --> A1
   S9 --> A4
-  S10 --> A5
+  S10 --> A4
+  S10b --> A4b
+  A4 --> A1
+  A4b --> A1
   S11 --> A6
 ```
 
-What clears each one today:
+What clears each one:
 
 | Stop | Cleared by | Note |
 |---|---|---|
 | STOP, obstacle, link lost | the next motion command | no latch |
 | Motor pack cut-off | the pack back over 10.5 V (3S) | latched until recharged (`rover_battery.h`) |
-| Motor pack absent (e-stop) | the e-stop released and RESET pressed (the K2 relay latch, hardware), so the pack reads again | **no software latch**: after RESET the next command moves the robot, at once if a phone joystick is still sending (gap E1) |
-| Tilt stop | nothing: it fires once as the tilt crosses 30 deg | a new command is accepted while still over 30 deg, up to the 60 deg tip lock ?Q9 |
+| Motor power off (e-stop) | release the e-stop, RESET on the robot (the K2 relay latch, hardware), then `reset` or phone Reset | software latch too, also set at power-up; `reset` is refused while the pack still reads under 5 V (`kMotorPowerOffMv`) |
+| Tilt held | the tilt under 27 deg (`kTiltReleaseDeg`) | while held, only `rc` / `vel` at up to 20 % (`kTiltCreep`) |
 | Tipped | back under 30 deg | |
-| Wheel stall | that wheel's target 0, or the brake flag | the brain does not stop the other five |
-| Knee fault | `knee hold` once the pot reads in range | |
+| Wheel stall, wheel reversed | the brain's STOP asks every wheel for 0 | the robot stops; the next command drives again |
+| Knee fault | `knee hold` once the pot reads in range | the robot stops too |
+| Output fault (`kOutputFault`) | the brain's STOP (all wheels 0, knees hold) with a good PCA9685 write | |
+| Self-test failed | a later self-test that passes | saved across restarts |
 | Brain watchdog on the board | the next Drive frame | |
 
-No hardware watchdog runs on either chip: a hung drive board loop stops its Status frames (so the brain stops in
-200 ms), but its PWM lines keep their last duty (gap E4). The brain is the same: a hung brain stops its Drive frames, so
-the board brakes in 100 ms.
+The drive board's RP2040 hardware watchdog (100 ms, `kHwWatchdogMs`) restarts a hung scan; the PWM lines come up
+braked first. The brain has no hardware watchdog of its own: a hung brain stops its Drive frames, so the board brakes
+in 100 ms.
 
 Traced to: `SalboticsRobot.cpp` `all_stop()`, `scan()`, `tilt_and_slip()`, `r2_poll()`, `r2_output()`;
-`rover_power.h` `motors_allowed()`; `rover_battery.h` `BatteryMonitor`; `drive_core.h` `Board::step()`.
+`rover_safety.h` `new_stop_faults()`, `ResetLatch::update()`, `TiltHold::update()`; `rover_power.h` `motors_allowed()`;
+`rover_battery.h` `BatteryMonitor`; `drive_core.h` `Board::step()`.
 
 ## 6. Stuck recovery
 
@@ -245,9 +300,9 @@ Traced to: `rover_stuck.h` `StuckDetector`, `stuck_response()`, `Recovery`; `Sal
 
 ## 7. The "?" steps: choices made for the owner
 
-| ? | Step | Value today | Label | Source | D-045 |
+| ? | Step | Value found (CP-V5) | Label | Source | D-045 |
 |---|---|---|---|---|---|
-| Q1 | Start-up ends and Manual begins whatever was found: no drive board, IMU or lasers does not stop it | always Manual | Design | `rover_modes.h` `started()` | change: no motion until the drive board answers and the IMU is found; no lasers = warning, obstacle stop off |
+| Q1 | Start-up ends and Manual begins whatever was found: no drive board, IMU or lasers does not stop it | always Manual | Design | `rover_modes.h` `started()` | change: no motion until the drive board answers and the IMU is found; no lasers = warning, obstacle stop off; **done (CP-V8a)** |
 | Q2 | Knees hold at power-up until a `knee` command | hold | Design | `r2_setup()` | keep |
 | Q3 | Servos limp before the first Drive frame; on link loss they hold the last angle (powered) | limp, then hold | Design | `drive_core.h` `Board::step()` | keep |
 | Q4 | Scan rates: brain 50 Hz, drive board 100 Hz | 20 ms / 10 ms | Design | `kTickMs`, `kLoopHz` | keep |
@@ -255,11 +310,11 @@ Traced to: `rover_stuck.h` `StuckDetector`, `stuck_response()`, `Recovery`; `Sal
 | Q6 | Hold timers: a remote (rc) must repeat every 300 ms; a console `drive` / `motor` runs 1 s | 300 ms / 1 s | Design | `kRemoteHoldMs`, `kDriveDefaultMs` | keep |
 | Q7 | Soft start: the brain ramps its (virtual) volts at 14.4 V/s, 0 to full in 0.5 s | 14.4 V/s | Design | `kRampVoltsPerS` | keep |
 | Q8 | Motor pack levels (3S, scaled from the 2S constants): warn 10.2 V, cut-off 9.6 V, recover 10.5 V, absent 7.5 V | as listed | Design (3.4 / 3.2 V a cell) | `rover_config.h`, `pack_as_2s()` | keep |
-| Q9 | Tilt: warn 20 deg, stop 30 deg once as it crosses (not held), tipped 60 deg, upright again 30 deg | as listed | Owner (20 deg target) / Calculated (45.5 deg tip) | `rover_config.h`, `tilt_and_slip()` | change: held stop over 30 deg; a person's moves at up to 20 % only; full speed under 27 deg |
+| Q9 | Tilt: warn 20 deg, stop 30 deg once as it crosses (not held), tipped 60 deg, upright again 30 deg | as listed | Owner (20 deg target) / Calculated (45.5 deg tip) | `rover_config.h`, `tilt_and_slip()` | change: held stop over 30 deg; a person's moves at up to 20 % only; full speed under 27 deg; **done (CP-V8a)** |
 | Q10 | Obstacle stop: 120 mm plus 0.4 s at the current speed, forward only, any front laser | 120 mm + 0.4 s | Design / Assumption | `kStopBaseMm`, `kStopTimeS` | keep |
 | Q11 | Steering: corner angles estimated at 5 rad/s (no feedback); wheels slow when a corner is over 5 deg from its target, stop at 25 deg | 5 rad/s, 5 / 25 deg | Assumption / Design | `rover2.h` `SteerTracker` | keep |
 | Q12 | Traction: a wheel faster than the fitted body speed by 15 % + 10 rpm is held back | 15 % + 10 rpm | Assumption | `traction()` | keep |
-| Q13 | Wheel stall on the board: 2 V or more and under 2 rpm for 500 ms, that wheel only; the brain prints and drives on | 500 ms | Owner (D-041) / Assumption | `drive_core.h`, `r2_poll()` | per surface setup (CP-V7) |
+| Q13 | Wheel stall on the board: 2 V or more and under 2 rpm for 500 ms, that wheel only; the brain prints and drives on | 500 ms | Owner (D-041) / Assumption | `drive_core.h`, `r2_poll()` | per surface setup (CP-V7); the brain now STOPs on it (CP-V8a) |
 | Q14 | Current limit 3 A a motor, from the motor model (not measured) | 3 A | Supplier-published (MDD3A) / Calculated | `current_limit_ma`, `MotorModel` | keep |
 | Q15 | Stuck: stalled = 2 or more wheels at 3 V, all under 3 rpm, 1 s; read from four virtual wheels on Explorer 6 | 3 V, 3 rpm, 1 s | Design | `rover_config.h`, `StuckDetector` | change: the six real wheels and the board's volts |
 | Q16 | Self-recovery only while the robot drives itself; a person driving gets a stop and a message | as listed | Owner (CP-T2) | `stuck_response()` | keep |
@@ -267,19 +322,19 @@ Traced to: `rover_stuck.h` `StuckDetector`, `stuck_response()`, `Recovery`; `Sal
 | Q18 | Drive board pack low (9.6 V) is a status bit only; the brain's own levels decide | bit only | Design | `Board::step()` | keep |
 | Q19 | Config resent every 2 s, so a drive board reset gets its settings back | 2 s | Design | `kR2ConfigEveryMs` | kept (not asked) |
 | Q20 | Self-test: 40 rpm, within 30 %, the others under 5 rpm | as listed | Design | `rover2.h` `kTestRpm` | kept (not asked) |
-| Q21 | A failed self-test blocks nothing | no gate | Design | `r2_output()` | change: a failure blocks motion until a test passes (saved) |
-| Q22 | Six-wheel settings and knee moves are allowed in Manual, not only in Service | Manual | Design | `is_bench_cmd()` | change: setting changes in Service only |
+| Q21 | A failed self-test blocks nothing | no gate | Design | `r2_output()` | change: a failure blocks motion until a test passes (saved); **done (CP-V8a)** |
+| Q22 | Six-wheel settings and knee moves are allowed in Manual, not only in Service | Manual | Design | `is_bench_cmd()` | change: setting changes in Service only; **done (CP-V8a)** |
 
 ## 8. Gaps against D-040 (for CP-V6 and CP-V8)
 
-| Gap | D-040 / D-042 asks | Today | D-045 |
+| Gap | D-040 / D-042 asks | Found (CP-V5) | D-045 |
 |---|---|---|---|
-| E1 | E-stop sensed, and motion only after a software reset too (D-042) | the e-stop reads as "motor pack absent": an all_stop. The relay latch needs the RESET button, but the firmware has no `reset` of its own: once power is back, the next command moves the robot, at once if a phone joystick is still sending | CP-V8 (D-042) |
+| E1 | E-stop sensed, and motion only after a software reset too (D-042) | the e-stop reads as "motor pack absent": an all_stop. The relay latch needs the RESET button, but the firmware has no `reset` of its own: once power is back, the next command moves the robot, at once if a phone joystick is still sending | CP-V8 (D-042); **done (CP-V8a)** |
 | E2 | Four operator-selected surface setups: Flat, Rough, Slope, Kerb | none: one set of speeds, guards and stall times | CP-V7 |
-| E3 | The brain stops on kWheelStall and kKneeFault (CP-V3) | it prints and drives on; kCurrentLimit, kAngleSensor and board pack low are printed only | CP-V8 (STOP on stall and knee fault; the others stay messages) |
-| E4 | RP2040 hardware watchdog (CP-V3, H5) | none on either chip | CP-V8 |
-| E5 | A wheel turning against its command for 0.5 s is stopped (CP-V3, H8) | not checked | CP-V8 |
-| E6 | A failed PCA9685 write is a fault (CP-V3, H15) | the write result is ignored; only the heartbeat LED stopping shows it | CP-V8 |
-| E7 | An Explorer 6 task for the Auto job | the Auto job is the forklift's pick-and-drop job | `job` refused on the six-wheel (CP-V8) |
-| E8 | Tilt stop held while over the limit | fires once, as the tilt crosses 30 deg (Q9) | held stop with a 20 % creep (CP-V8) |
-| E9 | Commissioning gaps G1 to G7 (`E6_COMMISSIONING.md` section 9) | open | all seven fixed (CP-V8) |
+| E3 | The brain stops on kWheelStall and kKneeFault (CP-V3) | it prints and drives on; kCurrentLimit, kAngleSensor and board pack low are printed only | CP-V8 (STOP on stall and knee fault; the others stay messages); **done (CP-V8a)** |
+| E4 | RP2040 hardware watchdog (CP-V3, H5) | none on either chip | CP-V8; **done (CP-V8a)**, drive board |
+| E5 | A wheel turning against its command for 0.5 s is stopped (CP-V3, H8) | not checked | CP-V8; **done (CP-V8a)** |
+| E6 | A failed PCA9685 write is a fault (CP-V3, H15) | the write result is ignored; only the heartbeat LED stopping shows it | CP-V8; **done (CP-V8a)** |
+| E7 | An Explorer 6 task for the Auto job | the Auto job is the forklift's pick-and-drop job | `job` refused on the six-wheel (CP-V8); **done (CP-V8a)** |
+| E8 | Tilt stop held while over the limit | fires once, as the tilt crosses 30 deg (Q9) | held stop with a 20 % creep (CP-V8); **done (CP-V8a)** |
+| E9 | Commissioning gaps G1 to G7 (`E6_COMMISSIONING.md` section 9) | open | all seven fixed (CP-V8c) |

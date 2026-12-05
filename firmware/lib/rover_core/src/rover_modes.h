@@ -6,6 +6,8 @@
 //   Taken over - a person drives in the middle of a job; the job waits to be resumed (VDA INTERVENED)
 //   Service    - on the stand, from the console only: self-test, cal, single motors, servo trim (VDA SERVICE)
 // PLC view: a mode selector with permissives; each transition has a condition, and a refused one says why.
+// CP-V8a (D-045 2, 5): Service may also be entered from Start-up (bench work before the start-up gate passes) and
+// leaving it returns there; the six-wheel settings (ctrim, azero, bpid, kpot, kstroke) change only in Service.
 #pragma once
 #include <stdint.h>
 
@@ -35,6 +37,12 @@ inline bool is_bench_cmd(const Command& c) {
       return c.a > 0.0f;                 // setting the centre or direction
     case Cmd::kChassis:
       return c.a > 0.0f;                 // CP-O3: changing the wheels and gearbox is bench work
+    case Cmd::kCornerTrim:               // CP-V8a (D-045 5): six-wheel settings; showing them works anywhere
+      return c.wheel >= 0;
+    case Cmd::kAngleZero:
+      return true;
+    case Cmd::kBoardPid: case Cmd::kKneePot: case Cmd::kKneeStroke:
+      return c.a > 0.0f;
     default:
       return false;
   }
@@ -47,20 +55,23 @@ class ModeMachine {
 
   // Start-up ends when setup() has finished its checks.
   void started() {
+    started_ = true;
     if (mode_ == OpMode::kStartup) mode_ = OpMode::kManual;
   }
+  bool start_done() const { return started_; }
 
-  // Service: from Manual only, with the robot standing and the lift still (the caller stops everything first).
+  // Service: from Manual (or Start-up, CP-V8a), with the robot standing and the lift still (the caller stops
+  // everything first).
   bool enter_service(bool wheels_moving, bool lift_busy) {
     if (mode_ == OpMode::kService) return ok();
-    if (mode_ != OpMode::kManual) return refuse("finish or stop the job first");
+    if (mode_ != OpMode::kManual && mode_ != OpMode::kStartup) return refuse("finish or stop the job first");
     if (wheels_moving || lift_busy) return refuse("the robot is still moving: stop it first");
     mode_ = OpMode::kService;
     return ok();
   }
   bool leave_service() {
     if (mode_ != OpMode::kService) return refuse("not in service mode");
-    mode_ = OpMode::kManual;
+    mode_ = started_ ? OpMode::kManual : OpMode::kStartup;
     return ok();
   }
 
@@ -117,6 +128,7 @@ class ModeMachine {
     return false;
   }
   OpMode mode_ = OpMode::kStartup;
+  bool started_ = false;                 // the start-up gate has passed once
   const char* why_ = "";
 };
 

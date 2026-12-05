@@ -26,7 +26,7 @@ spec.loader.exec_module(EMBED)
 
 def test_embedded_copy_is_current():
     assert EMBED.OUT.read_text(encoding="utf-8") == EMBED.header(HTML)
-    assert len(HTML.encode("utf-8")) < 20_000          # one small page: loads fast over the robot's hotspot
+    assert len(HTML.encode("utf-8")) < 20_500          # one small page: loads fast over the robot's hotspot (CP-V8a: +Reset)
 
 
 def test_page_works_without_internet():
@@ -49,7 +49,7 @@ def test_page_sends_only_commands_a_phone_may_use():
     allowed_cmds = set(re.findall(r"case Cmd::(k\w+):", WEBH.split("inline bool web_allowed")[1].split("default:")[0]))
     word_to_cmd = {"rc": "kRemote", "stop": "kStop", "go": "kGo", "turn": "kTurn", "square": "kSquare",
                    "home": "kHome", "obst": "kObstacle", "spid": "kSpeedPid", "lpid": "kLinePid", "lgo": "kLineGo",
-                   "fork": "kFork", "fhome": "kForkHome", "job": "kJob"}
+                   "fork": "kFork", "fhome": "kForkHome", "job": "kJob", "reset": "kReset"}
     for w in words - {"take", "release"}:
         assert f'!strcmp(w, "{w}")' in CONSOLE, w                    # the console parser knows it
         assert word_to_cmd[w] in allowed_cmds, w                       # and a phone may send it

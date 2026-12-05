@@ -2,6 +2,7 @@
 // current clamp, the watchdog, the brake, the servos, the knees, the angle sensors and the status.
 // CP-V2c (D-041): each knee on its own channel, positioned from its pot; broken-wire, stall and time-out stops; the
 // wheel stall stop.
+// CP-V8a (D-045 10): the reversed-wheel stop (H8) and the output fault (H15 PCA9685 write, H5 watchdog restart).
 #include <math.h>
 #include <unity.h>
 
@@ -20,6 +21,8 @@ struct Plant {
   float rpm[kWheels6] = {};
   double counts[kWheels6] = {};
   bool stalled[kWheels6] = {};
+  bool reversed[kWheels6] = {};                          // motor leads swapped: it turns against the volts
+  bool pca_ok = true;                                    // the PCA9685 write succeeds
   // Knees: the actuator's place in its own stroke (permille), its speed as a fraction of the free 8 mm/s (0 = jammed),
   // and its pot's readings at the two mechanical ends; a forced reading stands for a broken wire.
   float knee[kKnees] = {100.0f, 100.0f};
@@ -30,7 +33,8 @@ struct Plant {
     for (int w = 0; w < kWheels6; ++w) {
       const float v = o.duty[w] * pack_v;
       const float ss = v / m.ke_v_per_rpm();
-      rpm[w] = stalled[w] ? 0.0f : rpm[w] + (ss - rpm[w]) * dt / 0.05f;
+      const float go = reversed[w] ? -ss : ss;
+      rpm[w] = stalled[w] ? 0.0f : rpm[w] + (go - rpm[w]) * dt / 0.05f;
       counts[w] += rpm[w] / 60.0f * 4480.0 * dt;
     }
     for (int k = 0; k < kKnees; ++k) {
@@ -47,6 +51,7 @@ struct Plant {
     }
     in.pack_v = pack_v;
     in.pack_a = 1.0f;
+    in.outputs_ok = pca_ok;
     for (int k = 0; k < kKnees; ++k)
       in.knee_raw[k] = forced_raw[k] >= 0 ? (uint16_t)forced_raw[k]
                                           : (uint16_t)lroundf(pot_lo + knee[k] * (pot_hi - pot_lo) / 1000.0f);
@@ -153,6 +158,75 @@ void test_a_wheel_driven_but_not_turning_stops_after_half_a_second_and_zero_clea
   TEST_ASSERT_FLOAT_WITHIN(3.0f, 120.0f, p.rpm[2]);         // freed, it runs again
 }
 
+void test_a_wheel_turning_against_its_command_stops_after_half_a_second() {
+  Board b;
+  Plant p;
+  p.reversed[4] = true;                                     // middle-right motor leads swapped
+  uint32_t now = 0;
+  Outputs o = run(b, p, drive_at(60.0f), 0.3f, &now);
+  TEST_ASSERT_TRUE(p.rpm[4] < -2.0f);                       // it runs backwards ...
+  TEST_ASSERT_FALSE(b.status().faults & link::kWheelReversed);   // ... not yet 0.5 s
+  o = run(b, p, drive_at(60.0f), 0.4f, &now);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, o.duty[4]);                 // stopped
+  TEST_ASSERT_TRUE(b.status().faults & link::kWheelReversed);
+  TEST_ASSERT_FALSE(b.status().faults & link::kWheelStall);
+  TEST_ASSERT_TRUE(o.duty[0] > 0.05f);                      // the others still run
+  link::Drive d = drive_at(60.0f);
+  d.wheel_rpm_x10[4] = 0;                                   // the brain asks it for 0: acknowledged
+  run(b, p, d, 0.05f, &now);
+  TEST_ASSERT_FALSE(b.status().faults & link::kWheelReversed);
+}
+
+void test_a_normal_reversal_is_not_a_reversed_wheel() {
+  Board b;
+  Plant p;
+  uint32_t now = 0;
+  run(b, p, drive_at(100.0f), 1.0f, &now);
+  for (int i = 0; i <= 50; ++i) {                           // the brain's ramp: 100 to -100 rpm in 0.5 s
+    run(b, p, drive_at(100.0f - 4.0f * i), 0.01f, &now);
+    TEST_ASSERT_FALSE(b.status().faults & link::kWheelReversed);
+  }
+  run(b, p, drive_at(-100.0f), 1.0f, &now);
+  TEST_ASSERT_FALSE(b.status().faults & link::kWheelReversed);
+  TEST_ASSERT_FLOAT_WITHIN(3.0f, -100.0f, p.rpm[0]);
+}
+
+void test_a_failed_output_write_brakes_until_the_brain_stops_everything() {
+  Board b;
+  Plant p;
+  calibrate(b, p);
+  uint32_t now = 0;
+  link::Drive d = drive_at(80.0f);
+  d.knee_target_pm[0] = d.knee_target_pm[1] = 900;
+  run(b, p, d, 0.5f, &now);
+  p.pca_ok = false;                                         // the PCA9685 stops answering
+  Outputs o = run(b, p, d, 0.02f, &now);
+  TEST_ASSERT_TRUE(b.status().faults & link::kOutputFault);
+  for (int w = 0; w < kWheels6; ++w) TEST_ASSERT_EQUAL_FLOAT(0.0f, o.duty[w]);
+  TEST_ASSERT_EQUAL_INT(0, o.knee_dir[0]);
+  TEST_ASSERT_EQUAL_INT(0, o.knee_dir[1]);
+  p.pca_ok = true;                                          // writes work again, but the brain still drives
+  o = run(b, p, d, 0.2f, &now);
+  TEST_ASSERT_TRUE(b.status().faults & link::kOutputFault); // latched
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, o.duty[0]);
+  run(b, p, knees_to(link::kKneeHold, link::kKneeHold), 0.02f, &now);   // the brain's STOP: acknowledged
+  TEST_ASSERT_FALSE(b.status().faults & link::kOutputFault);
+  o = run(b, p, drive_at(80.0f), 0.5f, &now);
+  TEST_ASSERT_TRUE(o.duty[0] > 0.05f);
+}
+
+void test_a_watchdog_restart_is_reported_until_acknowledged() {
+  Board b;
+  Plant p;
+  b.watchdog_restart();
+  uint32_t now = 0;
+  Outputs o = run(b, p, drive_at(80.0f), 0.2f, &now);
+  TEST_ASSERT_TRUE(b.status().faults & link::kOutputFault);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, o.duty[0]);
+  run(b, p, drive_at(0.0f), 0.02f, &now);
+  TEST_ASSERT_FALSE(b.status().faults & link::kOutputFault);
+}
+
 void test_the_stall_time_comes_from_the_config() {
   Board b;
   Plant p;
@@ -232,7 +306,7 @@ void test_knees_hold_until_asked_then_each_goes_to_its_own_target() {
   TEST_ASSERT_INT_WITHIN(10, 800, b.status().knee_pm[1]);
   TEST_ASSERT_FLOAT_WITHIN(10.0f, 500.0f, p.knee[0]);       // and the actuator is really there
   TEST_ASSERT_FLOAT_WITHIN(10.0f, 800.0f, p.knee[1]);
-  TEST_ASSERT_FALSE(b.status().faults & (link::kKneeEstimated | link::kKneeFault));
+  TEST_ASSERT_FALSE(b.status().faults & (link::kOutputFault | link::kKneeFault));
   o = run(b, p, knees_to(link::kKneeHold, 0), 0.5f, &now);  // one down, the other held
   TEST_ASSERT_EQUAL_INT(0, o.knee_dir[0]);
   TEST_ASSERT_EQUAL_INT(-1, o.knee_dir[1]);
@@ -412,5 +486,9 @@ int main(int, char**) {
   RUN_TEST(test_knees_stop_when_the_link_is_lost);
   RUN_TEST(test_angles_wrap_and_missing_sensor_is_a_fault);
   RUN_TEST(test_pack_low_and_status_fields);
+  RUN_TEST(test_a_wheel_turning_against_its_command_stops_after_half_a_second);
+  RUN_TEST(test_a_normal_reversal_is_not_a_reversed_wheel);
+  RUN_TEST(test_a_failed_output_write_brakes_until_the_brain_stops_everything);
+  RUN_TEST(test_a_watchdog_restart_is_reported_until_acknowledged);
   return UNITY_END();
 }

@@ -83,6 +83,7 @@ inline bool web_allowed(Cmd c) {
     case Cmd::kZero: case Cmd::kObstacle: case Cmd::kSpeedPid: case Cmd::kLinePid: case Cmd::kLineGo:
     case Cmd::kLineCal: case Cmd::kResume: case Cmd::kVelocity: case Cmd::kFork: case Cmd::kForkHome:
     case Cmd::kJob:                     // CP-F8: start, pause, resume, stop, take over the Auto job
+    case Cmd::kReset:                   // CP-V8a: Reset on the phone after the motor power was off (D-042)
       return true;
     default:
       return false;
@@ -137,6 +138,7 @@ struct Telemetry {
   uint16_t r2_knee[2] = {};         // knee positions, permille
   float r2_corner[4] = {};          // corner steering FL, FR, RL, RR, deg
   uint8_t r2_faults = 0;            // drive board fault bits (drive_link.h)
+  const char* r2_gate = "";         // CP-V8a: what holds motion back ("reset needed", ...), "" = nothing
   // the wall crawler (chassis crawler). JSON "wall": null on the other chassis.
   bool wall = false;
   bool wall_on = false;             // on a wall (gravity in the robot's plane)
@@ -212,10 +214,19 @@ inline int telemetry_json(const Telemetry& t, bool you_drive, bool someone_drive
   }
   if (t.r2)
     n = snprintf(p, end - p, ",\"r2\":{\"link\":%d,\"ang\":[%.1f,%.1f,%.1f],\"knee\":[%u,%u],"
-                 "\"cor\":[%.0f,%.0f,%.0f,%.0f],\"df\":%u}", t.r2_link ? 1 : 0, t.r2_ang[0], t.r2_ang[1], t.r2_ang[2],
+                 "\"cor\":[%.0f,%.0f,%.0f,%.0f],\"df\":%u", t.r2_link ? 1 : 0, t.r2_ang[0], t.r2_ang[1], t.r2_ang[2],
                  t.r2_knee[0], t.r2_knee[1], t.r2_corner[0], t.r2_corner[1], t.r2_corner[2], t.r2_corner[3],
                  (unsigned)t.r2_faults);
-  else
+  if (t.r2 && n >= 0 && n < end - p) {  // CP-V8a: ,"gate":"..."}
+    p += n;
+    n = snprintf(p, end - p, ",\"gate\":");
+    if (n < 0 || n >= end - p) return 0;
+    p += n;
+    detail::json_str(p, end, t.r2_gate);
+    if (end - p < 2) return 0;
+    *p++ = '}';
+    n = 0;
+  } else if (!t.r2)
     n = snprintf(p, end - p, ",\"r2\":null");
   if (n < 0 || n >= end - p) return 0;
   p += n;

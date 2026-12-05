@@ -45,6 +45,11 @@ flowchart LR
   H --> I["Stage 7 and 8:<br/>whole robot"]
 ```
 
+Since CP-V8a the settings above change only in service mode, so every chart here starts with `service`. It works
+before the start-up gate passes, so a bench without the IMU can still be commissioned. Motor moves also need `reset`
+once the motor power is on: after every power-up, and after the e-stop. A failed self-test refuses motion outside
+Service until a later test passes.
+
 Why this order: encoders first, because the speed loop, the stall stop and the self-test all read them. The current
 zero before any motor runs under load, because the current limit trusts it. Steering and angles before the knees, because a
 knee move with a corner askew loads the steering. The speed loop last, because it needs good counts and a good

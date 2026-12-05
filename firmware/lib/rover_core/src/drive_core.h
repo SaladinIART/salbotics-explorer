@@ -7,6 +7,8 @@
 // mode), clamp each motor's voltage so its current stays under the limit, trip a wheel that is driven but not
 // turning, position each knee from its pot (like an on/off positioner with a feedback pot), build the status word;
 // the watchdog drops every output to its safe state when the master (the brain) goes quiet.
+// CP-V8a (D-045 10): a wheel turning against its command is stopped like a stalled one; a failed PCA9685 write or a
+// hardware watchdog restart latches kOutputFault (wheels braked, knees stopped) until the brain acknowledges it.
 // CP-V2c (D-041): each knee has its own channel and pot; the home switch and the time estimate are gone.
 #pragma once
 #include <math.h>
@@ -41,6 +43,8 @@ constexpr int kPotMarginRaw = 100;                // Design: 2.5 % of the range 
 constexpr int kPotBadScans = 3;                   // Design: 30 ms out of range before the fault (noise)
 constexpr float kWheelStallV = 2.0f;              // Assumption: volts that turn a free wheel (no-load needs 0.44 V)
 constexpr float kWheelStallRpm = 2.0f;            // Assumption: under this the wheel is not turning
+constexpr float kWheelReverseS = 0.5f;            // Design (CP-V3 H8): turning against its command this long = stop
+constexpr float kWheelReverseRpm = 2.0f;          // Assumption: over this the wheel is really turning (as the stall)
 
 struct Inputs {
   int32_t counts[kWheels6] = {};                  // encoder counts (x4, PIO), since start
@@ -48,6 +52,7 @@ struct Inputs {
   bool angle_ok[kAngles] = {};                    // the sensor answered this scan
   float pack_v = 0.0f, pack_a = 0.0f;             // INA219
   uint16_t knee_raw[kKnees] = {};                 // knee pot ADC readings, 0-4095 (left, right)
+  bool outputs_ok = true;                         // CP-V8a: the last PCA9685 write (servos, knees, LED) succeeded
 };
 
 struct Outputs {
@@ -180,13 +185,21 @@ class Board {
   }
   const link::Config& cfg() const { return cfg_; }
   const Knee& knee(int k) const { return knees_[k]; }
+  // CP-V8a (CP-V3 H5): the board restarted because its hardware watchdog ran out (the scan hung). The outputs are
+  // not trusted until the brain acknowledges, as after a failed PCA9685 write.
+  void watchdog_restart() { out_fault_ = true; }
 
   Outputs step(const Inputs& in, uint32_t now_ms, float dt) {
     Outputs o;
     faults_ = 0;
     const bool link_ok = wd_.ok(now_ms);
     if (!link_ok) faults_ |= link::kLinkLost;
-    const bool brake = !link_ok || (cmd_.flags & link::kFlagBrake);
+    // CP-V8a (CP-V3 H15): a failed PCA9685 write latches the output fault. The brain acknowledges it by asking for
+    // every wheel at 0 and both knees "hold" while the writes succeed again; until then wheels brake, knees stop.
+    if (!in.outputs_ok) out_fault_ = true;
+    else if (out_fault_ && link_ok && all_stopped(cmd_)) out_fault_ = false;
+    if (out_fault_) faults_ |= link::kOutputFault;
+    const bool brake = !link_ok || (cmd_.flags & link::kFlagBrake) || out_fault_;
     const float kp = cfg_.kp_x1000 ? cfg_.kp_x1000 / 1000.0f : kKpDefault;
     const float ki = cfg_.ki_x1000 ? cfg_.ki_x1000 / 1000.0f : kKiDefault;
     const float lim = cfg_.current_limit_ma / 1000.0f;
@@ -198,26 +211,32 @@ class Board {
       rpm_[w] = first_ ? rpm : rpm_[w] + kSpeedFilter * (rpm - rpm_[w]);
       float v = 0.0f;
       bool held = false;
-      // a stalled wheel stays off until the brain asks it for 0 (or brakes): that acknowledges the stop
-      if (brake || cmd_.wheel_rpm_x10[w] == 0) stalled_[w] = false;
-      if (brake || stalled_[w]) {
+      // a stalled (or reversed) wheel stays off until the brain asks it for 0 (or brakes): that acknowledges it
+      if (brake || cmd_.wheel_rpm_x10[w] == 0) stalled_[w] = reversed_[w] = false;
+      if (brake || stalled_[w] || reversed_[w]) {
         loops_[w].reset();
-        stall_s_[w] = 0.0f;
+        stall_s_[w] = reverse_s_[w] = 0.0f;
       } else {
         v = loops_[w].step(cmd_.wheel_rpm_x10[w] / 10.0f, rpm_[w], in.pack_v, kp, ki, lim, model_, dt, &held);
         // drive applied but the wheel not turning (jammed, motor or encoder fault): stop it after wheel_stall_ms
         stall_s_[w] = fabsf(v) >= kWheelStallV && fabsf(rpm_[w]) < kWheelStallRpm ? stall_s_[w] + dt : 0.0f;
-        if (stall_s_[w] >= stall_s) {
-          stalled_[w] = true;
+        // CP-V8a (H8): the wheel turns against its command (pushed back down a slope, motor or encoder reversed)
+        const float tgt = cmd_.wheel_rpm_x10[w] / 10.0f;
+        const bool against = (tgt > 0.0f && rpm_[w] <= -kWheelReverseRpm) || (tgt < 0.0f && rpm_[w] >= kWheelReverseRpm);
+        reverse_s_[w] = against ? reverse_s_[w] + dt : 0.0f;
+        if (stall_s_[w] >= stall_s) stalled_[w] = true;
+        if (reverse_s_[w] >= kWheelReverseS) reversed_[w] = true;
+        if (stalled_[w] || reversed_[w]) {
           loops_[w].reset();
           v = 0.0f;
           held = false;
         }
       }
       if (stalled_[w]) faults_ |= link::kWheelStall;
+      if (reversed_[w]) faults_ |= link::kWheelReversed;
       if (held) faults_ |= link::kCurrentLimit;
       o.duty[w] = in.pack_v > 1.0f ? v / in.pack_v : 0.0f;
-      amps_[w] = brake || stalled_[w] ? 0.0f : model_.current_a(v, rpm_[w]);
+      amps_[w] = brake || stalled_[w] || reversed_[w] ? 0.0f : model_.current_a(v, rpm_[w]);
     }
     first_ = false;
     // servos: limp until the first Drive frame and when asked; hold the last angles while the link is lost
@@ -231,7 +250,7 @@ class Board {
     const bool faulted[kKnees] = {knees_[0].faulted(), knees_[1].faulted()};
     for (int k = 0; k < kKnees; ++k)
       o.knee_dir[k] = knees_[k].step(cmd_.knee_target_pm[k], in.knee_raw[k], cfg_.knee_pot_lo[k], cfg_.knee_pot_hi[k],
-                                     link_ok, faulted[1 - k], cfg_.knee_stroke_ms, dt);
+                                     link_ok && !out_fault_, faulted[1 - k], cfg_.knee_stroke_ms, dt);
     for (int k = 0; k < kKnees; ++k)
       if (knees_[k].faulted()) faults_ |= link::kKneeFault;
     if (faults_ & link::kKneeFault)                             // one faulted this scan: the other stops now too
@@ -262,6 +281,13 @@ class Board {
   }
 
  private:
+  static bool all_stopped(const link::Drive& d) {
+    for (int w = 0; w < kWheels6; ++w)
+      if (d.wheel_rpm_x10[w] != 0) return false;
+    for (int k = 0; k < kKnees; ++k)
+      if (d.knee_target_pm[k] != link::kKneeHold) return false;
+    return true;
+  }
   link::Config cfg_;
   link::Drive cmd_;
   link::Watchdog wd_;
@@ -270,8 +296,9 @@ class Board {
   Knee knees_[kKnees];
   Inputs in_;
   int32_t last_counts_[kWheels6] = {};
-  float rpm_[kWheels6] = {}, amps_[kWheels6] = {}, stall_s_[kWheels6] = {};
-  bool stalled_[kWheels6] = {};
+  float rpm_[kWheels6] = {}, amps_[kWheels6] = {}, stall_s_[kWheels6] = {}, reverse_s_[kWheels6] = {};
+  bool stalled_[kWheels6] = {}, reversed_[kWheels6] = {};
+  bool out_fault_ = false;
   int16_t angle_[kAngles] = {};
   uint8_t faults_ = 0;
   bool first_ = true, got_drive_ = false;

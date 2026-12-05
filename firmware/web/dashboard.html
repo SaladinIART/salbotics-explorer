@@ -54,7 +54,7 @@ a{color:var(--accent)}
 <div class="chips"><span class="chip num" id="batt">battery -</span><span class="chip" id="mode">-</span><span class="chip" id="imu">IMU -</span><span class="chip" id="tilt" hidden></span><span class="chip bad" id="slip" hidden>slip</span><span class="chip" id="r2" hidden></span><span class="chip" id="wl" hidden></span></div></header>
 <main>
 <div class="card">
-  <div class="row"><button id="take" class="primary">Take control</button><button id="stop">STOP</button></div>
+  <div class="row"><button id="take" class="primary">Take control</button><button id="stop">STOP</button><button id="reset" data-cmd="reset" hidden>Reset</button></div>
   <div id="note"></div>
 </div>
 
@@ -149,7 +149,8 @@ function update(d) {
   const w = d.wall, cw = $("wl"); cw.hidden = !w;   // wall crawler
   if (w) { cw.textContent = !w.mod ? "no module" : w.on ? "wall " + w.up.toFixed(0) + "° from up" : "not on a wall"; cw.className = "chip" + (w.mod && w.st == "holding" ? "" : " bad"); }
   const s6 = d.r2, c6 = $("r2"); c6.hidden = !s6;   // six-wheel
-  if (s6) { c6.textContent = s6.link ? "bar " + s6.ang.map(a => a.toFixed(0)).join("/") + "° knee " + s6.knee[0] / 10 + "%" : "drive board lost"; c6.className = s6.link ? "chip" : "chip bad"; }
+  if (s6) { c6.textContent = s6.gate || (s6.link ? "bar " + s6.ang.map(a => a.toFixed(0)).join("/") + "° knee " + s6.knee[0] / 10 + "%" : "drive board lost"); c6.className = s6.link && !s6.gate ? "chip" : "chip bad"; }
+  $("reset").hidden = !(s6 && /^reset/.test(s6.gate));
   $("tilt").hidden = d.tilt == null; $("slip").hidden = !d.slip;              // off-road: tilt guard, wheel slip
   if (d.tilt != null) { $("tilt").textContent = "tilt " + d.tilt.toFixed(0) + "°"; $("tilt").className = "chip" + (d.tst === "stop" ? " bad" : d.tst === "warning" ? " warn" : ""); }
   $("take").textContent = you ? "Release control" : (taken ? "Someone else is driving" : "Take control");

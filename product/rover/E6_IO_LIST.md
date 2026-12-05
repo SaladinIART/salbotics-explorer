@@ -16,13 +16,12 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 | angle sensors | 3 | 3 | 3 |
 | IMU | 1 | 1 | 1 |
 | laser distance sensors | 3 | 3 | 3 |
-| hardware e-stop | 1 | 1 | 0 |
+| hardware e-stop | 1 | 1 | 1 |
 
 ## 2. Mismatches to settle
 
 | Severity | What | Why it matters | Decide in |
 |---|---|---|---|
-| high | The brain has no 'motor power off, reset needed' state yet (D-042). | After RESET restores motor power, a phone or script still sending a drive command would start the wheels at once (E6_SAFETY.md H16). | CP-V8 |
 | medium | The drive board uses all 30 RP2040 pins; the brain has one spare on J18 (GPIO 47). | A new input on the drive board needs a board change (an I2C expander or ADC); outputs can still use the PCA9685's free channels (9-15). The e-stop needs no pin: it is sensed from PACK-V (D-042). | CP-V6 |
 | medium | The speed loop gains default to 0 (Config.kp_x1000, ki_x1000). | Untuned: the wheels run open loop until someone tunes them. CP-V4 writes the tuning procedure; CP-V11 tunes on the simulated motor first. | CP-V4, CP-V11 |
 | medium | Per-motor currents are model estimates; only the pack total is measured (PACK-I). | A stalled or dragging wheel is seen only through speed error and the pack total, not its own current. | CP-V5, CP-V6 |
@@ -124,9 +123,10 @@ Drive = command, Config = calibration and settings (what CP-V4's procedures set)
 |---|---|---|
 | 0 | `kLinkLost` | no Drive frame for kTimeoutMs: outputs safe |
 | 1 | `kCurrentLimit` | a motor is being held to its current limit |
+| 2 | `kOutputFault` | a PCA9685 write failed or the board restarted on its watchdog: wheels braked, knees stopped |
 | 3 | `kAngleSensor` | an angle sensor did not answer |
 | 4 | `kPackLow` | motor pack under its cut-off |
-| 5 | `kKneeEstimated` | knee positions are time estimates: never set since CP-V2c reads the pots (D-041) |
+| 5 | `kWheelReversed` | a wheel turned against its command for 0.5 s: that wheel stopped (CP-V8a) |
 | 6 | `kKneeFault` | a knee pot off its ends (wire), or a knee stalled or ran the wrong way: both stop |
 | 7 | `kWheelStall` | a wheel had drive but did not turn for wheel_stall_ms: that wheel stopped (CP-V2c) |
 

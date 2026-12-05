@@ -76,10 +76,14 @@ constexpr int kStatusLen = kWheels6 * 4 + kWheels6 * 2 * 2 + kAngles * 2 + 2 + 2
 enum Fault : uint8_t {
   kLinkLost = 1 << 0,      // no Drive frame for kTimeoutMs: outputs safe
   kCurrentLimit = 1 << 1,  // a motor is being held to its current limit
-  // 1 << 2 is free: it was kKneeHome, the knees' home switch, which D-041 removed (the pots give the position)
+  // CP-V8a (D-045 10, CP-V3 H5 / H15): a PCA9685 write failed, or the board restarted on its hardware watchdog.
+  // Acknowledged when the brain asks for all wheels 0 and knees "hold" with a good write. (This bit was kKneeHome,
+  // the knees' home switch, which D-041 removed.)
+  kOutputFault = 1 << 2,   // a PCA9685 write failed or the board restarted on its watchdog: wheels braked, knees stopped
   kAngleSensor = 1 << 3,   // an angle sensor did not answer
   kPackLow = 1 << 4,       // motor pack under its cut-off
-  kKneeEstimated = 1 << 5, // knee positions are time estimates: never set since CP-V2c reads the pots (D-041)
+  // CP-V8a (CP-V3 H8). (This bit was kKneeEstimated, the time-estimated knee position, never set since CP-V2c.)
+  kWheelReversed = 1 << 5, // a wheel turned against its command for 0.5 s: that wheel stopped (CP-V8a)
   kKneeFault = 1 << 6,     // a knee pot off its ends (wire), or a knee stalled or ran the wrong way: both stop
   kWheelStall = 1 << 7,    // a wheel had drive but did not turn for wheel_stall_ms: that wheel stopped (CP-V2c)
 };

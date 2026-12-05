@@ -3365,8 +3365,18 @@ to avoid. One CP per run.
     `E6_OPERATION.md` charts 1, 2 and 5 redrawn to the new code.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 130k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-06)
+- Model used: opus-5-5
+- Result: new `rover_safety.h` (ResetLatch, stop faults, start gate, TiltHold, `motion_refused()`), wired into
+  `SalboticsRobot.cpp` for the six-wheel only; console `reset` and a phone Reset button. Drive board: kOutputFault
+  (bit 2, was kKneeHome) for a failed PCA9685 write or a watchdog restart, kWheelReversed (bit 5, was
+  kKneeEstimated), RP2040 watchdog 100 ms. `E6_OPERATION.md` charts 1, 2, 4 and 5 redrawn; Q1/Q9/Q21/Q22 and
+  E1/E3-E8 marked done; manual 2.3 and its fault cards, `E6_IO_LIST`, `E6_COMMISSIONING` note updated. 216 firmware
+  host tests and 431 base-station tests pass; brain and drive board build. Choices made for the owner, to confirm:
+  reversed = over 2 rpm against the command (Assumption, as the stall); the output fault clears on the brain's STOP
+  (all wheels 0, knees hold, good write); Service may be entered from Start-up (bench before the gate) and returns
+  there; a student sketch or `go` is stopped while an interlock holds; a cancelled or link-lost self-test leaves the
+  flag as it was; the phone page budget raised from 20 000 to 20 500 bytes for the Reset button.
 
 ### CP-V8b: Surface setups, guards and the stuck detector
 - Goal: the D-046 setups and the D-045 stuck detector change are in the C++ logic.

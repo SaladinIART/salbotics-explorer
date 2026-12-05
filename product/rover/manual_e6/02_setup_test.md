@@ -52,10 +52,14 @@ The cables, their plugs and how to make them are in [chapter 3](03_wiring.md).
 ## 2.3 First power-up
 
 1. Control pack on. On the console (USB, 115200), type `service`, then `chassis sixwheel`, then restart the brain.
-2. The console shows `Six-wheel: drive board link on J18`. Switch the motor pack on: `drive board answering`.
-3. Type `status`. The six-wheel line shows the balance bar, both bogies (about 0° on a flat floor), the knees, the
+2. The console shows `Six-wheel: drive board link on J18`. Switch the motor pack on: `drive board answering`, then
+   `Start-up done: manual`. Start-up waits for the drive board and the IMU; without the lasers it still starts, but
+   says `No lasers found: the obstacle stop is OFF`.
+3. Type `reset`: `Reset: motion allowed`. Nothing moves before it, after every power-up and every time the motor
+   power was off (the e-stop). On the phone, the Reset button does the same. Then type `status`. The six-wheel line shows the balance bar, both bogies (about 0° on a flat floor), the knees, the
    corners and the motor pack.
-4. On a flat floor, type `azero`: the balance bar and both bogies now read 0°. Then set each corner straight
+4. Settings change only in service mode, so type `service` first. On a flat floor, type `azero`: the balance bar
+   and both bogies now read 0°. Then set each corner straight
    with `ctrim fl 1500` (and `fr`, `rl`, `rr`), adjusting the number until the wheel points straight ahead. The
    settings are saved and sent to the drive board.
 5. Teach the drive board where the knees' ends are (once, and again after changing an actuator). Robot on its
@@ -68,6 +72,8 @@ The cables, their plugs and how to make them are in [chapter 3](03_wiring.md).
      (see the fault cards).
 6. Type `knee drive`. The knees go straight to mid-stroke: about 3 s from the bottom. Nothing moves until you ask:
    a fresh start never drops the body.
+7. Still in service mode, run the self-test (first row of the test table), then type `service off` for the rest.
+   If the self-test fails, the robot refuses to move until a later self-test passes, even after a restart.
 
 ## 2.4 Test table
 
@@ -104,6 +110,11 @@ is free, the console says `Free again (try` with the try that worked.
 | `a wheel is held to its 3 A limit` | a wheel is blocked or a motor stalled | clear the wheel; check the wheel turns freely by hand |
 | `an angle sensor does not answer` | J19-J21 unplugged, or a sensor cap off | plug it in; seat the cap over the magnet |
 | `knees stopped: a knee pot reads off its ends...` (outside `kpot`) | a knee's position wire is loose or broken (J29 / J30), an actuator jammed, or a knee ran the wrong way | check the J29 / J30 plugs and both actuators move freely; then `knee hold`. A knee that ran the wrong way: its motor wires are swapped at the driver (body went down for `knee up`) or, during `kpot`, its pot reads backwards |
-| `a wheel had drive but did not turn for 0.5 s` | a wheel is jammed, or its motor or encoder cable is off | clear the wheel; check its plugs; then `stop` |
+| `a wheel had drive but did not turn for` ... `the robot stopped` | a wheel is jammed, or its motor or encoder cable is off | clear the wheel; check its plugs; drive again |
+| `a wheel turned against its command` | a motor's or an encoder's leads are swapped, or the wheel was pushed back down a slope | run the self-test on the stand: the wheel that runs backwards has swapped leads |
+| `drive board outputs fault` | the drive board lost its servo and knee chip, or restarted | check the drive board's LED blinks; if it stays dark or the fault comes back, the board needs repair |
+| `motor power off (e-stop)` / `RESET NEEDED` | the e-stop was pressed or the motor pack switched off | release the e-stop, press RESET on the robot, then `reset` (or Reset on the phone) |
+| `tilted` ... `held; drive it off by hand` | the body tilted over 30° | drive it off with the phone pad or `rc` at up to 20 %; full speed returns under 27° |
+| `the last self-test FAILED` | a wheel failed the self-test | fix it, then `service` and `test` until it passes |
 | `Inchworm: two cycles gained under 2 cm` | the wheels dig in, or the belly is fully grounded | free it by hand; avoid that ground |
 | `Another wheel moved` (self-test) | a motor or encoder cable is in another wheel's plug | match the plugs to the wiring table |

@@ -1,0 +1,140 @@
+// Explorer 6 stops, latches and permissives (CP-V8a; D-042, D-045), host-testable. The brain (SalboticsRobot.cpp)
+// feeds them each scan on the six-wheel chassis; nothing here touches hardware.
+//
+// PLC view: the safety rung in front of every motion rung.
+//   - ResetLatch: a seal-in that drops out when the motor power goes off (the e-stop, D-042) and at power-up; only a
+//     reset push-button (console `reset`, phone Reset) seals it in again, and only with the power back.
+//   - Board stop faults: the drive board's fault word, rising edges that need a STOP (the others stay messages).
+//   - Start-up gate: the permissive that ends Start-up (drive board answering, IMU found).
+//   - TiltHold: a latched trip with a lower release point (30 deg on, 27 deg off) and a creep speed while tripped.
+//   - motion_refused(): every interlock asked in one place before a command may move anything.
+#pragma once
+#include <stdint.h>
+
+#include "drive_link.h"
+#include "rover_console.h"
+
+namespace rover {
+namespace safety {
+
+constexpr uint16_t kMotorPowerOffMv = 5000;   // Design (D-042): the 3S pack reads under 5 V only when it is cut off
+constexpr float kTiltHoldDeg = 30.0f;         // Owner (D-045 3): the held stop
+constexpr float kTiltReleaseDeg = 27.0f;      // Owner (D-045 3): full speed again under this
+constexpr float kTiltCreep = 0.2f;            // Owner (D-045 3): a person's moves at up to 20 % while held
+
+// ---------------------------------------------------------------- reset after motor power (D-042, E1)
+class ResetLatch {
+ public:
+  // Each fresh drive board Status. Returns true on the scan the latch drops out (motor power just went off).
+  bool update(bool link_ok, uint16_t pack_mv) {
+    if (!link_ok || pack_mv >= kMotorPowerOffMv || needed_) return false;
+    needed_ = true;
+    return true;
+  }
+  // `reset` / phone Reset. Refused (with *why) while the board is silent or the motor power is still off.
+  bool reset(bool link_ok, uint16_t pack_mv, const char** why) {
+    if (!link_ok) return refuse(why, "the drive board is not answering");
+    if (pack_mv < kMotorPowerOffMv)
+      return refuse(why, "motor power is still off: release the e-stop and press RESET on the robot first");
+    needed_ = false;
+    *why = "";
+    return true;
+  }
+  bool needed() const { return needed_; }
+
+ private:
+  static bool refuse(const char** why, const char* w) {
+    *why = w;
+    return false;
+  }
+  bool needed_ = true;                        // set at power-up
+};
+
+// ---------------------------------------------------------------- drive board faults (CP-V3, E3-E6)
+// These faults stop the whole robot (the board already stopped the wheel or the knees); kCurrentLimit, kAngleSensor
+// and kPackLow stay messages.
+constexpr uint8_t kStopFaults = link::kWheelStall | link::kKneeFault | link::kOutputFault | link::kWheelReversed;
+inline uint8_t new_stop_faults(uint8_t now, uint8_t before) { return now & ~before & kStopFaults; }
+
+inline const char* stop_fault_why(uint8_t on) {
+  if (on & link::kOutputFault) return "drive board outputs fault (PCA9685 write failed or the board restarted)";
+  if (on & link::kKneeFault) return "knee fault: check the knees, then knee hold";
+  if (on & link::kWheelReversed) return "a wheel turned against its command (motor or encoder leads, or pushed back)";
+  if (on & link::kWheelStall) return "a wheel stalled: check it";
+  return "";
+}
+
+// ---------------------------------------------------------------- start-up gate (D-045 2)
+enum class StartWait : uint8_t { kNone, kBoard, kImu };
+// What Start-up still waits for (kNone: it may end). Missing lasers do not hold it: they only warn.
+inline StartWait start_wait(bool board_answers, bool imu_found) {
+  if (!board_answers) return StartWait::kBoard;
+  if (!imu_found) return StartWait::kImu;
+  return StartWait::kNone;
+}
+inline const char* start_wait_why(StartWait w) {
+  switch (w) {
+    case StartWait::kBoard: return "waiting for the drive board (J18)";
+    case StartWait::kImu: return "the IMU was not found: check it, then restart";
+    case StartWait::kNone: return "";
+  }
+  return "";
+}
+
+// ---------------------------------------------------------------- held tilt stop (D-045 3)
+class TiltHold {
+ public:
+  // Each scan with a tilt reading. Returns +1 on the scan it trips, -1 on the scan it releases, else 0.
+  int update(bool level_known, float deg) {
+    if (!level_known) return 0;
+    if (!held_ && deg > kTiltHoldDeg) {
+      held_ = true;
+      return 1;
+    }
+    if (held_ && deg < kTiltReleaseDeg) {
+      held_ = false;
+      return -1;
+    }
+    return 0;
+  }
+  bool held() const { return held_; }
+  // The largest part of full drive a person may ask for: 1, or 0.2 while held.
+  float cap() const { return held_ ? kTiltCreep : 1.0f; }
+
+ private:
+  bool held_ = false;
+};
+
+// ---------------------------------------------------------------- permissives for a command
+struct Permissives {
+  bool reset_needed = false;   // ResetLatch
+  bool test_failed = false;    // the saved self-test fail flag (D-045 4)
+  bool tilt_held = false;      // TiltHold
+  bool service = false;        // in Service mode (the robot on its stand)
+  bool sixwheel = true;        // the six-wheel chassis: `job` has no task there (D-045 7)
+};
+
+// Does this command ask something to move? Wheels, the lift, a knee target (not "hold" or show), a job start.
+inline bool moves(const Command& c) {
+  if (is_motion_cmd(c.cmd) || is_lift_cmd(c.cmd)) return true;
+  if (c.cmd == Cmd::kKnee) return c.a >= 0.0f && c.a <= 1000.5f;
+  if (c.cmd == Cmd::kJob) return c.a == 0.0f;
+  return false;
+}
+
+// nullptr if the command may run; else why not. Stopping, showing and settings are never refused here.
+inline const char* motion_refused(const Command& c, const Permissives& p) {
+  if (p.sixwheel && c.cmd == Cmd::kJob && c.a == 0.0f) return "no Explorer 6 job yet";
+  if (!moves(c)) return nullptr;
+  if (p.reset_needed) return "reset needed: motor power was off. Type reset (or Reset on the phone)";
+  if (p.tilt_held && c.cmd != Cmd::kRemote && c.cmd != Cmd::kVelocity)
+    return "tilted over 30 deg: only rc / vel or the phone pad, at up to 20 %, until under 27 deg";
+  // Service bench commands (test, motor, cal) and knee moves on the stand still run: they are how it is fixed
+  if (p.test_failed && !(p.service && (is_motion_cmd(c.cmd) ? c.cmd == Cmd::kTest || c.cmd == Cmd::kMotor
+                                                             : c.cmd == Cmd::kKnee)))
+    return "the last self-test failed: fix it, then service and test until it passes";
+  return nullptr;
+}
+
+}  // namespace safety
+}  // namespace rover

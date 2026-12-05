@@ -39,6 +39,7 @@
 #include "rover_job.h"
 #include "rover_modes.h"
 #include "rover_motion.h"
+#include "rover_safety.h"
 #include "rover_selftest.h"
 #include "rover_steer.h"
 #include "rover_stuck.h"
@@ -148,6 +149,11 @@ uint8_t g_r2_faults_shown = 0;
 bool g_r2_link_shown = false;
 double g_r2_counts[kWheels] = {};       // the virtual skid robot's encoder totals
 uint32_t g_r2_config_ms = 0;
+// CP-V8a (D-042, D-045): Explorer 6 stops, latches and permissives (rover_safety.h)
+safety::ResetLatch g_reset;             // motion only after `reset` (or phone Reset), at power-up and after the e-stop
+safety::TiltHold g_tilt_hold;           // over 30 deg: held stop, a person's moves at up to 20 %, released under 27
+bool g_test_failed = false;             // the last six-wheel self-test failed (prefs "r2testfail")
+safety::StartWait g_start_shown = safety::StartWait::kNone;
 // CP-B3: crawler 2B on a wall (chassis crawler)
 wall::Reading g_wall;
 wall::SlideGuard g_slide;
@@ -347,6 +353,9 @@ void r2_setup() {
   Serial1.begin(link::kBaud, SERIAL_8N1, kLinkRxPin, kLinkTxPin);
   r2_send_config();
   Serial.println("Six-wheel: drive board link on J18 (GPIO 41 TX, 42 RX, 460800 baud). Knees hold until `knee`.");
+  Serial.println("Six-wheel: type reset (or Reset on the phone) once the motor power is on: nothing moves before.");
+  g_test_failed = g_prefs.getBool("r2testfail", false);   // CP-V8a (D-045 4): a restart does not clear it
+  if (g_test_failed) Serial.println("Six-wheel: the last self-test FAILED: motion refused until service, test passes.");
 }
 
 void r2_poll(uint32_t now) {
@@ -360,6 +369,10 @@ void r2_poll(uint32_t now) {
     g_power.ina_present = true;
     g_mamps.update(st.pack_ma / 1000.0f);
     g_power.motor = g_mbatt.update(r2::pack_as_2s(st.pack_mv / 1000.0f), now);
+    if (g_reset.update(true, st.pack_mv)) {       // CP-V8a (D-042): the e-stop cut the motor power
+      all_stop("motor power off (e-stop): when it is back, RESET on the robot, then reset here");
+      beep(3, 150);
+    }
   }
   if (now - g_r2_config_ms >= kR2ConfigEveryMs) {
     g_r2_config_ms = now;
@@ -371,23 +384,33 @@ void r2_poll(uint32_t now) {
     Serial.printf("Six-wheel: drive board %s.\n", ok ? "answering" : "NOT answering (check the J18 cable and its power)");
     if (!ok) note("Drive board not answering");
   }
-  const uint8_t f = ok ? g_r2.last().faults & ~link::kKneeEstimated : 0;
+  const uint8_t f = ok ? g_r2.last().faults : 0;
   if (f != g_r2_faults_shown) {
     const uint8_t on = f & ~g_r2_faults_shown;
+    const uint8_t stop = safety::new_stop_faults(f, g_r2_faults_shown);
     g_r2_faults_shown = f;
     if (on & link::kCurrentLimit) Serial.println("Six-wheel: a wheel is held to its 3 A limit (blocked or stalled).");
     if (on & link::kAngleSensor) Serial.println("Six-wheel: an angle sensor does not answer (J19-J21).");
     if (on & link::kPackLow) Serial.println("Six-wheel: motor pack low (drive board).");
-    if (on & link::kKneeFault) {
+    if (on & link::kKneeFault)
       Serial.println("Six-wheel: knees stopped: a knee pot reads off its ends (wire), or a knee stalled or ran the "
                      "wrong way. `knee hold` clears.");
-      note("Knees stopped: check them, then knee hold");
-    }
-    if (on & link::kWheelStall) {
-      Serial.println("Six-wheel: a wheel had drive but did not turn for 0.5 s: it is off until its speed is 0 (`stop`).");
-      note("Wheel stalled: check it, then stop");
+    if (on & link::kWheelStall)
+      Serial.printf("Six-wheel: a wheel had drive but did not turn for %u ms: the robot stopped.\n",
+                    g_r2cfg.wheel_stall_ms);
+    if (on & link::kWheelReversed)
+      Serial.println("Six-wheel: a wheel turned against its command for 0.5 s (motor or encoder leads swapped, or "
+                     "pushed back): the robot stopped.");
+    if (on & link::kOutputFault) {
+      Serial.println("Six-wheel: drive board outputs fault: a PCA9685 write failed or the board restarted on its "
+                     "watchdog. Wheels braked, knees stopped; settings sent again.");
+      r2_send_config();                // a restarted board has lost its settings
     }
     if (on & link::kLinkLost) Serial.println("Six-wheel: the drive board lost our frames (watchdog).");
+    if (stop) {                        // CP-V8a (E3-E6): these stop the whole robot; STOP acknowledges them
+      all_stop(safety::stop_fault_why(stop));
+      beep(3, 150);
+    }
   }
 }
 
@@ -407,7 +430,8 @@ void r2_virtual_encoders(float dt_s) {
 void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
   const float k = max_wheel_mps() / kMotorMaxVolts;
   const float left = 0.5f * (out_v[kFL] + out_v[kRL]) * k, right = 0.5f * (out_v[kFR] + out_v[kRR]) * k;
-  const bool brake = !motors_ok() || g_tip.tipped();
+  const bool brake = !motors_ok() || g_tip.tipped() || g_reset.needed();   // CP-V8a: no motion before `reset`
+  if (g_tilt_hold.held() || g_reset.needed()) g_knee_pm = link::kKneeHold;  // and no knee moves (D-045 3)
   r2::Rover2::Out o;
   if (g_r2test.running()) {            // the six-wheel self-test drives one wheel at a time
     float tgt[r2::kWheels6];
@@ -423,9 +447,15 @@ void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
     if (!on) {
       g_r2test.abort();
       const int f = g_r2test.failures();
-      if (!g_r2.link_ok(now)) Serial.println("SELF-TEST stopped: the drive board is not answering.");
-      else Serial.printf("SELF-TEST %s: %d of %d checks passed\n", f ? "FAIL" : "PASS", g_r2test.count() - f,
-                         g_r2test.count());
+      if (!g_r2.link_ok(now)) {
+        Serial.println("SELF-TEST stopped: the drive board is not answering.");
+      } else {
+        Serial.printf("SELF-TEST %s: %d of %d checks passed\n", f ? "FAIL" : "PASS", g_r2test.count() - f,
+                      g_r2test.count());
+        g_test_failed = f != 0;          // CP-V8a (D-045 4): saved; motion refused until a test passes
+        g_prefs.putBool("r2testfail", g_test_failed);
+        if (g_test_failed) note("Self-test FAILED: motion refused until a test passes");
+      }
       beep(f ? 3 : 1, f ? 150 : 600);
     }
   } else if (g_inch.active() && !brake) {     // CP-R10: the crawl drives the wheels and the knees itself
@@ -464,11 +494,12 @@ void r2_print_status() {
     Serial.println("six-wheel | drive board NOT answering");
     return;
   }
-  Serial.printf("six-wheel | bar %.1f, bogies L %.1f R %.1f deg | knees %u / %u permille%s | corners FL %.0f FR %.0f "
-                "RL %.0f RR %.0f deg | pack %.2f V %.2f A | faults 0x%02X\n", s.angle_cdeg[0] / 100.0f,
-                s.angle_cdeg[1] / 100.0f, s.angle_cdeg[2] / 100.0f, s.knee_pm[0], s.knee_pm[1],
-                s.faults & link::kKneeEstimated ? " (estimated)" : "", g_r2.corner_deg(0), g_r2.corner_deg(1),
-                g_r2.corner_deg(2), g_r2.corner_deg(3), s.pack_mv / 1000.0f, s.pack_ma / 1000.0f, s.faults);
+  Serial.printf("six-wheel | bar %.1f, bogies L %.1f R %.1f deg | knees %u / %u permille | corners FL %.0f FR %.0f "
+                "RL %.0f RR %.0f deg | pack %.2f V %.2f A | faults 0x%02X%s%s%s\n", s.angle_cdeg[0] / 100.0f,
+                s.angle_cdeg[1] / 100.0f, s.angle_cdeg[2] / 100.0f, s.knee_pm[0], s.knee_pm[1], g_r2.corner_deg(0),
+                g_r2.corner_deg(1), g_r2.corner_deg(2), g_r2.corner_deg(3), s.pack_mv / 1000.0f, s.pack_ma / 1000.0f,
+                s.faults, g_reset.needed() ? " | RESET NEEDED" : "", g_tilt_hold.held() ? " | TILT HOLD (20 %)" : "",
+                g_test_failed ? " | SELF-TEST FAILED" : "");
 }
 
 void print_status() {
@@ -1184,7 +1215,20 @@ void tilt_and_slip(uint32_t now, bool still, bool gyro_ok, float dt_s) {
         Serial.println("Back on its wheels: moves allowed again.");
         note("Back on its wheels.");
       }
-      if (s != before && s == TiltGuard::State::kStop) {
+      if (is_rover2()) {               // CP-V8a (D-045 3): held stop over 30 deg, released under 27
+        const int th = g_tilt_hold.update(true, g_tilt.angle_deg());
+        if (th > 0) {
+          char why[96];
+          snprintf(why, sizeof why, "tilted %.0f deg: held; drive it off by hand (rc / pad) at up to 20 %%",
+                   g_tilt.angle_deg());
+          all_stop(why);
+          beep(3, 150);
+        } else if (th < 0) {
+          Serial.println("Tilt under 27 deg: full speed again.");
+          note("Tilt under 27 deg: full speed again.");
+        }
+      }
+      if (!is_rover2() && s != before && s == TiltGuard::State::kStop) {
         char why[64];
         snprintf(why, sizeof why, "tilted %.0f deg: rollover guard (stop at %.0f deg)", g_tilt.angle_deg(), kTiltStopDeg);
         if (wheels_moving(now) || g_lift.busy()) all_stop(why);
@@ -1519,6 +1563,11 @@ void telemetry(uint32_t now) {
     for (int k = 0; k < 2; ++k) t.r2_knee[k] = s.knee_pm[k];
     for (int k = 0; k < 4; ++k) t.r2_corner[k] = g_r2.corner_deg(k);
     t.r2_faults = s.faults;
+    if (!g_modes.start_done()) t.r2_gate = safety::start_wait_why(safety::start_wait(t.r2_link, g_imu_ok));
+    else if (g_reset.needed()) t.r2_gate = "reset needed";
+    else if (g_tilt_hold.held()) t.r2_gate = "tilt over 30 deg: 20 % by hand";
+    else if (g_test_failed) t.r2_gate = "self-test failed";
+    else if (!any_tof()) t.r2_gate = "no lasers: obstacle stop off";
   }
   t.wall = is_crawler();
   if (t.wall) {
@@ -1550,6 +1599,19 @@ void handle_line(const char* line) {
       note("Refused: %s.", g_modes.why());
       if (g_plan.active() || g_line_mode != LineMode::kOff || g_test.running() || g_test_at)
         all_stop("move stopped");      // any key still stops a move, even a refused one
+      return;
+    }
+  }
+  if (is_rover2()) {                   // CP-V8a (D-042, D-045): the six-wheel's interlocks
+    const Command sc = parse_command(line);
+    safety::Permissives pm;
+    pm.reset_needed = g_reset.needed();
+    pm.test_failed = g_test_failed;
+    pm.tilt_held = g_tilt_hold.held();
+    pm.service = g_modes.mode() == OpMode::kService;
+    if (const char* why = safety::motion_refused(sc, pm)) {
+      Serial.printf("Refused: %s.\n", why);
+      note("Refused: %s.", why);
       return;
     }
   }
@@ -1773,6 +1835,21 @@ void handle_line(const char* line) {
       else Serial.println(" | speed loop: the board's defaults (kp 0.05, ki 0.5)");
       break;
     }
+    case Cmd::kReset: {                  // CP-V8a (D-042): motion allowed again after the motor power was off
+      if (!is_rover2()) {
+        Serial.println("reset: six-wheel chassis only (chassis sixwheel).");
+        break;
+      }
+      const char* why = "";
+      if (g_reset.reset(g_r2.link_ok(millis()), g_r2.last().pack_mv, &why)) {
+        Serial.println("Reset: motion allowed.");
+        note("Reset: motion allowed.");
+      } else {
+        Serial.printf("Reset refused: %s.\n", why);
+        note("Reset refused: %s.", why);
+      }
+      break;
+    }
     case Cmd::kKnee:                     // CP-R9
       if (!is_rover2()) {
         Serial.println("knee: six-wheel chassis only (chassis sixwheel).");
@@ -1944,6 +2021,22 @@ void scan(uint32_t now, float dt_s) {
   if (is_rover2()) {                   // CP-R9: the wheels come from the drive board
     r2_poll(now);
     r2_virtual_encoders(dt_s);
+    if (!g_modes.start_done()) {       // CP-V8a (D-045 2): Start-up ends when the board answers and the IMU is found
+      const safety::StartWait sw = safety::start_wait(g_r2.link_ok(now), g_imu_ok);
+      if (sw == safety::StartWait::kNone) {
+        g_modes.started();
+        Serial.println("Start-up done: manual.");
+        if (!any_tof()) {
+          g_obstacle_on = false;
+          Serial.println("No lasers found: the obstacle stop is OFF. Drive with care.");
+          note("No lasers: obstacle stop OFF");
+        }
+      } else if (sw != g_start_shown) {
+        Serial.printf("Start-up: %s.\n", safety::start_wait_why(sw));
+        note("Start-up: %s.", safety::start_wait_why(sw));
+      }
+      g_start_shown = sw;
+    }
     if (g_r2_wait_knee != link::kKneeHold) {        // CP-R10: a recovery step waits for the knees
       const link::Status& ks = g_r2.last();
       if (ks.faults & link::kKneeFault) {
@@ -2006,6 +2099,8 @@ void scan(uint32_t now, float dt_s) {
       beep(f ? 3 : 1, f ? 150 : 600);
     }
   } else {
+    const bool r2_held = is_rover2() && (g_reset.needed() || g_test_failed || g_tilt_hold.held());   // CP-V8a
+    if (r2_held && (g_sketch_drive || g_plan.active())) all_stop("a program may not move the robot now (see status)");
     if (g_sketch_drive && motors_ok() && !g_plan.active() && g_line_mode == LineMode::kOff) {
       for (int w = 0; w < kWheels; ++w) g_target_v[w] = g_sketch_v[w];
       g_remote = false;
@@ -2026,7 +2121,7 @@ void scan(uint32_t now, float dt_s) {
           beep(2, 100);
         }
       }
-      const float f = twist_cap_factor(g_vel_v, g_vel_w, g_caps);   // CP-F5
+      const float f = twist_cap_factor(g_vel_v, g_vel_w, g_caps) * (is_rover2() ? g_tilt_hold.cap() : 1.0f);
       if (g_steer_ok) {
         steer_volts(g_vel_v * f, g_vel_w * f, dt_s, move_v);
       } else {
@@ -2166,6 +2261,10 @@ void scan(uint32_t now, float dt_s) {
     const float f = wall::down_cap(g_wall, v);
     for (int w = 0; w < kWheels; ++w) volts[w] *= f;
   }
+  if (is_rover2() && g_tilt_hold.held()) {   // CP-V8a (D-045 3): a person's moves at up to 20 % while held
+    const float lim = safety::kTiltCreep * kMotorMaxVolts;
+    for (int w = 0; w < kWheels; ++w) volts[w] = volts[w] > lim ? lim : (volts[w] < -lim ? -lim : volts[w]);
+  }
   if (is_rover2()) {                   // CP-R9: one Drive frame to the drive board
     float out_v[kWheels];
     for (int w = 0; w < kWheels; ++w) out_v[w] = g_ramp[w].step(volts[w], dt_s);
@@ -2280,7 +2379,7 @@ void core_setup() {
   if (g_wifi_on) wifi_start();
   else Serial.println("Wi-Fi off (`wifi on` to start the phone dashboard).");
   g_last_tick = millis();
-  g_modes.started();                   // CP-F6: start-up checks done: manual
+  if (!is_rover2()) g_modes.started(); // CP-F6: start-up checks done: manual (six-wheel: its gate, CP-V8a)
   beep(1, 80);
 }
 

@@ -6,6 +6,8 @@
 // heartbeat LED); send a Status frame.
 // UART bytes are taken by an interrupt into a ring and parsed in the loop; a Drive frame feeds the watchdog.
 // CP-V2c (D-041, rev 2 board): knee pots on GPIO 28 / 29, right knee on MDD3A 4 M2, LED on PCA9685 LED8; no switch.
+// CP-V8a (D-045 10): the RP2040 hardware watchdog restarts a hung scan; a restart by it, or a failed PCA9685 write,
+// is reported as kOutputFault (drive_core.h).
 #include <initializer_list>
 #include <math.h>
 #include <stdio.h>
@@ -18,6 +20,7 @@
 #include "hardware/pio.h"
 #include "hardware/pwm.h"
 #include "hardware/uart.h"
+#include "hardware/watchdog.h"
 #include "pico/stdlib.h"
 
 #include "drive_core.h"
@@ -44,6 +47,7 @@ constexpr uint8_t kHeartbeatChannel = 8;                             // PCA9685 
 constexpr int kPcaChannels = 9;                                      // 0-8 written each scan
 constexpr float kShuntOhm = 0.002f;                                 // CP-R5
 constexpr uint kI2cTimeoutUs = 2000;
+constexpr uint32_t kHwWatchdogMs = 100;                              // Design (CP-V3 H5): 10 missed 10 ms scans
 
 uart_inst_t* const kUart = uart0;
 i2c_inst_t* const kI2c = i2c1;
@@ -138,19 +142,20 @@ bool i2c_rd_reg(uint8_t addr, uint8_t reg, uint8_t* d, size_t n) {
   return i2c_read_timeout_us(kI2c, addr, d, n, false, kI2cTimeoutUs) == (int)n;
 }
 
-void pca_init() {
+bool pca_init() {
   const uint8_t sleep[] = {0x00, 0x10};                               // MODE1: sleep, all-call off
   const uint8_t pre[] = {0xFE, 121};                                 // 25 MHz / (4096 x 50 Hz) - 1
   const uint8_t wake[] = {0x00, 0x20};                                // auto-increment, awake, all-call off
-  i2c_wr(kPca, sleep, 2);
-  i2c_wr(kPca, pre, 2);
-  i2c_wr(kPca, wake, 2);
+  bool ok = i2c_wr(kPca, sleep, 2);
+  ok = i2c_wr(kPca, pre, 2) && ok;
+  ok = i2c_wr(kPca, wake, 2) && ok;
   sleep_ms(1);
+  return ok;
 }
 
 // Channels 0-3 servo pulses (us, 0 = off); 4-5 the left knee's MDD3A M1A / M1B and 6-7 the right knee's M2A / M2B
-// (full on or full off); 8 the heartbeat LED.
-void pca_write(const uint16_t* servo_us, const int8_t* knee_dir, bool led) {
+// (full on or full off); 8 the heartbeat LED. Returns false if the write failed (CP-V8a: a fault, H15).
+bool pca_write(const uint16_t* servo_us, const int8_t* knee_dir, bool led) {
   uint8_t b[1 + kPcaChannels * 4];
   b[0] = 0x06;                                                        // LED0_ON_L, auto-increment
   for (int ch = 0; ch < kPcaChannels; ++ch) {
@@ -173,7 +178,7 @@ void pca_write(const uint16_t* servo_us, const int8_t* knee_dir, bool led) {
     b[3 + ch * 4] = off & 0xFF;
     b[4 + ch * 4] = off >> 8;
   }
-  i2c_wr(kPca, b, sizeof b);
+  return i2c_wr(kPca, b, sizeof b);
 }
 
 // Knee pot: four ADC samples averaged (the board's 10k / 100 nF already filters at 1 ms). ADC input = GPIO - 26.
@@ -244,10 +249,13 @@ int main() {
   i2c_init(kI2c, 400 * 1000);
   gpio_set_function(kSda, GPIO_FUNC_I2C);
   gpio_set_function(kScl, GPIO_FUNC_I2C);                             // pull-ups on the board
-  pca_init();
+  bool pca_ok = pca_init();
   encoders_init();
 
   g_board.config(link::Config());
+  // CP-V8a (H5): a restart by the hardware watchdog is reported; then the watchdog is armed (paused under a debugger)
+  if (watchdog_enable_caused_reboot()) g_board.watchdog_restart();
+  watchdog_enable(kHwWatchdogMs, true);
   uint64_t next = time_us_64();
   uint32_t tick = 0;
   float pack_v = 0.0f, pack_a = 0.0f;
@@ -257,7 +265,9 @@ int main() {
     if (time_us_64() < next) continue;
     next += 10000;                                                    // 100 Hz
 
+    watchdog_update();                                                // the scan is alive
     drive::Inputs in;
+    in.outputs_ok = pca_ok;                                           // the last PCA9685 write (CP-V8a, H15)
     encoders_read();
     for (int w = 0; w < drive::kWheels6; ++w) in.counts[w] = kRightSide[w] ? -g_counts[w] : g_counts[w];
     for (int a = 0; a < drive::kAngles; ++a) in.angle_ok[a] = as5600_read(a, &in.angle_raw[a]);
@@ -271,7 +281,7 @@ int main() {
     const link::Status s = g_board.status();
     // heartbeat on the PCA9685 (D-041): 1 Hz when all is well, 5 Hz with any fault; it stops if the I2C bus hangs
     ++tick;
-    pca_write(o.servo_us, o.knee_dir, (tick / (s.faults ? 10 : 50)) & 1);
+    pca_ok = pca_write(o.servo_us, o.knee_dir, (tick / (s.faults ? 10 : 50)) & 1);
     link_send(s);
   }
 }

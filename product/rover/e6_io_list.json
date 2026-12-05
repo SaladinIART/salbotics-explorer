@@ -53,7 +53,7 @@
    "what": "hardware e-stop",
    "cad": 1,
    "harness": 1,
-   "firmware": 0
+   "firmware": 1
   }
  ],
  "io": [
@@ -924,6 +924,11 @@
    "meaning": "a motor is being held to its current limit"
   },
   {
+   "bit": 2,
+   "name": "kOutputFault",
+   "meaning": "a PCA9685 write failed or the board restarted on its watchdog: wheels braked, knees stopped"
+  },
+  {
    "bit": 3,
    "name": "kAngleSensor",
    "meaning": "an angle sensor did not answer"
@@ -935,8 +940,8 @@
   },
   {
    "bit": 5,
-   "name": "kKneeEstimated",
-   "meaning": "knee positions are time estimates: never set since CP-V2c reads the pots (D-041)"
+   "name": "kWheelReversed",
+   "meaning": "a wheel turned against its command for 0.5 s: that wheel stopped (CP-V8a)"
   },
   {
    "bit": 6,
@@ -976,12 +981,6 @@
   }
  ],
  "mismatches": [
-  {
-   "severity": "high",
-   "what": "The brain has no 'motor power off, reset needed' state yet (D-042).",
-   "why_it_matters": "After RESET restores motor power, a phone or script still sending a drive command would start the wheels at once (E6_SAFETY.md H16).",
-   "decide_in": "CP-V8"
-  },
   {
    "severity": "medium",
    "what": "The drive board uses all 30 RP2040 pins; the brain has one spare on J18 (GPIO 47).",

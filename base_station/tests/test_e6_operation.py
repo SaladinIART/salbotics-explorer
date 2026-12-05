@@ -44,3 +44,11 @@ def test_d040_gaps_listed():
     gaps = re.findall(r"^\| (E\d+) \|", DOC, flags=re.M)
     assert {"E1", "E2"} <= set(gaps)
     assert "Flat, Rough, Slope, Kerb" in DOC
+
+
+def test_cp_v8a_redraw_shows_the_new_stops():
+    # charts 1, 2, 4 and 5 follow the CP-V8a code: reset latch, held tilt, self-test flag, board output fault
+    for w in ["reset needed", "kOutputFault", "kWheelReversed", "under 27 deg", "20 %", "self-test flag",
+              "no Explorer 6 job yet", "hardware watchdog"]:
+        assert w.lower() in DOC.lower(), w
+    assert DOC.count("**done (CP-V8a)**") >= 10

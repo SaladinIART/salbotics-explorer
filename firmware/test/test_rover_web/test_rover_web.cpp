@@ -96,7 +96,7 @@ void test_telemetry_json() {
   t.tof_mm[2] = 250;
   t.note_id = 3;
   t.note = "STOP: obstacle \"250\" mm";
-  char buf[512];
+  char buf[896];                                 // the robot's own size (CP-V8a: the six-wheel gate)
   const int n = telemetry_json(t, true, true, buf, sizeof buf);
   TEST_ASSERT_GREATER_THAN_INT(0, n);
   TEST_ASSERT_EQUAL_INT(n, (int)strlen(buf));
@@ -131,8 +131,12 @@ void test_telemetry_json() {
   t.r2_corner[0] = 46.0f;
   t.r2_faults = 0x20;
   TEST_ASSERT_GREATER_THAN_INT(0, telemetry_json(t, false, true, buf, sizeof buf));
-  TEST_ASSERT_NOT_NULL(strstr(buf, "\"r2\":{\"link\":1,\"ang\":[12.5,-3.0,0.0],\"knee\":[500,500],\"cor\":[46,0,0,0],\"df\":32}"));
-  t.r2 = false;                                   // the wall crawler: heading, module, guard state
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"r2\":{\"link\":1,\"ang\":[12.5,-3.0,0.0],\"knee\":[500,500],\"cor\":[46,0,0,0],\"df\":32,\"gate\":\"\"}"));
+  t.r2_gate = "reset needed";                     // CP-V8a: what holds motion back, shown on every phone
+  TEST_ASSERT_GREATER_THAN_INT(0, telemetry_json(t, false, true, buf, sizeof buf));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"df\":32,\"gate\":\"reset needed\"},\"wall\""));
+  TEST_ASSERT_TRUE(web_allowed(Cmd::kReset));
+  t.r2 = false;                                  // the wall crawler: heading, module, guard state
   t.wall = true;
   t.wall_on = true;
   t.wall_up_deg = -12.4f;
@@ -208,6 +212,20 @@ void test_telemetry_json_forklift() {
   const int n = telemetry_json(t, true, true, buf, sizeof buf);
   TEST_ASSERT_GREATER_THAN_INT(0, n);
   TEST_ASSERT_LESS_THAN_INT(860, n);             // fits the robot's 896-byte buffer
+  {                                              // CP-V8a: the six-wheel's widest frame, with its longest gate text
+    Telemetry r = t;
+    r.lift = r.job = false;
+    r.r2 = true;
+    r.chassis = "sixwheel";
+    for (int k = 0; k < 3; ++k) r.r2_ang[k] = -179.9f;
+    r.r2_knee[0] = r.r2_knee[1] = 1000;
+    for (int k = 0; k < 4; ++k) r.r2_corner[k] = -60.0f;
+    r.r2_faults = 255;
+    r.r2_gate = "the IMU was not found: check it, then restart";
+    const int m = telemetry_json(r, true, true, buf, sizeof buf);
+    TEST_ASSERT_GREATER_THAN_INT(0, m);
+    TEST_ASSERT_LESS_THAN_INT(860, m);
+  }
   t.tilt_deg = 12.34f;                           // CP-O3: tilt, slip and chassis as the phone reads them
   t.slip = 2;
   t.tilt_state = "ok";
