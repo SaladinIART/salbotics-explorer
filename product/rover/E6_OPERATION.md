@@ -2,7 +2,7 @@
 
 Six flowcharts trace exactly what the existing firmware does, step by step, from the source on 2026-12-05. They
 describe the code as it is, not as it should be. Every choice someone made on the owner's behalf is marked
-**?Qn** and listed in section 7 with the value it uses today and its evidence label, for the owner's review in CP-V6.
+**?Qn** and listed in section 7 with the value it uses today and its evidence label, for the owner's review in CP-V6. The owner's answers (D-045, 2026-12-05) are in the last column of sections 7 and 8; the charts still show today's code until CP-V8 changes it.
 Section 8 lists what D-040 asks for that the firmware does not do yet.
 
 Two computers run Explorer 6:
@@ -245,41 +245,41 @@ Traced to: `rover_stuck.h` `StuckDetector`, `stuck_response()`, `Recovery`; `Sal
 
 ## 7. The "?" steps: choices made for the owner
 
-| ? | Step | Value today | Label | Source |
-|---|---|---|---|---|
-| Q1 | Start-up ends and Manual begins whatever was found: no drive board, IMU or lasers does not stop it | always Manual | Design | `rover_modes.h` `started()` |
-| Q2 | Knees hold at power-up until a `knee` command | hold | Design | `r2_setup()` |
-| Q3 | Servos limp before the first Drive frame; on link loss they hold the last angle (powered) | limp, then hold | Design | `drive_core.h` `Board::step()` |
-| Q4 | Scan rates: brain 50 Hz, drive board 100 Hz | 20 ms / 10 ms | Design | `kTickMs`, `kLoopHz` |
-| Q5 | Link loss: brain stops after 200 ms without Status; board brakes after 100 ms without Drive | 200 / 100 ms | Design | `kLinkLostMs`, `kTimeoutMs` |
-| Q6 | Hold timers: a remote (rc) must repeat every 300 ms; a console `drive` / `motor` runs 1 s | 300 ms / 1 s | Design | `kRemoteHoldMs`, `kDriveDefaultMs` |
-| Q7 | Soft start: the brain ramps its (virtual) volts at 14.4 V/s, 0 to full in 0.5 s | 14.4 V/s | Design | `kRampVoltsPerS` |
-| Q8 | Motor pack levels (3S, scaled from the 2S constants): warn 10.2 V, cut-off 9.6 V, recover 10.5 V, absent 7.5 V | as listed | Design (3.4 / 3.2 V a cell) | `rover_config.h`, `pack_as_2s()` |
-| Q9 | Tilt: warn 20 deg, stop 30 deg once as it crosses (not held), tipped 60 deg, upright again 30 deg | as listed | Owner (20 deg target) / Calculated (45.5 deg tip) | `rover_config.h`, `tilt_and_slip()` |
-| Q10 | Obstacle stop: 120 mm plus 0.4 s at the current speed, forward only, any front laser | 120 mm + 0.4 s | Design / Assumption | `kStopBaseMm`, `kStopTimeS` |
-| Q11 | Steering: corner angles estimated at 5 rad/s (no feedback); wheels slow when a corner is over 5 deg from its target, stop at 25 deg | 5 rad/s, 5 / 25 deg | Assumption / Design | `rover2.h` `SteerTracker` |
-| Q12 | Traction: a wheel faster than the fitted body speed by 15 % + 10 rpm is held back | 15 % + 10 rpm | Assumption | `traction()` |
-| Q13 | Wheel stall on the board: 2 V or more and under 2 rpm for 500 ms, that wheel only; the brain prints and drives on | 500 ms | Owner (D-041) / Assumption | `drive_core.h`, `r2_poll()` |
-| Q14 | Current limit 3 A a motor, from the motor model (not measured) | 3 A | Supplier-published (MDD3A) / Calculated | `current_limit_ma`, `MotorModel` |
-| Q15 | Stuck: stalled = 2 or more wheels at 3 V, all under 3 rpm, 1 s; read from four virtual wheels on Explorer 6 | 3 V, 3 rpm, 1 s | Design | `rover_config.h`, `StuckDetector` |
-| Q16 | Self-recovery only while the robot drives itself; a person driving gets a stop and a message | as listed | Owner (CP-T2) | `stuck_response()` |
-| Q17 | Recovery: 3 tries (back 10 cm + aim 20 deg; knees up + back; inchworm up to 4 cycles) | as listed | Owner (CP-T2, CP-R10) | `Recovery` |
-| Q18 | Drive board pack low (9.6 V) is a status bit only; the brain's own levels decide | bit only | Design | `Board::step()` |
-| Q19 | Config resent every 2 s, so a drive board reset gets its settings back | 2 s | Design | `kR2ConfigEveryMs` |
-| Q20 | Self-test: 40 rpm, within 30 %, the others under 5 rpm | as listed | Design | `rover2.h` `kTestRpm` |
-| Q21 | A failed self-test blocks nothing | no gate | Design | `r2_output()` |
-| Q22 | Six-wheel settings and knee moves are allowed in Manual, not only in Service | Manual | Design | `is_bench_cmd()` |
+| ? | Step | Value today | Label | Source | D-045 |
+|---|---|---|---|---|---|
+| Q1 | Start-up ends and Manual begins whatever was found: no drive board, IMU or lasers does not stop it | always Manual | Design | `rover_modes.h` `started()` | change: no motion until the drive board answers and the IMU is found; no lasers = warning, obstacle stop off |
+| Q2 | Knees hold at power-up until a `knee` command | hold | Design | `r2_setup()` | keep |
+| Q3 | Servos limp before the first Drive frame; on link loss they hold the last angle (powered) | limp, then hold | Design | `drive_core.h` `Board::step()` | keep |
+| Q4 | Scan rates: brain 50 Hz, drive board 100 Hz | 20 ms / 10 ms | Design | `kTickMs`, `kLoopHz` | keep |
+| Q5 | Link loss: brain stops after 200 ms without Status; board brakes after 100 ms without Drive | 200 / 100 ms | Design | `kLinkLostMs`, `kTimeoutMs` | keep |
+| Q6 | Hold timers: a remote (rc) must repeat every 300 ms; a console `drive` / `motor` runs 1 s | 300 ms / 1 s | Design | `kRemoteHoldMs`, `kDriveDefaultMs` | keep |
+| Q7 | Soft start: the brain ramps its (virtual) volts at 14.4 V/s, 0 to full in 0.5 s | 14.4 V/s | Design | `kRampVoltsPerS` | keep |
+| Q8 | Motor pack levels (3S, scaled from the 2S constants): warn 10.2 V, cut-off 9.6 V, recover 10.5 V, absent 7.5 V | as listed | Design (3.4 / 3.2 V a cell) | `rover_config.h`, `pack_as_2s()` | keep |
+| Q9 | Tilt: warn 20 deg, stop 30 deg once as it crosses (not held), tipped 60 deg, upright again 30 deg | as listed | Owner (20 deg target) / Calculated (45.5 deg tip) | `rover_config.h`, `tilt_and_slip()` | change: held stop over 30 deg; a person's moves at up to 20 % only; full speed under 27 deg |
+| Q10 | Obstacle stop: 120 mm plus 0.4 s at the current speed, forward only, any front laser | 120 mm + 0.4 s | Design / Assumption | `kStopBaseMm`, `kStopTimeS` | keep |
+| Q11 | Steering: corner angles estimated at 5 rad/s (no feedback); wheels slow when a corner is over 5 deg from its target, stop at 25 deg | 5 rad/s, 5 / 25 deg | Assumption / Design | `rover2.h` `SteerTracker` | keep |
+| Q12 | Traction: a wheel faster than the fitted body speed by 15 % + 10 rpm is held back | 15 % + 10 rpm | Assumption | `traction()` | keep |
+| Q13 | Wheel stall on the board: 2 V or more and under 2 rpm for 500 ms, that wheel only; the brain prints and drives on | 500 ms | Owner (D-041) / Assumption | `drive_core.h`, `r2_poll()` | per surface setup (CP-V7) |
+| Q14 | Current limit 3 A a motor, from the motor model (not measured) | 3 A | Supplier-published (MDD3A) / Calculated | `current_limit_ma`, `MotorModel` | keep |
+| Q15 | Stuck: stalled = 2 or more wheels at 3 V, all under 3 rpm, 1 s; read from four virtual wheels on Explorer 6 | 3 V, 3 rpm, 1 s | Design | `rover_config.h`, `StuckDetector` | change: the six real wheels and the board's volts |
+| Q16 | Self-recovery only while the robot drives itself; a person driving gets a stop and a message | as listed | Owner (CP-T2) | `stuck_response()` | keep |
+| Q17 | Recovery: 3 tries (back 10 cm + aim 20 deg; knees up + back; inchworm up to 4 cycles) | as listed | Owner (CP-T2, CP-R10) | `Recovery` | keep |
+| Q18 | Drive board pack low (9.6 V) is a status bit only; the brain's own levels decide | bit only | Design | `Board::step()` | keep |
+| Q19 | Config resent every 2 s, so a drive board reset gets its settings back | 2 s | Design | `kR2ConfigEveryMs` | kept (not asked) |
+| Q20 | Self-test: 40 rpm, within 30 %, the others under 5 rpm | as listed | Design | `rover2.h` `kTestRpm` | kept (not asked) |
+| Q21 | A failed self-test blocks nothing | no gate | Design | `r2_output()` | change: a failure blocks motion until a test passes (saved) |
+| Q22 | Six-wheel settings and knee moves are allowed in Manual, not only in Service | Manual | Design | `is_bench_cmd()` | change: setting changes in Service only |
 
 ## 8. Gaps against D-040 (for CP-V6 and CP-V8)
 
-| Gap | D-040 / D-042 asks | Today |
-|---|---|---|
-| E1 | E-stop sensed, and motion only after a software reset too (D-042) | the e-stop reads as "motor pack absent": an all_stop. The relay latch needs the RESET button, but the firmware has no `reset` of its own: once power is back, the next command moves the robot, at once if a phone joystick is still sending |
-| E2 | Four operator-selected surface setups: Flat, Rough, Slope, Kerb | none: one set of speeds, guards and stall times |
-| E3 | The brain stops on kWheelStall and kKneeFault (CP-V3) | it prints and drives on; kCurrentLimit, kAngleSensor and board pack low are printed only |
-| E4 | RP2040 hardware watchdog (CP-V3, H5) | none on either chip |
-| E5 | A wheel turning against its command for 0.5 s is stopped (CP-V3, H8) | not checked |
-| E6 | A failed PCA9685 write is a fault (CP-V3, H15) | the write result is ignored; only the heartbeat LED stopping shows it |
-| E7 | An Explorer 6 task for the Auto job | the Auto job is the forklift's pick-and-drop job |
-| E8 | Tilt stop held while over the limit | fires once, as the tilt crosses 30 deg (Q9) |
-| E9 | Commissioning gaps G1 to G7 (`E6_COMMISSIONING.md` section 9) | open |
+| Gap | D-040 / D-042 asks | Today | D-045 |
+|---|---|---|---|
+| E1 | E-stop sensed, and motion only after a software reset too (D-042) | the e-stop reads as "motor pack absent": an all_stop. The relay latch needs the RESET button, but the firmware has no `reset` of its own: once power is back, the next command moves the robot, at once if a phone joystick is still sending | CP-V8 (D-042) |
+| E2 | Four operator-selected surface setups: Flat, Rough, Slope, Kerb | none: one set of speeds, guards and stall times | CP-V7 |
+| E3 | The brain stops on kWheelStall and kKneeFault (CP-V3) | it prints and drives on; kCurrentLimit, kAngleSensor and board pack low are printed only | CP-V8 (STOP on stall and knee fault; the others stay messages) |
+| E4 | RP2040 hardware watchdog (CP-V3, H5) | none on either chip | CP-V8 |
+| E5 | A wheel turning against its command for 0.5 s is stopped (CP-V3, H8) | not checked | CP-V8 |
+| E6 | A failed PCA9685 write is a fault (CP-V3, H15) | the write result is ignored; only the heartbeat LED stopping shows it | CP-V8 |
+| E7 | An Explorer 6 task for the Auto job | the Auto job is the forklift's pick-and-drop job | `job` refused on the six-wheel (CP-V8) |
+| E8 | Tilt stop held while over the limit | fires once, as the tilt crosses 30 deg (Q9) | held stop with a 20 % creep (CP-V8) |
+| E9 | Commissioning gaps G1 to G7 (`E6_COMMISSIONING.md` section 9) | open | all seven fixed (CP-V8) |

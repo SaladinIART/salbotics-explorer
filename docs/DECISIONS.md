@@ -600,3 +600,40 @@ Numbers are shared with another repository: entries keep their original D-number
   removing them would break the parts lists and their checks. Paid courses, guides, kits and services stay outside the repo.
 - **Trade-off:** MIT has no patent or hardware-specific terms and lets anyone sell copies of the designs.
 - **Falsifier / reopen:** a design needs patent protection, or a kit buyer is misled by a cost figure.
+
+## D-045 (2026-12-05): the firmware logic Explorer 6 keeps and changes (owner, grill)
+
+- **Context:** CP-V4 (`product/rover/E6_COMMISSIONING.md`) found seven commissioning gaps (G1-G7); CP-V5
+  (`product/rover/E6_OPERATION.md`) traced the firmware and marked 22 choices made for the owner (Q1-Q22) and nine
+  gaps against D-040 (E1-E9). Nine grill questions settled them.
+- **Decision (owner):**
+  1. **Kept as today:** Q2-Q8, Q10-Q12, Q14, Q16-Q18 (one batch). Q19 (Config resent every 2 s) and Q20 (self-test
+     at 40 rpm, within 30 %, the others under 5 rpm) were not put to the owner and stay as they are until reviewed.
+     Q13 (wheel stall time) is settled per surface setup in CP-V7.
+  2. **Start-up gate (Q1):** no motion until the drive board answers and the IMU is found. Missing lasers only warn,
+     with the obstacle stop off and a message on every phone.
+  3. **Tilt (Q9, E8):** over 30 deg is a held stop. Only a person's moves at up to 20 % speed are accepted (phone or
+     console, repeated every 300 ms); no self-driven moves, recovery or knee moves; full speed again under 27 deg.
+  4. **Self-test (Q21):** a failed test refuses motion (Service bench commands excepted) until a later test passes;
+     the flag is saved, so a restart does not clear it. No test is forced at each power-up.
+  5. **Settings (Q22):** `ctrim`, `azero`, `bpid`, `kpot` and `kstroke` change settings only in Service; showing them
+     works anywhere; `knee` moves stay allowed in Manual.
+  6. **Stuck detector (Q15):** on Explorer 6 it reads the six measured wheels and the drive board's applied volts,
+     not the four side averages.
+  7. **Auto job (E7):** `job` is refused on the six-wheel ("no Explorer 6 job yet").
+  8. **Commissioning gaps G1-G7:** all fixed (six-wheel `cal`, `bstep`, per-corner servo scale, per-angle sign,
+     saved `level` with a start-up check, `izero`, raw wheel counts in `status` and `zero`).
+  9. **Angle signs (G4):** the right-hand rule on x forward, y left, z up (ROS REP-103): a bogie's front wheel going
+     up reads negative; the differential bar's left side going up reads positive.
+  10. **Recorded, decided before:** software reset after motor power returns and at power-up (D-042, E1); the brain
+     answers kWheelStall and kKneeFault with a STOP (CP-V3, E3); RP2040 hardware watchdog, reversed-wheel stop, PCA9685
+     write fault (CP-V3, E4-E6); surface setups (CP-V7, E2).
+- **Alternatives:** all three lasers in the start gate (a dead laser parks the robot); refusing all motion over 30 deg
+  (a person must carry it off a slope); a self-test at each power-up (needs the wheels in the air); keeping the side
+  averages; letting the forklift job run; "front up positive" angles (sign flips in every simulator).
+- **Trade-off:** more refusals the operator must understand (start gate, test flag, Service-only settings); the creep
+  mode over 30 deg relies on the person's judgement.
+- **Falsifier / reopen:** the creep at 20 % cannot get the simulated robot off a 32 deg slope (CP-V11), or the start
+  gate blocks starts in the field because the IMU is slow to answer.
+- **Plan:** `product/rover/PLAN.md` CP-V6 (this grill), CP-V8 (the firmware), CP-V9 (angle signs in the robot
+  description).

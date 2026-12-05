@@ -3308,8 +3308,13 @@ to avoid. One CP per run.
   - From CP-V5 (`E6_OPERATION.md` sections 7 and 8): the "?" steps Q1 to Q22 and the gaps E1 to E9.
 - Recommended model: opus-5-5 medium
 - Token estimate: 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-05)
+- Model used: opus-5-5 low
+- Result: D-045 (nine questions plus a confirmation). Kept Q2-Q8, Q10-Q12, Q14, Q16-Q18; Q19 and Q20 not asked (kept
+  until reviewed); Q13 to CP-V7. Changed: start-up gate (drive board + IMU), held tilt stop with a 20 % creep, failed
+  self-test blocks motion (saved), settings only in Service, stuck detector on six real wheels, `job` refused on the
+  six-wheel, G1-G7 all fixed, angles by the right-hand rule. Answers marked in `E6_OPERATION.md` and
+  `E6_COMMISSIONING.md`; the CP-V8 list below.
 
 ### CP-V7: Motion flowcharts and the four surface setups
 - Goal: how the robot is moved on each surface is written down and selectable.
@@ -3337,8 +3342,20 @@ to avoid. One CP per run.
     RP2040 hardware watchdog on the drive board (H5); a wheel whose measured speed is opposite to the command for
     0.5 s is stopped (H8); a failed PCA9685 write is a fault and the brain stops (H15); the brain answers
     kWheelStall and kKneeFault with a software STOP and a message.
-  - From CP-V4: the commissioning gaps G1 to G7 the owner keeps in CP-V6 (`E6_COMMISSIONING.md` section 9).
-  - From CP-V5: the operation gaps E1, E3 to E8 and the "?" changes the owner makes in CP-V6 (`E6_OPERATION.md`).
+  - From CP-V6 (D-045), the firmware change list:
+    1. Start-up gate: stay in Start-up until the drive board answers and the IMU is found; no lasers = a warning on
+       every phone and the obstacle stop off.
+    2. Tilt: over 30 deg a held stop; only a person's moves at up to 20 %, no self-driven moves, recovery or knee
+       moves; full speed again under 27 deg.
+    3. Self-test flag: a failure refuses motion (Service bench commands excepted) until a test passes; saved.
+    4. `ctrim`, `azero`, `bpid`, `kpot`, `kstroke` change settings only in Service.
+    5. Stuck detector on the six measured wheels and the drive board's applied volts.
+    6. `job` refused on the six-wheel.
+    7. G1 six-wheel `cal` -> `counts_per_rev`; G2 `bstep <wheel> <rpm> [ms]` with a 100 Hz CSV of the board's rpm and
+       volts; G3 `cscale` per corner in Config; G4 per-angle sign bits in Config, right-hand rule; G5 `level` saved,
+       checked at start-up; G6 `izero` offset in Config; G7 raw six-wheel counts in `status`, `zero` takes their offset.
+    8. The CP-V3 items above (reset, watchdog, reversed wheel, PCA9685 fault, STOP on kWheelStall / kKneeFault).
+    9. `E6_COMMISSIONING.md` and `E6_OPERATION.md` redrawn to the new code.
   - New host tests for each; all tests pass; the I/O list test still passes.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 120k (approximate)

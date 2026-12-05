@@ -145,7 +145,7 @@ flowchart TD
   Z --> D{"All three read<br/>0 +/- 0.3 deg after?"}
   D -- no --> C11["Card C11: angle will not zero"]
   D -- yes --> L["20 mm block under the LEFT front wheel"]
-  L --> E{"Left bogie angle moves the<br/>sign agreed for 'front up'?<br/>(owner decides the sign, CP-V6)"}
+  L --> E{"Left bogie angle reads<br/>NEGATIVE? (right-hand rule:<br/>front wheel up = negative)"}
   E -- no --> G["Card C12: angle reads backwards.<br/>GAP G4: no sign setting"]
   E -- yes --> R["Same on the right; then the<br/>differential bar: left up, right down"]
   R --> P(["Pass: zeros saved, direction recorded"])
@@ -154,8 +154,9 @@ flowchart TD
 - Pass: answers (S5.1); 90 deg on the gauge reads 88 to 92 (S5.2, done on the bench); magnet gap 0.5 to 1.5 mm
   (S5.3); 0 +/- 0.3 deg after `azero` (Assumption: about 3 counts of the AS5600's 4096).
 - Saved: `angle_zero_raw[k]` by `azero` (`rover2.h` `zero_here()`), into `r2cfg`.
-- Open: the firmware has no written sign convention for the bar and bogie angles. The owner picks it in CP-V6; the
-  CP-V9 robot description must use the same one.
+- Sign convention (D-045): the right-hand rule on x forward, y left, z up (ROS REP-103). A bogie's front wheel going
+  up reads negative; the differential bar's left side going up reads positive. The CP-V9 robot description uses the
+  same.
 
 ## 6. Knee pots and stroke
 
@@ -268,7 +269,7 @@ flowchart TD
 | G6 | No current offset stored | A drifted INA219 offset reads as load | `izero` with nothing running; offset in Config |
 | G7 | `status` on the six-wheel shows the brain's rebuilt side counts, not each wheel's raw drive-board counts; `zero` clears the brain's four-wheel totals | Bench S2.2 and S2.3 (count by hand) cannot be read per wheel | `status` (or `wcounts`) prints the six raw counts from the Status frame; `zero` takes an offset of them |
 
-These go to CP-V6 for the owner's keep / change / drop, then CP-V8.
+The owner kept all seven (D-045, 2026-12-05); CP-V8 fixes them.
 
 ## 10. Commissioning fault cards
 
