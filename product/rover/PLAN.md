@@ -3286,8 +3286,17 @@ to avoid. One CP per run.
   - Gaps against D-040 listed (no e-stop input, no surface setups).
 - Recommended model: opus-5-5 medium
 - Token estimate: 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-05)
+- Model used: opus-5-5 low
+- Result: `E6_OPERATION.md`: six Mermaid charts (power-up and self-test, mode state machine, brain scan 50 Hz, drive
+  board scan 100 Hz, faults / stops / watchdogs with what clears each, stuck recovery), each traced to its source
+  functions; 22 "?" steps (Q1-Q22) with today's value and label; 9 gaps (E1-E9). Found: after the e-stop's hardware
+  RESET the next command moves the robot (no software latch); the brain only prints kWheelStall / kKneeFault /
+  kCurrentLimit / kAngleSensor; the tilt stop fires once as it crosses 30 deg, so a new command is accepted while
+  still tilted up to the 60 deg tip lock; start-up goes to Manual whatever was found; the stuck detector reads four
+  virtual (side-average) wheels; steering angles are estimated, not measured. Test
+  `base_station/tests/test_e6_operation.py` checks every traced function and constant exists. Mermaid rendering not
+  checked here.
 
 ### CP-V6: Owner review of the "?" steps
 - Goal: every marked step is kept, changed or removed by the owner.
@@ -3296,6 +3305,7 @@ to avoid. One CP per run.
   - The list of firmware changes for CP-V8 written.
   - From CP-V4 (`E6_COMMISSIONING.md` section 9): keep, change or drop gaps G1 to G7, and pick the sign convention
     for the bar and bogie angles (G4).
+  - From CP-V5 (`E6_OPERATION.md` sections 7 and 8): the "?" steps Q1 to Q22 and the gaps E1 to E9.
 - Recommended model: opus-5-5 medium
 - Token estimate: 60k (approximate)
 - Status: todo
@@ -3328,6 +3338,7 @@ to avoid. One CP per run.
     0.5 s is stopped (H8); a failed PCA9685 write is a fault and the brain stops (H15); the brain answers
     kWheelStall and kKneeFault with a software STOP and a message.
   - From CP-V4: the commissioning gaps G1 to G7 the owner keeps in CP-V6 (`E6_COMMISSIONING.md` section 9).
+  - From CP-V5: the operation gaps E1, E3 to E8 and the "?" changes the owner makes in CP-V6 (`E6_OPERATION.md`).
   - New host tests for each; all tests pass; the I/O list test still passes.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 120k (approximate)
