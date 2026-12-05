@@ -3339,35 +3339,66 @@ to avoid. One CP per run.
   stall time 500 / 800 / 500 / 1500 ms. Design detail not put to the owner: "front wheels touch" read from a current
   rise or the laser under 80 mm. Values settled in CP-V11.
 
-### CP-V8: Firmware to the agreed logic
-- Goal: the C++ firmware does what CP-V6 and CP-V7 agreed.
+### CP-V8: Firmware to the agreed logic (split into CP-V8a, V8b, V8c, owner 2026-12-06)
+- Goal: the C++ firmware does what CP-V3, CP-V6 (D-045) and CP-V7 (D-046) agreed. Split in three because the list
+  outgrew one checkpoint; each part has its own host tests and redraws its part of the flowchart docs.
+- Status: split (see below)
+- Model used: —
+
+### CP-V8a: Safety and modes
+- Goal: the stops, latches and permissives agreed in D-042 and D-045 are in the C++ logic.
 - Acceptance criteria:
-  - E-stop sense input and reaction, the surface selector and its guards, and the CP-V6 changes in the C++ logic.
-  - From CP-V3 (`E6_SAFETY.md`, D-042): motor power off (Status pack_mv under 5 V) stops everything and sets
-    "reset needed", also set at power-up; motion only after `reset` on the console or Reset on the phone page;
-    RP2040 hardware watchdog on the drive board (H5); a wheel whose measured speed is opposite to the command for
-    0.5 s is stopped (H8); a failed PCA9685 write is a fault and the brain stops (H15); the brain answers
-    kWheelStall and kKneeFault with a software STOP and a message.
-  - From CP-V6 (D-045), the firmware change list:
-    1. Start-up gate: stay in Start-up until the drive board answers and the IMU is found; no lasers = a warning on
-       every phone and the obstacle stop off.
-    2. Tilt: over 30 deg a held stop; only a person's moves at up to 20 %, no self-driven moves, recovery or knee
-       moves; full speed again under 27 deg.
-    3. Self-test flag: a failure refuses motion (Service bench commands excepted) until a test passes; saved.
-    4. `ctrim`, `azero`, `bpid`, `kpot`, `kstroke` change settings only in Service.
-    5. Stuck detector on the six measured wheels and the drive board's applied volts.
-    6. `job` refused on the six-wheel.
-    7. G1 six-wheel `cal` -> `counts_per_rev`; G2 `bstep <wheel> <rpm> [ms]` with a 100 Hz CSV of the board's rpm and
-       volts; G3 `cscale` per corner in Config; G4 per-angle sign bits in Config, right-hand rule; G5 `level` saved,
-       checked at start-up; G6 `izero` offset in Config; G7 raw six-wheel counts in `status`, `zero` takes their offset.
-    8. The CP-V3 items above (reset, watchdog, reversed wheel, PCA9685 fault, STOP on kWheelStall / kKneeFault).
-    9. `E6_COMMISSIONING.md` and `E6_OPERATION.md` redrawn to the new code.
-  - From CP-V7 (D-046, `E6_MOTION.md`): the setups table, `request_setup` with its gates (power-up Flat, slower only
-    while moving, Kerb gates), the per-scan guards, the laser floor-distance rule and the stall time per setup in
-    Config.
-  - New host tests for each; all tests pass; the I/O list test still passes.
+  - Motor power off (Status pack_mv under 5 V) stops everything and sets "reset needed", also set at power-up; motion
+    only after `reset` on the console or Reset on the phone page (D-042, E1).
+  - The brain answers kWheelStall and kKneeFault with a software STOP and a message (E3); kCurrentLimit, kAngleSensor
+    and board pack low stay messages.
+  - RP2040 hardware watchdog on the drive board (H5, E4); a failed PCA9685 write is a fault and the brain stops (H15,
+    E6); a wheel whose measured speed is opposite to its command for 0.5 s is stopped (H8, E5).
+  - Start-up gate: Start-up until the drive board answers and the IMU is found; no lasers = a warning on every phone
+    and the obstacle stop off (D-045 2).
+  - Tilt over 30 deg a held stop: a person's moves at up to 20 % only, no self-driven moves, recovery or knee moves,
+    full speed again under 27 deg (D-045 3).
+  - Self-test fail flag: motion refused (Service bench commands excepted) until a test passes; saved (D-045 4).
+  - `ctrim`, `azero`, `bpid`, `kpot`, `kstroke` change settings only in Service (D-045 5); `job` refused on the
+    six-wheel (D-045 7).
+  - Host tests for each; all tests pass (firmware native, base_station); drive board and brain builds pass;
+    `E6_OPERATION.md` charts 1, 2 and 5 redrawn to the new code.
 - Recommended model: sonnet-5-5 high
-- Token estimate: 120k (approximate)
+- Token estimate: 130k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-V8b: Surface setups, guards and the stuck detector
+- Goal: the D-046 setups and the D-045 stuck detector change are in the C++ logic.
+- Acceptance criteria:
+  - The setups table as one data table; `request_setup(source, setup)` with its gates (power-up Flat, slower only
+    while moving, Kerb only when stopped, corners straight and tilt 13.7 deg or less); console `setup <name>` and four
+    phone buttons; the active setup on every phone.
+  - Per-scan guards: speed cap, Flat tilt warn and cap, no spin in Slope (tightest arc instead), corners locked in
+    Kerb, obstacle stop off in Kerb with the 300 mm warning, the 13.7 deg forward gate before the front wheels touch.
+  - The laser floor-distance rule (90 % of the floor distance, linear in knee position) in the obstacle check.
+  - The setup's stall time sent in Config `wheel_stall_ms`; the inchworm uses Kerb's.
+  - Stuck detector on the six measured wheels and the drive board's applied volts (D-045 6).
+  - Host tests for each; all tests pass; builds pass; `E6_OPERATION.md` charts 3 and 6 and `E6_MOTION.md` checked
+    against the code.
+- Recommended model: sonnet-5-5 high
+- Token estimate: 140k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-V8c: Commissioning commands (G1-G7)
+- Goal: every step in `E6_COMMISSIONING.md` can be run with the firmware as drawn.
+- Acceptance criteria:
+  - G1 six-wheel `cal` sets `counts_per_rev`; G2 `bstep <wheel> <rpm> [ms]` with a 100 Hz CSV of the drive board's
+    rpm and applied volts; G3 `cscale` per corner in Config; G4 per-angle sign bits in Config, right-hand rule
+    (D-045 9); G5 `level` saved on a flat floor and checked at start-up; G6 `izero` offset in Config; G7 the six raw
+    wheel counts in `status`, `zero` takes their offset.
+  - The Config frame grows once for G3, G4 and G6 (length and both ends updated together, old saved blocks rejected
+    cleanly with a message).
+  - Host tests for each; all tests pass; builds pass; `E6_COMMISSIONING.md` GAP boxes removed and its charts redrawn;
+    bench sheets updated where a command changed.
+- Recommended model: sonnet-5-5 high
+- Token estimate: 110k (approximate)
 - Status: todo
 - Model used: —
 
@@ -3464,7 +3495,9 @@ to avoid. One CP per run.
 | CP-V5 | Operation flowcharts as today | opus-5-5 medium | 100k |
 | CP-V6 | Owner review of the "?" steps | opus-5-5 medium | 60k |
 | CP-V7 | Motion flowcharts and surface setups | opus-5-5 medium | 80k |
-| CP-V8 | Firmware to the agreed logic | sonnet-5-5 high | 120k |
+| CP-V8a | Safety and modes | sonnet-5-5 high | 130k |
+| CP-V8b | Surface setups, guards, stuck detector | sonnet-5-5 high | 140k |
+| CP-V8c | Commissioning commands (G1-G7) | sonnet-5-5 high | 110k |
 | CP-V9 | One robot description to both models | opus-5-5 high | 120k |
 | CP-V10 | MuJoCo engineering checks | sonnet-5-5 high | 100k |
 | CP-V11 | Real firmware in MuJoCo | opus-5-5 high | 140k |
