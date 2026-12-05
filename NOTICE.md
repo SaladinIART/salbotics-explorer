@@ -14,6 +14,6 @@ Third-party material and its licenses: [references/THIRD_PARTY.md](references/TH
 ## Costs are estimates
 
 Every cost in this repository (`unit_rm`, `total_rm` and any "RM" figure in parts lists, plans, decisions and
-scripts) is an **estimated cost** in Malaysian ringgit, worked out from suppliers' published list prices on the
-date shown next to it, with assumed exchange rates (for example [removed] per USD). They are planning figures for a
+scripts) is an **estimated cost** in Malaysian ringgit, worked out from suppliers' published prices on the
+date shown next to it, with assumed exchange rates (for example RM 4.10 per USD). They are planning figures for a
 prototype: not quotes, not what was paid, and not a Salbotics sale price. Check current supplier prices before buying.
