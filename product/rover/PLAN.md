@@ -3330,8 +3330,14 @@ to avoid. One CP per run.
     a wheel against an edge for longer; settle in the simulation that 0.5 s does not stop a good climb.
 - Recommended model: opus-5-5 medium
 - Token estimate: 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-06)
+- Model used: opus-5-5 low
+- Result: D-046 (owner, four questions). `E6_MOTION.md`: settings table for the four setups with labelled starting
+  values; one selector input (`request_setup`, phone / console / a later detector); flowcharts for selecting and
+  changing setups (slower only while moving), the guards each scan (slows / warns / stops) and the kerb approach
+  with the 13.7 deg gate; the floor-distance rule for the lasers (90 % of 1.33 m at drive height, 0.54 m knees up);
+  stall time 500 / 800 / 500 / 1500 ms. Design detail not put to the owner: "front wheels touch" read from a current
+  rise or the laser under 80 mm. Values settled in CP-V11.
 
 ### CP-V8: Firmware to the agreed logic
 - Goal: the C++ firmware does what CP-V6 and CP-V7 agreed.
@@ -3356,6 +3362,9 @@ to avoid. One CP per run.
        checked at start-up; G6 `izero` offset in Config; G7 raw six-wheel counts in `status`, `zero` takes their offset.
     8. The CP-V3 items above (reset, watchdog, reversed wheel, PCA9685 fault, STOP on kWheelStall / kKneeFault).
     9. `E6_COMMISSIONING.md` and `E6_OPERATION.md` redrawn to the new code.
+  - From CP-V7 (D-046, `E6_MOTION.md`): the setups table, `request_setup` with its gates (power-up Flat, slower only
+    while moving, Kerb gates), the per-scan guards, the laser floor-distance rule and the stall time per setup in
+    Config.
   - New host tests for each; all tests pass; the I/O list test still passes.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 120k (approximate)

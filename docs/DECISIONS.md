@@ -637,3 +637,27 @@ Numbers are shared with another repository: entries keep their original D-number
   gate blocks starts in the field because the IMU is slow to answer.
 - **Plan:** `product/rover/PLAN.md` CP-V6 (this grill), CP-V8 (the firmware), CP-V9 (angle signs in the robot
   description).
+
+## D-046 (2026-12-06): the four surface setups and how they are selected (owner, grill)
+
+- **Context:** D-040 asked for four operator-selected surface setups (Flat, Rough, Slope, Kerb) with the robot only
+  guarding its limits, built so an automatic detector can feed the same selector later. CP-V7 designed them
+  (`product/rover/E6_MOTION.md`).
+- **Decision (owner, four questions):**
+  1. **Power-up in Flat**, not saved across restarts.
+  2. **Changes while moving: slower only.** A faster setup, or Kerb, needs the robot stopped; the speed ramps down at
+     the soft-start rate.
+  3. **Kerb:** entered only when stopped, corners straight and tilt 13.7 deg or less; then 0.15 m/s, steering locked
+     straight, obstacle stop off with a warning under 300 mm, forward refused if the tilt passes 13.7 deg before the
+     front wheels touch; stays in Kerb until the operator picks another setup.
+  4. **Starting values** (to be settled in CP-V11): speed Flat 0.50 / Rough 0.35 / Slope 0.25 / Kerb 0.15 m/s; spin on
+     the spot in Flat and Rough only; 3 A everywhere; knees at drive height; stall time 500 / 800 / 500 / 1500 ms; tilt
+     warn 10 deg in Flat (with a speed cap), else 20; lasers ignore readings past 90 % of the floor distance for the
+     knee position.
+- **Alternatives:** last setup saved, or no motion until one is chosen; any change at any time; stopped-only changes;
+  Kerb returning to the previous setup by itself.
+- **Trade-off:** the operator must remember to leave Kerb (slow, straight-only, no obstacle stop) after the climb;
+  "before the front wheels touch" relies on a current rise or the laser (Design, to prove in CP-V11).
+- **Falsifier / reopen:** CP-V11 shows a good 150 mm climb tripping the 1.5 s stall, or 0.25 m/s still coasting too
+  far down the 20 deg slope after an e-stop.
+- **Plan:** `product/rover/PLAN.md` CP-V7, CP-V8 (firmware), CP-V11 (values).
