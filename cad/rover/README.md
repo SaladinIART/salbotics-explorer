@@ -136,6 +136,13 @@ layer BEND). Re-run `python sim/rover2_check.py` and `python sim/rover2_contact.
 mass. Then `python sim/rover2_loads.py` (CP-M1): the 3 g load cases of every structural part and the mass baseline
 for the weight reduction (`sim/out/rover2_loads.json`).
 
+Simulator links (CP-V9, D-040): `"D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/e6_links.py` (about 30 s)
+builds the rest pose and writes `out/rover2_links.json`: the 17 moving links (body, rockers, front arms, bogies,
+steered corners, wheels) with each one's exact mass, centre of mass and inertia from the solids, the joints and
+limits, and the IMU and laser frames. Then `python sim/e6_model.py` writes the MuJoCo and URDF models from it. It needs
+the board STEP files, which are not committed: in `product/rover/pcb`, `kicad-cli pcb export step --force --no-dnp
+-o drive.step drive.kicad_pcb` (and the same for `carrier`).
+
 FEA (CP-M3): `"D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/fea.py` meshes each structural part (gmsh,
 10-node tetrahedra), solves it in CalculiX under every 3 g case of `rover2_loads.json` and writes
 `out/rover2_fea.json` with one picture per part in `out/fea/` (about 1 h for every part; `--parts bogie,rocker` for

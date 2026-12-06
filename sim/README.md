@@ -22,10 +22,14 @@ Supplier-published, Owner). Nothing here is measured until the owner's bench res
 | `crawler_transition.py` | Gecko: could it drive from the floor onto the wall by itself? | `out/crawler_transition.json` |
 | `crawler_magwheel.py` | Gecko: what a crawler on magnetic wheels would take (D-032) | `out/crawler_magwheel.json` |
 | `elec_model.py` | Electrical power of a small servo or gearmotor from torque and speed (D-013), with `elec_params_datasheet.json` | used by tests |
+| `e6_model.py` | Explorer 6 for the simulators: one robot description (`cad/rover/out/rover2_links.json`) to MuJoCo and URDF (CP-V9) | `explorer6/explorer6.xml`, `scene.xml`, `explorer6.urdf` |
 | `bench_owner.py` | Feeds the owner's measured bench values back into the sums (D-038) | used by the sums |
 
 Run any script from the repository root, for example `python sim/rover2_check.py`. The tests in
 `base_station/tests/` re-run the sums and check the results.
 
-Explorer 6 is only modelled standing still here (`rover2_contact.py`) and in the FEA. Moving simulation is planned
-under D-040.
+Explorer 6 is modelled standing still here (`rover2_contact.py`) and in the FEA. For moving simulation (D-040) the
+MuJoCo and URDF models come from one robot description (CP-V9, `e6_model.py`): the CAD's exact masses and inertias,
+the rockers coupled by the differential, the knees as speed-limited hinges, wheels as cylinders and one box per CAD part
+of 20 g or more for contact. `python sim/e6_model.py --check` drops it on a floor and prints the wheel loads (about
+19.5 N each, as `rover2_contact.py` flat). View it: `python -m mujoco.viewer --mjcf=sim/explorer6/scene.xml`.

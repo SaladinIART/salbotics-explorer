@@ -1,0 +1,2475 @@
+{
+ "note": "CP-V9: written by cad/rover/e6_links.py from the CAD at rest (FreeCAD); read by sim/e6_model.py",
+ "frame": "x forward, y left, z up; z = 0 the floor; mm, g; inertia about each link's centre of mass, CAD axes",
+ "links": {
+  "body": {
+   "parent": null,
+   "joint": null,
+   "mass_g": 3561.02,
+   "com_mm": [
+    -6.44,
+    -2.47,
+    200.79
+   ],
+   "inertia_g_mm2": {
+    "ixx": 15425059.4,
+    "iyy": 34745375.5,
+    "izz": 44665030.7,
+    "ixy": -1164708.8,
+    "ixz": -935603.0,
+    "iyz": 37467.6
+   },
+   "bbox_mm": [
+    [
+     -182.8,
+     -144.5,
+     162.8
+    ],
+    [
+     193.7,
+     144.5,
+     278.5
+    ]
+   ],
+   "boxes_mm": {
+    "battery_tray": [
+     [
+      -165.0,
+      -41.5,
+      167.0
+     ],
+     [
+      -38.0,
+      41.5,
+      193.0
+     ]
+    ],
+    "bec": [
+     [
+      156.0,
+      -50.0,
+      167.0
+     ],
+     [
+      182.0,
+      0.0,
+      179.0
+     ]
+    ],
+    "brain": [
+     [
+      -10.0,
+      -53.0,
+      212.1
+     ],
+     [
+      150.0,
+      54.1,
+      231.2
+     ]
+    ],
+    "control_pack": [
+     [
+      -122.0,
+      -38.5,
+      189.5
+     ],
+     [
+      -52.5,
+      38.5,
+      210.5
+     ]
+    ],
+    "deck": [
+     [
+      -178.8,
+      -102.0,
+      234.5
+     ],
+     [
+      188.8,
+      102.0,
+      246.5
+     ]
+    ],
+    "deck_hatch": [
+     [
+      -178.0,
+      -58.0,
+      246.5
+     ],
+     [
+      -25.0,
+      58.0,
+      248.5
+     ]
+    ],
+    "diff_bar": [
+     [
+      50.0,
+      -118.0,
+      253.5
+     ],
+     [
+      70.0,
+      118.0,
+      257.5
+     ]
+    ],
+    "drive_board": [
+     [
+      -20.0,
+      -55.0,
+      173.1
+     ],
+     [
+      150.0,
+      55.0,
+      190.4
+     ]
+    ],
+    "elec_shelf": [
+     [
+      -15.0,
+      -66.0,
+      202.0
+     ],
+     [
+      145.0,
+      66.0,
+      204.0
+     ]
+    ],
+    "estop": [
+     [
+      -134.0,
+      -91.0,
+      201.0
+     ],
+     [
+      -102.0,
+      -59.0,
+      278.5
+     ]
+    ],
+    "mdd3a_1": [
+     [
+      54.2,
+      78.4,
+      180.9
+     ],
+     [
+      95.8,
+      92.0,
+      229.1
+     ]
+    ],
+    "mdd3a_2": [
+     [
+      104.2,
+      78.4,
+      180.9
+     ],
+     [
+      145.8,
+      92.0,
+      229.1
+     ]
+    ],
+    "mdd3a_3": [
+     [
+      54.2,
+      -92.0,
+      180.9
+     ],
+     [
+      95.8,
+      -78.4,
+      229.1
+     ]
+    ],
+    "mdd3a_4": [
+     [
+      104.2,
+      -92.0,
+      180.9
+     ],
+     [
+      145.8,
+      -78.4,
+      229.1
+     ]
+    ],
+    "motor_pack": [
+     [
+      -163.0,
+      -38.5,
+      168.5
+     ],
+     [
+      -40.0,
+      38.5,
+      193.5
+     ]
+    ],
+    "nose_bracket": [
+     [
+      165.9,
+      -59.3,
+      204.0
+     ],
+     [
+      193.7,
+      59.3,
+      238.0
+     ]
+    ],
+    "relay_k1": [
+     [
+      -172.0,
+      -92.0,
+      167.0
+     ],
+     [
+      -144.0,
+      -64.0,
+      209.0
+     ]
+    ],
+    "relay_k2": [
+     [
+      -142.0,
+      -91.0,
+      167.0
+     ],
+     [
+      -112.0,
+      -69.0,
+      195.0
+     ]
+    ],
+    "rocker_block_L": [
+     [
+      -25.0,
+      76.0,
+      167.0
+     ],
+     [
+      25.0,
+      96.0,
+      243.0
+     ]
+    ],
+    "rocker_block_Rt": [
+     [
+      -25.0,
+      -96.0,
+      167.0
+     ],
+     [
+      25.0,
+      -76.0,
+      243.0
+     ]
+    ],
+    "rocker_shaft_L": [
+     [
+      -12.5,
+      75.0,
+      182.5
+     ],
+     [
+      12.5,
+      143.5,
+      207.5
+     ]
+    ],
+    "rocker_shaft_Rt": [
+     [
+      -12.5,
+      -143.5,
+      182.5
+     ],
+     [
+      12.5,
+      -75.0,
+      207.5
+     ]
+    ],
+    "switch_motor": [
+     [
+      -176.8,
+      -73.0,
+      212.0
+     ],
+     [
+      -150.8,
+      -57.0,
+      238.0
+     ]
+    ],
+    "tray": [
+     [
+      -178.8,
+      -100.0,
+      165.0
+     ],
+     [
+      188.8,
+      100.0,
+      245.0
+     ]
+    ]
+   },
+   "parts": [
+    "bar_ball_L",
+    "bar_ball_Rt",
+    "battery_tray",
+    "bec",
+    "brain",
+    "control_pack",
+    "deck",
+    "deck_hatch",
+    "diff_bar",
+    "diff_bracket",
+    "drive_board",
+    "elec_shelf",
+    "estop",
+    "fast_body_J01",
+    "fast_body_J02",
+    "fast_body_J16",
+    "fast_body_J17",
+    "fast_body_J20",
+    "fast_body_J21",
+    "fast_body_J24",
+    "fast_body_J25",
+    "fast_body_J26",
+    "fast_body_J29",
+    "fast_dowel_J01_L",
+    "fast_dowel_J01_Rt",
+    "hatch_posts",
+    "imu",
+    "inline_plugs_L",
+    "inline_plugs_Rt",
+    "link_L",
+    "link_Rt",
+    "mdd3a_1",
+    "mdd3a_2",
+    "mdd3a_3",
+    "mdd3a_4",
+    "motor_pack",
+    "nose_bracket",
+    "pin_tray",
+    "pivot_grommet_L",
+    "pivot_grommet_Rt",
+    "plug_bracket_L",
+    "plug_bracket_Rt",
+    "relay_k1",
+    "relay_k2",
+    "reset_button",
+    "rocker_block_L",
+    "rocker_block_Rt",
+    "rocker_shaft_L",
+    "rocker_shaft_Rt",
+    "sensor_cap_diff",
+    "spacer_shaft_L",
+    "spacer_shaft_Rt",
+    "standoffs_brain",
+    "standoffs_drive",
+    "standoffs_imu",
+    "standoffs_mdd3a_1",
+    "standoffs_mdd3a_2",
+    "standoffs_mdd3a_3",
+    "standoffs_mdd3a_4",
+    "standoffs_shelf",
+    "switch_control",
+    "switch_motor",
+    "tof_F",
+    "tof_FL",
+    "tof_FR",
+    "tray",
+    "tray_handle",
+    "wall_doubler_L",
+    "wall_doubler_Rt"
+   ],
+   "allowances_g": {
+    "wiring": 537.0,
+    "fasteners_not_drawn": 60.0
+   }
+  },
+  "rocker_L": {
+   "parent": "body",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     0.0,
+     112.0,
+     195.0
+    ],
+    "range_deg": [
+     -20.0,
+     20.0
+    ],
+    "source": "Design (CP-R2): each rocker +/-20 deg; the differential bar turns the right one the other way"
+   },
+   "mass_g": 922.83,
+   "com_mm": [
+    -144.04,
+    159.63,
+    184.5
+   ],
+   "inertia_g_mm2": {
+    "ixx": 3697891.3,
+    "iyy": 9464945.3,
+    "izz": 12335421.1,
+    "ixy": 3667601.4,
+    "ixz": -949185.7,
+    "iyz": 465598.4
+   },
+   "bbox_mm": [
+    [
+     -280.0,
+     102.0,
+     148.0
+    ],
+    [
+     32.5,
+     280.0,
+     282.0
+    ]
+   ],
+   "boxes_mm": {
+    "actuator_L": [
+     [
+      -175.0,
+      141.0,
+      175.8
+     ],
+     [
+      -68.3,
+      159.0,
+      236.1
+     ]
+    ],
+    "bearing_rocker_a_L": [
+     [
+      -21.0,
+      102.0,
+      174.0
+     ],
+     [
+      21.0,
+      111.0,
+      216.0
+     ]
+    ],
+    "bearing_rocker_b_L": [
+     [
+      -21.0,
+      111.0,
+      174.0
+     ],
+     [
+      21.0,
+      120.0,
+      216.0
+     ]
+    ],
+    "head_R_L": [
+     [
+      -280.0,
+      116.0,
+      155.0
+     ],
+     [
+      -200.0,
+      280.0,
+      208.0
+     ]
+    ],
+    "head_doubler_R_L": [
+     [
+      -268.0,
+      224.0,
+      149.0
+     ],
+     [
+      -212.0,
+      276.0,
+      155.0
+     ]
+    ],
+    "head_pad_R_L": [
+     [
+      -266.0,
+      226.0,
+      158.0
+     ],
+     [
+      -214.0,
+      274.0,
+      164.0
+     ]
+    ],
+    "rocker_L": [
+     [
+      -278.0,
+      112.0,
+      154.0
+     ],
+     [
+      32.5,
+      116.0,
+      282.0
+     ]
+    ],
+    "rocker_doubler_L": [
+     [
+      -64.0,
+      116.0,
+      162.5
+     ],
+     [
+      32.5,
+      120.0,
+      227.5
+     ]
+    ],
+    "rocker_ring_L": [
+     [
+      -32.5,
+      102.0,
+      162.5
+     ],
+     [
+      32.5,
+      112.0,
+      227.5
+     ]
+    ],
+    "rocker_root_L": [
+     [
+      -99.5,
+      108.0,
+      164.1
+     ],
+     [
+      -23.2,
+      112.0,
+      217.2
+     ]
+    ],
+    "rocker_tube_L": [
+     [
+      -196.9,
+      116.0,
+      161.2
+     ],
+     [
+      -62.9,
+      131.0,
+      210.4
+     ]
+    ],
+    "servo_R_L": [
+     [
+      -256.6,
+      240.2,
+      179.0
+     ],
+     [
+      -202.6,
+      259.9,
+      221.9
+     ]
+    ],
+    "servo_plate_R_L": [
+     [
+      -267.6,
+      224.0,
+      184.0
+     ],
+     [
+      -191.6,
+      276.0,
+      188.0
+     ]
+    ]
+   },
+   "parts": [
+    "actuator_L",
+    "actuator_rod_L",
+    "bearing_head_a_R_L",
+    "bearing_head_b_R_L",
+    "bearing_rocker_a_L",
+    "bearing_rocker_b_L",
+    "fast_dowel_J03_L",
+    "fast_dowel_J06_L",
+    "fast_rocker_J03_L",
+    "fast_rocker_J06_L",
+    "fast_rocker_J08_L",
+    "fast_rocker_J13_L",
+    "fast_rocker_J14_L",
+    "fast_rocker_J16_L",
+    "head_R_L",
+    "head_doubler_R_L",
+    "head_pad_R_L",
+    "horn_R_L",
+    "horn_ball_L",
+    "pin_knee_rear_L",
+    "rocker_L",
+    "rocker_doubler_L",
+    "rocker_ring_L",
+    "rocker_root_L",
+    "rocker_sw_a_L",
+    "rocker_sw_b_L",
+    "rocker_tsp_L",
+    "rocker_tube_L",
+    "servo_R_L",
+    "servo_plate_R_L",
+    "spacer_knee_rear_L",
+    "standoffs_R_L"
+   ]
+  },
+  "front_L": {
+   "parent": "rocker_L",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "origin_mm": [
+     0.0,
+     112.0,
+     195.0
+    ],
+    "range_deg": [
+     -21.8,
+     23.6
+    ],
+    "source": "Calculated (knee_range): the actuator inside its stroke less the margin; + = lower the body"
+   },
+   "mass_g": 494.25,
+   "com_mm": [
+    43.84,
+    134.27,
+    178.46
+   ],
+   "inertia_g_mm2": {
+    "ixx": 533306.5,
+    "iyy": 1809881.5,
+    "izz": 1463392.7,
+    "ixy": -113098.8,
+    "ixz": 641088.5,
+    "iyz": 29402.6
+   },
+   "bbox_mm": [
+    [
+     -52.8,
+     112.0,
+     122.8
+    ],
+    [
+     140.0,
+     195.0,
+     255.8
+    ]
+   ],
+   "boxes_mm": {
+    "bearing_front_a_L": [
+     [
+      -21.0,
+      121.0,
+      174.0
+     ],
+     [
+      21.0,
+      130.0,
+      216.0
+     ]
+    ],
+    "bearing_front_b_L": [
+     [
+      -21.0,
+      131.0,
+      174.0
+     ],
+     [
+      21.0,
+      140.0,
+      216.0
+     ]
+    ],
+    "bogie_bolt_L": [
+     [
+      106.0,
+      118.6,
+      131.0
+     ],
+     [
+      134.0,
+      195.0,
+      159.0
+     ]
+    ],
+    "damper_L": [
+     [
+      43.8,
+      141.0,
+      167.8
+     ],
+     [
+      96.1,
+      159.0,
+      200.8
+     ]
+    ],
+    "front_arm_L": [
+     [
+      -52.8,
+      131.0,
+      125.0
+     ],
+     [
+      140.0,
+      135.0,
+      255.8
+     ]
+    ],
+    "front_arm_tube_L": [
+     [
+      25.8,
+      116.0,
+      122.8
+     ],
+     [
+      113.2,
+      131.0,
+      189.8
+     ]
+    ],
+    "front_dbl_b_L": [
+     [
+      66.4,
+      135.0,
+      123.6
+     ],
+     [
+      140.0,
+      139.0,
+      172.8
+     ]
+    ],
+    "front_doubler_L": [
+     [
+      -32.5,
+      135.0,
+      147.5
+     ],
+     [
+      70.2,
+      139.0,
+      227.5
+     ]
+    ],
+    "front_ring_L": [
+     [
+      -32.5,
+      121.0,
+      162.5
+     ],
+     [
+      32.5,
+      131.0,
+      227.5
+     ]
+    ]
+   },
+   "parts": [
+    "bearing_front_a_L",
+    "bearing_front_b_L",
+    "bogie_bolt_L",
+    "bogie_nut_L",
+    "damper_L",
+    "damper_rod_L",
+    "fast_dowel_J04_L",
+    "fast_front_J04_L",
+    "fast_front_J14_L",
+    "fast_front_J15_L",
+    "fast_front_J16_L",
+    "front_arm_L",
+    "front_arm_tsp_L",
+    "front_arm_tube_L",
+    "front_dbl_b_L",
+    "front_doubler_L",
+    "front_ring_L",
+    "front_sw_a_L",
+    "front_sw_b_L",
+    "pin_damper_top_L",
+    "pin_knee_front_L",
+    "spacer_knee_front_L"
+   ]
+  },
+  "bogie_L": {
+   "parent": "front_L",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     120.0,
+     163.0,
+     145.0
+    ],
+    "range_deg": [
+     -55.0,
+     38.0
+    ],
+    "source": "Design: bogie -55 deg (CP-R2) to +38 deg front down (CP-H3)"
+   },
+   "mass_g": 1440.12,
+   "com_mm": [
+    92.74,
+    205.46,
+    143.11
+   ],
+   "inertia_g_mm2": {
+    "ixx": 4199333.6,
+    "iyy": 19643368.7,
+    "izz": 19214178.5,
+    "ixy": -642194.1,
+    "ixz": -3359810.9,
+    "iyz": -416061.0
+   },
+   "bbox_mm": [
+    [
+     -50.0,
+     143.9,
+     35.0
+    ],
+    [
+     290.0,
+     280.0,
+     221.9
+    ]
+   ],
+   "boxes_mm": {
+    "bearing_bogie_a_L": [
+     [
+      104.0,
+      167.0,
+      129.0
+     ],
+     [
+      136.0,
+      177.0,
+      161.0
+     ]
+    ],
+    "bearing_bogie_b_L": [
+     [
+      104.0,
+      178.0,
+      129.0
+     ],
+     [
+      136.0,
+      188.0,
+      161.0
+     ]
+    ],
+    "bogie_L": [
+     [
+      -48.0,
+      163.0,
+      117.5
+     ],
+     [
+      288.0,
+      167.0,
+      204.0
+     ]
+    ],
+    "bogie_ring_in_L": [
+     [
+      92.5,
+      167.0,
+      117.5
+     ],
+     [
+      147.5,
+      177.0,
+      172.5
+     ]
+    ],
+    "bogie_ring_out_L": [
+     [
+      92.5,
+      177.0,
+      117.5
+     ],
+     [
+      147.5,
+      187.0,
+      172.5
+     ]
+    ],
+    "bogie_tube_f_L": [
+     [
+      144.9,
+      167.0,
+      132.0
+     ],
+     [
+      208.3,
+      187.0,
+      183.2
+     ]
+    ],
+    "bogie_tube_m_L": [
+     [
+      31.7,
+      167.0,
+      132.0
+     ],
+     [
+      95.1,
+      187.0,
+      183.2
+     ]
+    ],
+    "head_F_L": [
+     [
+      210.0,
+      167.0,
+      155.0
+     ],
+     [
+      290.0,
+      280.0,
+      204.0
+     ]
+    ],
+    "head_M_L": [
+     [
+      -50.0,
+      167.0,
+      155.0
+     ],
+     [
+      30.0,
+      280.0,
+      204.0
+     ]
+    ],
+    "head_doubler_F_L": [
+     [
+      222.0,
+      224.0,
+      149.0
+     ],
+     [
+      278.0,
+      276.0,
+      155.0
+     ]
+    ],
+    "head_doubler_M_L": [
+     [
+      -38.0,
+      224.0,
+      149.0
+     ],
+     [
+      18.0,
+      276.0,
+      155.0
+     ]
+    ],
+    "head_pad_F_L": [
+     [
+      224.0,
+      226.0,
+      158.0
+     ],
+     [
+      276.0,
+      274.0,
+      164.0
+     ]
+    ],
+    "head_pad_M_L": [
+     [
+      -36.0,
+      226.0,
+      158.0
+     ],
+     [
+      16.0,
+      274.0,
+      164.0
+     ]
+    ],
+    "knuckle_M_L": [
+     [
+      -40.0,
+      214.0,
+      35.0
+     ],
+     [
+      20.0,
+      265.0,
+      146.0
+     ]
+    ],
+    "motor_M_L": [
+     [
+      -28.4,
+      143.9,
+      53.6
+     ],
+     [
+      8.4,
+      220.0,
+      98.4
+     ]
+    ],
+    "servo_F_L": [
+     [
+      212.7,
+      240.2,
+      179.0
+     ],
+     [
+      266.6,
+      259.9,
+      221.9
+     ]
+    ],
+    "servo_plate_F_L": [
+     [
+      201.6,
+      224.0,
+      184.0
+     ],
+     [
+      277.6,
+      276.0,
+      188.0
+     ]
+    ]
+   },
+   "parts": [
+    "bearing_bogie_a_L",
+    "bearing_bogie_b_L",
+    "bearing_head_a_F_L",
+    "bearing_head_a_M_L",
+    "bearing_head_b_F_L",
+    "bearing_head_b_M_L",
+    "bogie_L",
+    "bogie_ring_in_L",
+    "bogie_ring_out_L",
+    "bogie_sw_fa_L",
+    "bogie_sw_fb_L",
+    "bogie_sw_ma_L",
+    "bogie_sw_mb_L",
+    "bogie_tsp_f_L",
+    "bogie_tsp_m_L",
+    "bogie_tube_f_L",
+    "bogie_tube_m_L",
+    "fast_bogie_J05_L",
+    "fast_bogie_J07_L",
+    "fast_bogie_J08_L",
+    "fast_bogie_J09_L",
+    "fast_bogie_J10_L",
+    "fast_bogie_J13_L",
+    "fast_bogie_J15_L",
+    "fast_bogie_J16_L",
+    "fast_dowel_J05_L",
+    "fast_dowel_J07_L",
+    "head_F_L",
+    "head_M_L",
+    "head_doubler_F_L",
+    "head_doubler_M_L",
+    "head_pad_F_L",
+    "head_pad_M_L",
+    "horn_F_L",
+    "kingpin_M_L",
+    "kingpin_nut_M_L",
+    "knuckle_M_L",
+    "motor_M_L",
+    "pin_damper_bottom_L",
+    "sensor_cap_bogie_L",
+    "servo_F_L",
+    "servo_plate_F_L",
+    "spacer_kingpin_M_L",
+    "standoffs_F_L"
+   ]
+  },
+  "rocker_R": {
+   "parent": "body",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     0.0,
+     -112.0,
+     195.0
+    ],
+    "range_deg": [
+     -20.0,
+     20.0
+    ],
+    "source": "Design (CP-R2): each rocker +/-20 deg; the differential bar turns the right one the other way",
+    "mimic": {
+     "joint": "rocker_L",
+     "multiplier": -1.0
+    }
+   },
+   "mass_g": 922.83,
+   "com_mm": [
+    -144.04,
+    -159.63,
+    184.51
+   ],
+   "inertia_g_mm2": {
+    "ixx": 3698328.6,
+    "iyy": 9465120.3,
+    "izz": 12335158.7,
+    "ixy": -3667601.4,
+    "ixz": -950231.1,
+    "iyz": -466013.5
+   },
+   "bbox_mm": [
+    [
+     -280.0,
+     -280.0,
+     148.0
+    ],
+    [
+     32.5,
+     -102.0,
+     282.0
+    ]
+   ],
+   "boxes_mm": {
+    "actuator_Rt": [
+     [
+      -175.0,
+      -159.0,
+      175.8
+     ],
+     [
+      -68.3,
+      -141.0,
+      236.1
+     ]
+    ],
+    "bearing_rocker_a_Rt": [
+     [
+      -21.0,
+      -111.0,
+      174.0
+     ],
+     [
+      21.0,
+      -102.0,
+      216.0
+     ]
+    ],
+    "bearing_rocker_b_Rt": [
+     [
+      -21.0,
+      -120.0,
+      174.0
+     ],
+     [
+      21.0,
+      -111.0,
+      216.0
+     ]
+    ],
+    "head_R_Rt": [
+     [
+      -280.0,
+      -280.0,
+      155.0
+     ],
+     [
+      -200.0,
+      -116.0,
+      208.0
+     ]
+    ],
+    "head_doubler_R_Rt": [
+     [
+      -268.0,
+      -276.0,
+      149.0
+     ],
+     [
+      -212.0,
+      -224.0,
+      155.0
+     ]
+    ],
+    "head_pad_R_Rt": [
+     [
+      -266.0,
+      -274.0,
+      158.0
+     ],
+     [
+      -214.0,
+      -226.0,
+      164.0
+     ]
+    ],
+    "rocker_Rt": [
+     [
+      -278.0,
+      -116.0,
+      154.0
+     ],
+     [
+      32.5,
+      -112.0,
+      282.0
+     ]
+    ],
+    "rocker_doubler_Rt": [
+     [
+      -64.0,
+      -120.0,
+      162.5
+     ],
+     [
+      32.5,
+      -116.0,
+      227.5
+     ]
+    ],
+    "rocker_ring_Rt": [
+     [
+      -32.5,
+      -112.0,
+      162.5
+     ],
+     [
+      32.5,
+      -102.0,
+      227.5
+     ]
+    ],
+    "rocker_root_Rt": [
+     [
+      -99.5,
+      -112.0,
+      164.1
+     ],
+     [
+      -23.2,
+      -108.0,
+      217.2
+     ]
+    ],
+    "rocker_tube_Rt": [
+     [
+      -196.9,
+      -131.0,
+      161.2
+     ],
+     [
+      -62.9,
+      -116.0,
+      210.4
+     ]
+    ],
+    "servo_R_Rt": [
+     [
+      -256.6,
+      -259.9,
+      179.0
+     ],
+     [
+      -202.6,
+      -240.2,
+      221.9
+     ]
+    ],
+    "servo_plate_R_Rt": [
+     [
+      -267.6,
+      -276.0,
+      184.0
+     ],
+     [
+      -191.6,
+      -224.0,
+      188.0
+     ]
+    ]
+   },
+   "parts": [
+    "actuator_Rt",
+    "actuator_rod_Rt",
+    "bearing_head_a_R_Rt",
+    "bearing_head_b_R_Rt",
+    "bearing_rocker_a_Rt",
+    "bearing_rocker_b_Rt",
+    "fast_dowel_J03_Rt",
+    "fast_dowel_J06_Rt",
+    "fast_rocker_J03_Rt",
+    "fast_rocker_J06_Rt",
+    "fast_rocker_J08_Rt",
+    "fast_rocker_J13_Rt",
+    "fast_rocker_J14_Rt",
+    "fast_rocker_J16_Rt",
+    "head_R_Rt",
+    "head_doubler_R_Rt",
+    "head_pad_R_Rt",
+    "horn_R_Rt",
+    "horn_ball_Rt",
+    "pin_knee_rear_Rt",
+    "rocker_Rt",
+    "rocker_doubler_Rt",
+    "rocker_ring_Rt",
+    "rocker_root_Rt",
+    "rocker_sw_a_Rt",
+    "rocker_sw_b_Rt",
+    "rocker_tsp_Rt",
+    "rocker_tube_Rt",
+    "servo_R_Rt",
+    "servo_plate_R_Rt",
+    "spacer_knee_rear_Rt",
+    "standoffs_R_Rt"
+   ]
+  },
+  "front_R": {
+   "parent": "rocker_R",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "origin_mm": [
+     0.0,
+     -112.0,
+     195.0
+    ],
+    "range_deg": [
+     -21.8,
+     23.6
+    ],
+    "source": "Calculated (knee_range): the actuator inside its stroke less the margin; + = lower the body"
+   },
+   "mass_g": 494.25,
+   "com_mm": [
+    43.84,
+    -134.27,
+    178.41
+   ],
+   "inertia_g_mm2": {
+    "ixx": 532471.3,
+    "iyy": 1809046.2,
+    "izz": 1463392.7,
+    "ixy": 113098.8,
+    "ixz": 639645.7,
+    "iyz": -29295.0
+   },
+   "bbox_mm": [
+    [
+     -52.8,
+     -195.0,
+     122.8
+    ],
+    [
+     140.0,
+     -112.0,
+     255.8
+    ]
+   ],
+   "boxes_mm": {
+    "bearing_front_a_Rt": [
+     [
+      -21.0,
+      -130.0,
+      174.0
+     ],
+     [
+      21.0,
+      -121.0,
+      216.0
+     ]
+    ],
+    "bearing_front_b_Rt": [
+     [
+      -21.0,
+      -140.0,
+      174.0
+     ],
+     [
+      21.0,
+      -131.0,
+      216.0
+     ]
+    ],
+    "bogie_bolt_Rt": [
+     [
+      106.0,
+      -195.0,
+      131.0
+     ],
+     [
+      134.0,
+      -118.6,
+      159.0
+     ]
+    ],
+    "damper_Rt": [
+     [
+      43.8,
+      -159.0,
+      167.8
+     ],
+     [
+      96.1,
+      -141.0,
+      200.8
+     ]
+    ],
+    "front_arm_Rt": [
+     [
+      -52.8,
+      -135.0,
+      125.0
+     ],
+     [
+      140.0,
+      -131.0,
+      255.8
+     ]
+    ],
+    "front_arm_tube_Rt": [
+     [
+      25.8,
+      -131.0,
+      122.8
+     ],
+     [
+      113.2,
+      -116.0,
+      189.8
+     ]
+    ],
+    "front_dbl_b_Rt": [
+     [
+      66.4,
+      -139.0,
+      123.6
+     ],
+     [
+      140.0,
+      -135.0,
+      172.8
+     ]
+    ],
+    "front_doubler_Rt": [
+     [
+      -32.5,
+      -139.0,
+      147.5
+     ],
+     [
+      70.2,
+      -135.0,
+      227.5
+     ]
+    ],
+    "front_ring_Rt": [
+     [
+      -32.5,
+      -131.0,
+      162.5
+     ],
+     [
+      32.5,
+      -121.0,
+      227.5
+     ]
+    ]
+   },
+   "parts": [
+    "bearing_front_a_Rt",
+    "bearing_front_b_Rt",
+    "bogie_bolt_Rt",
+    "bogie_nut_Rt",
+    "damper_Rt",
+    "damper_rod_Rt",
+    "fast_dowel_J04_Rt",
+    "fast_front_J04_Rt",
+    "fast_front_J14_Rt",
+    "fast_front_J15_Rt",
+    "fast_front_J16_Rt",
+    "front_arm_Rt",
+    "front_arm_tsp_Rt",
+    "front_arm_tube_Rt",
+    "front_dbl_b_Rt",
+    "front_doubler_Rt",
+    "front_ring_Rt",
+    "front_sw_a_Rt",
+    "front_sw_b_Rt",
+    "pin_damper_top_Rt",
+    "pin_knee_front_Rt",
+    "spacer_knee_front_Rt"
+   ]
+  },
+  "bogie_R": {
+   "parent": "front_R",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     120.0,
+     -163.0,
+     145.0
+    ],
+    "range_deg": [
+     -55.0,
+     38.0
+    ],
+    "source": "Design: bogie -55 deg (CP-R2) to +38 deg front down (CP-H3)"
+   },
+   "mass_g": 1440.12,
+   "com_mm": [
+    92.73,
+    -205.46,
+    143.11
+   ],
+   "inertia_g_mm2": {
+    "ixx": 4199423.0,
+    "iyy": 19643296.1,
+    "izz": 19214016.5,
+    "ixy": 642248.7,
+    "ixz": -3359789.5,
+    "iyz": 416194.7
+   },
+   "bbox_mm": [
+    [
+     -50.0,
+     -280.0,
+     35.0
+    ],
+    [
+     290.0,
+     -143.9,
+     221.9
+    ]
+   ],
+   "boxes_mm": {
+    "bearing_bogie_a_Rt": [
+     [
+      104.0,
+      -177.0,
+      129.0
+     ],
+     [
+      136.0,
+      -167.0,
+      161.0
+     ]
+    ],
+    "bearing_bogie_b_Rt": [
+     [
+      104.0,
+      -188.0,
+      129.0
+     ],
+     [
+      136.0,
+      -178.0,
+      161.0
+     ]
+    ],
+    "bogie_Rt": [
+     [
+      -48.0,
+      -167.0,
+      117.5
+     ],
+     [
+      288.0,
+      -163.0,
+      204.0
+     ]
+    ],
+    "bogie_ring_in_Rt": [
+     [
+      92.5,
+      -177.0,
+      117.5
+     ],
+     [
+      147.5,
+      -167.0,
+      172.5
+     ]
+    ],
+    "bogie_ring_out_Rt": [
+     [
+      92.5,
+      -187.0,
+      117.5
+     ],
+     [
+      147.5,
+      -177.0,
+      172.5
+     ]
+    ],
+    "bogie_tube_f_Rt": [
+     [
+      144.9,
+      -187.0,
+      132.0
+     ],
+     [
+      208.3,
+      -167.0,
+      183.2
+     ]
+    ],
+    "bogie_tube_m_Rt": [
+     [
+      31.7,
+      -187.0,
+      132.0
+     ],
+     [
+      95.1,
+      -167.0,
+      183.2
+     ]
+    ],
+    "head_F_Rt": [
+     [
+      210.0,
+      -280.0,
+      155.0
+     ],
+     [
+      290.0,
+      -167.0,
+      204.0
+     ]
+    ],
+    "head_M_Rt": [
+     [
+      -50.0,
+      -280.0,
+      155.0
+     ],
+     [
+      30.0,
+      -167.0,
+      204.0
+     ]
+    ],
+    "head_doubler_F_Rt": [
+     [
+      222.0,
+      -276.0,
+      149.0
+     ],
+     [
+      278.0,
+      -224.0,
+      155.0
+     ]
+    ],
+    "head_doubler_M_Rt": [
+     [
+      -38.0,
+      -276.0,
+      149.0
+     ],
+     [
+      18.0,
+      -224.0,
+      155.0
+     ]
+    ],
+    "head_pad_F_Rt": [
+     [
+      224.0,
+      -274.0,
+      158.0
+     ],
+     [
+      276.0,
+      -226.0,
+      164.0
+     ]
+    ],
+    "head_pad_M_Rt": [
+     [
+      -36.0,
+      -274.0,
+      158.0
+     ],
+     [
+      16.0,
+      -226.0,
+      164.0
+     ]
+    ],
+    "knuckle_M_Rt": [
+     [
+      -40.0,
+      -265.0,
+      35.0
+     ],
+     [
+      20.0,
+      -214.0,
+      146.0
+     ]
+    ],
+    "motor_M_Rt": [
+     [
+      -28.4,
+      -220.0,
+      53.6
+     ],
+     [
+      8.4,
+      -143.9,
+      98.4
+     ]
+    ],
+    "servo_F_Rt": [
+     [
+      212.7,
+      -259.9,
+      179.0
+     ],
+     [
+      266.6,
+      -240.2,
+      221.9
+     ]
+    ],
+    "servo_plate_F_Rt": [
+     [
+      201.6,
+      -276.0,
+      184.0
+     ],
+     [
+      277.6,
+      -224.0,
+      188.0
+     ]
+    ]
+   },
+   "parts": [
+    "bearing_bogie_a_Rt",
+    "bearing_bogie_b_Rt",
+    "bearing_head_a_F_Rt",
+    "bearing_head_a_M_Rt",
+    "bearing_head_b_F_Rt",
+    "bearing_head_b_M_Rt",
+    "bogie_Rt",
+    "bogie_ring_in_Rt",
+    "bogie_ring_out_Rt",
+    "bogie_sw_fa_Rt",
+    "bogie_sw_fb_Rt",
+    "bogie_sw_ma_Rt",
+    "bogie_sw_mb_Rt",
+    "bogie_tsp_f_Rt",
+    "bogie_tsp_m_Rt",
+    "bogie_tube_f_Rt",
+    "bogie_tube_m_Rt",
+    "fast_bogie_J05_Rt",
+    "fast_bogie_J07_Rt",
+    "fast_bogie_J08_Rt",
+    "fast_bogie_J09_Rt",
+    "fast_bogie_J10_Rt",
+    "fast_bogie_J13_Rt",
+    "fast_bogie_J15_Rt",
+    "fast_bogie_J16_Rt",
+    "fast_dowel_J05_Rt",
+    "fast_dowel_J07_Rt",
+    "head_F_Rt",
+    "head_M_Rt",
+    "head_doubler_F_Rt",
+    "head_doubler_M_Rt",
+    "head_pad_F_Rt",
+    "head_pad_M_Rt",
+    "horn_F_Rt",
+    "kingpin_M_Rt",
+    "kingpin_nut_M_Rt",
+    "knuckle_M_Rt",
+    "motor_M_Rt",
+    "pin_damper_bottom_Rt",
+    "sensor_cap_bogie_Rt",
+    "servo_F_Rt",
+    "servo_plate_F_Rt",
+    "spacer_kingpin_M_Rt",
+    "standoffs_F_Rt"
+   ]
+  },
+  "corner_RL": {
+   "parent": "rocker_L",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin_mm": [
+     -240.0,
+     250.0,
+     65.0
+    ],
+    "range_deg": [
+     -60.0,
+     60.0
+    ],
+    "source": "Owner (D-028): +/-60 deg; + = toward the left"
+   },
+   "mass_g": 393.71,
+   "com_mm": [
+    -240.0,
+    203.09,
+    90.1
+   ],
+   "inertia_g_mm2": {
+    "ixx": 779043.0,
+    "iyy": 490881.6,
+    "izz": 422015.3,
+    "ixy": 0.0,
+    "ixz": 0.0,
+    "iyz": -248859.5
+   },
+   "bbox_mm": [
+    [
+     -270.0,
+     143.9,
+     35.0
+    ],
+    [
+     -210.0,
+     265.0,
+     171.5
+    ]
+   ],
+   "boxes_mm": {
+    "knuckle_R_L": [
+     [
+      -270.0,
+      214.0,
+      35.0
+     ],
+     [
+      -210.0,
+      265.0,
+      146.0
+     ]
+    ],
+    "motor_R_L": [
+     [
+      -258.4,
+      143.9,
+      53.6
+     ],
+     [
+      -221.6,
+      220.0,
+      98.4
+     ]
+    ]
+   },
+   "parts": [
+    "fast_kn_R_J10_L",
+    "kingpin_R_L",
+    "kingpin_nut_R_L",
+    "knuckle_R_L",
+    "motor_R_L",
+    "spacer_kingpin_R_L"
+   ]
+  },
+  "corner_FL": {
+   "parent": "bogie_L",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin_mm": [
+     250.0,
+     250.0,
+     65.0
+    ],
+    "range_deg": [
+     -60.0,
+     60.0
+    ],
+    "source": "Owner (D-028): +/-60 deg; + = toward the left"
+   },
+   "mass_g": 393.71,
+   "com_mm": [
+    250.0,
+    203.09,
+    90.1
+   ],
+   "inertia_g_mm2": {
+    "ixx": 779043.0,
+    "iyy": 490881.6,
+    "izz": 422015.3,
+    "ixy": -0.0,
+    "ixz": -0.0,
+    "iyz": -248859.5
+   },
+   "bbox_mm": [
+    [
+     220.0,
+     143.9,
+     35.0
+    ],
+    [
+     280.0,
+     265.0,
+     171.5
+    ]
+   ],
+   "boxes_mm": {
+    "knuckle_F_L": [
+     [
+      220.0,
+      214.0,
+      35.0
+     ],
+     [
+      280.0,
+      265.0,
+      146.0
+     ]
+    ],
+    "motor_F_L": [
+     [
+      231.6,
+      143.9,
+      53.6
+     ],
+     [
+      268.4,
+      220.0,
+      98.4
+     ]
+    ]
+   },
+   "parts": [
+    "fast_kn_F_J10_L",
+    "kingpin_F_L",
+    "kingpin_nut_F_L",
+    "knuckle_F_L",
+    "motor_F_L",
+    "spacer_kingpin_F_L"
+   ]
+  },
+  "corner_RR": {
+   "parent": "rocker_R",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin_mm": [
+     -240.0,
+     -250.0,
+     65.0
+    ],
+    "range_deg": [
+     -60.0,
+     60.0
+    ],
+    "source": "Owner (D-028): +/-60 deg; + = toward the left"
+   },
+   "mass_g": 393.71,
+   "com_mm": [
+    -240.0,
+    -203.09,
+    90.1
+   ],
+   "inertia_g_mm2": {
+    "ixx": 779043.0,
+    "iyy": 490881.6,
+    "izz": 422015.3,
+    "ixy": -0.0,
+    "ixz": 0.0,
+    "iyz": 248859.5
+   },
+   "bbox_mm": [
+    [
+     -270.0,
+     -265.0,
+     35.0
+    ],
+    [
+     -210.0,
+     -143.9,
+     171.5
+    ]
+   ],
+   "boxes_mm": {
+    "knuckle_R_Rt": [
+     [
+      -270.0,
+      -265.0,
+      35.0
+     ],
+     [
+      -210.0,
+      -214.0,
+      146.0
+     ]
+    ],
+    "motor_R_Rt": [
+     [
+      -258.4,
+      -220.0,
+      53.6
+     ],
+     [
+      -221.6,
+      -143.9,
+      98.4
+     ]
+    ]
+   },
+   "parts": [
+    "fast_kn_R_J10_Rt",
+    "kingpin_R_Rt",
+    "kingpin_nut_R_Rt",
+    "knuckle_R_Rt",
+    "motor_R_Rt",
+    "spacer_kingpin_R_Rt"
+   ]
+  },
+  "corner_FR": {
+   "parent": "bogie_R",
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin_mm": [
+     250.0,
+     -250.0,
+     65.0
+    ],
+    "range_deg": [
+     -60.0,
+     60.0
+    ],
+    "source": "Owner (D-028): +/-60 deg; + = toward the left"
+   },
+   "mass_g": 393.71,
+   "com_mm": [
+    250.0,
+    -203.09,
+    90.1
+   ],
+   "inertia_g_mm2": {
+    "ixx": 779043.0,
+    "iyy": 490881.6,
+    "izz": 422015.3,
+    "ixy": 0.0,
+    "ixz": -0.0,
+    "iyz": 248859.5
+   },
+   "bbox_mm": [
+    [
+     220.0,
+     -265.0,
+     35.0
+    ],
+    [
+     280.0,
+     -143.9,
+     171.5
+    ]
+   ],
+   "boxes_mm": {
+    "knuckle_F_Rt": [
+     [
+      220.0,
+      -265.0,
+      35.0
+     ],
+     [
+      280.0,
+      -214.0,
+      146.0
+     ]
+    ],
+    "motor_F_Rt": [
+     [
+      231.6,
+      -220.0,
+      53.6
+     ],
+     [
+      268.4,
+      -143.9,
+      98.4
+     ]
+    ]
+   },
+   "parts": [
+    "fast_kn_F_J10_Rt",
+    "kingpin_F_Rt",
+    "kingpin_nut_F_Rt",
+    "knuckle_F_Rt",
+    "motor_F_Rt",
+    "spacer_kingpin_F_Rt"
+   ]
+  },
+  "wheel_RL": {
+   "parent": "corner_RL",
+   "joint": {
+    "type": "wheel",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     -240.0,
+     250.0,
+     65.0
+    ],
+    "range_deg": [
+     null,
+     null
+    ],
+    "source": "continuous: + = rolls the robot forward"
+   },
+   "mass_g": 180.5,
+   "com_mm": [
+    -240.0,
+    248.36,
+    65.0
+   ],
+   "inertia_g_mm2": {
+    "ixx": 216317.7,
+    "iyy": 360461.2,
+    "izz": 216318.9,
+    "ixy": 0.0,
+    "ixz": -0.0,
+    "iyz": -9.9
+   },
+   "bbox_mm": null,
+   "boxes_mm": {},
+   "parts": [
+    "hub_R_L",
+    "motor_shaft_R_L",
+    "wheel_R_L"
+   ]
+  },
+  "wheel_ML": {
+   "parent": "bogie_L",
+   "joint": {
+    "type": "wheel",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     -10.0,
+     250.0,
+     65.0
+    ],
+    "range_deg": [
+     null,
+     null
+    ],
+    "source": "continuous: + = rolls the robot forward"
+   },
+   "mass_g": 180.5,
+   "com_mm": [
+    -10.0,
+    248.36,
+    65.0
+   ],
+   "inertia_g_mm2": {
+    "ixx": 216317.7,
+    "iyy": 360461.2,
+    "izz": 216318.9,
+    "ixy": 0.0,
+    "ixz": -0.0,
+    "iyz": -9.9
+   },
+   "bbox_mm": null,
+   "boxes_mm": {},
+   "parts": [
+    "hub_M_L",
+    "motor_shaft_M_L",
+    "wheel_M_L"
+   ]
+  },
+  "wheel_FL": {
+   "parent": "corner_FL",
+   "joint": {
+    "type": "wheel",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     250.0,
+     250.0,
+     65.0
+    ],
+    "range_deg": [
+     null,
+     null
+    ],
+    "source": "continuous: + = rolls the robot forward"
+   },
+   "mass_g": 180.5,
+   "com_mm": [
+    250.0,
+    248.36,
+    65.0
+   ],
+   "inertia_g_mm2": {
+    "ixx": 216317.7,
+    "iyy": 360461.2,
+    "izz": 216318.9,
+    "ixy": -0.0,
+    "ixz": 0.0,
+    "iyz": -9.9
+   },
+   "bbox_mm": null,
+   "boxes_mm": {},
+   "parts": [
+    "hub_F_L",
+    "motor_shaft_F_L",
+    "wheel_F_L"
+   ]
+  },
+  "wheel_RR": {
+   "parent": "corner_RR",
+   "joint": {
+    "type": "wheel",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     -240.0,
+     -250.0,
+     65.0
+    ],
+    "range_deg": [
+     null,
+     null
+    ],
+    "source": "continuous: + = rolls the robot forward"
+   },
+   "mass_g": 180.5,
+   "com_mm": [
+    -240.0,
+    -248.36,
+    65.0
+   ],
+   "inertia_g_mm2": {
+    "ixx": 216317.7,
+    "iyy": 360461.2,
+    "izz": 216318.9,
+    "ixy": -0.0,
+    "ixz": -0.0,
+    "iyz": 9.9
+   },
+   "bbox_mm": null,
+   "boxes_mm": {},
+   "parts": [
+    "hub_R_Rt",
+    "motor_shaft_R_Rt",
+    "wheel_R_Rt"
+   ]
+  },
+  "wheel_MR": {
+   "parent": "bogie_R",
+   "joint": {
+    "type": "wheel",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     -10.0,
+     -250.0,
+     65.0
+    ],
+    "range_deg": [
+     null,
+     null
+    ],
+    "source": "continuous: + = rolls the robot forward"
+   },
+   "mass_g": 180.5,
+   "com_mm": [
+    -10.0,
+    -248.36,
+    65.0
+   ],
+   "inertia_g_mm2": {
+    "ixx": 216317.7,
+    "iyy": 360461.2,
+    "izz": 216318.9,
+    "ixy": -0.0,
+    "ixz": -0.0,
+    "iyz": 9.9
+   },
+   "bbox_mm": null,
+   "boxes_mm": {},
+   "parts": [
+    "hub_M_Rt",
+    "motor_shaft_M_Rt",
+    "wheel_M_Rt"
+   ]
+  },
+  "wheel_FR": {
+   "parent": "corner_FR",
+   "joint": {
+    "type": "wheel",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "origin_mm": [
+     250.0,
+     -250.0,
+     65.0
+    ],
+    "range_deg": [
+     null,
+     null
+    ],
+    "source": "continuous: + = rolls the robot forward"
+   },
+   "mass_g": 180.5,
+   "com_mm": [
+    250.0,
+    -248.36,
+    65.0
+   ],
+   "inertia_g_mm2": {
+    "ixx": 216317.7,
+    "iyy": 360461.2,
+    "izz": 216318.9,
+    "ixy": 0.0,
+    "ixz": 0.0,
+    "iyz": 9.9
+   },
+   "bbox_mm": null,
+   "boxes_mm": {},
+   "parts": [
+    "hub_F_Rt",
+    "motor_shaft_F_Rt",
+    "wheel_F_Rt"
+   ]
+  }
+ },
+ "sensors": {
+  "imu_mm": [
+   38.0,
+   74.0,
+   174.8
+  ],
+  "tof": {
+   "tof_F": {
+    "pos_mm": [
+     171.8,
+     0.0,
+     219.5
+    ],
+    "yaw_deg": 0.0,
+    "pitch_up_deg": 3.0,
+    "range_mm": 1200.0
+   },
+   "tof_FL": {
+    "pos_mm": [
+     167.7,
+     31.7,
+     219.5
+    ],
+    "yaw_deg": 30.0,
+    "pitch_up_deg": 3.0,
+    "range_mm": 1200.0
+   },
+   "tof_FR": {
+    "pos_mm": [
+     167.7,
+     -31.7,
+     219.5
+    ],
+    "yaw_deg": -30.0,
+    "pitch_up_deg": 3.0,
+    "range_mm": 1200.0
+   }
+  }
+ },
+ "wheel": {
+  "d_mm": 130,
+  "w_mm": 50.0
+ },
+ "damper_nms_rad": 1.099,
+ "totals": {
+  "links_g": 11933.3,
+  "drawn_g": 11336.3,
+  "cad_g": 11336.3,
+  "total_g": 11933.3,
+  "com_cad_mm": [
+   2.3,
+   -0.9,
+   155.5
+  ],
+  "com_z_with_allowances_mm": 157.2
+ }
+}

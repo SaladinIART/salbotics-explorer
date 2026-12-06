@@ -3444,11 +3444,27 @@ to avoid. One CP per run.
 - Acceptance criteria:
   - A script reads the CAD data (masses, centres of mass, inertias, pivots, joint limits, wheel size) and writes a
     MuJoCo model and a Gazebo/URDF model: rocker-bogie with the balance bar, 4 steered corners, 2 knees, 6 wheels.
-  - A test checks both models agree with each other and with the CAD (total mass 11.69 kg, wheel positions).
+  - A test checks both models agree with each other and with the CAD (total mass read from the CAD, 11.93 kg since
+    CP-V3c; this line said 11.69 kg, the CP-H8 figure; owner grill 2026-12-06), wheel positions.
 - Recommended model: opus-5-5 high
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-06)
+- Model used: opus-5-5
+- Owner (grill, 2026-12-06): mass from the CAD, not typed in; exact link masses, centres and inertias from a FreeCAD
+  step; knees as hinges with a speed-limited position servo; the differential as a coupling (MuJoCo equality, URDF
+  mimic); simple shapes for contact and drawing; the 597 g not drawn on the body.
+- Result: `cad/rover/e6_links.py` (FreeCAD) writes `cad/rover/out/rover2_links.json`: 17 links whose masses add to the
+  CAD's 11,933.3 g exactly (dowels included), inertias from the solids, joints and limits from the CAD (rocker
+  +/-20, knee -21.8 to +23.6, bogie -55 to +38, steering +/-60 deg), IMU and laser frames. `sim/e6_model.py` writes
+  `sim/explorer6/explorer6.xml` + `scene.xml` (MuJoCo: velocity wheels 1.40 N.m, position servos 1.08 N.m, knee
+  integrated-velocity servos 9.4 N.m at the 6.25 s stroke, bogie damping 1.084 N.m.s/rad, IMU and rangefinder
+  sensors) and `explorer6.urdf` (mimic right rocker, sensor frames). `test_e6_model.py` (9 tests): both models weigh
+  the CAD total, agree body by body (mass, inertia, position), wheels at the CAD axles, limits as the CAD, rockers
+  coupled; settled on the floor only the six tyres touch, 117.1 N = the weight, each wheel within 5 % of the
+  `rover2_contact.py` flat 19.5 N (19.1-20.0, Simulated). 441 base-station tests pass. Choices made for the owner, to
+  confirm: one box per CAD part of 20 g or more for contact (a box round a whole arm would hang 40 mm low between
+  the bogie wheels); friction 1.0 (Assumption, CP-V10 varies it); no motor or gearbox inertia yet (CP-V11 motor
+  model); the PCB STEP files the CAD reads are regenerated with kicad-cli (not committed).
 
 ### CP-V10: MuJoCo engineering checks
 - Goal: the moving robot is checked against the paper sums.
