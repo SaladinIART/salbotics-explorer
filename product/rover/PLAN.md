@@ -3498,15 +3498,45 @@ to avoid. One CP per run.
   coasting mass, 17 kg seen at the wheels); speed loop 2 V per rad/s + 10 V per rad (stand-in until CP-V11); MuJoCo
   elliptic friction cone, impratio 10; load peaks averaged over 10 ms; tyre spring 20 N/mm for the second drop run.
 
-### CP-V11: Real firmware in MuJoCo (software-in-the-loop)
-- Goal: the actual C++ control logic drives the simulated robot.
+### CP-V11a: Real firmware in MuJoCo, the bridge (software-in-the-loop)
+- Goal: the actual brain firmware (SalboticsRobot.cpp) and drive board logic (drive::Board) drive the simulated robot.
+- Owner (grill, 2026-12-06): the whole SalboticsRobot.cpp, not only its headers; CP-V11 split in two (V11a bridge,
+  V11b tests); one DLL built with zig c++ and called through ctypes; hardware model: brain 20 ms, board 10 ms, physics
+  1 ms, MDD3A duty x pack volts into the CP-V10 DC motor (duty 0 = brake), encoders 4480 counts a turn, AS5600 and
+  knee pots as raw counts, servo pulse to angle by the firmware's scale, knees 8 mm/s, 3S pack 11.1 V, INA219 from
+  the sim, e-stop = pack 0 V, MPU-6050 and VL53L0X from MuJoCo; no sensor noise yet.
 - Acceptance criteria:
-  - The firmware's logic files built as a Python module on the PC; a motor model (37D 70:1, 4480 counts a turn,
-    driver and current limit) between it and MuJoCo.
-  - Speed-loop gains tuned on the simulated wheel and compared with the CP-V4 bench procedure.
-  - The four surface setups and the guards exercised; e-stop and link loss tested.
+  - The real SalboticsRobot.cpp and drive::Board build into the DLL with no firmware source edits (an unavoidable
+    edit is flagged to the owner first).
+  - After start-up nothing moves until `reset`.
+  - A console drive command moves the simulated robot straight at the commanded speed, within 10 %.
+  - STOP brakes it to rest.
+  - E-stop (pack 0 V): wheels coast, the brain reports motor power off, nothing moves until RESET and `reset`.
+  - Link loss: frames to the board dropped -> the board brakes within its 100 ms watchdog; frames from the board
+    dropped -> the brain stops everything.
 - Recommended model: opus-5-5 high
-- Token estimate: 140k (approximate)
+- Token estimate: 130k (approximate)
+- Status: done (2026-12-06)
+- Model used: opus-5-5
+- Result: `sim/sil/` (build.py, sil_hw.cpp, stubs/, sil.py, README.md): the unchanged SalboticsRobot.cpp and
+  drive::Board in one zig-built DLL (10 s), run through ctypes against MuJoCo; `test_e6_sil.py` (7 tests, about 3 s):
+  start-up finds the simulated IMU, 3 lasers and the board; `vel` refused before `reset`; `vel 0.3 0` gives 0.30 m/s
+  straight; STOP 0.15 s / 22 mm; e-stop coasts 88 mm (as CP-V10), needs RESET and `reset`; brain->board cut: board
+  brakes in 109 ms; board->brain cut: brain stops, rest in 0.41 s. Base-station tests 459 pass (Simulated).
+- **Open for the owner:** (1) after a brain->board link loss the robot drives off again by itself when frames return
+  (kLinkLost is not a brain stop fault; no STOP latch, unlike the e-stop, D-042); (2) with the board->brain link
+  down, each refreshed `vel` is accepted then cancelled next scan (a 0.037 duty kick, a STOP line every 200 ms);
+  (3) every start-up prints a false "drive board lost our frames"; (4) the brain's chassis line shows the kit's
+  3080 counts a turn (the board uses 4480). Firmware unchanged here: the fixes need owner decisions.
+
+### CP-V11b: Real firmware in MuJoCo, the tests
+- Goal: the firmware's loops, setups and guards checked on the simulated robot.
+- Acceptance criteria:
+  - Speed-loop gains tuned on the simulated wheel and compared with the CP-V4 bench step test (`bstep`).
+  - The four surface setups and the guards exercised (setup gates, speed caps, tilt hold, stuck detector, stall
+    trips); the E6_MOTION section 6 values settled.
+- Recommended model: opus-5-5 high
+- Token estimate: 130k (approximate)
 - Status: todo
 - Model used: —
 

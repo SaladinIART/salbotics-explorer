@@ -34,3 +34,6 @@ cad/rover/out/*.step
 cad/rover/out/*.stl
 product/rover/pcb/*.step
 product/site/model.js
+
+# CP-V11a: the software-in-the-loop DLL (sim/sil/build.py makes it)
+sim/sil/build/
