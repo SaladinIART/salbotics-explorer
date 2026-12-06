@@ -137,3 +137,18 @@ def test_cp_v11c_motion_is_refused_while_the_drive_board_is_silent():
     r.run(0.5)
     assert "Refused: the drive board is not answering" in r.console(f"vel {V} 0", 0.3)
     assert abs(r.duty).max() == 0.0 and "STOP: drive board not answering" not in r.log.split("Refused")[-1]
+
+
+def test_cp_v11d_start_up_says_the_boards_counts_and_no_false_link_alarm():
+    r = S.SilRobot()
+    assert "lost our frames" not in r.log
+    assert "Six-wheel: 4480 counts per wheel turn on the drive board" in r.log and "3080 counts" not in r.log
+
+
+def test_cp_v11d_bstep_rows_advance_by_10_ms():
+    r = S.SilRobot(stand_m=0.08)
+    r.console("reset", 0.3)
+    r.console("service", 0.3)
+    out = r.console("bstep ml 60 500", 1.0)
+    t = [int(ln.split(",")[0]) for ln in out.splitlines() if ln.count(",") == 4 and ln.split(",")[0].isdigit()]
+    assert len(t) > 30 and t[:4] == [0, 10, 20, 30] and len(set(t)) == len(t)

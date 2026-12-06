@@ -75,8 +75,8 @@ print(r.speed(), r.log[-400:])
    - The console prints "STOP: drive board not answering" every 200 ms.
    - The wheels get a brief kick of up to 0.037 duty (about 0.4 V).
    - Possible fix: refuse motion while the link is down (`safety::motion_refused`).
-3. **Every start-up prints "the drive board lost our frames (watchdog)".** The board reports kLinkLost until the brain's first Drive frame arrives. It is a false alarm that an operator may chase.
-4. **The brain's start-up line shows the kit's numbers** ("75 rpm gearbox, 3080 counts per wheel turn"). The drive board counts 4480 a turn (its Config). The brain only uses 3080 for its virtual skid wheels, so it is consistent inside the brain, but the line is misleading.
+3. **(Fixed, CP-V11d) Every start-up printed "the drive board lost our frames (watchdog)".** The board reports kLinkLost until the brain's first Drive frame arrives. It is a false alarm that an operator may chase.
+4. **(Fixed, CP-V11d: it now prints the board's 4480) The brain's start-up line showed the kit's numbers** ("75 rpm gearbox, 3080 counts per wheel turn"). The drive board counts 4480 a turn (its Config). The brain only uses 3080 for its virtual skid wheels, so it is consistent inside the brain, but the line is misleading.
 
 ## Not covered
 
@@ -99,5 +99,5 @@ What `sil.py` gained for it:
 - `status()`: the board's measured rpm and model currents; `tilt_world(deg)`: on a slope after a start-up on the flat;
   `imu_tilt_deg`: the IMU made to read more tilt; `tyre=True`: CP-V10's tyre spring; `knee_override`: a test hand.
 
-The results, the settled values and findings F1-F7 are in `E6_SIL_CHECKS.md`. The V11a link findings and F1-F3, F5
-are CP-V11c.
+The results, the settled values and findings F1-F7 are in `E6_SIL_CHECKS.md`. The V11a link findings 1-2 and F1-F3 were fixed
+in CP-V11c; V11a findings 3-4 and F5 in CP-V11d.

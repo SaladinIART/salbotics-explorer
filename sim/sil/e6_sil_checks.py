@@ -736,8 +736,8 @@ def report(o):
           "holds each wheel's count at a zero target, after `reset` only (D-042 unchanged).",
           "- **F4 `bstep`'s 170 rpm recheck can never pass:** the motor's no-load speed is 150 rpm at 12 V. The chart now "
           "rechecks at 75 rpm from rest (the 0.50 m/s top speed) and -60 from 60 (E6_COMMISSIONING).",
-          "- **F5 `bstep`'s time column repeats:** it advances with the brain's 20 ms scan while rows print at 100 Hz, so "
-          "every time shows twice (text, CP-V11d).",
+          "- **F5 (fixed, CP-V11d) `bstep`'s time column repeated:** it advanced with the brain's 20 ms scan while rows "
+          "print at 100 Hz. Rows are now numbered 10 ms apart.",
           "- **F6 A small step from speed overshoots:** 60 to 75 rpm overshoots about 4 rpm at every gain tried; real driving "
           "is ramped (14.4 V/s), so it matters only on the bench.",
           "- **F7 The wheel currents are the board's model, not a measurement:** the kerb touch reads current rebuilt from "

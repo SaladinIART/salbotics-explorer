@@ -60,6 +60,10 @@ void test_g2_board_step_command_and_timing() {
   TEST_ASSERT_INT_WITHIN(1, 199, n);                                    // then 2 s at the new speed
   TEST_ASSERT_FALSE(s.active());
   TEST_ASSERT_EQUAL_FLOAT(0.0f, t[1]);
+  s.start(1, 60.0f, 1000, 0.0f);                                        // CP-V11d (F5): one row = 10 ms
+  TEST_ASSERT_EQUAL_UINT32(0, s.next_row_ms());
+  TEST_ASSERT_EQUAL_UINT32(10, s.next_row_ms());
+  TEST_ASSERT_EQUAL_UINT32(20, s.next_row_ms());
 }
 
 void test_g2_csv_row_rebuilds_the_applied_volts() {

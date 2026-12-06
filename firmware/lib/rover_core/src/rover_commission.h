@@ -52,6 +52,7 @@ class WheelZero {
 // ---------------------------------------------------------------- G2: one-wheel speed step on the drive board
 constexpr float kStepMaxRpm = 250.0f;            // Design: over the 37D 70:1's 150 rpm no-load, so a pinned step shows
 constexpr uint32_t kStepDefaultMs = 3000, kStepMaxMs = 10000;
+constexpr uint32_t kStepRowMs = 10;             // Design: the drive board's Status rate (100 Hz)
 constexpr uint32_t kStepFromMs = 1000;           // Design: with a start speed, held this long before the step
 
 // bstep <wheel> <rpm> [ms] [from]: `from` rpm for 1 s (if given), then `rpm` for `ms`, then 0. The others stay at 0.
@@ -63,8 +64,11 @@ class BoardStep {
     from_ = from_rpm;
     end_ms_ = (from_rpm != 0.0f ? kStepFromMs : 0) + ms;
     t_ms_ = 0;
+    rows_ = 0;
     active_ = true;
   }
+  // CP-V11d (F5): the CSV's time, one Status row every 10 ms (100 Hz), not the brain's 20 ms scan (rows repeated it)
+  uint32_t next_row_ms() { return kStepRowMs * rows_++; }
   void stop() { active_ = false; }
   bool active() const { return active_; }
   int wheel() const { return wheel_; }
@@ -90,7 +94,7 @@ class BoardStep {
   bool active_ = false;
   int wheel_ = 0;
   float rpm_ = 0.0f, from_ = 0.0f;
-  uint32_t t_ms_ = 0, end_ms_ = 0;
+  uint32_t t_ms_ = 0, end_ms_ = 0, rows_ = 0;
 };
 // The volts the board applied, rebuilt from its model current: V = I R + Ke rpm (exact while the model holds).
 inline float applied_volts(const link::Status& s, int w) {

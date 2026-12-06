@@ -279,6 +279,17 @@ void test_watchdog_brakes_and_holds_the_servos_when_the_brain_goes_quiet() {
   TEST_ASSERT_FALSE(b.status().faults & link::kLinkLost);
 }
 
+// CP-V11d (V11a finding 3): no "lost our frames" before the first Drive frame; the outputs are safe all the same
+void test_no_link_lost_before_the_first_drive_frame() {
+  Board b;
+  Plant p;
+  uint32_t now = 0;
+  Outputs o = run(b, p, drive_at(80.0f), 0.5f, &now, false);
+  TEST_ASSERT_FALSE(b.status().faults & link::kLinkLost);
+  for (int w = 0; w < kWheels6; ++w) TEST_ASSERT_EQUAL_FLOAT(0.0f, o.duty[w]);
+  for (int s = 0; s < kServos; ++s) TEST_ASSERT_EQUAL_UINT16(0, o.servo_us[s]);
+}
+
 void test_brake_flag_and_limp_flag() {
   Board b;
   Plant p;
@@ -539,5 +550,6 @@ int main(int, char**) {
   RUN_TEST(test_a_failed_output_write_brakes_until_the_brain_stops_everything);
   RUN_TEST(test_a_watchdog_restart_is_reported_until_acknowledged);
   RUN_TEST(test_a_stopped_wheel_holds_its_count_and_brake_does_not);
+  RUN_TEST(test_no_link_lost_before_the_first_drive_frame);
   return UNITY_END();
 }

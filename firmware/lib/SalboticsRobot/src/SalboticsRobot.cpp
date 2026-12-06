@@ -403,6 +403,8 @@ void r2_setup() {
   Serial1.begin(link::kBaud, SERIAL_8N1, kLinkRxPin, kLinkTxPin);
   r2_send_config();
   Serial.println("Six-wheel: drive board link on J18 (GPIO 41 TX, 42 RX, 460800 baud). Knees hold until `knee`.");
+  Serial.printf("Six-wheel: %u counts per wheel turn on the drive board (cal sets it).\n",
+                (unsigned)g_r2cfg.counts_per_rev);
   Serial.println("Six-wheel: type reset (or Reset on the phone) once the motor power is on: nothing moves before.");
   g_test_failed = g_prefs.getBool("r2testfail", false);   // CP-V8a (D-045 4): a restart does not clear it
   if (g_test_failed) Serial.println("Six-wheel: the last self-test FAILED: motion refused until service, test passes.");
@@ -417,7 +419,7 @@ void r2_poll(uint32_t now) {
     g_r2.status(st, now);
     if (g_bstep.active()) {            // CP-V8c (G2): the drive board's own rpm and applied volts, 100 Hz
       char row[64];
-      commission::step_row(row, sizeof row, g_bstep.t_ms(), g_bstep.target(), st, g_bstep.wheel());
+      commission::step_row(row, sizeof row, g_bstep.next_row_ms(), g_bstep.target(), st, g_bstep.wheel());
       Serial.println(row);
     }
     // the motor pack is on the drive board (its INA219): it gates the motors here as the carrier's does on the kit
@@ -2613,7 +2615,9 @@ void core_setup() {
                 (ch == 4 ? ChassisType::kCrawler : ChassisType::kStandard)));
   }
   g_cpr = g_prefs.getFloat(cpr_key(), default_counts_per_rev());
-  if (chassis().type != ChassisType::kStandard)
+  if (is_rover2())                     // CP-V11d (V11a finding 4): the drive board's counts, printed by r2_setup()
+    Serial.printf("Chassis: %s (%.0f mm wheels).\n", chassis().name, wheel_d_m() * 1000);
+  else if (chassis().type != ChassisType::kStandard)
     Serial.printf("Chassis: %s (%.0f mm wheels, %.0f rpm gearbox, %.0f counts per wheel turn).\n", chassis().name,
                   wheel_d_m() * 1000, chassis().motor_rpm_6v, g_cpr);
   g_job_p.approach_cm = g_prefs.getFloat("job_a", kJobApproachCm);   // CP-F7: the Auto job's saved settings

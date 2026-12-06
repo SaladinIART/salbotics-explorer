@@ -3584,8 +3584,11 @@ to avoid. One CP per run.
   - Host tests; the SIL start-up log checked.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 40k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-07). The board raises kLinkLost only once a Drive frame has arrived (outputs stay at duty 0
+  and no servo pulse until then, as before); the six-wheel setup line prints the board's 4480 counts a turn; `bstep`
+  rows are numbered 0, 10, 20 ms from the row count (`BoardStep::next_row_ms`). SIL start-up log checked: no "lost our
+  frames", "4480 counts". 242 firmware host tests; 2 new SIL tests.
+- Model used: opus-5-5 medium
 
 ### CP-V12: Ubuntu 24.04, ROS 2 Jazzy and Gazebo Harmonic on D:
 - Goal: the ROS 2 tools run on this PC, stored on D:.

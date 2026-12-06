@@ -217,7 +217,9 @@ class Board {
     Outputs o;
     faults_ = 0;
     const bool link_ok = wd_.ok(now_ms);
-    if (!link_ok) faults_ |= link::kLinkLost;
+    // CP-V11d (V11a finding 3): reported only once a Drive frame has arrived; before that the outputs are safe anyway
+    // (wheels braked, servos limp) and "lost our frames" at start-up was a false alarm
+    if (!link_ok && got_drive_) faults_ |= link::kLinkLost;
     // CP-V8a (CP-V3 H15): a failed PCA9685 write latches the output fault. The brain acknowledges it by asking for
     // every wheel at 0 and both knees "hold" while the writes succeed again; until then wheels brake, knees stop.
     if (!in.outputs_ok) out_fault_ = true;

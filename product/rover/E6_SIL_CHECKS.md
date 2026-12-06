@@ -70,7 +70,7 @@ On the ground (Flat, `vel v 0` held), the built-in gains:
 - **F2 (fixed, CP-V11c) The brain's stuck test stopped a good kerb approach** (the middle laser reads the kerb top at a near-steady 0.35-0.45 m). The laser sign is off in Kerb: the climb now has no stop (6.1 s). Without it a held forward into a wall too high to climb lifts the front wheels up the face; the 30 deg tilt hold ends it, and its 20 % creep now goes only the way off the tilt (owner grill 2026-12-06).
 - **F3 (fixed, CP-V11c) Parked on a slope it crept** about 15 mm/s (a shorted motor only slows it). The board now holds each wheel's count at a zero target, after `reset` only (D-042 unchanged).
 - **F4 `bstep`'s 170 rpm recheck can never pass:** the motor's no-load speed is 150 rpm at 12 V. The chart now rechecks at 75 rpm from rest (the 0.50 m/s top speed) and -60 from 60 (E6_COMMISSIONING).
-- **F5 `bstep`'s time column repeats:** it advances with the brain's 20 ms scan while rows print at 100 Hz, so every time shows twice (text, CP-V11d).
+- **F5 (fixed, CP-V11d) `bstep`'s time column repeated:** it advanced with the brain's 20 ms scan while rows print at 100 Hz. Rows are now numbered 10 ms apart.
 - **F6 A small step from speed overshoots:** 60 to 75 rpm overshoots about 4 rpm at every gain tried; real driving is ramped (14.4 V/s), so it matters only on the bench.
 - **F7 The wheel currents are the board's model, not a measurement:** the kerb touch reads current rebuilt from the encoder speed and the applied volts. A worn gearbox shifts it; bench S8 checks the 2.5 A on a real kerb.
 
