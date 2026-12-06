@@ -293,6 +293,15 @@ SIL_API void sil_board_step(const int32_t* counts, const uint16_t* angle_raw, fl
   if (!g_drop_from_board) g_to_brain.insert(g_to_brain.end(), f, f + n);
 }
 
+// CP-V11b: the board's last Status as it sent it (measured rpm and its model currents): what the brain sees.
+SIL_API void sil_board_status(int16_t* rpm_x10_6, int16_t* current_ma_6) {
+  const rover::link::Status st = g_board.status();
+  for (int w = 0; w < rover::drive::kWheels6; ++w) {
+    rpm_x10_6[w] = st.wheel_rpm_x10[w];
+    current_ma_6[w] = st.current_ma[w];
+  }
+}
+
 // The settings the board holds now (what the brain sent): for the plant's sensor scaling.
 SIL_API void sil_board_cfg(uint16_t* angle_zero3, uint16_t* servo_centre4, uint16_t* servo_scale4, uint16_t* pot_lo2,
                            uint16_t* pot_hi2, uint8_t* angle_reversed) {

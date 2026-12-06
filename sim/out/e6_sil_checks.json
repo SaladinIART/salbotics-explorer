@@ -1,0 +1,836 @@
+{
+ "bench_v": 12.0,
+ "chart": {
+  "kp": 0.2,
+  "ki": 2.0,
+  "steps": [
+   {
+    "phase": "P",
+    "kp": 0.2,
+    "ki": 0.0,
+    "rpm": 60,
+    "from": 0.0,
+    "t90_s": 0.11,
+    "overshoot": 0.047,
+    "err_after_0_5s": 0.4,
+    "swings": 0,
+    "pinned_s": 0.0,
+    "v_steady": 5.43,
+    "oscillates": false,
+    "pass": true
+   },
+   {
+    "phase": "PI",
+    "kp": 0.2,
+    "ki": 2.0,
+    "rpm": 60,
+    "from": 0.0,
+    "t90_s": 0.11,
+    "overshoot": 0.015,
+    "err_after_0_5s": 0.5,
+    "swings": 0,
+    "pinned_s": 0.0,
+    "v_steady": 5.43,
+    "oscillates": false,
+    "pass": true
+   }
+  ],
+  "recheck_170_from_60": {
+   "kp": 0.2,
+   "ki": 2.0,
+   "rpm": 170,
+   "from": 60,
+   "t90_s": null,
+   "overshoot": 0.0,
+   "err_after_0_5s": 25.2,
+   "swings": 0,
+   "pinned_s": 2.97,
+   "v_steady": 12.0,
+   "oscillates": false,
+   "pass": false
+  },
+  "recheck_75_from_rest": {
+   "kp": 0.2,
+   "ki": 2.0,
+   "rpm": 75,
+   "from": 0.0,
+   "t90_s": 0.13,
+   "overshoot": 0.041,
+   "err_after_0_5s": 0.7,
+   "swings": 0,
+   "pinned_s": 0.0,
+   "v_steady": 6.59,
+   "oscillates": false,
+   "pass": true
+  },
+  "recheck_minus60_from_60": {
+   "kp": 0.2,
+   "ki": 2.0,
+   "rpm": -60,
+   "from": 60,
+   "t90_s": 0.15000000000000013,
+   "overshoot": 0.002,
+   "err_after_0_5s": 0.5,
+   "swings": 0,
+   "pinned_s": 0.0,
+   "v_steady": -5.43,
+   "oscillates": false,
+   "pass": true
+  },
+  "info_75_from_60": {
+   "kp": 0.2,
+   "ki": 2.0,
+   "rpm": 75,
+   "from": 60,
+   "t90_s": 0.040000000000000036,
+   "overshoot": 0.293,
+   "err_after_0_5s": 0.7,
+   "swings": 0,
+   "pinned_s": 0.0,
+   "v_steady": 6.59,
+   "oscillates": false,
+   "pass": false
+  },
+  "top_rpm_at_0_50": 73.5
+ },
+ "builtin_gains": {
+  "kp": 0.2,
+  "ki": 2.0
+ },
+ "guards": {
+  "gates": {
+   "power_up_flat": true,
+   "moving_lower_limit_applies": true,
+   "moving_faster_refused": true,
+   "moving_kerb_refused": true,
+   "kerb_askew_refused": true,
+   "kerb_straight_flat_applies": true,
+   "kerb_at_15deg_refused": true,
+   "kerb_on_a_real_15deg_slope": "Setup kerb refused: stop first to pick a faster setup or Kerb.",
+   "pass": true
+  },
+  "caps": {
+   "flat": {
+    "limit_mps": 0.5,
+    "speed_mps": 0.499,
+    "pass": true
+   },
+   "rough": {
+    "limit_mps": 0.35,
+    "speed_mps": 0.349,
+    "pass": true
+   },
+   "slope": {
+    "limit_mps": 0.25,
+    "speed_mps": 0.25,
+    "pass": true
+   },
+   "kerb": {
+    "limit_mps": 0.15,
+    "speed_mps": 0.15,
+    "pass": true
+   },
+   "pass": true
+  },
+  "steering": {
+   "slope_spin": {
+    "note": true,
+    "forward_m": 0.095,
+    "turned_deg": 10.9,
+    "pass": true
+   },
+   "kerb_turn": {
+    "note": true,
+    "turned_deg": -0.0,
+    "forward_m": 0.171,
+    "pass": true
+   },
+   "pass": true
+  },
+  "tilt": {
+   "flat_10deg": {
+    "warned": false,
+    "speed_mps": 0.499,
+    "pass": true
+   },
+   "flat_14deg": {
+    "warned": true,
+    "speed_mps": 0.25,
+    "pass": true
+   },
+   "held_32deg": {
+    "held": true,
+    "speed_held_mps": 0.104,
+    "released_at_25": true,
+    "speed_after_mps": 0.249,
+    "pass": true
+   },
+   "pass": true
+  },
+  "obstacle": {
+   "flat": {
+    "first_stop_line": "STOP: obstacle 316 mm ahead (front sensor)",
+    "tyre_gap_at_stop_mm": 89,
+    "tilt_warnings": 0,
+    "stops_while_held": 17,
+    "tyre_gap_end_mm": 0,
+    "laser_rule_mm": 320,
+    "laser_behind_tyre_mm": 145,
+    "pass": true
+   },
+   "rough": {
+    "first_stop_line": "STOP: obstacle 256 mm ahead (front sensor)",
+    "tyre_gap_at_stop_mm": 45,
+    "tilt_warnings": 0,
+    "stops_while_held": 7,
+    "tyre_gap_end_mm": 1,
+    "laser_rule_mm": 260,
+    "laser_behind_tyre_mm": 145,
+    "pass": true
+   },
+   "pass": true
+  },
+  "jam_kerb": {
+   "setup": "kerb",
+   "touch_s": 5.66,
+   "first_stop_s_after_touch": 1.03,
+   "first_stop": "Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive another way (back off or turn).",
+   "pass": true
+  },
+  "jam_flat": {
+   "setup": "flat",
+   "touch_s": 2.76,
+   "first_stop_s_after_touch": 0.58,
+   "first_stop": "Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive another way (back off or turn).",
+   "pass": true
+  }
+ },
+ "sweep": [
+  {
+   "kp": 0.02,
+   "ki": 0.0,
+   "t90_s": 0.11,
+   "overshoot": 0.443,
+   "err_after_0_5s": 6.7,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.02,
+   "ki": 0.5,
+   "t90_s": 0.14,
+   "overshoot": 0.172,
+   "err_after_0_5s": 3.1,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.02,
+   "ki": 1.0,
+   "t90_s": 0.12,
+   "overshoot": 0.337,
+   "err_after_0_5s": 3.7,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.02,
+   "ki": 2.0,
+   "t90_s": 0.11,
+   "overshoot": 0.435,
+   "err_after_0_5s": 6.6,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.02,
+   "ki": 5.0,
+   "t90_s": 0.11,
+   "overshoot": 0.492,
+   "err_after_0_5s": 32.5,
+   "oscillates": true,
+   "pass": false
+  },
+  {
+   "kp": 0.02,
+   "ki": 10.0,
+   "t90_s": 0.11,
+   "overshoot": 0.447,
+   "err_after_0_5s": 34.9,
+   "oscillates": true,
+   "pass": false
+  },
+  {
+   "kp": 0.05,
+   "ki": 0.0,
+   "t90_s": 0.12,
+   "overshoot": 0.272,
+   "err_after_0_5s": 1.6,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.05,
+   "ki": 0.5,
+   "t90_s": 0.14,
+   "overshoot": 0.042,
+   "err_after_0_5s": 1.2,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.05,
+   "ki": 1.0,
+   "t90_s": 0.13,
+   "overshoot": 0.133,
+   "err_after_0_5s": 0.6,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.05,
+   "ki": 2.0,
+   "t90_s": 0.12,
+   "overshoot": 0.277,
+   "err_after_0_5s": 1.6,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.05,
+   "ki": 5.0,
+   "t90_s": 0.11,
+   "overshoot": 0.375,
+   "err_after_0_5s": 16.0,
+   "oscillates": true,
+   "pass": false
+  },
+  {
+   "kp": 0.05,
+   "ki": 10.0,
+   "t90_s": 0.11,
+   "overshoot": 0.412,
+   "err_after_0_5s": 31.2,
+   "oscillates": true,
+   "pass": false
+  },
+  {
+   "kp": 0.1,
+   "ki": 0.0,
+   "t90_s": 0.12,
+   "overshoot": 0.1,
+   "err_after_0_5s": 0.4,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.1,
+   "ki": 0.5,
+   "t90_s": 0.13,
+   "overshoot": 0.003,
+   "err_after_0_5s": 0.7,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.1,
+   "ki": 1.0,
+   "t90_s": 0.12,
+   "overshoot": 0.027,
+   "err_after_0_5s": 0.4,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.1,
+   "ki": 2.0,
+   "t90_s": 0.12,
+   "overshoot": 0.102,
+   "err_after_0_5s": 0.4,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.1,
+   "ki": 5.0,
+   "t90_s": 0.11,
+   "overshoot": 0.275,
+   "err_after_0_5s": 3.6,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.1,
+   "ki": 10.0,
+   "t90_s": 0.11,
+   "overshoot": 0.357,
+   "err_after_0_5s": 26.1,
+   "oscillates": true,
+   "pass": false
+  },
+  {
+   "kp": 0.2,
+   "ki": 0.0,
+   "t90_s": 0.11,
+   "overshoot": 0.015,
+   "err_after_0_5s": 0.5,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.2,
+   "ki": 0.5,
+   "t90_s": 0.11,
+   "overshoot": 0.003,
+   "err_after_0_5s": 1.8,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.2,
+   "ki": 1.0,
+   "t90_s": 0.11,
+   "overshoot": 0.003,
+   "err_after_0_5s": 0.7,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.2,
+   "ki": 2.0,
+   "t90_s": 0.11,
+   "overshoot": 0.047,
+   "err_after_0_5s": 0.4,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.2,
+   "ki": 5.0,
+   "t90_s": 0.11,
+   "overshoot": 0.062,
+   "err_after_0_5s": 0.5,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.2,
+   "ki": 10.0,
+   "t90_s": 0.11,
+   "overshoot": 0.167,
+   "err_after_0_5s": 3.9,
+   "oscillates": false,
+   "pass": false
+  },
+  {
+   "kp": 0.5,
+   "ki": 0.0,
+   "t90_s": 0.11,
+   "overshoot": 0.067,
+   "err_after_0_5s": 0.8,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.5,
+   "ki": 0.5,
+   "t90_s": 0.11,
+   "overshoot": 0.057,
+   "err_after_0_5s": 1.6,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.5,
+   "ki": 1.0,
+   "t90_s": 0.11,
+   "overshoot": 0.062,
+   "err_after_0_5s": 1.0,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.5,
+   "ki": 2.0,
+   "t90_s": 0.11,
+   "overshoot": 0.058,
+   "err_after_0_5s": 0.8,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.5,
+   "ki": 5.0,
+   "t90_s": 0.11,
+   "overshoot": 0.07,
+   "err_after_0_5s": 0.8,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 0.5,
+   "ki": 10.0,
+   "t90_s": 0.11,
+   "overshoot": 0.073,
+   "err_after_0_5s": 0.8,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 1.0,
+   "ki": 0.0,
+   "t90_s": 0.11,
+   "overshoot": 0.07,
+   "err_after_0_5s": 0.8,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 1.0,
+   "ki": 0.5,
+   "t90_s": 0.11,
+   "overshoot": 0.082,
+   "err_after_0_5s": 1.5,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 1.0,
+   "ki": 1.0,
+   "t90_s": 0.11,
+   "overshoot": 0.067,
+   "err_after_0_5s": 1.1,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 1.0,
+   "ki": 2.0,
+   "t90_s": 0.11,
+   "overshoot": 0.082,
+   "err_after_0_5s": 1.2,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 1.0,
+   "ki": 5.0,
+   "t90_s": 0.11,
+   "overshoot": 0.067,
+   "err_after_0_5s": 0.9,
+   "oscillates": false,
+   "pass": true
+  },
+  {
+   "kp": 1.0,
+   "ki": 10.0,
+   "t90_s": 0.11,
+   "overshoot": 0.07,
+   "err_after_0_5s": 1.3,
+   "oscillates": false,
+   "pass": true
+  }
+ ],
+ "ground": [
+  {
+   "v_mps": 0.15,
+   "want_rpm": 22.0,
+   "mean_rpm": 22.1,
+   "worst_wheel_err_rpm": 0.08,
+   "sd_rpm": 0.26,
+   "speed_mps": 0.149,
+   "faults": 0,
+   "pass": true
+  },
+  {
+   "v_mps": 0.3,
+   "want_rpm": 44.1,
+   "mean_rpm": 44.3,
+   "worst_wheel_err_rpm": 0.25,
+   "sd_rpm": 0.35,
+   "speed_mps": 0.299,
+   "faults": 0,
+   "pass": true
+  },
+  {
+   "v_mps": 0.5,
+   "want_rpm": 73.5,
+   "mean_rpm": 73.4,
+   "worst_wheel_err_rpm": 0.1,
+   "sd_rpm": 0.27,
+   "speed_mps": 0.499,
+   "faults": 0,
+   "pass": true
+  }
+ ],
+ "settle": {
+  "rough_speed": [
+   {
+    "tyre_spring": false,
+    "v_mps": 0.2,
+    "speed_reached": 0.212,
+    "worst_shift": 23.53
+   },
+   {
+    "tyre_spring": false,
+    "v_mps": 0.25,
+    "speed_reached": 0.23,
+    "worst_shift": 24.93
+   },
+   {
+    "tyre_spring": false,
+    "v_mps": 0.3,
+    "speed_reached": 0.315,
+    "worst_shift": 25.48
+   },
+   {
+    "tyre_spring": false,
+    "v_mps": 0.35,
+    "speed_reached": 0.38,
+    "worst_shift": 26.16
+   },
+   {
+    "tyre_spring": false,
+    "v_mps": 0.4,
+    "speed_reached": 0.339,
+    "worst_shift": 28.78
+   },
+   {
+    "tyre_spring": false,
+    "v_mps": 0.5,
+    "speed_reached": 0.262,
+    "worst_shift": 25.1
+   },
+   {
+    "tyre_spring": true,
+    "v_mps": 0.2,
+    "speed_reached": 0.141,
+    "worst_shift": 5.33
+   },
+   {
+    "tyre_spring": true,
+    "v_mps": 0.25,
+    "speed_reached": 0.256,
+    "worst_shift": 5.57
+   },
+   {
+    "tyre_spring": true,
+    "v_mps": 0.3,
+    "speed_reached": 0.299,
+    "worst_shift": 6.13
+   },
+   {
+    "tyre_spring": true,
+    "v_mps": 0.35,
+    "speed_reached": 0.245,
+    "worst_shift": 9.39
+   },
+   {
+    "tyre_spring": true,
+    "v_mps": 0.4,
+    "speed_reached": 0.147,
+    "worst_shift": 26.59
+   },
+   {
+    "tyre_spring": true,
+    "v_mps": 0.5,
+    "speed_reached": 0.465,
+    "worst_shift": 8.03
+   }
+  ],
+  "slope": [
+   {
+    "v_mps": 0.15,
+    "v0": 0.15,
+    "stop_mm": 8,
+    "stop_s": 0.113,
+    "creep_mm_2s_after": 27,
+    "budget_mm": 180,
+    "budget_less_overhang_mm": 35,
+    "estop_first_second_mm": 548,
+    "estop_speed_after_1s": 0.945,
+    "pass": true
+   },
+   {
+    "v_mps": 0.2,
+    "v0": 0.2,
+    "stop_mm": 55,
+    "stop_s": null,
+    "creep_mm_2s_after": 26,
+    "budget_mm": 200,
+    "budget_less_overhang_mm": 55,
+    "estop_first_second_mm": 598,
+    "estop_speed_after_1s": 0.994,
+    "pass": true
+   },
+   {
+    "v_mps": 0.25,
+    "v0": 0.25,
+    "stop_mm": 55,
+    "stop_s": null,
+    "creep_mm_2s_after": 26,
+    "budget_mm": 220,
+    "budget_less_overhang_mm": 75,
+    "estop_first_second_mm": 648,
+    "estop_speed_after_1s": 1.048,
+    "pass": true
+   }
+  ],
+  "kerb_climb": {
+   "mu": 0.8,
+   "climbed_s": 6.209999999999912,
+   "touch": {
+    "laser_80": null,
+    "current_2_5": 0.9100000000000006,
+    "tyre": 0.7600000000000005
+   },
+   "laser_min_mm": 347,
+   "longest_stall_run_ms": [
+    780,
+    90,
+    90,
+    750,
+    100,
+    90
+   ],
+   "stops": [
+    [
+     0.79,
+     "Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive another way (back off or turn)."
+    ],
+    [
+     25.01,
+     "Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive another way (back off or turn)."
+    ],
+    [
+     27.09,
+     "Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive another way (back off or turn)."
+    ]
+   ],
+   "kerb_close_warned": true
+  },
+  "kerb_currents": {
+   "start_peak_a_0deg_up": 1.58,
+   "start_peak_a_10deg_up": 2.01,
+   "face_peak_a": 3.0,
+   "over_2_5a_s_after_touch": 0.14
+  },
+  "rough_stall": {
+   "longest_stall_run_ms": [
+    10,
+    10,
+    10,
+    0,
+    10,
+    10
+   ],
+   "tripped": false,
+   "x_m": 2.92
+  },
+  "flat_tilt": {
+   "level_floor_stop_peak_tilt_deg": 10,
+   "level_floor_stop_warned": false
+  },
+  "floor": [
+   {
+    "knee_pm": 0,
+    "laser_m": [
+     0.626,
+     0.626,
+     0.541
+    ],
+    "rule_floor_m": 0.57,
+    "ignored_past_m": 0.513,
+    "floor_never_obstacle": true
+   },
+   {
+    "knee_pm": 125,
+    "laser_m": [
+     0.767,
+     0.767,
+     0.659
+    ],
+    "rule_floor_m": 0.695,
+    "ignored_past_m": 0.626,
+    "floor_never_obstacle": true
+   },
+   {
+    "knee_pm": 250,
+    "laser_m": [
+     0.938,
+     0.938,
+     0.81
+    ],
+    "rule_floor_m": 0.82,
+    "ignored_past_m": 0.738,
+    "floor_never_obstacle": true
+   },
+   {
+    "knee_pm": 375,
+    "laser_m": [
+     1.163,
+     1.163,
+     1.01
+    ],
+    "rule_floor_m": 0.945,
+    "ignored_past_m": 0.851,
+    "floor_never_obstacle": true
+   },
+   {
+    "knee_pm": 500,
+    "laser_m": [
+     1.47,
+     1.47,
+     1.285
+    ],
+    "rule_floor_m": 1.07,
+    "ignored_past_m": 0.963,
+    "floor_never_obstacle": true
+   },
+   {
+    "knee_pm": 625,
+    "laser_m": [
+     1.894,
+     1.893,
+     1.67
+    ],
+    "rule_floor_m": 1.195,
+    "ignored_past_m": 1.076,
+    "floor_never_obstacle": true
+   },
+   {
+    "knee_pm": 750,
+    "laser_m": [
+     2.578,
+     2.578,
+     2.307
+    ],
+    "rule_floor_m": 1.32,
+    "ignored_past_m": 1.188,
+    "floor_never_obstacle": true
+   },
+   {
+    "knee_pm": 875,
+    "laser_m": [
+     3.804,
+     3.803,
+     3.493
+    ],
+    "rule_floor_m": 1.445,
+    "ignored_past_m": 1.3,
+    "floor_never_obstacle": true
+   },
+   {
+    "knee_pm": 1000,
+    "laser_m": [
+     6.329,
+     6.326,
+     6.139
+    ],
+    "rule_floor_m": 1.57,
+    "ignored_past_m": 1.413,
+    "floor_never_obstacle": true
+   }
+  ]
+ }
+}

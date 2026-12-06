@@ -155,8 +155,8 @@ RP2040 are LGPL). The decisions are in the host-tested core
 - **Encoders:** an own PIO program (`quad4.pio`, assembled by hand in `quad4.pio.h`): x4 counting from a 16-entry jump
   table, one state machine per wheel (3 on PIO0, 3 on PIO1); it pushes the count every pass. Checked on a small
   interpreter of the PIO instructions (`test_drive_quad`).
-- **Speed loops (100 Hz):** feed-forward from the motor's back-EMF constant plus a PI (Assumption gains 0.05 V/rpm and
-  0.5 V/rpm.s until the bench tunes them; the brain can send others in Config), anti-windup, then `limit_volts` (3 A),
+- **Speed loops (100 Hz):** feed-forward from the motor's back-EMF constant plus a PI (Simulated gains 0.2 V/rpm and
+  2.0 V/rpm.s, CP-V11b, until the bench tunes them; the brain can send others in Config), anti-windup, then `limit_volts` (3 A),
   then duty = volts / pack volts. Zero target and nearly stopped: both MDD3A inputs low (brake). The right-side
   motors are mirrored: their counts and duties are negated in `main.cpp` (check on the bench).
 - **Servos:** 1500 us centre (Config trim) + 11.1 us per deg (Assumption), clamped to +/-60 deg; no pulse until the

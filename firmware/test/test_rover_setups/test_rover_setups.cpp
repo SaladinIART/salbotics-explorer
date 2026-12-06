@@ -80,7 +80,8 @@ void test_kerb_needs_straight_corners_and_a_shallow_tilt() {
 
 void test_speed_cap_and_the_flat_tilt_cap() {
   TEST_ASSERT_EQUAL_FLOAT(0.50f, speed_limit(Setup::kFlat, true, 5.0f));
-  TEST_ASSERT_EQUAL_FLOAT(0.25f, speed_limit(Setup::kFlat, true, 11.0f));   // over 10 deg in Flat: Slope's speed
+  TEST_ASSERT_EQUAL_FLOAT(0.50f, speed_limit(Setup::kFlat, true, 11.0f));   // a hard stop reads 10 deg (CP-V11b)
+  TEST_ASSERT_EQUAL_FLOAT(0.25f, speed_limit(Setup::kFlat, true, 13.0f));   // over 12 deg in Flat: Slope's speed
   TEST_ASSERT_EQUAL_FLOAT(0.35f, speed_limit(Setup::kRough, true, 15.0f));
   TEST_ASSERT_EQUAL_FLOAT(1.0f, speed_cap_factor(0.2f, 0.3f, 0.35f));
   TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.5f, speed_cap_factor(0.3f, -0.6f, 0.30f));   // the faster wheel to the limit
@@ -105,19 +106,21 @@ void test_slope_turns_a_spin_into_the_tightest_arc_and_kerb_drops_the_turn() {
 }
 
 void test_floor_rule_ignores_the_floor_at_each_knee_height() {
-  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 1.33f, floor_m(500));
-  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.54f, floor_m(1000));
-  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.935f, floor_m(750));
-  const uint16_t in[3] = {500, 470, 300};
+  // CP-V11b (Simulated): a line 5 % under where the lasers' cones meet the floor (0.54 m knees down, 1.29 m at 500)
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 1.07f, floor_m(500));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 1.57f, floor_m(1000));
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.57f, floor_m(0));
+  TEST_ASSERT_TRUE(kFloorFrac * floor_m(0) < 0.541f && kFloorFrac * floor_m(500) < 1.285f);   // floor never an obstacle
+  const uint16_t in[3] = {600, 470, 300};
   uint16_t out[3];
-  floor_mask(in, out, 3, 1000, 1200);                                        // knees up: floor at 486 mm and past
+  floor_mask(in, out, 3, 0, 1200);                                           // knees down: floor at 513 mm and past
   TEST_ASSERT_EQUAL_UINT16(1200, out[0]);
   TEST_ASSERT_EQUAL_UINT16(470, out[1]);
   TEST_ASSERT_EQUAL_UINT16(300, out[2]);
   floor_mask(in, out, 3, 500, 1200);                                         // drive height: all real
-  TEST_ASSERT_EQUAL_UINT16(500, out[0]);
-  // the largest stop gap, 120 mm + 0.4 s at 0.50 m/s, still fits inside the knees-up floor limit
-  TEST_ASSERT_TRUE(120.0f + 0.4f * 500.0f < kFloorFrac * floor_m(1000) * 1000.0f);
+  TEST_ASSERT_EQUAL_UINT16(600, out[0]);
+  // the largest stop gap, 120 mm + 0.4 s at 0.50 m/s, still fits inside the knees-down floor limit
+  TEST_ASSERT_TRUE(120.0f + 0.4f * 500.0f < kFloorFrac * floor_m(0) * 1000.0f);
 }
 
 void test_kerb_gate_refuses_forward_when_steep_until_the_wheels_touch() {
@@ -131,7 +134,9 @@ void test_kerb_gate_refuses_forward_when_steep_until_the_wheels_touch() {
   TEST_ASSERT_FALSE(g.step(true, 0.1f, true, true, 25.0f, 1200, 0.2f, 0.02f));    // climbing: no gate
   for (int i = 0; i < 60; ++i) g.step(true, 0.0f, false, true, 2.0f, 1200, 0.0f, 0.02f);   // stood still 1.2 s
   TEST_ASSERT_FALSE(g.touched());                                                 // armed again
-  TEST_ASSERT_FALSE(g.step(true, 0.1f, true, true, 5.0f, 1200, 1.8f, 0.02f));     // a front wheel pushing: touched
+  TEST_ASSERT_TRUE(g.step(true, 0.1f, true, true, 14.0f, 1200, 2.0f, 0.02f));     // a start's 2.0 A: not a touch
+  TEST_ASSERT_FALSE(g.touched());
+  TEST_ASSERT_FALSE(g.step(true, 0.1f, true, true, 5.0f, 1200, 2.6f, 0.02f));     // a front wheel pushing: touched
   TEST_ASSERT_TRUE(g.touched());
 }
 

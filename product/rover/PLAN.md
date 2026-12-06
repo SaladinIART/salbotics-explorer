@@ -3537,6 +3537,34 @@ to avoid. One CP per run.
     trips); the E6_MOTION section 6 values settled.
 - Recommended model: opus-5-5 high
 - Token estimate: 130k (approximate)
+- Status: done (2026-12-06). Owner grill: the commissioning chart through the real `bpid`/`bstep` on a wheel held
+  off the ground plus a kp x ki sweep, rechecked on the ground; settled values written into the firmware data
+  (drive_core.h gains, rover_setups.h), labelled Simulated; Slope speed from the powered stop (H10 stays open); MPU-6050
+  and INA219 noise with a fixed seed; the four V11a link fixes split off to CP-V11c. `sim/sil/e6_sil_checks.py`
+  (`sim/out/e6_sil_checks.json`, `product/rover/E6_SIL_CHECKS.md`); sil.py gained the bench stand, noise, the Status
+  read, a world tilt, an IMU tilt and the lasers as 25 deg cones. Results: built-in gains 0.05/0.5 -> 0.2/2.0 (the old
+  ones sat on the edge of the passing region); every guard works; Flat warn 10 -> 12 deg (a hard stop reads 10 deg);
+  floor rule 1.33/0.54 -> 1.07/1.57 m (CP-V2b had knees up and down swapped); kerb touch 1.5 -> 2.5 A (1.5 A fired on
+  every start, disarming the 13.7 deg gate); kerb warning 300 -> 450 mm (the laser reads a 150 mm kerb's top at
+  0.35-0.45 m); Slope 0.25 m/s, stall 1500/800 ms confirmed; Rough speed not settleable (the bump load is set by the
+  contact). Findings F1-F7 in E6_SIL_CHECKS.md section 4. 238 firmware host tests and the Python tests pass.
+- Model used: opus-5-5 high
+
+### CP-V11c: Link and guard logic fixes found by the simulator
+- Goal: the logic faults CP-V11a and CP-V11b found are fixed and rechecked through the SIL.
+- Acceptance criteria:
+  - V11a 1: brain-to-board link loss latches a STOP (old `vel` dropped); motion needs a fresh command once the link is
+    back, no `reset` (owner grill 2026-12-06).
+  - V11a 2: `vel` refused while the drive board is not answering (no 0.4 V kick, no STOP line every 200 ms).
+  - V11a 3: no false "the drive board lost our frames" at start-up. V11a 4: the start-up line shows the board's counts.
+  - V11b F1: the obstacle stop's gap counts the 145 mm the tyres sit ahead of the lasers; forward held does not
+    inch the robot into a wall.
+  - V11b F2: the stuck test's laser sign does not stop a good kerb approach (Kerb setup).
+  - V11b F3: parked on a slope the robot holds still (no creep; setup changes allowed at rest).
+  - V11b F5: `bstep`'s time column advances with each row.
+  - Each fix has a host test and a SIL test; owner decides each item that changes a safety behaviour.
+- Recommended model: opus-5-5 high
+- Token estimate: 150k (approximate)
 - Status: todo
 - Model used: —
 

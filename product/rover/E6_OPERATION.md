@@ -145,11 +145,11 @@ flowchart TD
   G -- yes --> T{"Tipped (over 60 deg)?"}
   T -- yes --> TZ["volts to 0"]
   T -- no --> ST["Stuck detector (section 6)"]
-  ST --> SC["Setup speed cap: the faster virtual side at most<br/>the setup's speed; Flat over 10 deg: 0.25 m/s + warning"]
+  ST --> SC["Setup speed cap: the faster virtual side at most<br/>the setup's speed; Flat over 12 deg: 0.25 m/s + warning"]
   TZ --> SC
   SC --> KW{"Kerb?"}
   KW -- no --> CR
-  KW -- yes --> KC["Under 300 mm: 'Kerb close: keep straight' (once)"]
+  KW -- yes --> KC["Under 450 mm: 'Kerb close: keep straight' (once)"]
   KC --> KG{"Forward, front wheels not yet touching,<br/>tilt unknown or over 13.7 deg?"}
   KG -- yes --> KZ["volts to 0; 'Forward refused ... back off' (once)"]
   KG -- no --> CR
@@ -170,7 +170,7 @@ flowchart TD
 ```
 
 The kerb gate counts the front wheels as touching when the middle front laser reads under 80 mm or a front wheel
-draws over 1.5 A; it arms again after backing up, leaving Kerb, or standing still for 1 s. Picking a setup
+draws over 2.5 A; it arms again after backing up, leaving Kerb, or standing still for 1 s. Picking a setup
 (`setup <name>`, the four phone buttons) goes through one selector: Flat at power-up; while moving only a slower setup,
 never Kerb; Kerb only when stopped with the corners within 2 deg of straight and the tilt known and at most 13.7 deg.
 The setup's stall time goes to the drive board in Config (`wheel_stall_ms`); the inchworm crawl uses Kerb's.

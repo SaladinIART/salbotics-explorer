@@ -1932,7 +1932,7 @@ void handle_line(const char* line) {
                       r2::pot_calibrated(g_r2cfg.knee_pot_lo[k], g_r2cfg.knee_pot_hi[k]) ? "" : " (NOT calibrated)");
       if (g_r2cfg.kp_x1000) Serial.printf(" | speed loop kp %.3f ki %.3f\n", g_r2cfg.kp_x1000 / 1000.0f,
                                           g_r2cfg.ki_x1000 / 1000.0f);
-      else Serial.println(" | speed loop: the board's defaults (kp 0.05, ki 0.5)");
+      else Serial.println(" | speed loop: the board's defaults (kp 0.2, ki 2.0)");
       break;
     }
     case Cmd::kReset: {                  // CP-V8a (D-042): motion allowed again after the motor power was off
@@ -2044,7 +2044,7 @@ void handle_line(const char* line) {
       Serial.printf("Setup %s: up to %.2f m/s, %s, stall %u ms, tilt warning %.0f deg, obstacle stop %s.\n", sr.name,
                     sr.speed_mps, sr.steer == r2::Steering::kSpin ? "arcs and spins" :
                     (sr.steer == r2::Steering::kArcs ? "arcs only" : "straight only"), sr.stall_ms, sr.warn_deg,
-                    sr.obstacle_stop ? "on" : "off (a warning under 300 mm)");
+                    sr.obstacle_stop ? "on" : "off (a warning under 450 mm on the laser)");
       break;
     }
     case Cmd::kKnee:                     // CP-R9

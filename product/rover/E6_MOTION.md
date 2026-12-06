@@ -5,30 +5,32 @@ slow it down, warn or stop it. Decided by the owner in D-040 (four setups, opera
 (2026-12-06: power-up setup, changes while moving, the kerb gates, starting values).
 
 The firmware follows this design since CP-V8b: the table is one data table in
-`firmware/lib/rover_core/src/rover_setups.h`, and `E6_OPERATION.md` charts 3 and 6 trace the code. Every value is a
-starting value with its label. The simulator settles them in CP-V11, and the bench rechecks them on the robot.
+`firmware/lib/rover_core/src/rover_setups.h`, and `E6_OPERATION.md` charts 3 and 6 trace the code. Every value has its
+label. CP-V11b settled them on the simulated robot through the real firmware (section 6, `E6_SIL_CHECKS.md`); the
+bench rechecks them on the robot.
 
 ## 1. The four setups
 
 | Setting | Flat | Rough (grass, gravel) | Slope (to 20 deg) | Kerb (to 150 mm, straight on) |
 |---|---|---|---|---|
-| Speed limit | 0.50 m/s (Owner) | 0.35 m/s (Calculated: about where a 30 mm bump stays inside the 30 % wheel-load shift rule; a straight line through CP-R2's 45 % at 0.50 and 64 % at 0.66 m/s gives 0.37, rounded down) | 0.25 m/s (Assumption: a short coast after an e-stop, which lets the wheels coast, D-042) | 0.15 m/s (Owner: 0.1-0.2 m/s over kerbs) |
+| Speed limit | 0.50 m/s (Owner) | 0.35 m/s (Calculated: about where a 30 mm bump stays inside the 30 % wheel-load shift rule; a straight line through CP-R2's 45 % at 0.50 and 64 % at 0.66 m/s gives 0.37, rounded down) | 0.25 m/s (Simulated: a powered stop down 20 deg in 55 mm; the e-stop coast is H10, open) | 0.15 m/s (Owner: 0.1-0.2 m/s over kerbs) |
 | Steering | arcs and spin on the spot | arcs and spin on the spot | arcs only, no spin (a spin on a slope skids sideways) | straight only: corners locked at 0, no spin |
 | Current limit a motor | 3 A (Supplier-published: MDD3A continuous) | 3 A | 3 A | 3 A |
 | Knee position | drive height, 500 per mille (D-029) | drive height | drive height | drive height |
-| Wheel stall time (`wheel_stall_ms`) | 500 ms (Owner, D-041) | 800 ms (Assumption: a wheel may pause on a stone) | 500 ms | 1500 ms (Assumption: a wheel pushes against the kerb's face; the inchworm uses it too) |
-| Tilt warn / stop | warn at 10 deg: "select Slope", speed capped to Slope's / stop 30 | 20 / 30 | 20 / 30 (Owner: the 20 deg design slope) | 20 / 30, plus the 13.7 deg kerb gate |
-| Obstacle stop | on | on | on | off; a warning under 300 mm |
+| Wheel stall time (`wheel_stall_ms`) | 500 ms (Owner, D-041) | 800 ms (Simulated: stones gave a 10 ms longest pause) | 500 ms | 1500 ms (Simulated: a good climb's longest stall-like run is 780 ms; the inchworm uses it too) |
+| Tilt warn / stop | warn at 12 deg (Simulated: a hard stop reads 10 deg): "select Slope", speed capped to Slope's / stop 30 | 20 / 30 | 20 / 30 (Owner: the 20 deg design slope) | 20 / 30, plus the 13.7 deg kerb gate |
+| Obstacle stop | on | on | on | off; a warning under 450 mm on the laser (Simulated: it reads a 150 mm kerb's top at 405-450 mm, never nearer) |
 
 Kept in every setup (D-045): the held tilt stop over 30 deg with a 20 % creep, the 60 deg tip lock, link-loss stops,
 the start-up gate and the stuck recovery. Tipping needs 56.8 deg (Calculated, `sim/rover2_check.py`).
 
-**Lasers and the floor.** The three front lasers tilt 3 deg up. They meet the floor at about 1.33 m with the knees at
-drive height and about 0.54 m with the knees fully up (Calculated, CP-V2b, `rover2_checks.json` sensors). The
-obstacle rule ignores any reading past 90 % of the floor distance for the knees' present position, interpolated
-straight between those two points and carried on along the same line below drive height (Assumption), so the floor
-is never read as an obstacle. The largest stop gap,
-120 mm + 0.4 s at 0.50 m/s = 0.32 m, stays inside 90 % of 0.54 m = 0.49 m, so the guard still works with the knees up.
+**Lasers and the floor.** The three front lasers tilt 3 deg up; the lower edge of each 25 deg cone meets the floor.
+On the simulated robot (CP-V11b) that is 0.54 m with the knees fully down (0), 1.29 m at drive height (500), and out
+of range with them raised: raising pitches the nose up 7 deg (CP-V2b, `rover2_checks.json`, had the two ends
+swapped). The obstacle rule ignores any reading past 90 % of a straight line set 5 % under that reach: 0.57 m at 0,
+1.07 m at 500, 1.57 m at 1000 (Simulated), so the floor is never read as an obstacle. The largest stop gap,
+120 mm + 0.4 s at 0.50 m/s = 0.32 m, stays inside 90 % of 0.57 m = 0.51 m, so the guard still works with the knees
+down. The lasers sit 145 mm behind the front tyres (CP-V11b finding F1, open for CP-V11c).
 
 ## 2. One selector input
 
@@ -72,7 +74,7 @@ flowchart TD
   A(["Brain scan, after the drive command is built"]) --> T{"Tilt over 30 deg?"}
   T -- yes --> TS["STOP held; a person's moves at up to<br/>20 % only, until under 27 deg (D-045)"]
   T -- no --> TW{"Over the setup's warn angle?"}
-  TW -- yes --> TWA["Warn on every phone;<br/>in Flat: speed capped to Slope's 0.25 m/s"]
+  TW -- yes --> TWA["Warn on every phone;<br/>in Flat (over 12 deg): speed capped to Slope's 0.25 m/s"]
   TW -- no --> SP
   TWA --> SP["Cap speed to the setup's limit"]
   SP --> ST{"Steering allowed?"}
@@ -85,7 +87,7 @@ flowchart TD
   OB -- yes --> OD{"A front laser under 120 mm + 0.4 s x speed,<br/>and nearer than 90 % of the floor distance?"}
   OD -- yes --> OS["STOP: obstacle"]
   OD -- no --> OUT
-  OB -- "no (Kerb)" --> KW{"Under 300 mm?"}
+  OB -- "no (Kerb)" --> KW{"Under 450 mm?"}
   KW -- yes --> KWA["Warn: kerb close, keep straight"]
   KW -- no --> OUT
   KWA --> OUT
@@ -109,7 +111,7 @@ flowchart TD
   G -- no --> R["Refused, reason shown:<br/>straighten, or move to flatter ground"]
   G -- yes --> AL["Operator lines up square to the kerb<br/>(straight on is the only case designed)"]
   AL --> D["Drive forward at up to 0.15 m/s"]
-  D --> NEAR{"Kerb under 300 mm?"}
+  D --> NEAR{"Laser under 450 mm?"}
   NEAR -- yes --> W["Warn: kerb close, keep straight"]
   W --> GATE
   NEAR -- no --> D
@@ -122,20 +124,27 @@ flowchart TD
   UP --> STAY(["Stays in Kerb until the operator<br/>picks another setup"])
 ```
 
-"Before the front wheels touch" is read from the drive board: a front wheel's current goes over 1.5 A against the
-kerb face (Assumption: half its 3 A limit), or the middle front laser reads under 80 mm (Design: about the bumper's
-reach). After that the climb pitches the body on purpose, so the 13.7 deg gate stops applying. The 30 deg held stop
+"Before the front wheels touch" is read from the drive board: a front wheel's current goes over 2.5 A against the
+kerb face (Simulated, CP-V11b: a start from rest peaks at 1.6 A, 2.0 A 10 deg uphill, and the face pushes it to the
+3 A limit 0.14 s after the touch; the old 1.5 A fired on every start and disarmed the gate), or the middle front
+laser reads under 80 mm (Design; it never does on a 150 mm kerb, whose top it reads at 0.35-0.45 m). After that the climb pitches the body on purpose, so the 13.7 deg gate stops applying. The 30 deg held stop
 still applies. The gate arms again after backing up, leaving Kerb, or standing still for 1 s (Design), so a second
 approach is checked again. While the tilt is not known yet, forward is refused in Kerb.
 
-## 6. What the simulator must settle (CP-V11)
+## 6. Settled on the simulator (CP-V11b)
 
-| Value | Starting value | How it is settled |
-|---|---|---|
-| Rough speed | 0.35 m/s | the 30 mm bump case: wheel-load shift at most 30 % |
-| Slope speed | 0.25 m/s | coast distance after an e-stop, down the 20 deg slope |
-| Kerb stall time | 1500 ms | a good 150 mm climb never trips it; a jammed wheel still does |
-| Rough stall time | 800 ms | a wheel pausing on a stone does not trip |
-| Flat tilt warn | 10 deg | a ramp the operator should notice |
-| Floor-distance rule | 90 %, linear in knee position | laser rays on the simulated floor at three knee positions |
-| Kerb touch signal | front wheel over 1.5 A or laser under 80 mm | which one fires first, and reliably |
+The real firmware drove the MuJoCo robot (sim/sil); the detail and the numbers are in `E6_SIL_CHECKS.md`, generated by
+`sim/sil/e6_sil_checks.py`.
+
+| Value | Starting value | Settled | How |
+|---|---|---|---|
+| Rough speed | 0.35 m/s | 0.35 m/s (Calculated, kept) | not settled: a 30 mm bump's 10 ms load peak is several times a wheel's share at every speed; the contact sets it, so the bench bump test decides |
+| Slope speed | 0.25 m/s | 0.25 m/s (Simulated) | a powered STOP down 20 deg stops in 55 mm, inside the obstacle gap less the 145 mm tyre overhang; the e-stop coast stays H10 |
+| Kerb stall time | 1500 ms | 1500 ms (Simulated) | a good 150 mm climb's longest stall-like run is 780 ms |
+| Rough stall time | 800 ms | 800 ms (Simulated) | 40 mm stones: 10 ms |
+| Flat tilt warn | 10 deg | 12 deg (Simulated) | a hard stop from 0.50 m/s reads 10 deg on the accelerometer |
+| Floor-distance rule | 90 %, 1.33 m / 0.54 m | 90 %, 1.07 m at 500 / 1.57 m at 1000 (Simulated) | the lasers' cones at nine knee positions |
+| Kerb touch signal | 1.5 A or laser under 80 mm | 2.5 A (laser 80 mm kept, never fires) | the current at a start against the push on the face |
+
+Open for CP-V11c (logic, not values): the tyres sit 145 mm ahead of the lasers (F1), the stuck test stops a good kerb
+approach (F2), and the robot creeps when parked on a slope (F3).

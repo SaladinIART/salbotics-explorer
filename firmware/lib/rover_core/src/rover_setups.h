@@ -1,6 +1,7 @@
 // Explorer 6 surface setups (CP-V8b; D-040, D-046), host-testable: the four operator-selected setups as one data
 // table, the one selector every source calls, and the per-scan guards that slow, warn or stop the robot. The design
-// and every starting value: product/rover/E6_MOTION.md. The simulator settles the values in CP-V11.
+// and every value: product/rover/E6_MOTION.md. CP-V11b settled them on the simulated robot through this firmware
+// (sim/sil/e6_sil_checks.py, product/rover/E6_SIL_CHECKS.md); the bench rechecks them.
 //
 // PLC view: a recipe table (one row per surface) and a recipe-select rung with permissives; the guards are the
 // limit rungs that run every scan whatever recipe is loaded.
@@ -28,11 +29,13 @@ struct Row {
   bool obstacle_stop;           // the laser obstacle stop (off in Kerb: a warning instead)
 };
 
-// E6_MOTION.md section 1. Labels: speeds Owner 0.50 / Calculated 0.35 / Assumption 0.25 / Owner 0.15; current
-// Supplier-published (MDD3A 3 A); stall Owner 500 (D-041) / Assumption 800 / 500 / Assumption 1500; warn Design 10
-// (Flat) / Owner 20. Knees stay at drive height in every setup (D-029): the setup does not move them.
+// E6_MOTION.md section 1. Labels: speeds Owner 0.50 / Calculated 0.35 (CP-R2; the simulator cannot settle it: a 30 mm
+// bump's load peak is set by the tyre, not the speed) / Simulated 0.25 (a powered stop down 20 deg within 55 mm) /
+// Owner 0.15; current Supplier-published (MDD3A 3 A); stall Owner 500 (D-041) / Simulated 800 (stones: longest
+// stall-like run 10 ms) / 500 / Simulated 1500 (a good kerb climb: longest 780 ms); warn Simulated 12 (Flat: a hard
+// stop from 0.50 m/s reads 10 deg on the accelerometer) / Owner 20. Knees stay at drive height in every setup (D-029).
 constexpr Row kRows[kSetupCount] = {
-    {"flat", 0.50f, r2::Steering::kSpin, 3000, 500, 10.0f, true},
+    {"flat", 0.50f, r2::Steering::kSpin, 3000, 500, 12.0f, true},
     {"rough", 0.35f, r2::Steering::kSpin, 3000, 800, 20.0f, true},
     {"slope", 0.25f, r2::Steering::kArcs, 3000, 500, 20.0f, true},
     {"kerb", 0.15f, r2::Steering::kStraight, 3000, 1500, 20.0f, false},
@@ -51,13 +54,20 @@ constexpr float kKerbMaxTiltDeg = 13.7f;      // Calculated (CP-R2): over this t
 constexpr float kKerbStraightDeg = 2.0f;      // Design: "corners straight" = every corner within 2 deg of 0
 constexpr float kMovingRpm = 0.5f;            // Design (E6_MOTION 3): any wheel over this = moving
 constexpr float kFlatTiltCapMps = 0.25f;      // Owner (D-046): in Flat over its warn angle, capped to Slope's speed
-constexpr uint16_t kKerbWarnMm = 300;         // Owner (D-046): kerb close, keep straight
-constexpr uint16_t kKerbTouchMm = 80;         // Design: front laser under this = front wheels at the kerb face
-constexpr float kKerbTouchA = 1.5f;           // Assumption: a front wheel over half its 3 A limit = pushing the face
+// Simulated (CP-V11b): near a 150 mm kerb the middle laser's cone passes over the edge and reads the kerb top at
+// 405-450 mm, never less, so the warning is set there (Owner's intent, D-046: about 300 mm from the tyre).
+constexpr uint16_t kKerbWarnMm = 450;
+constexpr uint16_t kKerbTouchMm = 80;         // Design: front laser under this (never fires on a 150 mm kerb, CP-V11b)
+// Simulated (CP-V11b): a start from rest peaks at 1.6 A (2.0 A 10 deg uphill); the kerb face pushes it to the 3 A
+// limit, over 2.5 A 0.13 s after the touch. 1.5 A fired on every start and disarmed the 13.7 deg gate.
+constexpr float kKerbTouchA = 2.5f;
 constexpr float kKerbRearmS = 1.0f;           // Design: stood still this long, the kerb gate arms again
 constexpr float kFloorFrac = 0.9f;            // Assumption (D-046): readings past 90 % of the floor distance ignored
-constexpr float kFloorDriveM = 1.33f;         // Calculated (CP-V2b): lasers meet the floor at drive height (500)
-constexpr float kFloorUpM = 0.54f;            // Calculated (CP-V2b): and with the knees fully up (1000)
+// Simulated (CP-V11b): the lasers' 25 deg cones on a level floor meet it at 0.54 m with the knees down (0), 1.29 m at
+// drive height (500) and past range when raised (raising pitches the nose up 7 deg; CP-V2b had the two ends
+// swapped). A straight line 5 % under that reach, so the floor is never an obstacle: 0.57 m at 0, 1.07 m at 500.
+constexpr float kFloorDriveM = 1.07f;         // Simulated: the line at drive height (500)
+constexpr float kFloorUpM = 1.57f;            // Simulated: the same line carried to 1000 (the floor is out of range)
 
 enum class Source : uint8_t { kConsole, kPhone, kAuto };
 
@@ -107,8 +117,8 @@ inline float speed_cap_factor(float left_mps, float right_mps, float limit_mps) 
   return m > limit_mps && m > 0.0f ? limit_mps / m : 1.0f;
 }
 
-// Laser floor rule (D-046): where the three front lasers (3 deg up) meet the floor, straight between drive height
-// and knees up, extrapolated below drive height; a reading at 90 % of that or further is the floor, not an obstacle.
+// Laser floor rule (D-046, settled CP-V11b): a line under where the three front lasers' cones meet the floor, by knee
+// position; a reading at 90 % of that or further is the floor, not an obstacle.
 inline float floor_m(uint16_t knee_pm) {
   const float k = knee_pm > 1000 ? 1000.0f : (float)knee_pm;
   return kFloorDriveM + (k - 500.0f) * (kFloorUpM - kFloorDriveM) / 500.0f;

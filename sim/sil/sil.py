@@ -43,6 +43,15 @@ PACK_V = 11.1                  # Design (D-027): 3S nominal
 SERVO_US_PER_DEG = 1000.0 / 90.0   # drive_core.h kServoUsPerDeg (built-in scale)
 KNEE_RANGE = C.LINKS["links"]["front_L"]["joint"]["range_deg"]
 KNEE_RAD_S = math.radians(KNEE_RANGE[1] - KNEE_RANGE[0]) / 6.25
+# CP-V11b sensor noise (owner grill 2026-12-06), a fixed seed so every run repeats:
+IMU_ACC_SD = 400e-6 * 9.80665 * math.sqrt(260.0)   # Supplier-published: MPU-6050 400 ug/sqrt(Hz), DLPF off (260 Hz)
+IMU_GYRO_SD = math.radians(0.005 * math.sqrt(256.0))   # Supplier-published: 0.005 deg/s/sqrt(Hz), 256 Hz
+PACK_A_NOISE = 0.05            # Assumption: INA219 pack current +/-50 mA (uniform)
+# CP-V11b laser model: the VL53L0X sees a cone, not a ray (CP-V2b's floor distances come from its lower edge)
+TOF_FOV_DEG = 25.0             # Supplier-published: VL53L0X field of view
+TOF_RANGE_M = 1.2              # Supplier-published: default mode range (the model's cutoff)
+TOF_EVERY_MS = 33              # Design (V11a): a new reading every 33 ms
+TOF_RAYS = 7                   # Assumption: 7 x 7 rays across the cone; the nearest return is the reading
 _copies = itertools.count()
 _TMP = Path(tempfile.mkdtemp(prefix="e6_sil_"))
 
@@ -65,13 +74,23 @@ def _load():
     L.sil_link.argtypes = [ctypes.c_int, ctypes.c_int]
     L.sil_board_step.argtypes = [i32, u16, ctypes.c_float, ctypes.c_float, u16, f, u16, i8, u8]
     L.sil_board_cfg.argtypes = [u16, u16, u16, u16, u16, u8]
+    i16 = ctypes.POINTER(ctypes.c_int16)
+    L.sil_board_status.argtypes = [i16, i16]
     return L
 
 
 class SilRobot:
-    def __init__(self, geoms=(), gravity_deg=0.0, mu=None, settle_s=1.0):
+    def __init__(self, geoms=(), gravity_deg=0.0, mu=None, settle_s=1.0, noise=True, seed=1, stand_m=None,
+                 imu_tilt_deg=0.0, tyre=False):
+        """noise: CP-V11b sensor noise (fixed seed). stand_m: the body held this far up (wheels off the ground, the
+        bench stand). imu_tilt_deg: the IMU reads as if pitched this much more (a fault-injection tilt). tyre: CP-V10's
+        tyre spring in place of MuJoCo's default contact."""
         self.L = _load()
-        self.m = C.build(list(geoms), 0.001, mu or C.A["mu"][0], gravity_deg)
+        self.rng = np.random.default_rng(seed) if noise else None
+        self.imu_tilt_deg = imu_tilt_deg
+        self._hold = None
+        self.m = C.build(list(geoms), 0.001, mu or C.A["mu"][0], gravity_deg, tyre=tyre)
+        self.knee_override = None                                 # rad/s for both knee joints (a test hand), or None
         self.r = C.Robot(self.m)                                  # the CP-V10 plant: drag, rotor inertia, ids
         self.d = self.r.d
         self.r.mode = "sil"
@@ -79,6 +98,13 @@ class SilRobot:
         sid = lambda n: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SENSOR, n)
         self.s_acc, self.s_gyro = m.sensor_adr[sid("imu_acc")], m.sensor_adr[sid("imu_gyro")]
         self.s_tof = [m.sensor_adr[sid(n)] for n in ("tof_FL", "tof_FR", "tof_F")]   # the firmware's sensor order
+        self.tof_site = [m.sensor_objid[sid(n)] for n in ("tof_FL", "tof_FR", "tof_F")]
+        self.tof_mm = [8190, 8190, 8190]
+        self.tof_cone = True                                      # False: MuJoCo's single ray (V11a)
+        h = math.radians(TOF_FOV_DEG / 2)
+        a = np.linspace(-h, h, TOF_RAYS)
+        self._cone = [(x, y) for x in a for y in a if x * x + y * y <= h * h + 1e-9]
+        self._ray_geom = np.zeros(1, dtype=np.int32)
         jq = lambda n: m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)]
         self.q_angles = [jq("rocker_L"), jq("bogie_L"), jq("bogie_R")]
         self.q_knee = [jq("front_L"), jq("front_R")]
@@ -99,16 +125,51 @@ class SilRobot:
         self.L.sil_begin()
         self.t_ms = int(self.L.sil_ms())
         self.read()
+        if stand_m is not None:
+            self._hold = self.d.qpos[:7].copy()
+            self._hold[2] += stand_m
+            self.d.qpos[:7] = self._hold
+            mujoco.mj_forward(self.m, self.d)
         self.run(settle_s)
 
     # ------------------------------------------------------------ hardware layer
     def _sensors(self):
         d = self.d
-        acc = (ctypes.c_float * 3)(*d.sensordata[self.s_acc:self.s_acc + 3])
-        gyro = (ctypes.c_float * 3)(*d.sensordata[self.s_gyro:self.s_gyro + 3])
+        a = np.array(d.sensordata[self.s_acc:self.s_acc + 3], dtype=float)
+        g = np.array(d.sensordata[self.s_gyro:self.s_gyro + 3], dtype=float)
+        if self._hold is not None:              # held on the stand: still, so the IMU reads gravity, not free fall
+            a = d.xmat[self.r.body].reshape(3, 3).T @ (-self.m.opt.gravity)
+            g = np.zeros(3)
+        if self.imu_tilt_deg:                                       # a pitch about the robot's y axis
+            t = math.radians(self.imu_tilt_deg)
+            a = np.array([a[0] * math.cos(t) - a[2] * math.sin(t), a[1], a[0] * math.sin(t) + a[2] * math.cos(t)])
+        if self.rng is not None:
+            a = a + self.rng.normal(0.0, IMU_ACC_SD, 3)
+            g = g + self.rng.normal(0.0, IMU_GYRO_SD, 3)
+        acc = (ctypes.c_float * 3)(*a)
+        gyro = (ctypes.c_float * 3)(*g)
         self.L.sil_set_imu(acc, gyro)
-        mm = [int(round(d.sensordata[a] * 1000)) if d.sensordata[a] >= 0 else 8190 for a in self.s_tof]
-        self.L.sil_set_tof((ctypes.c_int * 3)(*mm))
+        if self.t_ms % TOF_EVERY_MS == 0 or self.t_ms == 0:
+            if self.tof_cone:
+                self.tof_mm = [self._cone_mm(k) for k in range(3)]
+            else:
+                self.tof_mm = [int(round(d.sensordata[a] * 1000)) if d.sensordata[a] >= 0 else 8190
+                               for a in self.s_tof]
+        self.L.sil_set_tof((ctypes.c_int * 3)(*self.tof_mm))
+
+    def _cone_mm(self, k):
+        """The nearest return across the laser's cone (its own body excluded), or 8190 past its range."""
+        d, s = self.d, self.tof_site[k]
+        R = d.site_xmat[s].reshape(3, 3)
+        body = self.m.site_bodyid[s]
+        best = TOF_RANGE_M + 1.0
+        for ax, ay in self._cone:                                  # small angles about the site's x and y axes
+            v = R @ np.array([math.tan(ay), math.tan(ax), 1.0])
+            v /= np.linalg.norm(v)
+            r = mujoco.mj_ray(self.m, d, d.site_xpos[s], v, None, 1, body, self._ray_geom)
+            if 0 <= r < best:
+                best = r
+        return int(round(best * 1000)) if best <= TOF_RANGE_M else 8190
 
     def _cfg(self):
         z, c, s, lo, hi = ((ctypes.c_uint16 * n)() for n in (3, 4, 4, 2, 2))
@@ -130,6 +191,8 @@ class SilRobot:
             pots.append(int(round(lo[k] + min(1.0, max(0.0, up)) * (hi[k] - lo[k]))))
         duty, us, kd, f = (ctypes.c_float * 6)(), (ctypes.c_uint16 * 4)(), (ctypes.c_int8 * 2)(), ctypes.c_uint8()
         pack_a = float(np.sum(np.abs(self.duty * self.amps)))
+        if self.rng is not None:
+            pack_a += float(self.rng.uniform(-PACK_A_NOISE, PACK_A_NOISE))
         self.L.sil_board_step(counts, (ctypes.c_uint16 * 3)(*ang), self.pack_v, pack_a, (ctypes.c_uint16 * 2)(*pots),
                               duty, us, kd, ctypes.byref(f))
         self.duty, self.servo_us, self.knee_dir, self.faults = np.array(duty), np.array(us), np.array(kd), f.value
@@ -148,6 +211,8 @@ class SilRobot:
                 d.ctrl[a] = math.radians((int(self.servo_us[i]) - centre[i]) / sc)
         for k, a in enumerate(self.r.kact):                          # extend (+1) = body up = joint toward its low end
             d.ctrl[a] = -float(self.knee_dir[k]) * KNEE_RAD_S if powered else 0.0
+            if self.knee_override is not None:
+                d.ctrl[a] = self.knee_override
 
     def _motors(self):
         w = self.r.omega()
@@ -168,6 +233,8 @@ class SilRobot:
         if self.t_ms % 10 == 0:
             self._board()
         self._motors()
+        if self._hold is not None:                                   # on the stand: the body does not move
+            self.d.qpos[:7], self.d.qvel[:6] = self._hold, 0.0
         mujoco.mj_step(self.m, self.d)
 
     def run(self, seconds, every=None, each=None):
@@ -199,8 +266,21 @@ class SilRobot:
         """The mushroom: K1 cuts the motor pack (D-042). Released, the pack is back (RESET pressed on the robot)."""
         self.pack_v = 0.0 if pressed else PACK_V
 
+    def tilt_world(self, deg):
+        """Tilt gravity about y by deg after start-up (+ = driving +x is downhill): the robot is now on a slope, and
+        its start-up level was learnt on the flat (as if `level` had been saved there)."""
+        t = math.radians(deg)
+        self.m.opt.gravity[:] = [C.G * math.sin(t), 0.0, -C.G * math.cos(t)]
+        self.r.up = -np.array(self.m.opt.gravity) / np.linalg.norm(self.m.opt.gravity)
+
     def link(self, drop_to_board=False, drop_from_board=False):
         self.L.sil_link(int(drop_to_board), int(drop_from_board))
+
+    def status(self):
+        """The board's last Status: measured wheel rpm and model currents (A), link order rl ml fl rr mr fr."""
+        r, c = (ctypes.c_int16 * 6)(), (ctypes.c_int16 * 6)()
+        self.L.sil_board_status(r, c)
+        return np.array(r) / 10.0, np.array(c) / 1000.0
 
     def pos(self):
         return self.r.pos()

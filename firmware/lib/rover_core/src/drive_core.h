@@ -26,8 +26,10 @@ using link::kWheels6;
 
 // ---------------------------------------------------------------- numbers (every one labelled)
 constexpr float kLoopHz = 100.0f;                 // Design (CP-R4): the link rate
-constexpr float kKpDefault = 0.05f;               // Assumption: V per rpm of error (until bench-tuned, CP-R12)
-constexpr float kKiDefault = 0.5f;                // Assumption: V per rpm.s
+// Simulated (CP-V11b, sim/sil/e6_sil_checks.py): the middle of the kp x ki region that passes the E6_COMMISSIONING
+// section 8 step test on the stand and holds speed on the ground (0.05 / 0.5 sat on its edge). Bench retunes (bpid).
+constexpr float kKpDefault = 0.2f;                // Simulated: V per rpm of error
+constexpr float kKiDefault = 2.0f;                // Simulated: V per rpm.s
 constexpr float kSpeedFilter = 0.5f;              // Design: first-order filter on the measured speed (one loop)
 constexpr float kStopRpm = 1.0f;                  // Design: under this, with a zero target, the wheel is braked
 constexpr float kServoUsPerDeg = 1000.0f / 90.0f; // Assumption: MG996R about 1000 us per 90 deg (trim per servo)

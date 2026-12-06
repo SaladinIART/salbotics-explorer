@@ -18,7 +18,7 @@ drive board swapped for a spare gets the same settings at the next start-up.
 | Value | Config field | Default (label) | Set by | Read by |
 |---|---|---|---|---|
 | Encoder counts a wheel turn | `counts_per_rev` | 4480 (Supplier-published: 64 CPR x 70:1) | `cal <wheel> <turns>` after `zero` (1000 to 20000) | `drive_core.h` `Board::step`, rpm from counts |
-| Speed-loop gains | `kp_x1000`, `ki_x1000` | 0 = built-in 0.05 V/rpm, 0.5 V/rpm.s (Assumption) | `bpid <kp> <ki>` | `drive_core.h` `SpeedLoop::step` |
+| Speed-loop gains | `kp_x1000`, `ki_x1000` | 0 = built-in 0.2 V/rpm, 2.0 V/rpm.s (Simulated, CP-V11b) | `bpid <kp> <ki>` | `drive_core.h` `SpeedLoop::step` |
 | Corner servo centres | `servo_us_centre[4]` | 1500 us each (Design) | `ctrim <corner> <us>`, 1300 to 1700 | `drive_core.h` `servo_us()` |
 | Servo scale | `servo_us_per_deg_x100[4]` | 0 = built-in 11.1 us/deg (Assumption) | `cscale <corner> <us/deg>`, 8 to 14 | `drive_core.h` `servo_us()` |
 | Linkage angle zeros | `angle_zero_raw[3]` | 2048 raw (Design) | `azero` | `drive_core.h` `angle_cdeg()` |
@@ -253,7 +253,7 @@ Bench step S2.6 must have passed (the current limit works).
 
 ```mermaid
 flowchart TD
-  S(["Start: encoder chart passed, wheel free, 12 V"]) --> Z["bpid 0.05 0: P only, built-in kp"]
+  S(["Start: encoder chart passed, wheel free, 12 V"]) --> Z["bpid 0.2 0: P only, built-in kp"]
   Z --> A["bstep ml 60: step 0 to 60 rpm for 3 s,<br/>CSV of the board's rpm and volts at 100 Hz"]
   A --> B{"Oscillates?"}
   B -- yes --> H["Halve kp"] --> A
@@ -264,15 +264,20 @@ flowchart TD
   J --> E{"Overshoot under 10 %,<br/>error under 2 rpm by 0.5 s,<br/>no limit cycle?"}
   E -- overshoot --> D["ki x 0.7"] --> J
   E -- slow --> F["ki x 1.5, up to 10"] --> J
-  E -- yes --> L["Same gains: bstep ml 170 3000 60<br/>and bstep ml -60 3000 60"]
+  E -- yes --> L["Same gains: bstep ml 75 (top speed, from rest)<br/>and bstep ml -60 3000 60"]
   L --> M{"Still passes,<br/>volts not pinned at 12 V<br/>for more than 0.2 s?"}
   M -- no --> C17["Card C17: loop will not tune"]
   M -- yes --> P(["bpid kp ki saved;<br/>gains and plots in the bench results"])
 ```
 
-- Pass (Assumption, to be set against the CP-V11 simulator): 90 % of the step in under 0.3 s, overshoot under
+- Pass (checked on the simulator, CP-V11b, `E6_SIL_CHECKS.md`): 90 % of the step in under 0.3 s, overshoot under
   10 %, steady error under 2 rpm after 0.5 s, no sustained oscillation. Range: kp 0 to 1 V/rpm, ki 0 to 10 V/rpm.s
-  (the `bpid` limits).
+  (the `bpid` limits). Run through the real firmware on a simulated wheel, this chart stops at once on the built-in
+  0.2 / 2.0 (Simulated): 60 rpm in 0.11 s, 2 % over; 75 rpm in 0.13 s; -60 from 60 in 0.15 s. The passing region is
+  wide around it (kp 0.2 to 1, ki 0 to 5). The old 0.05 / 0.5 passed but sat on the edge (ki 1.0 already overshot).
+- The recheck is at 75 rpm, the 0.50 m/s top speed (73.5 rpm). The old 170 rpm recheck could never pass: the motor's
+  no-load speed is 150 rpm at 12 V, so the volts sit at the supply. A small step from speed (60 to 75) overshoots about
+  4 rpm at any gain; driving is ramped, so judge the steps from rest.
 - Saved: `kp_x1000`, `ki_x1000` by `bpid`, into `r2cfg`; the drive board's `SpeedLoop::step` adds them to its
   motor-model feed-forward, with anti-windup at the volts limit.
 - Why one wheel on the bench, not the robot: one wheel with no load is the cleanest plant. The gains carry over

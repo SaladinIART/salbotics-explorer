@@ -1,4 +1,4 @@
-# Explorer 6 software-in-the-loop (CP-V11a, D-040)
+# Explorer 6 software-in-the-loop (CP-V11a and CP-V11b, D-040)
 
 The real firmware drives the simulated robot. `SalboticsRobot.cpp` (the brain, unchanged) and `drive::Board` (the drive
 board's logic in `drive_core.h`, unchanged) are compiled into one DLL on the PC. MuJoCo plays the robot, using the
@@ -83,6 +83,21 @@ print(r.speed(), r.log[-400:])
 - `drive_board/main.cpp`'s RP2040 layer: PWM, PIO encoders, ADC, I2C and the UART interrupt.
 - The Wi-Fi phone dashboard (`web_server.cpp`).
 - Arduino and ESP-IDF timing: the brain here never runs late.
-- Sensor noise.
+- Sensor noise (added in CP-V11b).
 
-CP-V11b covers the speed-loop gains against the bench step test, the four setups and their guards, and the E6_MOTION section 6 values.
+## CP-V11b: the tests (`e6_sil_checks.py`)
+
+`python sim/sil/e6_sil_checks.py` (about 90 s) writes `sim/out/e6_sil_checks.json` and `product/rover/E6_SIL_CHECKS.md`;
+`--quick` runs the chart and the guards only. Tests: `base_station/tests/test_e6_sil_checks.py` (10, about 20 s).
+
+What `sil.py` gained for it:
+- `SilRobot(stand_m=0.08)`: the body held up (the bench stand; the IMU reads gravity, not free fall).
+- Noise on by default (`noise=False` turns it off): MPU-6050 at 400 ug/sqrt(Hz) and 0.005 deg/s/sqrt(Hz) with the
+  DLPF off (Supplier-published), INA219 +/-50 mA (Assumption), a fixed seed.
+- The lasers as 25 deg cones (VL53L0X, Supplier-published), 7 x 7 rays, the nearest return (Assumption), new every
+  33 ms; `tof_cone = False` gives V11a's single ray.
+- `status()`: the board's measured rpm and model currents; `tilt_world(deg)`: on a slope after a start-up on the flat;
+  `imu_tilt_deg`: the IMU made to read more tilt; `tyre=True`: CP-V10's tyre spring; `knee_override`: a test hand.
+
+The results, the settled values and findings F1-F7 are in `E6_SIL_CHECKS.md`. The V11a link findings and F1-F3, F5
+are CP-V11c.
