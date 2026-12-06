@@ -3477,8 +3477,26 @@ to avoid. One CP per run.
   - Timestep halving check on each result; every result labelled Simulated, with its assumptions listed.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-06)
+- Model used: opus-5-5
+- Owner (grill, 2026-12-06): coast drag from the no-load current plus 2 % rolling, swept x0.5 / x2; simulate today's
+  coast and a proposed dynamic brake (0 and 1 ohm), no hardware change; wheels as the firmware's DC motor model + 3 A
+  limit + speed loop; kerb at 0.15 and 0.50 m/s, grip 0.8 and one climb at 0.5; e-stop in each setup, straight and
+  tightest arc, steering limp 0.05 N.m, knees held.
+- Result: `sim/e6_checks.py` -> `sim/out/e6_checks.json`, `product/rover/E6_SIM_CHECKS.md` (all Simulated, every run at
+  2 ms and 1 ms, all agree; outcome-sensitive coasts listed). Standing loads within 16 % of a share of
+  `rover2_contact.py`; kerb climb at grip 0.8 in 6.2 s (stall 808 ms < 1500), fails at grip 0.5; bogie widest
+  -25.6/+26.3 deg (38 deg stop not hit); slope start/stop powered: 67 mm stop, holds. Bench S8.11 (133 N) and S8.12
+  (411 mm in 1 s from rest, 206-617 mm; start speed 0.25 m/s, catch rope) filled in; E6_SAFETY section 2 updated.
+  Base-station tests 452 pass.
+- **Open for the owner (new D-numbers):** (1) H10: the coasting robot runs away down 20 deg after an e-stop (from rest
+  411 mm in 1 s, over 2 m/s by 3 m); a dynamic brake only slows it to about 0.1 m/s, so a parking brake, a brake
+  relay, or a Slope-setup rule is needed. (2) Driving off a 150 mm kerb peaks at 9.6-22.6 x the static wheel load
+  against D-033's 3 g: decide how Kerb descends (slower, knees, backwards, or a structure rule for drops). (3) Knee
+  L16 must hold 133 N unpowered (S8.11).
+- Choices made for the owner, to confirm: motor rotor 2.5e-6 kg.m2 (Assumption, not published: it doubles the
+  coasting mass, 17 kg seen at the wheels); speed loop 2 V per rad/s + 10 V per rad (stand-in until CP-V11); MuJoCo
+  elliptic friction cone, impratio 10; load peaks averaged over 10 ms; tyre spring 20 N/mm for the second drop run.
 
 ### CP-V11: Real firmware in MuJoCo (software-in-the-loop)
 - Goal: the actual C++ control logic drives the simulated robot.

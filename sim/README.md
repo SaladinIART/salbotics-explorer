@@ -23,6 +23,7 @@ Supplier-published, Owner). Nothing here is measured until the owner's bench res
 | `crawler_magwheel.py` | Gecko: what a crawler on magnetic wheels would take (D-032) | `out/crawler_magwheel.json` |
 | `elec_model.py` | Electrical power of a small servo or gearmotor from torque and speed (D-013), with `elec_params_datasheet.json` | used by tests |
 | `e6_model.py` | Explorer 6 for the simulators: one robot description (`cad/rover/out/rover2_links.json`) to MuJoCo and URDF (CP-V9) | `explorer6/explorer6.xml`, `scene.xml`, `explorer6.urdf` |
+| `e6_checks.py` | Explorer 6 moving in MuJoCo against the paper sums: CP-R2 standing cases, kerb climb and drop, slope start/stop, e-stop coast in each setup (DC motor + 3 A model, 2 ms and 1 ms) (CP-V10) | `out/e6_checks.json`, `product/rover/E6_SIM_CHECKS.md` |
 | `bench_owner.py` | Feeds the owner's measured bench values back into the sums (D-038) | used by the sums |
 
 Run any script from the repository root, for example `python sim/rover2_check.py`. The tests in

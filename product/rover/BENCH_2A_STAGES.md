@@ -159,7 +159,7 @@ Power: 3S pack charged, the 20 A switch in reach.
 | S8.8 | E-stop cuts | wheels in the air, `wstep 30 2000`, press the e-stop | none | wheels lose power at once, brain stays on, `status` shows the pack under 5 V (Design) | | so; repeat as the daily e-stop check |  |
 | S8.9 | No restart | twist the e-stop out at once, then wait 10 s | none | nothing restarts until RESET (Design) | | so |  |
 | S8.10 | Reset | press RESET with the phone still sending forward | none | power back; the wheels stay still until `reset` (CP-V8) (Design) | | so |  |
-| S8.11 | Knees hold unpowered | body on fully raised knees, press the e-stop, wait 1 min; ruler at the pivots | none | no drop (the L16 lead screw holds) (Assumption) | | under 1 mm drop |  |
-| S8.12 | Coast and roll | on the ramp at the Slope setup's angle: from rest, then at 0.5 m/s down it, press the e-stop; tape on the ramp | ramp | set by the simulation (CP-V10) (Calculated) | | as CP-V10, within 50 % (give mm) |  |
+| S8.11 | Knees hold unpowered | body on fully raised knees, press the e-stop, wait 1 min; ruler at the pivots | none | no drop (the L16 lead screw holds; it must hold 133 N, the CP-V10 worst case rolling back off the kerb) (Assumption) | | under 1 mm drop |  |
+| S8.12 | Coast and roll | catch rope tied to the rear, slack 0.6 m; on the ramp at the Slope setup's angle: release from rest (e-stop pressed), mark where it is after 1 s (video); then from the top at the Slope speed 0.25 m/s down, press the e-stop, mark 0.5 s later; tape on the ramp | ramp | it rolls: 411 mm in 1 s from rest; 224 mm in 0.5 s from 0.25 m/s (gearbox drag x0.5 to x2: 172 to 541 mm in 1 s) (Calculated (MuJoCo, CP-V10 E6_SIM_CHECKS)) | | from rest, within 50 % of 411 mm (give mm) |  |
 
 **Gate 8: all 12 rows passed. Date, by: ____________**
