@@ -465,9 +465,36 @@ void test_pack_low_and_status_fields() {
   TEST_ASSERT_EQUAL_INT(link::kStatusLen, link::pack(s, buf));
 }
 
+// CP-V8c (G3, G4, G6): servo scale per corner, angle sign bits and the pack current offset come from the Config.
+void test_config_scale_sign_and_current_offset() {
+  TEST_ASSERT_EQUAL_UINT16(servo_us(3000, 1500), servo_us(3000, 1500, 0));                 // 0 = built-in
+  TEST_ASSERT_EQUAL_UINT16(1500 + 360, servo_us(3000, 1500, 1200));                        // 12.00 us/deg x 30 deg
+  TEST_ASSERT_INT_WITHIN(5, -9000, angle_cdeg(3072, 2048, true));                          // reversed: negated
+  Board b;
+  Plant p;
+  link::Config c;
+  c.servo_us_per_deg_x100[1] = 1000;
+  c.angle_reversed = 1u << 2;                                    // the right bogie's sensor fitted the other way
+  c.pack_ma_offset = 40;
+  b.config(c);
+  uint32_t now = 10;
+  link::Drive d;
+  d.steer_cdeg[1] = 2000;
+  b.drive(d, now);
+  Inputs in = p.inputs();
+  in.angle_raw[1] = in.angle_raw[2] = 2048 + 512;              // both bogies turned the same way at the magnet
+  const Outputs o = b.step(in, now, 0.01f);
+  TEST_ASSERT_EQUAL_UINT16(1500 + 200, o.servo_us[1]);          // 10.00 us/deg x 20 deg
+  const link::Status s = b.status();
+  TEST_ASSERT_INT_WITHIN(5, 4500, s.angle_cdeg[1]);
+  TEST_ASSERT_INT_WITHIN(5, -4500, s.angle_cdeg[2]);
+  TEST_ASSERT_EQUAL_INT(1000 - 40, s.pack_ma);                  // 1 A read, 40 mA offset
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_speed_loops_reach_the_target);
+  RUN_TEST(test_config_scale_sign_and_current_offset);
   RUN_TEST(test_reverse_and_stop_brakes);
   RUN_TEST(test_a_stalled_wheel_is_held_to_the_current_limit);
   RUN_TEST(test_a_wheel_driven_but_not_turning_stops_after_half_a_second_and_zero_clears_it);

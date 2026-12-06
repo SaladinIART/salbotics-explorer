@@ -158,17 +158,21 @@ class Knee {
 };
 
 // AS5600 raw (0-4095) to 0.01 deg from the rest-pose zero, wrapped to +/-180 deg.
-inline int16_t angle_cdeg(uint16_t raw, uint16_t zero) {
+// CP-V8c (G4): reversed = the sensor is fitted the other way; its angle is negated (right-hand rule, D-045 9).
+inline int16_t angle_cdeg(uint16_t raw, uint16_t zero, bool reversed = false) {
   int32_t d = ((int32_t)raw - (int32_t)zero) & 0x0FFF;
   if (d >= 2048) d -= 4096;
-  return (int16_t)(d * 36000 / 4096);
+  const int16_t a = (int16_t)(d * 36000 / 4096);
+  return reversed ? (int16_t)-a : a;
 }
 
-inline uint16_t servo_us(int16_t cdeg, uint16_t centre) {
+// CP-V8c (G3): scale_x100 = this corner's us/deg x 100; 0 = the built-in kServoUsPerDeg.
+inline uint16_t servo_us(int16_t cdeg, uint16_t centre, uint16_t scale_x100 = 0) {
   float deg = cdeg / 100.0f;
   if (deg > kSteerLockDeg) deg = kSteerLockDeg;
   if (deg < -kSteerLockDeg) deg = -kSteerLockDeg;
-  return (uint16_t)lroundf(centre + deg * kServoUsPerDeg);
+  const float k = scale_x100 ? scale_x100 / 100.0f : kServoUsPerDeg;
+  return (uint16_t)lroundf(centre + deg * k);
 }
 
 class Board {
@@ -242,7 +246,7 @@ class Board {
     // servos: limp until the first Drive frame and when asked; hold the last angles while the link is lost
     for (int s = 0; s < kServos; ++s) {
       if (!got_drive_ || (cmd_.flags & link::kFlagServosLimp)) o.servo_us[s] = 0;
-      else o.servo_us[s] = servo_us(cmd_.steer_cdeg[s], cfg_.servo_us_centre[s]);
+      else o.servo_us[s] = servo_us(cmd_.steer_cdeg[s], cfg_.servo_us_centre[s], cfg_.servo_us_per_deg_x100[s]);
     }
     // knees: each on its own channel to its own target; a fault on either holds both
     for (int k = 0; k < kKnees; ++k)
@@ -256,7 +260,7 @@ class Board {
     if (faults_ & link::kKneeFault)                             // one faulted this scan: the other stops now too
       for (int k = 0; k < kKnees; ++k) o.knee_dir[k] = 0;
     for (int a = 0; a < kAngles; ++a) {
-      angle_[a] = in.angle_ok[a] ? angle_cdeg(in.angle_raw[a], cfg_.angle_zero_raw[a]) : 0;
+      angle_[a] = in.angle_ok[a] ? angle_cdeg(in.angle_raw[a], cfg_.angle_zero_raw[a], cfg_.angle_reversed >> a & 1) : 0;
       if (!in.angle_ok[a]) faults_ |= link::kAngleSensor;
     }
     if (in.pack_v < kPackLowV) faults_ |= link::kPackLow;
@@ -273,7 +277,7 @@ class Board {
     }
     for (int a = 0; a < kAngles; ++a) s.angle_cdeg[a] = angle_[a];
     s.pack_mv = (uint16_t)lroundf(in_.pack_v * 1000.0f);
-    s.pack_ma = (int16_t)lroundf(in_.pack_a * 1000.0f);
+    s.pack_ma = (int16_t)(lroundf(in_.pack_a * 1000.0f) - cfg_.pack_ma_offset);   // CP-V8c (G6)
     s.faults = faults_;
     s.seq = cmd_.seq;
     for (int k = 0; k < kKnees; ++k) s.knee_pm[k] = knees_[k].pos_pm();

@@ -84,9 +84,9 @@ def stages():
     S.append((2, "One motor and its driver", "12 V, limit 3.5 A (5 A supply)", [
         st("S2.1", "Lead colours", "meter: motor pair about 2 ohm; encoder supply pair not a short", ["multimeter"],
            f"motor about {R_OHM:.1f} ohm", "Calculated", "as the cable list", "ohm", 1.5, 4.0),
-        st("S2.2", "Direction", "`motor rl 20` forward, wheel off the bench", ["bench supply"], "forward as the arrow; encoder counts up",
+        st("S2.2", "Direction", "`motor rl 20` forward, wheel off the bench; `status` six-wheel counts", ["bench supply"], "forward as the arrow; encoder counts up",
            "Design", "both agree"),
-        st("S2.3", "Counts a turn", "`zero`, ten wheel turns by hand, read the counts, divide by 10", ["none"],
+        st("S2.3", "Counts a turn", "`zero`, ten wheel turns by hand, `status` shows that wheel's count since zero, divide by 10; another gearbox: `cal <wheel> 10` saves it", ["none"],
            f"{CPR}", "Supplier-published (64 CPR x 70:1)", "within 2 %", "counts", CPR * 0.98, CPR * 1.02, "counts a turn"),
         st("S2.4", "Stall current at 12 V", "motor straight on the supply at 6 V, limit 3.5 A, shaft held by the torque arm, 0.5 s; clamp "
            "meter reading x 2", ["bench supply", "clamp meter", "torque arm"], f"{STALL_A} A ({STALL_A / 2} A at 6 V)", "Supplier-published",
@@ -106,7 +106,7 @@ def stages():
         st("S3.1", "BEC no load", "before any servo", ["multimeter"], "6.0 V", "Supplier-published (to be bought)", "5.8 to 6.2 V", "V", 5.8, 6.2),
         st("S3.2", "Centre and range", "`vel 0 0.01`, then `vel 0.2 2` and the other way; angle gauge on the horn", ["angle gauge"],
            "0 and +/-60 deg", "Owner (D-028)", "reaches 60 each way without buzzing"),
-        st("S3.3", "Scale", "pulse at +60 less pulse at -60 (us) over the angle turned (deg)", ["angle gauge"], f"{US_DEG} us a deg",
+        st("S3.3", "Scale", "pulse at +60 less pulse at -60 (us) over the angle turned (deg); `cscale <corner> <us/deg>` saves it", ["angle gauge"], f"{US_DEG} us a deg",
            "Assumption", "within 10 %", "us/deg", US_DEG * 0.9, US_DEG * 1.1, "servo scale"),
         st("S3.4", "Stall current (under 1 s)", "hold the horn by a 100 mm bar; clamp meter on the 6 V lead", ["clamp meter"],
            f"{RU['servo_stall_a']} A", "Assumption", "under the plug's 5 A and 3 A a servo", "A", 0.0, 3.0),
@@ -128,7 +128,7 @@ def stages():
         st("S5.2", "Angle scale", "turn a magnet 90 deg on the angle gauge", ["angle gauge"], "90 deg", "Supplier-published", "88 to 92", "deg", 88.0,
            92.0),
         st("S5.3", "Magnet gap", "feeler or 1 mm card between magnet and chip", ["none"], "about 1 mm", "Design", "0.5 to 1.5 mm", "mm", 0.5, 1.5),
-        st("S5.4", "Pack current reading", "1 A through a load at J1: `status` against the clamp meter", ["bench supply", "clamp meter"], "1.0 A",
+        st("S5.4", "Pack current reading", "`izero` with nothing running, then 1 A through a load at J1: `status` against the clamp meter", ["bench supply", "clamp meter"], "1.0 A",
            "Design", "difference under 0.1 A (give the difference)", "A", -0.1, 0.1)]))
     S.append((6, "Harness, in the robot, unpowered", "packs out", harness_steps()))
     idle = round(0.1 + 4 * 0.01 + 4 * 0.05, 2)

@@ -83,6 +83,9 @@ void test_status_and_config_round_trip() {               // board -> brain, and 
   c.knee_pot_lo[1] = 287;                                   // CP-V2c: the pot ends and the stall time travel too
   c.knee_pot_hi[0] = 3811;
   c.wheel_stall_ms = 700;
+  c.servo_us_per_deg_x100[3] = 1185;                        // CP-V8c: G3, G4, G6 travel too
+  c.angle_reversed = 5;
+  c.pack_ma_offset = -35;
   TEST_ASSERT_EQUAL_INT(1, feed_all(p, f, frame(Type::kConfig, c, f)));
   Config d;
   unpack(p.payload(), &d);
@@ -93,6 +96,12 @@ void test_status_and_config_round_trip() {               // board -> brain, and 
   TEST_ASSERT_EQUAL_INT(3811, d.knee_pot_hi[0]);
   TEST_ASSERT_EQUAL_INT(4095, d.knee_pot_hi[1]);
   TEST_ASSERT_EQUAL_INT(700, d.wheel_stall_ms);
+  TEST_ASSERT_EQUAL_INT(1185, d.servo_us_per_deg_x100[3]);
+  TEST_ASSERT_EQUAL_INT(0, d.servo_us_per_deg_x100[0]);
+  TEST_ASSERT_EQUAL_INT(5, d.angle_reversed);
+  TEST_ASSERT_EQUAL_INT(-35, d.pack_ma_offset);
+  TEST_ASSERT_EQUAL_INT(46, kConfigLen);                    // grew once, 34 -> 46 (CP-V8c)
+  TEST_ASSERT_TRUE(kConfigLen <= kMaxPayload);
 }
 
 void test_corrupted_frames_are_dropped_and_the_parser_resyncs() {

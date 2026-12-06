@@ -60,8 +60,11 @@ The cables, their plugs and how to make them are in [chapter 3](03_wiring.md).
    corners and the motor pack.
 4. Settings change only in service mode, so type `service` first. On a flat floor, type `azero`: the balance bar
    and both bogies now read 0°. Then set each corner straight
-   with `ctrim fl 1500` (and `fr`, `rl`, `rr`), adjusting the number until the wheel points straight ahead. The
-   settings are saved and sent to the drive board.
+   with `ctrim fl 1500` (and `fr`, `rl`, `rr`), adjusting the number until the wheel points straight ahead. Still
+   on the flat floor and hands off, type `level`: the robot saves this as level, so a later start on a slope still
+   reads the slope. With nothing running, `izero` zeroes the motor pack current. The settings are saved and sent to
+   the drive board. (`cscale` and `asign` fix a servo with an unusual scale or an angle sensor that reads
+   backwards: see the fault cards.)
 5. Teach the drive board where the knees' ends are (once, and again after changing an actuator). Robot on its
    stand, wheels off the ground:
    - `kpot reset`, then `knee down`. Both knees run down to their ends; after about a second there the board stops
@@ -137,6 +140,9 @@ is free, the console says `Free again (try` with the try that worked.
 | `drive board outputs fault` | the drive board lost its servo and knee chip, or restarted | check the drive board's LED blinks; if it stays dark or the fault comes back, the board needs repair |
 | `motor power off (e-stop)` / `RESET NEEDED` | the e-stop was pressed or the motor pack switched off | release the e-stop, press RESET on the robot, then `reset` (or Reset on the phone) |
 | `tilted` ... `held; drive it off by hand` | the body tilted over 30° | drive it off with the phone pad or `rc` at up to 20 %; full speed returns under 27° |
+| `saved settings are from an older firmware` | the brain's firmware was updated past a settings change | the defaults are in use: do 2.3 steps 4 to 7 again |
+| a bogie angle goes the wrong way (front wheel up should read negative) | its sensor board is fitted the other way | `service`, `asign left reversed` (or `right`, `bar`), then `azero` |
+| `deg off the saved level` at start-up | started on a slope (fine), or the IMU was moved | on a flat floor: `service`, `level` |
 | `the last self-test FAILED` | a wheel failed the self-test | fix it, then `service` and `test` until it passes |
 | `Setup ... refused: stop first to pick a faster setup or Kerb` | a faster setup or Kerb was picked while moving | stop, then pick it again |
 | `Setup kerb refused: straighten the wheels first` | a corner is more than 2° off straight | drive a little straight ahead, stop, pick Kerb again |

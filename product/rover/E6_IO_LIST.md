@@ -107,6 +107,9 @@ Drive = command, Config = calibration and settings (what CP-V4's procedures set)
 | Config | `knee_pot_lo` | uint16_t | kKnees | `{0, 0}` | Owner (bench): pot reading with the knee fully down, `kpot down` |
 | Config | `knee_pot_hi` | uint16_t | kKnees | `{4095, 4095}` | Owner (bench): pot reading with the knee fully up, `kpot up` |
 | Config | `wheel_stall_ms` | uint16_t | 1 | `500` | Owner (D-041): drive applied but the wheel not turning this long -> stop it |
+| Config | `servo_us_per_deg_x100` | uint16_t | kServos | `{0, 0, 0, 0}` | CP-V8c (G3): 0.01 us/deg; 0 = built-in 11.1. `cscale` |
+| Config | `angle_reversed` | uint16_t | 1 | `0` | CP-V8c (G4, D-045 9): bit k = angle k's sensor fitted the other way. `asign` |
+| Config | `pack_ma_offset` | int16_t | 1 | `0` | CP-V8c (G6): INA219 reading with nothing running, subtracted. `izero` |
 | Status | `counts` | int32_t | kWheels6 | `{}` | encoder counts since start |
 | Status | `wheel_rpm_x10` | int16_t | kWheels6 | `{}` | measured speeds |
 | Status | `current_ma` | int16_t | kWheels6 | `{}` | estimated motor currents (model, see CurrentLimit) |

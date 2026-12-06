@@ -40,7 +40,10 @@ inline bool is_bench_cmd(const Command& c) {
     case Cmd::kCornerTrim:               // CP-V8a (D-045 5): six-wheel settings; showing them works anywhere
       return c.wheel >= 0;
     case Cmd::kAngleZero:
+    case Cmd::kBoardStep: case Cmd::kLevel: case Cmd::kCurrentZero:   // CP-V8c: bench work, robot on its stand
       return true;
+    case Cmd::kCornerScale: case Cmd::kAngleSign:                       // CP-V8c: setting; showing works anywhere
+      return c.wheel >= 0;
     case Cmd::kBoardPid: case Cmd::kKneePot: case Cmd::kKneeStroke:
       return c.a > 0.0f;
     default:

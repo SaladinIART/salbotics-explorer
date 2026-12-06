@@ -36,6 +36,7 @@
 #include "rover_drive.h"
 #include "rover_line.h"
 #include "rover_chassis.h"
+#include "rover_commission.h"
 #include "rover_job.h"
 #include "rover_modes.h"
 #include "rover_motion.h"
@@ -166,6 +167,13 @@ wall::SlideGuard g_slide;
 bool g_module_ok = true;                // the adhesion module's present wire (GPIO 47, low = fitted)
 r2::Inchworm g_inch;                    // CP-R10: the inchworm crawl (recovery try 3)
 r2::WheelTest g_r2test;                 // the six-wheel self-test (wheels in the air)
+// CP-V8c (D-045, G1-G7): commissioning
+commission::BoardStep g_bstep;          // G2: one wheel's speed step, CSV of the drive board's Status at 100 Hz
+commission::WheelZero g_r2_zero;        // G7: the six raw counts at the last `zero`
+commission::LevelTaker g_level_take;    // G5: `level` averages 0.5 s of gravity...
+bool g_level_taking = false;
+commission::LevelTaker g_level_check;   // ...and at start-up, 0.5 s at rest is checked against the saved level
+bool g_level_saved = false;
 int g_r2test_shown = 0;
 Pose g_inch_from;                       // where the crawl started
 uint16_t g_r2_wait_knee = link::kKneeHold;   // a recovery step waits for the knees to reach this
@@ -298,6 +306,8 @@ void all_stop(const char* why) {
   g_recover.clear();                   // CP-T2: a stop ends a recovery too
   g_inch.stop();                       // CP-R10: and a crawl or a knee move it waited for
   g_r2test.abort();
+  if (g_bstep.active()) Serial.println("bstep stopped.");
+  g_bstep.stop();                      // CP-V8c (G2)
   g_r2_wait_knee = link::kKneeHold;
   g_stuck.reset();
   if (why) g_ilock.clear();            // CP-F5: a stop with a reason also drops a waiting lift or move
@@ -377,7 +387,19 @@ const char* r2_request_setup(setups::Source src, setups::Setup want) {
 
 void r2_setup() {
   link::Config saved;
-  if (g_prefs.getBytes("r2cfg", &saved, sizeof saved) == sizeof saved) g_r2cfg = saved;
+  const size_t stored = g_prefs.getBytesLength("r2cfg");
+  if (commission::saved_block_fits(stored) && g_prefs.getBytes("r2cfg", &saved, sizeof saved) == sizeof saved)
+    g_r2cfg = saved;
+  else if (stored)                     // CP-V8c: Config grew (G3, G4, G6); an old block is not guessed at
+    Serial.printf("Six-wheel: the saved settings are from an older firmware (%u bytes, now %u): NOT used, defaults "
+                  "sent. Commission again (E6_COMMISSIONING).\n", (unsigned)stored, (unsigned)sizeof g_r2cfg);
+  float lv[3];                         // CP-V8c (G5): the level saved on a flat floor
+  if (g_prefs.getBytes("r2level", lv, sizeof lv) == sizeof lv) {
+    g_tilt.set_level(lv);
+    g_level_saved = true;
+  } else {
+    Serial.println("Six-wheel: no saved level: the tilt is taken from start-up. In service, on a flat floor: level.");
+  }
   Serial1.begin(link::kBaud, SERIAL_8N1, kLinkRxPin, kLinkTxPin);
   r2_send_config();
   Serial.println("Six-wheel: drive board link on J18 (GPIO 41 TX, 42 RX, 460800 baud). Knees hold until `knee`.");
@@ -393,6 +415,11 @@ void r2_poll(uint32_t now) {
     link::Status st;
     link::unpack(g_r2_parser.payload(), &st);
     g_r2.status(st, now);
+    if (g_bstep.active()) {            // CP-V8c (G2): the drive board's own rpm and applied volts, 100 Hz
+      char row[64];
+      commission::step_row(row, sizeof row, g_bstep.t_ms(), g_bstep.target(), st, g_bstep.wheel());
+      Serial.println(row);
+    }
     // the motor pack is on the drive board (its INA219): it gates the motors here as the carrier's does on the kit
     g_power.ina_present = true;
     g_mamps.update(st.pack_ma / 1000.0f);
@@ -460,7 +487,16 @@ void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
   const bool brake = !motors_ok() || g_tip.tipped() || g_reset.needed();   // CP-V8a: no motion before `reset`
   if (g_tilt_hold.held() || g_reset.needed()) g_knee_pm = link::kKneeHold;  // and no knee moves (D-045 3)
   r2::Rover2::Out o;
-  if (g_r2test.running()) {            // the six-wheel self-test drives one wheel at a time
+  if (g_bstep.active()) {              // CP-V8c (G2): one wheel's step; the others 0, corners straight, knees hold
+    float rpm6[r2::kWheels6], mps6[r2::kWheels6];
+    const bool on = !brake && g_r2.link_ok(now) && g_bstep.step((uint32_t)lroundf(dt_s * 1000.0f), rpm6);
+    for (int i = 0; i < r2::kWheels6; ++i) mps6[i] = on ? rpm6[i] / 60.0f * (float)M_PI * r2::kWheelD : 0.0f;
+    o = g_r2.step_wheels(mps6, link::kKneeHold, dt_s);
+    if (!on) {
+      g_bstep.stop();
+      Serial.println(brake || !g_r2.link_ok(now) ? "bstep stopped." : "bstep done.");
+    }
+  } else if (g_r2test.running()) {     // the six-wheel self-test drives one wheel at a time
     float tgt[r2::kWheels6];
     const bool on = g_r2.link_ok(now) && g_r2test.step(g_r2.last().wheel_rpm_x10, dt_s, tgt);
     o = g_r2.step_wheels(tgt, link::kKneeHold, dt_s);
@@ -532,6 +568,9 @@ void r2_print_status() {
                 g_r2.corner_deg(1), g_r2.corner_deg(2), g_r2.corner_deg(3), s.pack_mv / 1000.0f, s.pack_ma / 1000.0f,
                 s.faults, g_setup.row_now().name, g_reset.needed() ? " | RESET NEEDED" : "", g_tilt_hold.held() ? " | TILT HOLD (20 %)" : "",
                 g_test_failed ? " | SELF-TEST FAILED" : "");
+  Serial.print("six-wheel counts since zero |");   // CP-V8c (G7): each wheel's own drive-board count
+  for (int i = 0; i < r2::kWheels6; ++i) Serial.printf(" %s %ld", commission::wheel6_code(i), (long)g_r2_zero.since(s.counts, i));
+  Serial.printf(" | %u counts/turn\n", g_r2cfg.counts_per_rev);
 }
 
 void print_status() {
@@ -634,7 +673,7 @@ bool motors_ok() { return g_power.motors_allowed() && (!is_crawler() || (g_modul
 // kStillRpm (the self-test's "not turning", 5 rpm) counts as standing.
 bool wheels_moving(uint32_t now) {
   if (g_guard.allowed(now) || g_plan.active() || g_vel || g_sketch_drive || g_wstep || g_test.running() || g_test_at ||
-      g_r2test.running() ||
+      g_r2test.running() || g_bstep.active() ||
       g_line_mode != LineMode::kOff)
     return true;
   for (int w = 0; w < kWheels; ++w)
@@ -1234,6 +1273,28 @@ void tilt_and_slip(uint32_t now, bool still, bool gyro_ok, float dt_s) {
       }
     }
   } else if (g_imu_ok && imu_accel(a)) {
+    if (g_level_taking && still && g_level_take.add(a[0], a[1], a[2])) {   // CP-V8c (G5): `level`
+      float ref[3];
+      g_level_take.ref(ref);
+      g_prefs.putBytes("r2level", ref, sizeof ref);
+      g_tilt.set_level(ref);
+      g_level_taking = false;
+      g_level_saved = true;
+      Serial.println("Level saved: the tilt reads from here from now on, also after a restart.");
+    }
+    if (g_level_saved && !g_level_check.done() && still && g_level_check.add(a[0], a[1], a[2])) {
+      float now_ref[3], saved_ref[3];   // CP-V8c (G5): start-up at rest against the saved level
+      g_level_check.ref(now_ref);
+      g_prefs.getBytes("r2level", saved_ref, sizeof saved_ref);
+      const float d = commission::angle_between_deg(now_ref, saved_ref);
+      if (d > commission::kLevelCheckDeg) {
+        Serial.printf("Start-up: %.0f deg off the saved level: on a slope (the tilt is right), or the IMU moved. "
+                      "On a flat floor: service, level.\n", d);
+        char m[48];
+        snprintf(m, sizeof m, "Started %.0f deg off the saved level", d);
+        note("%s", m);
+      }
+    }
     if (!g_tilt.level_known()) {
       if (still) g_tilt.learn_level(a[0], a[1], a[2]);  // "level" = gravity while standing after start-up
     } else {
@@ -1769,6 +1830,7 @@ void handle_line(const char* line) {
       start_motion(v, c.ms, false);
       break;
     case Cmd::kZero:
+      if (is_rover2()) g_r2_zero.zero(g_r2.last().counts);   // CP-V8c (G7)
       for (int w = 0; w < kWheels; ++w) g_offset[w] = read_encoder_raw(w);
       g_odo.reset(g_odo.pose());        // keep the pose; the jump in the totals is not a move
       Serial.println("Encoder totals set to 0.");
@@ -1851,7 +1913,8 @@ void handle_line(const char* line) {
           break;
         }
         for (int k = 0; k < link::kAngles; ++k)
-          g_r2cfg.angle_zero_raw[k] = r2::zero_here(g_r2cfg.angle_zero_raw[k], g_r2.last().angle_cdeg[k]);
+          g_r2cfg.angle_zero_raw[k] = r2::zero_here(g_r2cfg.angle_zero_raw[k], g_r2.last().angle_cdeg[k],
+                                                    g_r2cfg.angle_reversed >> k & 1);
       }
       const bool changed = c.cmd == Cmd::kAngleZero || (c.cmd == Cmd::kCornerTrim && c.wheel >= 0) ||
                            (c.cmd == Cmd::kKneeStroke && c.a > 0.0f) || (c.cmd == Cmd::kBoardPid && c.a > 0.0f) ||
@@ -1885,6 +1948,82 @@ void handle_line(const char* line) {
         Serial.printf("Reset refused: %s.\n", why);
         note("Reset refused: %s.", why);
       }
+      break;
+    }
+    case Cmd::kBoardStep: {              // CP-V8c (G2)
+      if (!is_rover2()) {
+        Serial.println("bstep: six-wheel chassis only (wstep on the kit).");
+        break;
+      }
+      if (!motors_ok() || !g_r2.link_ok(millis())) {
+        Serial.println(!motors_ok() ? "bstep: the motors are off." : "bstep: the drive board is not answering.");
+        break;
+      }
+      all_stop(nullptr);
+      g_bstep.start(c.wheel6, c.a, c.ms, c.b);
+      Serial.printf("bstep %s: %s%.0f rpm for %lu ms (others 0, corners straight). Wheel off the ground. Columns:\n",
+                    r2::wheel6_name(c.wheel6), c.b != 0.0f ? "1 s at the start speed, then " : "", c.a,
+                    (unsigned long)c.ms);
+      Serial.println(commission::step_header());
+      break;
+    }
+    case Cmd::kCornerScale:              // CP-V8c (G3, G4)
+    case Cmd::kAngleSign: {
+      if (!is_rover2()) {
+        Serial.println("Six-wheel chassis only (chassis sixwheel).");
+        break;
+      }
+      static const char* const kCornerName[4] = {"front-left", "front-right", "rear-left", "rear-right"};
+      static const char* const kAngleName[3] = {"bar", "left bogie", "right bogie"};
+      if (c.wheel >= 0) {
+        if (c.cmd == Cmd::kCornerScale) {
+          g_r2cfg.servo_us_per_deg_x100[c.wheel] = commission::scale_x100(c.a);
+        } else {
+          const uint16_t bit = (uint16_t)(1u << c.wheel);
+          g_r2cfg.angle_reversed = c.a > 0.0f ? (g_r2cfg.angle_reversed | bit) : (g_r2cfg.angle_reversed & ~bit);
+        }
+        g_prefs.putBytes("r2cfg", &g_r2cfg, sizeof g_r2cfg);
+        r2_send_config();
+      }
+      Serial.printf("Six-wheel%s: servo scale", c.wheel >= 0 ? " (saved, sent)" : "");
+      for (int k = 0; k < 4; ++k) {
+        const uint16_t x = g_r2cfg.servo_us_per_deg_x100[k];
+        Serial.printf(" %s %.2f%s", kCornerName[k], x ? x / 100.0f : commission::kServoBuiltinUsPerDeg, x ? "" : " (built-in)");
+      }
+      Serial.print(" us/deg | angles");
+      for (int k = 0; k < 3; ++k)
+        Serial.printf(" %s %s", kAngleName[k], (g_r2cfg.angle_reversed >> k & 1) ? "reversed" : "normal");
+      Serial.println(" (right-hand rule: a bogie's front wheel up reads negative)");
+      break;
+    }
+    case Cmd::kLevel:                    // CP-V8c (G5)
+      if (!is_rover2() || !g_imu_ok) {
+        Serial.println(!g_imu_ok ? "level: no IMU." : "level: six-wheel chassis only.");
+        break;
+      }
+      g_level_take.reset();
+      g_level_taking = true;
+      Serial.println("level: keep the robot still on the flat floor for half a second...");
+      break;
+    case Cmd::kCurrentZero: {            // CP-V8c (G6)
+      if (!is_rover2() || !g_r2.link_ok(millis())) {
+        Serial.println(!is_rover2() ? "izero: six-wheel chassis only." : "izero: the drive board is not answering.");
+        break;
+      }
+      if (wheels_moving(millis()) || g_knee_pm != link::kKneeHold) {
+        Serial.println("izero: stop everything first (wheels still, knee hold).");
+        break;
+      }
+      int16_t off;
+      if (!commission::izero_offset(g_r2.last().pack_ma, g_r2cfg.pack_ma_offset, &off)) {
+        Serial.printf("izero refused: %.2f A with nothing running is a load, not an offset (card C5).\n",
+                      (g_r2.last().pack_ma + g_r2cfg.pack_ma_offset) / 1000.0f);
+        break;
+      }
+      g_r2cfg.pack_ma_offset = off;
+      g_prefs.putBytes("r2cfg", &g_r2cfg, sizeof g_r2cfg);
+      r2_send_config();
+      Serial.printf("izero: offset %d mA saved and sent.\n", off);
       break;
     }
     case Cmd::kSetup: {                  // CP-V8b (D-046)
@@ -1990,6 +2129,31 @@ void handle_line(const char* line) {
       break;
     }
     case Cmd::kCal: {
+      if (is_rover2()) {                 // CP-V8c (G1): the drive board counts; one value for all six
+        if (c.wheel6 < 0) {
+          Serial.println("cal: a six-wheel wheel: rl ml fl rr mr fr.");
+          break;
+        }
+        const int32_t n6 = g_r2_zero.since(g_r2.last().counts, c.wheel6);
+        const uint16_t cpr6 = commission::cpr_from_turns(n6, c.a);
+        if (!cpr6) {
+          Serial.printf("Not saved: %ld counts for %.1f turns is outside %ld-%ld per turn. Type zero, turn the wheel, "
+                        "try again.\n", (long)n6, c.a, (long)commission::kCprMin, (long)commission::kCprMax);
+          break;
+        }
+        g_r2cfg.counts_per_rev = cpr6;
+        g_prefs.putBytes("r2cfg", &g_r2cfg, sizeof g_r2cfg);
+        r2_send_config();
+        g_cpr = cpr6;                    // the brain's rebuilt side counts use it too
+        g_prefs.putFloat(cpr_key(), g_cpr);
+        Serial.printf("Saved and sent: %u counts per wheel turn (%ld counts / %.1f turns, %s).\n", cpr6, (long)n6, c.a,
+                      r2::wheel6_name(c.wheel6));
+        break;
+      }
+      if (c.wheel < 0) {
+        Serial.println("cal: a wheel: fl rl fr rr.");
+        break;
+      }
       const int32_t n = g_counts[c.wheel];
       const float cpr = calibrate_counts_per_rev(n, c.a);
       if (cpr <= 0.0f) {
@@ -2289,7 +2453,8 @@ void scan(uint32_t now, float dt_s) {
   }
 
   // 3e. Stuck (CP-T2): not while tipped, in the self-test or in service mode (wheels on the stand)
-  if (!g_tip.tipped() && !g_test.running() && !g_r2test.running() && g_modes.mode() != OpMode::kService &&
+  if (!g_tip.tipped() && !g_test.running() && !g_r2test.running() && !g_bstep.active() &&
+      g_modes.mode() != OpMode::kService &&
       !g_inch.active() &&
       g_r2_wait_knee == link::kKneeHold) {
     StuckInputs si;

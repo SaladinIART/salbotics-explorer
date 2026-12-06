@@ -831,6 +831,33 @@
    "role": "calibration / setting, brain -> drive board, every 2 s"
   },
   {
+   "frame": "Config",
+   "field": "servo_us_per_deg_x100",
+   "c_type": "uint16_t",
+   "count": "kServos",
+   "default": "{0, 0, 0, 0}",
+   "meaning": "CP-V8c (G3): 0.01 us/deg; 0 = built-in 11.1. `cscale`",
+   "role": "calibration / setting, brain -> drive board, every 2 s"
+  },
+  {
+   "frame": "Config",
+   "field": "angle_reversed",
+   "c_type": "uint16_t",
+   "count": "1",
+   "default": "0",
+   "meaning": "CP-V8c (G4, D-045 9): bit k = angle k's sensor fitted the other way. `asign`",
+   "role": "calibration / setting, brain -> drive board, every 2 s"
+  },
+  {
+   "frame": "Config",
+   "field": "pack_ma_offset",
+   "c_type": "int16_t",
+   "count": "1",
+   "default": "0",
+   "meaning": "CP-V8c (G6): INA219 reading with nothing running, subtracted. `izero`",
+   "role": "calibration / setting, brain -> drive board, every 2 s"
+  },
+  {
    "frame": "Status",
    "field": "counts",
    "c_type": "int32_t",

@@ -130,7 +130,8 @@ inline const char* motion_refused(const Command& c, const Permissives& p) {
   if (p.tilt_held && c.cmd != Cmd::kRemote && c.cmd != Cmd::kVelocity)
     return "tilted over 30 deg: only rc / vel or the phone pad, at up to 20 %, until under 27 deg";
   // Service bench commands (test, motor, cal) and knee moves on the stand still run: they are how it is fixed
-  if (p.test_failed && !(p.service && (is_motion_cmd(c.cmd) ? c.cmd == Cmd::kTest || c.cmd == Cmd::kMotor
+  if (p.test_failed && !(p.service && (is_motion_cmd(c.cmd) ? c.cmd == Cmd::kTest || c.cmd == Cmd::kMotor ||
+                                                                 c.cmd == Cmd::kBoardStep
                                                              : c.cmd == Cmd::kKnee)))
     return "the last self-test failed: fix it, then service and test until it passes";
   return nullptr;

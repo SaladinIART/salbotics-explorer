@@ -10,6 +10,9 @@
 // CP-R8 (D-029): the old lift byte became two knee targets, and the status carries the knee positions.
 // CP-V2c (D-041): Config carries each knee pot's calibrated ends and the wheel stall time; kKneeHome is retired (the
 // switch is gone) and kWheelStall added.
+// CP-V8c (D-045, G3 G4 G6): Config grows once, 34 -> 46 bytes: a servo scale per corner, the angle sign bits and the
+// motor pack current offset. Both ends read this header, so the length changes on both together; a frame of the old
+// length fails the length check and is dropped.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -56,8 +59,12 @@ struct Config {
   uint16_t knee_pot_lo[kKnees] = {0, 0};        // Owner (bench): pot reading with the knee fully down, `kpot down`
   uint16_t knee_pot_hi[kKnees] = {4095, 4095};  // Owner (bench): pot reading with the knee fully up, `kpot up`
   uint16_t wheel_stall_ms = 500;          // Owner (D-041): drive applied but the wheel not turning this long -> stop it
+  // G4: a reversed sensor's reading is negated, so every angle follows the right-hand rule (x forward, y left, z up).
+  uint16_t servo_us_per_deg_x100[kServos] = {0, 0, 0, 0};   // CP-V8c (G3): 0.01 us/deg; 0 = built-in 11.1. `cscale`
+  uint16_t angle_reversed = 0;            // CP-V8c (G4, D-045 9): bit k = angle k's sensor fitted the other way. `asign`
+  int16_t pack_ma_offset = 0;             // CP-V8c (G6): INA219 reading with nothing running, subtracted. `izero`
 };
-constexpr int kConfigLen = 2 * 4 + kServos * 2 + 2 + kAngles * 2 + kKnees * 2 * 2 + 2;
+constexpr int kConfigLen = 2 * 4 + kServos * 2 + 2 + kAngles * 2 + kKnees * 2 * 2 + 2 + kServos * 2 + 2 + 2;
 
 // Board -> brain, 100 Hz.
 struct Status {
@@ -146,6 +153,9 @@ inline int pack(const Config& c, uint8_t* out) {
   for (int i = 0; i < kKnees; ++i) w.u16(c.knee_pot_lo[i]);
   for (int i = 0; i < kKnees; ++i) w.u16(c.knee_pot_hi[i]);
   w.u16(c.wheel_stall_ms);
+  for (int i = 0; i < kServos; ++i) w.u16(c.servo_us_per_deg_x100[i]);
+  w.u16(c.angle_reversed);
+  w.i16(c.pack_ma_offset);
   return w.n;
 }
 inline void unpack(const uint8_t* in, Config* c) {
@@ -160,6 +170,9 @@ inline void unpack(const uint8_t* in, Config* c) {
   for (int i = 0; i < kKnees; ++i) c->knee_pot_lo[i] = r.u16();
   for (int i = 0; i < kKnees; ++i) c->knee_pot_hi[i] = r.u16();
   c->wheel_stall_ms = r.u16();
+  for (int i = 0; i < kServos; ++i) c->servo_us_per_deg_x100[i] = r.u16();
+  c->angle_reversed = r.u16();
+  c->pack_ma_offset = r.i16();
 }
 inline int pack(const Status& s, uint8_t* out) {
   Writer w{out};

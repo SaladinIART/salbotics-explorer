@@ -3422,8 +3422,22 @@ to avoid. One CP per run.
     bench sheets updated where a command changed.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 110k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-06)
+- Model used: opus-5-5
+- Result: new `rover_commission.h` (`cpr_from_turns`, `WheelZero`, `BoardStep` + 100 Hz CSV with the applied volts
+  rebuilt from the board's model current, `scale_x100`, `izero_offset`, `LevelTaker`, `saved_block_fits`). Config
+  34 -> 46 bytes: `servo_us_per_deg_x100[4]` (0 = built-in), `angle_reversed` bits, `pack_ma_offset`; the drive
+  board applies all three. Console `bstep`, `cscale`, `asign`, `level`, `izero`; `cal` takes the six-wheel codes
+  (rl ml fl rr mr fr); `status` prints the six counts since `zero`. `TiltGuard::set_level()`; the saved level
+  (`r2level`) is used from power-up and checked against the first 0.5 s at rest. `E6_COMMISSIONING.md` GAP boxes
+  removed, charts 2, 3, 4, 5, 7, 8 redrawn, section 0 table and cards C5/C9/C12/C16 updated; bench S2.2, S2.3,
+  S3.3, S5.4 updated; manual 2.3 and fault cards; `E6_IO_LIST` regenerated; E9 marked done. 238 firmware host tests
+  (10 new) and 431 base-station tests pass; brain and drive board build. Choices made for the owner, to confirm:
+  counts window 1000-20000 a turn; `bstep` up to 250 rpm, 0.1-10 s, optional start speed held 1 s, service only
+  (allowed with a failed self-test, as `test` and `motor`); `cscale` 8-14 us/deg; `asign` takes normal/reversed
+  (not a toggle); `izero` refuses over 0.2 A and needs the wheels still and the knees on hold; `level` is saved in
+  the brain only (not Config: the board does not use it); the start-up check warns over 5 deg off the saved level
+  and does not block; an old saved block is not migrated (defaults, with a message).
 
 ### CP-V9: One robot description to MuJoCo and Gazebo models
 - Goal: both simulators get the same robot from the CAD data.

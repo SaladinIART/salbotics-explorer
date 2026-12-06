@@ -91,6 +91,11 @@ class TiltGuard {
     ++samples_;
   }
   bool level_known() const { return samples_ >= kTiltLevelSamples; }
+  // CP-V8c (G5): a level saved on a flat floor (`level`), used from power-up instead of the start-up guess.
+  void set_level(const float ref[3]) {
+    for (int i = 0; i < 3; ++i) ref_[i] = ref[i];
+    samples_ = kTiltLevelSamples;
+  }
 
   // Each scan with a fresh accelerometer reading (any unit). Returns the state after this reading.
   State update(float ax, float ay, float az, float dt_s) {

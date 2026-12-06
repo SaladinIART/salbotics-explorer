@@ -54,6 +54,11 @@ enum class Cmd : uint8_t {
   kKneePot,   // kpot [down|up|reset]  six-wheel: the knee pots' ends, taken where the knees stand (saved, CP-V2c)
   kReset,     // reset                six-wheel: motion allowed again after motor power was off (CP-V8a, D-042)
   kSetup,     // setup [flat|rough|slope|kerb]   six-wheel: show or pick the surface setup (CP-V8b, D-046)
+  kBoardStep, // bstep <wheel> <rpm> [ms] [from]   six-wheel: one wheel's speed step, 100 Hz CSV (CP-V8c, G2)
+  kCornerScale, // cscale [fl|fr|rl|rr <us/deg>]  six-wheel: a corner servo's scale (saved, CP-V8c, G3)
+  kAngleSign, // asign [bar|left|right normal|reversed]   six-wheel: an angle sensor's direction (saved, G4)
+  kLevel,     // level                 six-wheel: save "level" here, on a flat floor (CP-V8c, G5)
+  kCurrentZero, // izero               six-wheel: motor pack current offset, nothing running (saved, G6)
   kUnknown,
   kBadArgs,
 };
@@ -64,6 +69,7 @@ inline bool is_motion_cmd(Cmd c) {
   switch (c) {
     case Cmd::kDrive: case Cmd::kMotor: case Cmd::kRemote: case Cmd::kLineCal: case Cmd::kLineGo: case Cmd::kGo:
     case Cmd::kTurn: case Cmd::kSquare: case Cmd::kVelocity: case Cmd::kWheelStep: case Cmd::kTest:
+    case Cmd::kBoardStep:
       return true;
     default:
       return false;
@@ -74,6 +80,7 @@ inline bool is_lift_cmd(Cmd c) { return c == Cmd::kFork || c == Cmd::kForkHome; 
 struct Command {
   Cmd cmd = Cmd::kUnknown;
   int wheel = -1;
+  int wheel6 = -1;  // CP-V8c: a six-wheel wheel (rl ml fl rr mr fr, link order) for cal and bstep
   float a = 0.0f;  // speed % or motor %, or turns for cal
   float b = 0.0f;  // turn %
   float c = 0.0f;  // third number (lpid kd)
@@ -97,6 +104,11 @@ inline const char* help_text() {
          "  kpot [down|up|reset]      six-wheel: knee pot ends: knees stopped fully down / up, or forget (saved)\n"
          "  reset                     six-wheel: allow motion again after the motor power was off (e-stop)\n"
          "  setup [flat|rough|slope|kerb]  six-wheel: show or pick the surface setup (Flat at power-up)\n"
+         "  bstep <wheel> <rpm> [ms] [from]  six-wheel, service: one wheel (rl ml fl rr mr fr) steps to rpm, CSV 100 Hz\n"
+         "  cscale [fl|fr|rl|rr <us/deg>]  six-wheel: show or set a corner servo's scale (8-14 us/deg, saved)\n"
+         "  asign [bar|left|right normal|reversed]  six-wheel: show or set an angle sensor's direction (saved)\n"
+         "  level                     six-wheel, service: save 'level' here (robot still on a flat floor)\n"
+         "  izero                     six-wheel, service: zero the motor pack current (nothing running, saved)\n"
          "  traction [on|off]         traction control: a spinning wheel is slowed to its partner's speed (saved)\n"
          "Forklift Auto job:\n"
          "  job                       start the pick-and-drop job with the saved settings\n"
@@ -152,6 +164,13 @@ inline int parse_wheel(const char* s) {
     if (strcmp(s, wheel_code(w)) == 0) return w;
   return -1;
 }
+inline int parse_wheel6(const char* s) {               // CP-V8c: link order, as rover_commission.h
+  static const char* const k[6] = {"rl", "ml", "fl", "rr", "mr", "fr"};
+  if (!s) return -1;
+  for (int w = 0; w < 6; ++w)
+    if (strcmp(s, k[w]) == 0) return w;
+  return -1;
+}
 inline bool parse_ms(const char* s, uint32_t* ms) {
   if (!s) {
     *ms = kDriveDefaultMs;
@@ -193,6 +212,43 @@ inline Command parse_command(const char* line) {
   else if (!strcmp(w, "zero")) c.cmd = Cmd::kZero;
   else if (!strcmp(w, "resume")) c.cmd = Cmd::kResume;
   else if (!strcmp(w, "reset")) c.cmd = Cmd::kReset;
+  else if (!strcmp(w, "level")) {
+    c.cmd = Cmd::kLevel;
+    if (nt != 1) return bad();
+  } else if (!strcmp(w, "izero")) {
+    c.cmd = Cmd::kCurrentZero;
+    if (nt != 1) return bad();
+  } else if (!strcmp(w, "bstep")) {
+    c.cmd = Cmd::kBoardStep;                               // wheel6; a: rpm; ms; b: start rpm (0 = from rest)
+    c.wheel6 = detail::parse_wheel6(tok[1]);
+    c.ms = 3000;
+    if (nt < 3 || c.wheel6 < 0 || !detail::parse_float(tok[2], &c.a) || fabsf(c.a) < 1.0f || fabsf(c.a) > 250.0f)
+      return bad();
+    float ms = 0.0f;
+    if (nt >= 4) {
+      if (!detail::parse_float(tok[3], &ms) || ms < 100.0f || ms > 10000.0f) return bad();
+      c.ms = (uint32_t)ms;
+    }
+    if (nt == 5 && (!detail::parse_float(tok[4], &c.b) || fabsf(c.b) > 250.0f)) return bad();
+  } else if (!strcmp(w, "cscale")) {
+    c.cmd = Cmd::kCornerScale;                             // wheel: corner 0-3 (FL, FR, RL, RR) or -1 show; a: us/deg
+    const char* const corners[] = {"fl", "fr", "rl", "rr"};
+    if (nt == 1) return c;
+    if (nt != 3) return bad();
+    for (int k = 0; k < 4; ++k)
+      if (!strcmp(tok[1], corners[k])) c.wheel = k;
+    if (c.wheel < 0 || !detail::parse_float(tok[2], &c.a) || c.a < 8.0f || c.a > 14.0f) return bad();
+  } else if (!strcmp(w, "asign")) {
+    c.cmd = Cmd::kAngleSign;                               // wheel: angle 0-2 (bar, left, right) or -1 show; a: 1 reversed
+    const char* const angles[] = {"bar", "left", "right"};
+    if (nt == 1) return c;
+    if (nt != 3) return bad();
+    for (int k = 0; k < 3; ++k)
+      if (!strcmp(tok[1], angles[k])) c.wheel = k;
+    if (c.wheel < 0) return bad();
+    if (!strcmp(tok[2], "reversed")) c.a = 1.0f;
+    else if (strcmp(tok[2], "normal")) return bad();
+  }
   else if (!strcmp(w, "setup")) {
     c.cmd = Cmd::kSetup;                                   // a: 0 show, 1 flat, 2 rough, 3 slope, 4 kerb
     if (nt > 2) return bad();
@@ -235,7 +291,9 @@ inline Command parse_command(const char* line) {
   } else if (!strcmp(w, "cal")) {
     c.cmd = Cmd::kCal;
     c.wheel = detail::parse_wheel(tok[1]);
-    if (nt != 3 || c.wheel < 0 || !detail::parse_float(tok[2], &c.a) || c.a < 1.0f || c.a > 100.0f) return bad();
+    c.wheel6 = detail::parse_wheel6(tok[1]);               // CP-V8c (G1): the six-wheel's middle wheels too
+    if (nt != 3 || (c.wheel < 0 && c.wheel6 < 0) || !detail::parse_float(tok[2], &c.a) || c.a < 1.0f || c.a > 100.0f)
+      return bad();
   } else if (!strcmp(w, "lcal")) {
     c.cmd = Cmd::kLineCal;
   } else if (!strcmp(w, "lshow")) {

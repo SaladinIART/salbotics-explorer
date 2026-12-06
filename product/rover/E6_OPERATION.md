@@ -371,4 +371,4 @@ Traced to: `rover_stuck.h` `StuckDetector` (`StuckInputs::wheels`, `twist_given`
 | E6 | A failed PCA9685 write is a fault (CP-V3, H15) | the write result is ignored; only the heartbeat LED stopping shows it | CP-V8; **done (CP-V8a)** |
 | E7 | An Explorer 6 task for the Auto job | the Auto job is the forklift's pick-and-drop job | `job` refused on the six-wheel (CP-V8); **done (CP-V8a)** |
 | E8 | Tilt stop held while over the limit | fires once, as the tilt crosses 30 deg (Q9) | held stop with a 20 % creep (CP-V8); **done (CP-V8a)** |
-| E9 | Commissioning gaps G1 to G7 (`E6_COMMISSIONING.md` section 9) | open | all seven fixed (CP-V8c) |
+| E9 | Commissioning gaps G1 to G7 (`E6_COMMISSIONING.md` section 9) | open | all seven fixed (CP-V8c); **done (CP-V8c)** |

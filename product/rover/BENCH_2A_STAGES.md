@@ -31,8 +31,8 @@ Power: 12 V, limit 3.5 A (5 A supply).
 | Step | Check | How | Tools | Expected (label) | Measured | Pass when | Feeds |
 |---|---|---|---|---|---|---|---|
 | S2.1 | Lead colours | meter: motor pair about 2 ohm; encoder supply pair not a short | multimeter | motor about 2.2 ohm (Calculated) | | as the cable list |  |
-| S2.2 | Direction | `motor rl 20` forward, wheel off the bench | bench supply | forward as the arrow; encoder counts up (Design) | | both agree |  |
-| S2.3 | Counts a turn | `zero`, ten wheel turns by hand, read the counts, divide by 10 | none | 4480 (Supplier-published (64 CPR x 70:1)) | | within 2 % | counts a turn |
+| S2.2 | Direction | `motor rl 20` forward, wheel off the bench; `status` six-wheel counts | bench supply | forward as the arrow; encoder counts up (Design) | | both agree |  |
+| S2.3 | Counts a turn | `zero`, ten wheel turns by hand, `status` shows that wheel's count since zero, divide by 10; another gearbox: `cal <wheel> 10` saves it | none | 4480 (Supplier-published (64 CPR x 70:1)) | | within 2 % | counts a turn |
 | S2.4 | Stall current at 12 V | motor straight on the supply at 6 V, limit 3.5 A, shaft held by the torque arm, 0.5 s; clamp meter reading x 2 | bench supply, clamp meter, torque arm | 5.5 A (2.75 A at 6 V) (Supplier-published) | | within 20 % (give the doubled value) | motor current at a load |
 | S2.5 | No-load current | through its MDD3A, full speed | clamp meter | 0.2 A (Supplier-published) | | under 0.4 A |  |
 | S2.6 | Firmware current limit | stalled on the torque arm by the board's own command, 2 s | clamp meter, torque arm | 3.0 A (Calculated) | | 2.4 to 3.5 A |  |
@@ -50,7 +50,7 @@ Power: 12 V, limit 3.5 A.
 |---|---|---|---|---|---|---|---|
 | S3.1 | BEC no load | before any servo | multimeter | 6.0 V (Supplier-published (to be bought)) | | 5.8 to 6.2 V |  |
 | S3.2 | Centre and range | `vel 0 0.01`, then `vel 0.2 2` and the other way; angle gauge on the horn | angle gauge | 0 and +/-60 deg (Owner (D-028)) | | reaches 60 each way without buzzing |  |
-| S3.3 | Scale | pulse at +60 less pulse at -60 (us) over the angle turned (deg) | angle gauge | 11.1 us a deg (Assumption) | | within 10 % | servo scale |
+| S3.3 | Scale | pulse at +60 less pulse at -60 (us) over the angle turned (deg); `cscale <corner> <us/deg>` saves it | angle gauge | 11.1 us a deg (Assumption) | | within 10 % | servo scale |
 | S3.4 | Stall current (under 1 s) | hold the horn by a 100 mm bar; clamp meter on the 6 V lead | clamp meter | 2.5 A (Assumption) | | under the plug's 5 A and 3 A a servo |  |
 | S3.5 | BEC under load | S3.4 with the meter on 6 V | multimeter, clamp meter | over 5.0 V (Assumption) | | over 5.0 V |  |
 
@@ -79,7 +79,7 @@ Power: USB power.
 | S5.1 | Three angle sensors | `status` with each on its own plug (J19, J20, J21) | USB cable | all answer (Design) | | no fault |  |
 | S5.2 | Angle scale | turn a magnet 90 deg on the angle gauge | angle gauge | 90 deg (Supplier-published) | | 88 to 92 |  |
 | S5.3 | Magnet gap | feeler or 1 mm card between magnet and chip | none | about 1 mm (Design) | | 0.5 to 1.5 mm |  |
-| S5.4 | Pack current reading | 1 A through a load at J1: `status` against the clamp meter | bench supply, clamp meter | 1.0 A (Design) | | difference under 0.1 A (give the difference) |  |
+| S5.4 | Pack current reading | `izero` with nothing running, then 1 A through a load at J1: `status` against the clamp meter | bench supply, clamp meter | 1.0 A (Design) | | difference under 0.1 A (give the difference) |  |
 
 **Gate 5: all 4 rows passed. Date, by: ____________**
 
