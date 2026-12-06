@@ -66,6 +66,40 @@ ros2 launch salbotics_robot_bridge bridge.launch.py
 
 RViz: fixed frame `odom`, add Odometry (`/odom`), Range (the three `/range/...`) and TF.
 
+## 2c. The simulation PC: WSL Ubuntu 24.04 on D: (CP-V12)
+
+The Gazebo work (Explorer 6 simulation) runs in its own WSL distro. The older Ubuntu 22.04 (ROS 2 Humble) is left
+as it was.
+
+| Item | Value |
+|---|---|
+| Distro | `Ubuntu-24.04-D` (Ubuntu 24.04.5 LTS), disk `D:\WSL\Ubuntu-24.04\ext4.vhdx`, about 8.4 GB after the install |
+| Installed | `ros-jazzy-desktop` (RViz, demos), `ros-jazzy-ros-gz` (Gazebo Harmonic, gz sim 8.15), `ros-dev-tools` (colcon, rosdep) |
+| Download | 1.04 GB of packages (4.2 GB unpacked), plus the 0.4 GB Ubuntu image |
+| ROS set up | `/opt/ros/jazzy/setup.bash` is sourced for every shell (`/etc/bash.bashrc`) |
+| Drawing | `GALLIUM_DRIVER=d3d12` in `/etc/environment`: OpenGL goes through the laptop's Intel Iris Xe (D3D12). Without it Mesa falls back to `llvmpipe`, drawing on the CPU |
+
+First start: `wsl -d Ubuntu-24.04-D` asks you to make a Linux user name and password (yours to choose). Everything
+was installed as root before that, so nothing else is needed.
+
+Checks run in CP-V12 (measured on this PC, 2026-12-07):
+
+| Check | Result |
+|---|---|
+| `ros2 run demo_nodes_cpp talker` + `ros2 topic echo /chatter` | messages arrive (`Hello World: 4`) |
+| `gz sim -s -r shapes.sdf` (no window) | real-time factor 1.00 |
+| `gz sim -r shapes.sdf` (window, ogre2, on the GPU) | real-time factor 1.00-1.01; the window opens. One harmless warning: anti-aliasing 8 is not offered, Gazebo uses 4 |
+
+The window's frame rate was not measured (`glxgears` is not a fair test through WSLg). Judge it by eye when the
+Explorer 6 model is in Gazebo (CP-V13). If it is jerky, check that `glxinfo -B` shows
+`D3D12 (Intel(R) Iris(R) Xe Graphics)`.
+
+```bash
+wsl -d Ubuntu-24.04-D
+gz sim shapes.sdf          # Gazebo test world
+rviz2                      # RViz
+```
+
 Forklift pack (CP-F3): the bridge's `protocol.py` also reads the fork height, lift state, limit loop, load and
 bogie angle from the telemetry (`Telemetry.fork_mm`, `lift_state`, `lift_loop_closed`, `load`, `bogie_deg`; `None`
 without that part). No ROS topics for them yet: lifting stays on the phone, the console or a sketch.

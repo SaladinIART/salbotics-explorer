@@ -3598,8 +3598,12 @@ to avoid. One CP per run.
   - Download sizes stated before downloading (owner approved downloads on D:, 2026-12-02).
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-07). `Ubuntu-24.04-D` at `D:\WSL\Ubuntu-24.04` (8.4 GB); owner grill: desktop + ros_gz
+  (1.04 GB download); Ubuntu 22.04 untouched. talker/listener pass; `gz sim` 8.15 real-time factor 1.00 headless and
+  with the window. The window draws on the Iris Xe through D3D12 only with `GALLIUM_DRIVER=d3d12` (now set in
+  `/etc/environment`; the default was llvmpipe, on the CPU). Frame rate to be judged by eye in CP-V13. ROS2.md
+  section 2c. Owner: make the Linux user on the first `wsl -d Ubuntu-24.04-D`.
+- Model used: opus-5-5 medium
 
 ### CP-V13: Explorer 6 in Gazebo, driven from ROS 2
 - Goal: the owner drives the simulated Explorer 6 from ROS 2.
