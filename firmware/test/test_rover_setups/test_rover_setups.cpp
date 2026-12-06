@@ -119,8 +119,9 @@ void test_floor_rule_ignores_the_floor_at_each_knee_height() {
   TEST_ASSERT_EQUAL_UINT16(300, out[2]);
   floor_mask(in, out, 3, 500, 1200);                                         // drive height: all real
   TEST_ASSERT_EQUAL_UINT16(600, out[0]);
-  // the largest stop gap, 120 mm + 0.4 s at 0.50 m/s, still fits inside the knees-down floor limit
-  TEST_ASSERT_TRUE(120.0f + 0.4f * 500.0f < kFloorFrac * floor_m(0) * 1000.0f);
+  // the largest stop gap, 120 mm + 0.4 s at 0.50 m/s + the 145 mm laser setback (CP-V11c), still fits inside the
+  // knees-down floor limit (465 < 513 mm)
+  TEST_ASSERT_TRUE(kLaserSetbackMm + 120.0f + 0.4f * 500.0f < kFloorFrac * floor_m(0) * 1000.0f);
 }
 
 void test_kerb_gate_refuses_forward_when_steep_until_the_wheels_touch() {

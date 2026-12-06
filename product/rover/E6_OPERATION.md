@@ -104,7 +104,7 @@ On the six-wheel, four interlocks sit in front of every command that moves somet
 | Interlock | Refuses | Cleared by |
 |---|---|---|
 | Reset needed (power-up, motor power off) | every move, knee moves too | `reset` / phone Reset, with the board answering and the pack over 5 V |
-| Tilt held (over 30 deg) | everything but `rc` and `vel` (the phone pad), which are capped at 20 % | the tilt under 27 deg |
+| Tilt held (over 30 deg) | everything but `rc` and `vel` (the phone pad), which are capped at 20 % and go only the way off the tilt | the tilt under 27 deg |
 | Self-test failed (saved) | every move except `test`, `motor` and `knee` in Service | a self-test that passes |
 | `job` | always: "no Explorer 6 job yet" | - |
 
@@ -154,7 +154,7 @@ flowchart TD
   KG -- yes --> KZ["volts to 0; 'Forward refused ... back off' (once)"]
   KG -- no --> CR
   KZ --> CR
-  CR{"Tilt hold?"} -- yes --> CRC["each wheel at most 20 % of full volts"]
+  CR{"Tilt hold?"} -- yes --> CRC["each wheel at most 20 % of full volts,<br/>only the way off the tilt (nose up: reverse)"]
   CR -- no --> RA
   CRC --> RA
   RA["Soft-start ramp, 14.4 V/s ?Q7"]
@@ -276,7 +276,7 @@ What clears each one:
 | STOP, obstacle, link lost | the next motion command | no latch |
 | Motor pack cut-off | the pack back over 10.5 V (3S) | latched until recharged (`rover_battery.h`) |
 | Motor power off (e-stop) | release the e-stop, RESET on the robot (the K2 relay latch, hardware), then `reset` or phone Reset | software latch too, also set at power-up; `reset` is refused while the pack still reads under 5 V (`kMotorPowerOffMv`) |
-| Tilt held | the tilt under 27 deg (`kTiltReleaseDeg`) | while held, only `rc` / `vel` at up to 20 % (`kTiltCreep`) |
+| Tilt held | the tilt under 27 deg (`kTiltReleaseDeg`) | while held, only `rc` / `vel` at up to 20 % (`kTiltCreep`), only the way off the tilt (`tilt_creep`) |
 | Tipped | back under 30 deg | |
 | Wheel stall, wheel reversed | the brain's STOP asks every wheel for 0 | the robot stops; the next command drives again |
 | Knee fault | `knee hold` once the pot reads in range | the robot stops too |

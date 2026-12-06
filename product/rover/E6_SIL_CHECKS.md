@@ -8,10 +8,10 @@ The chart run through `bpid` and `bstep ml` on a wheel held off the ground, 12 V
 
 | Step | 90 % in | Overshoot | Error after 0.5 s | Volts pinned | Result |
 |---|---|---|---|---|---|
-| 60 rpm from rest | 0.11 s | 2 % | 0.5 rpm | 0.00 s | pass |
-| 75 rpm from rest (0.50 m/s is 73.5 rpm) | 0.13 s | 4 % | 0.7 rpm | 0.00 s | pass |
+| 60 rpm from rest | 0.11 s | 5 % | 0.5 rpm | 0.00 s | pass |
+| 75 rpm from rest (0.50 m/s is 73.5 rpm) | 0.13 s | 1 % | 0.7 rpm | 0.00 s | pass |
 | -60 from 60 rpm | 0.15 s | 0 % | 0.5 rpm | 0.00 s | pass |
-| 170 from 60 rpm (the chart's recheck) | - | 0 % | 25.2 rpm | 2.97 s | FAIL |
+| 170 from 60 rpm (the chart's recheck) | - | 0 % | 25.3 rpm | 2.97 s | FAIL |
 | 75 from 60 rpm (information) | 0.04 s | 29 % | 0.7 rpm | 0.00 s | FAIL |
 
 Sweep at 60 rpm from rest (pass = all four chart limits):
@@ -19,9 +19,9 @@ Sweep at 60 rpm from rest (pass = all four chart limits):
 | kp \ ki | 0 | 0.5 | 1 | 2 | 5 | 10 |
 |---|---|---|---|---|---|---|
 | 0.02 | 44 % / 6.7 rpm | 17 % / 3.1 rpm | 34 % / 3.7 rpm | 44 % / 6.6 rpm | osc | osc |
-| 0.05 | 27 % / 1.6 rpm | pass | 13 % / 0.6 rpm | 28 % / 1.6 rpm | osc | osc |
-| 0.1 | 10 % / 0.4 rpm | pass | pass | 10 % / 0.4 rpm | 28 % / 3.6 rpm | osc |
-| 0.2 | pass | pass | pass | pass | pass | 17 % / 3.9 rpm |
+| 0.05 | 28 % / 1.6 rpm | pass | 13 % / 0.6 rpm | 27 % / 1.6 rpm | osc | osc |
+| 0.1 | 10 % / 0.4 rpm | pass | pass | 10 % / 0.4 rpm | 26 % / 3.8 rpm | osc |
+| 0.2 | pass | pass | pass | pass | 13 % / 0.4 rpm | 17 % / 4.1 rpm |
 | 0.5 | pass | pass | pass | pass | pass | pass |
 | 1 | pass | pass | pass | pass | pass | pass |
 
@@ -46,30 +46,31 @@ On the ground (Flat, `vel v 0` held), the built-in gains:
 | Kerb: a turn asked | straight, -0.0 deg | pass |
 | Flat at 10 / 14 deg down | no warning, 0.50 m/s / warning, capped to 0.25 m/s | pass |
 | Tilt over 30 deg (IMU made to read 32) | held, 0.10 m/s (20 %); released at 25 deg | pass |
-| Obstacle stop, flat, a wall | STOP at 316 mm on the laser, 89 mm left at the tyre; forward held: 17 more stops, ends 0 mm from the wall (finding F1) | pass |
-| Obstacle stop, rough, a wall | STOP at 256 mm on the laser, 45 mm left at the tyre; forward held: 7 more stops, ends 1 mm from the wall (finding F1) | pass |
-| A 400 mm wall, kerb, forward held | stopped 1.03 s after the touch: "Stuck: the wheels turn but the front laser shows no progress" | pass |
-| A 400 mm wall, flat, forward held | stopped 0.58 s after the touch: "Stuck: the wheels turn but the front laser shows no progress" | pass |
+| Obstacle stop, flat, a wall | STOP at 464 mm on the laser, 200 mm left at the tyre; forward held: 19 more stops, ends 121 mm from the wall (F1 fixed: the gap counts the 145 mm) | pass |
+| Obstacle stop, rough, a wall | STOP at 395 mm on the laser, 186 mm left at the tyre; forward held: 9 more stops, ends 127 mm from the wall (F1 fixed: the gap counts the 145 mm) | pass |
+| A 400 mm wall, kerb, forward held | first stop 3.57 s after the touch: "STOP: tilted 31 deg"; the wheels climb the face, pitch peaks at 32.6 deg (tilt hold, reverse only) | pass |
+| A 400 mm wall, flat, forward held | first stop 0.58 s after the touch: "Stuck: the wheels turn but the front laser shows no progress"; the wheels climb the face, pitch peaks at 33.6 deg (tilt hold, reverse only) | pass |
+| Parked on 10 / 20 deg after reset (F3 fixed: position hold) | drifts 0.5 mm / 0.9 mm in 5 s at up to 0.51 A / 0.97 A; a setup change goes through | pass |
 
 ## 3. E6_MOTION section 6, settled
 
 | Value | Was | Now | How it was settled |
 |---|---|---|---|
-| Rough speed | 0.35 m/s (Calculated) | 0.35 m/s (Calculated, kept) | Not settled: over 30 mm bumps the worst 10 ms wheel-load shift, as a multiple of a wheel's share, is 5.3, 5.6, 6.1, 9.4, 26.6, 8.0 at 0.20 / 0.25 / 0.30 / 0.35 / 0.40 / 0.50 m/s with CP-V10's tyre spring (the two highest are runs that ended well under the asked speed), 24-29 with MuJoCo's stiff contact; 0.30 at most is the rule. The impact sets it, not the speed, so the [removed] rule cannot pick a speed here; bench bump test |
-| Slope speed | 0.25 m/s (Assumption) | 0.25 m/s (Simulated) | Down 20 deg a powered STOP from 0.25 m/s stops in 55 mm, inside the obstacle stop's 220 mm less the 145 mm the tyre sits ahead of the lasers (75 mm). Then it creeps 26 mm in 2 s (finding F3). E-stop (report only, H10): 548 mm, 598 mm, 648 mm in the first second from 0.15 / 0.20 / 0.25 m/s, about 1 m/s by then |
-| Kerb stall time | 1500 ms (Assumption) | 1500 ms (Simulated) | A good 150 mm climb (grip 0.8, 6.2 s): longest stall-like run 780 ms (rear wheels); a jammed robot is stopped sooner by the brain's stuck test |
+| Rough speed | 0.35 m/s (Calculated) | 0.35 m/s (Calculated, kept) | Not settled: over 30 mm bumps the worst 10 ms wheel-load shift, as a multiple of a wheel's share, is 5.1, 5.6, 6.1, 12.1, 7.2, 8.0 at 0.20 / 0.25 / 0.30 / 0.35 / 0.40 / 0.50 m/s with CP-V10's tyre spring (the two highest are runs that ended well under the asked speed), 24-29 with MuJoCo's stiff contact; 0.30 at most is the rule. The impact sets it, not the speed, so the [removed] rule cannot pick a speed here; bench bump test |
+| Slope speed | 0.25 m/s (Assumption) | 0.25 m/s (Simulated) | Down 20 deg a powered STOP from 0.25 m/s stops in 23 mm, inside the obstacle stop's 220 mm less the 145 mm the tyre sits ahead of the lasers (75 mm). Then it creeps 1 mm in the next 2 s (F3 hold). E-stop (report only, H10): 548 mm, 598 mm, 648 mm in the first second from 0.15 / 0.20 / 0.25 m/s, about 1 m/s by then |
+| Kerb stall time | 1500 ms (Assumption) | 1500 ms (Simulated) | A good 150 mm climb (grip 0.8, 6.1 s): longest stall-like run 760 ms (rear wheels); a jammed robot is stopped sooner by the brain's stuck test |
 | Rough stall time | 800 ms (Assumption) | 800 ms (Simulated) | 40 mm stones under the left wheels at 0.35 m/s: longest stall-like run 10 ms, no trip |
 | Flat tilt warn | 10 deg (Design) | 12 deg (Simulated) | A hard stop from 0.50 m/s on a level floor reads 10 deg on the accelerometer (braking looks like tilt), and the 3 A obstacle stop set off the 10 deg warning; 14 deg still warns and caps |
 | Floor-distance rule | 1.33 m at 500, 0.54 m at 1000 (Calculated, CP-V2b) | 1.07 m at 500, 1.57 m at 1000 (Simulated) | The cones meet the floor at 0.541 m with the knees down and 1.285 m at drive height; raised, the nose pitches up 7 deg and the floor is out of range. CP-V2b had the two ends swapped. A line 5 % under: floor never an obstacle at nine knee positions: pass |
-| Kerb touch signal | front wheel over 1.5 A or laser under 80 mm | over 2.5 A (laser 80 mm kept, never fires) | A start from rest peaks at 1.58 A (2.01 A 10 deg up), so 1.5 A disarmed the 13.7 deg gate on every start; the face pushes it to 3.0 A, over 2.5 A 0.14 s after the touch. The laser's cone passes over a 150 mm kerb: nearest 347 mm. Kerb warning moved 300 -> 450 mm so it fires (it did) |
+| Kerb touch signal | front wheel over 1.5 A or laser under 80 mm | over 2.5 A (laser 80 mm kept, never fires) | A start from rest peaks at 1.58 A (2.16 A 10 deg up), so 1.5 A disarmed the 13.7 deg gate on every start; the face pushes it to 3.0 A, over 2.5 A 0.02 s after the touch. The laser's cone passes over a 150 mm kerb: nearest 405 mm. Kerb warning moved 300 -> 450 mm so it fires (it did NOT) |
 
-## 4. Findings (CP-V11c and the owner)
+## 4. Findings
 
-- **F1 The tyres stick out 145 mm ahead of the lasers.** The obstacle stop's 120 mm + 0.4 s x speed is measured from the lasers, so at rest the rule lets the tyre reach the wall: with forward held, each refresh is accepted and the robot inches in until the tyre touches. Fix: add the 145 mm in the six-wheel's gap (logic, CP-V11c).
-- **F2 The brain's stuck test stops a good kerb approach.** The middle laser reads the kerb top at an almost steady 0.35-0.45 m as the robot closes in, so 'no progress' fires 0.79 s after the start and again on the climb. Fix: skip the laser sign in Kerb (logic, CP-V11c).
-- **F3 Parked on a slope it creeps.** With a zero target the board brakes under 1 rpm and drives the PI over it: about 10-20 mm/s on 10-20 deg. Its wheels count as moving, so a setup change on a slope is refused with 'stop first' (Setup kerb refused: stop first to pick a faster setup or Kerb.). Fix: a position hold at zero speed (logic, CP-V11c).
+- **F1 (fixed, CP-V11c) The tyres stick out 145 mm ahead of the lasers.** The gap was measured from the lasers, so with forward held the robot inched in until the tyre touched. The six-wheel now adds 145 mm (`kLaserSetbackMm`) to every sensor's gap: the 120 mm is the clearance at the tyre.
+- **F2 (fixed, CP-V11c) The brain's stuck test stopped a good kerb approach** (the middle laser reads the kerb top at a near-steady 0.35-0.45 m). The laser sign is off in Kerb: the climb now has no stop (6.1 s). Without it a held forward into a wall too high to climb lifts the front wheels up the face; the 30 deg tilt hold ends it, and its 20 % creep now goes only the way off the tilt (owner grill 2026-12-06).
+- **F3 (fixed, CP-V11c) Parked on a slope it crept** about 15 mm/s (a shorted motor only slows it). The board now holds each wheel's count at a zero target, after `reset` only (D-042 unchanged).
 - **F4 `bstep`'s 170 rpm recheck can never pass:** the motor's no-load speed is 150 rpm at 12 V. The chart now rechecks at 75 rpm from rest (the 0.50 m/s top speed) and -60 from 60 (E6_COMMISSIONING).
-- **F5 `bstep`'s time column repeats:** it advances with the brain's 20 ms scan while rows print at 100 Hz, so every time shows twice (text, CP-V11c).
+- **F5 `bstep`'s time column repeats:** it advances with the brain's 20 ms scan while rows print at 100 Hz, so every time shows twice (text, CP-V11d).
 - **F6 A small step from speed overshoots:** 60 to 75 rpm overshoots about 4 rpm at every gain tried; real driving is ramped (14.4 V/s), so it matters only on the bench.
 - **F7 The wheel currents are the board's model, not a measurement:** the kerb touch reads current rebuilt from the encoder speed and the applied volts. A worn gearbox shifts it; bench S8 checks the 2.5 A on a real kerb.
 

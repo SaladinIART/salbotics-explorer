@@ -30,7 +30,7 @@ struct Row {
 };
 
 // E6_MOTION.md section 1. Labels: speeds Owner 0.50 / Calculated 0.35 (CP-R2; the simulator cannot settle it: a 30 mm
-// bump's load peak is set by the tyre, not the speed) / Simulated 0.25 (a powered stop down 20 deg within 55 mm) /
+// bump's load peak is set by the tyre, not the speed) / Simulated 0.25 (a powered stop down 20 deg within 23 mm, CP-V11c hold) /
 // Owner 0.15; current Supplier-published (MDD3A 3 A); stall Owner 500 (D-041) / Simulated 800 (stones: longest
 // stall-like run 10 ms) / 500 / Simulated 1500 (a good kerb climb: longest 780 ms); warn Simulated 12 (Flat: a hard
 // stop from 0.50 m/s reads 10 deg on the accelerometer) / Owner 20. Knees stay at drive height in every setup (D-029).
@@ -62,6 +62,9 @@ constexpr uint16_t kKerbTouchMm = 80;         // Design: front laser under this 
 // limit, over 2.5 A 0.13 s after the touch. 1.5 A fired on every start and disarmed the 13.7 deg gate.
 constexpr float kKerbTouchA = 2.5f;
 constexpr float kKerbRearmS = 1.0f;           // Design: stood still this long, the kerb gate arms again
+// Calculated (CP-V11b F1, CP-V9 links): the front lasers sit 145 mm behind the front tyres' fronts (laser x 170 mm,
+// tyre front x 315 mm); the six-wheel adds it to the obstacle gap (rover_tof.h obstacle_ahead).
+constexpr float kLaserSetbackMm = 145.0f;
 constexpr float kFloorFrac = 0.9f;            // Assumption (D-046): readings past 90 % of the floor distance ignored
 // Simulated (CP-V11b): the lasers' 25 deg cones on a level floor meet it at 0.54 m with the knees down (0), 1.29 m at
 // drive height (500) and past range when raised (raising pitches the nose up 7 deg; CP-V2b had the two ends

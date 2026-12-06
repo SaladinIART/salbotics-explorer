@@ -13,7 +13,7 @@ bench rechecks them on the robot.
 
 | Setting | Flat | Rough (grass, gravel) | Slope (to 20 deg) | Kerb (to 150 mm, straight on) |
 |---|---|---|---|---|
-| Speed limit | 0.50 m/s (Owner) | 0.35 m/s (Calculated: about where a 30 mm bump stays inside the 30 % wheel-load shift rule; a straight line through CP-R2's 45 % at 0.50 and 64 % at 0.66 m/s gives 0.37, rounded down) | 0.25 m/s (Simulated: a powered stop down 20 deg in 55 mm; the e-stop coast is H10, open) | 0.15 m/s (Owner: 0.1-0.2 m/s over kerbs) |
+| Speed limit | 0.50 m/s (Owner) | 0.35 m/s (Calculated: about where a 30 mm bump stays inside the 30 % wheel-load shift rule; a straight line through CP-R2's 45 % at 0.50 and 64 % at 0.66 m/s gives 0.37, rounded down) | 0.25 m/s (Simulated: a powered stop down 20 deg in 23 mm; the e-stop coast is H10, open) | 0.15 m/s (Owner: 0.1-0.2 m/s over kerbs) |
 | Steering | arcs and spin on the spot | arcs and spin on the spot | arcs only, no spin (a spin on a slope skids sideways) | straight only: corners locked at 0, no spin |
 | Current limit a motor | 3 A (Supplier-published: MDD3A continuous) | 3 A | 3 A | 3 A |
 | Knee position | drive height, 500 per mille (D-029) | drive height | drive height | drive height |
@@ -28,9 +28,10 @@ the start-up gate and the stuck recovery. Tipping needs 56.8 deg (Calculated, `s
 On the simulated robot (CP-V11b) that is 0.54 m with the knees fully down (0), 1.29 m at drive height (500), and out
 of range with them raised: raising pitches the nose up 7 deg (CP-V2b, `rover2_checks.json`, had the two ends
 swapped). The obstacle rule ignores any reading past 90 % of a straight line set 5 % under that reach: 0.57 m at 0,
-1.07 m at 500, 1.57 m at 1000 (Simulated), so the floor is never read as an obstacle. The largest stop gap,
-120 mm + 0.4 s at 0.50 m/s = 0.32 m, stays inside 90 % of 0.57 m = 0.51 m, so the guard still works with the knees
-down. The lasers sit 145 mm behind the front tyres (CP-V11b finding F1, open for CP-V11c).
+1.07 m at 500, 1.57 m at 1000 (Simulated), so the floor is never read as an obstacle. The lasers sit 145 mm behind the front tyres, so the six-wheel adds
+that to every gap (Calculated, CP-V11c): the 120 mm is the clearance at the tyre. The largest gap on the laser,
+145 + 120 mm + 0.4 s at 0.50 m/s = 0.465 m, stays inside 90 % of 0.57 m = 0.51 m, so the guard still works with the
+knees down.
 
 ## 2. One selector input
 
@@ -139,12 +140,13 @@ The real firmware drove the MuJoCo robot (sim/sil); the detail and the numbers a
 | Value | Starting value | Settled | How |
 |---|---|---|---|
 | Rough speed | 0.35 m/s | 0.35 m/s (Calculated, kept) | not settled: a 30 mm bump's 10 ms load peak is several times a wheel's share at every speed; the contact sets it, so the bench bump test decides |
-| Slope speed | 0.25 m/s | 0.25 m/s (Simulated) | a powered STOP down 20 deg stops in 55 mm, inside the obstacle gap less the 145 mm tyre overhang; the e-stop coast stays H10 |
+| Slope speed | 0.25 m/s | 0.25 m/s (Simulated) | a powered STOP down 20 deg stops in 23 mm and then holds (CP-V11c); the e-stop coast stays H10 |
 | Kerb stall time | 1500 ms | 1500 ms (Simulated) | a good 150 mm climb's longest stall-like run is 780 ms |
 | Rough stall time | 800 ms | 800 ms (Simulated) | 40 mm stones: 10 ms |
 | Flat tilt warn | 10 deg | 12 deg (Simulated) | a hard stop from 0.50 m/s reads 10 deg on the accelerometer |
 | Floor-distance rule | 90 %, 1.33 m / 0.54 m | 90 %, 1.07 m at 500 / 1.57 m at 1000 (Simulated) | the lasers' cones at nine knee positions |
 | Kerb touch signal | 1.5 A or laser under 80 mm | 2.5 A (laser 80 mm kept, never fires) | the current at a start against the push on the face |
 
-Open for CP-V11c (logic, not values): the tyres sit 145 mm ahead of the lasers (F1), the stuck test stops a good kerb
-approach (F2), and the robot creeps when parked on a slope (F3).
+Fixed in CP-V11c (logic): the obstacle gap counts the 145 mm the tyres sit ahead of the lasers (F1); the stuck test's
+laser sign is off in Kerb (F2), so a wall too high to climb is ended by the 30 deg tilt hold, whose 20 % creep now goes
+only the way off the tilt; parked after `reset`, each wheel holds its count (F3).

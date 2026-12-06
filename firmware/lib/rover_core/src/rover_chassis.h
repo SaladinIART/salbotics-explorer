@@ -106,6 +106,7 @@ class TiltGuard {
     float c = (ax * ref_[0] + ay * ref_[1] + az * ref_[2]) / (n * rn);
     c = c > 1.0f ? 1.0f : (c < -1.0f ? -1.0f : c);
     const float raw = acosf(c) * 180.0f / (float)M_PI;
+    nose_up_ = ax / n - ref_[0] / rn;            // CP-V11c: + = the nose is higher than level (x forward)
     const float k = dt_s / (kTiltFilterS + dt_s); // low-pass: bumps and vibration do not trip it
     deg_ = have_ ? deg_ + k * (raw - deg_) : raw;
     have_ = true;
@@ -116,12 +117,15 @@ class TiltGuard {
     return state_;
   }
   float angle_deg() const { return deg_; }
+  // CP-V11c: how much of the tilt is pitch, nose up positive (about sin of the pitch from level), unfiltered.
+  float nose_up() const { return nose_up_; }
   State state() const { return state_; }
 
  private:
   float ref_[3] = {};
   int samples_ = 0;
   float deg_ = 0.0f;
+  float nose_up_ = 0.0f;
   bool have_ = false;
   State state_ = State::kUnknown;
 };

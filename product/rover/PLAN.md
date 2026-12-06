@@ -3551,20 +3551,39 @@ to avoid. One CP per run.
 - Model used: opus-5-5 high
 
 ### CP-V11c: Link and guard logic fixes found by the simulator
-- Goal: the logic faults CP-V11a and CP-V11b found are fixed and rechecked through the SIL.
+- Goal: the safety logic faults CP-V11a and CP-V11b found are fixed and rechecked through the SIL.
 - Acceptance criteria:
   - V11a 1: brain-to-board link loss latches a STOP (old `vel` dropped); motion needs a fresh command once the link is
     back, no `reset` (owner grill 2026-12-06).
   - V11a 2: `vel` refused while the drive board is not answering (no 0.4 V kick, no STOP line every 200 ms).
-  - V11a 3: no false "the drive board lost our frames" at start-up. V11a 4: the start-up line shows the board's counts.
   - V11b F1: the obstacle stop's gap counts the 145 mm the tyres sit ahead of the lasers; forward held does not
     inch the robot into a wall.
   - V11b F2: the stuck test's laser sign does not stop a good kerb approach (Kerb setup).
   - V11b F3: parked on a slope the robot holds still (no creep; setup changes allowed at rest).
-  - V11b F5: `bstep`'s time column advances with each row.
-  - Each fix has a host test and a SIL test; owner decides each item that changes a safety behaviour.
+  - Each fix has a host test and a SIL test.
 - Recommended model: opus-5-5 high
 - Token estimate: 150k (approximate)
+- Status: done (2026-12-07). Owner grill: setback per chassis (six-wheel 145 mm, Calculated; kit 0); laser stuck
+  sign off in Kerb only; board position hold at a zero target (P on counts, 0.05 V a count, 2-count deadband, Design),
+  after `reset` only (D-042 kept); cosmetic V11a 3 / V11a 4 / F5 split to CP-V11d. Found while testing F2: a held
+  forward into a wall too high to climb lifts the front wheels up the face (no stall), and D-045's 20 % creep let it
+  climb past 42 deg; owner grill Q5: the creep now goes only the way off the tilt when it is mostly pitch
+  (`safety::tilt_creep`, `TiltGuard::nose_up`). Results (Simulated): forward held ends 121 mm from a wall at the tyre
+  (was 0); kerb climb 6.1 s with no false stop; parked on 20 deg drifts 0.9 mm in 5 s at 0.97 A; powered stop down
+  20 deg from 0.25 m/s 23 mm (was 55); wall in Kerb ends in the tilt hold at 32.6 deg peak; after a link loss the robot
+  stays stopped until a fresh command. 241 firmware host tests, 472 Python tests.
+- Model used: opus-5-5 high
+
+### CP-V11d: Small firmware text fixes found by the simulator
+- Goal: the start-up and bench messages say what is true.
+- Acceptance criteria:
+  - V11a 3: the drive board raises kLinkLost only after its first Drive frame (no false "lost our frames" at
+    start-up); its outputs stay safe until then as now.
+  - V11a 4: the six-wheel start-up line shows the board's counts a turn (4480), not the kit's 3080.
+  - V11b F5: `bstep`'s time column advances by 10 ms a row.
+  - Host tests; the SIL start-up log checked.
+- Recommended model: sonnet-5-5 medium
+- Token estimate: 40k (approximate)
 - Status: todo
 - Model used: —
 

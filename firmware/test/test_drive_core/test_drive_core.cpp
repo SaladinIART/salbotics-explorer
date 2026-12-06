@@ -121,6 +121,27 @@ void test_reverse_and_stop_brakes() {
   TEST_ASSERT_EQUAL_FLOAT(0.0f, o.duty[0]);                 // stopped: both inputs low (MDD3A brake)
 }
 
+// CP-V11c (F3): at a zero target the wheel holds its count: pushed off it (down a slope), it pushes back; inside the
+// deadband it is braked; asked to brake, it does not hold.
+void test_a_stopped_wheel_holds_its_count_and_brake_does_not() {
+  Board b;
+  Plant p;
+  uint32_t now = 0;
+  run(b, p, drive_at(60.0f), 1.0f, &now);
+  Outputs o = run(b, p, drive_at(0.0f), 1.0f, &now);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, o.duty[0]);                 // at its count: both inputs low
+  p.counts[0] -= 40.0;                                       // rolled back 40 counts
+  o = run(b, p, drive_at(0.0f), 0.01f, &now);
+  TEST_ASSERT_TRUE(o.duty[0] > 0.1f);                        // 40 counts x 0.05 V = 2 V forward, toward its count
+  TEST_ASSERT_EQUAL_INT(0, b.status().faults & link::kWheelStall);
+  run(b, p, drive_at(0.0f), 1.0f, &now);
+  p.counts[1] += 40.0;
+  link::Drive brake = drive_at(0.0f);
+  brake.flags = link::kFlagBrake;
+  o = run(b, p, brake, 0.01f, &now);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, o.duty[1]);                  // brake: shorted, no hold (before reset)
+}
+
 void test_a_stalled_wheel_is_held_to_the_current_limit() {
   Board b;
   Plant p;
@@ -517,5 +538,6 @@ int main(int, char**) {
   RUN_TEST(test_a_normal_reversal_is_not_a_reversed_wheel);
   RUN_TEST(test_a_failed_output_write_brakes_until_the_brain_stops_everything);
   RUN_TEST(test_a_watchdog_restart_is_reported_until_acknowledged);
+  RUN_TEST(test_a_stopped_wheel_holds_its_count_and_brake_does_not);
   return UNITY_END();
 }

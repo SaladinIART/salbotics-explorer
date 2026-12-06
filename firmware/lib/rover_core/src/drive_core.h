@@ -31,7 +31,11 @@ constexpr float kLoopHz = 100.0f;                 // Design (CP-R4): the link ra
 constexpr float kKpDefault = 0.2f;                // Simulated: V per rpm of error
 constexpr float kKiDefault = 2.0f;                // Simulated: V per rpm.s
 constexpr float kSpeedFilter = 0.5f;              // Design: first-order filter on the measured speed (one loop)
-constexpr float kStopRpm = 1.0f;                  // Design: under this, with a zero target, the wheel is braked
+constexpr float kStopRpm = 1.0f;                  // Design: under this, with a zero target, the wheel holds its count
+// CP-V11c (F3, owner grill 2026-12-06): at a zero target the wheel holds the count it stopped at, so a parked robot
+// does not creep down a slope (a shorted motor only slows it). Only after `reset`: before it the brain sends brake.
+constexpr float kHoldVPerCount = 0.05f;           // Design: volts per count of drift (20 counts = 1 V; 4480 a turn)
+constexpr int32_t kHoldDeadband = 2;              // Design: counts of drift ignored (no hunting on one count)
 constexpr float kServoUsPerDeg = 1000.0f / 90.0f; // Assumption: MG996R about 1000 us per 90 deg (trim per servo)
 constexpr float kSteerLockDeg = 60.0f;            // Owner (D-028)
 constexpr float kPackLowV = 9.6f;                 // Design: 3.2 V per cell on the 3S pack
@@ -64,18 +68,30 @@ struct Outputs {
 };
 
 // One wheel: feed-forward from the motor's back-EMF constant plus a PI on the speed error, then the current clamp.
+// At a zero target, once under kStopRpm, it holds the encoder count it stopped at (P on counts, damped by kp on the
+// speed), through the same current clamp.
 class WheelLoop {
  public:
   void reset() {
     i_ = 0.0f;
+    hold_ = false;
   }
-  // target and measured in wheel rpm; returns the volts to apply (after the current clamp); *held if clamped.
-  float step(float target, float measured, float pack_v, float kp, float ki, float limit_a, const link::MotorModel& m,
-             float dt, bool* held) {
-    if (target == 0.0f && fabsf(measured) < kStopRpm) {
+  bool holding() const { return hold_; }
+  // target and measured in wheel rpm; count = the encoder count; returns the volts to apply (after the current
+  // clamp); *held if clamped.
+  float step(float target, float measured, int32_t count, float pack_v, float kp, float ki, float limit_a,
+             const link::MotorModel& m, float dt, bool* held) {
+    if (target != 0.0f) hold_ = false;
+    if (target == 0.0f && (hold_ || fabsf(measured) < kStopRpm)) {
+      if (!hold_) {
+        hold_ = true;
+        hold_count_ = count;
+      }
       i_ = 0.0f;
-      *held = false;
-      return 0.0f;
+      const int32_t e = hold_count_ - count;
+      float v = (e > kHoldDeadband || e < -kHoldDeadband) ? kHoldVPerCount * (float)e - kp * measured : 0.0f;
+      v = link::limit_volts(m, v, measured, limit_a, held);
+      return v > pack_v ? pack_v : (v < -pack_v ? -pack_v : v);
     }
     const float err = target - measured;
     const float ff = m.ke_v_per_rpm() * target;
@@ -89,6 +105,8 @@ class WheelLoop {
 
  private:
   float i_ = 0.0f;
+  bool hold_ = false;
+  int32_t hold_count_ = 0;
 };
 
 // One knee (D-041): its own MDD3A channel (on / off) and the pot inside its L16 actuator. The position is the pot
@@ -223,9 +241,12 @@ class Board {
         loops_[w].reset();
         stall_s_[w] = reverse_s_[w] = 0.0f;
       } else {
-        v = loops_[w].step(cmd_.wheel_rpm_x10[w] / 10.0f, rpm_[w], in.pack_v, kp, ki, lim, model_, dt, &held);
-        // drive applied but the wheel not turning (jammed, motor or encoder fault): stop it after wheel_stall_ms
-        stall_s_[w] = fabsf(v) >= kWheelStallV && fabsf(rpm_[w]) < kWheelStallRpm ? stall_s_[w] + dt : 0.0f;
+        v = loops_[w].step(cmd_.wheel_rpm_x10[w] / 10.0f, rpm_[w], in.counts[w], in.pack_v, kp, ki, lim, model_, dt,
+                           &held);
+        // drive applied but the wheel not turning (jammed, motor or encoder fault): stop it after wheel_stall_ms.
+        // Not while holding at a zero target (CP-V11c): holding still against a slope is the point.
+        stall_s_[w] = !loops_[w].holding() && fabsf(v) >= kWheelStallV && fabsf(rpm_[w]) < kWheelStallRpm
+                          ? stall_s_[w] + dt : 0.0f;
         // CP-V8a (H8): the wheel turns against its command (pushed back down a slope, motor or encoder reversed)
         const float tgt = cmd_.wheel_rpm_x10[w] / 10.0f;
         const bool against = (tgt > 0.0f && rpm_[w] <= -kWheelReverseRpm) || (tgt < 0.0f && rpm_[w] >= kWheelReverseRpm);

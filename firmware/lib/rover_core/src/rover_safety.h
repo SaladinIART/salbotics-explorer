@@ -52,8 +52,10 @@ class ResetLatch {
 
 // ---------------------------------------------------------------- drive board faults (CP-V3, E3-E6)
 // These faults stop the whole robot (the board already stopped the wheel or the knees); kCurrentLimit, kAngleSensor
-// and kPackLow stay messages.
-constexpr uint8_t kStopFaults = link::kWheelStall | link::kKneeFault | link::kOutputFault | link::kWheelReversed;
+// and kPackLow stay messages. CP-V11c (V11a finding 1, owner grill 2026-12-06): kLinkLost too, so when the brain's
+// frames come back the old command is gone and the robot moves only on a fresh one.
+constexpr uint8_t kStopFaults =
+    link::kWheelStall | link::kKneeFault | link::kOutputFault | link::kWheelReversed | link::kLinkLost;
 inline uint8_t new_stop_faults(uint8_t now, uint8_t before) { return now & ~before & kStopFaults; }
 
 inline const char* stop_fault_why(uint8_t on) {
@@ -61,7 +63,22 @@ inline const char* stop_fault_why(uint8_t on) {
   if (on & link::kKneeFault) return "knee fault: check the knees, then knee hold";
   if (on & link::kWheelReversed) return "a wheel turned against its command (motor or encoder leads, or pushed back)";
   if (on & link::kWheelStall) return "a wheel stalled: check it";
+  if (on & link::kLinkLost) return "the drive board lost our frames: wheels braked; send a new command";
   return "";
+}
+
+// CP-V11c (owner grill 2026-12-06): while the tilt hold is on, a person's 20 % moves go only the way that lowers the
+// tilt when it is mostly pitch: nose up = reverse only, nose down = forward only (a held forward up a wall face no
+// longer climbs on past 30 deg). Mostly roll: either way. volts = the wheels' volts, clamped in place.
+constexpr float kCreepPitchSin = 0.17f;       // Design: sin 10 deg of pitch decides the direction
+inline void tilt_creep(float volts[], int n, float max_v, float nose_up) {
+  const float lim = kTiltCreep * max_v;
+  for (int w = 0; w < n; ++w) {
+    float v = volts[w] > lim ? lim : (volts[w] < -lim ? -lim : volts[w]);
+    if (nose_up > kCreepPitchSin && v > 0.0f) v = 0.0f;
+    if (nose_up < -kCreepPitchSin && v < 0.0f) v = 0.0f;
+    volts[w] = v;
+  }
 }
 
 // ---------------------------------------------------------------- start-up gate (D-045 2)
@@ -112,6 +129,7 @@ struct Permissives {
   bool tilt_held = false;      // TiltHold
   bool service = false;        // in Service mode (the robot on its stand)
   bool sixwheel = true;        // the six-wheel chassis: `job` has no task there (D-045 7)
+  bool board_silent = false;   // CP-V11c (V11a finding 2): the six-wheel's drive board is not answering
 };
 
 // Does this command ask something to move? Wheels, the lift, a knee target (not "hold" or show), a job start.
@@ -127,6 +145,7 @@ inline const char* motion_refused(const Command& c, const Permissives& p) {
   if (p.sixwheel && c.cmd == Cmd::kJob && c.a == 0.0f) return "no Explorer 6 job yet";
   if (!moves(c)) return nullptr;
   if (p.reset_needed) return "reset needed: motor power was off. Type reset (or Reset on the phone)";
+  if (p.board_silent) return "the drive board is not answering (J18 cable, its power)";
   if (p.tilt_held && c.cmd != Cmd::kRemote && c.cmd != Cmd::kVelocity)
     return "tilted over 30 deg: only rc / vel or the phone pad, at up to 20 %, until under 27 deg";
   // Service bench commands (test, motor, cal) and knee moves on the stand still run: they are how it is fixed

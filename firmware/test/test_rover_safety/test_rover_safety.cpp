@@ -44,8 +44,37 @@ void test_stall_knee_output_and_reversed_faults_stop_the_others_only_report() {
   TEST_ASSERT_EQUAL_UINT8(link::kWheelReversed, new_stop_faults(link::kWheelReversed, 0));
   TEST_ASSERT_EQUAL_UINT8(0, new_stop_faults(link::kCurrentLimit | link::kAngleSensor | link::kPackLow, 0));
   TEST_ASSERT_EQUAL_UINT8(0, new_stop_faults(link::kWheelStall, link::kWheelStall));   // rising edge only
+  TEST_ASSERT_EQUAL_UINT8(link::kLinkLost, new_stop_faults(link::kLinkLost, 0));        // CP-V11c: a stop too
+  TEST_ASSERT_EQUAL_STRING("the drive board lost our frames: wheels braked; send a new command",
+                           stop_fault_why(link::kLinkLost));
   TEST_ASSERT_EQUAL_STRING("a wheel stalled: check it", stop_fault_why(link::kWheelStall));
   TEST_ASSERT_TRUE(*stop_fault_why(link::kOutputFault | link::kWheelStall) == 'd');    // the output fault first
+}
+
+void test_tilt_creep_goes_only_the_way_off_the_tilt() {
+  float v[4] = {6.0f, 6.0f, -6.0f, -6.0f};
+  tilt_creep(v, 4, 12.0f, 0.5f);                             // nose up 30 deg: reverse only, at up to 20 %
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, v[0]);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, -2.4f, v[2]);
+  float d[2] = {6.0f, -6.0f};
+  tilt_creep(d, 2, 12.0f, -0.5f);                            // nose down: forward only
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 2.4f, d[0]);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, d[1]);
+  float r[2] = {6.0f, -6.0f};
+  tilt_creep(r, 2, 12.0f, 0.05f);                            // mostly roll: either way
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 2.4f, r[0]);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, -2.4f, r[1]);
+}
+
+void test_a_silent_drive_board_refuses_motion_but_not_stop_or_show() {
+  Permissives pm;
+  pm.board_silent = true;
+  TEST_ASSERT_NOT_NULL(motion_refused(parse_command("vel 0.3 0"), pm));
+  TEST_ASSERT_NOT_NULL(motion_refused(parse_command("knee 600"), pm));
+  TEST_ASSERT_NULL(motion_refused(parse_command("stop"), pm));
+  TEST_ASSERT_NULL(motion_refused(parse_command("status"), pm));
+  pm.board_silent = false;
+  TEST_ASSERT_NULL(motion_refused(parse_command("vel 0.3 0"), pm));
 }
 
 void test_start_up_waits_for_the_board_then_the_imu_not_the_lasers() {
@@ -155,5 +184,7 @@ int main(int, char**) {
   RUN_TEST(test_a_failed_self_test_refuses_motion_except_bench_work_in_service);
   RUN_TEST(test_six_wheel_settings_change_only_in_service_and_show_anywhere);
   RUN_TEST(test_job_refused_on_the_six_wheel);
+  RUN_TEST(test_a_silent_drive_board_refuses_motion_but_not_stop_or_show);
+  RUN_TEST(test_tilt_creep_goes_only_the_way_off_the_tilt);
   return UNITY_END();
 }

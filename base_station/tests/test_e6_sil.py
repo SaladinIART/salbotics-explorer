@@ -116,3 +116,24 @@ def test_link_from_the_board_lost_the_brain_stops_everything():
     t, _ = until_rest(r, max_s=1.5, refresh=True)
     assert t is not None and t < 1.0
     assert "STOP: drive board not answering" in r.log
+
+
+def test_cp_v11c_after_a_link_loss_the_old_command_is_dropped_and_a_fresh_one_moves_it():
+    r = moving()
+    r.link(drop_to_board=True)
+    r.run(0.5, every=0.2, each=keep)                         # the operator still refreshing during the loss
+    r.link()
+    r.run(1.0)                                               # frames back, nobody sends anything new
+    assert r.speed() < 0.005
+    assert "STOP: the drive board lost our frames" in r.log
+    r.run(2.0, every=0.2, each=keep)                         # a fresh command
+    assert r.speed() == pytest.approx(V, rel=0.10)
+
+
+def test_cp_v11c_motion_is_refused_while_the_drive_board_is_silent():
+    r = S.SilRobot()
+    r.console("reset", 0.3)
+    r.link(drop_from_board=True)
+    r.run(0.5)
+    assert "Refused: the drive board is not answering" in r.console(f"vel {V} 0", 0.3)
+    assert abs(r.duty).max() == 0.0 and "STOP: drive board not answering" not in r.log.split("Refused")[-1]

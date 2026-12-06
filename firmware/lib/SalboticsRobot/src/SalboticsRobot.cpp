@@ -442,7 +442,8 @@ void r2_poll(uint32_t now) {
   const uint8_t f = ok ? g_r2.last().faults : 0;
   if (f != g_r2_faults_shown) {
     const uint8_t on = f & ~g_r2_faults_shown;
-    const uint8_t stop = safety::new_stop_faults(f, g_r2_faults_shown);
+    uint8_t stop = safety::new_stop_faults(f, g_r2_faults_shown);
+    if (g_reset.needed()) stop &= (uint8_t)~link::kLinkLost;   // before reset nothing moves (and start-up's own)
     g_r2_faults_shown = f;
     if (on & link::kCurrentLimit) Serial.println("Six-wheel: a wheel is held to its 3 A limit (blocked or stalled).");
     if (on & link::kAngleSensor) Serial.println("Six-wheel: an angle sensor does not answer (J19-J21).");
@@ -667,6 +668,8 @@ void ina_poll(uint32_t now) {
 bool obst_on() {                        // CP-V8b: the setup decides on the six-wheel (Kerb: off, a warning instead)
   return g_obstacle_on && any_tof() && (!is_rover2() || g_setup.row_now().obstacle_stop);
 }
+// CP-V11c (F1): how far the lasers sit behind the robot's front; the obstacle gap is the clearance at the front.
+float tof_setback_mm() { return is_rover2() ? setups::kLaserSetbackMm : 0.0f; }
 bool motors_ok() { return g_power.motors_allowed() && (!is_crawler() || (g_module_ok && !g_slide.tripped())); }
 
 // CP-F5: anything turning or about to turn the wheels (the lift waits for this to be false). A wheel under
@@ -991,7 +994,7 @@ void print_pose() {
 
 bool blocked_ahead(const char* what) {
   if (!obst_on()) return false;
-  const int k = obstacle_ahead(g_obst_mm, 0.0f, true, g_lift.present());
+  const int k = obstacle_ahead(g_obst_mm, 0.0f, true, g_lift.present(), tof_setback_mm());
   if (k < 0) return false;
   Serial.printf("%s refused: obstacle %u mm ahead (%s sensor).\n", what, g_obst_mm[k], tof_name(k));
   return true;
@@ -1169,7 +1172,7 @@ void stuck_report(StuckSign why) {
 void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
   // In an Auto job the job pauses for obstacles itself (it sees the same lasers every scan)
   if (obst_on() && g_plan.moving_forward() && g_modes.mode() != OpMode::kAuto) {
-    const int k = obstacle_ahead(g_obst_mm, g_odo.speed_mps(), true, g_lift.present());
+    const int k = obstacle_ahead(g_obst_mm, g_odo.speed_mps(), true, g_lift.present(), tof_setback_mm());
     if (k >= 0) {
       char why[64];
       snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_obst_mm[k], tof_name(k));
@@ -1375,7 +1378,8 @@ JobInputs job_inputs(uint32_t now) {
   in.lift_fault = g_lift.state() == Lift::State::kFault;
   in.lasers = any_tof();
   in.load = any_tof() && g_load.load();
-  in.obstacle = g_obstacle_on && any_tof() && obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, true) >= 0;
+  in.obstacle = g_obstacle_on && any_tof() &&
+                obstacle_ahead(g_tof_mm, g_odo.speed_mps(), true, true, tof_setback_mm()) >= 0;
   in.motors_ok = motors_ok();
   return in;
 }
@@ -1707,6 +1711,7 @@ void handle_line(const char* line) {
     pm.test_failed = g_test_failed;
     pm.tilt_held = g_tilt_hold.held();
     pm.service = g_modes.mode() == OpMode::kService;
+    pm.board_silent = !g_r2.link_ok(millis());
     if (const char* why = safety::motion_refused(sc, pm)) {
       Serial.printf("Refused: %s.\n", why);
       note("Refused: %s.", why);
@@ -2343,7 +2348,7 @@ void scan(uint32_t now, float dt_s) {
       move_scan(now, dt_s, move_v);
     } else if (g_vel && g_guard.allowed(now)) {
       if (obst_on() && g_vel_v > 0.0f) {
-        const int k = obstacle_ahead(g_obst_mm, g_odo.speed_mps(), true, g_lift.present());
+        const int k = obstacle_ahead(g_obst_mm, g_odo.speed_mps(), true, g_lift.present(), tof_setback_mm());
         if (k >= 0) {
           char why[64];
           snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_obst_mm[k], tof_name(k));
@@ -2363,7 +2368,7 @@ void scan(uint32_t now, float dt_s) {
     // Open-loop drive / rc forward: the obstacle stop applies too (FYP Pro)
     if (!closed && obst_on() && g_guard.allowed(now) && g_line_mode == LineMode::kOff &&
         g_target_v[kFL] + g_target_v[kFR] > 0.5f) {
-      const int k = obstacle_ahead(g_obst_mm, g_odo.speed_mps(), true, g_lift.present());
+      const int k = obstacle_ahead(g_obst_mm, g_odo.speed_mps(), true, g_lift.present(), tof_setback_mm());
       if (k >= 0) {
         char why[64];
         snprintf(why, sizeof why, "obstacle %u mm ahead (%s sensor)", g_obst_mm[k], tof_name(k));
@@ -2460,7 +2465,10 @@ void scan(uint32_t now, float dt_s) {
     StuckInputs si;
     si.volts = volts;
     si.rpm = g_rpm;
-    for (int k = 0; k < kTofSensors; ++k) {       // the front lasers; the forklift's middle one looks at the load
+    // CP-V11c (F2): not in Kerb, where the lasers read the kerb top at a near-steady distance on a good approach;
+    // the "stalled" sign and the board's wheel stall still stop a jam
+    const bool laser_sign = !(is_rover2() && g_setup.active() == setups::Setup::kKerb);
+    for (int k = 0; laser_sign && k < kTofSensors; ++k) {   // the front lasers; the forklift's middle one: the load
       if (!g_tof_ok[k] || (k == 2 && g_lift.present()) || g_obst_mm[k] >= kTofFarMm) continue;
       const float m = g_obst_mm[k] / 1000.0f;
       si.front_m = si.front_ok ? fminf(si.front_m, m) : m;
@@ -2539,10 +2547,8 @@ void scan(uint32_t now, float dt_s) {
       note("Forward refused: too steep for the kerb; back off");
     }
   }
-  if (is_rover2() && g_tilt_hold.held()) {   // CP-V8a (D-045 3): a person's moves at up to 20 % while held
-    const float lim = safety::kTiltCreep * kMotorMaxVolts;
-    for (int w = 0; w < kWheels; ++w) volts[w] = volts[w] > lim ? lim : (volts[w] < -lim ? -lim : volts[w]);
-  }
+  if (is_rover2() && g_tilt_hold.held())     // CP-V8a (D-045 3): a person's moves at up to 20 % while held,
+    safety::tilt_creep(volts, kWheels, kMotorMaxVolts, g_tilt.nose_up());   // CP-V11c: only the way off the tilt
   if (is_rover2()) {                   // CP-R9: one Drive frame to the drive board
     float out_v[kWheels];
     for (int w = 0; w < kWheels; ++w) out_v[w] = g_ramp[w].step(volts[w], dt_s);

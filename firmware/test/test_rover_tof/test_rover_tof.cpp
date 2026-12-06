@@ -94,6 +94,8 @@ void test_obstacle_stop_gap_grows_with_speed() {
   uint16_t wall[kTofSensors] = {1200, 1200, 200};
   TEST_ASSERT_EQUAL_INT(2, obstacle_ahead(wall, 0.3f, true));     // 200 mm < 240 mm at 0.3 m/s
   TEST_ASSERT_EQUAL_INT(-1, obstacle_ahead(wall, 0.0f, true));    // creeping: 200 mm > 120 mm, fine
+  // CP-V11c (F1): lasers 145 mm behind the front: the gap is the clearance at the front
+  TEST_ASSERT_EQUAL_INT(2, obstacle_ahead(wall, 0.0f, true, false, 145.0f));   // 200 < 265 mm: the tyre is 55 away
   TEST_ASSERT_EQUAL_INT(-1, obstacle_ahead(wall, 0.3f, false));   // reversing away: never stops
   uint16_t side[kTofSensors] = {150, 1200, 1200};
   TEST_ASSERT_EQUAL_INT(0, obstacle_ahead(side, 0.3f, true));     // 150 < 0.7 x 240

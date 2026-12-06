@@ -69,13 +69,15 @@ inline float stop_distance_mm(float speed_mps) {
 // they stop the robot at 70 % of the front gap. Returns the sensor index that tripped, or -1.
 // front_is_load_sensor (forklift, CP-S7 owner): the front laser rides on the fork carriage and only senses the
 // load, so only the two 45 deg side sensors stop the robot.
+// setback_mm (CP-V11c, F1): how far the lasers sit behind the robot's front (Explorer 6's tyres: 145 mm), added to
+// every sensor's gap so the gap is the clearance at the front, not at the lasers.
 inline int obstacle_ahead(const uint16_t mm[kTofSensors], float speed_mps, bool moving_forward,
-                          bool front_is_load_sensor = false) {
+                          bool front_is_load_sensor = false, float setback_mm = 0.0f) {
   if (!moving_forward) return -1;
   const float gap = stop_distance_mm(speed_mps);
-  if (!front_is_load_sensor && mm[2] < gap) return 2;
+  if (!front_is_load_sensor && mm[2] < gap + setback_mm) return 2;
   for (int i = 0; i < 2; ++i)
-    if (mm[i] < 0.7f * gap) return i;
+    if (mm[i] < 0.7f * gap + setback_mm) return i;
   return -1;
 }
 

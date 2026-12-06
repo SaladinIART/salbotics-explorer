@@ -366,7 +366,7 @@ def guard_obstacle():
                      "stops_while_held": sum(1 for _, l in lines if "STOP: obstacle" in l),
                      "tyre_gap_end_mm": round(1000 * rows[-1][1]), "laser_rule_mm": round(120 + 400 * v),
                      "laser_behind_tyre_mm": round(1000 * (TYRE_X - 0.17))}
-        res[name]["pass"] = bool(t_stop is not None and min(after) > 0.0)
+        res[name]["pass"] = bool(t_stop is not None and min(after) > 0.0 and rows[-1][1] >= 0.100)   # F1 fixed
     res["pass"] = all(v["pass"] for v in res.values())
     return res
 
@@ -377,13 +377,17 @@ def guard_jam(setup="kerb", h=0.40):
     r = ready(SilRobot([("wall", (1.2, 0.0, h / 2), (0.05, 1.0, h / 2))]), setup)
     if setup != "kerb":
         r.console("obst off", 0.05)
-    lines, rows = timeline(r, 14.0, 0.15 if setup == "kerb" else 0.30,
-                           sample=lambda s: face - (float(s.pos()[0]) + TYRE_X))
-    touch = next((t for t, g in rows if g <= 0.003), None)
-    t_stop, ln = first(lines, "Stuck", "did not turn", "turned against")
+    def samp(s):
+        R = s.d.xmat[s.r.body].reshape(3, 3)
+        return face - (float(s.pos()[0]) + TYRE_X), math.degrees(math.atan2(R[2, 0], R[0, 0]))
+    lines, rows = timeline(r, 14.0, 0.15 if setup == "kerb" else 0.30, sample=samp)
+    touch = next((t for t, (g, p) in rows if g <= 0.003), None)
+    t_stop, ln = first(lines, "Stuck", "did not turn", "turned against", "STOP")
+    peak = max(p for _, (g, p) in rows)
+    # CP-V11c: the wheels climb a wall face rather than stall; the tilt hold must end it (no creep on uphill)
     return {"setup": setup, "touch_s": touch, "first_stop_s_after_touch": None if t_stop is None or touch is None
-            else round(t_stop - touch, 2), "first_stop": ln,
-            "pass": bool(ln) and touch is not None and t_stop is not None and t_stop - touch < 3.0}
+            else round(t_stop - touch, 2), "first_stop": ln, "peak_pitch_deg": round(peak, 1),
+            "pass": bool(ln) and touch is not None and t_stop is not None and t_stop - touch < 5.0 and peak < 35.0}
 
 
 # ------------------------------------------------------------------ settling E6_MOTION section 6
@@ -534,6 +538,23 @@ def settle_floor(pms=(0, 250, 500, 750, 1000)):
     return out
 
 
+def guard_parked(degs=(10.0, 20.0)):
+    """CP-V11c (F3): parked on a slope after `reset`, the wheels hold their counts; a setup change goes through."""
+    out = {}
+    for deg in degs:
+        r = ready(SilRobot())
+        r.tilt_world(-deg)
+        r.run(0.5)
+        x0 = r.pos().copy()
+        r.run(5.0)
+        drift = 1000 * float(np.hypot(*(r.pos() - x0)[:2]))
+        ok = "Setup slope:" in r.console("setup slope", 0.05)
+        out[f"{deg:g}deg"] = {"drift_mm_5s": round(drift, 1), "amps_max": round(float(np.max(np.abs(r.amps))), 2),
+                              "setup_change_ok": ok, "pass": drift < 5.0 and ok}
+    out["pass"] = all(v["pass"] for v in out.values())
+    return out
+
+
 def kerb_currents():
     """Kerb setup, 0.15 m/s from rest: the front wheels' peak current at the start (flat, 10 deg up) and at the face."""
     out = {}
@@ -559,7 +580,8 @@ def run(quick=False):
     kp, ki = builtin_gains()
     res["builtin_gains"] = {"kp": kp, "ki": ki}
     res["guards"] = {"gates": guard_gates(), "caps": guard_caps(), "steering": guard_steering(), "tilt": guard_tilt(),
-                     "obstacle": guard_obstacle(), "jam_kerb": guard_jam("kerb"), "jam_flat": guard_jam("flat")}
+                     "obstacle": guard_obstacle(), "jam_kerb": guard_jam("kerb"), "jam_flat": guard_jam("flat"),
+                     "parked": guard_parked()}
     if quick:
         return res
     res["sweep"] = sweep()
@@ -649,11 +671,18 @@ def report(o):
         x = go_[k]
         L.append(f"| Obstacle stop, {k}, a wall | STOP at {x['first_stop_line'].split('obstacle ')[1].split(' ahead')[0]}"
                  f" on the laser, {x['tyre_gap_at_stop_mm']} mm left at the tyre; forward held: {x['stops_while_held']}"
-                 f" more stops, ends {x['tyre_gap_end_mm']} mm from the wall (finding F1) | {_yn(x['pass'])} |")
+                 f" more stops, ends {x['tyre_gap_end_mm']} mm from the wall (F1 fixed: the gap counts the 145 mm) | "
+                 f"{_yn(x['pass'])} |")
     for k in ("jam_kerb", "jam_flat"):
         x = g[k]
-        L.append(f"| A 400 mm wall, {x['setup']}, forward held | stopped {x['first_stop_s_after_touch']} s after the "
-                 f"touch: \"{x['first_stop'].split(':')[0]}: {x['first_stop'].split(':')[1].strip()}\" | {_yn(x['pass'])} |")
+        L.append(f"| A 400 mm wall, {x['setup']}, forward held | first stop {x['first_stop_s_after_touch']} s after the "
+                 f"touch: \"{x['first_stop'].split(':')[0]}: {x['first_stop'].split(':')[1].strip()}\"; the wheels climb the "
+                 f"face, pitch peaks at {x['peak_pitch_deg']} deg (tilt hold, reverse only) | {_yn(x['pass'])} |")
+    pk = g["parked"]
+    L.append("| Parked on 10 / 20 deg after reset (F3 fixed: position hold) | drifts "
+             + " / ".join(f"{v['drift_mm_5s']} mm" for k, v in pk.items() if k != "pass") + " in 5 s at up to "
+             + " / ".join(f"{v['amps_max']} A" for k, v in pk.items() if k != "pass")
+             + f"; a setup change goes through | {_yn(pk['pass'])} |")
     sl, kc, kb = st["slope"], st["kerb_currents"], st["kerb_climb"]
     s25 = next(x for x in sl if abs(x["v_mps"] - 0.25) < 1e-6)
     rough_t = [x for x in st["rough_speed"] if x["tyre_spring"]]
@@ -672,7 +701,7 @@ def report(o):
           f"| Slope speed | 0.25 m/s (Assumption) | 0.25 m/s (Simulated) | Down 20 deg a powered STOP from 0.25 m/s stops in "
           f"{s25['stop_mm']} mm, inside the obstacle stop's {s25['budget_mm']} mm less the {round(1000 * (TYRE_X - 0.17))} mm "
           f"the tyre sits ahead of the lasers ({s25['budget_less_overhang_mm']} mm). Then it creeps "
-          f"{s25['creep_mm_2s_after']} mm in 2 s (finding F3). E-stop (report only, H10): "
+          f"{s25['creep_mm_2s_after']} mm in the next 2 s (F3 hold). E-stop (report only, H10): "
           + ", ".join(f"{x['estop_first_second_mm']} mm" for x in sl) + " in the first second from "
           + " / ".join(f"{x['v_mps']:.2f}" for x in sl) + " m/s, about 1 m/s by then |",
           f"| Kerb stall time | 1500 ms (Assumption) | 1500 ms (Simulated) | A good 150 mm climb (grip 0.8, {kb['climbed_s']:.1f} s): "
@@ -693,20 +722,22 @@ def report(o):
           f"disarmed the 13.7 deg gate on every start; the face pushes it to {kc['face_peak_a']} A, over 2.5 A "
           f"{kc['over_2_5a_s_after_touch']} s after the touch. The laser's cone passes over a 150 mm kerb: nearest "
           f"{kb['laser_min_mm']} mm. Kerb warning moved 300 -> 450 mm so it fires ({'it did' if kb['kerb_close_warned'] else 'it did NOT'}) |",
-          "", "## 4. Findings (CP-V11c and the owner)", "",
-          "- **F1 The tyres stick out 145 mm ahead of the lasers.** The obstacle stop's 120 mm + 0.4 s x speed is measured "
-          "from the lasers, so at rest the rule lets the tyre reach the wall: with forward held, each refresh is accepted "
-          "and the robot inches in until the tyre touches. Fix: add the 145 mm in the six-wheel's gap (logic, CP-V11c).",
-          "- **F2 The brain's stuck test stops a good kerb approach.** The middle laser reads the kerb top at an almost "
-          f"steady 0.35-0.45 m as the robot closes in, so 'no progress' fires {kb['stops'][0][0] if kb['stops'] else '-'} s "
-          "after the start and again on the climb. Fix: skip the laser sign in Kerb (logic, CP-V11c).",
-          "- **F3 Parked on a slope it creeps.** With a zero target the board brakes under 1 rpm and drives the PI over it: "
-          "about 10-20 mm/s on 10-20 deg. Its wheels count as moving, so a setup change on a slope is refused with "
-          f"'stop first' ({gg['kerb_on_a_real_15deg_slope'] or '-'}). Fix: a position hold at zero speed (logic, CP-V11c).",
+          "", "## 4. Findings", "",
+          "- **F1 (fixed, CP-V11c) The tyres stick out 145 mm ahead of the lasers.** The gap was measured from the "
+          "lasers, so with forward held the robot inched in until the tyre touched. The six-wheel now adds 145 mm "
+          "(`kLaserSetbackMm`) to every sensor's gap: the 120 mm is the clearance at the tyre.",
+          "- **F2 (fixed, CP-V11c) The brain's stuck test stopped a good kerb approach** (the middle laser reads the kerb "
+          "top at a near-steady 0.35-0.45 m). The laser sign is off in Kerb: "
+          + (f"the climb now has no stop ({kb['climbed_s']:.1f} s). " if not kb['stops'] else
+             f"stops seen: {kb['stops'][0][1][:60]}. ")
+          + "Without it a held forward into a wall too high to climb lifts the front wheels up the face; the 30 deg tilt "
+          "hold ends it, and its 20 % creep now goes only the way off the tilt (owner grill 2026-12-06).",
+          "- **F3 (fixed, CP-V11c) Parked on a slope it crept** about 15 mm/s (a shorted motor only slows it). The board now "
+          "holds each wheel's count at a zero target, after `reset` only (D-042 unchanged).",
           "- **F4 `bstep`'s 170 rpm recheck can never pass:** the motor's no-load speed is 150 rpm at 12 V. The chart now "
           "rechecks at 75 rpm from rest (the 0.50 m/s top speed) and -60 from 60 (E6_COMMISSIONING).",
           "- **F5 `bstep`'s time column repeats:** it advances with the brain's 20 ms scan while rows print at 100 Hz, so "
-          "every time shows twice (text, CP-V11c).",
+          "every time shows twice (text, CP-V11d).",
           "- **F6 A small step from speed overshoots:** 60 to 75 rpm overshoots about 4 rpm at every gain tried; real driving "
           "is ramped (14.4 V/s), so it matters only on the bench.",
           "- **F7 The wheel currents are the board's model, not a measurement:** the kerb touch reads current rebuilt from "

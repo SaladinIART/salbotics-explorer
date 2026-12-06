@@ -73,10 +73,16 @@ def test_the_floor_is_never_an_obstacle_at_any_knee_position():
     assert E.floor_consts() == (const("kFloorDriveM"), const("kFloorUpM"))
 
 
-def test_obstacle_stop_fires_but_the_tyre_overhang_is_open_for_cp_v11c():
+def test_obstacle_stop_keeps_its_gap_at_the_tyre_with_forward_held():
     o = E.guard_obstacle()["flat"]
-    assert o["first_stop_line"].startswith("STOP: obstacle") and o["tyre_gap_at_stop_mm"] > 30
-    assert o["laser_behind_tyre_mm"] == 145                     # F1: the rule is measured from the lasers
+    assert o["first_stop_line"].startswith("STOP: obstacle") and o["tyre_gap_at_stop_mm"] > 100
+    assert o["tyre_gap_end_mm"] >= 100                          # CP-V11c F1: the 145 mm setback counted
+
+
+def test_cp_v11c_parked_on_a_slope_it_holds_and_a_wall_climb_ends_in_the_tilt_hold():
+    assert E.guard_parked()["pass"]
+    j = E.guard_jam("kerb")
+    assert j["pass"] and j["peak_pitch_deg"] < 35.0
 
 
 def test_the_report_was_generated_from_the_results_and_matches_the_firmware():
