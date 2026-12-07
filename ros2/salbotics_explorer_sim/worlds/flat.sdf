@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!-- Explorer 6 test world (CP-V13): a flat floor and one box 1.6 m ahead (its near face) for the front laser. -->
+<sdf version="1.10">
+  <world name="flat">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <dart><collision_detector>bullet</collision_detector></dart>
+    </physics>
+    <!-- DART (the default engine). Bullet Featherstone keeps the bar's <mimic> but its tyre contact stops the corners
+         steering even at 10 N.m (CP-V13 test), so the bar is the e6_differential_bar spring plugin instead. -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+    <model name="ground">
+      <static>true</static>
+      <link name="ground">
+        <collision name="c">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="v">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+          <material><ambient>0.75 0.75 0.7 1</ambient><diffuse>0.75 0.75 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="box">
+      <static>true</static>
+      <pose>1.8 0 0.2 0 0 0</pose>
+      <link name="box">
+        <collision name="c"><geometry><box><size>0.4 0.8 0.4</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.4 0.8 0.4</size></box></geometry>
+          <material><ambient>0.7 0.3 0.2 1</ambient><diffuse>0.7 0.3 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

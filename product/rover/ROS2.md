@@ -78,6 +78,7 @@ as it was.
 | Download | 1.04 GB of packages (4.2 GB unpacked), plus the 0.4 GB Ubuntu image |
 | ROS set up | `/opt/ros/jazzy/setup.bash` is sourced for every shell (`/etc/bash.bashrc`) |
 | Drawing | `GALLIUM_DRIVER=d3d12` in `/etc/environment`: OpenGL goes through the laptop's Intel Iris Xe (D3D12). Without it Mesa falls back to `llvmpipe`, drawing on the CPU |
+| ROS messages | `FASTDDS_BUILTIN_TRANSPORTS=SHM` in `/etc/environment` (CP-V13, see below) |
 
 First start: `wsl -d Ubuntu-24.04-D` asks you to make a Linux user name and password (yours to choose). Everything
 was installed as root before that, so nothing else is needed.
@@ -99,6 +100,78 @@ wsl -d Ubuntu-24.04-D
 gz sim shapes.sdf          # Gazebo test world
 rviz2                      # RViz
 ```
+
+ROS messages on this PC go through shared memory: `FASTDDS_BUILTIN_TRANSPORTS=SHM` in `/etc/environment` (CP-V13).
+WSL's mirrored networking with its firewall on blocks the middleware's UDP, so with the default two ROS programs on
+the same PC never see each other. The catch: ROS on this distro cannot talk to another computer. After a crash, stale
+files in `/dev/shm` (`fastrtps_*`) can block it too: delete them with nothing running.
+
+## 2d. Explorer 6 in Gazebo, driven from ROS 2 (CP-V13)
+
+The simulated robot answers the same topics as the real robot's bridge, so anything written against the bridge
+(teleop, RViz, a navigation node) can be tried on the simulation first.
+
+Build once, in WSL (the package links to the repo, so later edits only need the build again):
+
+```bash
+mkdir -p ~/e6_ws/src && cd ~/e6_ws
+ln -s /mnt[removed path] src/salbotics_explorer_sim
+colcon build --symlink-install && source install/setup.bash
+```
+
+Run, then drive from a second terminal:
+
+```bash
+ros2 launch salbotics_explorer_sim sim.launch.py        # gui:=false for no window
+ros2 run teleop_twist_keyboard teleop_twist_keyboard     # second terminal (source the workspace first)
+ros2 topic pub --once /knees std_msgs/msg/Float64 "{data: 1000.0}"   # body up; 500 = drive height
+```
+
+| Topic | Type | From |
+|---|---|---|
+| `/cmd_vel` (in) | geometry_msgs/Twist | teleop; held 0.5 s, then stop (as the bridge) |
+| `/odom` + TF odom -> base_link | nav_msgs/Odometry | the simulated wheel speeds and corner angles, through the firmware's `r2::measured_twist` |
+| `/odom/ground_truth` | nav_msgs/Odometry | Gazebo's true position, to see the odometry error |
+| `/imu/data` | sensor_msgs/Imu | Gazebo IMU, frame `imu_link` |
+| `/range/front`, `/range/front_left`, `/range/front_right` | sensor_msgs/Range | each laser's 25 deg cone (7 x 7 rays), the nearest return, +inf past 1.2 m |
+| `/knees` (in) | std_msgs/Float64 | 0-1000 (the firmware's pot scale, up = body high); moves at the L16's 6.25 s stroke |
+| `/joint_states` | sensor_msgs/JointState | every joint (RViz through robot_state_publisher) |
+
+How it works:
+- The node (`src/e6_sim_node.cpp`) turns `/cmd_vel` into six wheel speeds and four corner angles with the firmware's
+  own `rover2.h`. It uses the same tightest-arc clamp, spin on the spot and corner tracker as the brain, and the
+  brain's soft start (0 to full in 0.5 s).
+- Gazebo runs DART physics. Wheels, corners and knees are speed-controlled, with their torque capped at the motor,
+  servo and L16 values.
+- The differential bar is a stiff torsion spring (`src/differential_bar.cpp`, 2000 N.m/rad, Design).
+- Not simulated yet: the setups, speed caps and guards (CP-V14), the battery (no `/battery_state`).
+
+Results (Simulated, `ros2 run salbotics_explorer_sim drive_check.py`, 2026-12-07, two runs):
+
+| Check | Result | Limit (Design) |
+|---|---|---|
+| Forward until `/odom` reads 1 m | true distance within 25-29 mm; 0-1 mm sideways | 30 mm, as hardware test 2 |
+| Front laser vs the box's true gap | 0.405 / 0.405 m and 0.409 / 0.409 m | 30 mm |
+| Spin, 0.5 rad/s asked | 0.48-0.49 rad/s, centre drift under 3 cm | 0.45-0.55 |
+| Arc at 0.30 m/s, 0.5 rad/s asked | 0.45 rad/s | 0.45-0.55 |
+| Knees to the up end from drive height | 3.2 s (the stroke says 3.1 s for half) | 7.25 s |
+| Differential bar, rocker_L + rocker_R | 0.04 deg at worst | 0.5 deg |
+
+`/odom` reads about 2.5 % long. The wheels' contact sits slightly into the floor in DART, so they roll on a smaller
+radius. A real tyre squashes the same way: calibrate the wheel size on the real robot (hardware test 2).
+
+What went wrong on the way (CP-V13), so it is not repeated:
+
+| Tried | Result |
+|---|---|
+| Gazebo's Bullet Featherstone engine | keeps the URDF `<mimic>` bar, but the corners would not steer even at 10 N.m |
+| DART with the `<mimic>` | the bar is ignored |
+| The bar as real links | no engine accepts a closed loop |
+| Torque-controlled wheels (MuJoCo's gains) | chattered on DART's light wheels: `/odom` read 20 % short |
+| Bar damping 20 N.m.s/rad | unstable: it jammed the knees. Now 2 |
+
+To stop a run cleanly, kill the `gz sim` server too (`pkill -9 -f "gz sim"`). A plain `pkill` leaves it running, and
+the next run then mixes two simulations.
 
 Forklift pack (CP-F3): the bridge's `protocol.py` also reads the fork height, lift state, limit loop, load and
 bogie angle from the telemetry (`Telemetry.fork_mm`, `lift_state`, `lift_loop_closed`, `load`, `bogie_deg`; `None`

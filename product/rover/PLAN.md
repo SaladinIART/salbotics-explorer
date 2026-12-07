@@ -3613,8 +3613,22 @@ to avoid. One CP per run.
   - Keyboard teleop drives it; a launch file starts everything.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-07, two runs; about 400k tokens over two runs, approximate).
+- Owner grill 2026-12-07: C++ node with the firmware's rover2.h (kinematics, SteerTracker, measured_twist); /odom
+  from the wheels + `/odom/ground_truth`; lasers as 25 deg cones (7 x 7 rays, nearest); knees held at pot 500 + a
+  `/knees` topic (0-1000); topics as the robot bridge, no /battery_state; the bar: DART + a spring-bar plugin (after
+  Bullet Featherstone could not steer and no engine takes a closed loop).
+- Result: `sim/e6_model.py` writes `sim/explorer6/explorer6_gz.urdf`; package `ros2/salbotics_explorer_sim`
+  (e6_sim_node.cpp, differential_bar.cpp, worlds/flat.sdf, config/bridge.yaml, launch/sim.launch.py,
+  scripts/drive_check.py); tests `base_station/tests/test_e6_gazebo.py`; ROS2.md sections 2c-2d. drive_check.py
+  (Simulated, two runs): forward 1 m odom error 25-29 mm, laser within 1 mm of the true gap, spin 0.48-0.49 and arc
+  0.45 rad/s for 0.5, knees up in 3.2 s, bar sum 0.04 deg. Fixes found on the way: velocity-mode controllers
+  (torque mode chattered on DART's light wheels), bar damping 2 (20 jammed the knees), the brain's soft start in the
+  node (wheels slipped 2 cm per start), the box 1.6 m out (the tyres touched it at 1.5), ROS over shared memory
+  (`FASTDDS_BUILTIN_TRANSPORTS=SHM`: WSL mirrored networking + firewall blocks DDS's UDP), `pkill -9` for gz.
+  Owner: teleop by hand with the Gazebo window (not tried here; drive_check sends the same /cmd_vel); /odom reads
+  about 2.5 % long (wheel contact sink, Simulated).
+- Model used: opus-5-5
 
 ### CP-V14: Gazebo surface worlds
 - Goal: the four surface setups can be tried in Gazebo.

@@ -3,7 +3,10 @@
 Reads cad/rover/out/rover2_links.json (written by cad/rover/e6_links.py from the CAD at rest) and writes:
     sim/explorer6/explorer6.xml   MuJoCo model (the robot)
     sim/explorer6/scene.xml       MuJoCo scene: the robot on a floor
-    sim/explorer6/explorer6.urdf  URDF for Gazebo / ROS 2 (CP-V13)
+    sim/explorer6/explorer6.urdf  URDF for ROS 2 (RViz, robot_state_publisher)
+    sim/explorer6/explorer6_gz.urdf  the same robot for Gazebo (CP-V13): joints named *_joint (Gazebo needs names
+                                  unique across links and joints), wheel / corner / knee controllers, IMU, the three
+                                  laser cones, joint states and the true pose (topics under e6/)
 Run:  python sim/e6_model.py          (--check: also settle the robot in MuJoCo and print the wheel loads)
 
 Choices (owner grill, 2026-12-06): masses, centres of mass and inertias are the CAD's exact ones; the knees are hinges
@@ -175,10 +178,80 @@ def scene():
         "</mujoco>", ""])
 
 
+# ---------------------------------------------------------------- Gazebo (CP-V13)
+# Owner grill 2026-12-07: the C++ node (ros2/salbotics_explorer_sim) drives these with the firmware's rover2.h maths;
+# lasers as the 25 deg cone (7 x 7 rays, the node takes the nearest), as the MuJoCo SIL.
+# Velocity-mode controllers: DART drives each joint at the asked speed with its torque capped at the URDF effort
+# (WHEEL_NM, SERVO_NM, KNEE_NM), as a motor does. A torque-mode speed loop (MuJoCo's kv 2) chattered on DART's light
+# wheels (explicit: p dt / I must stay under 2, wheel I about 4e-4 kg.m2) and /odom read 20 % short (CP-V13 test).
+GZ_SERVO_KP = 10.0       # Design: corner speed asked per rad of angle error (rad/s per rad), capped at SERVO_RAD_S
+GZ_KNEE_KP = 5.0         # Design: knee speed per rad of error, capped at the L16 stroke speed (the node ramps too)
+LASER_RAYS = 7           # Assumption (as sim/sil): 7 x 7 rays across the cone, the nearest return
+LASER_FOV_DEG = 25.0     # Supplier-published: VL53L0X
+LASER_MIN_M = 0.03       # Supplier-published: VL53L0X
+BAR_K, BAR_C = 2000.0, 2.0              # Design: the differential bar as a stiff torsion spring (N.m/rad, N.m.s/rad);
+                                        # c 20 was unstable (DART adds these torques explicitly: c dt / I must stay under
+                                        # 2 for a rocker of about 0.005 kg.m2) and jammed the knees (CP-V13 test).
+                                        # Gazebo's DART ignores <mimic> and no engine takes a closed loop (owner grill
+                                        # 2026-12-07); the plugin is ros2/salbotics_explorer_sim/src/differential_bar.cpp
+GZ_LASER_NAME = {"tof_F": "laser_front", "tof_FL": "laser_front_left", "tof_FR": "laser_front_right"}
+
+
+def gz_name(name):
+    return f"{name}_joint"
+
+
+def gz_blocks(d):
+    L, s = d["links"], d["sensors"]
+    out = []
+    for n in L:
+        if n.startswith("wheel_"):
+            out += [f'  <gazebo reference="{n}"><mu1>{FRICTION[0]:g}</mu1><mu2>{FRICTION[0]:g}</mu2></gazebo>']
+    plug = []
+    for n in L:
+        if n.startswith("wheel_"):
+            plug.append(f'    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">'
+                        f'<joint_name>{gz_name(n)}</joint_name><topic>e6/{n}/cmd_vel</topic></plugin>')
+    for n in L:
+        if n.startswith("corner_") or n.startswith("front_"):
+            kp, cap = ((GZ_SERVO_KP, SERVO_RAD_S) if n.startswith("corner_") else
+                       (GZ_KNEE_KP, math.radians(sum(abs(v) for v in L[n]["joint"]["range_deg"])) / KNEE_STROKE_S))
+            topic = f"e6/{n}/cmd_pos" if n.startswith("corner_") else f"e6/knee_{n[-1]}/cmd_pos"
+            plug.append(f'    <plugin filename="gz-sim-joint-position-controller-system" '
+                        f'name="gz::sim::systems::JointPositionController"><joint_name>{gz_name(n)}</joint_name>'
+                        f'<topic>{topic}</topic><use_velocity_commands>true</use_velocity_commands><p_gain>{kp:g}</p_gain>'
+                        f'<i_gain>0</i_gain><d_gain>0</d_gain><cmd_max>{cap:.6g}</cmd_max><cmd_min>{-cap:.6g}</cmd_min>'
+                        f'</plugin>')
+    plug.append(f'    <plugin filename="e6_differential_bar" name="e6::DifferentialBar"><left_joint>rocker_L_joint'
+                f'</left_joint><right_joint>rocker_R_joint</right_joint><stiffness>{BAR_K:g}</stiffness>'
+                f'<damping>{BAR_C:g}</damping></plugin>')
+    plug.append('    <plugin filename="gz-sim-joint-state-publisher-system" '
+                'name="gz::sim::systems::JointStatePublisher"><topic>e6/joint_states</topic></plugin>')
+    plug.append('    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">'
+                '<odom_frame>world</odom_frame><robot_base_frame>base_link</robot_base_frame>'
+                '<odom_topic>e6/ground_truth</odom_topic><dimensions>3</dimensions>'
+                '<odom_publish_frequency>50</odom_publish_frequency></plugin>')
+    out += ["  <gazebo>", *plug, "  </gazebo>"]
+    out += ['  <gazebo reference="imu_link"><sensor name="imu" type="imu"><always_on>1</always_on>'
+            '<update_rate>100</update_rate><topic>e6/imu</topic></sensor></gazebo>']
+    half = math.radians(LASER_FOV_DEG) / 2
+    ang = (f"<samples>{LASER_RAYS}</samples><resolution>1</resolution><min_angle>{-half:.6g}</min_angle>"
+           f"<max_angle>{half:.6g}</max_angle>")
+    for n, t in s["tof"].items():
+        g = GZ_LASER_NAME[n]
+        out.append(f'  <gazebo reference="{g}"><sensor name="{g}" type="gpu_lidar"><always_on>1</always_on>'
+                   f'<update_rate>30</update_rate><topic>e6/{g}</topic><lidar><scan><horizontal>{ang}</horizontal>'
+                   f'<vertical>{ang}</vertical></scan><range><min>{LASER_MIN_M:g}</min>'
+                   f'<max>{t["range_mm"] / 1000.0:.6g}</max><resolution>0.001</resolution></range></lidar>'
+                   f'</sensor></gazebo>')
+    return out
+
+
 # ---------------------------------------------------------------- URDF
-def urdf(d):
+def urdf(d, gz=False):
     L, W = d["links"], d["wheel"]
     r, w = W["d_mm"] / 2000.0, W["w_mm"] / 1000.0
+    jn = gz_name if gz else (lambda n: n)
     out = ['<?xml version="1.0"?>',
            "<!-- Explorer 6 (CP-V9). Generated by sim/e6_model.py from cad/rover/out/rover2_links.json: do not edit. -->",
            '<robot name="explorer6">',
@@ -210,36 +283,38 @@ def urdf(d):
         j = link["joint"]
         xyz = rel(origin(link), origin(L[link["parent"]]))
         if j["type"] == "wheel":
-            out.append(f'  <joint name="{name}" type="continuous">')
+            out.append(f'  <joint name="{jn(name)}" type="continuous">')
             lim = f'    <limit effort="{WHEEL_NM}" velocity="{WHEEL_RAD_S:.6g}"/>'
         else:
             lo, hi = (math.radians(v) for v in j["range_deg"])
             eff, vel = ((SERVO_NM, SERVO_RAD_S) if name.startswith("corner_") else
                         (KNEE_NM, math.radians(sum(abs(v) for v in j["range_deg"])) / KNEE_STROKE_S)
                         if name.startswith("front_") else (100.0, 10.0))   # rocker, bogie: passive (their stops)
-            out.append(f'  <joint name="{name}" type="revolute">')
+            out.append(f'  <joint name="{jn(name)}" type="revolute">')
             lim = f'    <limit lower="{lo:.6g}" upper="{hi:.6g}" effort="{eff:.6g}" velocity="{vel:.6g}"/>'
         out += [f'    <parent link="{link["parent"]}"/>', f'    <child link="{name}"/>',
                 f'    <origin xyz="{fmt(xyz)}" rpy="0 0 0"/>', f'    <axis xyz="{fmt(j["axis"])}"/>', lim]
         if name.startswith("bogie_"):
             out.append(f'    <dynamics damping="{d["damper_nms_rad"]:.6g}"/>')
-        if j.get("mimic"):
-            out.append(f'    <mimic joint="{j["mimic"]["joint"]}" multiplier="{j["mimic"]["multiplier"]:g}" offset="0"/>')
+        if j.get("mimic") and not gz:                         # Gazebo: the bar plugin instead (gz_blocks)
+            out.append(f'    <mimic joint="{jn(j["mimic"]["joint"])}" multiplier="{j["mimic"]["multiplier"]:g}" offset="0"/>')
         out.append("  </joint>")
     s = d["sensors"]                                           # sensor frames (x along the beam, ROS convention)
     frames = [("imu_link", mm(s["imu_mm"]), (0.0, 0.0, 0.0))]
-    frames += [(f"{n}_link", mm(t["pos_mm"]), (0.0, -math.radians(t["pitch_up_deg"]), math.radians(t["yaw_deg"])))
+    frames += [((GZ_LASER_NAME[n] if gz else f"{n}_link"), mm(t["pos_mm"]), (0.0, -math.radians(t["pitch_up_deg"]), math.radians(t["yaw_deg"])))
                for n, t in s["tof"].items()]
     for n, p, rpy in frames:
         out += [f'  <link name="{n}"/>', f'  <joint name="{n}_joint" type="fixed">', '    <parent link="body"/>',
                 f'    <child link="{n}"/>', f'    <origin xyz="{fmt(p)}" rpy="{fmt(rpy)}"/>', "  </joint>"]
+    if gz:
+        out += gz_blocks(d)
     out += ["</robot>", ""]
     return "\n".join(out)
 
 
 def generate():
     d = load()
-    return {"explorer6.xml": mjcf(d), "scene.xml": scene(), "explorer6.urdf": urdf(d)}
+    return {"explorer6.xml": mjcf(d), "scene.xml": scene(), "explorer6.urdf": urdf(d), "explorer6_gz.urdf": urdf(d, gz=True)}
 
 
 def write():
