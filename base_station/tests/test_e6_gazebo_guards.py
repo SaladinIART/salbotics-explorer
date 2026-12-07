@@ -113,4 +113,4 @@ def test_the_last_guard_check_passed_every_case():
     assert c["rough"]["obstacle_stops"] == 0 and c["rough"]["top_speed_mps"] <= 0.38
     assert not c["slope_10"]["flat_warning"] and c["slope_14"]["flat_warning"]
     assert c["slope_20"]["spin_became_arc"] and c["slope_32"]["held"] and c["slope_32"]["released"]
-    assert c["kerb_climb"]["front_amps_peak"] > 2.5 and c["kerb_ramp"]["refused"]
+    assert c["kerb_climb"]["front_amps_peak"] > 2.5 and c["kerb_ramp"]["refused_after_standing"]
