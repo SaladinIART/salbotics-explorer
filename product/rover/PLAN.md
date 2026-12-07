@@ -3636,8 +3636,12 @@ to avoid. One CP per run.
   - Flat, gravel, slope and kerb worlds; a setup selector topic; the CP-V7 guards react in the simulation.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-08). Four worlds (sim/e6_worlds.py), /setup and /robot/note, the node calls the firmware's
+  setups and guards in the brain's order, a wheel current plugin; guard_check.py: 8 of 9 cases pass; flat_floor
+  fails (F5: knees away from drive height, the floor trips the obstacle stop in some runs). Findings F1-F2 fixed
+  (laser cone, IMU filter); F3 kerb climb fails in Gazebo, F4 ramp foot reads as a kerb touch, F5: open for the
+  owner (ROS2.md section 2e).
+- Model used: opus-5-5 (about 420k tokens, approximate)
 
 ### CP-V15: Close-out (D-040)
 - Goal: the repo agrees with the simulation work and the owner has something to show.

@@ -1,30 +1,30 @@
 {
  "forward_1m": {
-  "odom_m": 1.05,
-  "true_m": 1.024,
-  "odom_error_m": 0.025,
+  "odom_m": 1.051,
+  "true_m": 1.025,
+  "odom_error_m": 0.026,
   "sideways_m": 0.001,
-  "time_s": 3.48,
-  "laser_front_m": 0.405,
-  "laser_expected_m": 0.405,
+  "time_s": 3.5,
+  "laser_front_m": 0.403,
+  "laser_expected_m": 0.404,
   "pass": true
  },
  "spin": {
   "asked_rad_s": 0.5,
-  "true_rad_s": 0.493,
-  "centre_drift_m": 0.012,
+  "true_rad_s": 0.494,
+  "centre_drift_m": 0.011,
   "pass": true
  },
  "arc": {
   "asked_rad_s": 0.5,
-  "true_rad_s": 0.452,
+  "true_rad_s": 0.457,
   "pass": true
  },
  "knees_up": {
-  "up_in_s": 3.25,
+  "up_in_s": 3.14,
   "knee_deg": [
-   -20.8,
-   -21.1
+   -21.1,
+   -20.8
   ],
   "pass": true
  },

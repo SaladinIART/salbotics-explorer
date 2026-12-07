@@ -29,8 +29,10 @@ install(TARGETS e6_sim_node DESTINATION lib/${PROJECT_NAME})
 # The differential bar (a Gazebo system plugin); the launch file adds lib/ to GZ_SIM_SYSTEM_PLUGIN_PATH.
 add_library(e6_differential_bar SHARED src/differential_bar.cpp)
 target_link_libraries(e6_differential_bar gz-sim::gz-sim gz-plugin::register)
-install(TARGETS e6_differential_bar LIBRARY DESTINATION lib)
-install(PROGRAMS scripts/drive_check.py DESTINATION lib/${PROJECT_NAME})
+add_library(e6_wheel_current SHARED src/wheel_current.cpp)   # CP-V14: wheel amps from the joint torque
+target_link_libraries(e6_wheel_current gz-sim::gz-sim gz-plugin::register)
+install(TARGETS e6_differential_bar e6_wheel_current LIBRARY DESTINATION lib)
+install(PROGRAMS scripts/drive_check.py scripts/guard_check.py DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch worlds config DESTINATION share/${PROJECT_NAME})
 install(FILES "${REPO}/sim/explorer6/explorer6_gz.urdf" DESTINATION share/${PROJECT_NAME}/urdf)
 ament_package()

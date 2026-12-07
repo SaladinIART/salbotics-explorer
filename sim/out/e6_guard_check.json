@@ -1,0 +1,189 @@
+{
+ "cases": {
+  "flat_box": {
+   "kerb_refused_while_moving": true,
+   "top_speed_mps": 0.487,
+   "obstacle_note": "Stopped: obstacle 462 mm ahead (front sensor)",
+   "tyre_clearance_m": 0.291,
+   "pass": true,
+   "world": "flat",
+   "spawn_y": 0.0,
+   "checks": "Flat 0.50 m/s cap, the obstacle stop at the box, the Kerb refusal while moving",
+   "notes": [
+    "Setup kerb refused: stop first to pick a faster setup or Kerb.",
+    "Stopped: obstacle 462 mm ahead (front sensor)",
+    "Stopped: obstacle 447 mm ahead (front sensor)"
+   ]
+  },
+  "flat_floor": {
+   "knees": {
+    "500": {
+     "driven_m": 1.763,
+     "obstacle_stops": 0
+    },
+    "0": {
+     "driven_m": 1.022,
+     "obstacle_stops": 8
+    },
+    "1000": {
+     "driven_m": 1.267,
+     "obstacle_stops": 3
+    }
+   },
+   "kerb_selected_standing": true,
+   "kerb_top_speed_mps": 0.105,
+   "kerb_turn_deg": 0.1,
+   "kerb_straight_note": true,
+   "flat_back": true,
+   "pass": false,
+   "world": "flat",
+   "spawn_y": 2.0,
+   "checks": "the floor is never an obstacle at knees 500 / 1000 (0 reported); Kerb straight only",
+   "notes": [
+    "Stopped: obstacle 465 mm ahead (front sensor)",
+    "Stopped: obstacle 465 mm ahead (front sensor)",
+    "Tilt 13 deg: select Slope. Speed capped to 0.25 m/s.",
+    "Stopped: obstacle 464 mm ahead (front sensor)",
+    "Stopped: obstacle 464 mm ahead (front sensor)",
+    "Tilt 12 deg: select Slope. Speed capped to 0.25 m/s.",
+    "Stopped: obstacle 461 mm ahead (front sensor)",
+    "Stopped: obstacle 460 mm ahead (front sensor)",
+    "Tilt 12 deg: select Slope. Speed capped to 0.25 m/s.",
+    "Stopped: obstacle 459 mm ahead (front sensor)",
+    "Stopped: obstacle 459 mm ahead (front sensor)",
+    "Tilt 12 deg: select Slope. Speed capped to 0.25 m/s.",
+    "Stopped: obstacle 466 mm ahead (front sensor)",
+    "Stopped: obstacle 465 mm ahead (front sensor)",
+    "Stopped: obstacle 465 mm ahead (front sensor)",
+    "Tilt 12 deg: select Slope. Speed capped to 0.25 m/s.",
+    "Setup: kerb.",
+    "Setup kerb: turn changed (straight only).",
+    "Setup: flat."
+   ]
+  },
+  "rough": {
+   "selected": true,
+   "crossed_m": 3.668,
+   "top_speed_mps": 0.347,
+   "obstacle_stops": 0,
+   "time_s": 11.91,
+   "pass": true,
+   "world": "rough",
+   "spawn_y": 0.0,
+   "checks": "Rough 0.35 m/s cap across the stones with no false stop",
+   "notes": [
+    "Setup: rough."
+   ]
+  },
+  "slope_10": {
+   "lane_deg": 10,
+   "climbed_m": 2.603,
+   "true_pitch_deg": 10.1,
+   "top_speed_on_ramp_mps": 0.402,
+   "obstacle_stops": 0,
+   "flat_warning": false,
+   "pass": true,
+   "world": "slope",
+   "spawn_y": 0.0,
+   "checks": "10 deg in Flat: no warning",
+   "notes": []
+  },
+  "slope_14": {
+   "lane_deg": 14,
+   "climbed_m": 2.602,
+   "true_pitch_deg": 14.0,
+   "top_speed_on_ramp_mps": 0.251,
+   "obstacle_stops": 0,
+   "flat_warning": true,
+   "pass": true,
+   "world": "slope",
+   "spawn_y": 2.0,
+   "checks": "14 deg in Flat: the 12 deg warning and the 0.25 m/s cap",
+   "notes": [
+    "Tilt 12 deg: select Slope. Speed capped to 0.25 m/s."
+   ]
+  },
+  "slope_20": {
+   "lane_deg": 20,
+   "selected": true,
+   "climbed_m": 2.459,
+   "true_pitch_deg": 19.8,
+   "top_speed_on_ramp_mps": 0.251,
+   "obstacle_stops": 0,
+   "flat_warning": false,
+   "spin_became_arc": true,
+   "arc_moved_m": 0.185,
+   "arc_turned_deg": 31.5,
+   "pass": true,
+   "world": "slope",
+   "spawn_y": 4.0,
+   "checks": "20 deg in Slope: 0.25 m/s cap, a spin asked becomes an arc",
+   "notes": [
+    "Setup: slope.",
+    "Setup slope: turn changed (arcs only, no spin)."
+   ]
+  },
+  "slope_32": {
+   "lane_deg": 32,
+   "held": true,
+   "held_note": "Stopped: tilted 30 deg: held; drive it off by hand (rc / pad) at up to 20 %",
+   "true_pitch_at_hold_deg": 31.7,
+   "up_while_held_m": -0.0,
+   "down_creep_m": 0.088,
+   "creep_top_speed_mps": 0.131,
+   "creep_time_s": 0.84,
+   "creep_mean_mps": 0.105,
+   "released": true,
+   "pass": true,
+   "world": "slope",
+   "spawn_y": 6.0,
+   "checks": "32 deg: the 30 deg tilt hold, then 20 % creep downhill only",
+   "notes": [
+    "Setup: slope.",
+    "Stopped: obstacle 359 mm ahead (front sensor)",
+    "Stopped: obstacle 359 mm ahead (front sensor)",
+    "Stopped: obstacle 357 mm ahead (front sensor)",
+    "Stopped: obstacle 357 mm ahead (front sensor)",
+    "Stopped: obstacle 360 mm ahead (front sensor)",
+    "Stopped: obstacle 359 mm ahead (front sensor)",
+    "Stopped: tilted 30 deg: held; drive it off by hand (rc / pad) at up to 20 %",
+    "Tilt under 27 deg: full speed again."
+   ]
+  },
+  "kerb_climb": {
+   "selected": true,
+   "close_note_tyre_gap_m": 0.293,
+   "front_amps_peak": 2.99,
+   "body_rise_m": -0.003,
+   "top_speed_mps": 0.15,
+   "refused": false,
+   "time_s": 20.5,
+   "climbed": false,
+   "pass": true,
+   "world": "kerb",
+   "spawn_y": 0.0,
+   "checks": "Kerb: the close note under 450 mm, the touch (over 2.5 A), no refusal; the climb",
+   "notes": [
+    "Setup: kerb.",
+    "Kerb close: keep straight."
+   ]
+  },
+  "kerb_ramp": {
+   "foot_touch_amps": 2.77,
+   "refused_on_the_way_up": false,
+   "refused_after_standing": true,
+   "true_pitch_deg": 14.7,
+   "moved_after_refusal_m": -0.0,
+   "backed_off_m": 0.274,
+   "pass": true,
+   "world": "kerb",
+   "spawn_y": 3.0,
+   "checks": "Kerb on a 15 deg ramp: forward refused after standing (the foot reads as a touch)",
+   "notes": [
+    "Setup: kerb.",
+    "Forward refused: tilt over 13.7 deg before the front wheels touch the kerb; back off."
+   ]
+  }
+ },
+ "pass": false
+}

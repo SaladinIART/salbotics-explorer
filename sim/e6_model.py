@@ -225,6 +225,9 @@ def gz_blocks(d):
     plug.append(f'    <plugin filename="e6_differential_bar" name="e6::DifferentialBar"><left_joint>rocker_L_joint'
                 f'</left_joint><right_joint>rocker_R_joint</right_joint><stiffness>{BAR_K:g}</stiffness>'
                 f'<damping>{BAR_C:g}</damping></plugin>')
+    plug.append('    <plugin filename="e6_wheel_current" name="e6::WheelCurrent">' +
+                "".join(f"<wheel>{n}</wheel>" for n in L if n.startswith("wheel_")) +
+                f'<amps_per_nm>{3.0 / WHEEL_NM:.6g}</amps_per_nm><filter_s>0.1</filter_s></plugin>')   # CP-V14: the Kerb touch current
     plug.append('    <plugin filename="gz-sim-joint-state-publisher-system" '
                 'name="gz::sim::systems::JointStatePublisher"><topic>e6/joint_states</topic></plugin>')
     plug.append('    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">'
@@ -233,7 +236,7 @@ def gz_blocks(d):
                 '<odom_publish_frequency>50</odom_publish_frequency></plugin>')
     out += ["  <gazebo>", *plug, "  </gazebo>"]
     out += ['  <gazebo reference="imu_link"><sensor name="imu" type="imu"><always_on>1</always_on>'
-            '<update_rate>100</update_rate><topic>e6/imu</topic></sensor></gazebo>']
+            '<update_rate>1000</update_rate><topic>e6/imu</topic></sensor></gazebo>']
     half = math.radians(LASER_FOV_DEG) / 2
     ang = (f"<samples>{LASER_RAYS}</samples><resolution>1</resolution><min_angle>{-half:.6g}</min_angle>"
            f"<max_angle>{half:.6g}</max_angle>")

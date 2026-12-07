@@ -133,7 +133,7 @@ ros2 topic pub --once /knees std_msgs/msg/Float64 "{data: 1000.0}"   # body up; 
 | `/odom` + TF odom -> base_link | nav_msgs/Odometry | the simulated wheel speeds and corner angles, through the firmware's `r2::measured_twist` |
 | `/odom/ground_truth` | nav_msgs/Odometry | Gazebo's true position, to see the odometry error |
 | `/imu/data` | sensor_msgs/Imu | Gazebo IMU, frame `imu_link` |
-| `/range/front`, `/range/front_left`, `/range/front_right` | sensor_msgs/Range | each laser's 25 deg cone (7 x 7 rays), the nearest return, +inf past 1.2 m |
+| `/range/front`, `/range/front_left`, `/range/front_right` | sensor_msgs/Range | each laser's 25 deg cone (7 x 7 rays, bridged as a point cloud), the nearest return, +inf past 1.2 m |
 | `/knees` (in) | std_msgs/Float64 | 0-1000 (the firmware's pot scale, up = body high); moves at the L16's 6.25 s stroke |
 | `/joint_states` | sensor_msgs/JointState | every joint (RViz through robot_state_publisher) |
 
@@ -144,7 +144,8 @@ How it works:
 - Gazebo runs DART physics. Wheels, corners and knees are speed-controlled, with their torque capped at the motor,
   servo and L16 values.
 - The differential bar is a stiff torsion spring (`src/differential_bar.cpp`, 2000 N.m/rad, Design).
-- Not simulated yet: the setups, speed caps and guards (CP-V14), the battery (no `/battery_state`).
+- The setups, speed caps and guards: section 2e. Not simulated: the battery (no `/battery_state`) and the drive
+  board's own stall and reverse trips.
 
 Results (Simulated, `ros2 run salbotics_explorer_sim drive_check.py`, 2026-12-07, two runs):
 
@@ -172,6 +173,74 @@ What went wrong on the way (CP-V13), so it is not repeated:
 
 To stop a run cleanly, kill the `gz sim` server too (`pkill -9 -f "gz sim"`). A plain `pkill` leaves it running, and
 the next run then mixes two simulations.
+
+## 2e. Surface setups and guards in Gazebo (CP-V14)
+
+Four test worlds, made by `python sim/e6_worlds.py` (seeded, so they never change unseen). Every size is Design,
+except the kerb (Owner, 150 mm) and the stones (as the earlier SIL: 30-40 mm).
+
+| World | What is in it |
+|---|---|
+| `flat` | a box whose near face is 1.6 m ahead; open floor at y = 2 m |
+| `rough` | 225 stones, 30-40 mm, over 3 x 3 m from x = 0.5 m |
+| `slope` | ramps of 10 / 14 / 20 / 32 deg from x = 0.8 m, at y = 0 / 2 / 4 / 6 m |
+| `kerb` | a 150 mm kerb 1.5 m ahead (y = 0); a 15 deg ramp with a 150 mm step on it (y = 3 m) |
+
+```bash
+ros2 launch salbotics_explorer_sim sim.launch.py world:=slope y:=4.0      # x, y, yaw: the spawn pose
+ros2 topic pub --once /setup std_msgs/msg/String "{data: slope}"           # flat, rough, slope, kerb
+ros2 topic echo /robot/note                                                # what the brain would print
+```
+
+The node is now a small copy of the brain. It calls the firmware's own pieces in the brain's order:
+1. The tilt guard and the 30 deg tilt hold.
+2. The laser floor rule and the obstacle stop.
+3. The 20 % cap while the tilt hold is on.
+4. The setup's speed limit.
+5. The Flat tilt warning and the Kerb notes.
+6. The Kerb gate.
+7. The downhill-only creep.
+8. The soft start, then the setup's steering rule.
+
+A new Gazebo plugin (`src/wheel_current.cpp`) turns each wheel's torque into motor amps. 1.40 N.m is the 3 A limit
+(Calculated), filtered over 0.1 s (Assumption). The Kerb gate uses it to sense the touch.
+
+Run every case (each one starts its own simulation; about 30 min):
+
+```bash
+# per case: launch the case's world and lane, then
+ros2 run salbotics_explorer_sim guard_check.py <case> /mnt[removed path]
+```
+
+Results (Simulated, 2026-12-08). Limits are Design, setup values as `rover_setups.h`.
+
+| Case | Result | Pass |
+|---|---|---|
+| Flat, 0.6 m/s asked, box ahead | top 0.49 m/s; Kerb refused while moving; stopped by the front laser at 462 mm, 0.29 m left at the tyre | yes |
+| Flat, floor at drive height (knees 500) | no stops, three runs | yes |
+| Flat, floor at knees 0 / 1000 | false obstacle stops: knees 0 in 2 runs of 3 (8 each), knees 1000 in 1 of 3 (3) | **no** (F5) |
+| Kerb on the flat, a turn asked | straight (0.0 deg), 0.12 m/s top | yes |
+| Rough across the stones | 0.35 m/s top, no false stop, 3.67 m crossed | yes |
+| 10 deg in Flat | no warning, climbed | yes |
+| 14 deg in Flat | "Tilt 12 deg: select Slope", 0.25 m/s on the ramp | yes |
+| 20 deg in Slope | 0.25 m/s; a spin asked became an arc (0.19 m, 31 deg) | yes |
+| 32 deg | held at 30 deg (true 31.7); forward did nothing; reverse crept down at 0.105 m/s (20 % = 0.104); released under 27 | yes |
+| Kerb, 150 mm | "Kerb close" with 0.29 m left at the tyre; front wheels 3.0 A at the face (touch); no refusal | yes |
+| Kerb on the 15 deg ramp | forward refused at 14.7 deg after standing; backing off allowed | yes |
+
+Findings for the owner:
+
+| # | Finding | State |
+|---|---|---|
+| F1 | The Gazebo-to-ROS LaserScan carries one row of the 7 x 7 cone, so a 150 mm kerb under the beam was never seen. | fixed: the node reads the whole cone as a point cloud. Nearest return on the kerb top is now 0.38 m (SIL: 0.405 m) |
+| F2 | Wheel contact chatter in Gazebo (about 5 m/s2) read as 9-15 deg of tilt on a flat floor. | fixed: the IMU runs at 1 kHz through the MPU6050's own 44 Hz filter (the firmware's setting) |
+| F3 | Explorer 6 does not climb the 150 mm kerb in Gazebo: the front wheels stall at 3 A against the face. The MuJoCo SIL climbed it in 6.1 s. | open. Likely cause, not proven: a wheel lifts itself up a face taller than its radius only if torque / radius (1.40 / 0.065 = 21.5 N, Calculated) beats its load. Bench S8 decides |
+| F4 | The foot of a 15 deg ramp pushes the front wheels to 2.8 A, which the Kerb gate takes as the kerb touch. Forward stays allowed until the robot has stood still 1 s. | open: a design question for the gate |
+| F5 | Knees fully down (0): the body pitches 7.9 deg nose down and the front laser meets the floor at 0.531 m standing. The floor rule ignores 0.513 m and beyond, a margin of 18 mm. Driving dips it to about 0.46 m: false obstacle stops in 2 runs of 3. The same pitch plus braking sets off the Flat 12 deg warning. Knees fully up (1000): 3 false stops in 1 run of 3 (cause not yet measured). | open: a firmware threshold decision |
+| F6 | In Slope, the 32 deg ramp's face reads as an obstacle at 0.36 m before the tilt hold. | as designed (the stop is on in Slope) |
+| F7 | Obstacle stop from 0.49 m/s leaves 0.29 m at the tyre. The trip is at 120 mm + 0.4 s of travel; Gazebo's wheels stop in about 25 mm. | for the bench: the real stopping distance |
+
+Not simulated: the drive board's own stall and reverse trips (the Kerb stall time), and the battery.
 
 Forklift pack (CP-F3): the bridge's `protocol.py` also reads the fork height, lift state, limit loop, load and
 bogie angle from the telemetry (`Telemetry.fork_mm`, `lift_state`, `lift_loop_closed`, `load`, `bogie_deg`; `None`
