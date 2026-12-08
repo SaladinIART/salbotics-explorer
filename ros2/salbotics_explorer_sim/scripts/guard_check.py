@@ -31,7 +31,7 @@ SPEED_TOL = 0.03          # Design: m/s over the cap still counted inside it (th
 # case: (world, spawn y, what it checks)
 CASES = {
     "flat_box": ("flat", 0.0, "Flat 0.50 m/s cap, the obstacle stop at the box, the Kerb refusal while moving"),
-    "flat_floor": ("flat", 2.0, "the floor is never an obstacle at knees 500 / 1000 (0 reported); Kerb straight only"),
+    "flat_floor": ("flat", 2.0, "the floor is never an obstacle at knees 0 / 250 / 500 / 1000 (0.15 m/s under 400); Kerb straight only"),
     "rough": ("rough", 0.0, "Rough 0.35 m/s cap across the stones with no false stop"),
     "slope_10": ("slope", 0.0, "10 deg in Flat: no warning"),
     "slope_14": ("slope", 2.0, "14 deg in Flat: the 12 deg warning and the 0.25 m/s cap"),
@@ -139,11 +139,10 @@ def case_flat_box(n):
 
 
 def case_flat_floor(n):
-    # Knees 0 is reported, not passed: standing, the body pitches 7.9 deg nose down and the front laser meets the floor
-    # at 0.531 m, 18 mm past the floor rule's 0.513 m; driving dips it to about 0.46 m (finding F5, ROS2.md 2e).
+    # F5 (fixed 2026-12-08): knees under 400 cap the speed to 0.15 m/s, and the knees-0 floor line is 0.45 m.
     r = {"knees": {}}
     ok = True
-    for pot in (500, 0, 1000):
+    for pot in (500, 250, 0, 1000):
         n.knees(pot, 7.5)                                     # the L16's 6.25 s stroke, and settle
         t0 = n.sim_now()
         x0 = n.pose()[1]
@@ -151,9 +150,12 @@ def case_flat_floor(n):
         n.drive(1.5, 0.0, 0.0)
         d = n.pose()[1] - x0
         stops = n.notes_since(t0, "obstacle")
-        r["knees"][str(pot)] = {"driven_m": round(d, 3), "obstacle_stops": len(stops)}
-        if pot != 0:                                          # the point is no false stop; the distance is reported
-            ok = ok and not stops and d >= 1.0
+        low = pot < 400
+        top = n.top_speed(t0 + 0.5, t0 + 4.0)
+        r["knees"][str(pot)] = {"driven_m": round(d, 3), "obstacle_stops": len(stops), "top_speed_mps": round(top, 3),
+                                "flat_warnings": len(n.notes_since(t0, "select Slope"))}
+        ok = (ok and not stops and d >= (0.4 if low else 1.0) and not r["knees"][str(pot)]["flat_warnings"]
+              and (top <= 0.15 + SPEED_TOL if low else True))
         n.drive(4.0, -0.5, 0.0)                               # back to the start for the next height
         n.drive(1.5, 0.0, 0.0)
     n.knees(500, 7.5)

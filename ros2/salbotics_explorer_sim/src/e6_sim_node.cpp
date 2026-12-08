@@ -241,10 +241,12 @@ class E6Sim : public rclcpp::Node {
     const bool tk = tilt_.level_known();
     const float td = tilt_.angle_deg();
     const setups::Setup su = sel_.active();
-    const float f = setups::speed_cap_factor((float)left, (float)right, setups::speed_limit(su, tk, td));
+    const float f = setups::speed_cap_factor((float)left, (float)right, setups::speed_limit(su, tk, td, knee_pm));
     left *= f;
     right *= f;
-    if (flat_warn_.rose(su == setups::Setup::kFlat && tk && td > setups::row(su).warn_deg))
+    if (knees_low_.rose(setups::knees_low(knee_pm)))
+      note("Knees low: speed capped to %.2f m/s.", setups::kKneeLowCapMps);
+    if (flat_warn_.rose(setups::flat_warn(su, tk, td, knee_pm)))
       note("Tilt %.0f deg: select Slope. Speed capped to %.2f m/s.", td, setups::kFlatTiltCapMps);
     const bool kerb = su == setups::Setup::kKerb;
     const uint16_t near_mm = std::min({obst_mm_[0], obst_mm_[1], obst_mm_[2]});
@@ -367,7 +369,7 @@ class E6Sim : public rclcpp::Node {
   safety::TiltHold hold_;
   setups::Selector sel_;
   setups::KerbGate gate_;
-  setups::Edge flat_warn_, kerb_close_, kerb_refused_, steer_limited_;
+  setups::Edge flat_warn_, kerb_close_, kerb_refused_, steer_limited_, knees_low_;
   bool have_cmd_ = false, have_js_ = false;
   rclcpp::Time last_cmd_{0, 0, RCL_ROS_TIME}, last_odom_{0, 0, RCL_ROS_TIME};
   double knee_target_ = 0.0, knee_at_ = 0.0;

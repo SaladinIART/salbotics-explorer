@@ -71,6 +71,13 @@ constexpr float kFloorFrac = 0.9f;            // Assumption (D-046): readings pa
 // swapped). A straight line 5 % under that reach, so the floor is never an obstacle: 0.57 m at 0, 1.07 m at 500.
 constexpr float kFloorDriveM = 1.07f;         // Simulated: the line at drive height (500)
 constexpr float kFloorUpM = 1.57f;            // Simulated: the same line carried to 1000 (the floor is out of range)
+// Simulated (CP-V14 F5, Gazebo): knees down (0) the body sits 7.9 deg nose down; the cones meet the floor at 0.49-0.51 m
+// standing and as near as 0.449 m driving, inside the old 0.57 m line's 513 mm. The line at 0 is now 0.45 m (floor
+// ignored from 405 mm), straight to kFloorDriveM at 500. That is inside the 0.50 m/s stop gap (465 mm), so with the
+// knees low the speed is capped (kKneeLowCapMps: 120 + 60 + 145 = 325 mm, inside 405).
+constexpr float kFloorLowM = 0.45f;           // Simulated: the line at knees 0
+constexpr uint16_t kKneeLowPm = 400;          // Owner (F5 grill 2026-12-08): under this the knees are "low"
+constexpr float kKneeLowCapMps = 0.15f;       // Owner (F5 grill 2026-12-08): the speed with the knees low
 
 enum class Source : uint8_t { kConsole, kPhone, kAuto };
 
@@ -107,10 +114,20 @@ class Selector {
   Setup active_ = Setup::kFlat;
 };
 
-// The speed limit this scan: the setup's, or Slope's in Flat over the Flat warn angle.
-inline float speed_limit(Setup s, bool tilt_known, float tilt_deg) {
-  const float v = row(s).speed_mps;
-  if (s == Setup::kFlat && tilt_known && tilt_deg > row(s).warn_deg) return fminf(v, kFlatTiltCapMps);
+// The knees under kKneeLowPm (measured, the two knees' average): the floor comes inside the full-speed stop gap.
+inline bool knees_low(uint16_t knee_pm) { return knee_pm < kKneeLowPm; }
+
+// The Flat tilt warning this scan: over Flat's warn angle, not with the knees low (they pitch the body 7.9 deg nose
+// down, so braking read 13 deg on a flat floor; the knees-low cap is slower than the warning's anyway).
+inline bool flat_warn(Setup s, bool tilt_known, float tilt_deg, uint16_t knee_pm) {
+  return s == Setup::kFlat && tilt_known && tilt_deg > row(s).warn_deg && !knees_low(knee_pm);
+}
+
+// The speed limit this scan: the setup's, or Slope's in Flat over the Flat warn angle, and 0.15 m/s with the knees low.
+inline float speed_limit(Setup s, bool tilt_known, float tilt_deg, uint16_t knee_pm = 500) {
+  float v = row(s).speed_mps;
+  if (flat_warn(s, tilt_known, tilt_deg, knee_pm)) v = fminf(v, kFlatTiltCapMps);
+  if (knees_low(knee_pm)) v = fminf(v, kKneeLowCapMps);
   return v;
 }
 
@@ -124,6 +141,7 @@ inline float speed_cap_factor(float left_mps, float right_mps, float limit_mps) 
 // position; a reading at 90 % of that or further is the floor, not an obstacle.
 inline float floor_m(uint16_t knee_pm) {
   const float k = knee_pm > 1000 ? 1000.0f : (float)knee_pm;
+  if (k < 500.0f) return kFloorLowM + k * (kFloorDriveM - kFloorLowM) / 500.0f;
   return kFloorDriveM + (k - 500.0f) * (kFloorUpM - kFloorDriveM) / 500.0f;
 }
 inline void floor_mask(const uint16_t in_mm[], uint16_t out_mm[], int n, uint16_t knee_pm, uint16_t far_mm) {

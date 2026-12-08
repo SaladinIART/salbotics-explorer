@@ -2,60 +2,57 @@
  "cases": {
   "flat_box": {
    "kerb_refused_while_moving": true,
-   "top_speed_mps": 0.487,
-   "obstacle_note": "Stopped: obstacle 462 mm ahead (front sensor)",
-   "tyre_clearance_m": 0.291,
+   "top_speed_mps": 0.488,
+   "obstacle_note": "Stopped: obstacle 454 mm ahead (front sensor)",
+   "tyre_clearance_m": 0.284,
    "pass": true,
    "world": "flat",
    "spawn_y": 0.0,
    "checks": "Flat 0.50 m/s cap, the obstacle stop at the box, the Kerb refusal while moving",
    "notes": [
     "Setup kerb refused: stop first to pick a faster setup or Kerb.",
-    "Stopped: obstacle 462 mm ahead (front sensor)",
-    "Stopped: obstacle 447 mm ahead (front sensor)"
+    "Stopped: obstacle 454 mm ahead (front sensor)",
+    "Stopped: obstacle 440 mm ahead (front sensor)"
    ]
   },
   "flat_floor": {
    "knees": {
     "500": {
-     "driven_m": 1.763,
-     "obstacle_stops": 0
+     "driven_m": 1.772,
+     "obstacle_stops": 0,
+     "top_speed_mps": 0.488,
+     "flat_warnings": 0
+    },
+    "250": {
+     "driven_m": 0.472,
+     "obstacle_stops": 0,
+     "top_speed_mps": 0.121,
+     "flat_warnings": 0
     },
     "0": {
-     "driven_m": 1.022,
-     "obstacle_stops": 8
+     "driven_m": 0.598,
+     "obstacle_stops": 0,
+     "top_speed_mps": 0.15,
+     "flat_warnings": 0
     },
     "1000": {
-     "driven_m": 1.267,
-     "obstacle_stops": 3
+     "driven_m": 1.768,
+     "obstacle_stops": 0,
+     "top_speed_mps": 0.49,
+     "flat_warnings": 0
     }
    },
    "kerb_selected_standing": true,
-   "kerb_top_speed_mps": 0.105,
-   "kerb_turn_deg": 0.1,
+   "kerb_top_speed_mps": 0.108,
+   "kerb_turn_deg": 1.0,
    "kerb_straight_note": true,
    "flat_back": true,
-   "pass": false,
+   "pass": true,
    "world": "flat",
    "spawn_y": 2.0,
-   "checks": "the floor is never an obstacle at knees 500 / 1000 (0 reported); Kerb straight only",
+   "checks": "the floor is never an obstacle at knees 0 / 250 / 500 / 1000 (0.15 m/s under 400); Kerb straight only",
    "notes": [
-    "Stopped: obstacle 465 mm ahead (front sensor)",
-    "Stopped: obstacle 465 mm ahead (front sensor)",
-    "Tilt 13 deg: select Slope. Speed capped to 0.25 m/s.",
-    "Stopped: obstacle 464 mm ahead (front sensor)",
-    "Stopped: obstacle 464 mm ahead (front sensor)",
-    "Tilt 12 deg: select Slope. Speed capped to 0.25 m/s.",
-    "Stopped: obstacle 461 mm ahead (front sensor)",
-    "Stopped: obstacle 460 mm ahead (front sensor)",
-    "Tilt 12 deg: select Slope. Speed capped to 0.25 m/s.",
-    "Stopped: obstacle 459 mm ahead (front sensor)",
-    "Stopped: obstacle 459 mm ahead (front sensor)",
-    "Tilt 12 deg: select Slope. Speed capped to 0.25 m/s.",
-    "Stopped: obstacle 466 mm ahead (front sensor)",
-    "Stopped: obstacle 465 mm ahead (front sensor)",
-    "Stopped: obstacle 465 mm ahead (front sensor)",
-    "Tilt 12 deg: select Slope. Speed capped to 0.25 m/s.",
+    "Knees low: speed capped to 0.15 m/s.",
     "Setup: kerb.",
     "Setup kerb: turn changed (straight only).",
     "Setup: flat."
@@ -185,5 +182,5 @@
    ]
   }
  },
- "pass": false
+ "pass": true
 }

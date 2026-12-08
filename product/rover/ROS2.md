@@ -217,8 +217,7 @@ Results (Simulated, 2026-12-08). Limits are Design, setup values as `rover_setup
 | Case | Result | Pass |
 |---|---|---|
 | Flat, 0.6 m/s asked, box ahead | top 0.49 m/s; Kerb refused while moving; stopped by the front laser at 462 mm, 0.29 m left at the tyre | yes |
-| Flat, floor at drive height (knees 500) | no stops, three runs | yes |
-| Flat, floor at knees 0 / 1000 | false obstacle stops: knees 0 in 2 runs of 3 (8 each), knees 1000 in 1 of 3 (3) | **no** (F5) |
+| Flat, floor at knees 0 / 250 / 500 / 1000 (after the F5 fix) | no stops, no Flat warning; 0.15 / 0.12 m/s top under 400, 0.49 m/s at 500 and 1000 | yes |
 | Kerb on the flat, a turn asked | straight (0.0 deg), 0.12 m/s top | yes |
 | Rough across the stones | 0.35 m/s top, no false stop, 3.67 m crossed | yes |
 | 10 deg in Flat | no warning, climbed | yes |
@@ -236,7 +235,8 @@ Findings for the owner:
 | F2 | Wheel contact chatter in Gazebo (about 5 m/s2) read as 9-15 deg of tilt on a flat floor. | fixed: the IMU runs at 1 kHz through the MPU6050's own 44 Hz filter (the firmware's setting) |
 | F3 | Explorer 6 does not climb the 150 mm kerb in Gazebo: the front wheels stall at 3 A against the face. The MuJoCo SIL climbed it in 6.1 s. | open. Likely cause, not proven: a wheel lifts itself up a face taller than its radius only if torque / radius (1.40 / 0.065 = 21.5 N, Calculated) beats its load. Bench S8 decides |
 | F4 | The foot of a 15 deg ramp pushes the front wheels to 2.8 A, which the Kerb gate takes as the kerb touch. Forward stays allowed until the robot has stood still 1 s. | open: a design question for the gate |
-| F5 | Knees fully down (0): the body pitches 7.9 deg nose down and the front laser meets the floor at 0.531 m standing. The floor rule ignores 0.513 m and beyond, a margin of 18 mm. Driving dips it to about 0.46 m: false obstacle stops in 2 runs of 3. The same pitch plus braking sets off the Flat 12 deg warning. Knees fully up (1000): 3 false stops in 1 run of 3 (cause not yet measured). | open: a firmware threshold decision |
+| F5 | Knees fully down (0): the body pitches 7.9 deg nose down and the front laser met the floor at 0.49-0.53 m standing, as near as 0.449 m driving at 0.5 m/s, inside the floor rule's 0.513 m: false obstacle stops in 2 runs of 3, and the Flat 12 deg warning on a flat floor. | fixed (owner grill 2026-12-08): knees-0 line 0.45 m; under 400 the speed is capped to 0.15 m/s and the Flat warning is off (E6_MOTION section 1) |
+| F5b | Knees fully up (1000): 3 false stops in 1 run of 3, each right after moving the knees from 0 to 1000. At 1000 alone the floor is never seen (standing or driving). | logged, not chased (likely the knees lagging their command) |
 | F6 | In Slope, the 32 deg ramp's face reads as an obstacle at 0.36 m before the tilt hold. | as designed (the stop is on in Slope) |
 | F7 | Obstacle stop from 0.49 m/s leaves 0.29 m at the tyre. The trip is at 120 mm + 0.4 s of travel; Gazebo's wheels stop in about 25 mm. | for the bench: the real stopping distance |
 

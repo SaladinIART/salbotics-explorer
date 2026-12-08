@@ -105,10 +105,10 @@ def test_the_last_guard_check_passed_every_case():
     names = set(re.findall(r'^    "(\w+)": \("', (PKG / "scripts" / "guard_check.py").read_text(encoding="utf-8"), re.M))
     assert set(r["cases"]) == names and len(names) == 9
     c = r["cases"]
-    # flat_floor is the open finding F5 (ROS2.md 2e): knees away from drive height, the floor trips the stop in some
-    # runs. Every other case passes; at drive height the floor never trips it.
-    assert all(v["pass"] for k, v in c.items() if k != "flat_floor")
-    assert c["flat_floor"]["knees"]["500"]["obstacle_stops"] == 0 and c["flat_floor"]["kerb_straight_note"]
+    assert r["pass"] and all(v["pass"] for v in c.values())
+    knees = c["flat_floor"]["knees"]                          # F5 fixed: no floor stops at any knee height
+    assert set(knees) == {"0", "250", "500", "1000"} and all(k["obstacle_stops"] == 0 for k in knees.values())
+    assert knees["0"]["top_speed_mps"] <= 0.18
     assert c["flat_box"]["top_speed_mps"] <= 0.53 and 0.05 <= c["flat_box"]["tyre_clearance_m"] <= 0.35
     assert c["rough"]["obstacle_stops"] == 0 and c["rough"]["top_speed_mps"] <= 0.38
     assert not c["slope_10"]["flat_warning"] and c["slope_14"]["flat_warning"]

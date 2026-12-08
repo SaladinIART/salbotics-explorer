@@ -27,11 +27,18 @@ the start-up gate and the stuck recovery. Tipping needs 56.8 deg (Calculated, `s
 **Lasers and the floor.** The three front lasers tilt 3 deg up; the lower edge of each 25 deg cone meets the floor.
 On the simulated robot (CP-V11b) that is 0.54 m with the knees fully down (0), 1.29 m at drive height (500), and out
 of range with them raised: raising pitches the nose up 7 deg (CP-V2b, `rover2_checks.json`, had the two ends
-swapped). The obstacle rule ignores any reading past 90 % of a straight line set 5 % under that reach: 0.57 m at 0,
-1.07 m at 500, 1.57 m at 1000 (Simulated), so the floor is never read as an obstacle. The lasers sit 145 mm behind the front tyres, so the six-wheel adds
-that to every gap (Calculated, CP-V11c): the 120 mm is the clearance at the tyre. The largest gap on the laser,
-145 + 120 mm + 0.4 s at 0.50 m/s = 0.465 m, stays inside 90 % of 0.57 m = 0.51 m, so the guard still works with the
-knees down.
+swapped). The obstacle rule ignores any reading past 90 % of a line under that reach: 0.45 m at 0, 1.07 m at 500,
+1.57 m at 1000 (Simulated), straight between, so the floor is never read as an obstacle. The lasers sit 145 mm behind
+the front tyres, so the six-wheel adds that to every gap (Calculated, CP-V11c): the 120 mm is the clearance at the
+tyre.
+
+**Knees low (under 400, Owner, F5 2026-12-08).** In Gazebo (CP-V14) the knees-down body sits 7.9 deg nose down and
+the cones met the floor at 0.49-0.53 m, as near as 0.449 m when driving fast: inside the old 0.57 m line, so the
+floor tripped the stop. The line at 0 is now 0.45 m (ignored from 0.405 m). The largest gap on the laser at full
+speed, 145 + 120 mm + 0.4 s at 0.50 m/s = 0.465 m, no longer fits there, so with the knees under 400 the speed is
+capped to 0.15 m/s in every setup (Owner): 145 + 120 + 60 = 0.325 m, inside. The brain says once "Knees low: speed
+capped to 0.15 m/s", and the Flat tilt warning is off meanwhile (the knees' pitch plus braking read 13 deg on a flat
+floor). Checked in Gazebo at knees 0 / 250 / 400: nearest floor 0.53 / 0.74 / 0.97 m against 0.405 / 0.684 / 0.851 m.
 
 ## 2. One selector input
 
@@ -144,7 +151,8 @@ The real firmware drove the MuJoCo robot (sim/sil); the detail and the numbers a
 | Kerb stall time | 1500 ms | 1500 ms (Simulated) | a good 150 mm climb's longest stall-like run is 780 ms |
 | Rough stall time | 800 ms | 800 ms (Simulated) | 40 mm stones: 10 ms |
 | Flat tilt warn | 10 deg | 12 deg (Simulated) | a hard stop from 0.50 m/s reads 10 deg on the accelerometer |
-| Floor-distance rule | 90 %, 1.33 m / 0.54 m | 90 %, 1.07 m at 500 / 1.57 m at 1000 (Simulated) | the lasers' cones at nine knee positions |
+| Floor-distance rule | 90 %, 1.33 m / 0.54 m | 90 %, 0.45 m at 0 (CP-V14 F5) / 1.07 m at 500 / 1.57 m at 1000 (Simulated) | the lasers' cones at nine knee positions; Gazebo at 0 / 250 / 400 |
+| Knees-low speed | none | 0.15 m/s under 400 (Owner, F5) | the full-speed stop gap no longer fits inside the knees-0 floor line |
 | Kerb touch signal | 1.5 A or laser under 80 mm | 2.5 A (laser 80 mm kept, never fires) | the current at a start against the push on the face |
 
 Fixed in CP-V11c (logic): the obstacle gap counts the 145 mm the tyres sit ahead of the lasers (F1); the stuck test's

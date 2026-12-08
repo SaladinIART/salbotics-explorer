@@ -3637,10 +3637,10 @@ to avoid. One CP per run.
 - Recommended model: sonnet-5-5 high
 - Token estimate: 80k (approximate)
 - Status: done (2026-12-08). Four worlds (sim/e6_worlds.py), /setup and /robot/note, the node calls the firmware's
-  setups and guards in the brain's order, a wheel current plugin; guard_check.py: 8 of 9 cases pass; flat_floor
-  fails (F5: knees away from drive height, the floor trips the obstacle stop in some runs). Findings F1-F2 fixed
-  (laser cone, IMU filter); F3 kerb climb fails in Gazebo, F4 ramp foot reads as a kerb touch, F5: open for the
-  owner (ROS2.md section 2e).
+  setups and guards in the brain's order, a wheel current plugin; guard_check.py: 9 of 9 cases pass. Findings F1-F2 fixed
+  (laser cone, IMU filter); F5 fixed after an owner grill (knees-0 floor line 0.45 m, 0.15 m/s with the knees under
+  400, Flat warning off meanwhile; firmware rover_setups.h); F3 kerb climb fails in Gazebo and F4 ramp foot reads
+  as a kerb touch: open for the owner (ROS2.md section 2e).
 - Model used: opus-5-5 (about 420k tokens, approximate)
 
 ### CP-V15: Close-out (D-040)

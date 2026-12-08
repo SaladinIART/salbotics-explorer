@@ -159,7 +159,7 @@ safety::StartWait g_start_shown = safety::StartWait::kNone;
 // CP-V8b (D-046): the surface setup and its guards (rover_setups.h)
 setups::Selector g_setup;               // Flat at power-up, not saved
 setups::KerbGate g_kerb_gate;
-setups::Edge g_flat_warn, g_kerb_close, g_kerb_refused, g_steer_note;
+setups::Edge g_flat_warn, g_kerb_close, g_kerb_refused, g_steer_note, g_knees_low;
 uint16_t g_sent_stall = 0;              // the wheel_stall_ms the drive board has now
 // CP-B3: crawler 2B on a wall (chassis crawler)
 wall::Reading g_wall;
@@ -2522,11 +2522,17 @@ void scan(uint32_t now, float dt_s) {
     const float td = g_tilt.angle_deg();
     const setups::Setup su = g_setup.active();
     const float k = max_wheel_mps() / kMotorMaxVolts;
-    const float lim = setups::speed_limit(su, tk, td);
+    const link::Status& kst = g_r2.last();                 // CP-V14 F5: the measured knees (as the floor rule)
+    const uint16_t kpm = g_r2.seen() ? (uint16_t)((kst.knee_pm[0] + kst.knee_pm[1]) / 2) : link::kKneeDrive;
+    const float lim = setups::speed_limit(su, tk, td, kpm);
     const float f = setups::speed_cap_factor(0.5f * (volts[kFL] + volts[kRL]) * k,
                                              0.5f * (volts[kFR] + volts[kRR]) * k, lim);
     for (int w = 0; w < kWheels; ++w) volts[w] *= f;   // the ramp brings the speed down at the soft-start rate
-    if (g_flat_warn.rose(su == setups::Setup::kFlat && tk && td > setups::row(su).warn_deg)) {
+    if (g_knees_low.rose(setups::knees_low(kpm))) {
+      Serial.printf("Knees low: speed capped to %.2f m/s.\n", setups::kKneeLowCapMps);
+      note("Knees low: speed capped to 0.15 m/s");
+    }
+    if (g_flat_warn.rose(setups::flat_warn(su, tk, td, kpm))) {
       Serial.printf("Tilt %.0f deg: select Slope. Speed capped to %.2f m/s.\n", td, setups::kFlatTiltCapMps);
       note("Tilt warning: select Slope (speed capped)");
     }

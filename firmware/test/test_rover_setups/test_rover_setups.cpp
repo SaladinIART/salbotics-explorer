@@ -109,19 +109,37 @@ void test_floor_rule_ignores_the_floor_at_each_knee_height() {
   // CP-V11b (Simulated): a line 5 % under where the lasers' cones meet the floor (0.54 m knees down, 1.29 m at 500)
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 1.07f, floor_m(500));
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 1.57f, floor_m(1000));
-  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.57f, floor_m(0));
-  TEST_ASSERT_TRUE(kFloorFrac * floor_m(0) < 0.541f && kFloorFrac * floor_m(500) < 1.285f);   // floor never an obstacle
-  const uint16_t in[3] = {600, 470, 300};
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.45f, floor_m(0));                       // CP-V14 F5 (Gazebo): was 0.57 m
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.76f, floor_m(250));                     // straight from 0 to 500
+  // floor never an obstacle: knees down it reads 0.449 m at nearest while driving (Gazebo), 1.29 m at 500 (SIL)
+  TEST_ASSERT_TRUE(kFloorFrac * floor_m(0) < 0.449f && kFloorFrac * floor_m(500) < 1.285f);
+  const uint16_t in[3] = {600, 420, 300};
   uint16_t out[3];
-  floor_mask(in, out, 3, 0, 1200);                                           // knees down: floor at 513 mm and past
+  floor_mask(in, out, 3, 0, 1200);                                           // knees down: floor at 405 mm and past
   TEST_ASSERT_EQUAL_UINT16(1200, out[0]);
-  TEST_ASSERT_EQUAL_UINT16(470, out[1]);
+  TEST_ASSERT_EQUAL_UINT16(1200, out[1]);
   TEST_ASSERT_EQUAL_UINT16(300, out[2]);
   floor_mask(in, out, 3, 500, 1200);                                         // drive height: all real
   TEST_ASSERT_EQUAL_UINT16(600, out[0]);
-  // the largest stop gap, 120 mm + 0.4 s at 0.50 m/s + the 145 mm laser setback (CP-V11c), still fits inside the
-  // knees-down floor limit (465 < 513 mm)
-  TEST_ASSERT_TRUE(kLaserSetbackMm + 120.0f + 0.4f * 500.0f < kFloorFrac * floor_m(0) * 1000.0f);
+  // with the knees low the speed cap keeps the stop gap (120 mm + 0.4 s + the 145 mm setback) inside the floor limit
+  // at every knee position under 400 (325 < 405 mm at 0); at 400 and up the full 0.50 m/s gap (465 mm) fits
+  for (uint16_t k = 0; k < kKneeLowPm; k += 10)
+    TEST_ASSERT_TRUE(kLaserSetbackMm + 120.0f + 0.4f * kKneeLowCapMps * 1000.0f < kFloorFrac * floor_m(k) * 1000.0f);
+  TEST_ASSERT_TRUE(kLaserSetbackMm + 120.0f + 0.4f * 500.0f < kFloorFrac * floor_m(kKneeLowPm) * 1000.0f);
+}
+
+void test_knees_low_cap_the_speed_and_mute_the_flat_warning() {
+  // CP-V14 F5 (owner grill 2026-12-08): under 400 the knees are low: 0.15 m/s in every setup, no Flat tilt note
+  TEST_ASSERT_TRUE(knees_low(399));
+  TEST_ASSERT_FALSE(knees_low(400));
+  TEST_ASSERT_EQUAL_FLOAT(0.15f, speed_limit(Setup::kFlat, true, 5.0f, 0));
+  TEST_ASSERT_EQUAL_FLOAT(0.15f, speed_limit(Setup::kRough, true, 5.0f, 399));
+  TEST_ASSERT_EQUAL_FLOAT(0.50f, speed_limit(Setup::kFlat, true, 5.0f, 400));
+  TEST_ASSERT_EQUAL_FLOAT(0.50f, speed_limit(Setup::kFlat, true, 5.0f, 1000));   // knees up: the floor is out of range
+  TEST_ASSERT_EQUAL_FLOAT(0.15f, speed_limit(Setup::kKerb, true, 5.0f, 0));
+  TEST_ASSERT_TRUE(flat_warn(Setup::kFlat, true, 13.0f, 500));
+  TEST_ASSERT_FALSE(flat_warn(Setup::kFlat, true, 13.0f, 0));               // 7.9 deg nose down + braking on a flat floor
+  TEST_ASSERT_EQUAL_FLOAT(0.15f, speed_limit(Setup::kFlat, true, 13.0f, 0));
 }
 
 void test_kerb_gate_refuses_forward_when_steep_until_the_wheels_touch() {
@@ -192,6 +210,7 @@ int main(int, char**) {
   RUN_TEST(test_speed_cap_and_the_flat_tilt_cap);
   RUN_TEST(test_slope_turns_a_spin_into_the_tightest_arc_and_kerb_drops_the_turn);
   RUN_TEST(test_floor_rule_ignores_the_floor_at_each_knee_height);
+  RUN_TEST(test_knees_low_cap_the_speed_and_mute_the_flat_warning);
   RUN_TEST(test_kerb_gate_refuses_forward_when_steep_until_the_wheels_touch);
   RUN_TEST(test_config_carries_the_setup_stall_time_and_kerb_for_the_inchworm);
   RUN_TEST(test_edge_fires_once_per_rise);

@@ -52,6 +52,16 @@ def floor_consts():
     return g("kFloorDriveM"), g("kFloorUpM")
 
 
+def floor_line_m(pm):
+    """rover_setups.h floor_m: kFloorLowM at 0 to kFloorDriveM at 500 (CP-V14 F5), on to kFloorUpM at 1000."""
+    import re
+    t = (ROOT / "firmware" / "lib" / "rover_core" / "src" / "rover_setups.h").read_text(encoding="utf-8")
+    lo = float(re.search(r"constexpr float kFloorLowM = ([0-9.]+)f;", t).group(1))
+    fd, fu = floor_consts()
+    k = min(pm, 1000)
+    return lo + k * (fd - lo) / 500.0 if k < 500 else fd + (k - 500) * (fu - fd) / 500.0
+
+
 def builtin_gains():
     """kKpDefault and kKiDefault as drive_core.h has them (the chart starts from the built-in kp)."""
     import re
@@ -526,8 +536,7 @@ def settle_floor(pms=(0, 250, 500, 750, 1000)):
                 break
         r.knee_override = 0.0
         r.run(0.5)
-        fd, fu = floor_consts()
-        fm = fd + (min(pm, 1000) - 500) * (fu - fd) / 500.0
+        fm = floor_line_m(pm)
         import sil as S
         cap, S.TOF_RANGE_M = S.TOF_RANGE_M, 9.0                # the floor's distance, past the 1.2 m range too
         rd = [r._cone_mm(k) / 1000.0 for k in range(3)]
