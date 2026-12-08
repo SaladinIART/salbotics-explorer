@@ -88,7 +88,7 @@ sequenceDiagram
   N-->>You: /robot/note "Level learnt: tilt guard on."
 ```
 
-Ready when that note appears (about 15-20 s after the launch on this PC).
+Ready when that note appears (about 8-10 s after the launch on this PC; up to 30 s on the first start after a reboot).
 
 Behind the short labels: the launch sets `GALLIUM_DRIVER=d3d12` (Gazebo draws on the GPU through WSLg),
 `FASTDDS_BUILTIN_TRANSPORTS=SHM` and the plugin path; the world loads Physics (1 ms step), Sensors (ogre2), IMU,
@@ -141,7 +141,7 @@ flowchart TD
 | `/robot/note` | std_msgs/String | node to you | on events | every message the real brain would print |
 | `/odom` | nav_msgs/Odometry | node to you | 50 Hz | position from the wheels and corners (`r2::measured_twist`), drifts like the real one |
 | `/odom/ground_truth` | nav_msgs/Odometry | Gazebo to you | 50 Hz | the true position, to judge `/odom` |
-| `/imu/data` | sensor_msgs/Imu | node to you | about 320 Hz measured | Gazebo IMU, frame `imu_link` |
+| `/imu/data` | sensor_msgs/Imu | node to you | 1000 Hz sim time (`ros2 topic hz` shows about 280-320 per real second) | Gazebo IMU, frame `imu_link` |
 | `/range/front`, `/range/front_left`, `/range/front_right` | sensor_msgs/Range | node to you | 30 Hz | each laser's nearest return in its 25 deg cone; `inf` past 1.2 m |
 | `/e6/wheel_X/current` | std_msgs/Float64 | Gazebo to node (and you) | 50 Hz | motor amps per wheel (X = RL, ML, FL, RR, MR, FR) |
 | `/joint_states` | sensor_msgs/JointState | Gazebo to node and RSP | per step | every joint's angle and speed |
@@ -193,7 +193,7 @@ flowchart TD
   A(["/setup arrives"]) --> B{"Known name?"}
   B -- no --> B1["Note: Setup X unknown"]
   B -- yes --> C{"Same as now?"}
-  C -- yes --> Z["Nothing to do"]
+  C -- yes --> Z["No change. Note: Setup: X."]
   C -- no --> D{"Moving? (any wheel over 0.5 rpm)"}
   D -- yes --> E{"Kerb, or a faster setup?"}
   E -- yes --> E1["Refused: stop first to pick a faster setup or Kerb"]
@@ -256,6 +256,9 @@ What you send, what the robot does, and what it did in the automatic checks (Sim
 
 ## 9. Demo, step by step
 
+Short version below. The full Windows 11 walk-through (screen layout, every expected output, timings, a
+troubleshooting table and a talk track), dry-run on this laptop on 9 Dec: `E6_DEMO_WINDOWS.md`.
+
 Open **three** Windows Terminal tabs. In each one, first:
 
 ```bash
@@ -270,7 +273,8 @@ launch file sets it for its own processes only). The workspace was built as root
 
 Two rules for this PC:
 - Add `--no-daemon` to `ros2 topic echo`, `ros2 topic list` and `ros2 node list`: the ROS 2 background daemon hangs
-  in this WSL setup, and `echo` then prints nothing.
+  in this WSL setup, and `echo` then prints nothing. Give `echo` the message type too (as below): without it, it
+  sometimes stops with `Could not determine the type for the passed topic`.
 - To stop: Ctrl+C in tab 1, then `pkill -9 -f "gz sim"`. A plain stop can leave Gazebo running, and the next run
   then mixes two simulations.
 
@@ -287,7 +291,7 @@ Expect: the Gazebo window opens, the robot drops in after 3 s. Pass: tab 1 print
 ```bash
 ros2 node list --no-daemon
 ros2 topic list --no-daemon
-ros2 topic echo --no-daemon /robot/note
+ros2 topic echo --no-daemon /robot/note std_msgs/msg/String
 ```
 
 Pass: nodes `/e6_sim`, `/robot_state_publisher`, `/ros_gz_bridge`; 40-odd topics including `/cmd_vel`, `/setup`,
@@ -296,8 +300,8 @@ Pass: nodes `/e6_sim`, `/robot_state_publisher`, `/ros_gz_bridge`; 40-odd topics
 **Step 3. Sensors (tab 3).**
 
 ```bash
-ros2 topic echo --once --no-daemon /range/front
-ros2 topic echo --once --no-daemon /imu/data
+ros2 topic echo --once --no-daemon /range/front sensor_msgs/msg/Range
+ros2 topic echo --once --no-daemon /imu/data sensor_msgs/msg/Imu
 ros2 topic hz /imu/data
 ```
 
@@ -313,7 +317,7 @@ Pass: the robot drives at the box and stops; tab 2 shows `Stopped: obstacle ... 
 450-460 mm. Ctrl+C to stop sending. Then check the speed cap and the odometry:
 
 ```bash
-ros2 topic echo --once --no-daemon /odom/ground_truth --field pose.pose.position
+ros2 topic echo --once --no-daemon /odom/ground_truth nav_msgs/msg/Odometry --field pose.pose.position
 ```
 
 Pass: the tyre front ends 0.28-0.29 m from the box face (x = 1.6 m).
@@ -324,8 +328,9 @@ Pass: the tyre front ends 0.28-0.29 m from the box face (x = 1.6 m).
 ros2 run teleop_twist_keyboard teleop_twist_keyboard
 ```
 
-Keys: `i` forward, `,` back, `j` / `l` turn, `k` stop. Lower the speed with `z` until about 0.3. Pass: it turns on
-the spot (Flat allows a spin) and stops when you stop pressing.
+Keys: `i` forward, `,` back, `j` / `l` turn, `k` stop. **Hold** the key: the robot stops about 2 s after you let go
+(the 0.5 s command timeout, in slow simulated time). Pass: it turns on the spot (Flat allows a spin). After a spin,
+hold `i` for 2-3 s to straighten the corner wheels, or Step 6's Kerb is refused (`straighten the wheels first`).
 
 **Step 6. Setups (tab 3, robot standing still).**
 

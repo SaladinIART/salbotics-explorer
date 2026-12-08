@@ -112,7 +112,9 @@ The simulated robot answers the same topics as the real robot's bridge, so anyth
 (teleop, RViz, a navigation node) can be tried on the simulation first.
 
 Whole picture in one place (flowcharts of the start-up, packages, topics and the 20 ms scan, action and reaction
-table, and a step-by-step demo with the result to expect at each step): `E6_ROS2_FLOW.md`.
+table, and a step-by-step demo with the result to expect at each step): `E6_ROS2_FLOW.md`. The full Windows 11
+walk-through for a live demo (screen layout, timings, troubleshooting; RViz preset `config/e6_demo.rviz`):
+`E6_DEMO_WINDOWS.md`.
 
 Build once, in WSL (the package links to the repo, so later edits only need the build again):
 
