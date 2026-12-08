@@ -3650,8 +3650,11 @@ to avoid. One CP per run.
   - An R&D Log draft for the owner's approval (nothing published without it); memory updated.
 - Recommended model: sonnet-5-5 medium
 - Token estimate: 50k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-08). Owner grill: a new summary page and a local draft branch on the website.
+  `E6_SIM_SUMMARY.md`: 19 quantities, paper against MuJoCo / SIL / Gazebo, 5 open owner items (H10, kerb drop, F3,
+  F4, F5b); STAGE2_STATUS simulation section; 489 Python + 243 firmware tests pass, ESP32 builds. R&D Log draft:
+  website branch `draft/rnd-log-explorer6-simulation` (06f81e0), local only, awaiting owner approval.
+- Model used: opus-5-5 (about 90k tokens, approximate)
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|
