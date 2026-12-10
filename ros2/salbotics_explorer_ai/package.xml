@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>salbotics_explorer_ai</name>
+  <version>0.1.0</version>
+  <description>AI example for Explorer 6 (CP-14, design study): an advisory YOLOX-Nano detector on the Gazebo camera. It publishes /detections, /detections/image and /ai/advice only; it never drives.</description>
+  <maintainer email="dev@salbotics.invalid">Salbotics</maintainer>
+  <license>Proprietary (Salbotics kit software)</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>vision_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

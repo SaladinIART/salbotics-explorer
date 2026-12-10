@@ -274,6 +274,49 @@ ros2 topic hz /camera/image_raw            # second terminal
 A real camera would need a mount and its mass in the CAD first. Gazebo warns that `gz_frame_id` is "not defined in
 SDF"; it is still used (the images carry `frame_id: camera_link`).
 
+## 2g. AI example: an advisory detector (CP-14, design study)
+
+Package `ros2/salbotics_explorer_ai`. It reads the 2f camera, runs **YOLOX-Nano** (`yolox_nano.onnx`, Megvii YOLOX
+release 0.1.1rc0, Apache-2.0, 80 COCO classes: person, chair, car and so on; no kerb or cone) with onnxruntime on the
+CPU, and publishes **only** `/detections` (vision_msgs/Detection2DArray), `/detections/image` (the image with boxes) and
+`/ai/advice` (one line of text). It never publishes `/cmd_vel`, `/setup` or `/knees`;
+`base_station/tests/test_e6_ai_advisory.py` checks that in the source. The firmware's guards and the e-stop stay the
+only things that stop the robot (Explorer 6 Academy, lesson e6-25).
+
+One-time setup in WSL (owner's yes for these downloads, 2026-12-11):
+
+```bash
+apt-get install -y python3-venv
+python3 -m venv --system-site-packages /root/e6_ai_venv && /root/e6_ai_venv/bin/pip install onnxruntime==1.31.1
+bash /mnt[removed path]       # 3.7 MB, checks the SHA-256
+ln -s /mnt[removed path] ~/e6_ws/src/ && cd ~/e6_ws && colcon build --symlink-install
+```
+
+Run:
+
+```bash
+ros2 launch salbotics_explorer_sim sim.launch.py world:=ai_demo camera:=true
+ros2 launch salbotics_explorer_ai ai.launch.py                         # second terminal
+ros2 topic echo /ai/advice                                             # third; RViz shows "AI detections (advice only)"
+```
+
+`world:=ai_demo` (made by `sim/e6_worlds.py`) has a chair 2.5 m ahead and two person-like figures built from plain
+shapes, 4 m ahead at y = 1.2 and 6 m ahead at y = -1 (Design; no downloaded models).
+
+Results (Simulated, 2026-12-11, headless, this PC):
+
+| Check | Result |
+|---|---|
+| Speed | 10.7-11.1 ms per image on the CPU; it handles every camera frame (about 3.3 a real second at real-time factor 0.2) |
+| Camera into the node | 14.9 images per simulated second (15 Hz asked) with a reliable subscriber. Best effort lost most of the 0.9 MB images over shared memory, so the node subscribes reliable, depth 2 |
+| From the start pose | `person` 0.85 for the figure at 4 m (from its legs and shirt; the 15 deg camera tilt cuts its head off) |
+| Misses | the chair (even at score 0.1) and the far figure at 6 m, though its head is in view |
+| 1 m from a figure | the camera sees only the legs: "nothing recognised". The "close person: slow down" rule never fires with this camera height and tilt. The lasers still stop the robot (section 2e) |
+| Publishers | `/ai/advice`, `/detections`, `/detections/image` only (`ros2 node info /e6_detector`) |
+| RViz | subscribes to `/detections/image` with the e6_demo preset |
+
+These misses are the point of the example: a detector is a guess with a confidence, so it only advises.
+
 ## Safety
 
 - Every `/cmd_vel` is repeated for 0.5 s, then the bridge sends one stop. Keyboard teleop sends a message per key

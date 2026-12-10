@@ -22,9 +22,9 @@ WORLDS = load("e6_worlds", ROOT / "sim" / "e6_worlds.py")
 E6 = load("e6_model", ROOT / "sim" / "e6_model.py")
 
 
-def test_the_four_worlds_are_the_generator_output():
+def test_the_worlds_are_the_generator_output():
     gen = WORLDS.generate()
-    assert sorted(gen) == ["flat.sdf", "kerb.sdf", "rough.sdf", "slope.sdf"]
+    assert sorted(gen) == ["ai_demo.sdf", "flat.sdf", "kerb.sdf", "rough.sdf", "slope.sdf"]   # ai_demo: CP-14
     for name, text in gen.items():
         assert (PKG / "worlds" / name).read_text(encoding="utf-8") == text, f"{name}: run python sim/e6_worlds.py"
         w = ET.fromstring(text).find("world")

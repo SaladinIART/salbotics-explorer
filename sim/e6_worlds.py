@@ -137,8 +137,60 @@ def kerb():
                 "(y = 3).") + k + r + step + TAIL
 
 
+def parts_model(name, xyz, parts):
+    """A static model from primitive visuals (no collisions except a box round it): parts = (shape, pose, size, rgba)."""
+    vis = []
+    for i, (shape, pose, size, rgba) in enumerate(parts):
+        if shape == "box":
+            geo = f"<box><size>{size}</size></box>"
+        elif shape == "cyl":
+            geo = f"<cylinder><radius>{size[0]}</radius><length>{size[1]}</length></cylinder>"
+        else:
+            geo = f"<sphere><radius>{size}</radius></sphere>"
+        vis.append(f'        <visual name="v{i}"><pose>{pose}</pose><geometry>{geo}</geometry>'
+                   f"<material><ambient>{rgba}</ambient><diffuse>{rgba}</diffuse></material></visual>")
+    p = " ".join(f"{v:.4f}" for v in (*xyz, 0, 0, 0))
+    return f"""    <model name="{name}">
+      <static>true</static>
+      <pose>{p}</pose>
+      <link name="l">
+""" + "\n".join(vis) + """
+      </link>
+    </model>
+"""
+
+
+SKIN, SHIRT, JEANS, HAIR, WOOD = "0.85 0.64 0.5 1", "0.75 0.12 0.12 1", "0.12 0.18 0.4 1", "0.15 0.1 0.05 1", "0.5 0.32 0.16 1"
+
+
+def person(name, xyz):
+    """A 1.7 m figure from primitives (Design: a stand-in for a person, CP-14 design study; no download)."""
+    return parts_model(name, xyz, [
+        ("cyl", "0 0.1 0.43 0 0 0", (0.075, 0.86), JEANS), ("cyl", "0 -0.1 0.43 0 0 0", (0.075, 0.86), JEANS),
+        ("box", "0 0 1.15 0 0 0", "0.24 0.44 0.62", SHIRT),
+        ("cyl", "0 0.27 1.13 0.12 0 0", (0.05, 0.62), SHIRT), ("cyl", "0 -0.27 1.13 -0.12 0 0", (0.05, 0.62), SHIRT),
+        ("sph", "0 0.29 0.8 0 0 0", 0.05, SKIN), ("sph", "0 -0.29 0.8 0 0 0", 0.05, SKIN),
+        ("cyl", "0 0 1.5 0 0 0", (0.05, 0.1), SKIN), ("sph", "0 0 1.62 0 0 0", 0.11, SKIN),
+        ("sph", "0.01 0 1.66 0 0 0", 0.105, HAIR)])
+
+
+def chair(name, xyz):
+    """A 0.9 m chair from primitives (Design), back towards +x so the robot sees the seat side."""
+    legs = [("box", f"{x} {y} 0.22 0 0 0", "0.04 0.04 0.44", WOOD) for x in (-0.2, 0.2) for y in (-0.2, 0.2)]
+    return parts_model(name, xyz, legs + [("box", "0 0 0.46 0 0 0", "0.46 0.46 0.05", WOOD),
+                                          ("box", "0.21 0 0.7 0 0 0", "0.04 0.46 0.45", WOOD)])
+
+
+def ai_demo():
+    """CP-14 (design study): things the COCO detector knows, along y = 0, for the AI example. Not a guard test."""
+    return (head("ai_demo", "CP-14 AI example: a chair 2.5 m ahead (y = 0), person-like figures 6 m ahead at y = -1 "
+                 "and 4 m ahead at y = 1.2. Primitive shapes, no downloaded models.")
+            + chair("chair", (2.5, 0.0, 0.0)) + person("person_a", (6.0, -1.0, 0.0)) + person("person_b", (4.0, 1.2, 0.0))
+            + TAIL)
+
+
 def generate():
-    return {"flat.sdf": flat(), "rough.sdf": rough(), "slope.sdf": slope(), "kerb.sdf": kerb()}
+    return {"flat.sdf": flat(), "rough.sdf": rough(), "slope.sdf": slope(), "kerb.sdf": kerb(), "ai_demo.sdf": ai_demo()}
 
 
 def write():

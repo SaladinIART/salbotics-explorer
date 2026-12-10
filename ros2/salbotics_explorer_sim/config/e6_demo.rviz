@@ -111,6 +111,17 @@ Visualization Manager:
         Reliability Policy: Best Effort
       Normalize Range: true
       Value: true
+    - Class: rviz_default_plugins/Image
+      Name: AI detections (advice only)
+      Enabled: true
+      Topic:
+        Value: /detections/image
+        Depth: 2
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Normalize Range: true
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
@@ -145,6 +156,8 @@ Window Geometry:
   Displays:
     collapsed: false
   Front camera (design study):
+    collapsed: false
+  AI detections (advice only):
     collapsed: false
   Views:
     collapsed: true
