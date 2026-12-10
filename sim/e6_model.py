@@ -195,13 +195,24 @@ BAR_K, BAR_C = 2000.0, 2.0              # Design: the differential bar as a stif
                                         # Gazebo's DART ignores <mimic> and no engine takes a closed loop (owner grill
                                         # 2026-12-07); the plugin is ros2/salbotics_explorer_sim/src/differential_bar.cpp
 GZ_LASER_NAME = {"tof_F": "laser_front", "tof_FL": "laser_front_left", "tof_FR": "laser_front_right"}
+# AI example (CP-13, design study: Explorer 6 has no camera; Gazebo only, in explorer6_gz_camera.urdf, launch camera:=true).
+# Opt-in because any rendered camera slows the sim: real-time factor 0.28 without, 0.23 at 5 Hz, 0.20 at 15 Hz (320 x 240
+# the same), on this PC, headless (Simulated, 2026-12-10). A front camera above the front laser, at the
+# body's front top edge, pitched down so the floor 0.3-3 m ahead and a 150 mm kerb are in view. Massless (a sensor
+# frame, like the lasers): a real camera and mount would add mass to the CAD first.
+CAMERA_POS_MM = (190.0, 0.0, 268.0)   # Design: inside the body's front top corner (bbox x 193.7, z 278.5)
+CAMERA_PITCH_DOWN_DEG = 15.0          # Design
+CAMERA_HFOV_DEG = 70.0                # Assumption: a typical small USB / CSI camera
+CAMERA_W, CAMERA_H = 640, 480         # Assumption: a common detector input size
+CAMERA_HZ = 15                        # Design: enough for a detector at walking pace, light on the PC
+CAMERA_CLIP_M = (0.05, 20.0)          # Design
 
 
 def gz_name(name):
     return f"{name}_joint"
 
 
-def gz_blocks(d):
+def gz_blocks(d, camera=False):
     L, s = d["links"], d["sensors"]
     out = []
     for n in L:
@@ -247,11 +258,19 @@ def gz_blocks(d):
                    f'<vertical>{ang}</vertical></scan><range><min>{LASER_MIN_M:g}</min>'
                    f'<max>{t["range_mm"] / 1000.0:.6g}</max><resolution>0.001</resolution></range></lidar>'
                    f'</sensor></gazebo>')
+    if not camera:
+        return out
+    near, far = CAMERA_CLIP_M
+    out.append(f'  <gazebo reference="camera_link"><sensor name="camera" type="camera"><always_on>1</always_on>'
+               f'<update_rate>{CAMERA_HZ}</update_rate><topic>e6/camera/image</topic>'
+               f'<gz_frame_id>camera_link</gz_frame_id><camera><horizontal_fov>{math.radians(CAMERA_HFOV_DEG):.6g}'
+               f'</horizontal_fov><image><width>{CAMERA_W}</width><height>{CAMERA_H}</height><format>R8G8B8</format>'
+               f'</image><clip><near>{near:g}</near><far>{far:g}</far></clip></camera></sensor></gazebo>')
     return out
 
 
 # ---------------------------------------------------------------- URDF
-def urdf(d, gz=False):
+def urdf(d, gz=False, camera=False):
     L, W = d["links"], d["wheel"]
     r, w = W["d_mm"] / 2000.0, W["w_mm"] / 1000.0
     jn = gz_name if gz else (lambda n: n)
@@ -306,18 +325,21 @@ def urdf(d, gz=False):
     frames = [("imu_link", mm(s["imu_mm"]), (0.0, 0.0, 0.0))]
     frames += [((GZ_LASER_NAME[n] if gz else f"{n}_link"), mm(t["pos_mm"]), (0.0, -math.radians(t["pitch_up_deg"]), math.radians(t["yaw_deg"])))
                for n, t in s["tof"].items()]
+    if camera:                                                 # CP-13 design study: the camera frame (Gazebo only)
+        frames.append(("camera_link", mm(CAMERA_POS_MM), (0.0, math.radians(CAMERA_PITCH_DOWN_DEG), 0.0)))
     for n, p, rpy in frames:
         out += [f'  <link name="{n}"/>', f'  <joint name="{n}_joint" type="fixed">', '    <parent link="body"/>',
                 f'    <child link="{n}"/>', f'    <origin xyz="{fmt(p)}" rpy="{fmt(rpy)}"/>', "  </joint>"]
     if gz:
-        out += gz_blocks(d)
+        out += gz_blocks(d, camera)
     out += ["</robot>", ""]
     return "\n".join(out)
 
 
 def generate():
     d = load()
-    return {"explorer6.xml": mjcf(d), "scene.xml": scene(), "explorer6.urdf": urdf(d), "explorer6_gz.urdf": urdf(d, gz=True)}
+    return {"explorer6.xml": mjcf(d), "scene.xml": scene(), "explorer6.urdf": urdf(d), "explorer6_gz.urdf": urdf(d, gz=True),
+            "explorer6_gz_camera.urdf": urdf(d, gz=True, camera=True)}
 
 
 def write():

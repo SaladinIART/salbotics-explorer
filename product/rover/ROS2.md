@@ -244,12 +244,35 @@ Findings for the owner:
 | F5b | Knees fully up (1000): 3 false stops in 1 run of 3, each right after moving the knees from 0 to 1000. At 1000 alone the floor is never seen (standing or driving). | logged, not chased (likely the knees lagging their command) |
 | F6 | In Slope, the 32 deg ramp's face reads as an obstacle at 0.36 m before the tilt hold. | as designed (the stop is on in Slope) |
 | F7 | Obstacle stop from 0.49 m/s leaves 0.29 m at the tyre. The trip is at 120 mm + 0.4 s of travel; Gazebo's wheels stop in about 25 mm. | for the bench: the real stopping distance |
+| F8 | The Rough case is flaky: in 2 of 5 runs on 2026-12-10 the robot stalled on the stones at about 2.7 m (2.70, 2.72 m) and missed the 3.4 m in the 20 s window; the other 3 crossed 3.67 m in about 12 s. It happened with the CP-V14 launch file too, so it is not the CP-13 camera change. | logged, not chased (likely one stone and DART contact); re-run the case if it fails |
 
 Not simulated: the drive board's own stall and reverse trips (the Kerb stall time), and the battery.
 
 Forklift pack (CP-F3): the bridge's `protocol.py` also reads the fork height, lift state, limit loop, load and
 bogie angle from the telemetry (`Telemetry.fork_mm`, `lift_state`, `lift_loop_closed`, `load`, `bogie_deg`; `None`
 without that part). No ROS topics for them yet: lifting stays on the phone, the console or a sketch.
+
+## 2f. Front camera for the AI example (CP-13, design study)
+
+Explorer 6 has **no camera**. For the AI-in-ROS-2 example (Explorer 6 Academy, Unit 9), the Gazebo robot can carry
+one. It is off by default, because any rendered camera slows the simulation. Real-time factor, headless on this PC
+(Simulated, 2026-12-10): 0.26-0.28 without it, 0.23 at 5 Hz, 0.20-0.23 at 15 Hz. 320 x 240 costs the same as 640 x 480.
+
+```bash
+ros2 launch salbotics_explorer_sim sim.launch.py world:=kerb camera:=true
+ros2 topic hz /camera/image_raw            # second terminal
+```
+
+| Item | Value |
+|---|---|
+| Model | `sim/explorer6/explorer6_gz_camera.urdf`, made by `sim/e6_model.py` next to `explorer6_gz.urdf` (that one is unchanged) |
+| Frame | `camera_link` on the body, x 190 mm, z 268 mm, pitched 15 deg down (Design); massless, like the laser frames |
+| Image | 640 x 480 rgb8, 70 deg horizontal view (Assumption: a typical small camera), 15 Hz of sim time (Design), clip 0.05-20 m |
+| Topics | `/camera/image_raw` (sensor_msgs/Image), `/camera/camera_info` (sensor_msgs/CameraInfo), via `config/bridge.yaml` |
+| RViz | `config/e6_demo.rviz` has a "Front camera (design study)" Image panel; it stays empty without `camera:=true` |
+
+A real camera would need a mount and its mass in the CAD first. Gazebo warns that `gz_frame_id` is "not defined in
+SDF"; it is still used (the images carry `frame_id: camera_link`).
 
 ## Safety
 

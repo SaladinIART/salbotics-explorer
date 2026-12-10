@@ -76,7 +76,7 @@ sequenceDiagram
   L->>L: set GPU, SHM and plugin path
   L->>G: start with worlds/flat.sdf
   G->>G: world systems: Physics 1 ms, Sensors, IMU
-  L->>B: start, 28 topic pairs
+  L->>B: start, 30 topic pairs (2 for the CP-13 camera)
   L->>R: start with the URDF
   L->>N: start in Flat, level unknown
   Note over L: 3 s timer

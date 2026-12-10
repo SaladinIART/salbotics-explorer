@@ -102,7 +102,7 @@ ros2 launch salbotics_explorer_sim sim.launch.py world:=flat
 
 What happens, in order (about 8-10 s; the first start after a reboot can take 30 s or more):
 1. The SIM pane fills with `[INFO]` lines: four processes start (`gz`, `parameter_bridge`, `robot_state_publisher`,
-   `e6_sim_node`), then many `Creating GZ->ROS Bridge` / `Creating ROS->GZ Bridge` lines (28 topic links).
+   `e6_sim_node`), then many `Creating GZ->ROS Bridge` / `Creating ROS->GZ Bridge` lines (30 topic links).
 2. The **Gazebo Sim** window opens: a grey floor with a grid, a brown box, and the robot in front of it. Its title
    bar may say `[WARN:COPY MODE] Gazebo Sim (Ubuntu-24.04-D)`: that is how Windows shows Linux windows; ignore it.
 3. The robot drops in 3 s after the start.

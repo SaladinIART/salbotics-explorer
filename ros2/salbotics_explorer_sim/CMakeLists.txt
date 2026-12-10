@@ -34,5 +34,6 @@ target_link_libraries(e6_wheel_current gz-sim::gz-sim gz-plugin::register)
 install(TARGETS e6_differential_bar e6_wheel_current LIBRARY DESTINATION lib)
 install(PROGRAMS scripts/drive_check.py scripts/guard_check.py DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch worlds config DESTINATION share/${PROJECT_NAME})
-install(FILES "${REPO}/sim/explorer6/explorer6_gz.urdf" DESTINATION share/${PROJECT_NAME}/urdf)
+install(FILES "${REPO}/sim/explorer6/explorer6_gz.urdf" "${REPO}/sim/explorer6/explorer6_gz_camera.urdf"
+        DESTINATION share/${PROJECT_NAME}/urdf)
 ament_package()
