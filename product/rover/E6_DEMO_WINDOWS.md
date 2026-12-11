@@ -17,7 +17,7 @@ real robot's program. Every step is "force one input, watch the expected output"
 | The right Linux is installed | Start menu, type `PowerShell`, Enter, then `wsl -l -v` | a line `Ubuntu-24.04-D   Stopped (or Running)   2` |
 | Charger plugged in | - | on battery Windows slows the processor, and Gazebo gets slower still |
 | Power mode | Settings > System > Power & battery > Power mode | **Best performance** |
-| Heavy apps closed | - | close video, games and big browser tabs: Gazebo needs the 4 cores WSL is given (`[removed path]`: 16 GB, 4 processors) |
+| Heavy apps closed | - | close video, games and big browser tabs: Gazebo needs the 4 cores WSL is given (`%USERPROFILE%\.wslconfig`: 16 GB, 4 processors) |
 
 Watch out: your **default** WSL Linux is `Ubuntu-22.04-D` (the star in `wsl -l -v`). A plain `wsl` opens that one,
 which has no Explorer 6 simulation. Always type `wsl -d Ubuntu-24.04-D`.

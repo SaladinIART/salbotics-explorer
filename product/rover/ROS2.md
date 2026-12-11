@@ -119,8 +119,9 @@ walk-through for a live demo (screen layout, timings, troubleshooting; RViz pres
 Build once, in WSL (the package links to the repo, so later edits only need the build again):
 
 ```bash
+EXPLORER=/mnt/c/path/to/salbotics-explorer   # where you cloned this repo, as WSL sees it
 mkdir -p ~/e6_ws/src && cd ~/e6_ws
-ln -s /mnt[removed path] src/salbotics_explorer_sim
+ln -s $EXPLORER/ros2/salbotics_explorer_sim src/salbotics_explorer_sim
 colcon build --symlink-install && source install/setup.bash
 ```
 
@@ -214,7 +215,7 @@ Run every case (each one starts its own simulation; about 30 min):
 
 ```bash
 # per case: launch the case's world and lane, then
-ros2 run salbotics_explorer_sim guard_check.py <case> /mnt[removed path]
+ros2 run salbotics_explorer_sim guard_check.py <case> $EXPLORER/sim/out/e6_guard_check.json
 ```
 
 Results (Simulated, 2026-12-08). Limits are Design, setup values as `rover_setups.h`.
@@ -288,8 +289,8 @@ One-time setup in WSL (owner's yes for these downloads, 2026-12-11):
 ```bash
 apt-get install -y python3-venv
 python3 -m venv --system-site-packages /root/e6_ai_venv && /root/e6_ai_venv/bin/pip install onnxruntime==1.31.1
-bash /mnt[removed path]       # 3.7 MB, checks the SHA-256
-ln -s /mnt[removed path] ~/e6_ws/src/ && cd ~/e6_ws && colcon build --symlink-install
+bash $EXPLORER/sim/fetch_ai_model.sh       # 3.7 MB, checks the SHA-256
+ln -s $EXPLORER/ros2/salbotics_explorer_ai ~/e6_ws/src/ && cd ~/e6_ws && colcon build --symlink-install
 ```
 
 Run:

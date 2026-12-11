@@ -706,7 +706,7 @@ def report(o):
           + " at " + " / ".join(f"{x['v_mps']:.2f}" for x in rough_t) + " m/s with CP-V10's tyre spring (the two highest "
           f"are runs that ended well under the asked speed), {min(x['worst_shift'] for x in rough_r):.0f}-"
           f"{max(x['worst_shift'] for x in rough_r):.0f} with MuJoCo's stiff contact; 0.30 at most is the rule. The "
-          "impact sets it, not the speed, so the [removed] rule cannot pick a speed here; bench bump test |",
+          "impact sets it, not the speed, so the 30 % bump-shift rule cannot pick a speed here; bench bump test |",
           f"| Slope speed | 0.25 m/s (Assumption) | 0.25 m/s (Simulated) | Down 20 deg a powered STOP from 0.25 m/s stops in "
           f"{s25['stop_mm']} mm, inside the obstacle stop's {s25['budget_mm']} mm less the {round(1000 * (TYRE_X - 0.17))} mm "
           f"the tyre sits ahead of the lasers ({s25['budget_less_overhang_mm']} mm). Then it creeps "
