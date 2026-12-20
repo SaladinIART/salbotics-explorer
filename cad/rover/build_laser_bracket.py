@@ -2,7 +2,7 @@
 bent up 90 degrees that hold the 3 VL53L0X laser distance sensors facing front, front-left (+45 deg) and
 front-right (-45 deg).
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_laser_bracket.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_laser_bracket.py
 Reads rover.json, features.py and out/rover_base.FCStd (and out/forklift.FCStd for the view check). Writes
 cad/rover/out/:
     laser_bracket.FCStd / .step          the bracket and sensors on the base

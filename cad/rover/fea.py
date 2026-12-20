@@ -2,13 +2,13 @@
 
 Run with FreeCAD's python (it has FreeCAD, numpy, scipy, matplotlib; gmsh.exe and ccx.exe sit next to it):
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/fea.py            # every part (about 30 min)
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/fea.py            # every part (about 30 min)
     ... fea.py --parts bogie,rocker      # some parts
     ... fea.py --hand                    # the hand-sum plate check only
     ... fea.py --converge                # the mesh-convergence check (bogie) only
 
 Reads out/rover2.FCStd (the robot at rest) and sim/out/rover2_loads.json; writes out/rover2_fea.json and one picture
-per part in out/fea/. Scratch files (meshes, CalculiX decks and results) go to D:/tmp/rover2_fea.
+per part in out/fea/. Scratch files (meshes, CalculiX decks and results) go to <temp>/rover2_fea.
 
 Method (Calculated, first order, linear elastic, small deflection):
 - The part is fused with the parts bonded to it (doublers), meshed by gmsh in 10-node tetrahedra and solved by
@@ -33,6 +33,7 @@ import math
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -45,8 +46,8 @@ PICS = OUT / "fea"
 LOADS = ROOT / "sim" / "out" / "rover2_loads.json"
 RESULT = Path(os.environ.get("ROVER2_FEA_RESULT", OUT / "rover2_fea.json"))   # another file: run parts side by side
 FCSTD = OUT / "rover2.FCStd"
-WORK = Path(os.environ.get("ROVER2_FEA_WORK", "D:/tmp/rover2_fea"))
-BIN = Path("D:/Program Files/FreeCAD 1.1/bin")
+WORK = Path(os.environ.get("ROVER2_FEA_WORK", Path(tempfile.gettempdir()) / "rover2_fea"))
+BIN = Path(os.environ.get("FREECAD_BIN", Path(sys.executable).parent))   # gmsh and ccx sit beside FreeCAD's python
 GMSH = BIN / "gmsh.exe"
 CCX = BIN / "ccx.exe"
 

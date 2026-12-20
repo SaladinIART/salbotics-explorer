@@ -28,8 +28,8 @@ Numbers marked **Assumption** come from seller listings or typical values and ar
 
 - Pictures: drawn from the CAD by `cad/rover/render_steps.py` (run it after any CAD change):
   ```
-  "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover.py
-  "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump
+  "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover.py
+  "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump
   python cad/rover/render_steps.py draw
   ```
 - Parts per step and the assembly order: [`HARDWARE.md`](../HARDWARE.md) (CP-R3 / CP-P5, from the CAD joints).

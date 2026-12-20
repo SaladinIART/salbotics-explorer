@@ -1,6 +1,6 @@
 """Rover 2A hop module, concept fit study (CP-R14, D-030): does the module fit the tray, and what sticks out?
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2_hop.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2_hop.py
 Reads cad/rover/out/rover2_checks.json (CP-R7 CAD) and sim/out/rover2_hop.json (the spring, cam and motor sums).
 Writes cad/rover/out/rover2_hop.FCStd and rover2_hop_checks.json. Then re-run `python sim/rover2_hop.py` (it takes
 the module's mass and the centre of mass from here).

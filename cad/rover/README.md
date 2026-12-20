@@ -6,7 +6,7 @@ Standard base body: a 2 mm mild steel bottom plate (front and rear bumper flange
 Spec: `rover.json`. Shared holes and slots: `features.py`. Plan: `product/rover/PLAN.md`.
 
 ```
-"D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover.py
+"C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover.py
 python sim/rover_sizing.py
 ```
 
@@ -77,7 +77,7 @@ stage (new parts in colour, earlier parts faded) and two exploded joints. `build
 `out/parts_map.json` (stage, kind and joint of every part) for it. Two steps, because FreeCAD's Python has no
 matplotlib:
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump   # -> out/steps_mesh.json (not committed)
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump   # -> out/steps_mesh.json (not committed)
     python cad/rover/render_steps.py draw                                          # -> product/rover/manual/img/*.png
 
 ## Line follower pack (CP-10)
@@ -128,7 +128,7 @@ on flat-bar struts. It checks the masses and that nothing overlaps `out/offroad.
 
 ## Rover 2A main CAD (CP-R6, D-027 / D-028, concept, not built)
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2.py
 
 The six-wheel rocker-bogie rover, drawn from the CP-R1 layout (`sim/out/rover2_check.json`). Writes
 `out/rover2.FCStd`, `out/rover2.step`, `out/rover2_checks.json` and the flat patterns in `out/quote2/` (layer CUT,
@@ -136,18 +136,18 @@ layer BEND). Re-run `python sim/rover2_check.py` and `python sim/rover2_contact.
 mass. Then `python sim/rover2_loads.py` (CP-M1): the 3 g load cases of every structural part and the mass baseline
 for the weight reduction (`sim/out/rover2_loads.json`).
 
-Simulator links (CP-V9, D-040): `"D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/e6_links.py` (about 30 s)
+Simulator links (CP-V9, D-040): `"C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/e6_links.py` (about 30 s)
 builds the rest pose and writes `out/rover2_links.json`: the 17 moving links (body, rockers, front arms, bogies,
 steered corners, wheels) with each one's exact mass, centre of mass and inertia from the solids, the joints and
 limits, and the IMU and laser frames. Then `python sim/e6_model.py` writes the MuJoCo and URDF models from it. It needs
 the board STEP files, which are not committed: in `product/rover/pcb`, `kicad-cli pcb export step --force --no-dnp
 -o drive.step drive.kicad_pcb` (and the same for `carrier`).
 
-FEA (CP-M3): `"D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/fea.py` meshes each structural part (gmsh,
+FEA (CP-M3): `"C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/fea.py` meshes each structural part (gmsh,
 10-node tetrahedra), solves it in CalculiX under every 3 g case of `rover2_loads.json` and writes
 `out/rover2_fea.json` with one picture per part in `out/fea/` (about 1 h for every part; `--parts bogie,rocker` for
 some, `--hand` for the hand-sum plate, `--converge` for the mesh-convergence check). Scratch files go to
-`D:/tmp/rover2_fea`. Re-run it after `rover2_loads.py` whenever a part or a load changes.
+`rover2_fea` in the system temp folder. Re-run it after `rover2_loads.py` whenever a part or a load changes.
 
 ![rover 2A](out/rover2.png)
 
@@ -231,7 +231,7 @@ Checks (all pass): see `knee_lift`, `damper` and `sweep` in `out/rover2_checks.j
 
 ## Rover 2A hop module fit study (CP-R14, D-030, concept, not fitted)
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2_hop.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2_hop.py
     python sim/rover2_hop.py
 
 Envelopes of the owner's hop module (snail cam, worm gearmotor, 2:1 lever, two springs on 8 mm rods, foot through a

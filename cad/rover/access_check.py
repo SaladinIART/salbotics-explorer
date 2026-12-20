@@ -1,6 +1,6 @@
 """Explorer 6 screw access in the build order (CP-E3).
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/access_check.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/access_check.py
 Reads out/rover2.FCStd (the rover at rest) and datums.STEPS; writes out/rover2_access.json. Run datums.py after it.
 
 For each screw (left side; the right is its mirror) a straight key envelope, 6 mm across (a 2.5 mm key or a 5.5 mm nut

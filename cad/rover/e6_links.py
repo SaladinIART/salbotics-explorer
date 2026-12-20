@@ -3,7 +3,7 @@ from the CAD solids at the rest pose, plus the joints, limits and sensor frames.
 sim/e6_model.py turns into the MuJoCo and URDF models (one robot description for both).
 
 Run with FreeCAD's Python (it builds the rest pose from build_rover2.py, about 10 s):
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/e6_links.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/e6_links.py
 
 The KiCad board STEP files it reads (product/rover/pcb/drive.step, carrier.step) are not committed; make them with
     kicad-cli pcb export step --force --no-dnp -o drive.step drive.kicad_pcb   (and carrier), in product/rover/pcb.

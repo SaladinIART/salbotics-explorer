@@ -1,6 +1,6 @@
 """Crawler 2B CAD (CP-B1, D-027 / D-032): the light magnetic wall crawler, drawn and checked.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_crawler.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_crawler.py
 Reads sim/out/crawler_adhesion.json (CP-W1: the magnet plate, the forces) and sim/out/crawler_drive.json (CP-W2: the
 wheels). Writes cad/rover/out/crawler.FCStd / crawler.step, crawler_checks.json, and the flat patterns
 crawler_plate_flat.dxf and crawler_keeper_flat.dxf in out/quote2/.

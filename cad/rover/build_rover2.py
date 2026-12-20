@@ -1,7 +1,7 @@
 """Rover 2A main CAD (CP-R6, D-027 / D-028; CP-M2, D-033): the 2 mm 5052 aluminium body, the aluminium rockers and bogies on ball
 bearings, the differential bar over the deck and the 4 steered corners (the 2 middle wheels on the same parts, locked).
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover2.py
 Reads sim/out/rover2_check.json (CP-R1 layout, re-run with D-028). Writes cad/rover/out/:
     rover2.FCStd / rover2.step       the rover at rest (left and right), every part named
     rover2_checks.json               inputs with labels, clash sweeps (rocker, bogie, steering), clearances, masses,

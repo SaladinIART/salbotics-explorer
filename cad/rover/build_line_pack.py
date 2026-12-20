@@ -1,7 +1,7 @@
 """Line follower pack (CP-10, D-021): one bent 2 mm steel sensor bracket on the front flange's pack grid, carrying
 4 single IR line modules (analogue outputs) and an ADS1115 I2C converter.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_line_pack.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_line_pack.py
 Reads rover.json, features.py and out/rover_base.FCStd. Writes cad/rover/out/:
     line_pack.FCStd / line_pack.step   the pack on the base
     line_pack_checks.json              grid match, sensor height and position, interference, hole rules, mass

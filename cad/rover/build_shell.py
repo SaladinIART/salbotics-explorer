@@ -1,7 +1,7 @@
 """Self-righting concept (CP-T3, plan T): a "turtle shell" cover and the lighter roll-hoop version, for the off-road
 robot. Concept CAD only, for the owner's decision: nothing here is on the quote pack.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_shell.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_shell.py
         -> out/shell.step, out/shell_checks.json
 
 The shapes come from sim/righting_check.py (run it first): the lowest circular arc whose only rest pose is on the
