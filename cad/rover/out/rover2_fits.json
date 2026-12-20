@@ -237,10 +237,10 @@
   "thrust_washer_knuckle_to_head_doubler": 3.0,
   "wall_to_rear_hub": 2.0,
   "rear_hub_to_front_hub": 1.0,
-  "kingpin_nut_to_tyre": 5.23,
+  "kingpin_nut_to_tyre": 4.23,
   "knuckle_top_to_tyre": 4.0,
-  "motor_to_tyre": 4.0,
-  "middle_motor_inner_end_y": 144.9
+  "motor_to_tyre": 5.0,
+  "middle_motor_inner_end_y": 143.9
  },
  "checks": {
   "bearing_seat_is_slide_fit": true,
