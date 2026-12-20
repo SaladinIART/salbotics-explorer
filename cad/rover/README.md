@@ -102,7 +102,7 @@ tipping and lift numbers; summary in `product/rover/FORKLIFT.md`.
 `product/rover/pcb/layout.py` (CP-P4). The carrier sits on the deck's rear half on 4 x 6 mm standoffs; the two
 MDD3As sit on 8 x 10 mm standoffs above it; the ESP32 board, sockets and LM2596 module are envelopes (Assumption).
 The GY-521 IMU sits on 2 x 5 mm standoffs on the bottom plate near the centre: one grid hole and one 7 mm slot
-(`features.py`, so the plate DXF has 103 cut-outs). Assembly stages are now 1-8 for the base and 9 for packs.
+(`features.py`, so the plate DXF has 102 cut-outs since D-025's second switch). Assembly stages are now 1-8 for the base and 9 for packs.
 
 `build_laser_bracket.py` (FreeCAD, FYP Pro) builds one 2 mm steel bracket on 3 deck grid holes at the front, with
 3 tabs bent up to hold the VL53L0X sensors facing front and +/-45 deg. It checks the bolts are on the grid, no
