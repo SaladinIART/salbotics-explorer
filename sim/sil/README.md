@@ -81,8 +81,8 @@ print(r.speed(), r.log[-400:])
 
 ## Open findings from the demo (2026-12-25, Simulated, firmware unchanged)
 
-1. **A held spin at 0.8 rad/s or more hunts.** The corners keep swapping between two sets of angles, the turn jerks (264 deg in 8 s, 367 asked), and Flat gives false tilt warnings (12-19 deg read, 0.2 deg true). At 0.4-0.5 rad/s the spin is steady. Cause not found yet; the demo asks for 0.5.
-2. **`knee 0` (or `knee down`) ends in a knee fault** in this simulator, with the joint within 0.1 deg of its end. `knee 20` does not. Not known whether the firmware or the simulated end stop is at fault; the demo uses 20.
+1. **A held spin at 0.8 rad/s or more hunts.** The corners keep swapping between two sets of angles, the turn jerks (264 deg in 8 s, 367 asked), and Flat gives false tilt warnings (12-19 deg read, 0.2 deg true). At 0.4-0.5 rad/s the spin is steady. Cause found 2026-12-25: the two speed loops leave a few mm/s of forward speed, which flips the choice between spin and arc angles (`product/rover/E6_GAPS.md`, "The jerky turn"); not fixed yet, the demo asks for 0.5.
+2. **`knee 0` (or `knee down`) ends in a knee fault** in this simulator, with the joint within 0.1 deg of its end. `knee 20` does not. Explained 2026-12-25: the simulator's knee pots are not calibrated, so the end reads as a broken wire; after `kpot` both ends work. The demo uses 20.
 
 ## Not covered
 
