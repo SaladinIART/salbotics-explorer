@@ -1,6 +1,6 @@
 """CP-H3 (D-038, D-039): Explorer 6's cable routes, checked at every pose, and every cable's cut length.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/e6_routes.py [--quick]   -> out/e6_routes.json
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/e6_routes.py [--quick]   -> out/e6_routes.json
 
 Each arm cable runs from its inline plug on the bracket inside the tray, round to the pivot tube, out of the tube's end,
 over the grommet at its own angle (one layer), and on along its arm. A route is a chain of clip points, each fixed to one
@@ -430,7 +430,7 @@ def main():
                                       (("A", "actuator", act["actuator"]), ("AR", "actuator_rod", act["actuator_rod"]),
                                        ("D", "damper", dmp["damper"]), ("DR", "damper_rod", dmp["damper_rod"]))]
                 poses += [(phi, kn, be, sg) for sg in (-60.0, 0.0, 60.0)]
-    tmp = Path(tempfile.mkdtemp(dir=os.environ.get("ROVER2_TMP", "D:/tmp"))) / "mesh.pkl"
+    tmp = Path(tempfile.mkdtemp(dir=os.environ.get("ROVER2_TMP"))) / "mesh.pkl"
     pickle.dump((items, ext), open(tmp, "wb"))
     print("meshes", len(items), "poses", len(poses), round(time.time() - t0), "s", flush=True)
     res = {}

@@ -1,6 +1,6 @@
 """Explorer 6 cable-route picture (CP-H3), left side at rest.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_e6_routes.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/render_e6_routes.py
 Reads out/rover2.FCStd and out/e6_routes.json; writes out/rover2_img/e6_routes.png and manual_e6/img/e6_routes.png.
 """
 from __future__ import annotations

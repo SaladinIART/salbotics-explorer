@@ -2,13 +2,13 @@
 
 Run with FreeCAD's python (it has FreeCAD, numpy, scipy, matplotlib; gmsh.exe and ccx.exe sit next to it):
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/fea.py            # every part (about 30 min)
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/fea.py            # every part (about 30 min)
     ... fea.py --parts bogie,rocker      # some parts
     ... fea.py --hand                    # the hand-sum plate check only
     ... fea.py --converge                # the mesh-convergence check (bogie) only
 
 Reads out/rover2.FCStd (the robot at rest) and sim/out/rover2_loads.json; writes out/rover2_fea.json and one picture
-per part in out/fea/. Scratch files (meshes, CalculiX decks and results) go to D:/tmp/rover2_fea.
+per part in out/fea/. Scratch files (meshes, CalculiX decks and results) go to <temp>/rover2_fea.
 
 Method (Calculated, first order, linear elastic, small deflection):
 - The part is fused with the parts bonded to it (doublers), meshed by gmsh in 10-node tetrahedra and solved by
@@ -33,6 +33,7 @@ import math
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -45,8 +46,8 @@ PICS = OUT / "fea"
 LOADS = ROOT / "sim" / "out" / "rover2_loads.json"
 RESULT = Path(os.environ.get("ROVER2_FEA_RESULT", OUT / "rover2_fea.json"))   # another file: run parts side by side
 FCSTD = OUT / "rover2.FCStd"
-WORK = Path(os.environ.get("ROVER2_FEA_WORK", "D:/tmp/rover2_fea"))
-BIN = Path("D:/Program Files/FreeCAD 1.1/bin")
+WORK = Path(os.environ.get("ROVER2_FEA_WORK", Path(tempfile.gettempdir()) / "rover2_fea"))
+BIN = Path(os.environ.get("FREECAD_BIN", Path(sys.executable).parent))   # gmsh and ccx sit beside FreeCAD's python
 GMSH = BIN / "gmsh.exe"
 CCX = BIN / "ccx.exe"
 
@@ -562,7 +563,7 @@ def bond_edges(doc, objs, X, bnd):
 
 
 # --------------------------------------------------------------------------------------------- mesh, solve, read
-def mesh(shape, tag, size, min_size=None, curvature=None):
+def mesh(shape, tag, size, min_size=None, curvature=None, adapt_first=False):
     WORK.mkdir(parents=True, exist_ok=True)
     brep = WORK / f"{tag}.brep"
     msh = WORK / f"{tag}.msh"
@@ -577,6 +578,8 @@ def mesh(shape, tag, size, min_size=None, curvature=None):
              ["-setnumber", "Mesh.Algorithm3D", "1", "-setnumber", "Mesh.Algorithm", "1"],
              ["-setnumber", "Mesh.Algorithm3D", "1", "-setnumber", "Geometry.OCCFixSmallEdges", "1",
               "-setnumber", "Geometry.OCCFixSmallFaces", "1"]]
+    if adapt_first:  # the body: Delaunay gives 388,853 nodes, where ccx's direct solver crashes (0xC0000005) with
+        tries = [tries[1], tries[0], tries[2]]  # memory to spare; MeshAdapt gives 329,948 at the same element sizes
     for k, extra in enumerate(tries):
         with open(WORK / f"{tag}.gmsh.log", "w") as log:
             r = subprocess.run(base + extra, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
@@ -650,7 +653,7 @@ def solve(tag, X, T, fixed, steps, mat):
                            stdin=subprocess.DEVNULL, env=env, timeout=10800)
     txt = logp.read_text(errors="replace")
     if r.returncode != 0 or "*ERROR" in txt:
-        raise RuntimeError(f"ccx failed for {tag}:\n{txt[-2000:]}")
+        raise RuntimeError(f"ccx failed for {tag} (exit {r.returncode & 0xFFFFFFFF:#x}):\n{txt[-2000:]}")
     res = read_frd(WORK / f"{tag}.frd")
     if len(res) != len(steps):
         raise RuntimeError(f"{tag}: {len(res)} result steps for {len(steps)} load steps")
@@ -742,7 +745,7 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
     shape = part_shape(doc, spec["objs"], spec.get("unbond", ()))
     cyl = cylinders(shape)
     coarse = spec.get("size_key") == "body_size_mm" and size == MESH["body_size_mm"][0]
-    X, T = mesh(shape, tag, size, *((2.0, 3) if coarse else ()))
+    X, T = mesh(shape, tag, size, *((2.0, 3, True) if coarse else ()))
     tri, bnd = boundary(T)
     vol = volumes(X, T)
     mass_t = vol.sum() * mat["density_g_cm3"] * 1e-9

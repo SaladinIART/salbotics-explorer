@@ -1,7 +1,7 @@
 """Off-road pack (CP-O2, D-026): a pivoting front axle, 100 mm tyres, a new bottom plate with windows, 70 mm deck
 columns and a dry-weather deck cover.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_offroad.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_offroad.py
 Reads rover.json, features.py and out/rover_base.FCStd (the Starter / FYP Pro base). Writes cad/rover/out/:
     offroad.FCStd / offroad.step          the off-road setup, wheels on the ground
     offroad_checks.json                   overlaps, the largest clash-free swing and the stop angle, clearances,

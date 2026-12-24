@@ -2,12 +2,12 @@
 
 Run with FreeCAD's python (FreeCAD, numpy, scipy, matplotlib; gmsh.exe next to it):
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/topo2d.py              # every part
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/topo2d.py              # every part
     ... topo2d.py --parts head_rear,knuckle                                      # some parts
 
 Reads out/rover2.FCStd, sim/out/rover2_loads.json (the CP-M1 3 g cases) and out/rover2_fea.json (the CP-M3 margins);
 writes out/rover2_topo.json, a density picture per part in out/topo/ and the element densities in
-out/topo/<part>_density.npz (for the CP-M5 / CP-M6 pocket layout). Scratch meshes go to D:/tmp/rover2_topo.
+out/topo/<part>_density.npz (for the CP-M5 / CP-M6 pocket layout). Scratch meshes go to <temp>/rover2_topo.
 
 Method (Calculated, first order, linear elastic):
 - Each plate is studied in its own plane: its mid-surface (taken from the CAD solid: one side's faces offset by half
@@ -29,7 +29,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -41,7 +43,7 @@ OUT = HERE / "out"
 PICS = OUT / "topo"
 RESULT = OUT / "rover2_topo.json"
 FEA_RESULT = OUT / "rover2_fea.json"
-WORK = Path("D:/tmp/rover2_topo")
+WORK = Path(os.environ.get("ROVER2_TOPO_WORK", Path(tempfile.gettempdir()) / "rover2_topo"))
 
 TOPO = {
     "penal": (3.0, "Design: SIMP penalty p = 3 (the usual choice; it drives the map to solid or void)"),

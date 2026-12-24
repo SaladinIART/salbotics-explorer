@@ -1,6 +1,6 @@
 """Web models of the Explorer 6 and the Gecko for the "Steel Robot Kit 3D" page, in the page's kit.json piece format.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/export_web_models.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/export_web_models.py
 Reads out/rover2.FCStd (+ rover2_parts_map.json) and out/crawler.FCStd; writes out/web/e6.json and out/web/gecko.json
 (build output). Each piece: label (customer words), pack, in_kit, count, colour, its centre as "assembled" (and as
 "laid_out": these robots have no box view), and its triangles around that centre at 0.1 mm. A coarse tessellation

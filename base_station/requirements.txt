@@ -1,5 +1,5 @@
 pytest>=8
-mujoco>=3.2
+mujoco==3.17.0       # results in sim/out were made with 3.17.0; 4.x moves the rough-ground and kerb-drop numbers
 numpy
 matplotlib
 reportlab>=4

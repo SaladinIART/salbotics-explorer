@@ -1,7 +1,7 @@
 """Forklift pack concept (CP-11, D-021): a bent 2 mm steel mast on the front flange's pack grid, two 8 mm guide rods,
 a fork carriage on two SC8UU linear bearing blocks, lifted by a T8 lead screw (2 mm lead) turned by an N20 gear motor.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_forklift.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_forklift.py
 Reads rover.json, features.py and out/rover_base.FCStd. Writes cad/rover/out/:
     forklift.FCStd / forklift.step       the pack on the base, forks down
     forklift_checks.json                 grid match, interference at the lowest and highest fork position, hole rules,

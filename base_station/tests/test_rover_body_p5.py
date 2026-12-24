@@ -47,7 +47,8 @@ def test_imu_sits_under_the_carrier_on_one_grid_hole_and_one_slot():
     lo, hi = x1 - slot["w"] / 2 + 1.5 - x0, x1 + slot["w"] / 2 - 1.5 - x0   # M3 shank travel in the slot
     assert lo <= 15.24 <= hi and hi - lo >= 3.0
     assert FT.edge_to_bend(slot, SPEC) >= SPEC["sheet"]["min_hole_to_bend_mm"]
-    assert FLAT["parts"]["plate"]["cutouts"] == 103 and FLAT["flat_matches_cad"]
+    # D-025 (CP-B3): the control switch opening replaces two grid holes, so 102, and the saved flat must follow
+    assert len(plate) == FLAT["parts"]["plate"]["cutouts"] == 102 and FLAT["flat_matches_cad"]
 
 
 def test_laser_bracket_points_three_ways_and_bolts_to_the_grid():

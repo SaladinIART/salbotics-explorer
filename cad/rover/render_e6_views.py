@@ -1,6 +1,6 @@
 """Explorer 6 general-arrangement drawings (front, top, left side; third angle) and a shaded picture, from the CAD.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_e6_views.py [output folder]
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/render_e6_views.py [output folder]
 Reads out/rover2.FCStd, out/rover2_parts_map.json, out/rover2_checks.json and out/e6_routes.json. Writes explorer6_front / _top /
 _side / _general_arrangement .png (and the sheet as .pdf) and explorer6_hero.png. A z-buffer removes hidden parts; outlines are
 drawn where the part or the surface changes. Dimensions are the CAD's own numbers.

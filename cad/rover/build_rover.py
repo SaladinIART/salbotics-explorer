@@ -1,7 +1,7 @@
 """Rover base body CAD, two-deck redesign (CP-R1, D-022): 2 mm steel bottom plate + top deck on M3 brass standoff
 columns, 4 bent L-brackets for the motors, every M3 hex bolt, nut, washer and standoff modelled.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_rover.py
 Reads cad/rover/rover.json and features.py. Writes cad/rover/out/:
     rover_base.FCStd / .step    the base assembly
     rover_checks.json           overlaps, bend and edge rules, bolt engagement, spanner clearance, grid, mass, CoM

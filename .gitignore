@@ -27,10 +27,11 @@ product/rover/manual_e6/out/
 product/rover/manual_gecko/out/
 cad/rover/out/web/
 
-# Generated CAD and 3D exports: rebuilt by the scripts, kept on D:/SALBOTICS_CONTINUITY/explorer,
+# Generated CAD and 3D exports: rebuilt by the scripts, not committed,
 # milestone copies attached to GitHub Releases
 cad/rover/out/*.FCStd
 cad/rover/out/*.step
+cad/rover/out/quote/*.step
 cad/rover/out/*.stl
 product/rover/pcb/*.step
 product/site/model.js

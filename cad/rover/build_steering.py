@@ -1,7 +1,7 @@
 """Steered rear bogie for the forklift setup (CP-S2, D-024): the 2 rear motors and wheels move from the bottom plate
 onto a bogie that turns +/-90 deg on a lazy-susan bearing under a bent 2 mm steel arm on the rear flange's pack grid.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/build_steering.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/build_steering.py
 Reads rover.json, features.py and out/forklift.FCStd (base + forklift pack). Writes cad/rover/out/:
     steering.FCStd / steering.step       the forklift setup with the bogie (rear motors moved, bogie straight)
     steering_checks.json                 grid match, overlaps, swing clearance every 5 deg, cable path, hole rules,

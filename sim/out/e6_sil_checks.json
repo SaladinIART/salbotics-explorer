@@ -743,8 +743,8 @@
      0.626,
      0.541
     ],
-    "rule_floor_m": 0.57,
-    "ignored_past_m": 0.513,
+    "rule_floor_m": 0.45,
+    "ignored_past_m": 0.405,
     "floor_never_obstacle": true
    },
    {
@@ -754,8 +754,8 @@
      0.767,
      0.659
     ],
-    "rule_floor_m": 0.695,
-    "ignored_past_m": 0.626,
+    "rule_floor_m": 0.605,
+    "ignored_past_m": 0.544,
     "floor_never_obstacle": true
    },
    {
@@ -765,8 +765,8 @@
      0.938,
      0.81
     ],
-    "rule_floor_m": 0.82,
-    "ignored_past_m": 0.738,
+    "rule_floor_m": 0.76,
+    "ignored_past_m": 0.684,
     "floor_never_obstacle": true
    },
    {
@@ -776,8 +776,8 @@
      1.163,
      1.01
     ],
-    "rule_floor_m": 0.945,
-    "ignored_past_m": 0.851,
+    "rule_floor_m": 0.915,
+    "ignored_past_m": 0.824,
     "floor_never_obstacle": true
    },
    {

@@ -1,6 +1,6 @@
 """Build-step pictures for the rover manual (CP-8), drawn from the CAD so they always match it.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/render_steps.py dump
     python cad/rover/render_steps.py draw
 Step 1 (FreeCAD's Python) tessellates out/rover_base.FCStd and cuts small pieces of the sheets around two joints,
 using out/parts_map.json (stage, kind, joint of every part) from build_rover.py. Writes out/steps_mesh.json
@@ -174,7 +174,7 @@ VIEWS = {"left": (90.0, 0.0), "iso": (35.0, 28.0), "rear_iso": (145.0, 28.0), "u
 
 # ---------------------------------------------------------------- step 1: FreeCAD
 def dump():
-    sys.path.append(r"D:/Program Files/FreeCAD 1.1/bin")
+    sys.path.append(str(Path(sys.executable).parent))
     import FreeCAD as App
     import Part
 
@@ -393,7 +393,7 @@ def detail_label(name, kind):
 
 
 def dump_pack(name):
-    sys.path.append(r"D:/Program Files/FreeCAD 1.1/bin")
+    sys.path.append(str(Path(sys.executable).parent))
     import FreeCAD as App
 
     fcstd, pmap, _ = PACKS[name]

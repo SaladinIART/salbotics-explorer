@@ -2,7 +2,7 @@
 with Freerouting, pours ground, checks DRC and writes the fab pack. Run with KiCad 10's Python (pcbnew); the placement
 data is plain Python, so the tests can read it with any Python.
 
-    "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" product/rover/pcb/drive_layout.py
+    "<KiCad 10>/bin/python.exe" product/rover/pcb/drive_layout.py     (per-user install: %LOCALAPPDATA%/Programs/KiCad/10.0)
     python product/rover/pcb/drive_layout.py docs      # refresh DRIVE_LAYOUT.md and the JLC files only
 Needs Freerouting 1.9.0 and Java 17 (as layout.py). Writes product/rover/pcb/: drive.kicad_pcb, fab_drive/ (Gerbers zip,
 drill, BOM, placement, DRC report), drive.step, drive_top.png, drive_bottom.png.
@@ -23,7 +23,10 @@ import drive as D  # noqa: E402
 
 PCB = HERE / "drive.kicad_pcb"
 FAB = HERE / "fab_drive"
-KICAD_BIN = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "KiCad" / "10.0" / "bin"
+# KiCad 10: KICAD_BIN env var, else the KiCad whose Python runs this script, else the per-user install folder.
+_KICAD_HERE = Path(sys.executable).parent
+KICAD_BIN = Path(os.environ.get("KICAD_BIN") or (_KICAD_HERE if (_KICAD_HERE / "kicad-cli.exe").exists()
+                 else Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "KiCad" / "10.0" / "bin"))
 KICAD_FP = KICAD_BIN.parent / "share" / "kicad" / "footprints"
 FREEROUTING = Path(os.environ.get("FREEROUTING", "D:/Tools/freerouting/freerouting-1.9.0.jar"))
 JAVA = Path(os.environ.get("JAVA", "D:/jdk17/bin/java.exe"))

@@ -1,6 +1,6 @@
 """Explorer 6 electronics bay pictures (CP-E2): the body with the deck off, and the battery tray lifted out.
 
-    "D:/Program Files/FreeCAD 1.1/bin/python.exe" cad/rover/render_e6_bay.py
+    "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/render_e6_bay.py
 Reads out/rover2.FCStd; writes out/rover2_img/e6_bay.png and e6_bay_tray_out.png (internal design pictures).
 """
 from __future__ import annotations
