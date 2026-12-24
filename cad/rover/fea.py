@@ -563,7 +563,7 @@ def bond_edges(doc, objs, X, bnd):
 
 
 # --------------------------------------------------------------------------------------------- mesh, solve, read
-def mesh(shape, tag, size, min_size=None, curvature=None):
+def mesh(shape, tag, size, min_size=None, curvature=None, adapt_first=False):
     WORK.mkdir(parents=True, exist_ok=True)
     brep = WORK / f"{tag}.brep"
     msh = WORK / f"{tag}.msh"
@@ -578,6 +578,8 @@ def mesh(shape, tag, size, min_size=None, curvature=None):
              ["-setnumber", "Mesh.Algorithm3D", "1", "-setnumber", "Mesh.Algorithm", "1"],
              ["-setnumber", "Mesh.Algorithm3D", "1", "-setnumber", "Geometry.OCCFixSmallEdges", "1",
               "-setnumber", "Geometry.OCCFixSmallFaces", "1"]]
+    if adapt_first:  # the body: Delaunay gives 388,853 nodes, where ccx's direct solver crashes (0xC0000005) with
+        tries = [tries[1], tries[0], tries[2]]  # memory to spare; MeshAdapt gives 329,948 at the same element sizes
     for k, extra in enumerate(tries):
         with open(WORK / f"{tag}.gmsh.log", "w") as log:
             r = subprocess.run(base + extra, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
@@ -651,7 +653,7 @@ def solve(tag, X, T, fixed, steps, mat):
                            stdin=subprocess.DEVNULL, env=env, timeout=10800)
     txt = logp.read_text(errors="replace")
     if r.returncode != 0 or "*ERROR" in txt:
-        raise RuntimeError(f"ccx failed for {tag}:\n{txt[-2000:]}")
+        raise RuntimeError(f"ccx failed for {tag} (exit {r.returncode & 0xFFFFFFFF:#x}):\n{txt[-2000:]}")
     res = read_frd(WORK / f"{tag}.frd")
     if len(res) != len(steps):
         raise RuntimeError(f"{tag}: {len(res)} result steps for {len(steps)} load steps")
@@ -743,7 +745,7 @@ def run_part(name, doc, L, size=None, only=None, picture=True, tag=None):
     shape = part_shape(doc, spec["objs"], spec.get("unbond", ()))
     cyl = cylinders(shape)
     coarse = spec.get("size_key") == "body_size_mm" and size == MESH["body_size_mm"][0]
-    X, T = mesh(shape, tag, size, *((2.0, 3) if coarse else ()))
+    X, T = mesh(shape, tag, size, *((2.0, 3, True) if coarse else ()))
     tri, bnd = boundary(T)
     vol = volumes(X, T)
     mass_t = vol.sum() * mat["density_g_cm3"] * 1e-9
