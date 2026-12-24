@@ -100,11 +100,13 @@ def robot_xml(dt):
 
 
 def build(geoms, dt, mu, gravity_deg=0.0, tyre=False):
-    """Scene: the robot plus world boxes given as (name, centre, half sizes); gravity tilted about y by gravity_deg
+    """Scene: the robot plus world boxes given as (name, centre, half sizes[, deg the box rises along +x]);
+    gravity tilted about y by gravity_deg
     (+ = the floor falls away ahead: driving +x is downhill)."""
     fr = f"{mu} 0.005 0.0001"
     g = [f'<geom name="{n}" type="box" pos="{" ".join(f"{v:.5g}" for v in c)}" size="{" ".join(f"{v:.5g}" for v in h)}"'
-         f' contype="1" conaffinity="2" friction="{fr}" rgba="0.8 0.8 0.75 1"/>' for n, c, h in geoms]
+         + (f' quat="{math.cos(math.radians(e[0]) / 2):.6f} 0 {-math.sin(math.radians(e[0]) / 2):.6f} 0"' if e else "") +
+         f' contype="1" conaffinity="2" friction="{fr}" rgba="0.8 0.8 0.75 1"/>' for n, c, h, *e in geoms]
     sc = ('<mujoco model="e6_check"><include file="explorer6.xml"/><worldbody>'
           f'<geom name="floor" type="plane" size="20 20 0.1" contype="1" conaffinity="2" friction="{fr}"/>'
           + "".join(g) + "</worldbody></mujoco>")
