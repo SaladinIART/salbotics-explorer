@@ -149,8 +149,18 @@ hand on the switch); the first time on the pack is stage 8 with the e-stop in re
   everything on kWheelStall or kKneeFault (section 3).
 - **CP-V10 (simulation):** done 2026-12-06 (`E6_SIM_CHECKS.md`, Simulated). H10 is **open**: on the 20 deg slope the
   coasting robot rolls from rest (411 mm in the first second, over 2 m/s after 3 m); a dynamic brake (motors
-  shorted when K1 drops) only slows it to about 0.1 m/s; owner decision pending. H13: the knees see up to 133 N
+  shorted when K1 drops) only slows it to about 0.1 m/s; the owner's preferred direction is below. H13: the knees see up to 133 N
   rolling back off the kerb after an e-stop (more than the 106.4 N at rest); S8.11 checks the L16 against it.
   Flat coast from 0.50 m/s: 236 mm (120-469 mm with the gearbox drag x2 to x0.5).
+- **H10, preferred direction (Owner, 2026-12-25; not a design decision yet, no D-number):** a mechanical holding brake
+  that a **spring applies and power releases**, so losing the motor power for any reason makes it grip. **H10 stays
+  open** until a brake is chosen, built and tested; nothing is bought while the hardware is on hold.
+  - Holding torque on 20 deg at 11.93 kg, shared by six wheels: 0.43 N.m a wheel, about 6.2 mN.m at each motor shaft
+    before the 70:1 gearbox (Calculated; gearbox losses ignored, no safety margin). Fewer brakes must each hold more.
+  - To check first: room on the motor (the encoder may be using the rear shaft), mass, release current, and what
+    releases it with K1.
+  - Proposed step before it (not decided): short the motors when K1 drops. It needs no brake parts, but it only slows
+    the robot: 0.31 m in 3 s against 2.9 m coasting, from rest on 20 deg (Simulated, 2026-12-25).
+  - Until then: STOP first on a slope, wheel chocks when parked, nobody below the robot, a safety rope on slope tests.
 - **Board routing (after the hold):** a 1 M pull-down on each knee pot wiper, so an open wiper is caught at rest too
   (DRIVE_BOARD.md section 6).
