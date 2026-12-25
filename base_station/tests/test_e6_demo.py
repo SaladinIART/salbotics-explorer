@@ -1,4 +1,5 @@
 """The keyboard demo (sim/sil/demo.py): its keys reach the real firmware and the scenes do what their hints say."""
+import math
 import re
 import sys
 from pathlib import Path
@@ -135,3 +136,47 @@ def test_lesson_kerb_needs_its_own_setup():
     d.step(0.3)
     d.step(0.6, turn=1)
     assert said(d, "obstacle stop off") and said(d, "steering locked straight")
+
+
+# Lesson 2: the numbers in lesson_2_teacher.md
+def turn(d, angle, **keys):
+    """Hold the keys until the body has turned by `angle` deg: seconds taken, and the size of the path across."""
+    def yaw():
+        m = d.r.d.xmat[d.r.r.body]
+        return math.degrees(math.atan2(m[3], m[0]))
+    t, total, last, ys = 0.0, 0.0, yaw(), []
+    while abs(total) < angle and t < 30:
+        d.step(0.05, **keys)
+        t, now = t + 0.05, yaw()
+        total, last = total + (now - last + 180) % 360 - 180, now
+        ys.append(d.r.pos()[1])
+    return t, max(ys) - min(ys)
+
+
+def test_lesson_2_turn_on_the_spot_and_circle():
+    t, _ = turn(D.Demo("flat"), 360, turn=1)
+    assert 11.5 < t < 13
+    t, across = turn(D.Demo("flat"), 360, fwd=1, turn=1)
+    assert 16 < t < 18.5 and 2.15 < across < 2.45
+
+
+@pytest.mark.parametrize("setup, words", [(2, "no spin on a slope"), (3, "steering locked straight")])
+def test_lesson_2_setups_refuse_a_spin(setup, words):
+    d = D.Demo("flat")
+    d.setup(setup)
+    d.step(0.3)
+    if setup == 2:
+        t, _ = turn(d, 90, turn=1)
+        assert 8 < t < 13
+    else:
+        d.step(2, turn=1)
+        assert abs(d.r.pos()[0]) < 0.02
+    assert said(d, words)
+
+
+def test_lesson_2_it_does_not_see_behind():
+    d = D.Demo("flat")
+    turn(d, 180, turn=1)
+    d.step(0.5)
+    d.step(6, fwd=-1)
+    assert d.r.pos()[0] > 1.2 and not said(d, "STOP")       # against the box (its near face is at 1.6 m)

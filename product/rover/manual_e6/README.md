@@ -14,6 +14,7 @@ the kit robot.
 | [3. Wiring](03_wiring.md) | Cable routes, plugs, cut lengths, making the cables, checks before power |
 | [Teaching rules](teaching_rules.md) | Short rules to print: who supervises, stopping, slopes, what the robot cannot see |
 | [Lesson 1](lesson_1_simulator.md) and its [teacher's guide](lesson_1_teacher.md) | One hour in the simulator, no robot needed: how the robot stops, and the slope |
+| [Lesson 2](lesson_2_simulator.md) and its [teacher's guide](lesson_2_teacher.md) | One hour in the simulator: how the robot turns, and what it cannot see |
 | [FYP experiments](fyp_experiments.md) | Kerb climbing against the sums, wheel loads, steering geometry |
 
 Wi-Fi, the phone page and the console are the same as on the kit robot: see chapter 2 of the kit manual.

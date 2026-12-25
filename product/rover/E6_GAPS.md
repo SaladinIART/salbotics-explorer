@@ -1,7 +1,7 @@
 # Explorer 6: what is missing (review of 2026-12-25)
 
 A review of the whole project: documents, firmware, parts list and bench plan, plus new simulator runs of cases that
-had never been tried. **A1 to A8 are done** (owner's go, 2026-12-25);
+had never been tried. **A1 to A8 and A10 are done** (owner's go, 2026-12-25);
 everything else still waits for the owner. "Simulated" means the real firmware
 driving the MuJoCo robot (`sim/sil/`), 2026-12-25.
 
@@ -25,6 +25,7 @@ the whole robot.
 | A7 | **Done 2026-12-25: both new jobs passed on GitHub.** GitHub's automatic checks never built the drive board firmware and never ran the firmware-in-simulator tests | `.github/workflows/firmware.yml` | Two new jobs: `drive-board` (Linux) and `firmware-in-simulator` (Windows). The same steps pass on the owner's laptop. First GitHub run (564e468): both passed, 59 simulator tests. The older `base-station` job failed in that run because `test_e6_demo.py` did not skip itself on Linux; the skip rule was added after it |
 | A8 | **Fixed 2026-12-25 (owner's OK).** Stones read as a tilt: in Flat, `go 250` once stopped with "tilted 31 deg" while the body leaned 2.5 deg, and all 8 stone layouts gave false "select Slope" warnings | Simulated. The guard smoothed the angle, which is never negative, so shocks from opposite sides added up | Done: the reading is smoothed first, then the angle is taken (`rover_chassis.h`). No false tilt stop in the simulated stone runs; 1 layout in 8 still warned once. A real tilt stops the robot within 20 ms of the old time. The 30 and 27 deg limits are unchanged. Not tried on a real robot. Tests: `test_e6_tilt_bumps.py`, `test_rover_chassis` |
 | A9 | **Open, no fix yet (2026-12-25).** `go` over 30 to 40 mm stones stops with "a wheel stalled" on 3 of 12 stone layouts; the same drive by a held key never did (48 runs) | Simulated. The heading correction in `go` is the trigger: with none, 0 of 12 stopped, but the robot drifted 32 cm sideways on average in 2.5 m. Gentler corrections and steering from the asked arc did not solve it | Ideas: let the robot back off and try again after one stalled wheel, as it does when stuck; or no automatic moves on stones. Check on the real robot first: tyre grip here is assumed |
+| A10 | **Fixed 2026-12-25 (owner's OK).** In Rough and Slope, `vel` at full speed lost the turn: `vel 0.5 0.5` drove straight on, and on the 20 deg ramp Up + Left turned the robot 4 deg in 2.5 s. An older fault, the same before the fix of A1. The phone's drive pad (`rc`) and programmed moves were not affected | Simulated. The setup's speed limit was applied after the left and right speed loops, so both sides reached the same ceiling and the difference that makes the turn was lost | Done: the limit is applied to the command, before the loops, and still to their outputs (`SalboticsRobot.cpp` `r2_setup_factor`). On the ramp it now turns 28 deg in the same time, no faster than before. A9 is unchanged: the same 3 of 12 stone layouts stop. Not tried on a real robot. Tests: `test_e6_turns.py` |
 
 ## B. What the robot cannot sense (owner decisions)
 
@@ -131,4 +132,4 @@ that the real sensor does not read within 1 % of its electrical end when the kne
    (torque, current, heat, encoder) before the board or the frame is ordered. The drive-board firmware expects the brain and
    the servo board, so a small one-wheel Pico program (not written yet) would avoid buying those first.
 4. D1, then C1 to C4. Before learners drive the real robot, decide on sensing low obstacles, drops and behind (B1 to B3).
-5. A9 (`go` over stones) after the tyre grip is measured. A1 to A8 are done.
+5. A9 (`go` over stones) after the tyre grip is measured. A1 to A8 and A10 are done.

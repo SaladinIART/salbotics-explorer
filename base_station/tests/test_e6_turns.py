@@ -108,3 +108,46 @@ def test_a_slow_tight_arc_stays_an_arc():
     assert 0.0 < y.total < math.degrees(0.5 * 5.0)             # the tightest arc turns slower than asked
     assert math.hypot(*r.pos()[:2]) > 0.15                     # and it moves along: not a spin
     assert "Tilt" not in r.log and "Stuck" not in r.log
+
+
+# E6_GAPS.md A10 (2026-12-25): the setup's speed limit used to be applied after the speed loops. Both sides reached the
+# same ceiling and the turn was lost: these commands drove straight on.
+@pytest.mark.parametrize("setup, limit", [("flat", 0.50), ("rough", 0.35), ("slope", 0.25)])
+def test_a_full_speed_arc_still_turns_in_every_setup(setup, limit):
+    r = robot()
+    r.console(f"setup {setup}", 0.3)
+    y, fast = Yaw(r), 0.0
+    for _ in range(30):
+        r.console("vel 0.5 0.5", 0.1)
+        y.add()
+        fast = max(fast, math.hypot(*r.d.qvel[:2]))
+    assert y.total > 25.0
+    assert fast < limit * 1.10                                 # and the limit still holds
+
+
+def test_it_steers_while_climbing_the_ramp():
+    import demo as D
+    d = D.Demo("slope")
+    d.setup(2)
+    d.step(0.3)
+    d.step(6, fwd=1)
+    assert d.tilt_deg() > 18
+    y = Yaw(d.r)
+    for _ in range(25):
+        d.step(0.1, fwd=1, turn=1)
+        y.add()
+    assert y.total > 18.0                                      # 4 deg before the fix
+
+
+@pytest.mark.parametrize("setup", ["rough", "slope"])
+def test_programmed_moves_finish_in_the_slower_setups(setup):
+    r = robot()
+    r.console(f"setup {setup}", 0.3)
+    r.log = ""
+    r.console("go 100", 0.1)
+    for _ in range(120):
+        r.run(0.1)
+        if "Done." in r.log:
+            break
+    assert "Done." in r.log and "Stuck" not in r.log
+    assert r.pos()[0] == pytest.approx(1.0, abs=0.03) and abs(r.pos()[1]) < 0.03
