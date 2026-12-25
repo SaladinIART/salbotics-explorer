@@ -8,9 +8,10 @@ need a stopwatch and a calculator.
 
 - Keep to the order: calculate, predict, try, explain.
 - Short of time? Leave out Part 3. Parts 2 and 4 matter most.
-- **Stay in Flat for Parts 1, 2 and 5.** There is a known fault in this firmware version: in Rough and Slope, holding Up and
-  Left together makes the robot drive almost straight on (A10 in [E6_GAPS.md](../E6_GAPS.md)). If a student finds it,
-  congratulate them: it was found while this lesson was being prepared.
+- **Stay in Flat for Parts 1, 2 and 5,** because the numbers below are for Flat.
+- A true story for the class: while this lesson was being prepared, the robot refused to turn at full speed in Rough and Slope.
+  The speed limit was applied in the wrong place, and it hid the turn (A10 in [E6_GAPS.md](../E6_GAPS.md)). It is fixed.
+  Somebody found it by predicting, measuring and asking why.
 
 ## What students should see
 

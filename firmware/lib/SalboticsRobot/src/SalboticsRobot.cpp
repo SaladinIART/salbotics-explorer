@@ -1196,6 +1196,16 @@ void stuck_report(StuckSign why) {
   beep(1, 300);
 }
 
+// The surface setup's speed limit applied to the COMMAND, before the speed loops. Capping only their outputs let both
+// sides wind up to the same ceiling, and the difference that makes the turn was lost (E6_GAPS A10).
+float r2_setup_factor(float v, float w) {
+  const link::Status& st = g_r2.last();
+  const uint16_t kpm = g_r2.seen() ? (uint16_t)((st.knee_pm[0] + st.knee_pm[1]) / 2) : link::kKneeDrive;
+  float l, r;
+  twist_to_wheels(v, w, &l, &r);
+  return setups::speed_cap_factor(l, r, setups::speed_limit(g_setup.active(), g_tilt.level_known(), g_tilt.angle_deg(), kpm));
+}
+
 // Closed-loop move: planner -> wheel speeds -> speed PID per wheel -> volts. Runs inside the scan.
 void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
   // In an Auto job the job pauses for obstacles itself (it sees the same lasers every scan)
@@ -1235,7 +1245,12 @@ void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
   {                                    // CP-F5: forklift speed caps; the planner's time-out allows for them
     float v, w;
     wheels_to_twist(lm, rm, &v, &w);
-    const float f = twist_cap_factor(v, w, g_caps);
+    float f = twist_cap_factor(v, w, g_caps);
+    if (is_rover2()) {
+      float rv = v * f, rw = w * f;
+      r2::reachable(&rv, &rw);
+      f *= r2_setup_factor(rv, rw);
+    }
     lm *= f;
     rm *= f;
     g_plan.slowed(f, dt_s);
@@ -2415,7 +2430,12 @@ void scan(uint32_t now, float dt_s) {
         steer_volts(g_vel_v * f, g_vel_w * f, dt_s, move_v);
       } else {
         float l, r, v = g_vel_v * f, w = g_vel_w * f;
-        if (is_rover2()) g_r2_asked = r2::reachable(&v, &w);
+        if (is_rover2()) {
+          g_r2_asked = r2::reachable(&v, &w);
+          const float c = r2_setup_factor(v, w);
+          v *= c;
+          w *= c;
+        }
         twist_to_wheels(v, w, &l, &r);
         for (int w = 0; w < kWheels; ++w) move_v[w] = g_pid[w].step(mps_to_rpm(is_left(w) ? l : r), g_rpm[w], dt_s);
       }
