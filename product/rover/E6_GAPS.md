@@ -60,7 +60,7 @@ reversing.
 
 ## E. The question behind the project
 
-**Answered in part. Owner, 2026-12-25 (no D-number): Explorer 6 is mainly a teaching robot.** People learn from it and
+**Answered. Owner, 2026-12-25 (no D-number): Explorer 6 is mainly a teaching robot.** People learn from it and
 drive it. `E6_SAFETY.md` already called it "a teaching and research robot"; the first version of this review missed that
 and said no document gave a purpose.
 
@@ -75,7 +75,7 @@ What follows from it (proposed, not decided):
 
 **Learners (Owner, 2026-12-25):** polytechnic and university students first.
 
-**What they should be able to do afterwards (proposed, the owner has not confirmed it).** That is what counts as success:
+**What they should be able to do afterwards (Owner, 2026-12-25).** That is what counts as success:
 
 1. Say what the obstacle stop, STOP and the e-stop each do, and restart the robot correctly after each.
 2. Explain why the e-stop is the wrong first choice on a slope, and what a spring-applied brake would change.
@@ -123,9 +123,9 @@ that the real sensor does not read within 1 % of its electrical end when the kne
 
 ## Suggested order (for a teaching robot; proposed 2026-12-25)
 
-1. Confirm what the students should be able to do afterwards (E). Free.
-2. The page of teaching rules for the gaps that have no fix yet (B1 to B4, C1, C2): drafted 2026-12-25 in
-   `manual_e6/teaching_rules.md`, waits for the owner's check. Free.
+1. Done 2026-12-25: the learners and what they should be able to do afterwards (E).
+2. Done 2026-12-25: teaching rules for the gaps that have no fix yet (B1 to B4, C1, C2), agreed by the owner, in
+   `manual_e6/teaching_rules.md`. They cover the gaps for lessons; they do not close them.
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on
    (torque, current, heat, encoder) before the board or the frame is ordered. The drive-board firmware expects the brain and

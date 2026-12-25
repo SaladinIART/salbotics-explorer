@@ -1,24 +1,24 @@
-# Explorer 6: teaching rules (draft)
+# Explorer 6: teaching rules
 
-**Draft for the owner to check, 2026-12-25. No Explorer 6 has been built, and these rules have not been tried in a
-lesson.** For polytechnic and university students (Owner). Rules marked **(P)** are new proposals; the others repeat
-[E6_SAFETY.md](../E6_SAFETY.md) or the [safety checklist](../../../docs/SAFETY.md).
+**Agreed by the owner, 2026-12-25, for polytechnic and university students. No Explorer 6 has been built, and these rules
+have not been tried in a lesson.** They add to [E6_SAFETY.md](../E6_SAFETY.md) and the
+[safety checklist](../../../docs/SAFETY.md).
 
 Print these rules and keep them with the robot.
 
 ## Who does what
 
-- **Supervisor:** one for each robot, there the whole time it has power (P). Only the supervisor charges batteries, lets
-  students use Service mode, and decides whether to go on after a fault (P).
+- **Supervisor:** one for each robot, there the whole time it has power. Only the supervisor charges batteries, lets
+  students use Service mode, and decides whether to go on after a fault.
 - **Driver:** one student. Watches the robot, not the phone, and has a thumb ready for STOP.
-- **Everyone else:** at least 1 m away while it can move (P, Design). Tie back long hair; no loose sleeves or cables.
+- **Everyone else:** at least 1 m away while it can move (Design). Tie back long hair; no loose sleeves or cables.
 
 ## Before the first drive
 
-1. Do the lesson in the simulator first (P).
+1. Do the lesson in the simulator first.
 2. The supervisor does the safety checklist and the **daily e-stop check**. If the check fails, nobody drives.
-3. Clear a flat floor. Stay 2 m from stairs and edges (P, Design), and never drive on a table.
-4. Start in the Slope setup, even on a flat floor: 0.25 m/s instead of 0.50 m/s, and no turning on the spot (P).
+3. Clear a flat floor. Stay 2 m from stairs and edges (Design), and never drive on a table.
+4. Start in the Slope setup, even on a flat floor: 0.25 m/s instead of 0.50 m/s, and no turning on the spot.
 
 ## What the robot does not see
 
@@ -39,12 +39,12 @@ Print these rules and keep them with the robot.
 send `reset`, and give a new command. It does not move before that.
 
 **If a laser or the tilt sensor fails,** the robot stops. The lesson stops too: only the supervisor may use `reset` and
-drive it back without a laser (P).
+drive it back without a laser.
 
 ## Slopes and kerbs: only with the supervisor beside the robot
 
 - **Slope:** 20 deg at most, in the Slope setup, with a safety rope held from above. Nobody stands below the robot. The
-  supervisor walks on the robot's right, never behind it: the red button is on the right, at the rear (P). Chock the
+  supervisor walks on the robot's right, never behind it: the red button is on the right, at the rear. Chock the
   wheels when it is parked.
 - **Kerb:** climb straight on, in the Kerb setup, 150 mm at most. The obstacle stop is **off** in this setup.
 - **Never drive off a kerb.** Switch off and lift the robot down.

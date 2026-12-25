@@ -12,7 +12,7 @@ the kit robot.
 | [1. Build](01_build.md) | Body, rocker arms and knees, bogies and dampers, six corners, servos and wheels |
 | [2. Set up and test](02_setup_test.md) | Wiring, first power-up, the first drive, the test table, fault cards |
 | [3. Wiring](03_wiring.md) | Cable routes, plugs, cut lengths, making the cables, checks before power |
-| [Teaching rules](teaching_rules.md) | Short rules to print: who supervises, stopping, slopes, what the robot cannot see (draft) |
+| [Teaching rules](teaching_rules.md) | Short rules to print: who supervises, stopping, slopes, what the robot cannot see |
 | [FYP experiments](fyp_experiments.md) | Kerb climbing against the sums, wheel loads, steering geometry |
 
 Wi-Fi, the phone page and the console are the same as on the kit robot: see chapter 2 of the kit manual.
