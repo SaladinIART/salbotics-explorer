@@ -5,6 +5,9 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("mujoco")
+pytest.importorskip("ziglang")
+if sys.platform != "win32":
+    pytest.skip("the firmware DLL is built for Windows", allow_module_level=True)
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sim" / "sil"))
 import demo as D  # noqa: E402
 
