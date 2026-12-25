@@ -69,6 +69,7 @@ Stop categories as IEC 60204-1 names them: **0** power removed at once; **1** co
 | Hardware e-stop | mushroom pressed (or a coil wire, F2 or K2 lost) | motor pack cut by K1: wheels coast, steering limp, knees hold | 0 | relay release about 20 ms (Assumption), then the coast |
 | Software STOP | Enter on the console, STOP on the phone, `stop`, a program's stop | wheel targets 0 (slowed under the 3 A clamp, then braked), steering holds, knees hold | 2 | next Drive frame (10 ms) plus the drive board's scan (10 ms), then the deceleration |
 | Guards | obstacle (lasers), tilt 30 deg, tipped 60 deg, pack low, stuck | as software STOP | 2 | as software STOP |
+| Lost sensor (E6_GAPS A4, A5, 2026-12-25) | a laser found at start-up, or the tilt sensor (IMU), gives no believable reading for 0.25 s (Design) | as software STOP, then no motion before `reset`. After a lost laser, `reset` lets a person drive on without it; after a lost IMU, `reset` is refused until it answers | 2 | 0.25 s, then as software STOP. Rules confirmed by the owner, 2026-12-25 |
 | Drive board faults | kWheelStall, kKneeFault | the stalled wheel / both knees, at once on the drive board; **new for CP-V8:** the brain then stops everything (software STOP) and shows why | 2 | wheel stall 0.5 s (Owner, D-041); knee stops 30 ms to 1 s |
 | Link: brain to drive board | no Drive frame | wheels braked, knees off, servos hold | 2 | 100 ms (kTimeoutMs) |
 | Link: drive board to brain | no Status frame | brain software STOP, "drive board not answering" | 2 | 200 ms (kLinkLostMs) |
@@ -149,8 +150,18 @@ hand on the switch); the first time on the pack is stage 8 with the e-stop in re
   everything on kWheelStall or kKneeFault (section 3).
 - **CP-V10 (simulation):** done 2026-12-06 (`E6_SIM_CHECKS.md`, Simulated). H10 is **open**: on the 20 deg slope the
   coasting robot rolls from rest (411 mm in the first second, over 2 m/s after 3 m); a dynamic brake (motors
-  shorted when K1 drops) only slows it to about 0.1 m/s; owner decision pending. H13: the knees see up to 133 N
+  shorted when K1 drops) only slows it to about 0.1 m/s; the owner's preferred direction is below. H13: the knees see up to 133 N
   rolling back off the kerb after an e-stop (more than the 106.4 N at rest); S8.11 checks the L16 against it.
   Flat coast from 0.50 m/s: 236 mm (120-469 mm with the gearbox drag x2 to x0.5).
+- **H10, preferred direction (Owner, 2026-12-25; not a design decision yet, no D-number):** a mechanical holding brake
+  that a **spring applies and power releases**, so losing the motor power for any reason makes it grip. **H10 stays
+  open** until a brake is chosen, built and tested; nothing is bought while the hardware is on hold.
+  - Holding torque on 20 deg at 11.93 kg, shared by six wheels: 0.43 N.m a wheel, about 6.2 mN.m at each motor shaft
+    before the 70:1 gearbox (Calculated; gearbox losses ignored, no safety margin). Fewer brakes must each hold more.
+  - To check first: room on the motor (the encoder may be using the rear shaft), mass, release current, and what
+    releases it with K1.
+  - Proposed step before it (not decided): short the motors when K1 drops. It needs no brake parts, but it only slows
+    the robot: 0.31 m in 3 s against 2.9 m coasting, from rest on 20 deg (Simulated, 2026-12-25).
+  - Until then: STOP first on a slope, wheel chocks when parked, nobody below the robot, a safety rope on slope tests.
 - **Board routing (after the hold):** a 1 M pull-down on each knee pot wiper, so an open wiper is caught at rest too
   (DRIVE_BOARD.md section 6).

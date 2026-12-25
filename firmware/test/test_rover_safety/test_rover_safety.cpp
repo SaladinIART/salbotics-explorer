@@ -77,6 +77,40 @@ void test_a_silent_drive_board_refuses_motion_but_not_stop_or_show() {
   TEST_ASSERT_NULL(motion_refused(parse_command("vel 0.3 0"), pm));
 }
 
+void test_a_sensor_is_lost_after_a_quarter_second_of_silence() {
+  SensorWatch w;
+  for (int i = 0; i < 100; ++i) TEST_ASSERT_FALSE(w.update(i % 4 == 0, 0.01f));   // a laser: one reading in four scans
+  w.update(true, 0.01f);                                              // the last good reading
+  int trips = 0, at = -1;
+  for (int i = 0; i < 100; ++i)
+    if (w.update(false, 0.01f)) {
+      ++trips;
+      at = i;
+    }
+  TEST_ASSERT_EQUAL_INT(1, trips);                                    // reported once
+  TEST_ASSERT_INT_WITHIN(2, 24, at);
+  TEST_ASSERT_TRUE(w.lost());
+  TEST_ASSERT_FALSE(w.update(true, 0.01f));                           // back
+  TEST_ASSERT_FALSE(w.lost());
+  for (int i = 0; i < 10; ++i) TEST_ASSERT_FALSE(w.update(false, 1.0f));   // slow scans of the brain are not silence
+}
+
+void test_a_lost_sensor_trips_the_reset_latch_with_its_own_reason() {
+  ResetLatch r;
+  const char* why = "";
+  TEST_ASSERT_TRUE(r.reset(true, 11800, &why));
+  r.trip(tof_lost_why(2));
+  TEST_ASSERT_TRUE(r.needed());
+  Permissives pm;
+  pm.reset_needed = r.needed();
+  pm.reset_why = r.why();
+  TEST_ASSERT_EQUAL_STRING("front laser not answering: check it, then reset", motion_refused(parse_command("vel 0.3 0"), pm));
+  TEST_ASSERT_NULL(motion_refused(parse_command("stop"), pm));
+  TEST_ASSERT_TRUE(r.reset(true, 11800, &why));
+  TEST_ASSERT_TRUE(r.update(true, 300));                              // the e-stop afterwards: its own reason again
+  TEST_ASSERT_EQUAL_STRING("reset needed: motor power was off. Type reset (or Reset on the phone)", r.why());
+}
+
 void test_start_up_waits_for_the_board_then_the_imu_not_the_lasers() {
   TEST_ASSERT_TRUE(start_wait(false, true) == StartWait::kBoard);
   TEST_ASSERT_TRUE(start_wait(true, false) == StartWait::kImu);
@@ -176,6 +210,8 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_reset_needed_at_power_up_and_after_motor_power_off);
   RUN_TEST(test_stall_knee_output_and_reversed_faults_stop_the_others_only_report);
+  RUN_TEST(test_a_sensor_is_lost_after_a_quarter_second_of_silence);
+  RUN_TEST(test_a_lost_sensor_trips_the_reset_latch_with_its_own_reason);
   RUN_TEST(test_start_up_waits_for_the_board_then_the_imu_not_the_lasers);
   RUN_TEST(test_service_from_start_up_returns_to_start_up_until_the_gate_passes);
   RUN_TEST(test_tilt_hold_trips_over_30_releases_under_27_and_caps_at_20_percent);

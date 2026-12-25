@@ -104,7 +104,7 @@ It starts in Flat after every power-up.
 | Self-test, wheels in the air | `test` | each wheel forward then backward at 40 rpm: 12 of 12 checks pass | |
 | Wheels in the air, straight | `drive 30 0` | all six wheels forward, the corners straight | |
 | Spin on the spot | `vel 0 1` | the corners swing to about 46° (front) and 43° (rear), then the wheels turn | |
-| Tight arc | `vel 0.2 2` | the outer corners stop at 60°: the arc is opened to 0.40 m | |
+| Tight arc | `drive 20 -60 2000` (left), `drive 20 60 2000` (right) | the front corner inside the turn stops at 60°: the arc is opened to 0.40 m | |
 | Knees up | `knee up` | the body rises about 29 mm | |
 | Knees down | `knee down` | the body sits down about 34 mm | |
 | Knees back | `knee drive` | driving height | |
@@ -139,6 +139,8 @@ is free, the console says `Free again (try` with the try that worked.
 | `a wheel turned against its command` | a motor's or an encoder's leads are swapped, or the wheel was pushed back down a slope | run the self-test on the stand: the wheel that runs backwards has swapped leads |
 | `drive board outputs fault` | the drive board lost its servo and knee chip, or restarted | check the drive board's LED blinks; if it stays dark or the fault comes back, the board needs repair |
 | `motor power off (e-stop)` / `RESET NEEDED` | the e-stop was pressed or the motor pack switched off | release the e-stop, press RESET on the robot, then `reset` (or Reset on the phone) |
+| `front laser not answering` (or `front-left`, `front-right`) | that laser's plug on the brain carrier is loose (its J15 to J17), or the laser is broken | check the plug, then restart. `reset` alone lets you drive on without that laser: slowly, and watch ahead yourself |
+| `tilt sensor (IMU) not answering` | the IMU's board or wiring is loose | nothing moves until it answers: check it, then restart |
 | `tilted` ... `held; drive it off by hand` | the body tilted over 30° | drive it off with the phone pad or `rc` at up to 20 %; full speed returns under 27° |
 | `saved settings are from an older firmware` | the brain's firmware was updated past a settings change | the defaults are in use: do 2.3 steps 4 to 7 again |
 | a bogie angle goes the wrong way (front wheel up should read negative) | its sensor board is fitted the other way | `service`, `asign left reversed` (or `right`, `bar`), then `azero` |

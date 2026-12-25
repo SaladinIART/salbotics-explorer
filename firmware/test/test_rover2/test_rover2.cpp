@@ -151,6 +151,34 @@ struct Beached {
   }
 };
 
+void test_a_spin_command_ignores_the_speed_loops_leftover() {     // E6_GAPS.md A1: the corners swung at 5 mm/s
+  Rover2 a, b;
+  for (int i = 0; i < 100; ++i) {                                   // the leftover wanders across kSpinBelowMps
+    const float left = -0.20f, right = 0.20f + (i % 2 ? 0.014f : 0.006f);
+    const auto o = a.step(left, right, false, 500, false, 0.02f, Steering::kSpin, Turn::kSpin);
+    const auto ref = b.step(-0.20f, 0.20f, false, 500, false, 0.02f);
+    for (int s = 0; s < kServos; ++s)                               // always the spin's corner angles
+      TEST_ASSERT_INT_WITHIN(1, ref.drive.steer_cdeg[s], o.drive.steer_cdeg[s]);
+  }
+}
+
+void test_reachable_tells_a_spin_from_an_arc_by_the_command() {
+  float v = 0.0f, w = 2.0f;
+  TEST_ASSERT_TRUE(reachable(&v, &w) == Turn::kSpin);
+  TEST_ASSERT_EQUAL_FLOAT(2.0f, w);                                 // a spin keeps its rate
+  v = 0.05f, w = -0.5f;                                             // tighter than the lock: the tightest arc, same way
+  TEST_ASSERT_TRUE(reachable(&v, &w) == Turn::kArc);
+  TEST_ASSERT_EQUAL_FLOAT(0.05f, v);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, -0.05f / min_radius(), w);
+  v = -0.3f, w = 0.5f;                                              // inside the lock: untouched, backwards too
+  TEST_ASSERT_TRUE(reachable(&v, &w) == Turn::kArc);
+  TEST_ASSERT_EQUAL_FLOAT(0.5f, w);
+  v = 0.3f, w = 0.0f;
+  TEST_ASSERT_TRUE(reachable(&v, &w) == Turn::kArc);
+  v = 0.0f, w = 0.0f;
+  TEST_ASSERT_TRUE(reachable(&v, &w) == Turn::kFromSpeeds);         // nothing asked
+}
+
 void test_inchworm_crawls_four_cycles() {
   Inchworm w;
   Beached b;
@@ -273,6 +301,8 @@ int main(int, char**) {
   RUN_TEST(test_traction_holds_back_a_spinning_wheel);
   RUN_TEST(test_adapter_builds_the_drive_frame_and_reads_the_status);
   RUN_TEST(test_adapter_turn_from_the_virtual_skid_wheels);
+  RUN_TEST(test_a_spin_command_ignores_the_speed_loops_leftover);
+  RUN_TEST(test_reachable_tells_a_spin_from_an_arc_by_the_command);
   RUN_TEST(test_inchworm_crawls_four_cycles);
   RUN_TEST(test_inchworm_stops_early_without_progress);
   RUN_TEST(test_inchworm_faults_when_the_knees_do_not_move);

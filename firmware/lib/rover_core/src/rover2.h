@@ -55,6 +55,22 @@ inline float min_radius() {
   return kHalfTrack + fmaxf(fabsf(kFrontX), fabsf(kRearX)) / tanf(kLockRad);
 }
 
+// What the closed-loop command asked for. The left and right speed loops never give exactly opposite outputs, so a
+// spin leaves a few mm/s of forward speed: judging spin or arc on the loops' outputs flips the corners between the
+// two. PLC view: the mode comes from the setpoint, never from the noisy output.
+enum class Turn : uint8_t { kFromSpeeds, kSpin, kArc };   // kFromSpeeds: open loop (exact outputs), judged by v
+
+// The twist the corners can really follow, before it goes to the speed loops: a turn tighter than the lock becomes the
+// tightest arc here, so the loops do not wind up against a turn rate the robot cannot make.
+inline Turn reachable(float* v, float* w) {
+  if (fabsf(*v) < kSpinBelowMps) {
+    *v = 0.0f;
+    return fabsf(*w) >= 1e-4f ? Turn::kSpin : Turn::kFromSpeeds;
+  }
+  if (fabsf(*w) * min_radius() > fabsf(*v)) *w = copysignf(fabsf(*v) / min_radius(), *w);
+  return Turn::kArc;
+}
+
 struct Cmd {
   float wheel_mps[kWheels6] = {};                 // surface speed along each wheel's heading (forward positive)
   float steer_rad[kServos] = {};                  // corner angles, + = left
@@ -388,9 +404,10 @@ class Rover2 {
   // left / right: the virtual skid robot's wheel surface speeds (m/s); brake: all wheels to 0 at once.
   // steer: the surface setup's steering rule (CP-V8b).
   Out step(float left, float right, bool brake, uint16_t knee_pm, bool traction_on, float dt,
-           Steering steer = Steering::kSpin) {
+           Steering steer = Steering::kSpin, Turn asked = Turn::kFromSpeeds) {
     Out o;
     float v = 0.5f * (left + right), w = (right - left) / (kTrackM * kSkidTrackFactor);
+    if (asked == Turn::kSpin) v = 0.0f;           // the loops' leftover forward speed is not a command
     if (steer == Steering::kStraight && fabsf(w) >= 1e-4f) {
       w = 0.0f;
       o.steer_limited = true;

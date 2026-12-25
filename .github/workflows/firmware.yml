@@ -48,3 +48,34 @@ jobs:
       - name: Tests
         working-directory: base_station
         run: python -m pytest -q
+  drive-board:                         # E6_GAPS A7: the RP2040 drive board firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compiler and build tools (the versions the owner's laptop uses)
+        run: |
+          pip install platformio cmake==4.5.1 ninja==1.13.2
+          pio pkg install -g --tool "platformio/toolchain-gccarmnoneeabi@1.70201.0"
+      - name: pico-sdk 2.1.1
+        run: git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+      - name: Build the drive board firmware
+        run: PICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" python firmware/tools/build_drive_board.py
+  firmware-in-simulator:               # E6_GAPS A7: the real brain firmware in MuJoCo; its DLL build is Windows only
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r base_station/requirements.txt ziglang==0.17.1
+      - name: Check that nothing will be skipped for a missing package
+        run: python -c "import mujoco, ziglang"
+      - name: Build the firmware DLL
+        run: python sim/sil/build.py
+      - name: Tests
+        working-directory: base_station
+        run: python -m pytest -q -rs tests/test_e6_sil.py tests/test_e6_sil_checks.py tests/test_e6_demo.py tests/test_e6_turns.py tests/test_e6_stuck.py tests/test_e6_sensor_faults.py tests/test_e6_tilt_bumps.py

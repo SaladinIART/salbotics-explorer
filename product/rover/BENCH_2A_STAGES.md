@@ -49,8 +49,8 @@ Power: 12 V, limit 3.5 A.
 | Step | Check | How | Tools | Expected (label) | Measured | Pass when | Feeds |
 |---|---|---|---|---|---|---|---|
 | S3.1 | BEC no load | before any servo | multimeter | 6.0 V (Supplier-published (to be bought)) | | 5.8 to 6.2 V |  |
-| S3.2 | Centre and range | `vel 0 0.01`, then `vel 0.2 2` and the other way; angle gauge on the horn | angle gauge | 0 and +/-60 deg (Owner (D-028)) | | reaches 60 each way without buzzing |  |
-| S3.3 | Scale | pulse at +60 less pulse at -60 (us) over the angle turned (deg); `cscale <corner> <us/deg>` saves it | angle gauge | 11.1 us a deg (Assumption) | | within 10 % | servo scale |
+| S3.2 | Centre and range | `vel 0.01 0` (straight), then the corner's two ends: `vel 0 0.01`, and `drive 20 -60 2000` (`fl`, `rl`) or `drive 20 60 2000` (`fr`, `rr`); angle gauge on the horn | angle gauge | 0; front 60 one way, 46 the other; rear 57 and 43 deg (Owner (D-047), Simulated) | | each end within 10 %, no buzzing |  |
+| S3.3 | Scale | the pulse change between S3.2's two ends (front 1179 us, rear 1105 us) over the angle turned (deg), before any `cscale`; `cscale <corner> <us/deg>` saves it | angle gauge | 11.1 us a deg (Assumption) | | within 10 % | servo scale |
 | S3.4 | Stall current (under 1 s) | hold the horn by a 100 mm bar; clamp meter on the 6 V lead | clamp meter | 2.5 A (Assumption) | | under the plug's 5 A and 3 A a servo |  |
 | S3.5 | BEC under load | S3.4 with the meter on 6 V | multimeter, clamp meter | over 5.0 V (Assumption) | | over 5.0 V |  |
 
@@ -80,8 +80,13 @@ Power: USB power.
 | S5.2 | Angle scale | turn a magnet 90 deg on the angle gauge | angle gauge | 90 deg (Supplier-published) | | 88 to 92 |  |
 | S5.3 | Magnet gap | feeler or 1 mm card between magnet and chip | none | about 1 mm (Design) | | 0.5 to 1.5 mm |  |
 | S5.4 | Pack current reading | `izero` with nothing running, then 1 A through a load at J1: `status` against the clamp meter | bench supply, clamp meter | 1.0 A (Design) | | difference under 0.1 A (give the difference) |  |
+| S5.5 | Laser distance | `laser` shows all three; a flat white card square to each laser in turn, 300 mm from it by the ruler | none | 300 mm (Design) | | each within 10 % (give the worst one) |  |
+| S5.6 | Lasers in the right plugs | `laser`; a hand 40 mm in front of one laser at a time, the others clear | none | only that laser's own name reads near (Design) | | front-left, front and front-right each right |  |
+| S5.7 | Dead laser | robot still, unplug one laser at the brain carrier (its J15, J16 or J17); then power off, plug it in, power on | none | `STOP: ... laser not answering` with its name, in under 1 s (Design) | | so, for each of the three |  |
+| S5.8 | IMU turn direction | `pose`, turn the robot or the carrier 90 deg to the left by hand, flat on the bench; `pose` again | none | the heading grows by 90 deg (Design) | | plus 80 to 100 deg (a minus: the IMU is fitted the other way up) |  |
+| S5.9 | IMU tilt | after `level`: tip the nose up 10 deg by the angle gauge, read `status` | angle gauge | tilt 10 deg (Design) | | 8 to 12 deg |  |
 
-**Gate 5: all 4 rows passed. Date, by: ____________**
+**Gate 5: all 9 rows passed. Date, by: ____________**
 
 ## Stage 6: Harness, in the robot, unpowered
 
@@ -137,11 +142,12 @@ Power: bench supply in J1, 12 V, limit 2 A, wheels in the air, a hand on the swi
 | S7.1 | Idle | supply on, no command | bench supply | about 0.34 A (Assumption) | | under 0.5 A |  |
 | S7.2 | Self-test | `service`, then `test` | bench supply | 12 of 12 checks (Design) | | 12 of 12 |  |
 | S7.3 | All six at speed | `wstep 60 3000` | bench supply | under 1.5 A after the start (Calculated) | | under 2 A, no limit light |  |
-| S7.4 | Steering | `vel 0 0.01`, `vel 0.2 2` | angle gauge | 0 and 60 deg at the outer corners (Owner (D-028)) | | no rubbing, no cable pulled |  |
+| S7.4 | Steering | `vel 0.01 0` (straight), `drive 20 -60 2000` (left), `drive 20 60 2000` (right) | angle gauge | 0, and 60 deg at the front corner inside the turn (Owner (D-028)) | | no rubbing, no cable pulled |  |
 | S7.5 | Knees | `kpot` calibration (manual 2.3), then `knee drive`, `knee up`, `knee down`, and a J29 plug pulled during a move | bench supply | each knee to its target within 1 %; the pulled plug stops both (Design) | | no fault, then kKneeFault |  |
+| S7.7 | Tilt stop, and its direction | a second person holds the body nose up past 30 deg, hands clear of the wheels; type `vel 0.1 0` once, then `vel -0.1 0` once | angle gauge | a STOP at 30 deg; then the wheels stay still for forward and turn briefly for backward (Owner (D-045)) | | so (the other way round: the IMU faces backwards) |  |
 | S7.6 | Stop | unplug J18 while the wheels turn | none | brakes within 0.1 s (Design) | | brakes |  |
 
-**Gate 7: all 6 rows passed. Date, by: ____________**
+**Gate 7: all 7 rows passed. Date, by: ____________**
 
 ## Stage 8: On the pack, then the whole robot
 

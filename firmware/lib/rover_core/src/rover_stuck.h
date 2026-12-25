@@ -39,7 +39,9 @@ struct StuckInputs {
   bool twist_given = false;       // Explorer 6: the measured twist below, not the four-wheel sums
   float v_mps = 0.0f, w_rads = 0.0f;
   bool front_ok = false;          // a front laser sees something within reach...
-  float front_m = 0.0f;           // ...this far away
+  float front_m = 0.0f;           // ...this far away (Explorer 6: also while it only sees the floor; 0 = nothing)
+  bool six_wheel = false;         // Explorer 6: a finer look at the laser, so a gentle ramp is not "no progress"
+  const float* link_deg = nullptr;   // Explorer 6: the suspension angles (bar, bogies), or none
   bool gyro_ok = false;           // the IMU's yaw rate is valid...
   float gyro = 0.0f;              // ...rad/s, + = left
   float track_m = kTrackM * kSkidTrackFactor;   // effective track (the steered forklift: kTrackM)
@@ -70,17 +72,29 @@ class StuckDetector {
     }
 
     // 2. no progress: forward along the encoders, the front distance unchanged
+    if (in.front_m <= 0.0f || front_ <= 0.0f) front_ = in.front_m;
+    front_ += (in.front_m - front_) * (in.six_wheel ? in.dt_s / (kStuckLaserSmoothS + in.dt_s) : 1.0f);
     if (in.front_ok && v > kStuckForwardMps && fabsf(w_enc) < kStuckTurnRadS) {
       if (!laser_on_) {
         laser_on_ = true;
-        d0_ = in.front_m;
+        d0_ = front_;
         s_ = 0.0f;
+        links_from(in);
+        again_ = false;
       }
+      links_watch(in);
       s_ += v * in.dt_s;
       if (s_ >= kStuckLaserTravelM) {
-        if (fabsf(d0_ - in.front_m) < kStuckLaserMinM) return found(StuckSign::kNoProgress);
-        d0_ = in.front_m;              // it moved: watch the next 10 cm
+        const float min_m = in.six_wheel ? kStuckLaserMinE6M : kStuckLaserMinM;
+        if (fabsf(d0_ - front_) >= min_m || link_move_ >= kStuckLinkMoveDeg) {
+          again_ = false;              // it moved
+        } else {
+          if (again_ || link_move_ < kStuckLinkStirDeg) return found(StuckSign::kNoProgress);
+          again_ = true;               // the suspension just started to move: one more look
+        }
+        d0_ = front_;                  // watch the next 10 cm
         s_ = 0.0f;
+        links_from(in);
       }
     } else {
       laser_on_ = false;
@@ -111,9 +125,22 @@ class StuckDetector {
     reset();
     return s;
   }
+  // A nose going up a ramp holds the laser distance for a moment; the moving suspension shows it is climbing.
+  void links_from(const StuckInputs& in) {
+    link_move_ = 0.0f;
+    for (int i = 0; in.link_deg && i < kLinks; ++i) link0_[i] = in.link_deg[i];
+  }
+  void links_watch(const StuckInputs& in) {
+    for (int i = 0; in.link_deg && i < kLinks; ++i)
+      link_move_ = fmaxf(link_move_, fabsf(in.link_deg[i] - link0_[i]));
+  }
+  static constexpr int kLinks = 3;
+  float link0_[kLinks] = {};
+  float link_move_ = 0.0f;       // the largest move of any suspension arm in this 10 cm
+  bool again_ = false;
   float stall_s_ = 0.0f;
   bool laser_on_ = false;
-  float d0_ = 0.0f, s_ = 0.0f;
+  float d0_ = 0.0f, front_ = 0.0f, s_ = 0.0f;
   float a_enc_ = 0.0f, a_gyro_ = 0.0f;
 };
 

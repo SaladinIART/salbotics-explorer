@@ -1,0 +1,115 @@
+# Explorer 6: what is missing (review of 2026-12-25)
+
+A review of the whole project: documents, firmware, parts list and bench plan, plus new simulator runs of cases that
+had never been tried. **A1 to A6 and A8 are fixed** (owner's go, 2026-12-25);
+everything else still waits for the owner. "Simulated" means the real firmware
+driving the MuJoCo robot (`sim/sil/`), 2026-12-25.
+
+## In one paragraph
+
+The design is well covered on paper. What is missing is **reality**: nothing on Explorer 6 is recorded as bought, built or
+measured, and the bench results file is empty. Before money is spent, group A should be fixed, because it is free and
+some of it would confuse or damage the first build. Then the cheapest useful test is **one wheel on the bench**, not
+the whole robot.
+
+## A. Fix before any hardware (software and text, no cost)
+
+| # | What is missing or wrong | Evidence | Proposed fix |
+|---|---|---|---|
+| A1 | **Fixed 2026-12-25.** Turning on the spot was jerky, and programmed turns failed. `turn 90` turned 16 deg, `square 60` was not finished after 40 s | Simulated. Cause proven, section "The jerky turn" | Done: spin or arc is decided from the command, not from the speed loops' output (`rover2.h` `reachable`); tests in `test_e6_turns.py` and `test_rover2` |
+| A2 | **Fixed 2026-12-25.** The steering set-up step gave `vel 0 0.01` as "wheels straight ahead", but it turns the corners to 46 / 43 deg. The same step asked each corner for 60 deg both ways, which no command can do | Simulated; `E6_COMMISSIONING.md` section 4, bench S3.2, S3.3, S7.4 | Done: `vel 0.01 0` for straight, `drive 20 -60 2000` / `drive 20 60 2000` for the full lock (`vel 0.2 2` typed once no longer reaches it since A1: 46 deg; held, it does). The check now asks for the angles the robot reaches, and the scale is measured between them (D-047) |
+| A3 | **Fixed 2026-12-25.** False "Stuck" at the foot of a ramp: `go 250` was still at the foot of the 10 and 15 deg ramps after 25 s | Simulated. Two causes: a gentle ramp comes only 3.4 cm closer in 10 cm of driving (the limit was 4 cm), and the nose lifting holds the distance for a moment | Done: on Explorer 6 the laser reading is smoothed, the limit is 1.5 cm, and moving suspension arms count as climbing (`rover_stuck.h`). In 73 simulated drives over ramps of 1 to 20 deg, steps and stones, 73 had no false alarm (16 before). Spinning wheels are still caught, after 10 to 20 cm of wheel travel (10 before). Laser noise of 1.5 % is an Assumption; check it on the real lasers. Tests: `test_e6_stuck.py`, `test_rover_stuck` |
+| A4 | **Fixed 2026-12-25.** A laser that died while driving read "nothing ahead", and the robot drove into a wall with no warning | Simulated (reading 65535); code: readings had no age check | Done: 0.25 s without a believable reading is a STOP that names the laser, and nothing moves before `reset`. After `reset` a person may drive on without it, as when the robot starts without one. 0.25 s is a Design choice; the owner confirmed the rule on 2026-12-25. Tests: `test_e6_sensor_faults.py` |
+| A5 | **Fixed 2026-12-25.** A tilt sensor (IMU) that died while driving was not reported, and the tilt guard kept its last value | Code; Simulated with all-zero readings | Done: the same 0.25 s, a STOP, and `reset` is refused until the sensor answers, as start-up already does (confirmed by the owner, 2026-12-25). On a slope the robot then holds with its motors but cannot drive off. An IMU stuck on one believable value is still not noticed |
+| A6 | **Fixed 2026-12-25.** The lasers had no set-up step and no bench check (only their cables), and the IMU had no bench row | `E6_COMMISSIONING.md`, `BENCH_2A_STAGES.md` | Done: bench steps S5.5 to S5.9 and S7.7, set-up section 11, fault cards C18 and C19. The laser steps and the tilt direction were tried in the simulator; the 10 % limits are Assumptions |
+| A7 | **Done 2026-12-25: both new jobs passed on GitHub.** GitHub's automatic checks never built the drive board firmware and never ran the firmware-in-simulator tests | `.github/workflows/firmware.yml` | Two new jobs: `drive-board` (Linux) and `firmware-in-simulator` (Windows). The same steps pass on the owner's laptop. First GitHub run (564e468): both passed, 59 simulator tests. The older `base-station` job failed in that run because `test_e6_demo.py` did not skip itself on Linux; the skip rule was added after it |
+| A8 | **Fixed 2026-12-25 (owner's OK).** Stones read as a tilt: in Flat, `go 250` once stopped with "tilted 31 deg" while the body leaned 2.5 deg, and all 8 stone layouts gave false "select Slope" warnings | Simulated. The guard smoothed the angle, which is never negative, so shocks from opposite sides added up | Done: the reading is smoothed first, then the angle is taken (`rover_chassis.h`). No false tilt stop in the simulated stone runs; 1 layout in 8 still warned once. A real tilt stops the robot within 20 ms of the old time. The 30 and 27 deg limits are unchanged. Not tried on a real robot. Tests: `test_e6_tilt_bumps.py`, `test_rover_chassis` |
+| A9 | **Open, no fix yet (2026-12-25).** `go` over 30 to 40 mm stones stops with "a wheel stalled" on 3 of 12 stone layouts; the same drive by a held key never did (48 runs) | Simulated. The heading correction in `go` is the trigger: with none, 0 of 12 stopped, but the robot drifted 32 cm sideways on average in 2.5 m. Gentler corrections and steering from the asked arc did not solve it | Ideas: let the robot back off and try again after one stalled wheel, as it does when stuck; or no automatic moves on stones. Check on the real robot first: tyre grip here is assumed |
+
+## B. What the robot cannot sense (owner decisions)
+
+| # | Gap | Evidence |
+|---|---|---|
+| B1 | **Low obstacles.** 60 and 100 mm high blocks never stop it; it hits them and climbs. A 150 mm block stops it at first, then drops out of the lasers' view, and with the key still held it drives on. From 180 mm it stops properly. It is built to climb 150 mm, but a foot or a pet is also that low | Simulated, Flat, 0.4 m/s |
+| B2 | **Drops.** Nothing looks for a step down or a stair edge. Driving off a 150 mm kerb already loads a wheel 9.6 to 22.6 times its standing load, against the 3 g design rule | No drop check in the firmware; `E6_SIM_SUMMARY.md` |
+| B3 | **Behind.** All three lasers face forward. In reverse it pushed into a wall at the 3 A limit | Simulated |
+| B4 | **Narrow posts at the wheels.** A 30 mm post 250 mm off the centre line was touched before the robot stopped; at 200 mm, 12 mm was left | Simulated |
+| B5 | **A dead motor or a jammed steering servo is not noticed.** With one motor dead it drove on with no message; servos have no feedback (known, D-041) | Simulated |
+
+For now these can be operating rules: a person watches, slow speed, no stairs or table tops, look behind before
+reversing.
+
+## C. Safety items still open
+
+| # | Item | Where |
+|---|---|---|
+| C1 | H10: it rolls away on a slope after the e-stop. Preferred direction: a spring-applied brake | `E6_SAFETY.md` section 6 |
+| C2 | Driving down a kerb is over the design load (see B2): needs a rule or a new design | `E6_SIM_SUMMARY.md` section 2 |
+| C3 | A welded e-stop relay contact is not sensed; only the daily check finds it | `E6_SAFETY.md` section 4 |
+| C4 | Battery: the safety page asks for a balance charger, but no list contains one. At the 3 A limit on all six wheels each cell gives 9 A (Calculated) through a hobby cell holder whose current rating was never checked | `rover2_bom.csv`, `E6_BENCH_KIT.md` |
+
+## D. Needed before it can be built
+
+| # | Item | Status |
+|---|---|---|
+| D1 | **Drive board rev 2 layout.** The schematic is done; the only board files are rev 1, marked "do not order" | needs routing |
+| D2 | **Any measurement at all.** `bench_2a_results.json` is empty; motor, servo and knee values are supplier numbers or assumptions | needs the bench |
+| D3 | **Real prices.** About half of the parts cost has a price that was actually seen; the rest is assumed | needs quotes |
+| D4 | **Shop drawings for the turned and machined parts** (CP-E11) | todo |
+| D5 | **Covers, bumpers, and any dust or rain protection** (CP-E7). No protection level is stated anywhere | todo |
+
+## E. The question behind the project
+
+**What job does Explorer 6 do, for whom, and what counts as success?** The documents say what it can climb, but not
+what it is for, and give no payload. A payload looks possible: with 6 kg added it still climbed 20 deg at 0.23 m/s and
+1.76 A a wheel (Simulated), but the frame was only stress-checked at 11.93 kg. One clear job would settle many open
+choices: a camera, rain protection, a payload, and which of group B really matters.
+
+## F. Documents that are out of date
+
+- Corrected 2026-12-25: `docs/RISKS.md` (the failed drive, and the risks it was missing), `docs/SAFETY.md` (it still
+  described the older legged test bed), the next decision number in `AGENTS.md`, and the test count in `README.md`.
+- Five links point to files kept outside this repository.
+- `ROS2.md`, `E6_DEMO_WINDOWS.md` and `E6_ROS2_FLOW.md` need the failed drive D:. ROS 2 waits for a new drive.
+
+## The jerky turn
+
+When the robot turns on the spot, the left and right sides should push equally in opposite directions. Each side has
+its own speed loop, so they are never exactly equal, and a few mm/s of forward speed is left over. The firmware used
+that leftover to choose the wheel angles: under 5 mm/s it was a spin, over it an arc. The value wandered across
+5 mm/s, so the corners swung back and forth between two sets of angles. PLC view: a selector driven by a noisy
+analogue value with no deadband; it should be driven by the operator's command.
+
+Simulated, 8 s of `vel 0 w`, and programmed moves:
+
+| Command | Before | Fixed |
+|---|---|---|
+| 0.5 rad/s (asked 229 deg) | smooth | 241 deg |
+| 0.8 rad/s (asked 367 deg) | 247 deg, jerky, 7 to 13 false tilt warnings | 380 deg, smooth |
+| 1.2 rad/s (asked 550 deg) | 348 deg, jerky | 566 deg, smooth |
+| 2.0 rad/s (asked 917 deg) | 499 deg, jerky | 943 deg, smooth |
+| `turn 90` | 16 deg after 14 s, then the stuck recovery | 90 deg |
+| `turn 180` | 14 deg after 14 s, then the stuck recovery | 180 deg |
+| `square 60` | not finished after 40 s | closed within 5 mm |
+
+The fix changes 2 firmware files (31 lines added, 4 removed). The older tests only spun at 0.5 rad/s, which is why this
+was missed. New tests cover spins of 0.8, 1.2 and 2.0 rad/s, `turn` of 90, -90 and 180, `square 60`, and a slow tight
+arc; 7 of these 8 fail on the old firmware. All 245 firmware unit tests pass and the ESP32 build succeeds. Not tried
+on a real robot.
+
+## The knee fault at 0: explained, no firmware change needed
+
+The simulator never calibrates its knee sensors, so "fully down" sits at the very end of the sensor's range, where the
+firmware rightly suspects a broken wire. After calibrating with `kpot` in the simulator, `knee 0` and `knee 1000` both
+work with no fault (Simulated). The real robot is calibrated at commissioning. One thing to check on the bench (S7.5):
+that the real sensor does not read within 1 % of its electrical end when the knee is fully down.
+
+## Suggested order
+
+1. A9 (A1 to A8 are done): free, and they make the simulator demo and the first build behave.
+2. Answer E in a few sentences.
+3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
+   bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on
+   (torque, current, heat, encoder) before the board or the frame is ordered. The drive-board firmware expects the brain and
+   the servo board, so a small one-wheel Pico program (not written yet) would avoid buying those first.
+4. Then D1, and the safety items C1 and C2.

@@ -46,7 +46,8 @@ flowchart LR
   D --> E["5. Angle sensors"]
   E --> F["6. Knee pots and stroke"]
   F --> G["7. IMU at rest"]
-  G --> H["8. Speed loop, one wheel"]
+  G --> L["11. Front lasers"]
+  L --> H["8. Speed loop, one wheel"]
   H --> I["Stage 7 and 8:<br/>whole robot"]
 ```
 
@@ -124,16 +125,16 @@ Tools: angle gauge on the horn (bench) or a straightedge along the wheels (in th
 
 ```mermaid
 flowchart TD
-  S(["Start: servo on the 6 V BEC, bench S3.1 passed"]) --> A["vel 0 0.01: wheels straight ahead"]
+  S(["Start: servo on the 6 V BEC, bench S3.1 passed"]) --> A["vel 0.01 0: wheels straight ahead"]
   A --> B{"Corner wheel parallel to<br/>the middle wheel, within 1 deg?"}
   B -- no --> T["ctrim fl 1520 (example): move the centre<br/>in 10 us steps, 1300 to 1700"]
   T --> R{"Inside 1300-1700?"}
   R -- no --> C7["Card C7: horn on the wrong spline"]
   R -- yes --> B
-  B -- yes --> V["vel 0.2 2 then vel 0.2 -2:<br/>gauge reads each way"]
-  V --> D{"60 deg each way,<br/>no buzzing at the end?"}
+  B -- yes --> V["This corner's two end commands<br/>(table below): gauge reads each way"]
+  V --> D{"Front about 60 and 46 deg, rear about<br/>57 and 43 deg, no buzzing at the end?"}
   D -- no --> C8["Card C8: servo short of travel or buzzing"]
-  D -- yes --> K["Scale = (pulse at +60 - pulse at -60) / 120 deg"]
+  D -- yes --> K["Scale = pulse change / angle turned<br/>front 1179 us, rear 1105 us"]
   K --> E{"Within 10 % of<br/>11.1 us/deg?<br/>10.0 to 12.2"}
   E -- no --> G["Card C9: scale off; record it"]
   E -- yes --> CS["cscale fl 11.4 (example):<br/>this corner's scale saved and sent"]
@@ -142,7 +143,23 @@ flowchart TD
   N --> P(["Pass: four centres saved, S3.2, S3.3, S7.4 recorded"])
 ```
 
-- Pass: parallel within 1 deg (Assumption); 60 deg each way (Owner, D-028); scale within 10 % (S3.3).
+- Pass: parallel within 1 deg (Assumption); the two ends in the table, within 10 % (Owner, D-047); scale
+  within 10 % (S3.3). The +/-60 deg steering limit itself is unchanged (Owner, D-028).
+- Wheels in the air. Type each command once: the corners stay where they stopped. `vel 0 0.01` is a turn on the spot
+  (46 deg front, 43 deg rear), not straight ahead: never trim there.
+- The two ends of each corner (Simulated, 2026-12-25; + = toward the left). No command swings one corner 60 deg both
+  ways, because the far end is only reached on the inside of a turn:
+
+  | Corner | Far end | Other end: `vel 0 0.01` | Whole swing | Pulse change |
+  |---|---|---|---|---|
+  | `fl` | `drive 20 -60 2000`: +60 deg | -46 deg | 106 deg | 1179 us |
+  | `fr` | `drive 20 60 2000`: -60 deg | +46 deg | 106 deg | 1179 us |
+  | `rl` | `drive 20 -60 2000`: -57 deg | +43 deg | 99.5 deg | 1105 us |
+  | `rr` | `drive 20 60 2000`: +57 deg | -43 deg | 99.5 deg | 1105 us |
+
+- Scale: divide the pulse change by the whole swing you measured. Example: a front corner that swings 103 deg has a
+  scale of 1179 / 103 = 11.4 us/deg. The pulse change is the same after `ctrim`, but only while `cscale` is still the
+  built-in 11.1: measure before you change it.
 - Saved: `servo_us_centre[corner]` by `ctrim` and `servo_us_per_deg_x100[corner]` by `cscale` (8 to 14 us/deg),
   into `r2cfg`, sent at once. A corner never set keeps the built-in 11.1 us/deg.
 - Why trim before the angle zeros: the corner angle sets the wheel track; an askew wheel scrubs and pushes the bogie
@@ -218,7 +235,7 @@ flowchart TD
 
 ## 7. IMU at rest
 
-Tools: a flat floor, a watch. No bench step yet (new limits, Assumption).
+Tools: a flat floor, a watch. Bench steps S5.8, S5.9 and S7.7 check its direction first; the limits here are Assumptions.
 
 ```mermaid
 flowchart TD
@@ -315,7 +332,7 @@ six-wheel, G2 `bstep`, G3 `cscale`, G4 `asign`, G5 `level`, G6 `izero`, G7 the c
 | C5 | Current over 0.05 A with nothing running | something is drawing (servo holding, knee driver) or the INA219 offset | unplug the servo BEC and knees, read again; still there and under 0.2 A: `izero` |
 | C6 | Current differs from the clamp meter by over 0.1 A | wrong shunt fitted or a bad joint on it | check the shunt's marking (2 mohm) and its solder; the clamp meter zeroed? |
 | C7 | Trim needs under 1300 or over 1700 us | horn one spline off | take the horn off, refit one spline nearer straight, trim again |
-| C8 | Short of 60 deg, or buzzing at the end | servo hits the stop, a cable pulls, or the BEC sags | check the free swing by hand, the cable slack, and S3.5 (BEC over 5.0 V) |
+| C8 | More than 10 % short of an end in section 4's table, or buzzing there | servo hits the stop, a cable pulls, or the BEC sags | check the free swing by hand, the cable slack, and S3.5 (BEC over 5.0 V) |
 | C9 | Scale outside 10.0 to 12.2 us/deg | a servo unlike the assumed MG996R | record it; `cscale <corner>` saves its own scale (8 to 14); outside that, a different servo |
 | C10 | An angle sensor does not answer | J19 to J21 unplugged or a cap off | manual 2.6 "an angle sensor does not answer" |
 | C11 | Angle not 0 after `azero`, or wanders | magnet gap outside 0.5 to 1.5 mm, magnet loose on the shaft | check the gap (S5.3) and the magnet's glue; `azero` again |
@@ -325,3 +342,32 @@ six-wheel, G2 `bstep`, G3 `cscale`, G4 `asign`, G5 `level`, G6 `izero`, G7 the c
 | C15 | Heading drifts 1 deg or more a minute at rest | the robot was moved during the first seconds, or vibration, or a bad IMU | restart with hands off for 30 s; still drifting: check the IMU's mounting screws |
 | C16 | Tilt not under 1 deg on the flat, or the ramp reads near 0 | `level` taken off the flat, no level saved and started on a slope, or the IMU is not flat on its floor | on the flat: `service`, `level`; check the IMU sits flat (CAD datum) |
 | C17 | Loop will not meet the limits | encoder noise, a binding gearbox, or volts pinned (the step is too big) | check the wheel turns freely; smaller step; keep the built-in gains and note it for CP-V11 |
+| C18 | A laser reads more than 10 % wrong at 300 mm, or never reads near | protective film still on it, dirt, or something of the robot in its view | peel the film, clean it, look along its line of sight; still wrong: swap the laser |
+| C19 | The wrong laser reacts, or no STOP when one is unplugged | two lasers in each other's plugs, or a laser never found at start-up | on the brain carrier (not the drive board): J15 front-left, J16 front-right, J17 front; restart and read the line `Laser sensors: 3 of 3 found` |
+
+## 11. Front lasers: names, distance and a dead one
+
+Tools: a ruler, a flat white card. Bench steps S5.5 to S5.7. There is nothing to adjust: the lasers either pass or are
+replaced.
+
+```mermaid
+flowchart TD
+  S(["Start: power on, robot still,<br/>1 m of clear space ahead"]) --> F{"Start-up said<br/>'Laser sensors: 3 of 3 found'?"}
+  F -- no --> C19["Card C19: plugs, or a laser not found"]
+  F -- yes --> N["laser: the three distances, repeating;<br/>a hand 40 mm in front of each in turn"]
+  N --> A{"Only the laser with<br/>that name reads near?"}
+  A -- no --> C19
+  A -- yes --> R["The white card 300 mm from<br/>each laser, square to it"]
+  R --> B{"Each reads 270 to 330 mm?"}
+  B -- no --> C18["Card C18: laser reads wrong"]
+  B -- yes --> U["Unplug one laser"]
+  U --> D{"'STOP: ... laser not answering'<br/>with its name, in under 1 s?"}
+  D -- no --> C19
+  D -- yes --> Q["Power off, plug it in, power on;<br/>the next laser"]
+  Q --> P(["Pass: all three. laser again stops the list"])
+```
+
+- Pass: each within 10 % at 300 mm (Assumption); the right name for each; a STOP for each one unplugged (Design).
+- Saved: nothing. The lasers sit 145 mm behind the front of the tyres (CAD), and the firmware adds that itself.
+- 1200 means "nothing within reach", not a fault. A dead laser is a STOP since 2026-12-25 (`E6_GAPS.md` A4).
+- Power off before plugging one back in: a laser gets its address only at start-up.

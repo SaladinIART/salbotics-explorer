@@ -34,6 +34,8 @@ std::map<std::string, std::vector<uint8_t>> g_nvs;
 uint8_t g_mpu[128] = {};
 int g_tof_mm[3] = {1200, 1200, 1200};
 int g_tof_count = 0;
+int g_tof_fault[3] = {};                       // 1: silent (no new reading), 2: every I2C read fails (0xFF)
+int g_imu_fault = 0;                           // 1: no answer on I2C, 2: all registers read 0
 uint8_t g_i2c_addr = 0, g_i2c_reg = 0;
 bool g_i2c_first = false;
 std::vector<uint8_t> g_i2c_rx;
@@ -161,12 +163,12 @@ size_t TwoWire::write(uint8_t b) {
   }
   return 1;
 }
-uint8_t TwoWire::endTransmission(bool) { return g_i2c_addr == kMpu ? 0 : 2; }   // 2 = address NACK
+uint8_t TwoWire::endTransmission(bool) { return g_i2c_addr == kMpu && g_imu_fault != 1 ? 0 : 2; }   // 2 = address NACK
 uint8_t TwoWire::requestFrom(int addr, int n, int) {
   g_i2c_rx.clear();
   g_i2c_pos = 0;
-  if (addr != kMpu) return 0;
-  for (int i = 0; i < n; ++i) g_i2c_rx.push_back(g_mpu[(g_i2c_reg + i) & 0x7F]);
+  if (addr != kMpu || g_imu_fault == 1) return 0;
+  for (int i = 0; i < n; ++i) g_i2c_rx.push_back(g_imu_fault == 2 ? 0 : g_mpu[(g_i2c_reg + i) & 0x7F]);
   return (uint8_t)n;
 }
 int TwoWire::available() { return (int)(g_i2c_rx.size() - g_i2c_pos); }
@@ -176,6 +178,9 @@ int TwoWire::read() { return g_i2c_pos < g_i2c_rx.size() ? g_i2c_rx[g_i2c_pos++]
 VL53L0X::VL53L0X() : index_(g_tof_count++) {}
 bool VL53L0X::init(bool) { return index_ < 3; }
 uint8_t VL53L0X::readReg(uint8_t reg) {
+  const int fault = g_tof_fault[index_ < 3 ? index_ : 0];
+  if (fault == 1) return 0;
+  if (fault == 2) return 0xFF;
   if (reg == RESULT_INTERRUPT_STATUS) {
     if (running_ && g_ms - last_ms_ >= 33) {      // Supplier-published: about 33 ms a range in the default mode
       last_ms_ = g_ms;
@@ -185,7 +190,10 @@ uint8_t VL53L0X::readReg(uint8_t reg) {
   }
   return 0;
 }
-uint16_t VL53L0X::readReg16Bit(uint8_t) { return (uint16_t)g_tof_mm[index_ < 3 ? index_ : 0]; }
+uint16_t VL53L0X::readReg16Bit(uint8_t) {
+  if (g_tof_fault[index_ < 3 ? index_ : 0] == 2) return 0xFFFF;
+  return (uint16_t)g_tof_mm[index_ < 3 ? index_ : 0];
+}
 void VL53L0X::writeReg(uint8_t reg, uint8_t) {
   if (reg == SYSTEM_INTERRUPT_CLEAR) fresh_ = false;
 }
@@ -248,6 +256,11 @@ SIL_API void sil_set_imu(const float* acc, const float* gyro) {
 }
 SIL_API void sil_set_tof(const int* mm) {         // front-left, front-right, front (the firmware's sensor order)
   for (int i = 0; i < 3; ++i) g_tof_mm[i] = mm[i];
+}
+// Fault injection (E6_GAPS A4, A5): see g_tof_fault and g_imu_fault; 0 = healthy.
+SIL_API void sil_sensor_fault(const int* tof, int imu) {
+  for (int i = 0; i < 3; ++i) g_tof_fault[i] = tof[i];
+  g_imu_fault = imu;
 }
 SIL_API void sil_link(int drop_to_board, int drop_from_board) {
   g_drop_to_board = drop_to_board != 0;

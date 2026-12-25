@@ -37,10 +37,17 @@ class ResetLatch {
     if (pack_mv < kMotorPowerOffMv)
       return refuse(why, "motor power is still off: release the e-stop and press RESET on the robot first");
     needed_ = false;
+    why_ = nullptr;
     *why = "";
     return true;
   }
   bool needed() const { return needed_; }
+  // A sensor died while running (SensorWatch): the same latch, with its own reason.
+  void trip(const char* why) {
+    needed_ = true;
+    why_ = why;
+  }
+  const char* why() const { return why_ ? why_ : "reset needed: motor power was off. Type reset (or Reset on the phone)"; }
 
  private:
   static bool refuse(const char** why, const char* w) {
@@ -48,7 +55,42 @@ class ResetLatch {
     return false;
   }
   bool needed_ = true;                        // set at power-up
+  const char* why_ = nullptr;                 // a tripped sensor's reason; none: the motor power
 };
+
+// ---------------------------------------------------------------- a sensor that dies while running (E6_GAPS A4, A5)
+// PLC view: a watchdog on each input card. Every scan: did a believable reading come in? After kSensorLostS without
+// one the sensor is lost; a good reading brings it back. A long scan counts as one normal one, so a slow moment of
+// the brain itself does not trip it.
+constexpr float kSensorLostS = 0.25f;         // Design: about 7 laser readings (33 ms each)
+constexpr float kSensorScanMaxS = 0.02f;
+class SensorWatch {
+ public:
+  // Returns true on the scan the sensor is lost.
+  bool update(bool good, float dt_s) {
+    if (good) {
+      quiet_s_ = 0.0f;
+      lost_ = false;
+      return false;
+    }
+    quiet_s_ += dt_s < kSensorScanMaxS ? dt_s : kSensorScanMaxS;
+    if (lost_ || quiet_s_ < kSensorLostS) return false;
+    lost_ = true;
+    return true;
+  }
+  bool lost() const { return lost_; }
+
+ private:
+  float quiet_s_ = 0.0f;
+  bool lost_ = false;
+};
+constexpr const char* kImuLostWhy = "tilt sensor (IMU) not answering: check it, then restart";
+inline const char* tof_lost_why(int k) {      // the sensor order of rover_tof.h
+  static const char* const kWhy[] = {"front-left laser not answering: check it, then reset",
+                                     "front-right laser not answering: check it, then reset",
+                                     "front laser not answering: check it, then reset"};
+  return kWhy[k];
+}
 
 // ---------------------------------------------------------------- drive board faults (CP-V3, E3-E6)
 // These faults stop the whole robot (the board already stopped the wheel or the knees); kCurrentLimit, kAngleSensor
@@ -125,6 +167,7 @@ class TiltHold {
 // ---------------------------------------------------------------- permissives for a command
 struct Permissives {
   bool reset_needed = false;   // ResetLatch
+  const char* reset_why = "reset needed: motor power was off. Type reset (or Reset on the phone)";
   bool test_failed = false;    // the saved self-test fail flag (D-045 4)
   bool tilt_held = false;      // TiltHold
   bool service = false;        // in Service mode (the robot on its stand)
@@ -144,7 +187,7 @@ inline bool moves(const Command& c) {
 inline const char* motion_refused(const Command& c, const Permissives& p) {
   if (p.sixwheel && c.cmd == Cmd::kJob && c.a == 0.0f) return "no Explorer 6 job yet";
   if (!moves(c)) return nullptr;
-  if (p.reset_needed) return "reset needed: motor power was off. Type reset (or Reset on the phone)";
+  if (p.reset_needed) return p.reset_why;
   if (p.board_silent) return "the drive board is not answering (J18 cable, its power)";
   if (p.tilt_held && c.cmd != Cmd::kRemote && c.cmd != Cmd::kVelocity)
     return "tilted over 30 deg: only rc / vel or the phone pad, at up to 20 %, until under 27 deg";

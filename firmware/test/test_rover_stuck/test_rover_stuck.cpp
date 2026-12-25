@@ -94,6 +94,47 @@ void test_beached_wheels_spin_and_the_laser_sees_no_progress() {
   TEST_ASSERT_TRUE(starter.run(3.0f) == StuckSign::kNone);
 }
 
+// Explorer 6 (E6_GAPS A3): forward at 0.25 m/s, the front distance and one bogie changing by this much for each metre
+// driven. Returns how far it drove before "no progress", or -1 if it never said so within 0.6 m.
+float e6_no_progress_after(float closer_m_per_m, float bogie_deg_per_m, float climb_from_m, float jitter_deg = 0.0f) {
+  StuckDetector det;
+  float link[3] = {0.0f, 0.4f, 0.4f}, front = 0.9f, x = 0.0f;
+  for (int i = 0; x < 0.6f; ++i) {
+    const float volts[6] = {}, rpm[6] = {};
+    StuckInputs in;
+    in.volts = volts;
+    in.rpm = rpm;
+    in.wheels = 6;
+    in.twist_given = true;
+    in.v_mps = 0.25f;
+    in.front_ok = true;
+    in.front_m = front;
+    in.six_wheel = true;
+    in.link_deg = link;
+    if (det.update(in) == StuckSign::kNoProgress) return x;
+    const float dx = 0.25f * in.dt_s;
+    x += dx;
+    const bool climbing = x > climb_from_m;
+    front += (climbing ? closer_m_per_m : -closer_m_per_m) * dx;       // the nose lifts: the distance opens again
+    if (climbing) link[1] = 0.4f - bogie_deg_per_m * (x - climb_from_m);
+    link[2] = 0.4f + (i % 2 ? jitter_deg : -jitter_deg);
+  }
+  return -1.0f;
+}
+
+void test_explorer_6_a_gentle_ramp_is_not_stuck() {
+  for (int mm = 0; mm < 100; mm += 5) {                                // the foot anywhere in the 10 cm window
+    const float foot = 0.2f + mm / 1000.0f;
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, e6_no_progress_after(0.34f, 13.0f, foot));   // 5 deg (Simulated)
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, e6_no_progress_after(0.51f, 26.0f, foot));   // 10 deg
+  }
+}
+
+void test_explorer_6_spinning_wheels_are_still_stuck() {
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.10f, e6_no_progress_after(0.0f, 0.0f, 9.0f));         // after 10 cm, as before
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.20f, e6_no_progress_after(0.0f, 0.0f, 9.0f, 0.1f));   // the arms shake: 20 cm
+}
+
 void test_dug_in_in_a_turn_the_gyro_sees_no_turn() {
   SimRobot r;
   r.ground = SimRobot::Ground::kDugInTurn;
@@ -233,6 +274,8 @@ int main(int, char**) {
   RUN_TEST(test_driving_and_turning_freely_is_never_stuck);
   RUN_TEST(test_blocked_by_a_wall_is_stalled_after_1_s);
   RUN_TEST(test_beached_wheels_spin_and_the_laser_sees_no_progress);
+  RUN_TEST(test_explorer_6_a_gentle_ramp_is_not_stuck);
+  RUN_TEST(test_explorer_6_spinning_wheels_are_still_stuck);
   RUN_TEST(test_dug_in_in_a_turn_the_gyro_sees_no_turn);
   RUN_TEST(test_freed_on_try_2);
   RUN_TEST(test_gives_up_after_3_tries);

@@ -103,13 +103,18 @@ class TiltGuard {
     const float n = sqrtf(ax * ax + ay * ay + az * az);
     if (n < 0.5f) return state_;
     const float rn = sqrtf(ref_[0] * ref_[0] + ref_[1] * ref_[1] + ref_[2] * ref_[2]);
-    float c = (ax * ref_[0] + ay * ref_[1] + az * ref_[2]) / (n * rn);
-    c = c > 1.0f ? 1.0f : (c < -1.0f ? -1.0f : c);
-    const float raw = acosf(c) * 180.0f / (float)M_PI;
     nose_up_ = ax / n - ref_[0] / rn;            // CP-V11c: + = the nose is higher than level (x forward)
-    const float k = dt_s / (kTiltFilterS + dt_s); // low-pass: bumps and vibration do not trip it
-    deg_ = have_ ? deg_ + k * (raw - deg_) : raw;
+    // The low-pass is on the reading, not on the angle: an angle is never negative, so shocks from opposite sides
+    // would add up to a tilt that is not there (E6_GAPS A8).
+    const float in[3] = {ax, ay, az};
+    const float k = have_ ? dt_s / (kTiltFilterS + dt_s) : 1.0f;
+    for (int i = 0; i < 3; ++i) g_[i] += k * (in[i] - g_[i]);
     have_ = true;
+    const float gn = sqrtf(g_[0] * g_[0] + g_[1] * g_[1] + g_[2] * g_[2]);
+    if (gn < 0.5f) return state_;
+    float c = (g_[0] * ref_[0] + g_[1] * ref_[1] + g_[2] * ref_[2]) / (gn * rn);
+    c = c > 1.0f ? 1.0f : (c < -1.0f ? -1.0f : c);
+    deg_ = acosf(c) * 180.0f / (float)M_PI;
     if (deg_ >= kTiltStopDeg) state_ = State::kStop;
     else if (deg_ >= kTiltWarnDeg) state_ = State::kWarn;
     else if (deg_ < kTiltWarnDeg - kTiltHysteresisDeg) state_ = State::kOk;
@@ -123,6 +128,7 @@ class TiltGuard {
 
  private:
   float ref_[3] = {};
+  float g_[3] = {};
   int samples_ = 0;
   float deg_ = 0.0f;
   float nose_up_ = 0.0f;

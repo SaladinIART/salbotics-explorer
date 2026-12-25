@@ -1,5 +1,8 @@
 # Explorer 6 simulation demo on a Windows 11 laptop: step by step
 
+**This guide needs the Gazebo setup on drive D:, which failed on 2026-12-16.** Without it, use the MuJoCo demo:
+`.venv\Scripts\python sim\sil\demo.py` (keys shown in the window; see `sim/sil/README.md`).
+
 Snapshot 2026-12-09. Internal page. Every command and expected output below was run on this laptop on 9 Dec 2026
 (dry run with the Gazebo window open), unless it says **not checked**. Robot numbers are **Simulated** (Gazebo
 Harmonic). The overview of what each part is and why: `E6_ROS2_FLOW.md`.
