@@ -23,6 +23,8 @@ the whole robot.
 | A5 | **Fixed 2026-12-25.** A tilt sensor (IMU) that died while driving was not reported, and the tilt guard kept its last value | Code; Simulated with all-zero readings | Done: the same 0.25 s, a STOP, and `reset` is refused until the sensor answers, as start-up already does. On a slope the robot then holds with its motors but cannot drive off. An IMU stuck on one believable value is still not noticed |
 | A6 | **Fixed 2026-12-25.** The lasers had no set-up step and no bench check (only their cables), and the IMU had no bench row | `E6_COMMISSIONING.md`, `BENCH_2A_STAGES.md` | Done: bench steps S5.5 to S5.9 and S7.7, set-up section 11, fault cards C18 and C19. The laser steps and the tilt direction were tried in the simulator; the 10 % limits are Assumptions |
 | A7 | **Written 2026-12-25, not yet run on GitHub.** GitHub's automatic checks never built the drive board firmware and never ran the firmware-in-simulator tests | `.github/workflows/firmware.yml` | Two new jobs: `drive-board` (Linux) and `firmware-in-simulator` (Windows). The same steps pass on the owner's laptop. They first run on GitHub after the next push |
+| A8 | **Open, fix ready (2026-12-25).** Stones read as a tilt: in Flat, `go 250` once stopped with "tilted 31 deg" while the body leaned 2.5 deg, and all 8 stone layouts gave false "select Slope" warnings | Simulated. The guard smooths the angle, which is never negative, so shocks from opposite sides add up | Smooth the reading, then take the angle. Trial: no false tilt stop, 1 layout in 8 still warns, and a real tilt stops the robot within 20 ms of today's time. The 30 and 27 deg limits stay. It is a safety guard, so it waits for the owner |
+| A9 | **Open, no fix yet (2026-12-25).** `go` over 30 to 40 mm stones stops with "a wheel stalled" on 3 of 12 stone layouts; the same drive by a held key never did (48 runs) | Simulated. The heading correction in `go` is the trigger: with none, 0 of 12 stopped, but the robot drifted 32 cm sideways on average in 2.5 m. Gentler corrections and steering from the asked arc did not solve it | Ideas: let the robot back off and try again after one stalled wheel, as it does when stuck; or no automatic moves on stones. Check on the real robot first: tyre grip here is assumed |
 
 ## B. What the robot cannot sense (owner decisions)
 
@@ -65,11 +67,8 @@ choices: a camera, rain protection, a payload, and which of group B really matte
 
 ## F. Documents that are out of date
 
-- `docs/RISKS.md` lists three general risks. "D: SSD lost" happened on 2026-12-16 and is still "Low"; it points to a
-  `REINSTALL.md` that is not here. Missing risks: cost, one-person knowledge, parts delivery, nothing measured.
-- `docs/SAFETY.md` still speaks of the older 6 V legged test bed in items 1, 2, 5 and 6.
-- `AGENTS.md` says the next decision number is D-045; D-046 is already used.
-- `README.md` counts 406 Python checks (4 Dec); there are 503 now.
+- Corrected 2026-12-25: `docs/RISKS.md` (the failed drive, and the risks it was missing), `docs/SAFETY.md` (it still
+  described the older legged test bed), the next decision number in `AGENTS.md`, and the test count in `README.md`.
 - Five links point to files kept outside this repository.
 - `ROS2.md`, `E6_DEMO_WINDOWS.md` and `E6_ROS2_FLOW.md` need the failed drive D:. ROS 2 waits for a new drive.
 
@@ -107,7 +106,7 @@ that the real sensor does not read within 1 % of its electrical end when the kne
 
 ## Suggested order
 
-1. A7 (A1 to A6 are done): free, and they make the simulator demo and the first build behave.
+1. A8 and A9, then see A7 pass on GitHub (A1 to A6 are done): free, and they make the simulator demo and the first build behave.
 2. Answer E in a few sentences.
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on
