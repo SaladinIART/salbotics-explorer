@@ -73,7 +73,14 @@ What follows from it (proposed, not decided):
   11.93 kg.
 - **Useful before any hardware:** the simulator demo runs the real firmware, so lessons can start there.
 
-**Still open (owner):** which learners, and what they should be able to do afterwards. That is what counts as success.
+**Learners (Owner, 2026-12-25):** polytechnic and university students first.
+
+**What they should be able to do afterwards (proposed, the owner has not confirmed it).** That is what counts as success:
+
+1. Say what the obstacle stop, STOP and the e-stop each do, and restart the robot correctly after each.
+2. Explain why the e-stop is the wrong first choice on a slope, and what a spring-applied brake would change.
+3. Choose the right setup (Flat, Rough, Slope, Kerb) for a surface, with a reason.
+4. Predict a result, measure it, and explain the difference (`manual_e6/fyp_experiments.md`).
 
 ## F. Documents that are out of date
 
@@ -116,9 +123,9 @@ that the real sensor does not read within 1 % of its electrical end when the kne
 
 ## Suggested order (for a teaching robot; proposed 2026-12-25)
 
-1. Name the learners and what they should be able to do afterwards (E). Free.
-2. Write one page of teaching rules for the gaps that have no fix yet: a person always watches, slow speed, no stairs or
-   table tops, look behind before reversing, no driving off kerbs (B1 to B3, C2), and the slope rules of H10 (C1). Free.
+1. Confirm what the students should be able to do afterwards (E). Free.
+2. The page of teaching rules for the gaps that have no fix yet (B1 to B4, C1, C2): drafted 2026-12-25 in
+   `manual_e6/teaching_rules.md`, waits for the owner's check. Free.
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on
    (torque, current, heat, encoder) before the board or the frame is ordered. The drive-board firmware expects the brain and

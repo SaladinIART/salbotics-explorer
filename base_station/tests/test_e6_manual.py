@@ -131,3 +131,14 @@ def test_wiring_table_matches_the_drive_board():
     angles = [re.search(rf"\| {j} \|[^\n]*mux channel \d: ([\w ]+) \|", DRIVE_MD).group(1) for j in ("J19", "J20", "J21")]
     assert "| J19-J21 | angle sensors: balance bar, left bogie, right bogie |" in t
     assert angles == ["differential bar", "left bogie", "right bogie"]
+
+
+def test_teaching_rules_match_the_firmware():
+    """The speeds and limits students are told are the ones the firmware uses."""
+    import re
+    rules = DOCS["teaching_rules.md"]
+    setups = (ROOT / "firmware/lib/rover_core/src/rover_setups.h").read_text(encoding="utf-8")
+    speed = dict(re.findall(r'\{"(\w+)", ([\d.]+)f, r2::Steering', setups))
+    assert f"{speed['slope']} m/s instead of {speed['flat']} m/s" in rules
+    assert re.search(r'\{"slope", [^}]*kArcs', setups) and "no turning on the spot" in rules
+    assert re.search(r'\{"kerb", [^}]*false\}', setups) and "obstacle stop is **off**" in rules
