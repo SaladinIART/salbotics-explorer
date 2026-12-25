@@ -79,6 +79,7 @@ def test_a_square_ends_where_it_started():
 
 def test_the_set_up_commands_point_the_corners_where_the_guide_says():
     """E6_GAPS.md A2: each command typed once, wheels in the air (E6_COMMISSIONING.md section 4, bench S3.2, S7.4)."""
+    us = {}
     docs = [(ROOT / "product" / "rover" / n).read_text(encoding="utf-8")
             for n in ("E6_COMMISSIONING.md", "BENCH_2A_STAGES.md", "BENCH_2A.md")]
     r = S.SilRobot(stand_m=0.10)
@@ -88,8 +89,14 @@ def test_the_set_up_commands_point_the_corners_where_the_guide_says():
     for cmd, deg in want.items():
         assert all(cmd in d for d in (docs[:1] if cmd == "vel 0 0.01" else docs)), cmd   # the spin: a warning there
         r.console(cmd, 2.5)
-        got = [(int(u) - 1500) / S.SERVO_US_PER_DEG for u in r.servo_us]
+        us[cmd] = [int(u) for u in r.servo_us]
+        got = [(u - 1500) / S.SERVO_US_PER_DEG for u in us[cmd]]
         assert got == pytest.approx(deg, abs=1.0), cmd
+    # D-047: the scale is the pulse change between a corner's two ends over the angle turned
+    left, right, spin = us["drive 20 -60 2000"], us["drive 20 60 2000"], us["vel 0 0.01"]
+    for corner, far, change in ((0, left, 1179), (1, right, 1179), (2, left, 1105), (3, right, 1105)):
+        assert abs(far[corner] - spin[corner]) == pytest.approx(change, abs=3), corner
+        assert all(f"{change} us" in d for d in docs[:2])
 
 
 def test_a_slow_tight_arc_stays_an_arc():

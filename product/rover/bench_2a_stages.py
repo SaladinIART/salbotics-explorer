@@ -104,9 +104,10 @@ def stages():
         st("S2.9", "Driver heat", "the MDD3A chip at the end of S2.8", ["IR thermometer"], "warm", "Assumption", "under 70 C", "C", 0.0, 70.0)]))
     S.append((3, "Servo and 6 V supply", "12 V, limit 3.5 A", [
         st("S3.1", "BEC no load", "before any servo", ["multimeter"], "6.0 V", "Supplier-published (to be bought)", "5.8 to 6.2 V", "V", 5.8, 6.2),
-        st("S3.2", "Centre and range", "`vel 0.01 0` (straight), then `drive 20 -60 2000` (left) and `drive 20 60 2000` (right); angle gauge on the horn", ["angle gauge"],
-           "0 and +/-60 deg", "Owner (D-028)", "reaches 60 each way without buzzing"),
-        st("S3.3", "Scale", "pulse at +60 less pulse at -60 (us) over the angle turned (deg); `cscale <corner> <us/deg>` saves it", ["angle gauge"], f"{US_DEG} us a deg",
+        st("S3.2", "Centre and range", "`vel 0.01 0` (straight), then the corner's two ends: `vel 0 0.01`, and `drive 20 -60 2000` (`fl`, `rl`) or "
+           "`drive 20 60 2000` (`fr`, `rr`); angle gauge on the horn", ["angle gauge"],
+           "0; front 60 one way, 46 the other; rear 57 and 43 deg", "Owner (D-047), Simulated", "each end within 10 %, no buzzing"),
+        st("S3.3", "Scale", "the pulse change between S3.2's two ends (front 1179 us, rear 1105 us) over the angle turned (deg), before any `cscale`; `cscale <corner> <us/deg>` saves it", ["angle gauge"], f"{US_DEG} us a deg",
            "Assumption", "within 10 %", "us/deg", US_DEG * 0.9, US_DEG * 1.1, "servo scale"),
         st("S3.4", "Stall current (under 1 s)", "hold the horn by a 100 mm bar; clamp meter on the 6 V lead", ["clamp meter"],
            f"{RU['servo_stall_a']} A", "Assumption", "under the plug's 5 A and 3 A a servo", "A", 0.0, 3.0),

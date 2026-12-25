@@ -130,10 +130,10 @@ flowchart TD
   T --> R{"Inside 1300-1700?"}
   R -- no --> C7["Card C7: horn on the wrong spline"]
   R -- yes --> B
-  B -- yes --> V["drive 20 -60 2000 (tight left) then<br/>drive 20 60 2000 (tight right):<br/>gauge reads each way"]
-  V --> D{"60 deg each way,<br/>no buzzing at the end?"}
+  B -- yes --> V["This corner's two end commands<br/>(table below): gauge reads each way"]
+  V --> D{"Front about 60 and 46 deg, rear about<br/>57 and 43 deg, no buzzing at the end?"}
   D -- no --> C8["Card C8: servo short of travel or buzzing"]
-  D -- yes --> K["Scale = (pulse at +60 - pulse at -60) / 120 deg"]
+  D -- yes --> K["Scale = pulse change / angle turned<br/>front 1179 us, rear 1105 us"]
   K --> E{"Within 10 % of<br/>11.1 us/deg?<br/>10.0 to 12.2"}
   E -- no --> G["Card C9: scale off; record it"]
   E -- yes --> CS["cscale fl 11.4 (example):<br/>this corner's scale saved and sent"]
@@ -142,13 +142,23 @@ flowchart TD
   N --> P(["Pass: four centres saved, S3.2, S3.3, S7.4 recorded"])
 ```
 
-- Pass: parallel within 1 deg (Assumption); 60 deg each way (Owner, D-028); scale within 10 % (S3.3).
+- Pass: parallel within 1 deg (Assumption); the two ends in the table, within 10 % (Owner, D-047); scale
+  within 10 % (S3.3). The +/-60 deg steering limit itself is unchanged (Owner, D-028).
 - Wheels in the air. Type each command once: the corners stay where they stopped. `vel 0 0.01` is a turn on the spot
   (46 deg front, 43 deg rear), not straight ahead: never trim there.
-- **Open (owner):** no command swings one corner 60 deg both ways. In a tight turn the front corner on the inside of
-  the turn reaches 60 deg and the rear one 57; the other way the same corner reaches 46 (front) or 43 (rear), in a turn
-  on the spot (Simulated, 2026-12-25). The "60 deg each way" check and the scale sum above need the owner's decision
-  (`E6_GAPS.md` A2).
+- The two ends of each corner (Simulated, 2026-12-25; + = toward the left). No command swings one corner 60 deg both
+  ways, because the far end is only reached on the inside of a turn:
+
+  | Corner | Far end | Other end: `vel 0 0.01` | Whole swing | Pulse change |
+  |---|---|---|---|---|
+  | `fl` | `drive 20 -60 2000`: +60 deg | -46 deg | 106 deg | 1179 us |
+  | `fr` | `drive 20 60 2000`: -60 deg | +46 deg | 106 deg | 1179 us |
+  | `rl` | `drive 20 -60 2000`: -57 deg | +43 deg | 99.5 deg | 1105 us |
+  | `rr` | `drive 20 60 2000`: +57 deg | -43 deg | 99.5 deg | 1105 us |
+
+- Scale: divide the pulse change by the whole swing you measured. Example: a front corner that swings 103 deg has a
+  scale of 1179 / 103 = 11.4 us/deg. The pulse change is the same after `ctrim`, but only while `cscale` is still the
+  built-in 11.1: measure before you change it.
 - Saved: `servo_us_centre[corner]` by `ctrim` and `servo_us_per_deg_x100[corner]` by `cscale` (8 to 14 us/deg),
   into `r2cfg`, sent at once. A corner never set keeps the built-in 11.1 us/deg.
 - Why trim before the angle zeros: the corner angle sets the wheel track; an askew wheel scrubs and pushes the bogie
@@ -321,7 +331,7 @@ six-wheel, G2 `bstep`, G3 `cscale`, G4 `asign`, G5 `level`, G6 `izero`, G7 the c
 | C5 | Current over 0.05 A with nothing running | something is drawing (servo holding, knee driver) or the INA219 offset | unplug the servo BEC and knees, read again; still there and under 0.2 A: `izero` |
 | C6 | Current differs from the clamp meter by over 0.1 A | wrong shunt fitted or a bad joint on it | check the shunt's marking (2 mohm) and its solder; the clamp meter zeroed? |
 | C7 | Trim needs under 1300 or over 1700 us | horn one spline off | take the horn off, refit one spline nearer straight, trim again |
-| C8 | Short of 60 deg, or buzzing at the end | servo hits the stop, a cable pulls, or the BEC sags | check the free swing by hand, the cable slack, and S3.5 (BEC over 5.0 V) |
+| C8 | More than 10 % short of an end in section 4's table, or buzzing there | servo hits the stop, a cable pulls, or the BEC sags | check the free swing by hand, the cable slack, and S3.5 (BEC over 5.0 V) |
 | C9 | Scale outside 10.0 to 12.2 us/deg | a servo unlike the assumed MG996R | record it; `cscale <corner>` saves its own scale (8 to 14); outside that, a different servo |
 | C10 | An angle sensor does not answer | J19 to J21 unplugged or a cap off | manual 2.6 "an angle sensor does not answer" |
 | C11 | Angle not 0 after `azero`, or wanders | magnet gap outside 0.5 to 1.5 mm, magnet loose on the shaft | check the gap (S5.3) and the magnet's glue; `azero` again |

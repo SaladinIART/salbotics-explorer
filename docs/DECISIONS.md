@@ -661,3 +661,16 @@ Numbers are shared with another repository: entries keep their original D-number
 - **Falsifier / reopen:** CP-V11 shows a good 150 mm climb tripping the 1.5 s stall, or 0.25 m/s still coasting too
   far down the 20 deg slope after an e-stop.
 - **Plan:** `product/rover/PLAN.md` CP-V7, CP-V8 (firmware), CP-V11 (values).
+
+## D-047 (2026-12-25): the steering check asks for the angles the robot can reach (owner)
+
+- **Context:** the set-up guide (`E6_COMMISSIONING.md` section 4) and bench step S3.2 asked every corner for 60 deg both
+  ways. No command does that: a front corner reaches 60 deg one way and 46 the other, a rear corner 57 and 43
+  (Simulated, 2026-12-25). A builder would fail the check with a perfect servo.
+- **Decision (owner):** the check uses those angles, and the servo scale (S3.3) is measured between them: 1179 us of
+  pulse at the front, 1105 us at the rear, over the angle turned.
+- **Unchanged:** the +/-60 deg steering limit (D-028) and the 10 % scale limit. The two ends use the same 10 %, because a
+  servo with a scale inside that limit can miss an end by as much before `cscale` is set.
+- **Trade-off:** 60 deg the other way is not tested on any corner. No drive command uses it.
+- **Falsifier / reopen:** a changed layout or steering limit (the angles move), or a real servo that reads otherwise.
+- **Test:** `base_station/tests/test_e6_turns.py`. **Gap:** `product/rover/E6_GAPS.md` A2.
