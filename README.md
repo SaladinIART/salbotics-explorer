@@ -22,7 +22,7 @@ Two small field robots that share one brain (an ESP32-S3 carrier board, the same
 - Reviewed the output, rejected or redirected what was wrong, and checked key numbers by hand.
 
 **How it is checked:**
-- 533 Python checks tie the CAD, simulations, parts lists and manuals together (533 pass, 3 skipped, 25 Dec 2026), plus firmware host tests.
+- 539 Python checks tie the CAD, simulations, parts lists and manuals together (539 pass, 3 skipped, 25 Dec 2026), plus firmware host tests.
 - A second AI model reviews selected work independently.
 - Every number carries an evidence label (see the status note above).
 

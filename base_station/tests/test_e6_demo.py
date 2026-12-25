@@ -1,4 +1,5 @@
 """The keyboard demo (sim/sil/demo.py): its keys reach the real firmware and the scenes do what their hints say."""
+import re
 import sys
 from pathlib import Path
 
@@ -79,3 +80,58 @@ def test_steep_ramp_ends_in_the_tilt_hold():
         if said(d, "tilted 30 deg"):
             return
     raise AssertionError(d.notes)
+
+
+# Lesson 1 (product/rover/manual_e6/lesson_1_*.md): what the teacher's guide promises is what the simulator does.
+LESSON = Path(__file__).resolve().parents[2] / "product" / "rover" / "manual_e6"
+
+
+@pytest.mark.parametrize("setup, name, mps", [(0, "Flat", 0.50), (1, "Rough", 0.35), (2, "Slope", 0.25)])
+def test_lesson_stop_reading(setup, name, mps):
+    d = D.Demo("flat")
+    d.setup(setup)
+    d.step(0.3)
+    d.step(6, fwd=1)
+    seen = int(re.search(r"STOP: obstacle (\d+) mm", "\n".join(d.notes)).group(1))
+    row = re.search(rf"\| {name} \| (\d+) mm \| about (\d+) mm \| about (\d+) mm",
+                    (LESSON / "lesson_1_teacher.md").read_text(encoding="utf-8"))
+    predicted, told, still = map(int, row.groups())
+    assert predicted == round(120 + 400 * mps + 145)
+    assert abs(seen - told) <= 10 and abs(d.r.tof_mm[2] - still) <= 15
+
+
+def test_lesson_estop_coasts_much_further_than_letting_go():
+    far = {}
+    for how in ("let go", "e-stop"):
+        d = D.Demo("flat")
+        d.step(2, fwd=-1)
+        x = d.r.pos()[0]
+        if how == "e-stop":
+            d.toggle_estop()
+        d.step(2)
+        far[how] = abs(d.r.pos()[0] - x)
+    assert far["let go"] < 0.08 and 0.18 < far["e-stop"] < 0.30
+
+
+def test_lesson_slope_holds_then_rolls_after_the_estop():
+    d = D.Demo("slope")
+    d.setup(2)
+    d.step(0.3)
+    d.step(10, fwd=1)
+    x = d.r.pos()[0]
+    d.step(3)
+    assert abs(d.r.pos()[0] - x) < 0.03
+    d.toggle_estop()
+    d.step(4)
+    assert x - d.r.pos()[0] > 1.5
+
+
+def test_lesson_kerb_needs_its_own_setup():
+    d = D.Demo("kerb")
+    d.step(5, fwd=1)
+    assert said(d, "STOP: obstacle") and d.r.pos()[2] < 0.02
+    d = D.Demo("kerb")
+    d.setup(3)
+    d.step(0.3)
+    d.step(0.6, turn=1)
+    assert said(d, "obstacle stop off") and said(d, "steering locked straight")
