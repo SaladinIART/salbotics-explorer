@@ -96,3 +96,4 @@ press lets it creep a few centimetres closer before it stops again.
 
 Success means that most students can do these without help: put the restart steps in order, say why the robot rolled, and
 explain one difference between a prediction and a measurement. Note what confused them, and change this lesson.
+For a first try with one student, use the [observation sheet](lesson_1_observation.md).
