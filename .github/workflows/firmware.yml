@@ -78,4 +78,4 @@ jobs:
         run: python sim/sil/build.py
       - name: Tests
         working-directory: base_station
-        run: python -m pytest -q -rs tests/test_e6_sil.py tests/test_e6_sil_checks.py tests/test_e6_demo.py tests/test_e6_turns.py tests/test_e6_stuck.py tests/test_e6_sensor_faults.py
+        run: python -m pytest -q -rs tests/test_e6_sil.py tests/test_e6_sil_checks.py tests/test_e6_demo.py tests/test_e6_turns.py tests/test_e6_stuck.py tests/test_e6_sensor_faults.py tests/test_e6_tilt_bumps.py

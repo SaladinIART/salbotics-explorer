@@ -1,7 +1,7 @@
 # Explorer 6: what is missing (review of 2026-12-25)
 
 A review of the whole project: documents, firmware, parts list and bench plan, plus new simulator runs of cases that
-had never been tried. **A1 to A6 are fixed** (owner's go, 2026-12-25);
+had never been tried. **A1 to A6 and A8 are fixed** (owner's go, 2026-12-25);
 everything else still waits for the owner. "Simulated" means the real firmware
 driving the MuJoCo robot (`sim/sil/`), 2026-12-25.
 
@@ -23,7 +23,7 @@ the whole robot.
 | A5 | **Fixed 2026-12-25.** A tilt sensor (IMU) that died while driving was not reported, and the tilt guard kept its last value | Code; Simulated with all-zero readings | Done: the same 0.25 s, a STOP, and `reset` is refused until the sensor answers, as start-up already does. On a slope the robot then holds with its motors but cannot drive off. An IMU stuck on one believable value is still not noticed |
 | A6 | **Fixed 2026-12-25.** The lasers had no set-up step and no bench check (only their cables), and the IMU had no bench row | `E6_COMMISSIONING.md`, `BENCH_2A_STAGES.md` | Done: bench steps S5.5 to S5.9 and S7.7, set-up section 11, fault cards C18 and C19. The laser steps and the tilt direction were tried in the simulator; the 10 % limits are Assumptions |
 | A7 | **Written 2026-12-25, not yet run on GitHub.** GitHub's automatic checks never built the drive board firmware and never ran the firmware-in-simulator tests | `.github/workflows/firmware.yml` | Two new jobs: `drive-board` (Linux) and `firmware-in-simulator` (Windows). The same steps pass on the owner's laptop. They first run on GitHub after the next push |
-| A8 | **Open, fix ready (2026-12-25).** Stones read as a tilt: in Flat, `go 250` once stopped with "tilted 31 deg" while the body leaned 2.5 deg, and all 8 stone layouts gave false "select Slope" warnings | Simulated. The guard smooths the angle, which is never negative, so shocks from opposite sides add up | Smooth the reading, then take the angle. Trial: no false tilt stop, 1 layout in 8 still warns, and a real tilt stops the robot within 20 ms of today's time. The 30 and 27 deg limits stay. It is a safety guard, so it waits for the owner |
+| A8 | **Fixed 2026-12-25 (owner's OK).** Stones read as a tilt: in Flat, `go 250` once stopped with "tilted 31 deg" while the body leaned 2.5 deg, and all 8 stone layouts gave false "select Slope" warnings | Simulated. The guard smoothed the angle, which is never negative, so shocks from opposite sides added up | Done: the reading is smoothed first, then the angle is taken (`rover_chassis.h`). No false tilt stop in the simulated stone runs; 1 layout in 8 still warned once. A real tilt stops the robot within 20 ms of the old time. The 30 and 27 deg limits are unchanged. Not tried on a real robot. Tests: `test_e6_tilt_bumps.py`, `test_rover_chassis` |
 | A9 | **Open, no fix yet (2026-12-25).** `go` over 30 to 40 mm stones stops with "a wheel stalled" on 3 of 12 stone layouts; the same drive by a held key never did (48 runs) | Simulated. The heading correction in `go` is the trigger: with none, 0 of 12 stopped, but the robot drifted 32 cm sideways on average in 2.5 m. Gentler corrections and steering from the asked arc did not solve it | Ideas: let the robot back off and try again after one stalled wheel, as it does when stuck; or no automatic moves on stones. Check on the real robot first: tyre grip here is assumed |
 
 ## B. What the robot cannot sense (owner decisions)
@@ -106,7 +106,7 @@ that the real sensor does not read within 1 % of its electrical end when the kne
 
 ## Suggested order
 
-1. A8 and A9, then see A7 pass on GitHub (A1 to A6 are done): free, and they make the simulator demo and the first build behave.
+1. A9, then see A7 pass on GitHub (A1 to A6 and A8 are done): free, and they make the simulator demo and the first build behave.
 2. Answer E in a few sentences.
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on

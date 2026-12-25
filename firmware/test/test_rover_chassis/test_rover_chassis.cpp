@@ -101,9 +101,29 @@ void test_tilt_guard_warns_and_stops() {
   TEST_ASSERT_TRUE(settle(g, kTiltWarnDeg + 1) == TiltGuard::State::kWarn);
   TEST_ASSERT_FLOAT_WITHIN(0.5f, kTiltWarnDeg + 1, g.angle_deg());
   TEST_ASSERT_TRUE(settle(g, kTiltStopDeg + 1, -1) == TiltGuard::State::kStop);      // pitch counts as well as roll
-  TEST_ASSERT_TRUE(settle(g, kTiltWarnDeg - 1) == TiltGuard::State::kWarn);          // hysteresis: still warning
-  TEST_ASSERT_TRUE(settle(g, kTiltWarnDeg - kTiltHysteresisDeg - 1) == TiltGuard::State::kOk);
+  TEST_ASSERT_TRUE(settle(g, kTiltWarnDeg - 1, -1) == TiltGuard::State::kWarn);      // hysteresis: still warning
+  TEST_ASSERT_TRUE(settle(g, kTiltWarnDeg - kTiltHysteresisDeg - 1, -1) == TiltGuard::State::kOk);
   TEST_ASSERT_EQUAL_STRING("stop", tilt_state_name(TiltGuard::State::kStop));
+}
+
+void test_tilt_guard_shocks_do_not_add_up_to_a_tilt() {     // E6_GAPS A8: driving over stones
+  TiltGuard g = level_guard(0, 0, 9.81f);
+  for (int i = 0; i < 50; ++i) g.update(0, 0, 9.81f, 0.02f);  // standing level first, as at start-up
+  float top = 0.0f;
+  for (int i = 0; i < 500; ++i) {                             // 6 m/s^2 forward, back, left, right in turn: 31 deg each
+    const float a = 6.0f, s = i & 1 ? a : -a;
+    g.update(i & 2 ? s : 0.0f, i & 2 ? 0.0f : s, 9.81f, 0.02f);
+    top = fmaxf(top, g.angle_deg());
+  }
+  TEST_ASSERT_LESS_THAN_FLOAT(kTiltWarnDeg / 2, top);
+  // a real tilt still stops it: 35 deg within half a second
+  const float r = 35.0f * (float)M_PI / 180.0f;
+  int n = 0;
+  while (g.state() != TiltGuard::State::kStop && n < 100) {
+    g.update(9.81f * sinf(r), 0, 9.81f * cosf(r), 0.02f);
+    ++n;
+  }
+  TEST_ASSERT_LESS_OR_EQUAL_INT(25, n);
 }
 
 void test_tilt_guard_ignores_a_bump_and_the_mounting() {
@@ -191,6 +211,7 @@ int main(int, char**) {
   RUN_TEST(test_rover2_chassis_top_speed);
   RUN_TEST(test_crawler_chassis_counts_and_speed);
   RUN_TEST(test_tilt_guard_warns_and_stops);
+  RUN_TEST(test_tilt_guard_shocks_do_not_add_up_to_a_tilt);
   RUN_TEST(test_tilt_guard_ignores_a_bump_and_the_mounting);
   RUN_TEST(test_slip_between_partners_and_against_the_gyro);
   RUN_TEST(test_traction_holds_back_a_spinning_wheel);
