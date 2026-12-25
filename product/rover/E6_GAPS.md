@@ -1,7 +1,7 @@
 # Explorer 6: what is missing (review of 2026-12-25)
 
 A review of the whole project: documents, firmware, parts list and bench plan, plus new simulator runs of cases that
-had never been tried. **A1 to A5 are fixed** (owner's go, 2026-12-25);
+had never been tried. **A1 to A6 are fixed** (owner's go, 2026-12-25);
 everything else still waits for the owner. "Simulated" means the real firmware
 driving the MuJoCo robot (`sim/sil/`), 2026-12-25.
 
@@ -21,7 +21,7 @@ the whole robot.
 | A3 | **Fixed 2026-12-25.** False "Stuck" at the foot of a ramp: `go 250` was still at the foot of the 10 and 15 deg ramps after 25 s | Simulated. Two causes: a gentle ramp comes only 3.4 cm closer in 10 cm of driving (the limit was 4 cm), and the nose lifting holds the distance for a moment | Done: on Explorer 6 the laser reading is smoothed, the limit is 1.5 cm, and moving suspension arms count as climbing (`rover_stuck.h`). In 73 simulated drives over ramps of 1 to 20 deg, steps and stones, 73 had no false alarm (16 before). Spinning wheels are still caught, after 10 to 20 cm of wheel travel (10 before). Laser noise of 1.5 % is an Assumption; check it on the real lasers. Tests: `test_e6_stuck.py`, `test_rover_stuck` |
 | A4 | **Fixed 2026-12-25.** A laser that died while driving read "nothing ahead", and the robot drove into a wall with no warning | Simulated (reading 65535); code: readings had no age check | Done: 0.25 s without a believable reading is a STOP that names the laser, and nothing moves before `reset`. After `reset` a person may drive on without it, as when the robot starts without one. 0.25 s and this rule are Design choices. Tests: `test_e6_sensor_faults.py` |
 | A5 | **Fixed 2026-12-25.** A tilt sensor (IMU) that died while driving was not reported, and the tilt guard kept its last value | Code; Simulated with all-zero readings | Done: the same 0.25 s, a STOP, and `reset` is refused until the sensor answers, as start-up already does. On a slope the robot then holds with its motors but cannot drive off. An IMU stuck on one believable value is still not noticed |
-| A6 | **The lasers have no set-up step and no bench check** (only their cables). The IMU has a set-up step but no bench row | `E6_COMMISSIONING.md`, `BENCH_2A.md`, `BENCH_2A_STAGES.md` | Add rows: each laser against a ruler, a covered laser, IMU direction |
+| A6 | **Fixed 2026-12-25.** The lasers had no set-up step and no bench check (only their cables), and the IMU had no bench row | `E6_COMMISSIONING.md`, `BENCH_2A_STAGES.md` | Done: bench steps S5.5 to S5.9 and S7.7, set-up section 11, fault cards C18 and C19. The laser steps and the tilt direction were tried in the simulator; the 10 % limits are Assumptions |
 | A7 | **GitHub's automatic checks skip the 22 firmware-in-simulator tests and never build the drive-board firmware** | CI log: 472 passed, 6 skipped; no `drive_board` in the workflow. The simulator build is Windows only | Add a drive-board build and a Windows job |
 
 ## B. What the robot cannot sense (owner decisions)
@@ -107,7 +107,7 @@ that the real sensor does not read within 1 % of its electrical end when the kne
 
 ## Suggested order
 
-1. A6 and A7 (A1 to A5 are done): free, and they make the simulator demo and the first build behave.
+1. A7 (A1 to A6 are done): free, and they make the simulator demo and the first build behave.
 2. Answer E in a few sentences.
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on

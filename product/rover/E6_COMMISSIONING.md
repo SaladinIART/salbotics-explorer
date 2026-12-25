@@ -46,7 +46,8 @@ flowchart LR
   D --> E["5. Angle sensors"]
   E --> F["6. Knee pots and stroke"]
   F --> G["7. IMU at rest"]
-  G --> H["8. Speed loop, one wheel"]
+  G --> L["11. Front lasers"]
+  L --> H["8. Speed loop, one wheel"]
   H --> I["Stage 7 and 8:<br/>whole robot"]
 ```
 
@@ -234,7 +235,7 @@ flowchart TD
 
 ## 7. IMU at rest
 
-Tools: a flat floor, a watch. No bench step yet (new limits, Assumption).
+Tools: a flat floor, a watch. Bench steps S5.8, S5.9 and S7.7 check its direction first; the limits here are Assumptions.
 
 ```mermaid
 flowchart TD
@@ -341,3 +342,32 @@ six-wheel, G2 `bstep`, G3 `cscale`, G4 `asign`, G5 `level`, G6 `izero`, G7 the c
 | C15 | Heading drifts 1 deg or more a minute at rest | the robot was moved during the first seconds, or vibration, or a bad IMU | restart with hands off for 30 s; still drifting: check the IMU's mounting screws |
 | C16 | Tilt not under 1 deg on the flat, or the ramp reads near 0 | `level` taken off the flat, no level saved and started on a slope, or the IMU is not flat on its floor | on the flat: `service`, `level`; check the IMU sits flat (CAD datum) |
 | C17 | Loop will not meet the limits | encoder noise, a binding gearbox, or volts pinned (the step is too big) | check the wheel turns freely; smaller step; keep the built-in gains and note it for CP-V11 |
+| C18 | A laser reads more than 10 % wrong at 300 mm, or never reads near | protective film still on it, dirt, or something of the robot in its view | peel the film, clean it, look along its line of sight; still wrong: swap the laser |
+| C19 | The wrong laser reacts, or no STOP when one is unplugged | two lasers in each other's plugs, or a laser never found at start-up | on the brain carrier (not the drive board): J15 front-left, J16 front-right, J17 front; restart and read the line `Laser sensors: 3 of 3 found` |
+
+## 11. Front lasers: names, distance and a dead one
+
+Tools: a ruler, a flat white card. Bench steps S5.5 to S5.7. There is nothing to adjust: the lasers either pass or are
+replaced.
+
+```mermaid
+flowchart TD
+  S(["Start: power on, robot still,<br/>1 m of clear space ahead"]) --> F{"Start-up said<br/>'Laser sensors: 3 of 3 found'?"}
+  F -- no --> C19["Card C19: plugs, or a laser not found"]
+  F -- yes --> N["laser: the three distances, repeating;<br/>a hand 40 mm in front of each in turn"]
+  N --> A{"Only the laser with<br/>that name reads near?"}
+  A -- no --> C19
+  A -- yes --> R["The white card 300 mm from<br/>each laser, square to it"]
+  R --> B{"Each reads 270 to 330 mm?"}
+  B -- no --> C18["Card C18: laser reads wrong"]
+  B -- yes --> U["Unplug one laser"]
+  U --> D{"'STOP: ... laser not answering'<br/>with its name, in under 1 s?"}
+  D -- no --> C19
+  D -- yes --> Q["Power off, plug it in, power on;<br/>the next laser"]
+  Q --> P(["Pass: all three. laser again stops the list"])
+```
+
+- Pass: each within 10 % at 300 mm (Assumption); the right name for each; a STOP for each one unplugged (Design).
+- Saved: nothing. The lasers sit 145 mm behind the front of the tyres (CAD), and the firmware adds that itself.
+- 1200 means "nothing within reach", not a fault. A dead laser is a STOP since 2026-12-25 (`E6_GAPS.md` A4).
+- Power off before plugging one back in: a laser gets its address only at start-up.

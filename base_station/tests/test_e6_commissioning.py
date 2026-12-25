@@ -9,7 +9,7 @@ LINK = (ROOT / "firmware/lib/rover_core/src/drive_link.h").read_text(encoding="u
 
 CHARTS = ["Encoder direction and counts a turn", "Current sensor zero", "Steering servos: centre and scale",
           "Linkage angle sensors: zero and direction", "Knee pots and stroke", "IMU at rest",
-          "Speed loop, one wheel"]
+          "Speed loop, one wheel", "Front lasers: names, distance and a dead one"]
 
 
 def sections():
@@ -47,7 +47,7 @@ def test_every_chart_fails_to_a_card_and_says_where_saved():
 
 def test_commands_exist_in_the_console():
     for cmd in ["ctrim", "azero", "bpid", "kpot", "kstroke", "knee", "status", "pose", "test", "service", "vel",
-                "motor", "wstep", "cal", "zero"]:
+                "motor", "wstep", "cal", "zero", "laser", "level"]:
         assert f'"{cmd}"' in CONSOLE, cmd
 
 

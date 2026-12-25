@@ -80,8 +80,13 @@ Power: USB power.
 | S5.2 | Angle scale | turn a magnet 90 deg on the angle gauge | angle gauge | 90 deg (Supplier-published) | | 88 to 92 |  |
 | S5.3 | Magnet gap | feeler or 1 mm card between magnet and chip | none | about 1 mm (Design) | | 0.5 to 1.5 mm |  |
 | S5.4 | Pack current reading | `izero` with nothing running, then 1 A through a load at J1: `status` against the clamp meter | bench supply, clamp meter | 1.0 A (Design) | | difference under 0.1 A (give the difference) |  |
+| S5.5 | Laser distance | `laser` shows all three; a flat white card square to each laser in turn, 300 mm from it by the ruler | none | 300 mm (Design) | | each within 10 % (give the worst one) |  |
+| S5.6 | Lasers in the right plugs | `laser`; a hand 40 mm in front of one laser at a time, the others clear | none | only that laser's own name reads near (Design) | | front-left, front and front-right each right |  |
+| S5.7 | Dead laser | robot still, unplug one laser at the brain carrier (its J15, J16 or J17); then power off, plug it in, power on | none | `STOP: ... laser not answering` with its name, in under 1 s (Design) | | so, for each of the three |  |
+| S5.8 | IMU turn direction | `pose`, turn the robot or the carrier 90 deg to the left by hand, flat on the bench; `pose` again | none | the heading grows by 90 deg (Design) | | plus 80 to 100 deg (a minus: the IMU is fitted the other way up) |  |
+| S5.9 | IMU tilt | after `level`: tip the nose up 10 deg by the angle gauge, read `status` | angle gauge | tilt 10 deg (Design) | | 8 to 12 deg |  |
 
-**Gate 5: all 4 rows passed. Date, by: ____________**
+**Gate 5: all 9 rows passed. Date, by: ____________**
 
 ## Stage 6: Harness, in the robot, unpowered
 
@@ -139,9 +144,10 @@ Power: bench supply in J1, 12 V, limit 2 A, wheels in the air, a hand on the swi
 | S7.3 | All six at speed | `wstep 60 3000` | bench supply | under 1.5 A after the start (Calculated) | | under 2 A, no limit light |  |
 | S7.4 | Steering | `vel 0.01 0` (straight), `drive 20 -60 2000` (left), `drive 20 60 2000` (right) | angle gauge | 0, and 60 deg at the front corner inside the turn (Owner (D-028)) | | no rubbing, no cable pulled |  |
 | S7.5 | Knees | `kpot` calibration (manual 2.3), then `knee drive`, `knee up`, `knee down`, and a J29 plug pulled during a move | bench supply | each knee to its target within 1 %; the pulled plug stops both (Design) | | no fault, then kKneeFault |  |
+| S7.7 | Tilt stop, and its direction | a second person holds the body nose up past 30 deg, hands clear of the wheels; type `vel 0.1 0` once, then `vel -0.1 0` once | angle gauge | a STOP at 30 deg; then the wheels stay still for forward and turn briefly for backward (Owner (D-045)) | | so (the other way round: the IMU faces backwards) |  |
 | S7.6 | Stop | unplug J18 while the wheels turn | none | brakes within 0.1 s (Design) | | brakes |  |
 
-**Gate 7: all 6 rows passed. Date, by: ____________**
+**Gate 7: all 7 rows passed. Date, by: ____________**
 
 ## Stage 8: On the pack, then the whole robot
 

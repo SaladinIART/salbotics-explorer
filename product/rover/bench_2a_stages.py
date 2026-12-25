@@ -130,7 +130,18 @@ def stages():
            92.0),
         st("S5.3", "Magnet gap", "feeler or 1 mm card between magnet and chip", ["none"], "about 1 mm", "Design", "0.5 to 1.5 mm", "mm", 0.5, 1.5),
         st("S5.4", "Pack current reading", "`izero` with nothing running, then 1 A through a load at J1: `status` against the clamp meter", ["bench supply", "clamp meter"], "1.0 A",
-           "Design", "difference under 0.1 A (give the difference)", "A", -0.1, 0.1)]))
+           "Design", "difference under 0.1 A (give the difference)", "A", -0.1, 0.1),
+        # E6_GAPS A6: the lasers and the IMU (E6_COMMISSIONING.md sections 7 and 11)
+        st("S5.5", "Laser distance", "`laser` shows all three; a flat white card square to each laser in turn, 300 mm from it by the ruler",
+           ["none"], "300 mm", "Design", "each within 10 % (give the worst one)", "mm", 270.0, 330.0),
+        st("S5.6", "Lasers in the right plugs", "`laser`; a hand 40 mm in front of one laser at a time, the others clear", ["none"],
+           "only that laser's own name reads near", "Design", "front-left, front and front-right each right"),
+        st("S5.7", "Dead laser", "robot still, unplug one laser at the brain carrier (its J15, J16 or J17); then power off, plug it in, power on", ["none"],
+           "`STOP: ... laser not answering` with its name, in under 1 s", "Design", "so, for each of the three"),
+        st("S5.8", "IMU turn direction", "`pose`, turn the robot or the carrier 90 deg to the left by hand, flat on the bench; `pose` again", ["none"],
+           "the heading grows by 90 deg", "Design", "plus 80 to 100 deg (a minus: the IMU is fitted the other way up)", "deg", 80.0, 100.0),
+        st("S5.9", "IMU tilt", "after `level`: tip the nose up 10 deg by the angle gauge, read `status`", ["angle gauge"], "tilt 10 deg",
+           "Design", "8 to 12 deg", "deg", 8.0, 12.0)]))
     S.append((6, "Harness, in the robot, unpowered", "packs out", harness_steps()))
     idle = round(0.1 + 4 * 0.01 + 4 * 0.05, 2)
     S.append((7, "First power-up of the robot", "bench supply in J1, 12 V, limit 2 A, wheels in the air, a hand on the switch", [
@@ -144,6 +155,9 @@ def stages():
         st("S7.5", "Knees", "`kpot` calibration (manual 2.3), then `knee drive`, `knee up`, `knee down`, and a "
            "J29 plug pulled during a move", ["bench supply"], "each knee to its target within 1 %; the pulled plug "
            "stops both", "Design", "no fault, then kKneeFault"),
+        st("S7.7", "Tilt stop, and its direction", "a second person holds the body nose up past 30 deg, hands clear of the wheels; type `vel 0.1 0` "
+           "once, then `vel -0.1 0` once", ["angle gauge"], "a STOP at 30 deg; then the wheels stay still for forward and turn briefly for "
+           "backward", "Owner (D-045)", "so (the other way round: the IMU faces backwards)"),
         st("S7.6", "Stop", "unplug J18 while the wheels turn", ["none"], "brakes within 0.1 s", "Design", "brakes")]))
     S.append((8, "On the pack, then the whole robot", "3S pack charged, the 20 A switch in reach", [
         st("S8.1", "Mass", "the finished robot hung from the luggage scale", ["luggage scale"], f"{MASS:.2f} kg", "Calculated (CAD)", "within 10 %", "kg",
