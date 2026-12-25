@@ -2486,7 +2486,11 @@ void scan(uint32_t now, float dt_s) {
       si.front_m = si.front_ok ? fminf(si.front_m, m) : m;
       si.front_ok = true;
     }
-    float v6[r2::kWheels6] = {}, rpm6[r2::kWheels6] = {};
+    if (is_rover2() && !si.front_ok)   // the floor's distance too, so the smoothing has settled when a ramp comes near
+      for (int k = 0; k < kTofSensors; ++k)
+        if (g_tof_ok[k] && g_tof_mm[k] < kTofFarMm && (si.front_m <= 0.0f || g_tof_mm[k] / 1000.0f < si.front_m))
+          si.front_m = g_tof_mm[k] / 1000.0f;
+    float v6[r2::kWheels6] = {}, rpm6[r2::kWheels6] = {}, link_deg[link::kAngles] = {};
     if (is_rover2()) {                 // CP-V8b (D-045 6): the six measured wheels, the board's applied volts
       const link::Status& ws = g_r2.last();
       const link::MotorModel mm;       // volts back from the board's model current: V = I R + Ke rpm
@@ -2500,6 +2504,9 @@ void scan(uint32_t now, float dt_s) {
       si.twist_given = true;
       si.v_mps = g_r2.v();
       si.w_rads = g_r2.w();
+      si.six_wheel = true;              // a gentle ramp must not read as "no progress" (E6_GAPS A3)
+      for (int i = 0; i < link::kAngles; ++i) link_deg[i] = ws.angle_cdeg[i] / 100.0f;
+      if (!(ws.faults & link::kAngleSensor)) si.link_deg = link_deg;
     }
     si.gyro_ok = gyro_ok;
     si.gyro = g_gyro;
