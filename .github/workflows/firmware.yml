@@ -60,9 +60,13 @@ jobs:
           pip install platformio cmake==4.5.1 ninja==1.13.2
           pio pkg install -g --tool "platformio/toolchain-gccarmnoneeabi@1.70201.0"
       - name: pico-sdk 2.1.1
-        run: git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+        run: |
+          git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1 lib/tinyusb
       - name: Build the drive board firmware
         run: PICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" python firmware/tools/build_drive_board.py
+      - name: Build the one-wheel bench test (Raspberry Pi Pico)
+        run: PICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" python firmware/tools/build_one_wheel.py
   firmware-in-simulator:               # E6_GAPS A7: the real brain firmware in MuJoCo; its DLL build is Windows only
     runs-on: windows-latest
     steps:
