@@ -79,9 +79,9 @@ print(r.speed(), r.log[-400:])
 3. **(Fixed, CP-V11d) Every start-up printed "the drive board lost our frames (watchdog)".** The board reports kLinkLost until the brain's first Drive frame arrives. It is a false alarm that an operator may chase.
 4. **(Fixed, CP-V11d: it now prints the board's 4480) The brain's start-up line showed the kit's numbers** ("75 rpm gearbox, 3080 counts per wheel turn"). The drive board counts 4480 a turn (its Config). The brain only uses 3080 for its virtual skid wheels, so it is consistent inside the brain, but the line is misleading.
 
-## Open findings from the demo (2026-12-25, Simulated, firmware unchanged)
+## Findings from the demo (2026-12-25, Simulated; both closed)
 
-1. **A held spin at 0.8 rad/s or more hunts.** The corners keep swapping between two sets of angles, the turn jerks (264 deg in 8 s, 367 asked), and Flat gives false tilt warnings (12-19 deg read, 0.2 deg true). At 0.4-0.5 rad/s the spin is steady. Cause found 2026-12-25: the two speed loops leave a few mm/s of forward speed, which flips the choice between spin and arc angles (`product/rover/E6_GAPS.md`, "The jerky turn"); not fixed yet, the demo asks for 0.5.
+1. **(Fixed 2026-12-25) A held spin at 0.8 rad/s or more hunted.** The corners kept swapping between two sets of angles, the turn jerked (264 deg in 8 s, 367 asked), and Flat gave false tilt warnings (12-19 deg read, 0.2 deg true). At 0.4-0.5 rad/s the spin was steady. Cause: the two speed loops leave a few mm/s of forward speed, which flipped the choice between spin and arc angles (`product/rover/E6_GAPS.md`, "The jerky turn"); the firmware now decides from the command (`test_e6_turns.py`). The demo still asks for 0.5.
 2. **`knee 0` (or `knee down`) ends in a knee fault** in this simulator, with the joint within 0.1 deg of its end. `knee 20` does not. Explained 2026-12-25: the simulator's knee pots are not calibrated, so the end reads as a broken wire; after `kpot` both ends work. The demo uses 20.
 
 ## Not covered

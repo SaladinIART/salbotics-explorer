@@ -1,0 +1,88 @@
+"""E6_GAPS.md A1 (2026-12-25): turning on the spot is smooth at every speed and programmed turns finish. The corners
+used to swing between the spin's and the arc's angles, because the choice was made from the speed loops' output."""
+import importlib.util
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+pytest.importorskip("mujoco")
+if importlib.util.find_spec("ziglang") is None:
+    pytest.skip("ziglang not installed (pip install ziglang)", allow_module_level=True)
+sys.path.insert(0, str(ROOT / "sim" / "sil"))
+import sil as S  # noqa: E402
+
+
+class Yaw:
+    """The body's true heading, counted past 180 deg."""
+
+    def __init__(self, r):
+        self.r, self.total, self.last = r, 0.0, self._now(r)
+
+    @staticmethod
+    def _now(r):
+        m = r.d.xmat[r.r.body]
+        return math.degrees(math.atan2(m[3], m[0]))
+
+    def add(self):
+        a = self._now(self.r)
+        self.total += (a - self.last + 180.0) % 360.0 - 180.0
+        self.last = a
+
+
+def robot():
+    r = S.SilRobot()
+    r.console("reset", 0.3)
+    r.log = ""
+    return r
+
+
+@pytest.mark.parametrize("w", [0.8, -1.2, 2.0])
+def test_a_held_spin_is_smooth(w):
+    r = robot()
+    y, rates = Yaw(r), []
+    for i in range(50):                                        # 5 s, the command refreshed every 0.1 s
+        r.console(f"vel 0 {w}", 0.1)
+        y.add()
+        if i >= 10:                                            # after the corners have swung over
+            rates.append(float(r.d.qvel[5]))
+    assert y.total == pytest.approx(math.degrees(w * 5.0), rel=0.10)
+    assert min(abs(x) for x in rates) > 0.85 * abs(w)          # never stops to swing the corners again
+    assert math.hypot(*r.pos()[:2]) < 0.06                     # on the spot
+    assert "Tilt" not in r.log and "Stuck" not in r.log
+
+
+@pytest.mark.parametrize("deg", [90, -90, 180])
+def test_a_programmed_turn_finishes(deg):
+    r = robot()
+    y = Yaw(r)
+    r.console(f"turn {deg}", 0.1)
+    for _ in range(80):
+        r.run(0.1)
+        y.add()
+    assert "Done." in r.log and "Stuck" not in r.log
+    assert y.total == pytest.approx(deg, abs=3.0)
+
+
+def test_a_square_ends_where_it_started():
+    r = robot()
+    r.console("square 60", 0.1)
+    for _ in range(400):
+        r.run(0.1)
+        if "Done." in r.log:
+            break
+    assert "Done." in r.log and "Stuck" not in r.log
+    assert math.hypot(*r.pos()[:2]) < 0.03
+
+
+def test_a_slow_tight_arc_stays_an_arc():
+    r = robot()
+    y = Yaw(r)
+    for _ in range(50):
+        r.console("vel 0.05 0.5", 0.1)                         # tighter than the 60 deg lock allows
+        y.add()
+    assert 0.0 < y.total < math.degrees(0.5 * 5.0)             # the tightest arc turns slower than asked
+    assert math.hypot(*r.pos()[:2]) > 0.15                     # and it moves along: not a spin
+    assert "Tilt" not in r.log and "Stuck" not in r.log

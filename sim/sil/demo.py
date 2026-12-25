@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sil import SilRobot  # noqa: E402
 
 VEL_MPS = 0.5                       # Design: what the keys ask for; the firmware's setup caps it
-TURN_RADPS = 0.5                    # Design: the rate checked in E6_SIM_SUMMARY.md. At 0.8 a held spin hunts: the corners
-                                    # keep swapping angles (Simulated, 2026-12-25; open finding, not solved here)
+TURN_RADPS = 0.5                    # Design: the rate checked in E6_SIM_SUMMARY.md. Faster spins
+                                    # are smooth too since the fix of 2026-12-25 (E6_GAPS.md A1)
 KNEE = {"up": 1000, "drive": 500, "down": 20}   # Design: 20, not 0: at 0 the simulated knee ends in a knee fault
 REFRESH_MS = 100                    # Design: a held key repeats its command this often (dead-man)
 KERB_M, KERB_X = 0.15, 1.5          # Owner (D-046): 150 mm kerb; 1.5 m ahead as sim/e6_worlds.py

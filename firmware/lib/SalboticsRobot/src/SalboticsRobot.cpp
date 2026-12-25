@@ -352,6 +352,7 @@ void soft_stop() {
 }
 
 // ---------------------------------------------------------------- rover 2A (CP-R9)
+r2::Turn g_r2_asked = r2::Turn::kFromSpeeds;   // this scan's closed-loop command: a spin or an arc
 bool motors_ok();
 bool recover_apply(Recovery::Step s, uint32_t now);
 void recover_give_up(StuckSign why);
@@ -543,7 +544,8 @@ void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
       recover_give_up(StuckSign::kNoProgress);
     }
   } else {
-    o = g_r2.step(left, right, brake, g_knee_pm, g_traction_on, dt_s, setups::row(g_setup.active()).steer);
+    o = g_r2.step(left, right, brake, g_knee_pm, g_traction_on, dt_s, setups::row(g_setup.active()).steer,
+                  g_r2_asked);
     if (g_steer_note.rose(o.steer_limited)) {   // CP-V8b: said once each time it starts
       const bool kerb = g_setup.active() == setups::Setup::kKerb;
       Serial.println(kerb ? "Kerb: steering locked straight." : "Slope: no spin on a slope; the tightest arc instead.");
@@ -1213,6 +1215,12 @@ void move_scan(uint32_t now, float dt_s, float volts[kWheels]) {
     lm *= f;
     rm *= f;
     g_plan.slowed(f, dt_s);
+    if (is_rover2()) {
+      v *= f;
+      w *= f;
+      g_r2_asked = r2::reachable(&v, &w);
+      twist_to_wheels(v, w, &lm, &rm);
+    }
   }
   if (g_steer_ok) {                    // forklift: the same move, driven on the steering geometry
     float v, w;
@@ -2304,6 +2312,7 @@ void scan(uint32_t now, float dt_s) {
   g_odo.update(g_counts, g_cpr, g_gyro, gyro_ok, dt_s);
   tilt_and_slip(now, still, gyro_ok, dt_s);              // CP-O3
 
+  g_r2_asked = r2::Turn::kFromSpeeds;
   // 3. Self-test or manual drive
   float volts[kWheels] = {};
   if (g_test_at && is_rover2() && (int32_t)(now - g_test_at) >= 0) {   // the six-wheel self-test
@@ -2362,8 +2371,9 @@ void scan(uint32_t now, float dt_s) {
       if (g_steer_ok) {
         steer_volts(g_vel_v * f, g_vel_w * f, dt_s, move_v);
       } else {
-        float l, r;
-        twist_to_wheels(g_vel_v * f, g_vel_w * f, &l, &r);
+        float l, r, v = g_vel_v * f, w = g_vel_w * f;
+        if (is_rover2()) g_r2_asked = r2::reachable(&v, &w);
+        twist_to_wheels(v, w, &l, &r);
         for (int w = 0; w < kWheels; ++w) move_v[w] = g_pid[w].step(mps_to_rpm(is_left(w) ? l : r), g_rpm[w], dt_s);
       }
     }

@@ -1,7 +1,8 @@
 # Explorer 6: what is missing (review of 2026-12-25)
 
 A review of the whole project: documents, firmware, parts list and bench plan, plus new simulator runs of cases that
-had never been tried. **Nothing here is fixed yet**; each fix waits for the owner. "Simulated" means the real firmware
+had never been tried. **A1 is fixed** (owner's go, 2026-12-25);
+everything else still waits for the owner. "Simulated" means the real firmware
 driving the MuJoCo robot (`sim/sil/`), 2026-12-25.
 
 ## In one paragraph
@@ -15,7 +16,7 @@ the whole robot.
 
 | # | What is missing or wrong | Evidence | Proposed fix |
 |---|---|---|---|
-| A1 | **Turning on the spot is jerky, and programmed turns fail.** `turn 90` turned 16 deg, `square 60` was not finished after 40 s | Simulated. Cause proven, section "The jerky turn" | Decide spin or arc from the command, not from the speed loops' output. Tried in a trial copy: works |
+| A1 | **Fixed 2026-12-25.** Turning on the spot was jerky, and programmed turns failed. `turn 90` turned 16 deg, `square 60` was not finished after 40 s | Simulated. Cause proven, section "The jerky turn" | Done: spin or arc is decided from the command, not from the speed loops' output (`rover2.h` `reachable`); tests in `test_e6_turns.py` and `test_rover2` |
 | A2 | **The steering set-up step gives the wrong command.** `vel 0 0.01` is written as "wheels straight ahead", but it turns the corners to 46 / 43 deg. Trimming the servos there would be wrong | Simulated; `E6_COMMISSIONING.md` section 4, bench S3.2, S7.4 | Use `vel 0.01 0` (corners within 1 deg, Simulated) |
 | A3 | **False "Stuck" at the foot of a ramp.** `go 250` was still at the foot of the 10 and 15 deg ramps after 25 s; a 5 deg ramp also triggers it | Simulated. The laser sees the ramp, whose distance changes under 4 cm in 10 cm of travel, so it looks like a wall that does not come closer | Not tried yet: ignore the laser sign while the pitch changes, and a lower limit than 4 cm |
 | A4 | **A laser that dies while driving reads "nothing ahead".** The robot drove into a wall with no warning | Simulated (reading 65535); code: readings have no age check | A reading too old or in error is a fault: stop, or slow down and say so |
@@ -75,14 +76,14 @@ choices: a camera, rain protection, a payload, and which of group B really matte
 ## The jerky turn
 
 When the robot turns on the spot, the left and right sides should push equally in opposite directions. Each side has
-its own speed loop, so they are never exactly equal, and a few mm/s of forward speed is left over. The firmware uses
-that leftover to choose the wheel angles: under 5 mm/s it is a spin, over it is an arc. The value wanders across
-5 mm/s, so the corners swing back and forth between two sets of angles. PLC view: a selector driven by a noisy
+its own speed loop, so they are never exactly equal, and a few mm/s of forward speed is left over. The firmware used
+that leftover to choose the wheel angles: under 5 mm/s it was a spin, over it an arc. The value wandered across
+5 mm/s, so the corners swung back and forth between two sets of angles. PLC view: a selector driven by a noisy
 analogue value with no deadband; it should be driven by the operator's command.
 
 Simulated, 8 s of `vel 0 w`, and programmed moves:
 
-| Command | Today | Trial fix |
+| Command | Before | Fixed |
 |---|---|---|
 | 0.5 rad/s (asked 229 deg) | smooth | 241 deg |
 | 0.8 rad/s (asked 367 deg) | 247 deg, jerky, 7 to 13 false tilt warnings | 380 deg, smooth |
@@ -92,9 +93,10 @@ Simulated, 8 s of `vel 0 w`, and programmed moves:
 | `turn 180` | 14 deg after 14 s, then the stuck recovery | 180 deg |
 | `square 60` | not finished after 40 s | closed within 5 mm |
 
-The trial fix changes 2 files (31 lines added, 4 removed). In the trial copy all 243 firmware unit tests and the 22
-firmware-in-simulator tests pass. The older tests only spun at 0.5 rad/s, which is why this was missed: new tests must
-cover faster spins and `turn`.
+The fix changes 2 firmware files (31 lines added, 4 removed). The older tests only spun at 0.5 rad/s, which is why this
+was missed. New tests cover spins of 0.8, 1.2 and 2.0 rad/s, `turn` of 90, -90 and 180, `square 60`, and a slow tight
+arc; 7 of these 8 fail on the old firmware. All 245 firmware unit tests pass and the ESP32 build succeeds. Not tried
+on a real robot.
 
 ## The knee fault at 0: explained, no firmware change needed
 
@@ -105,7 +107,7 @@ that the real sensor does not read within 1 % of its electrical end when the kne
 
 ## Suggested order
 
-1. A1 and A2, then A3 to A7: free, and they make the simulator demo and the first build behave.
+1. A2 next (A1 is done), then A3 to A7: free, and they make the simulator demo and the first build behave.
 2. Answer E in a few sentences.
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on
