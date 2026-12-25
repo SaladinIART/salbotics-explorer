@@ -180,3 +180,62 @@ def test_lesson_2_it_does_not_see_behind():
     d.step(0.5)
     d.step(6, fwd=-1)
     assert d.r.pos()[0] > 1.2 and not said(d, "STOP")       # against the box (its near face is at 1.6 m)
+
+
+# Lesson 3: the numbers in lesson_3_teacher.md
+def test_lesson_3_sums():
+    guide = (LESSON / "lesson_3_teacher.md").read_text(encoding="utf-8")
+    rows = {"Force along the slope": lambda s, t: f"{11.93 * 9.81 * s:.0f} N",
+            "Torque for each wheel": lambda s, t: f"{11.93 * 9.81 * s / 6 * 0.065:.2f} N·m",
+            "Share of the motor's maximum": lambda s, t: f"{100 * 11.93 * 9.81 * s / 6 * 0.065 / 2.45:.0f} %",
+            "Grip needed": lambda s, t: f"{t:.2f}"}
+    for name, f in rows.items():
+        a, b = (f(math.sin(math.radians(g)), math.tan(math.radians(g))) for g in (20, 32))
+        assert f"| {name} | {a} | {b} |" in guide
+
+
+@pytest.mark.parametrize("setup, seconds, capped", [(2, 10.5, False), (1, 7.5, False), (0, 10.5, True)])
+def test_lesson_3_ramp_times(setup, seconds, capped):
+    d = D.Demo("slope")
+    d.setup(setup)
+    d.step(0.3)
+    on = 0.0
+    for _ in range(340):
+        d.step(0.05, fwd=1)
+        if d.tilt_deg() > 18:
+            on += 0.05
+        elif on > 1:
+            break
+    assert on == pytest.approx(seconds, abs=0.7)
+    assert said(d, "select Slope") == capped
+
+
+def test_lesson_3_too_steep_holds_but_lets_it_back_down():
+    d = D.Demo("steep")
+    d.setup(2)
+    d.step(0.3)
+    for _ in range(25):
+        d.step(1.5, fwd=1)
+        d.step(0.3)
+        if d.tilt_deg() > 29:
+            break
+    assert any(n.startswith("STOP: tilted") for n in d.notes)
+    x = d.r.pos()[0]
+    d.step(3, fwd=1)
+    assert d.r.pos()[0] < x + 0.05
+    d.step(0.3)
+    d.step(4, fwd=-1)
+    assert d.tilt_deg() < 3
+
+
+def test_lesson_3_kerb_up_and_off_again_without_a_stop():
+    d, high = D.Demo("kerb"), 0.0
+    d.setup(3)
+    d.step(0.3)
+    for _ in range(160):
+        d.step(0.1, fwd=1)
+        high = max(high, d.tilt_deg())
+    assert d.r.pos()[2] > 0.14 and 24 < high < 28
+    d.step(0.3)
+    d.step(10, fwd=-1)
+    assert d.r.pos()[2] < 0.02 and not said(d, "STOP")
