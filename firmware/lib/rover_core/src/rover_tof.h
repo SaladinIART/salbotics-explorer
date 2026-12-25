@@ -42,6 +42,10 @@ inline const TofStep* tof_startup_plan() {
   return kPlan;
 }
 
+// A reading the sensor really made. 65535 is what a dead I2C read or a timeout looks like, 0 a sensor without power;
+// 8190 / 8191 is a healthy "nothing within reach".
+inline bool tof_believable(uint16_t mm) { return mm != 0 && mm != 65535; }
+
 // Median of the last 3 readings, so one bad echo does not stop the robot. Errors and "out of range" (the sensor
 // reports 8190 / 8191 or 65535) count as far away.
 class TofFilter {

@@ -1,7 +1,7 @@
 # Explorer 6: what is missing (review of 2026-12-25)
 
 A review of the whole project: documents, firmware, parts list and bench plan, plus new simulator runs of cases that
-had never been tried. **A1 to A3 are fixed** (owner's go, 2026-12-25);
+had never been tried. **A1 to A5 are fixed** (owner's go, 2026-12-25);
 everything else still waits for the owner. "Simulated" means the real firmware
 driving the MuJoCo robot (`sim/sil/`), 2026-12-25.
 
@@ -19,8 +19,8 @@ the whole robot.
 | A1 | **Fixed 2026-12-25.** Turning on the spot was jerky, and programmed turns failed. `turn 90` turned 16 deg, `square 60` was not finished after 40 s | Simulated. Cause proven, section "The jerky turn" | Done: spin or arc is decided from the command, not from the speed loops' output (`rover2.h` `reachable`); tests in `test_e6_turns.py` and `test_rover2` |
 | A2 | **Fixed 2026-12-25.** The steering set-up step gave `vel 0 0.01` as "wheels straight ahead", but it turns the corners to 46 / 43 deg. The same step asked each corner for 60 deg both ways, which no command can do | Simulated; `E6_COMMISSIONING.md` section 4, bench S3.2, S3.3, S7.4 | Done: `vel 0.01 0` for straight, `drive 20 -60 2000` / `drive 20 60 2000` for the full lock (`vel 0.2 2` typed once no longer reaches it since A1: 46 deg; held, it does). The check now asks for the angles the robot reaches, and the scale is measured between them (D-047) |
 | A3 | **Fixed 2026-12-25.** False "Stuck" at the foot of a ramp: `go 250` was still at the foot of the 10 and 15 deg ramps after 25 s | Simulated. Two causes: a gentle ramp comes only 3.4 cm closer in 10 cm of driving (the limit was 4 cm), and the nose lifting holds the distance for a moment | Done: on Explorer 6 the laser reading is smoothed, the limit is 1.5 cm, and moving suspension arms count as climbing (`rover_stuck.h`). In 73 simulated drives over ramps of 1 to 20 deg, steps and stones, 73 had no false alarm (16 before). Spinning wheels are still caught, after 10 to 20 cm of wheel travel (10 before). Laser noise of 1.5 % is an Assumption; check it on the real lasers. Tests: `test_e6_stuck.py`, `test_rover_stuck` |
-| A4 | **A laser that dies while driving reads "nothing ahead".** The robot drove into a wall with no warning | Simulated (reading 65535); code: readings have no age check | A reading too old or in error is a fault: stop, or slow down and say so |
-| A5 | **A tilt sensor (IMU) that dies while driving is not reported.** The tilt guard then keeps its last value | Code: `tilt_and_slip` skips a failed read without a message. With all-zero readings the robot drove on with no message (Simulated) | Count failed reads; after a short time, STOP and "tilt sensor lost" |
+| A4 | **Fixed 2026-12-25.** A laser that died while driving read "nothing ahead", and the robot drove into a wall with no warning | Simulated (reading 65535); code: readings had no age check | Done: 0.25 s without a believable reading is a STOP that names the laser, and nothing moves before `reset`. After `reset` a person may drive on without it, as when the robot starts without one. 0.25 s and this rule are Design choices. Tests: `test_e6_sensor_faults.py` |
+| A5 | **Fixed 2026-12-25.** A tilt sensor (IMU) that died while driving was not reported, and the tilt guard kept its last value | Code; Simulated with all-zero readings | Done: the same 0.25 s, a STOP, and `reset` is refused until the sensor answers, as start-up already does. On a slope the robot then holds with its motors but cannot drive off. An IMU stuck on one believable value is still not noticed |
 | A6 | **The lasers have no set-up step and no bench check** (only their cables). The IMU has a set-up step but no bench row | `E6_COMMISSIONING.md`, `BENCH_2A.md`, `BENCH_2A_STAGES.md` | Add rows: each laser against a ruler, a covered laser, IMU direction |
 | A7 | **GitHub's automatic checks skip the 22 firmware-in-simulator tests and never build the drive-board firmware** | CI log: 472 passed, 6 skipped; no `drive_board` in the workflow. The simulator build is Windows only | Add a drive-board build and a Windows job |
 
@@ -107,7 +107,7 @@ that the real sensor does not read within 1 % of its electrical end when the kne
 
 ## Suggested order
 
-1. A4 to A7 (A1 to A3 are done): free, and they make the simulator demo and the first build behave.
+1. A6 and A7 (A1 to A5 are done): free, and they make the simulator demo and the first build behave.
 2. Answer E in a few sentences.
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on

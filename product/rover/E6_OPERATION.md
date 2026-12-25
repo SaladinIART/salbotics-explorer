@@ -298,7 +298,7 @@ Traced to: `SalboticsRobot.cpp` `all_stop()`, `scan()`, `tilt_and_slip()`, `r2_p
 flowchart TD
   A(["Every brain scan, unless: tipped, a self-test, Service,<br/>an inchworm or a knee move is running"]) --> D["StuckDetector ?Q15"]
   D --> D1{"Stalled: of the six real wheels, 2 or more at 3 V<br/>or more (the board's applied volts), all under 3 rpm, for 1 s"}
-  D --> D2{"No progress: 10 cm of travel (measured body speed),<br/>front laser distance hardly changed (floor rule applied)"}
+  D --> D2{"No progress: 10 cm of travel (measured body speed),<br/>front laser distance hardly changed (floor rule applied)<br/>and the suspension arms still"}
   D --> D3{"No turn: the measured body twist says 30 deg,<br/>gyro sees under a quarter"}
   D --> D4{"Timed out: a go / turn took<br/>2 x its time + 2 s"}
   D1 -- yes --> W

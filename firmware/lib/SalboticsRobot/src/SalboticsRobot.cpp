@@ -153,6 +153,8 @@ double g_r2_counts[kWheels] = {};       // the virtual skid robot's encoder tota
 uint32_t g_r2_config_ms = 0;
 // CP-V8a (D-042, D-045): Explorer 6 stops, latches and permissives (rover_safety.h)
 safety::ResetLatch g_reset;             // motion only after `reset` (or phone Reset), at power-up and after the e-stop
+safety::SensorWatch g_tof_watch[kTofSensors], g_imu_watch;   // E6_GAPS A4, A5: a sensor that dies while running
+bool g_tof_fresh[kTofSensors] = {};      // a believable reading since the last scan
 safety::TiltHold g_tilt_hold;           // over 30 deg: held stop, a person's moves at up to 20 %, released under 27
 bool g_test_failed = false;             // the last six-wheel self-test failed (prefs "r2testfail")
 safety::StartWait g_start_shown = safety::StartWait::kNone;
@@ -848,11 +850,33 @@ void tof_poll() {
     if ((t.readReg(VL53L0X::RESULT_INTERRUPT_STATUS) & 0x07) == 0) continue;
     const uint16_t mm = t.readReg16Bit(VL53L0X::RESULT_RANGE_STATUS + 10);
     t.writeReg(VL53L0X::SYSTEM_INTERRUPT_CLEAR, 0x01);
+    if (is_rover2() && !tof_believable(mm)) continue;   // not a distance: tof_watch() counts the silence
+    g_tof_fresh[k] = true;
     g_tof_mm[k] = g_tof_f[k].add(mm);
   }
 }
 
-bool any_tof() { return g_tof_ok[0] || g_tof_ok[1] || g_tof_ok[2]; }
+bool tof_live(int k) { return g_tof_ok[k] && !g_tof_watch[k].lost(); }
+bool any_tof() { return tof_live(0) || tof_live(1) || tof_live(2); }
+
+// E6_GAPS A4 (six-wheel): a laser found at start-up that goes silent must not read as "nothing ahead". STOP, and no
+// motion before `reset`; after it the robot drives on the lasers it has left, as when it starts without one.
+void tof_watch(float dt_s) {
+  for (int k = 0; k < kTofSensors; ++k) {
+    if (!g_tof_ok[k]) continue;
+    const bool was = g_tof_watch[k].lost();
+    if (g_tof_watch[k].update(g_tof_fresh[k], dt_s)) {
+      g_tof_mm[k] = kTofFarMm;
+      g_tof_f[k].reset();
+      g_reset.trip(safety::tof_lost_why(k));
+      all_stop(safety::tof_lost_why(k));
+      beep(3, 150);
+    } else if (was && !g_tof_watch[k].lost()) {
+      Serial.printf("Laser back: %s.\n", tof_name(k));
+    }
+    g_tof_fresh[k] = false;
+  }
+}
 bool obst_on();                         // CP-V8b: the obstacle stop is on (off in the Kerb setup)
 
 // --- Line pack I/O ---
@@ -1273,6 +1297,7 @@ void handle_line(const char* line);
 void tilt_and_slip(uint32_t now, bool still, bool gyro_ok, float dt_s) {
   (void)now;
   float a[3];
+  bool acc_ok = false;                 // a real reading: gravity is never 0 on all three axes
   if (is_crawler()) {                  // CP-B3: on a wall the tilt guard and the tip lock give way to the wall guards
     g_module_ok = digitalRead(wall::kModulePin) == LOW;
     if (g_imu_ok && imu_accel(a)) {
@@ -1285,7 +1310,7 @@ void tilt_and_slip(uint32_t now, bool still, bool gyro_ok, float dt_s) {
         beep(3, 150);
       }
     }
-  } else if (g_imu_ok && imu_accel(a)) {
+  } else if (g_imu_ok && (acc_ok = imu_accel(a) && (a[0] != 0.0f || a[1] != 0.0f || a[2] != 0.0f))) {
     if (g_level_taking && still && g_level_take.add(a[0], a[1], a[2])) {   // CP-V8c (G5): `level`
       float ref[3];
       g_level_take.ref(ref);
@@ -1352,6 +1377,11 @@ void tilt_and_slip(uint32_t now, bool still, bool gyro_ok, float dt_s) {
         beep(1, 80);
       }
     }
+  }
+  if (is_rover2() && g_imu_ok && g_imu_watch.update(acc_ok, dt_s)) {   // E6_GAPS A5: the tilt guard went blind
+    g_reset.trip(safety::kImuLostWhy);
+    all_stop(safety::kImuLostWhy);
+    beep(3, 150);
   }
   const uint8_t m = g_slip.update(g_rpm, g_gyro, gyro_ok, dt_s);
   if (m && m != g_slip_shown) {
@@ -1676,10 +1706,12 @@ void telemetry(uint32_t now) {
     t.r2_faults = s.faults;
     t.r2_setup = g_setup.row_now().name;   // CP-V8b
     if (!g_modes.start_done()) t.r2_gate = safety::start_wait_why(safety::start_wait(t.r2_link, g_imu_ok));
+    else if (g_imu_watch.lost()) t.r2_gate = "tilt sensor (IMU) lost";
     else if (g_reset.needed()) t.r2_gate = "reset needed";
     else if (g_tilt_hold.held()) t.r2_gate = "tilt over 30 deg: 20 % by hand";
     else if (g_test_failed) t.r2_gate = "self-test failed";
     else if (!any_tof()) t.r2_gate = "no lasers: obstacle stop off";
+    else if (g_tof_watch[0].lost() || g_tof_watch[1].lost() || g_tof_watch[2].lost()) t.r2_gate = "a laser is lost";
   }
   t.wall = is_crawler();
   if (t.wall) {
@@ -1718,6 +1750,7 @@ void handle_line(const char* line) {
     const Command sc = parse_command(line);
     safety::Permissives pm;
     pm.reset_needed = g_reset.needed();
+    pm.reset_why = g_reset.why();
     pm.test_failed = g_test_failed;
     pm.tilt_held = g_tilt_hold.held();
     pm.service = g_modes.mode() == OpMode::kService;
@@ -1956,9 +1989,18 @@ void handle_line(const char* line) {
         break;
       }
       const char* why = "";
-      if (g_reset.reset(g_r2.link_ok(millis()), g_r2.last().pack_mv, &why)) {
+      if (g_imu_watch.lost()) {        // E6_GAPS A5: no driving without the tilt guard, as at start-up
+        Serial.printf("Reset refused: %s.\n", safety::kImuLostWhy);
+        note("Reset refused: %s.", safety::kImuLostWhy);
+      } else if (g_reset.reset(g_r2.link_ok(millis()), g_r2.last().pack_mv, &why)) {
         Serial.println("Reset: motion allowed.");
         note("Reset: motion allowed.");
+        for (int k = 0; k < kTofSensors; ++k)
+          if (g_tof_watch[k].lost()) {
+            Serial.printf("Driving without the %s laser: it cannot stop for what only that laser sees.\n", tof_name(k));
+            note("No %s laser: drive with care", tof_name(k));
+          }
+        if (!any_tof()) Serial.println("No lasers left: the obstacle stop is OFF. Drive with care.");
       } else {
         Serial.printf("Reset refused: %s.\n", why);
         note("Reset refused: %s.", why);
@@ -2298,6 +2340,7 @@ void scan(uint32_t now, float dt_s) {
       if (fabsf(g_rpm[w]) > 0.5f) still = false;
     }
   }
+  if (is_rover2()) tof_watch(dt_s);
   if (is_rover2()) {                   // CP-V8b (D-046): the floor at the knees' present height is not an obstacle
     const link::Status& ks = g_r2.last();
     setups::floor_mask(g_tof_mm, g_obst_mm, kTofSensors, (uint16_t)((ks.knee_pm[0] + ks.knee_pm[1]) / 2), kTofFarMm);
@@ -2481,14 +2524,14 @@ void scan(uint32_t now, float dt_s) {
     // the "stalled" sign and the board's wheel stall still stop a jam
     const bool laser_sign = !(is_rover2() && g_setup.active() == setups::Setup::kKerb);
     for (int k = 0; laser_sign && k < kTofSensors; ++k) {   // the front lasers; the forklift's middle one: the load
-      if (!g_tof_ok[k] || (k == 2 && g_lift.present()) || g_obst_mm[k] >= kTofFarMm) continue;
+      if (!tof_live(k) || (k == 2 && g_lift.present()) || g_obst_mm[k] >= kTofFarMm) continue;
       const float m = g_obst_mm[k] / 1000.0f;
       si.front_m = si.front_ok ? fminf(si.front_m, m) : m;
       si.front_ok = true;
     }
     if (is_rover2() && !si.front_ok)   // the floor's distance too, so the smoothing has settled when a ramp comes near
       for (int k = 0; k < kTofSensors; ++k)
-        if (g_tof_ok[k] && g_tof_mm[k] < kTofFarMm && (si.front_m <= 0.0f || g_tof_mm[k] / 1000.0f < si.front_m))
+        if (tof_live(k) && g_tof_mm[k] < kTofFarMm && (si.front_m <= 0.0f || g_tof_mm[k] / 1000.0f < si.front_m))
           si.front_m = g_tof_mm[k] / 1000.0f;
     float v6[r2::kWheels6] = {}, rpm6[r2::kWheels6] = {}, link_deg[link::kAngles] = {};
     if (is_rover2()) {                 // CP-V8b (D-045 6): the six measured wheels, the board's applied volts
@@ -2835,7 +2878,7 @@ long SalboticsRobot::encoderCount(int wheel) const {
   return (wheel >= 0 && wheel < kWheels) ? (long)g_counts[wheel] : 0L;
 }
 int SalboticsRobot::distance(int laser) const {
-  if (laser < 0 || laser >= kTofSensors || !g_tof_ok[laser]) return -1;
+  if (laser < 0 || laser >= kTofSensors || !tof_live(laser)) return -1;
   return g_tof_mm[laser];
 }
 bool SalboticsRobot::hasLasers() const { return any_tof(); }

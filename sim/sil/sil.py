@@ -72,6 +72,7 @@ def _load():
     L.sil_set_imu.argtypes = [f, f]
     L.sil_set_tof.argtypes = [ctypes.POINTER(ctypes.c_int)]
     L.sil_link.argtypes = [ctypes.c_int, ctypes.c_int]
+    L.sil_sensor_fault.argtypes = [ctypes.POINTER(ctypes.c_int), ctypes.c_int]
     L.sil_board_step.argtypes = [i32, u16, ctypes.c_float, ctypes.c_float, u16, f, u16, i8, u8]
     L.sil_board_cfg.argtypes = [u16, u16, u16, u16, u16, u8]
     i16 = ctypes.POINTER(ctypes.c_int16)
@@ -272,6 +273,10 @@ class SilRobot:
         t = math.radians(deg)
         self.m.opt.gravity[:] = [C.G * math.sin(t), 0.0, -C.G * math.cos(t)]
         self.r.up = -np.array(self.m.opt.gravity) / np.linalg.norm(self.m.opt.gravity)
+
+    def sensor_fault(self, tof=(0, 0, 0), imu=0):
+        """tof: front-left, front-right, front: 1 = silent, 2 = every read fails. imu: 1 = no answer, 2 = all zeros."""
+        self.L.sil_sensor_fault((ctypes.c_int * 3)(*tof), imu)
 
     def link(self, drop_to_board=False, drop_from_board=False):
         self.L.sil_link(int(drop_to_board), int(drop_from_board))
