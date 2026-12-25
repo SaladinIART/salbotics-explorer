@@ -48,18 +48,21 @@ def bin_to_uf2(data: bytes, base: int = FLASH_BASE, family: int = UF2_FAMILY_RP2
     return bytes(out)
 
 
-def main() -> int:
-    build = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / ".pio" / "drive_board"
+def build(src: Path, name: str, out: Path) -> Path:
     env = dict(os.environ, PICO_SDK_PATH=str(SDK), PICO_TOOLCHAIN_PATH=str(TOOLCHAIN))
     ninja = tool("ninja")
-    subprocess.run([tool("cmake"), "-S", str(SRC), "-B", str(build), "-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={ninja}",
+    subprocess.run([tool("cmake"), "-S", str(src), "-B", str(out), "-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={ninja}",
                     f"-DPICO_TOOLCHAIN_PATH={TOOLCHAIN}"], check=True, env=env)
-    subprocess.run([ninja, "-C", str(build)], check=True, env=env)
-    elf = build / "rover2_drive.elf"
-    binf = build / "rover2_drive.bin"
+    subprocess.run([ninja, "-C", str(out)], check=True, env=env)
+    elf, binf, uf2 = (out / f"{name}.{e}" for e in ("elf", "bin", "uf2"))
     subprocess.run([str(TOOLCHAIN / "bin" / "arm-none-eabi-objcopy"), "-O", "binary", str(elf), str(binf)], check=True)
-    (build / "rover2_drive.uf2").write_bytes(bin_to_uf2(binf.read_bytes()))
+    uf2.write_bytes(bin_to_uf2(binf.read_bytes()))
     print("built", elf, binf.stat().st_size, "bytes; uf2 written")
+    return uf2
+
+
+def main() -> int:
+    build(SRC, "rover2_drive", Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / ".pio" / "drive_board")
     return 0
 
 

@@ -130,6 +130,7 @@ that the real sensor does not read within 1 % of its electrical end when the kne
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on
    (torque, current, heat, encoder) before the board or the frame is ordered. The drive-board firmware expects the brain and
-   the servo board, so a small one-wheel Pico program (not written yet) would avoid buying those first.
+   the servo board, so a small one-wheel Pico program avoids buying those first. Written 2026-12-25, not tried on
+   hardware: [BENCH_ONE_WHEEL.md](BENCH_ONE_WHEEL.md).
 4. D1, then C1 to C4. Before learners drive the real robot, decide on sensing low obstacles, drops and behind (B1 to B3).
 5. A9 (`go` over stones) after the tyre grip is measured. A1 to A8 and A10 are done.
