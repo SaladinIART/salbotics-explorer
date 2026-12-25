@@ -1,7 +1,7 @@
 # Explorer 6: what is missing (review of 2026-12-25)
 
 A review of the whole project: documents, firmware, parts list and bench plan, plus new simulator runs of cases that
-had never been tried. **A1 to A6 and A8 are fixed** (owner's go, 2026-12-25);
+had never been tried. **A1 to A8 are done** (owner's go, 2026-12-25);
 everything else still waits for the owner. "Simulated" means the real firmware
 driving the MuJoCo robot (`sim/sil/`), 2026-12-25.
 
@@ -60,10 +60,27 @@ reversing.
 
 ## E. The question behind the project
 
-**What job does Explorer 6 do, for whom, and what counts as success?** The documents say what it can climb, but not
-what it is for, and give no payload. A payload looks possible: with 6 kg added it still climbed 20 deg at 0.23 m/s and
-1.76 A a wheel (Simulated), but the frame was only stress-checked at 11.93 kg. One clear job would settle many open
-choices: a camera, rain protection, a payload, and which of group B really matters.
+**Answered. Owner, 2026-12-25 (no D-number): Explorer 6 is mainly a teaching robot.** People learn from it and
+drive it. `E6_SAFETY.md` already called it "a teaching and research robot"; the first version of this review missed that
+and said no document gave a purpose.
+
+What follows from it (proposed, not decided):
+
+- **Matters more:** safety around people. Low obstacles (B1), drops (B2) and nothing looking behind (B3) come before
+  climbing better. The e-stop, `reset` and the setups are lessons in themselves.
+- **Matters less for now:** a payload, rain protection, a camera, and `go` over stones (A9). For the record, with 6 kg
+  added it still climbed 20 deg at 0.23 m/s and 1.76 A a wheel (Simulated), but the frame was only stress-checked at
+  11.93 kg.
+- **Useful before any hardware:** the simulator demo runs the real firmware, so lessons can start there.
+
+**Learners (Owner, 2026-12-25):** polytechnic and university students first.
+
+**What they should be able to do afterwards (Owner, 2026-12-25).** That is what counts as success:
+
+1. Say what the obstacle stop, STOP and the e-stop each do, and restart the robot correctly after each.
+2. Explain why the e-stop is the wrong first choice on a slope, and what a spring-applied brake would change.
+3. Choose the right setup (Flat, Rough, Slope, Kerb) for a surface, with a reason.
+4. Predict a result, measure it, and explain the difference (`manual_e6/fyp_experiments.md`).
 
 ## F. Documents that are out of date
 
@@ -104,12 +121,14 @@ firmware rightly suspects a broken wire. After calibrating with `kpot` in the si
 work with no fault (Simulated). The real robot is calibrated at commissioning. One thing to check on the bench (S7.5):
 that the real sensor does not read within 1 % of its electrical end when the knee is fully down.
 
-## Suggested order
+## Suggested order (for a teaching robot; proposed 2026-12-25)
 
-1. A9 (A1 to A8 are done): free, and they make the simulator demo and the first build behave.
-2. Answer E in a few sentences.
+1. Done 2026-12-25: the learners and what they should be able to do afterwards (E).
+2. Done 2026-12-25: teaching rules for the gaps that have no fix yet (B1 to B4, C1, C2), agreed by the owner, in
+   `manual_e6/teaching_rules.md`. They cover the gaps for lessons; they do not close them.
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on
    (torque, current, heat, encoder) before the board or the frame is ordered. The drive-board firmware expects the brain and
    the servo board, so a small one-wheel Pico program (not written yet) would avoid buying those first.
-4. Then D1, and the safety items C1 and C2.
+4. D1, then C1 to C4. Before learners drive the real robot, decide on sensing low obstacles, drops and behind (B1 to B3).
+5. A9 (`go` over stones) after the tyre grip is measured. A1 to A8 are done.
