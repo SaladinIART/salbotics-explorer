@@ -1,7 +1,7 @@
 # Explorer 6: what is missing (review of 2026-12-25)
 
 A review of the whole project: documents, firmware, parts list and bench plan, plus new simulator runs of cases that
-had never been tried. **A1 is fixed** (owner's go, 2026-12-25);
+had never been tried. **A1 and A2's command are fixed** (owner's go, 2026-12-25);
 everything else still waits for the owner. "Simulated" means the real firmware
 driving the MuJoCo robot (`sim/sil/`), 2026-12-25.
 
@@ -17,7 +17,7 @@ the whole robot.
 | # | What is missing or wrong | Evidence | Proposed fix |
 |---|---|---|---|
 | A1 | **Fixed 2026-12-25.** Turning on the spot was jerky, and programmed turns failed. `turn 90` turned 16 deg, `square 60` was not finished after 40 s | Simulated. Cause proven, section "The jerky turn" | Done: spin or arc is decided from the command, not from the speed loops' output (`rover2.h` `reachable`); tests in `test_e6_turns.py` and `test_rover2` |
-| A2 | **The steering set-up step gives the wrong command.** `vel 0 0.01` is written as "wheels straight ahead", but it turns the corners to 46 / 43 deg. Trimming the servos there would be wrong | Simulated; `E6_COMMISSIONING.md` section 4, bench S3.2, S7.4 | Use `vel 0.01 0` (corners within 1 deg, Simulated) |
+| A2 | **Command fixed 2026-12-25; one owner decision open.** The steering set-up step gave `vel 0 0.01` as "wheels straight ahead", but it turns the corners to 46 / 43 deg. **Still open:** the same step asks each corner for 60 deg both ways, and no command can do that (60 one way, 46 the other, at the front) | Simulated; `E6_COMMISSIONING.md` section 4, bench S3.2, S3.3, S7.4 | Done: `vel 0.01 0`, and `drive 20 -60 2000` / `drive 20 60 2000` for the full lock (`vel 0.2 2` typed once no longer reaches it since A1: 46 deg; held, it does). Owner: accept 60 / 46 deg as the check and measure the scale between those two angles |
 | A3 | **False "Stuck" at the foot of a ramp.** `go 250` was still at the foot of the 10 and 15 deg ramps after 25 s; a 5 deg ramp also triggers it | Simulated. The laser sees the ramp, whose distance changes under 4 cm in 10 cm of travel, so it looks like a wall that does not come closer | Not tried yet: ignore the laser sign while the pitch changes, and a lower limit than 4 cm |
 | A4 | **A laser that dies while driving reads "nothing ahead".** The robot drove into a wall with no warning | Simulated (reading 65535); code: readings have no age check | A reading too old or in error is a fault: stop, or slow down and say so |
 | A5 | **A tilt sensor (IMU) that dies while driving is not reported.** The tilt guard then keeps its last value | Code: `tilt_and_slip` skips a failed read without a message. With all-zero readings the robot drove on with no message (Simulated) | Count failed reads; after a short time, STOP and "tilt sensor lost" |
@@ -107,7 +107,7 @@ that the real sensor does not read within 1 % of its electrical end when the kne
 
 ## Suggested order
 
-1. A2 next (A1 is done), then A3 to A7: free, and they make the simulator demo and the first build behave.
+1. A2's open decision, then A3 to A7 (A1 is done): free, and they make the simulator demo and the first build behave.
 2. Answer E in a few sentences.
 3. When the hardware hold lifts: **one wheel on the bench** (one motor, one motor driver, one Raspberry Pi Pico, the
    bench supply), following stage 2 of `BENCH_2A_STAGES.md`. It tests the numbers that everything else depends on

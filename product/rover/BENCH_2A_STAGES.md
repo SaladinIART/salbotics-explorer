@@ -49,7 +49,7 @@ Power: 12 V, limit 3.5 A.
 | Step | Check | How | Tools | Expected (label) | Measured | Pass when | Feeds |
 |---|---|---|---|---|---|---|---|
 | S3.1 | BEC no load | before any servo | multimeter | 6.0 V (Supplier-published (to be bought)) | | 5.8 to 6.2 V |  |
-| S3.2 | Centre and range | `vel 0 0.01`, then `vel 0.2 2` and the other way; angle gauge on the horn | angle gauge | 0 and +/-60 deg (Owner (D-028)) | | reaches 60 each way without buzzing |  |
+| S3.2 | Centre and range | `vel 0.01 0` (straight), then `drive 20 -60 2000` (left) and `drive 20 60 2000` (right); angle gauge on the horn | angle gauge | 0 and +/-60 deg (Owner (D-028)) | | reaches 60 each way without buzzing |  |
 | S3.3 | Scale | pulse at +60 less pulse at -60 (us) over the angle turned (deg); `cscale <corner> <us/deg>` saves it | angle gauge | 11.1 us a deg (Assumption) | | within 10 % | servo scale |
 | S3.4 | Stall current (under 1 s) | hold the horn by a 100 mm bar; clamp meter on the 6 V lead | clamp meter | 2.5 A (Assumption) | | under the plug's 5 A and 3 A a servo |  |
 | S3.5 | BEC under load | S3.4 with the meter on 6 V | multimeter, clamp meter | over 5.0 V (Assumption) | | over 5.0 V |  |
@@ -137,7 +137,7 @@ Power: bench supply in J1, 12 V, limit 2 A, wheels in the air, a hand on the swi
 | S7.1 | Idle | supply on, no command | bench supply | about 0.34 A (Assumption) | | under 0.5 A |  |
 | S7.2 | Self-test | `service`, then `test` | bench supply | 12 of 12 checks (Design) | | 12 of 12 |  |
 | S7.3 | All six at speed | `wstep 60 3000` | bench supply | under 1.5 A after the start (Calculated) | | under 2 A, no limit light |  |
-| S7.4 | Steering | `vel 0 0.01`, `vel 0.2 2` | angle gauge | 0 and 60 deg at the outer corners (Owner (D-028)) | | no rubbing, no cable pulled |  |
+| S7.4 | Steering | `vel 0.01 0` (straight), `drive 20 -60 2000` (left), `drive 20 60 2000` (right) | angle gauge | 0, and 60 deg at the front corner inside the turn (Owner (D-028)) | | no rubbing, no cable pulled |  |
 | S7.5 | Knees | `kpot` calibration (manual 2.3), then `knee drive`, `knee up`, `knee down`, and a J29 plug pulled during a move | bench supply | each knee to its target within 1 %; the pulled plug stops both (Design) | | no fault, then kKneeFault |  |
 | S7.6 | Stop | unplug J18 while the wheels turn | none | brakes within 0.1 s (Design) | | brakes |  |
 

@@ -104,7 +104,7 @@ It starts in Flat after every power-up.
 | Self-test, wheels in the air | `test` | each wheel forward then backward at 40 rpm: 12 of 12 checks pass | |
 | Wheels in the air, straight | `drive 30 0` | all six wheels forward, the corners straight | |
 | Spin on the spot | `vel 0 1` | the corners swing to about 46° (front) and 43° (rear), then the wheels turn | |
-| Tight arc | `vel 0.2 2` | the outer corners stop at 60°: the arc is opened to 0.40 m | |
+| Tight arc | `drive 20 -60 2000` (left), `drive 20 60 2000` (right) | the front corner inside the turn stops at 60°: the arc is opened to 0.40 m | |
 | Knees up | `knee up` | the body rises about 29 mm | |
 | Knees down | `knee down` | the body sits down about 34 mm | |
 | Knees back | `knee drive` | driving height | |

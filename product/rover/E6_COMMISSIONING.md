@@ -124,13 +124,13 @@ Tools: angle gauge on the horn (bench) or a straightedge along the wheels (in th
 
 ```mermaid
 flowchart TD
-  S(["Start: servo on the 6 V BEC, bench S3.1 passed"]) --> A["vel 0 0.01: wheels straight ahead"]
+  S(["Start: servo on the 6 V BEC, bench S3.1 passed"]) --> A["vel 0.01 0: wheels straight ahead"]
   A --> B{"Corner wheel parallel to<br/>the middle wheel, within 1 deg?"}
   B -- no --> T["ctrim fl 1520 (example): move the centre<br/>in 10 us steps, 1300 to 1700"]
   T --> R{"Inside 1300-1700?"}
   R -- no --> C7["Card C7: horn on the wrong spline"]
   R -- yes --> B
-  B -- yes --> V["vel 0.2 2 then vel 0.2 -2:<br/>gauge reads each way"]
+  B -- yes --> V["drive 20 -60 2000 (tight left) then<br/>drive 20 60 2000 (tight right):<br/>gauge reads each way"]
   V --> D{"60 deg each way,<br/>no buzzing at the end?"}
   D -- no --> C8["Card C8: servo short of travel or buzzing"]
   D -- yes --> K["Scale = (pulse at +60 - pulse at -60) / 120 deg"]
@@ -143,6 +143,12 @@ flowchart TD
 ```
 
 - Pass: parallel within 1 deg (Assumption); 60 deg each way (Owner, D-028); scale within 10 % (S3.3).
+- Wheels in the air. Type each command once: the corners stay where they stopped. `vel 0 0.01` is a turn on the spot
+  (46 deg front, 43 deg rear), not straight ahead: never trim there.
+- **Open (owner):** no command swings one corner 60 deg both ways. In a tight turn the front corner on the inside of
+  the turn reaches 60 deg and the rear one 57; the other way the same corner reaches 46 (front) or 43 (rear), in a turn
+  on the spot (Simulated, 2026-12-25). The "60 deg each way" check and the scale sum above need the owner's decision
+  (`E6_GAPS.md` A2).
 - Saved: `servo_us_centre[corner]` by `ctrim` and `servo_us_per_deg_x100[corner]` by `cscale` (8 to 14 us/deg),
   into `r2cfg`, sent at once. A corner never set keeps the built-in 11.1 us/deg.
 - Why trim before the angle zeros: the corner angle sets the wheel track; an askew wheel scrubs and pushes the bogie

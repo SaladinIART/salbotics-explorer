@@ -104,7 +104,7 @@ def stages():
         st("S2.9", "Driver heat", "the MDD3A chip at the end of S2.8", ["IR thermometer"], "warm", "Assumption", "under 70 C", "C", 0.0, 70.0)]))
     S.append((3, "Servo and 6 V supply", "12 V, limit 3.5 A", [
         st("S3.1", "BEC no load", "before any servo", ["multimeter"], "6.0 V", "Supplier-published (to be bought)", "5.8 to 6.2 V", "V", 5.8, 6.2),
-        st("S3.2", "Centre and range", "`vel 0 0.01`, then `vel 0.2 2` and the other way; angle gauge on the horn", ["angle gauge"],
+        st("S3.2", "Centre and range", "`vel 0.01 0` (straight), then `drive 20 -60 2000` (left) and `drive 20 60 2000` (right); angle gauge on the horn", ["angle gauge"],
            "0 and +/-60 deg", "Owner (D-028)", "reaches 60 each way without buzzing"),
         st("S3.3", "Scale", "pulse at +60 less pulse at -60 (us) over the angle turned (deg); `cscale <corner> <us/deg>` saves it", ["angle gauge"], f"{US_DEG} us a deg",
            "Assumption", "within 10 %", "us/deg", US_DEG * 0.9, US_DEG * 1.1, "servo scale"),
@@ -137,7 +137,8 @@ def stages():
         st("S7.2", "Self-test", "`service`, then `test`", ["bench supply"], "12 of 12 checks", "Design", "12 of 12"),
         st("S7.3", "All six at speed", "`wstep 60 3000`", ["bench supply"], f"under {6 * I0_A + idle:.1f} A after the start", "Calculated",
            "under 2 A, no limit light", "A", 0.0, 2.0),
-        st("S7.4", "Steering", "`vel 0 0.01`, `vel 0.2 2`", ["angle gauge"], "0 and 60 deg at the outer corners", "Owner (D-028)", "no rubbing, no "
+        st("S7.4", "Steering", "`vel 0.01 0` (straight), `drive 20 -60 2000` (left), `drive 20 60 2000` (right)", ["angle gauge"],
+           "0, and 60 deg at the front corner inside the turn", "Owner (D-028)", "no rubbing, no "
            "cable pulled"),
         st("S7.5", "Knees", "`kpot` calibration (manual 2.3), then `knee drive`, `knee up`, `knee down`, and a "
            "J29 plug pulled during a move", ["bench supply"], "each knee to its target within 1 %; the pulled plug "

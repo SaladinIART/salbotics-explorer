@@ -77,6 +77,21 @@ def test_a_square_ends_where_it_started():
     assert math.hypot(*r.pos()[:2]) < 0.03
 
 
+def test_the_set_up_commands_point_the_corners_where_the_guide_says():
+    """E6_GAPS.md A2: each command typed once, wheels in the air (E6_COMMISSIONING.md section 4, bench S3.2, S7.4)."""
+    docs = [(ROOT / "product" / "rover" / n).read_text(encoding="utf-8")
+            for n in ("E6_COMMISSIONING.md", "BENCH_2A_STAGES.md", "BENCH_2A.md")]
+    r = S.SilRobot(stand_m=0.10)
+    r.console("reset", 0.3)
+    want = {"vel 0 0.01": (-46, 46, 43, -43), "vel 0.01 0": (0, 0, 0, 0), "drive 20 -60 2000": (60, 22, -57, -19),
+            "drive 20 60 2000": (-22, -60, 19, 57)}            # front-left, front-right, rear-left, rear-right
+    for cmd, deg in want.items():
+        assert all(cmd in d for d in (docs[:1] if cmd == "vel 0 0.01" else docs)), cmd   # the spin: a warning there
+        r.console(cmd, 2.5)
+        got = [(int(u) - 1500) / S.SERVO_US_PER_DEG for u in r.servo_us]
+        assert got == pytest.approx(deg, abs=1.0), cmd
+
+
 def test_a_slow_tight_arc_stays_an_arc():
     r = robot()
     y = Yaw(r)
