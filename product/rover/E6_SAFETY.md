@@ -36,11 +36,12 @@ Severity (S): 1 minor (bruise, light pinch), 2 moderate (cut, burn or pinch need
 | H15 | A knee keeps running when the I2C bus to the servo board fails | the PCA9685 keeps its last output | 2 | 1 | 2 | the knee stops at its own mechanical end (inside its range); **new for CP-V8:** a failed PCA9685 write is a fault and the brain stops; e-stop | 2 | 1 | 2 | CP-V8 |
 | H16 | Unexpected restart after a stop or when power returns | a phone still holding "forward", a script still running | 2 | 2 | 4 | hardware: e-stop latches, power needs RESET (K2 hold-in); software: reset needed at power-up and whenever motor power returns (D-042, CP-V8) | 2 | 1 | 2 | S8.9, S8.10 |
 | H17 | Lifting strain, dropped robot | 11.98 kg carried by one hand | 2 | 2 | 4 | both hands under the body, switch off first; never lift by an arm or a wheel | 2 | 1 | 2 | manual |
-| H18 | It drives into a foot, a pet or a person behind it | the lasers look ahead, level: low things and everything behind were not seen (gaps B1, B3) | 2 | 3 | 6 | **v1.1 (CP-N4):** in Flat the floor sensors stop it for things of 50 mm and up; reverse is watched and held to 0.25 m/s; teaching rules (1 m away, look behind). In Slope, Rough and Kerb a low thing gives only a message | 2 | 2 | 4 | Simulated (CP-N5); **the real sensors are not tried** |
+| H18 | It drives into a foot, a pet or a person behind it | the lasers look ahead, level: low things and everything behind were not seen (gaps B1, B3) | 2 | 3 | 6 | **v1.1 (CP-N4):** in Flat the floor sensors stop it for things of 50 mm and up; reverse is watched and held to 0.25 m/s; teaching rules (1 m away, look behind). In Slope, Rough and Kerb a low thing gives only a message, so **learners drive only in Flat**; there only the supervisor drives, with everybody clear (Owner, 2026-12-28) | 2 | 1 | 2 | Simulated (CP-N5) and a rule people must follow; **the real sensors are not tried** |
 | H19 | It drives off a stair or a table | nothing looked for a floor edge (gap B2) | 3 | 2 | 6 | **v1.1 (CP-N4):** stops before a floor edge in every setup; teaching rules (2 m from stairs, never on a table) stay | 3 | 1 | 3 | Simulated (CP-N5); **the real sensors are not tried** |
 
-**H18 is open:** it stays at 4, over this page's limit of 3, because outside Flat a foot gets only a message. The owner decides: accept it for
-supervised lessons, keep learners in Flat, or stop for low things in more setups.
+**H18 is 2 only with both controls:** the four floor sensors fitted and bench-checked (S5.10 to S5.13), **and** the
+[teaching rules](manual_e6/teaching_rules.md) followed: learners only in Flat (Owner, 2026-12-28, D-048). Outside Flat the firmware still only
+warns, and nothing in it keeps a learner in Flat. Without the sensors, or if a learner drives in another setup, H18 is 4 or more, over this page's limit of 3.
 
 Not a hazard here: the VL53L0X lasers are Class 1 (Supplier-published, ST).
 

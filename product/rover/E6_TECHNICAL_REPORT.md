@@ -252,6 +252,7 @@ All results in this table are Simulated.
   1. **Low things:** Flat stops for them; Rough, Slope and Kerb only warn, because climbing is their job.
   2. **Floor edges:** stop in every setup, with only reversing away allowed. The check pauses while the nose is well up on a climb.
   3. **Reverse:** the same protection as the front, at 0.25 m/s at most.
+- **Learners drive only in Flat (Owner, 2026-12-28),** because the other setups only warn about a foot. There only the supervisor drives.
 - **Solved in the simulator (CP-N2 to CP-N5, 2026-12-27):** four VL53L5CX grid sensors and new firmware. Every agreed limit holds in a room;
   the thinnest margin is about 60 mm where 50 is asked. Daylight on a dark floor stays a limit, and no real sensor has been tried:
   [E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md).

@@ -29,8 +29,16 @@ Print these rules and keep them with the robot.
 - **Thin posts** in line with the wheels, such as chair legs.
 
 **With the four floor sensors of version 1.1** (not built, Simulated only) the robot stops by itself for low things in the Flat setup, for
-floor edges in every setup and for walls behind it. Then rule 4 above changes: **start in Flat, at 0.25 m/s or less.** The other rules
-stay. In Slope, Rough and Kerb a foot still gets only a message, bright daylight shortens what it sees, and nobody has tried the real sensors.
+floor edges in every setup and for walls behind it. In Slope, Rough and Kerb a foot still gets only a message. So once the sensors are
+fitted **and** have passed their bench checks (S5.10 to S5.13), these rules replace rule 4 above (Owner, 2026-12-28):
+
+- **Learners drive only in Flat, at 0.25 m/s or less.** In a lesson there are always people near.
+  On the phone, set **Top speed to 45 %** (0.23 m/s, Simulated) every time the page opens: it starts at 60 %, which is 0.31 m/s.
+- **Only the supervisor drives in Slope, Rough or Kerb,** with everybody else at least 1 m away and nobody in front of or behind the
+  robot. Learners do these parts in the simulator.
+- **Before each lesson the supervisor types `grid`.** If it does not show all four sensors working, learners do not drive.
+
+The other rules stay. Bright daylight shortens what the sensors see, so teach indoors, away from sunny windows.
 
 ## Stopping
 
