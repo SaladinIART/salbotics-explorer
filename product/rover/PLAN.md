@@ -3682,3 +3682,144 @@ to avoid. One CP per run.
 | CP-V14 | Gazebo surface worlds | sonnet-5-5 high | 80k |
 | CP-V15 | Close-out (D-040) | sonnet-5-5 medium | 50k |
 | | **Total** | | **about 1.7M** |
+
+## Explorer 6 v1.1: safer around people (CP-N1..N10)
+
+**Status: proposed 2026-12-27, waiting for the owner's approval.** Same frame, motors and wheels as v1.0
+([E6_TECHNICAL_REPORT.md](E6_TECHNICAL_REPORT.md)). Hardware stays on hold (D-040): nothing is bought.
+
+Agreed with the owner, 2026-12-27 (D-number to be confirmed):
+
+1. **Low things:** Flat stops for them; Rough, Slope and Kerb only warn.
+2. **Floor edges:** stop in every setup, only reversing away allowed; the check pauses while the nose is well up on a climb.
+3. **Reverse:** same protection as the front, 0.25 m/s at most.
+4. **Sensor:** ST VL53L5CX grid sensor (8 x 8 zones, 45 x 45 deg, Supplier-published), two at the front and one at the back
+   (the count is Design). The three VL53L0X lasers stay for walls.
+5. **Failed, covered or missing grid sensor:** STOP; after `reset`, 0.15 m/s at most in the direction it covers.
+6. **Scope:** the sensors, a brake fit study, a rated battery holder and charger, and four text corrections. Not in v1.1:
+   the drive board layout, bumpers and the dead-motor check.
+
+Pass limits, set before any run (Design, for the owner to confirm; all Simulated):
+
+| Case | Pass |
+|---|---|
+| Flat at 0.50 m/s, a 50 and a 100 mm block anywhere across the tyres' width | stops with at least 50 mm left at the tyre |
+| Any setup at its top speed, a floor edge ahead | stops with at least 50 mm left at the tyre |
+| Reverse at 0.25 m/s: wall, 50 mm block, edge | stops with at least 50 mm left |
+| Level floor, 10 minutes of driving in total, with sensor noise | no false stop |
+| Ramps up to 20 deg, up, over the top and down, in Slope | no false stop. If the ramp top cannot pass, stop and ask the owner; do not loosen the edge rule |
+| 150 mm kerb climb in Kerb | still climbs; then stops before the far edge |
+| A sensor dead, frozen or covered | STOP within 0.5 s, then the 0.15 m/s limit |
+
+Not provable in a simulator: dark, shiny and sunlit floors. They need the real sensor.
+
+### CP-N1: Decision, limits and text corrections
+- Goal: the agreed rules and pass limits are on record before any code.
+- Acceptance criteria:
+  - Decision entry with alternatives, trade-off and what would reopen it.
+  - The four corrections in section 12 of the technical report are made and marked done; document tests pass.
+- Recommended model: sonnet-5-6 medium
+- Token estimate: 60k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-N2: Grid sensor in the simulator
+- Goal: the simulated robot has the three grid sensors, with noise.
+- Acceptance criteria:
+  - 64 zones a sensor, set angle and place, range and noise labelled; the robot's own wheels and arms can block the view.
+  - Checked against hand sums on a level floor, a block and an edge; the best tilt chosen from a sweep and recorded.
+- Recommended model: opus-5-6 medium
+- Token estimate: 150k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-N3: Floor logic
+- Goal: from 64 distances, decide floor, low thing or edge.
+- Acceptance criteria:
+  - A header in `rover_core` with no hardware calls, using the knee height and tilt; host tests for level, block, edge, ramp,
+    nose up, bad and frozen readings.
+- Recommended model: opus-5-6 high
+- Token estimate: 200k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-N4: Stops, setups and reverse in the firmware
+- Goal: the robot acts on the floor logic by the agreed rules.
+- Acceptance criteria:
+  - Rules 1, 2, 3 and 5 for every way of driving (`vel`, `rc`, `go`, `drive`); messages name the sensor; existing tests pass.
+  - The new code can only add stops and limits.
+- Recommended model: opus-5-6 high
+- Token estimate: 200k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-N5: Proof runs
+- Goal: every pass limit above is run on the simulated robot.
+- Acceptance criteria:
+  - All cases with sensor noise and several seeds; failures kept and reported; a results page and tests that keep them true.
+- Recommended model: opus-5-6 medium
+- Token estimate: 200k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-N6: CAD, cables and parts list
+- Goal: the sensors have a real place on the robot.
+- Acceptance criteria:
+  - Two front mounts and one rear mount clear of the e-stop, RESET, switches and arms; the view is clear in every pose.
+  - Cables, I/O list, brain plug J14 and address plan (0x29 clash) written; mass, cost and stress margins updated.
+- Recommended model: opus-5-6 high
+- Token estimate: 300k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-N7: Real sensor driver
+- Goal: the ESP32-S3 firmware can start and read three VL53L5CX sensors.
+- Acceptance criteria:
+  - A driver with an allowed licence, recorded in `references/THIRD_PARTY.md` (download asked for first); bus time and memory
+    calculated; the ESP32 build succeeds; a bench check added. Not tried on hardware.
+- Recommended model: opus-5-6 medium
+- Token estimate: 200k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-N8: Brake fit study (H10)
+- Goal: know whether a spring-applied brake fits without changing the arms.
+- Acceptance criteria:
+  - Torque with a stated margin, room behind the motor, mass, release current and price for real parts; a clear yes or no.
+- Recommended model: opus-5-6 high
+- Token estimate: 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-N9: Battery holder and charger (C4)
+- Goal: every battery part is rated for the current it can see.
+- Acceptance criteria:
+  - A holder or ready-made pack rated for 9 A a cell with margin and protection, and a balance charger; parts list updated.
+- Recommended model: sonnet-5-6 medium
+- Token estimate: 80k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-N10: Close-out
+- Goal: v1.1 is described correctly everywhere.
+- Acceptance criteria:
+  - Safety file, gap report, teaching rules (students then start in Flat at a lower speed) and technical report updated; the full
+    test suite passes.
+- Recommended model: sonnet-5-6 medium
+- Token estimate: 120k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Token estimate (approximate) |
+|---|---|---|---|
+| CP-N1 | Decision, limits, corrections | sonnet-5-6 medium | 60k |
+| CP-N2 | Grid sensor in the simulator | opus-5-6 medium | 150k |
+| CP-N3 | Floor logic | opus-5-6 high | 200k |
+| CP-N4 | Stops, setups and reverse | opus-5-6 high | 200k |
+| CP-N5 | Proof runs | opus-5-6 medium | 200k |
+| CP-N6 | CAD, cables, parts list | opus-5-6 high | 300k |
+| CP-N7 | Real sensor driver | opus-5-6 medium | 200k |
+| CP-N8 | Brake fit study | opus-5-6 high | 120k |
+| CP-N9 | Battery holder and charger | sonnet-5-6 medium | 80k |
+| CP-N10 | Close-out | sonnet-5-6 medium | 120k |
+| | **Total** | | **about 1.63M** |
