@@ -613,7 +613,7 @@
    "units": "mm",
    "rate": "15 Hz",
    "evidence": "Supplier-published (VL53L5CX)",
-   "note": "D-048; off until `grid on`; the driver is CP-N7"
+   "note": "D-048; off until `grid on`; driver written (CP-N7), not tried on a real one"
   },
   {
    "tag": "GRID-2",
@@ -625,7 +625,7 @@
    "units": "mm",
    "rate": "15 Hz",
    "evidence": "Supplier-published (VL53L5CX)",
-   "note": "D-048; off until `grid on`; the driver is CP-N7"
+   "note": "D-048; off until `grid on`; driver written (CP-N7), not tried on a real one"
   },
   {
    "tag": "GRID-3",
@@ -637,7 +637,7 @@
    "units": "mm",
    "rate": "15 Hz",
    "evidence": "Supplier-published (VL53L5CX)",
-   "note": "D-048; off until `grid on`; the driver is CP-N7"
+   "note": "D-048; off until `grid on`; driver written (CP-N7), not tried on a real one"
   },
   {
    "tag": "GRID-4",
@@ -649,7 +649,7 @@
    "units": "mm",
    "rate": "15 Hz",
    "evidence": "Supplier-published (VL53L5CX)",
-   "note": "D-048; off until `grid on`; the driver is CP-N7"
+   "note": "D-048; off until `grid on`; driver written (CP-N7), not tried on a real one"
   },
   {
    "tag": "CTRL-V",

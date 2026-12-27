@@ -1,7 +1,7 @@
 # Explorer 6 v1.1: the grid sensors in the simulator (CP-N2, D-048)
 
 **Status: Simulated only.** No sensor has been bought or tried. The robot's firmware acts on them
-since CP-N4; the driver for the real sensor is CP-N7. **Read this page as the first study:** CP-N5 drove the real firmware and moved the
+since CP-N4; the driver for the real sensor is written (CP-N7, below) but not tried on one. **Read this page as the first study:** CP-N5 drove the real firmware and moved the
 sensors ([E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md)). The final position is below; the view and speed tables are the first choice's.
 Numbers come from `sim/out/e6_grid_check.json`; run `sim/e6_grid.py` to make them again (about a minute).
 
@@ -82,10 +82,37 @@ Drawn in the CAD, not made. `cad/rover/electronics_layout.py`, joints J35 to J37
 (Calculated: 0.6 A more on the 5 V side); F4 holds 1.1 A. Use a 1.85 A hold type and check that it fits the holes. The parts list has it. Without
 this change the fuse could cut the brain's power on a warm day.
 
-**Order of starting up** (for the driver, CP-N7): close all hub channels first, give the three lasers their addresses, then open the
+**Order of starting up** (the firmware does this since CP-N7): close all hub channels first, give the three lasers their addresses, then open the
 hub one channel at a time. After a restart of the brain alone the hub may still be open, which would put two devices on 0x29.
 
 Check on the bought parts: the carrier must be at most 13 mm wide, with its own 3.3 V regulator (both Assumptions). A wider one hides a laser's window.
+
+## The driver (CP-N7)
+
+Written and built for the ESP32, **not tried on a real sensor.** ST's own driver (BSD-3-Clause) starts the sensors; our own
+`rover_grid.h` reads them while the robot drives.
+
+| What | Value | Label |
+|---|---|---|
+| Start-up, all four | 8.8 s: each needs its 84 kB program at every power-up | Simulated bus |
+| Bus at 400 kHz | 48 % with four sensors at 15 pictures/s; reading everything ST offers us would take 78 % | Simulated bus / Calculated |
+| Longest hold-up of the robot's loop | 2.5 ms; two pieces, about 5 ms, after a busy pass | Simulated bus |
+| Oldest picture | 66 ms after the sensor had it ready, with an 8 ms scan (Assumption); now part of the drives in CP-N5 | Simulated bus |
+| Memory | about 100 kB flash, 4 kB RAM; the whole firmware uses 18.9 % and 19.3 % | Measured on the build |
+
+"Simulated bus" is `firmware/test/test_rover_grid`: the real driver code against four made-up sensors that follow ST's protocol.
+
+- **ST's driver could have frozen the robot.** Two of its waiting loops had a time limit that did not end the loop, and its read function
+  tried again for ever. Fixed; a sensor that goes quiet at any of 247 points of the start-up costs 4.2 s at most, then it is "missing".
+- **Picture first, light second.** The brightness is read twice a second, after the picture has been handed over.
+- **Torn pictures are thrown away.** If a new one arrives while the old one is read, the driver starts on the new one.
+- **A pulled cable** ends in "sensor lost" as before. If a sensor lost its power, its program is gone: restart the robot.
+- **A broken cable that jams the bus** costs 50 ms a try, so after 10 failures it is tried only twice a second.
+- **ST's "50 % sure" answers count as good** (status 6 and 9). The simulator has only sure ones, so the bench must show whether that is right.
+
+**The bench must check** (stage 5 of `BENCH_2A_STAGES.md`): all four found and 15 pictures/s (S5.10), the picture is the right way round (S5.11),
+where daylight begins (S5.12: today's limit of 10 kcps/SPAD is an Assumption), and dark, shiny and black floors (S5.13).
+`grid` shows the state and pictures per second; `grid show fl` (`fr`, `rl`, `rr`) prints one sensor's 64 distances.
 
 ## What they see
 

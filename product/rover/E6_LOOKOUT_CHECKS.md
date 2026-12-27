@@ -1,14 +1,16 @@
 # Explorer 6 v1.1: the robot acts on its floor sensors (CP-N4 and CP-N5, D-048)
 
-**Status: Simulated only.** The robot's real firmware drives the simulated robot, with sensor noise. No sensor has been bought, and the
-driver for the real sensor is not written yet (CP-N7). Numbers: `sim/out/e6_lookout_checks.json`; run
+**Status: Simulated only.** The robot's real firmware drives the simulated robot, with sensor noise. No sensor has been bought. The
+driver for the real sensor is written (CP-N7) but not tried on one. Numbers: `sim/out/e6_lookout_checks.json`; run
 `sim/sil/e6_lookout_checks.py` to make them again (about 5 minutes), or add group names such as `1 3 x2`.
 
 ## In short
 
 - **Every pass limit of D-048 holds in a room**, in 163 drives. None was changed. Flat keeps its 0.50 m/s.
-- **The thinnest margin is 66 mm** where 50 mm is asked: a low block at full speed in Flat. It was 62 mm before the robot's model
-  got its new weight (11.98 kg), so read it as about 60.
+- **The thinnest margin is 65 mm** where 50 mm is asked: a low block at full speed in Flat. It was 62 mm before the robot's model
+  got its new weight (11.98 kg), so read it as about 60. In the extra checks, a floor edge met at an angle leaves exactly 50 mm.
+- **The time the bus needs is included** since CP-N7: every picture arrives 66 ms after the sensor has it ready, the worst found in
+  the driver's test. Before that, the drives assumed no delay there; it cost 1 to 5 mm.
 - **It is made for indoors.** In daylight on a dark floor it holds itself to 0.10 m/s, and it refuses ramps.
 - The sensors are off until `grid on` is typed once. Without them the robot drives exactly as v1.0.
 
@@ -37,15 +39,15 @@ Pass limits, written down in D-048 before any run. A room, dark grey floor, 3 no
 
 | Check | Passed | Worst gap left |
 |---|---|---|
-| 1. 50 and 100 mm blocks at 7 places across the track, Flat, 0.50 m/s | 42 of 42 | 66 mm |
-| 2. Floor edges of 150 mm and 1 m, each setup at its top speed | 24 of 24 | 116 mm |
-| 3. Reverse at 0.25 m/s: wall, 50 mm block, edges | 36 of 36 | 69 mm |
+| 1. 50 and 100 mm blocks at 7 places across the track, Flat, 0.50 m/s | 42 of 42 | 65 mm |
+| 2. Floor edges of 150 mm and 1 m, each setup at its top speed | 24 of 24 | 113 mm |
+| 3. Reverse at 0.25 m/s: wall, 50 mm block, edges | 36 of 36 | 67 mm |
 | 4. Level floor, 10 minutes, straight and turning: no false stop | 12 of 12 | |
 | 5. Ramps of 10, 15 and 20 deg in Slope, up, over and down, both ways | 18 of 18 | |
-| 6. 150 mm kerb: climbs it, then stops before the far edge | 3 of 3 | 127 mm |
+| 6. 150 mm kerb: climbs it, then stops before the far edge | 3 of 3 | 125 mm |
 | 7. A sensor goes silent, freezes or is covered: STOP in 0.5 s, then 0.15 m/s | 12 of 12 | |
 | 8. A sensor missing at power-up: 0.15 m/s at most | 4 of 4 | |
-| 9. The same with `rc`, `drive` and `go` | 12 of 12 | 75 mm |
+| 9. The same with `rc`, `drive` and `go` | 12 of 12 | 76 mm |
 
 In check 7, 0.155 m/s counts as 0.15 (steady speed). While speeding up it peaks at about 0.17 m/s for a moment.
 
@@ -53,11 +55,11 @@ Not asked for in D-048, but told all the same:
 
 | Extra | Result |
 |---|---|
-| Floor edge met at 20 and 45 deg | 12 of 12, 55 mm left |
-| Brackets 1 deg crooked, sideways or up and down, both ends | 36 of 36, 60 mm left |
+| Floor edge met at 20 and 45 deg | 12 of 12, 50 mm left |
+| Brackets 1 deg crooked, sideways or up and down, both ends | 36 of 36, 55 mm left |
 | Level floor, tight turns and spins, three knee heights | 14 of 14 |
-| Daylight, dark floor, forward, asked for 0.10 to 0.50 m/s | 30 of 30, 60 mm left |
-| Daylight, reverse | 27 of 27, 65 mm left |
+| Daylight, dark floor, forward, asked for 0.10 to 0.50 m/s | 30 of 30, 58 mm left |
+| Daylight, reverse | 27 of 27, 66 mm left |
 | **Daylight: level floor, ramps, kerb** | level floor 3 of 3 without a false stop; **both ramps refused, and it stops on top of the kerb** |
 | **Over square stones under one track at a time, Rough, 0.20 m/s, both ways** | **6 of 12**: 50 mm stones 6 of 6; on 75 mm stones a wheel stalls, with or without the floor sensors (gap A9) |
 

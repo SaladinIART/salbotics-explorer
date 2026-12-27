@@ -255,6 +255,8 @@ All results in this table are Simulated.
 - **Solved in the simulator (CP-N2 to CP-N5, 2026-12-27):** four VL53L5CX grid sensors and new firmware. Every agreed limit holds in a room;
   the thinnest margin is about 60 mm where 50 is asked. Daylight on a dark floor stays a limit, and no real sensor has been tried:
   [E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md).
+- **The driver for the real sensors is written (CP-N7),** but tried only on a made-up bus. ST's own code could have frozen the brain when a
+  sensor stopped answering; that is fixed. The time the bus needs is now in the simulated drives too.
 - **Placed in the CAD (CP-N6):** printed brackets outside both end walls, cables, a hub for the shared address and 5 V power:
   [E6_GRID_SENSOR.md](E6_GRID_SENSOR.md).
 - **First sums (before the grid sensors were chosen):** a sensor with a 25 deg cone at the present laser height, tilted 20 deg down, loses the floor about

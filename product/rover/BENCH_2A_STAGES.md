@@ -85,8 +85,12 @@ Power: USB power.
 | S5.7 | Dead laser | robot still, unplug one laser at the brain carrier (its J15, J16 or J17); then power off, plug it in, power on | none | `STOP: ... laser not answering` with its name, in under 1 s (Design) | | so, for each of the three |  |
 | S5.8 | IMU turn direction | `pose`, turn the robot or the carrier 90 deg to the left by hand, flat on the bench; `pose` again | none | the heading grows by 90 deg (Design) | | plus 80 to 100 deg (a minus: the IMU is fitted the other way up) |  |
 | S5.9 | IMU tilt | after `level`: tip the nose up 10 deg by the angle gauge, read `status` | angle gauge | tilt 10 deg (Design) | | 8 to 12 deg |  |
+| S5.10 | v1.1: four floor sensors start | all four on the hub, `grid on`, restart; wait 10 s, `grid` twice, 10 s apart. Then press only the brain's RST button and do it again | USB cable | 4 of 4 found, 15 pictures/s each, lasers still reading, both times (Supplier-published / Design) | | 4 of 4 and 13 or more, both times |  |
+| S5.11 | v1.1: picture the right way round | a hand 200 mm in front of the top left quarter of the front-left sensor's view (as the sensor looks), then `grid show fl`; the same for `grid show fr`, `grid show rl` and `grid show rr` | USB cable | the small numbers are at the top left (Supplier-published (lens) / Assumption (carrier)) | | so, for all four; otherwise set kQuarterTurns in rover_grid.h |  |
+| S5.12 | v1.1: where daylight begins | `grid show fl` in a lit room, then at a sunny window; note the light value both times | USB cable | under 7, then over 10 (Assumption) | | the two are clearly apart; set kSunKcps in rover_grid.h between them |  |
+| S5.13 | v1.1: difficult floors | the sensor in its bracket at its height, over the floors it will meet: black, shiny, tiles, carpet, wet; `grid` for 1 min each | none | floor, all the time (Design (only dark grey is simulated)) | | no edge, no low thing; a floor that fails is off limits |  |
 
-**Gate 5: all 9 rows passed. Date, by: ____________**
+**Gate 5: all 13 rows passed. Date, by: ____________**
 
 ## Stage 6: Harness, in the robot, unpowered
 

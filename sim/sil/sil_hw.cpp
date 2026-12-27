@@ -261,6 +261,11 @@ SIL_API void sil_set_tof(const int* mm) {         // front-left, front-right, fr
 // CP-N4: the grid sensors, in place of grid_sensors.cpp. fault: 1 = silent, 2 = frozen (the last frame again and again).
 struct SimGrid { uint16_t mm[64]; uint8_t ok[64]; bool sun, fresh, there; };
 SimGrid g_grid[4] = {};
+void gridhw::close_hub() {}
+uint32_t gridhw::last(int k, uint16_t mm[64], bool ok[64]) {
+  for (int i = 0; i < 64; ++i) mm[i] = g_grid[k].mm[i], ok[i] = g_grid[k].ok[i] != 0;
+  return g_grid[k].sun ? 99 : 0;
+}
 void gridhw::begin(bool found[4]) {
   for (int k = 0; k < 4; ++k) found[k] = g_grid[k].there;
 }

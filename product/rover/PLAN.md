@@ -3790,9 +3790,10 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
     calculated; the ESP32 build succeeds; a bench check added. Not tried on hardware.
 - Recommended model: opus-5-6 medium
 - Token estimate: 200k (approximate)
-- Status: blocked, waits for the owner's yes to one download: `stm32duino/VL53L5CX` 1.2.3 from GitHub (ST's own driver, BSD-3-Clause, about
-  0.8 MB of source). To handle: close the hub's channels before the lasers get their addresses; read without holding up the drive loop.
-- Model used: —
+- Status: done (2026-12-27), not tried on a real sensor. ST's driver 1.2.3 (BSD-3-Clause) starts the sensors, with three endless waits
+  removed; `rover_grid.h` reads them in short pieces. Bus 48 %, about 100 kB flash, 4 kB RAM. The delay of the bus went into the
+  simulator and all of CP-N5's drives were made again: every limit holds. Bench checks S5.10 to S5.13 added. `E6_GRID_SENSOR.md`, "The driver".
+- Model used: opus-5-6 low
 
 ### CP-N8: Brake fit study (H10)
 - Goal: know whether a spring-applied brake fits without changing the arms.
@@ -3821,8 +3822,8 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
     test suite passes.
 - Recommended model: sonnet-5-6 medium
 - Token estimate: 120k (approximate)
-- Status: done for everything but CP-N7 (2026-12-27). Safety file (new hazards H18 and H19), gap report, teaching rules, technical report and the
-  pages that quote the mass (now 11.98 kg). To repeat after CP-N7: firmware page and I/O list.
+- Status: done (2026-12-27). Safety file (new hazards H18 and H19), gap report, teaching rules, technical report and the
+  pages that quote the mass (now 11.98 kg). Firmware page and I/O list after CP-N7.
 - Model used: opus-5-6 low
 
 | CP | Task | Recommended model | Token estimate (approximate) |

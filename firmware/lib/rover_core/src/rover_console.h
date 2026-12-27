@@ -33,7 +33,7 @@ enum class Cmd : uint8_t {
   kPose,     // pose                  where the robot thinks it is
   kHome,     // home                  pose to 0, 0, 0 here
   kLaser,    // laser                 laser distances 5 times a second (again to turn off)
-  kGrid,    // grid [on|off]         six-wheel: the four floor sensors of v1.1 are fitted (saved; CP-N4)
+  kGrid,    // grid [on|off|show s]  six-wheel: the four floor sensors of v1.1 are fitted (saved; CP-N4); show: one picture
   kObstacle, // obst <on|off>         obstacle stop for forward moves (on at start)
   kSpeedPid, // spid <kp> <ki>        wheel speed gains (saved)
   kWifi,     // wifi [on|off|pass <p>]  phone dashboard hotspot (CP-P7)
@@ -143,6 +143,7 @@ inline const char* help_text() {
          "  home                      pose to 0 here\n"
          "  laser                     laser distances (again to turn off)\n"
          "  grid [on|off]             six-wheel v1.1: the four floor sensors are fitted (saved)\n"
+         "  grid show fl|fr|rl|rr     what one floor sensor sees, 8 x 8 distances in mm\n"
          "  obst <on|off>             stop before obstacles on forward moves (on at start)\n"
          "  spid <kp> <ki>            wheel speed gains, kp 0..1, ki 0..5 (saved)\n"
          "Phone dashboard (Wi-Fi):\n"
@@ -331,7 +332,13 @@ inline Command parse_command(const char* line) {
   } else if (!strcmp(w, "laser")) {
     c.cmd = Cmd::kLaser;
   } else if (!strcmp(w, "grid")) {
-    c.cmd = Cmd::kGrid;                // a: 0 = show, 1 = fitted, 2 = not fitted
+    c.cmd = Cmd::kGrid;                // a: 0 = state, 1 = fitted, 2 = not fitted, 3 to 6 = one sensor's picture (CP-N7)
+    if (nt == 3 && !strcmp(tok[1], "show")) {
+      static const char* const kEye[4] = {"fl", "fr", "rl", "rr"};
+      for (int k = 0; k < 4; ++k)
+        if (!strcmp(tok[2], kEye[k])) c.a = 3.0f + k;
+      return c.a > 0.0f ? c : bad();
+    }
     if (nt > 2 || (nt == 2 && strcmp(tok[1], "on") && strcmp(tok[1], "off"))) return bad();
     c.a = nt == 1 ? 0.0f : (strcmp(tok[1], "on") == 0 ? 1.0f : 2.0f);
   } else if (!strcmp(w, "obst")) {

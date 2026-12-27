@@ -82,7 +82,7 @@ def test_one_sensor_misses_a_foot_in_front_of_a_tyre():
         assert c["dark"]["block 50 mm, y 225"] == c["sun"]["block 50 mm, y 225"] == 0
 
 
-def test_simulated_robot_gets_the_frames_one_frame_late():
+def test_simulated_robot_gets_the_frames_one_frame_and_the_bus_time_late():
     pytest.importorskip("ziglang")
     sys.path.insert(0, str(ROOT / "sim" / "sil"))
     import sil as S
@@ -90,7 +90,9 @@ def test_simulated_robot_gets_the_frames_one_frame_late():
     assert set(r.grid) == {"front_L", "front_R", "rear_1", "rear_2"}
     mm, ok = r.grid["front_L"]
     assert mm.shape == (64,) and ok.reshape(8, 8)[7].all() and 200 < mm.reshape(8, 8)[7, 4] < 400
-    nxt = r._grid_next["front_L"][0]
+    (due, frames), = r._grid_due                                      # taken, but still on the bus (CP-N7)
+    nxt = frames["front_L"][0]
+    assert due % r.grid_every_ms == S.GRID_LATE_MS % r.grid_every_ms and not (r.grid["front_L"][0] == nxt).all()
     r.run(r.grid_every_ms / 1000)
     assert (r.grid["front_L"][0] == nxt).all()
     assert S.SilRobot(settle_s=0.05).grid == {}                     # off unless asked for: the older runs stay as they were

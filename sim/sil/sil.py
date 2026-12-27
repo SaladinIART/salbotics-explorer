@@ -39,6 +39,7 @@ import build as B  # noqa: E402
 import e6_checks as C  # noqa: E402
 import e6_grid as E  # noqa: E402
 
+GRID_LATE_MS = 66              # Simulated (firmware/test/test_rover_grid, CP-N7): the oldest a picture gets on the real bus, 8 ms scan
 COUNTS_PER_REV = 4480          # Calculated (drive_link.h Config): 64 CPR x 70:1
 PACK_V = 11.1                  # Design (D-027): 3S nominal
 SERVO_US_PER_DEG = 1000.0 / 90.0   # drive_core.h kServoUsPerDeg (built-in scale)
@@ -114,7 +115,7 @@ class SilRobot:
         self._cone = [(x, y) for x in a for y in a if x * x + y * y <= h * h + 1e-9]
         self._ray_geom = np.zeros(1, dtype=np.int32)
         jq = lambda n: m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)]
-        self.grids, self.grid, self._grid_next = {}, {}, {}
+        self.grids, self.grid, self._grid_next, self._grid_due = {}, {}, {}, []
         if grids:
             g_rng = [np.random.default_rng([seed, 48, k]) if noise else None for k in range(4)]   # own noise: old runs repeat
             pairs = [E.mount(m, {**p, "yaw_out": p["yaw_out"] + crooked[0], "pitch": p["pitch"] + crooked[1]}, s, 2, light=grids) for p, s in ((E.FRONT, 1), (E.REAR, -1))]
@@ -176,8 +177,10 @@ class SilRobot:
                                for a in self.s_tof]
         self.L.sil_set_tof((ctypes.c_int * 3)(*self.tof_mm))
         if self.grids and self.t_ms % self.grid_every_ms == 0:       # a frame is read out while the next is taken
-            self.grid = self._grid_next
+            self._grid_due.append((self.t_ms + GRID_LATE_MS, self._grid_next))
             self._grid_next = {n: g.frame(d) for n, g in self.grids.items()}
+        while self._grid_due and self.t_ms >= self._grid_due[0][0]:  # and then it has to come over the bus
+            self.grid = self._grid_due.pop(0)[1]
             self._send_grids()
 
     def _send_grids(self):

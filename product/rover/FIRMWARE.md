@@ -160,6 +160,9 @@ Logic in `rover_speed.h`, `rover_odom.h`, `rover_motion.h` and `rover_tof.h`; ho
 - **Laser sensors:** at start the firmware holds sensors 1 and 2 off (GPIO 0 and 3 pulled low), gives each sensor
   its own address in turn (0x2A front, 0x2B front-left, 0x2C front-right; 0x29 stays free for the floor sensors) and then only reads a sensor when it has a
   new result, so the scan never waits. A median of 3 readings ignores single bad echoes.
+- **Floor sensors (Explorer 6 v1.1, `grid on`):** before the lasers start, the firmware closes the floor sensors' hub, so nothing else
+  answers at 0x29. Then it loads each VL53L5CX's program (about 9 s for four) and reads them in short pieces, 2.5 ms of the loop at most.
+  Not tried on a real sensor: [E6_GRID_SENSOR.md](E6_GRID_SENSOR.md).
 - **Host tests on Windows:** see [`firmware/tools/zigcc/README.md`](../../firmware/tools/zigcc/README.md).
 
 ## Phone dashboard (CP-P7)

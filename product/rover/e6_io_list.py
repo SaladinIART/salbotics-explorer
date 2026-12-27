@@ -214,7 +214,7 @@ def build() -> dict:
             "about 0-1.2 m", "mm", "brain loop", "Supplier-published (VL53L0X)"),
         *[row(f"GRID-{i + 1}", f"floor sensor, {what} (VL53L5CX, 8 x 8 distances)", "I2C in", "brain",
               f"I2C 0x29 on channel {i} of the hub (0x71, carrier J14)", "about 0.05-4 m, less in daylight", "mm", "15 Hz",
-              "Supplier-published (VL53L5CX)", "D-048; off until `grid on`; the driver is CP-N7")
+              "Supplier-published (VL53L5CX)", "D-048; off until `grid on`; driver written (CP-N7), not tried on a real one")
           for i, what in enumerate(("front-left", "front-right", "rear-left", "rear-right"))],
         row("CTRL-V", "control pack voltage (2S)", "analog in (divider 100k / 33k)", "brain",
             f"GPIO {const(cfg_h, 'kBatteryPin')} (ADC1)", "6.4-8.4 V", "V", "brain loop", "Calculated (divider)"),

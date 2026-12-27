@@ -72,4 +72,4 @@ Turned round:
 - The memory of the floor just passed assumes straight driving, so the firmware clears it after every 3 deg of turning (CP-N4).
 - Two corners are left out: the rear sensors' top outer zones, where the robot's own arm is, and anything beside and behind the
   tyres' front face more than 180 mm from the middle, which is a steered tyre (CP-N5).
-- The sensor must report how bright the daylight is, so the logic knows its reach (CP-N7).
+- The sensor must report how bright the daylight is, so the logic knows its reach. The driver does that since CP-N7; the limit between room and daylight is an Assumption until bench check S5.12.

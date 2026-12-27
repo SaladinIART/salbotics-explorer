@@ -133,6 +133,6 @@ that the real sensor does not read within 1 % of its electrical end when the kne
    the servo board, so a small one-wheel Pico program avoids buying those first. Written 2026-12-25, not tried on
    hardware: [BENCH_ONE_WHEEL.md](BENCH_ONE_WHEEL.md).
 4. D1, then C1 to C4. Sensing low obstacles, drops and behind (B1 to B3) was decided on
-   2026-12-27 (D-048) and works in the simulator; before learners drive the real robot it needs the sensor driver (CP-N7) and a bench test
-   on dark, shiny and sunlit floors.
+   2026-12-27 (D-048) and works in the simulator; before learners drive the real robot it needs a bench test of the sensors and their
+   driver (S5.10 to S5.13; the driver is written, CP-N7), also on dark, shiny and sunlit floors.
 5. A9 (`go` over stones) after the tyre grip is measured. A1 to A8 and A10 are done.

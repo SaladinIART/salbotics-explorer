@@ -227,6 +227,10 @@ void test_grid_command() {
   TEST_ASSERT_EQUAL_FLOAT(1.0f, parse_command("grid on").a);
   TEST_ASSERT_EQUAL_FLOAT(2.0f, parse_command("grid off").a);
   TEST_ASSERT_TRUE(parse_command("grid maybe").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_EQUAL_FLOAT(3.0f, parse_command("grid show fl").a);
+  TEST_ASSERT_EQUAL_FLOAT(6.0f, parse_command("grid show rr").a);
+  TEST_ASSERT_TRUE(parse_command("grid show").cmd == Cmd::kBadArgs);
+  TEST_ASSERT_TRUE(parse_command("grid show xx").cmd == Cmd::kBadArgs);
 }
 
 int main(int, char**) {

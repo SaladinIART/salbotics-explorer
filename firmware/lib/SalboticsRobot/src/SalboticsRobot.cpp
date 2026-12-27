@@ -896,6 +896,7 @@ void grid_setup() {
     if (!found[k])
       Serial.printf("No %s floor sensor: %.2f m/s at most that way.\n", lookout::eye_name(k), lookout::kBlindMps);
 }
+uint32_t g_grid_frames[lookout::kEyes] = {}, g_grid_since = 0;   // for `grid`: pictures a second since it was last typed
 void grid_poll() {
   if (!g_look.on()) return;
   static uint16_t mm[floorlogic::kZones];
@@ -904,7 +905,38 @@ void grid_poll() {
   const link::Status& s = g_r2.last();
   const float knee = g_r2.seen() ? 0.5f * (s.knee_pm[0] + s.knee_pm[1]) : (float)link::kKneeDrive;
   for (int k = 0; k < lookout::kEyes; ++k)
-    if (gridhw::frame(k, mm, ok, &sun)) g_look.frame(k, mm, ok, sun, knee, g_setup.active());
+    if (gridhw::frame(k, mm, ok, &sun)) {
+      ++g_grid_frames[k];
+      g_look.frame(k, mm, ok, sun, knee, g_setup.active());
+    }
+}
+void grid_state() {
+  const float s = fmaxf(0.001f, (millis() - g_grid_since) / 1000.0f);
+  for (int k = 0; k < lookout::kEyes; ++k) {
+    Serial.printf("  %-11s %-6s %4.1f pictures/s\n", lookout::eye_name(k),
+                  g_look.lost(k) ? "LOST" : floorlogic::kind_name(g_look.last(k).kind), g_grid_frames[k] / s);
+    g_grid_frames[k] = 0;
+  }
+  g_grid_since = millis();
+}
+// `grid show fl`: the picture of one sensor, for the bench (S5.11, S5.12). One at a time: 0.03 s of text.
+void grid_show(int k) {
+  if (!g_look.on() || g_look.lost(k)) {
+    Serial.printf("No %s floor sensor.\n", lookout::eye_name(k));
+    return;
+  }
+  uint16_t mm[floorlogic::kZones];
+  bool ok[floorlogic::kZones];
+  const uint32_t light = gridhw::last(k, mm, ok);
+  Serial.printf("%s, mm, light %u:\n", lookout::eye_name(k), (unsigned)light);
+  for (int r = 0; r < floorlogic::kN; ++r) {
+    for (int c = 0; c < floorlogic::kN; ++c) {
+      const int i = r * floorlogic::kN + c;
+      if (ok[i]) Serial.printf("%5u", (unsigned)mm[i]);
+      else Serial.print("    -");
+    }
+    Serial.println();
+  }
 }
 void grid_watch(float dt_s) {
   const float up = fmaxf(-1.0f, fminf(1.0f, g_tilt.level_known() ? g_tilt.nose_up() : 0.0f));
@@ -2233,15 +2265,17 @@ void handle_line(const char* line) {
         Serial.println("grid: six-wheel chassis only (chassis sixwheel).");
         break;
       }
+      if (c.a > 2.5f) {
+        grid_show((int)c.a - 3);
+        break;
+      }
       if (c.a > 0.0f) {
         g_prefs.putBool("grid", c.a < 1.5f);
         Serial.printf("Floor sensors: %s, saved. Restart the robot.\n", c.a < 1.5f ? "fitted" : "not fitted");
         break;
       }
       if (!g_look.on()) Serial.println("Floor sensors: not fitted (`grid on` once they are).");
-      else
-        for (int k = 0; k < lookout::kEyes; ++k)
-          Serial.printf("  %-11s %s\n", lookout::eye_name(k), g_look.lost(k) ? "LOST" : floorlogic::kind_name(g_look.last(k).kind));
+      else grid_state();
       break;
     case Cmd::kObstacle:
       g_obstacle_on = c.a > 0.5f;
@@ -2800,6 +2834,7 @@ void core_setup() {
   ina_setup();
   line_setup();
   imu_setup();
+  if (is_rover2()) gridhw::close_hub();   // CP-N7: no floor sensor at 0x29 while the lasers get their addresses
   tof_setup();
   steer_setup();
   g_recover.set_knees(is_rover2());    // CP-R10: lift and inchworm in the stuck recovery

@@ -141,7 +141,17 @@ def stages():
         st("S5.8", "IMU turn direction", "`pose`, turn the robot or the carrier 90 deg to the left by hand, flat on the bench; `pose` again", ["none"],
            "the heading grows by 90 deg", "Design", "plus 80 to 100 deg (a minus: the IMU is fitted the other way up)", "deg", 80.0, 100.0),
         st("S5.9", "IMU tilt", "after `level`: tip the nose up 10 deg by the angle gauge, read `status`", ["angle gauge"], "tilt 10 deg",
-           "Design", "8 to 12 deg", "deg", 8.0, 12.0)]))
+           "Design", "8 to 12 deg", "deg", 8.0, 12.0),
+        st("S5.10", "v1.1: four floor sensors start", "all four on the hub, `grid on`, restart; wait 10 s, `grid` twice, 10 s apart. Then press only the "
+           "brain's RST button and do it again", ["USB cable"], "4 of 4 found, 15 pictures/s each, lasers still reading, both times", "Supplier-published / Design",
+           "4 of 4 and 13 or more, both times", "1/s", 13.0, 16.0),
+        st("S5.11", "v1.1: picture the right way round", "a hand 200 mm in front of the top left quarter of the front-left sensor's view (as the "
+           "sensor looks), then `grid show fl`; the same for `grid show fr`, `grid show rl` and `grid show rr`", ["USB cable"], "the small numbers are at the top left", "Supplier-published (lens) / Assumption (carrier)",
+           "so, for all four; otherwise set kQuarterTurns in rover_grid.h"),
+        st("S5.12", "v1.1: where daylight begins", "`grid show fl` in a lit room, then at a sunny window; note the light value both times", ["USB cable"],
+           "under 7, then over 10", "Assumption", "the two are clearly apart; set kSunKcps in rover_grid.h between them"),
+        st("S5.13", "v1.1: difficult floors", "the sensor in its bracket at its height, over the floors it will meet: black, shiny, tiles, carpet, wet; `grid` for "
+           "1 min each", ["none"], "floor, all the time", "Design (only dark grey is simulated)", "no edge, no low thing; a floor that fails is off limits")]))
     S.append((6, "Harness, in the robot, unpowered", "packs out", harness_steps()))
     idle = round(0.1 + 4 * 0.01 + 4 * 0.05, 2)
     S.append((7, "First power-up of the robot", "bench supply in J1, 12 V, limit 2 A, wheels in the air, a hand on the switch", [
