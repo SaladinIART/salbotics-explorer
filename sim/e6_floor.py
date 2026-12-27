@@ -228,7 +228,7 @@ def level(knee_pm):
     n = int(MINUTES * 60 / FRAME)
     for off in OFFS:
         for li in E.LIGHTS:
-            c = np.zeros(3, int)
+            c, near = np.zeros(3, int), 0
             for sign, p in ((1, E.FRONT), (-1, E.REAR)):
                 for k, s in enumerate(E.mount(m, {**p, "pitch": p["pitch"] + off}, sign, 2, light=li)):
                     q = s.look(d)[0]
@@ -240,7 +240,10 @@ def level(knee_pm):
                             for j, f in enumerate(("edge", "thing", "unsure")):
                                 on = o[:, FIELDS.index(f)] > 0
                                 c[j] += int((on[1:] & ~on[:-1]).sum() + on[0])
-            out[f"bracket {off:+.1f} {li}"] = {"edge": int(c[0]), "thing": int(c[1]), "unsure": int(c[2])}
+                                if f == "thing" and g == FLAT:             # near enough to stop the robot at this knee height?
+                                    on &= o[:, FIELDS.index("thing_mm")] < 80 + 330 * (0.15 if knee_pm < 400 else 0.50)
+                                    near += int((on[1:] & ~on[:-1]).sum() + on[0])
+            out[f"bracket {off:+.1f} {li}"] = {"edge": int(c[0]), "thing": int(c[1]), "unsure": int(c[2]), "stops_in_flat": near}
     return str(knee_pm), out
 
 

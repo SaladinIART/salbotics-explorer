@@ -35,7 +35,7 @@ def test_the_header_and_the_simulator_have_the_same_mountings():
     for name, p, sign in (("kFront", E.FRONT, 1), ("kRear", E.REAR, -1)):
         for side, s in (("Left", 1), ("Right", -1)):
             got = [float(x) for x in re.search(name + side + r" = \{([^}]*?)f, (?:true|false)\}", HPP)[1].split(",")]
-            assert got == pytest.approx([abs(p["x"]) * 1000, s * p["y"] * 1000, p["z"] * 1000, s * p["yaw_out"], p["pitch"]])
+            assert got == pytest.approx([abs(p["x"]) * 1000, sign * s * p["y"] * 1000, p["z"] * 1000, sign * s * p["yaw_out"], p["pitch"]])
 
 
 def test_the_header_knows_how_the_body_sits_at_every_knee_height():
@@ -50,7 +50,7 @@ def test_the_header_knows_how_the_body_sits_at_every_knee_height():
 
 def test_a_drop_is_unsure_first_and_sure_before_the_tyre_gets_there(drives):
     r = judged(drives, "edge 1000", 1)["dark"]
-    assert r["unsure"]["gap_mm"]["worst"] >= 280 and r["edge"]["gap_mm"]["worst"] >= 90
+    assert r["unsure"]["gap_mm"]["worst"] >= 240 and r["edge"]["gap_mm"]["worst"] >= 90
 
 
 def test_a_small_block_is_seen_in_a_room(drives):
@@ -74,7 +74,7 @@ def test_the_saved_results_hold():
             if name.startswith(("ramp", "level", "block", "wall", "stones")):
                 assert r[li]["edge"]["runs"] == 0, (name, li)
             if name.startswith("edge"):
-                assert r[li]["unsure"]["gap_mm"]["worst"] >= 150, (name, li)
+                assert r[li]["unsure"]["gap_mm"]["worst"] >= {"dark": 230, "sun": 90}[li], (name, li)
     for knee, r in R["level"].items():
-        for li in E.LIGHTS:
-            assert not any(r[f"bracket +0.0 {li}"].values()), (knee, li)
+        for case, n in r.items():                                 # both lights, brackets true and 2.5 deg off
+            assert case == "stance" or not any(n.values()), (knee, case)

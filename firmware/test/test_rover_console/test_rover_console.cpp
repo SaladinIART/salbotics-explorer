@@ -221,6 +221,14 @@ void test_six_wheel_settings_commands() {
   TEST_ASSERT_TRUE(parse_command("kpot middle").cmd == Cmd::kBadArgs);
 }
 
+void test_grid_command() {
+  TEST_ASSERT_TRUE(parse_command("grid").cmd == Cmd::kGrid);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, parse_command("grid").a);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, parse_command("grid on").a);
+  TEST_ASSERT_EQUAL_FLOAT(2.0f, parse_command("grid off").a);
+  TEST_ASSERT_TRUE(parse_command("grid maybe").cmd == Cmd::kBadArgs);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_six_wheel_settings_commands);
@@ -238,5 +246,6 @@ int main(int, char**) {
   RUN_TEST(test_wifi_commands_keep_the_password_case);
   RUN_TEST(test_vel_command_for_ros2);
   RUN_TEST(test_wstep_command_for_the_fyp_step_test);
+  RUN_TEST(test_grid_command);
   return UNITY_END();
 }

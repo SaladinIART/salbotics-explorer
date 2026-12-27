@@ -51,9 +51,11 @@ A = {
     "rays": ({8: 4, 4: 8}, "Design: 1024 rays a sensor, 16 or 64 a zone"),
     "floor_rho": (0.17, "Assumption: a dark grey floor, like the datasheet's grey card. Black or shiny floors are worse"),
 }
-# Chosen by sweep(); the real brackets are CP-N6. x forward, y left (a pair, one each side), z up from the floor at drive height.
-FRONT = {"n": 8, "x": 0.197, "y": 0.080, "z": 0.225, "yaw_out": 5, "pitch": 27.5}
-REAR = {"n": 8, "x": -0.186, "y": 0.030, "z": 0.195, "yaw_out": 15, "pitch": 35.0}
+# Tilt, height and place from sweep(). The sideways angles are wider than its choice (5 and 15 deg) since CP-N5: with the real
+# firmware, a 50 mm block at the outer side of a tyre was seen too late (sweep() only tried 50 and 225 mm from the middle).
+# The real brackets are CP-N6. x forward, y left (a pair, one each side), z up from the floor at drive height.
+FRONT = {"n": 8, "x": 0.197, "y": 0.020, "z": 0.225, "yaw_out": 27, "pitch": 30.0}
+REAR = {"n": 8, "x": -0.186, "y": 0.030, "z": 0.195, "yaw_out": 25, "pitch": 35.0}
 BRAKE_M = {0.50: 0.120, 0.25: 0.060}      # Simulated 120 mm at 0.50 m/s (CP-V11b); Calculated half at half the speed (upper bound)
 KEEP_M = 0.050                            # Owner (D-048): at least 50 mm left
 SCAN_S = 0.020                            # Design: the brain's scan
@@ -123,7 +125,8 @@ class Grid:
             Rb = Rb @ np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
         o = d.xpos[self.body] + Rb @ self.pos
         v = self.v @ Rb.T
-        mujoco.mj_multiRay(self.m, d, o, v.ravel(), None, 1, -1, self._id, self._d, self._n, self._nr, 4.0)
+        # no cut-off here: MuJoCo then also drops the endless floor once its centre is further away than the cut-off
+        mujoco.mj_multiRay(self.m, d, o, v.ravel(), None, 1, -1, self._id, self._d, self._n, self._nr, mujoco.mjMAXVAL)
         shp = v.shape[:2]
         r = self._d.reshape(shp).copy()
         hit = r > 0
@@ -444,6 +447,19 @@ def top_speed(seen_mm, n):
     return round(max(0.0, (seen_mm / 1000 - KEEP_M) / (BRAKE_M[0.50] / 0.50 + 3 * A["frame_s"][0][n] + SCAN_S)), 2)
 
 
+def fitted(pool):
+    """The mounts in FRONT and REAR, judged like the sweep's choice: every pose, the bracket 2.5 deg off, false alarms."""
+    out = {}
+    for end, sign, p in (("front", 1, FRONT), ("rear", -1, REAR)):
+        ps = list(pool.map(_job, [(p, sign, 2, q, dict(_POSES)) for q in poses()]))
+        off = list(pool.map(_job, [({**p, "pitch": p["pitch"] + a}, sign, 2, "drive", dict(_POSES)) for a in (-MOUNT_DEG, 0, MOUNT_DEG)]))
+        sure = {li: {k: min(o[li][k] for o in off) for k in ("edge_mm", "low_mm", "wall_mm", "worst_mm")} for li in LIGHTS}
+        fa = list(pool.map(_false, [(p, sign, li, dict(_POSES)) for li in LIGHTS]))
+        out[end] = {"mount": p, "poses": dict(zip(poses(), ps)), "with_mount_error": sure,
+                    "top_speed_mps": {li: top_speed(sure[li]["worst_mm"], p["n"]) for li in LIGHTS}, "false_alarms": dict(zip(LIGHTS, fa))}
+    return out
+
+
 def main():
     poses()
     with ProcessPoolExecutor(min(6, max(1, (os.cpu_count() or 2) - 2))) as pool:
@@ -476,11 +492,20 @@ def main():
                                    key=score)) for q in sorted({r["pitch"] for r in rows if r["n"] == best["n"]})
                          if any(r["count"] == best["count"] and r["pitch"] == q and r["n"] == best["n"] for r in rows)],
                 "false_alarms": dict(zip(LIGHTS, fa))}
+        res["fitted"] = fitted(pool)
     OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
     return res
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["fitted"]:                                # after a change of FRONT or REAR only (seconds, not minutes)
+        poses()
+        with ProcessPoolExecutor(6) as ex:
+            r = {**json.loads(OUT.read_text(encoding="utf-8")), "fitted": fitted(ex)}
+        OUT.write_text(json.dumps(r, indent=1) + "\n", encoding="utf-8", newline="\n")
+        for e, x in r["fitted"].items():
+            print(e, x["mount"], x["top_speed_mps"], x["with_mount_error"], x["false_alarms"], {k: v["own_zones"] for k, v in x["poses"].items()})
+        sys.exit()
     r = main()
     print("hand sums: worst", r["hand_sums"]["worst_mm"], "mm;", "needed:", r["need_mm"], r["range_card_m"])
     for e, x in r["ends"].items():

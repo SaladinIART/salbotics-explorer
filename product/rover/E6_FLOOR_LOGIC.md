@@ -1,7 +1,7 @@
 # Explorer 6 v1.1: the floor logic (CP-N3, D-048)
 
-**Status: Simulated only.** The logic is written and tested, but the robot does not act on it yet (CP-N4), and no sensor has been
-bought. Code: `firmware/lib/rover_core/src/rover_floor.h`. Numbers: `sim/out/e6_floor_check.json`; run `sim/e6_floor.py` to make
+**Status: Simulated only.** The robot acts on it since CP-N4 ([E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md)); no sensor has been
+bought. Numbers made again on 2026-12-27 with the sensor positions of CP-N5. Code: `firmware/lib/rover_core/src/rover_floor.h`. Numbers: `sim/out/e6_floor_check.json`; run `sim/e6_floor.py` to make
 them again (under a minute).
 
 ## In short
@@ -45,29 +45,31 @@ Two columns side by side and two frames running must agree, so one mad zone chan
 
 | Scene | Room, front | Room, rear | Daylight, front | Daylight, rear |
 |---|---|---|---|---|
-| 50 mm block, worst place | 262 | 239 | 97 | 123 |
-| 100 mm block, worst place | 361 | 370 | 163 | 156 |
-| Wall | 525 | 420 | 262 | 272 |
-| Floor edge: unsure from | 361 | 255 | 163 | 173 |
-| Floor edge: sure from | 97 | 90 | **not in time** | **not in time** |
+| 50 mm block, worst place | 229 | 206 | 81 | 123 |
+| 100 mm block, worst place | 278 | 272 | 179 | 189 |
+| Wall | 443 | 420 | 262 | 255 |
+| Floor edge: unsure from | 245 | 239 | 97 | 156 |
+| Floor edge: sure from | 97 | 74 | **not in time** | **not in time** |
 
 - **Ramps of 10, 15 and 20 deg:** 0 false edges in 720 drives. "Unsure" comes at every ramp top.
-- **Level floor:** no false answer of any kind with straight brackets, at five knee heights, 8 x 10 minutes for each sensor and setup.
-  With a bracket 2.5 deg off, 5 false low things in all, only in daylight with the knees high.
-- **150 mm kerb in a room:** no false edge while climbing; the far edge is sure 144 mm before the tyre.
+- **Level floor:** no false answer of any kind, at five knee heights, 8 x 10 minutes for each sensor and setup (2 x 10 with the
+  bracket 2.5 deg off).
+- **150 mm kerb in a room:** no false edge while climbing; the far edge is sure 114 mm before the tyre.
 - **30 mm stones:** never an edge, sometimes a short "unsure".
 
 What is needed to stop with 50 mm left (Calculated, CP-N2): 280 mm at 0.50 m/s, 165 mm at 0.25 m/s and 119 mm at 0.15 m/s.
 Turned round:
 
-- **Flat, room:** if "unsure" also stops the robot, an edge allows 0.50 m/s, and a 50 mm block about 0.46 m/s. CP-N5 settles it.
-- **Outside Flat, room:** to stop only when sure, the robot must slow to about 0.08 m/s while it is unsure.
+- **Flat, room:** "unsure" also stops the robot, so an edge allows 0.50 m/s. For a 50 mm block the sum is tight; CP-N5 drove it: 63 mm left.
+- **Outside Flat, room:** to stop only when sure, the robot must slow down while it is unsure: about 0.08 m/s by these sums, 0.05 m/s after
+  CP-N5 drove edges at an angle.
 - **Daylight on a dark floor:** it is sure of an edge too late at any speed. Only stopping at "unsure" is safe there, which also
   stops it at ramp tops. A 50 mm block at the tyre's outer side allows only about 0.10 m/s.
 
 ## Limits
 
 - Lighter floors should do better. Black, shiny and wet floors need the real sensor.
-- The sideways edge of a ramp or a table, met at an angle, has not been tried. Nor has turning on the spot (CP-N5).
-- The memory of the floor just passed assumes straight driving. The firmware must call `forget()` when the robot turns (CP-N4).
+- The memory of the floor just passed assumes straight driving, so the firmware clears it after every 3 deg of turning (CP-N4).
+- Two corners are left out: the rear sensors' top outer zones, where the robot's own arm is, and anything beside and behind the
+  tyres' front face more than 180 mm from the middle, which is a steered tyre (CP-N5).
 - The sensor must report how bright the daylight is, so the logic knows its reach (CP-N7).

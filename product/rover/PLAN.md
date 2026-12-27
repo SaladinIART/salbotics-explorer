@@ -3754,8 +3754,10 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
   - The new code can only add stops and limits.
 - Recommended model: opus-5-6 high
 - Token estimate: 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-27), one rule provisional. `rover_lookout.h` acts at the one place where every way of driving becomes wheel
+  speeds; off until `grid on`. **The owner still has to confirm the "unsure" rule outside Flat:** in a room 0.05 m/s and stop only at a
+  sure edge; in daylight stop at once, and never faster than 0.10 m/s forwards.
+- Model used: opus-5-6 low
 
 ### CP-N5: Proof runs
 - Goal: every pass limit above is run on the simulated robot.
@@ -3763,8 +3765,9 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
   - All cases with sensor noise and several seeds; failures kept and reported; a results page and tests that keep them true.
 - Recommended model: opus-5-6 medium
 - Token estimate: 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-27): [E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md). Every pass limit holds in a room, none was changed; the
+  thinnest margin is 63 mm where 50 is asked. The sensors had to move: front 20 mm out, 27 deg sideways, 30 deg down; rear 25 deg. Daylight on a dark floor stays a limit.
+- Model used: opus-5-6 low
 
 ### CP-N6: CAD, cables and parts list
 - Goal: the sensors have a real place on the robot.
@@ -3792,8 +3795,9 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
   - Torque with a stated margin, room behind the motor, mass, release current and price for real parts; a clear yes or no.
 - Recommended model: opus-5-6 high
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-27): [E6_BRAKE_STUDY.md](E6_BRAKE_STUDY.md). **No for v1.1:** nothing to grip on the motor's 2 mm shaft, and
+  10.9 mm of room where 20.5 mm is needed. A v2 item, chosen with the motor. No price was found.
+- Model used: opus-5-6 low
 
 ### CP-N9: Battery holder and charger (C4)
 - Goal: every battery part is rated for the current it can see.
@@ -3801,8 +3805,9 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
   - A holder or ready-made pack rated for 9 A a cell with margin and protection, and a balance charger; parts list updated.
 - Recommended model: sonnet-5-6 medium
 - Token estimate: 80k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-27): [E6_BATTERY.md](E6_BATTERY.md). The old cells are not suitable (about 2.5 A recommended, 9 A possible). A
+  made-up 3S2P pack with a 30 A protection board, and a balance charger, are in the parts list. The owner still has to agree.
+- Model used: opus-5-6 low
 
 ### CP-N10: Close-out
 - Goal: v1.1 is described correctly everywhere.

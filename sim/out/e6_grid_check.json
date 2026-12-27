@@ -1315,5 +1315,561 @@
     }
    }
   }
+ },
+ "fitted": {
+  "front": {
+   "mount": {
+    "n": 8,
+    "x": 0.197,
+    "y": 0.02,
+    "z": 0.225,
+    "yaw_out": 27,
+    "pitch": 30.0
+   },
+   "poses": {
+    "drive": {
+     "own_zones": 0,
+     "floor_zones": {
+      "sun": [
+       28,
+       28
+      ],
+      "dark": [
+       38,
+       38
+      ]
+     },
+     "sun": {
+      "edge_mm": 100,
+      "low_mm": 200,
+      "wall_mm": 340,
+      "cases": {
+       "edge 150 mm": 100,
+       "edge 1000 mm": 120,
+       "block 50 mm, y 225": 200,
+       "block 50 mm, y 150": 260,
+       "block 50 mm, y 50": 260,
+       "block 100 mm, y 225": 280,
+       "block 100 mm, y 150": 280,
+       "block 100 mm, y 50": 300,
+       "wall": 340
+      },
+      "worst_mm": 100
+     },
+     "dark": {
+      "edge_mm": 240,
+      "low_mm": 400,
+      "wall_mm": 500,
+      "cases": {
+       "edge 150 mm": 240,
+       "edge 1000 mm": 260,
+       "block 50 mm, y 225": 420,
+       "block 50 mm, y 150": 420,
+       "block 50 mm, y 50": 400,
+       "block 100 mm, y 225": 460,
+       "block 100 mm, y 150": 460,
+       "block 100 mm, y 50": 460,
+       "wall": 500
+      },
+      "worst_mm": 240
+     }
+    },
+    "knees_low": {
+     "own_zones": 0,
+     "floor_zones": {
+      "sun": [
+       45,
+       45
+      ],
+      "dark": [
+       55,
+       55
+      ]
+     },
+     "sun": {
+      "edge_mm": 100,
+      "low_mm": 200,
+      "wall_mm": 300,
+      "cases": {
+       "edge 150 mm": 100,
+       "edge 1000 mm": 100,
+       "block 50 mm, y 225": 200,
+       "block 50 mm, y 150": 240,
+       "block 50 mm, y 50": 220,
+       "block 100 mm, y 225": 240,
+       "block 100 mm, y 150": 300,
+       "block 100 mm, y 50": 240,
+       "wall": 300
+      },
+      "worst_mm": 100
+     },
+     "dark": {
+      "edge_mm": 140,
+      "low_mm": 0,
+      "wall_mm": 400,
+      "cases": {
+       "edge 150 mm": 140,
+       "edge 1000 mm": 160,
+       "block 50 mm, y 225": 360,
+       "block 50 mm, y 150": 360,
+       "block 50 mm, y 50": 0,
+       "block 100 mm, y 225": 360,
+       "block 100 mm, y 150": 360,
+       "block 100 mm, y 50": 260,
+       "wall": 400
+      },
+      "worst_mm": 0
+     }
+    },
+    "knees_high": {
+     "own_zones": 0,
+     "floor_zones": {
+      "sun": [
+       5,
+       5
+      ],
+      "dark": [
+       24,
+       24
+      ]
+     },
+     "sun": {
+      "edge_mm": 0,
+      "low_mm": 100,
+      "wall_mm": 380,
+      "cases": {
+       "edge 150 mm": 0,
+       "edge 1000 mm": 0,
+       "block 50 mm, y 225": 100,
+       "block 50 mm, y 150": 220,
+       "block 50 mm, y 50": 240,
+       "block 100 mm, y 225": 240,
+       "block 100 mm, y 150": 300,
+       "block 100 mm, y 50": 300,
+       "wall": 380
+      },
+      "worst_mm": 0
+     },
+     "dark": {
+      "edge_mm": 240,
+      "low_mm": 280,
+      "wall_mm": 500,
+      "cases": {
+       "edge 150 mm": 240,
+       "edge 1000 mm": 260,
+       "block 50 mm, y 225": 280,
+       "block 50 mm, y 150": 460,
+       "block 50 mm, y 50": 420,
+       "block 100 mm, y 225": 480,
+       "block 100 mm, y 150": 480,
+       "block 100 mm, y 50": 500,
+       "wall": 500
+      },
+      "worst_mm": 240
+     }
+    },
+    "steer_left": {
+     "own_zones": 3,
+     "floor_zones": {
+      "sun": [
+       29,
+       28
+      ],
+      "dark": [
+       38,
+       38
+      ]
+     },
+     "sun": {
+      "edge_mm": 100,
+      "low_mm": 200,
+      "wall_mm": 340,
+      "cases": {
+       "edge 150 mm": 100,
+       "edge 1000 mm": 120,
+       "block 50 mm, y 225": 200,
+       "block 50 mm, y 150": 260,
+       "block 50 mm, y 50": 260,
+       "block 100 mm, y 225": 280,
+       "block 100 mm, y 150": 280,
+       "block 100 mm, y 50": 300,
+       "wall": 340
+      },
+      "worst_mm": 100
+     },
+     "dark": {
+      "edge_mm": 240,
+      "low_mm": 400,
+      "wall_mm": 500,
+      "cases": {
+       "edge 150 mm": 240,
+       "edge 1000 mm": 260,
+       "block 50 mm, y 225": 420,
+       "block 50 mm, y 150": 420,
+       "block 50 mm, y 50": 400,
+       "block 100 mm, y 225": 460,
+       "block 100 mm, y 150": 460,
+       "block 100 mm, y 50": 460,
+       "wall": 500
+      },
+      "worst_mm": 240
+     }
+    },
+    "steer_right": {
+     "own_zones": 3,
+     "floor_zones": {
+      "sun": [
+       28,
+       29
+      ],
+      "dark": [
+       38,
+       38
+      ]
+     },
+     "sun": {
+      "edge_mm": 100,
+      "low_mm": 200,
+      "wall_mm": 340,
+      "cases": {
+       "edge 150 mm": 100,
+       "edge 1000 mm": 120,
+       "block 50 mm, y 225": 200,
+       "block 50 mm, y 150": 260,
+       "block 50 mm, y 50": 260,
+       "block 100 mm, y 225": 280,
+       "block 100 mm, y 150": 280,
+       "block 100 mm, y 50": 300,
+       "wall": 340
+      },
+      "worst_mm": 100
+     },
+     "dark": {
+      "edge_mm": 240,
+      "low_mm": 400,
+      "wall_mm": 500,
+      "cases": {
+       "edge 150 mm": 240,
+       "edge 1000 mm": 260,
+       "block 50 mm, y 225": 420,
+       "block 50 mm, y 150": 420,
+       "block 50 mm, y 50": 400,
+       "block 100 mm, y 225": 460,
+       "block 100 mm, y 150": 460,
+       "block 100 mm, y 50": 460,
+       "wall": 500
+      },
+      "worst_mm": 240
+     }
+    }
+   },
+   "with_mount_error": {
+    "sun": {
+     "edge_mm": 100,
+     "low_mm": 200,
+     "wall_mm": 320,
+     "worst_mm": 100
+    },
+    "dark": {
+     "edge_mm": 220,
+     "low_mm": 0,
+     "wall_mm": 500,
+     "worst_mm": 0
+    }
+   },
+   "top_speed_mps": {
+    "sun": 0.11,
+    "dark": 0.0
+   },
+   "false_alarms": {
+    "sun": {
+     "frames": 54000,
+     "frames_with_a_false_reading": 0,
+     "two_frames_running": 0
+    },
+    "dark": {
+     "frames": 54000,
+     "frames_with_a_false_reading": 0,
+     "two_frames_running": 0
+    }
+   }
+  },
+  "rear": {
+   "mount": {
+    "n": 8,
+    "x": -0.186,
+    "y": 0.03,
+    "z": 0.195,
+    "yaw_out": 25,
+    "pitch": 35.0
+   },
+   "poses": {
+    "drive": {
+     "own_zones": 6,
+     "floor_zones": {
+      "sun": [
+       40,
+       40
+      ],
+      "dark": [
+       51,
+       51
+      ]
+     },
+     "sun": {
+      "edge_mm": 120,
+      "low_mm": 200,
+      "wall_mm": 320,
+      "cases": {
+       "edge 150 mm": 120,
+       "edge 1000 mm": 120,
+       "block 50 mm, y 225": 200,
+       "block 50 mm, y 150": 260,
+       "block 50 mm, y 50": 260,
+       "block 100 mm, y 225": 300,
+       "block 100 mm, y 150": 320,
+       "block 100 mm, y 50": 280,
+       "wall": 320
+      },
+      "worst_mm": 120
+     },
+     "dark": {
+      "edge_mm": 220,
+      "low_mm": 340,
+      "wall_mm": 500,
+      "cases": {
+       "edge 150 mm": 220,
+       "edge 1000 mm": 220,
+       "block 50 mm, y 225": 340,
+       "block 50 mm, y 150": 400,
+       "block 50 mm, y 50": 340,
+       "block 100 mm, y 225": 460,
+       "block 100 mm, y 150": 440,
+       "block 100 mm, y 50": 440,
+       "wall": 500
+      },
+      "worst_mm": 220
+     }
+    },
+    "knees_low": {
+     "own_zones": 6,
+     "floor_zones": {
+      "sun": [
+       31,
+       31
+      ],
+      "dark": [
+       42,
+       42
+      ]
+     },
+     "sun": {
+      "edge_mm": 100,
+      "low_mm": 200,
+      "wall_mm": 340,
+      "cases": {
+       "edge 150 mm": 100,
+       "edge 1000 mm": 100,
+       "block 50 mm, y 225": 200,
+       "block 50 mm, y 150": 260,
+       "block 50 mm, y 50": 260,
+       "block 100 mm, y 225": 320,
+       "block 100 mm, y 150": 340,
+       "block 100 mm, y 50": 280,
+       "wall": 340
+      },
+      "worst_mm": 100
+     },
+     "dark": {
+      "edge_mm": 220,
+      "low_mm": 360,
+      "wall_mm": 500,
+      "cases": {
+       "edge 150 mm": 220,
+       "edge 1000 mm": 220,
+       "block 50 mm, y 225": 360,
+       "block 50 mm, y 150": 420,
+       "block 50 mm, y 50": 380,
+       "block 100 mm, y 225": 460,
+       "block 100 mm, y 150": 460,
+       "block 100 mm, y 50": 460,
+       "wall": 500
+      },
+      "worst_mm": 220
+     }
+    },
+    "knees_high": {
+     "own_zones": 6,
+     "floor_zones": {
+      "sun": [
+       48,
+       48
+      ],
+      "dark": [
+       57,
+       57
+      ]
+     },
+     "sun": {
+      "edge_mm": 120,
+      "low_mm": 200,
+      "wall_mm": 320,
+      "cases": {
+       "edge 150 mm": 120,
+       "edge 1000 mm": 140,
+       "block 50 mm, y 225": 200,
+       "block 50 mm, y 150": 240,
+       "block 50 mm, y 50": 240,
+       "block 100 mm, y 225": 260,
+       "block 100 mm, y 150": 260,
+       "block 100 mm, y 50": 280,
+       "wall": 320
+      },
+      "worst_mm": 120
+     },
+     "dark": {
+      "edge_mm": 200,
+      "low_mm": 300,
+      "wall_mm": 420,
+      "cases": {
+       "edge 150 mm": 200,
+       "edge 1000 mm": 200,
+       "block 50 mm, y 225": 360,
+       "block 50 mm, y 150": 400,
+       "block 50 mm, y 50": 300,
+       "block 100 mm, y 225": 360,
+       "block 100 mm, y 150": 400,
+       "block 100 mm, y 50": 300,
+       "wall": 420
+      },
+      "worst_mm": 200
+     }
+    },
+    "steer_left": {
+     "own_zones": 9,
+     "floor_zones": {
+      "sun": [
+       42,
+       40
+      ],
+      "dark": [
+       51,
+       51
+      ]
+     },
+     "sun": {
+      "edge_mm": 120,
+      "low_mm": 200,
+      "wall_mm": 320,
+      "cases": {
+       "edge 150 mm": 120,
+       "edge 1000 mm": 120,
+       "block 50 mm, y 225": 200,
+       "block 50 mm, y 150": 260,
+       "block 50 mm, y 50": 260,
+       "block 100 mm, y 225": 300,
+       "block 100 mm, y 150": 320,
+       "block 100 mm, y 50": 280,
+       "wall": 320
+      },
+      "worst_mm": 120
+     },
+     "dark": {
+      "edge_mm": 220,
+      "low_mm": 300,
+      "wall_mm": 500,
+      "cases": {
+       "edge 150 mm": 220,
+       "edge 1000 mm": 220,
+       "block 50 mm, y 225": 380,
+       "block 50 mm, y 150": 400,
+       "block 50 mm, y 50": 300,
+       "block 100 mm, y 225": 440,
+       "block 100 mm, y 150": 440,
+       "block 100 mm, y 50": 440,
+       "wall": 500
+      },
+      "worst_mm": 220
+     }
+    },
+    "steer_right": {
+     "own_zones": 9,
+     "floor_zones": {
+      "sun": [
+       40,
+       42
+      ],
+      "dark": [
+       51,
+       51
+      ]
+     },
+     "sun": {
+      "edge_mm": 120,
+      "low_mm": 200,
+      "wall_mm": 320,
+      "cases": {
+       "edge 150 mm": 120,
+       "edge 1000 mm": 120,
+       "block 50 mm, y 225": 200,
+       "block 50 mm, y 150": 260,
+       "block 50 mm, y 50": 260,
+       "block 100 mm, y 225": 300,
+       "block 100 mm, y 150": 320,
+       "block 100 mm, y 50": 280,
+       "wall": 320
+      },
+      "worst_mm": 120
+     },
+     "dark": {
+      "edge_mm": 220,
+      "low_mm": 340,
+      "wall_mm": 500,
+      "cases": {
+       "edge 150 mm": 220,
+       "edge 1000 mm": 220,
+       "block 50 mm, y 225": 340,
+       "block 50 mm, y 150": 400,
+       "block 50 mm, y 50": 340,
+       "block 100 mm, y 225": 460,
+       "block 100 mm, y 150": 440,
+       "block 100 mm, y 50": 440,
+       "wall": 500
+      },
+      "worst_mm": 220
+     }
+    }
+   },
+   "with_mount_error": {
+    "sun": {
+     "edge_mm": 120,
+     "low_mm": 200,
+     "wall_mm": 320,
+     "worst_mm": 120
+    },
+    "dark": {
+     "edge_mm": 220,
+     "low_mm": 340,
+     "wall_mm": 480,
+     "worst_mm": 220
+    }
+   },
+   "top_speed_mps": {
+    "sun": 0.15,
+    "dark": 0.37
+   },
+   "false_alarms": {
+    "sun": {
+     "frames": 54000,
+     "frames_with_a_false_reading": 0,
+     "two_frames_running": 0
+    },
+    "dark": {
+     "frames": 54000,
+     "frames_with_a_false_reading": 0,
+     "two_frames_running": 0
+    }
+   }
+  }
  }
 }

@@ -240,6 +240,9 @@ All results in this table are Simulated.
 - **Practical limits:** the encoder may already use the motor's rear shaft, so check for room first. Fewer brakes must
   each hold more. Shorting the motors is cheaper but only slows it to a creep: 0.31 m in 3 s against 2.9 m
   (Simulated). It also needs a contact for every motor.
+- **Studied (CP-N8, 2026-12-27): no brake fits these motors.** The motor's shaft is 2 mm and there are 10.9 mm of room where
+  20.5 mm is needed. At least four braked wheels are needed for grip. It moves to v2, where the motor is bought with its brake:
+  [E6_BRAKE_STUDY.md](E6_BRAKE_STUDY.md).
 
 ### O2. It cannot see low things, floor edges or behind (B1, B2, B3)
 - **Problem:** blocks of 60 and 100 mm never stopped it, and it did not notice an edge or a wall behind it (Simulated). The
@@ -249,7 +252,10 @@ All results in this table are Simulated.
   1. **Low things:** Flat stops for them; Rough, Slope and Kerb only warn, because climbing is their job.
   2. **Floor edges:** stop in every setup, with only reversing away allowed. The check pauses while the nose is well up on a climb.
   3. **Reverse:** the same protection as the front, at 0.25 m/s at most.
-- **First sums:** a sensor with a 25 deg cone at the present laser height, tilted 20 deg down, loses the floor about
+- **Solved in the simulator (CP-N2 to CP-N5, 2026-12-27):** four VL53L5CX grid sensors and new firmware. Every agreed limit holds in a room;
+  the thinnest margin is 63 mm where 50 is asked. Daylight on a dark floor stays a limit, and no real sensor has been tried:
+  [E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md).
+- **First sums (before the grid sensors were chosen):** a sensor with a 25 deg cone at the present laser height, tilted 20 deg down, loses the floor about
   200 mm ahead of the tyre (Calculated). Braking from 0.50 m/s takes about 120 mm (Simulated). Filtering three readings
   at 33 ms adds roughly 50 mm of travel at worst, so only about **30 mm is left** (Calculated). That is thin:
   Flat may need a lower speed, a faster sensor or a longer view.

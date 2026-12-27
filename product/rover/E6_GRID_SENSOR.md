@@ -1,6 +1,8 @@
 # Explorer 6 v1.1: the grid sensors in the simulator (CP-N2, D-048)
 
-**Status: Simulated only.** No sensor has been bought or tried. The robot's firmware does not read these sensors yet (CP-N4).
+**Status: Simulated only.** No sensor has been bought or tried. The robot's firmware acts on them
+since CP-N4; the driver for the real sensor is CP-N7. **Read this page as the first study:** CP-N5 drove the real firmware and moved the
+sensors ([E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md)). The final position is below; the view and speed tables are the first choice's.
 Numbers come from `sim/out/e6_grid_check.json`; run `sim/e6_grid.py` to make them again (about a minute).
 
 ## In short
@@ -11,7 +13,8 @@ Numbers come from `sim/out/e6_grid_check.json`; run `sim/e6_grid.py` to make the
 - **In daylight on that floor, about 0.15 m/s in both directions.** The sensor's guaranteed range is much shorter there.
 - **Two sensors at the back, four in all (Owner, 2026-12-27, D-048 update).** One in the middle misses a 50 mm block in front
   of a tyre; two see it.
-- Whether Flat keeps 0.50 m/s is settled in CP-N5, with the real firmware driving. No pass limit has been changed.
+- **Flat keeps 0.50 m/s (settled in CP-N5).** The real firmware also stops when it is unsure, which comes sooner than these sums.
+  No pass limit has been changed.
 
 ## The sensor
 
@@ -35,7 +38,7 @@ of the infrared the sensor uses); a sunny window is not.
 
 Best of 162 mountings tried at each end: no robot part in view, then the furthest worst case, with the bracket up to 2.5 deg off.
 
-| | Front pair | Rear pair |
+| First choice (CP-N2) | Front pair | Rear pair |
 |---|---|---|
 | Ahead of / behind the body's centre | 197 mm | 186 mm |
 | Left and right of the middle | 80 mm | 30 mm |
@@ -43,7 +46,22 @@ Best of 162 mountings tried at each end: no robot part in view, then the furthes
 | Turned outwards | 5 deg | 15 deg |
 | **Tilted down** | **27.5 deg** | **35 deg** |
 
-With the knees at both ends and the wheels steered 60 deg both ways, no wheel or arm comes into view. These are places in the
+**The final position (CP-N5):**
+
+| Final | Front pair | Rear pair |
+|---|---|---|
+| Ahead of / behind the body's centre | 197 mm | 186 mm |
+| Left and right of the middle | 20 mm | 30 mm |
+| Height above the floor | 225 mm | 195 mm |
+| Turned outwards | 27 deg | 25 deg |
+| Tilted down | 30 deg | 35 deg |
+
+Why it moved: driving showed that a 50 mm block at the outer side of a tyre was seen too late, because CP-N2 had only tried 50 and
+225 mm from the middle. And 20 mm out is the free strip between the lasers' windows in the front wall (5 to 34 mm); the first choice
+left less room for them. In the final position the rear arm's side plate fills the top outer corner of each rear view, which the firmware leaves
+out, and a front tyre steered to 60 deg comes into view, which the firmware knows.
+
+For the first choice: with the knees at both ends and the wheels steered 60 deg both ways, no wheel or arm comes into view. These are places in the
 simulator. Real brackets, clear of the e-stop, RESET and the switches, are CP-N6.
 
 ## What they see

@@ -31,9 +31,9 @@ the whole robot.
 
 | # | Gap | Evidence |
 |---|---|---|
-| B1 | **Low obstacles.** 60 and 100 mm high blocks never stop it; it hits them and climbs. A 150 mm block stops it at first, then drops out of the lasers' view, and with the key still held it drives on. From 180 mm it stops properly. It is built to climb 150 mm, but a foot or a pet is also that low | Simulated, Flat, 0.4 m/s |
-| B2 | **Drops.** Nothing looks for a step down or a stair edge. Driving off a 150 mm kerb already loads a wheel 9.6 to 22.6 times its standing load, against the 3 g design rule | No drop check in the firmware; `E6_SIM_SUMMARY.md` |
-| B3 | **Behind.** All three lasers face forward. In reverse it pushed into a wall at the 3 A limit | Simulated |
+| B1 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** With four floor sensors, Flat stops for blocks of 50 mm and up; Rough, Slope and Kerb only warn: [E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md). **Low obstacles** without them: 60 and 100 mm high blocks never stop it; it hits them and climbs. A 150 mm block stops it at first, then drops out of the lasers' view, and with the key still held it drives on. From 180 mm it stops properly. It is built to climb 150 mm, but a foot or a pet is also that low | Simulated, Flat, 0.4 m/s |
+| B2 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** It stops before floor edges in every setup. **Drops** without the sensors: nothing looks for a step down or a stair edge. Driving off a 150 mm kerb already loads a wheel 9.6 to 22.6 times its standing load, against the 3 g design rule | No drop check in the firmware; `E6_SIM_SUMMARY.md` |
+| B3 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** Two rear sensors, 0.25 m/s at most. **Behind** without them: all three lasers face forward. In reverse it pushed into a wall at the 3 A limit | Simulated |
 | B4 | **Narrow posts at the wheels.** A 30 mm post 250 mm off the centre line was touched before the robot stopped; at 200 mm, 12 mm was left | Simulated |
 | B5 | **A dead motor or a jammed steering servo is not noticed.** With one motor dead it drove on with no message; servos have no feedback (known, D-041) | Simulated |
 
@@ -44,10 +44,10 @@ reversing.
 
 | # | Item | Where |
 |---|---|---|
-| C1 | H10: it rolls away on a slope after the e-stop. Preferred direction: a spring-applied brake | `E6_SAFETY.md` section 6 |
+| C1 | H10: it rolls away on a slope after the e-stop. Preferred direction: a spring-applied brake. **It does not fit on these motors (CP-N8);** it is a v2 item, chosen with the motor | `E6_SAFETY.md` section 6, [E6_BRAKE_STUDY.md](E6_BRAKE_STUDY.md) |
 | C2 | Driving down a kerb is over the design load (see B2): needs a rule or a new design | `E6_SIM_SUMMARY.md` section 2 |
 | C3 | A welded e-stop relay contact is not sensed; only the daily check finds it | `E6_SAFETY.md` section 4 |
-| C4 | Battery: the safety page asks for a balance charger, but no list contains one. At the 3 A limit on all six wheels each cell gives 9 A (Calculated) through a hobby cell holder whose current rating was never checked | `rover2_bom.csv`, `E6_BENCH_KIT.md` |
+| C4 | Battery: the safety page asks for a balance charger, but no list contains one. At the 3 A limit on all six wheels each cell gives 9 A (Calculated) through a hobby cell holder whose current rating was never checked. **Paper choice made (CP-N9), for the owner to confirm:** a made-up pack of high-current cells, a 30 A protection board and a balance charger | `rover2_bom.csv`, [E6_BATTERY.md](E6_BATTERY.md) |
 
 ## D. Needed before it can be built
 

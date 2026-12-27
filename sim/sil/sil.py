@@ -74,6 +74,8 @@ def _load():
     L.sil_set_tof.argtypes = [ctypes.POINTER(ctypes.c_int)]
     L.sil_link.argtypes = [ctypes.c_int, ctypes.c_int]
     L.sil_sensor_fault.argtypes = [ctypes.POINTER(ctypes.c_int), ctypes.c_int]
+    L.sil_grid_there.argtypes = [ctypes.c_int, ctypes.c_int]
+    L.sil_set_grid.argtypes = [ctypes.c_int, u16, u8, ctypes.c_int]
     L.sil_board_step.argtypes = [i32, u16, ctypes.c_float, ctypes.c_float, u16, f, u16, i8, u8]
     L.sil_board_cfg.argtypes = [u16, u16, u16, u16, u16, u8]
     i16 = ctypes.POINTER(ctypes.c_int16)
@@ -83,18 +85,21 @@ def _load():
 
 class SilRobot:
     def __init__(self, geoms=(), gravity_deg=0.0, mu=None, settle_s=1.0, noise=True, seed=1, stand_m=None,
-                 imu_tilt_deg=0.0, tyre=False, grids=None):
+                 imu_tilt_deg=0.0, tyre=False, grids=None, grid_missing=(), start_z=0.0, start_x=0.0, crooked=(0.0, 0.0)):
         """noise: CP-V11b sensor noise (fixed seed). stand_m: the body held this far up (wheels off the ground, the
         bench stand). imu_tilt_deg: the IMU reads as if pitched this much more (a fault-injection tilt). tyre: CP-V10's
         tyre spring in place of MuJoCo's default contact. grids: "dark" (a room) or "sun" (5 klux of daylight) adds the
-        v1.1 grid sensors (CP-N2, sim/e6_grid.py); their frames are in self.grid, not yet read by the firmware (CP-N4)."""
+        v1.1 grid sensors (CP-N2, sim/e6_grid.py), read by the firmware as if `grid on` was saved (CP-N4); the last frames are
+        in self.grid. grid_missing: names that do not answer at start-up. grid_fault: see _send_grids.
+        crooked: (sideways, down) deg the brackets are off, which the firmware does not know.
+        start_z, start_x: where it starts (m)."""
         self.L = _load()
         self.rng = np.random.default_rng(seed) if noise else None
         self.imu_tilt_deg = imu_tilt_deg
         self._hold = None
         self.m = C.build(list(geoms), 0.001, mu or C.A["mu"][0], gravity_deg, tyre=tyre)
         self.knee_override = None                                 # rad/s for both knee joints (a test hand), or None
-        self.r = C.Robot(self.m)                                  # the CP-V10 plant: drag, rotor inertia, ids
+        self.r = C.Robot(self.m, z0=start_z, x0=start_x)                                  # the CP-V10 plant: drag, rotor inertia, ids
         self.d = self.r.d
         self.r.mode = "sil"
         m = self.m
@@ -112,9 +117,13 @@ class SilRobot:
         self.grids, self.grid, self._grid_next = {}, {}, {}
         if grids:
             g_rng = [np.random.default_rng([seed, 48, k]) if noise else None for k in range(4)]   # own noise: old runs repeat
-            pairs = [E.mount(m, p, s, 2, light=grids) for p, s in ((E.FRONT, 1), (E.REAR, -1))]
+            pairs = [E.mount(m, {**p, "yaw_out": p["yaw_out"] + crooked[0], "pitch": p["pitch"] + crooked[1]}, s, 2, light=grids) for p, s in ((E.FRONT, 1), (E.REAR, -1))]
             for k, (name, g) in enumerate(zip(("front_L", "front_R", "rear_1", "rear_2"), pairs[0] + pairs[1])):
                 self.grids[name] = g.with_noise(g_rng[k])
+            self.grid_light, self.grid_fault = grids, {}
+            for k, name in enumerate(self.grids):
+                self.L.sil_grid_there(k, int(name not in grid_missing))
+            self.L.sil_nvs_uchar(b"grid", 1)
             self.grid_every_ms = int(round(1000 * E.A["frame_s"][0][E.FRONT["n"]]))
         self.q_angles = [jq("rocker_L"), jq("bogie_L"), jq("bogie_R")]
         self.q_knee = [jq("front_L"), jq("front_R")]
@@ -169,6 +178,23 @@ class SilRobot:
         if self.grids and self.t_ms % self.grid_every_ms == 0:       # a frame is read out while the next is taken
             self.grid = self._grid_next
             self._grid_next = {n: g.frame(d) for n, g in self.grids.items()}
+            self._send_grids()
+
+    def _send_grids(self):
+        """grid_fault[name]: "silent", "frozen" (the same frame again and again), "covered" (a hand), "dark" (nothing answers)."""
+        for k, (name, (mm, ok)) in enumerate(self.grid.items()):
+            f = self.grid_fault.get(name)
+            if f == "silent":
+                continue
+            if f == "frozen":
+                mm, ok = self.__dict__.setdefault("_stuck", {}).setdefault(name, (mm, ok))
+            elif f == "covered":
+                mm, ok = 25 + np.arange(64) % 5 + self.t_ms % 3, np.ones(64, bool)
+            elif f == "dark":
+                mm, ok = np.zeros(64), np.zeros(64, bool)
+            a, b = np.ascontiguousarray(mm, np.uint16), np.ascontiguousarray(ok, np.uint8)
+            self.L.sil_set_grid(k, a.ctypes.data_as(ctypes.POINTER(ctypes.c_uint16)), b.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+                                int(self.grid_light == "sun"))
 
     def _cone_mm(self, k):
         """The nearest return across the laser's cone (its own body excluded), or 8190 past its range."""

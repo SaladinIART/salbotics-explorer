@@ -33,6 +33,7 @@ enum class Cmd : uint8_t {
   kPose,     // pose                  where the robot thinks it is
   kHome,     // home                  pose to 0, 0, 0 here
   kLaser,    // laser                 laser distances 5 times a second (again to turn off)
+  kGrid,    // grid [on|off]         six-wheel: the four floor sensors of v1.1 are fitted (saved; CP-N4)
   kObstacle, // obst <on|off>         obstacle stop for forward moves (on at start)
   kSpeedPid, // spid <kp> <ki>        wheel speed gains (saved)
   kWifi,     // wifi [on|off|pass <p>]  phone dashboard hotspot (CP-P7)
@@ -141,6 +142,7 @@ inline const char* help_text() {
          "  pose                      x, y (cm) and heading (deg) since start or home\n"
          "  home                      pose to 0 here\n"
          "  laser                     laser distances (again to turn off)\n"
+         "  grid [on|off]             six-wheel v1.1: the four floor sensors are fitted (saved)\n"
          "  obst <on|off>             stop before obstacles on forward moves (on at start)\n"
          "  spid <kp> <ki>            wheel speed gains, kp 0..1, ki 0..5 (saved)\n"
          "Phone dashboard (Wi-Fi):\n"
@@ -328,6 +330,10 @@ inline Command parse_command(const char* line) {
     c.cmd = Cmd::kHome;
   } else if (!strcmp(w, "laser")) {
     c.cmd = Cmd::kLaser;
+  } else if (!strcmp(w, "grid")) {
+    c.cmd = Cmd::kGrid;                // a: 0 = show, 1 = fitted, 2 = not fitted
+    if (nt > 2 || (nt == 2 && strcmp(tok[1], "on") && strcmp(tok[1], "off"))) return bad();
+    c.a = nt == 1 ? 0.0f : (strcmp(tok[1], "on") == 0 ? 1.0f : 2.0f);
   } else if (!strcmp(w, "obst")) {
     c.cmd = Cmd::kObstacle;
     if (nt != 2 || (strcmp(tok[1], "on") && strcmp(tok[1], "off"))) return bad();

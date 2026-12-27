@@ -59,16 +59,19 @@ def test_noise_repeats_with_its_seed_and_has_the_datasheet_size():
 
 def test_saved_sweep_belongs_to_the_mounts_in_the_code():
     for end, p in (("front", E.FRONT), ("rear", E.REAR)):
-        x = R["ends"][end]
-        assert {k: x["chosen"][k] for k in E.KEYS} == p, end
-        assert x["chosen"]["count"] == 2 and all(q["own_zones"] == 0 for q in x["poses"].values())
+        x = R["fitted"][end]                                      # wider sideways than the sweep's choice since CP-N5
+        assert x["mount"] == p, end
+        assert all(R["ends"][end]["chosen"][k] == p[k] for k in ("n", "x", "z")), end
+        assert f"| {p['y'] * 1000:.0f} mm |" in DOC and f"{p['yaw_out']} deg" in DOC and f"{p['pitch']:.0f} deg" in DOC
+        for pose, q in x["poses"].items():      # of 128: three corner zones a rear sensor (masked) and a tyre steered to 60 deg
+            assert q["own_zones"] <= (6 if end == "rear" else 0) + (3 if pose.startswith("steer") else 0), (end, pose)
         assert all(f["frames_with_a_false_reading"] == 0 for f in x["false_alarms"].values())
 
 
 def test_one_case_of_the_sweep_run_again():
     r = E.judge(E.FRONT, 1, 2)
     for li in E.LIGHTS:                                           # one 20 mm step: another computer may round differently
-        for k, v in R["ends"]["front"]["chosen"][li]["cases"].items():
+        for k, v in R["fitted"]["front"]["poses"]["drive"][li]["cases"].items():
             assert abs(r[li]["cases"][k] - v) <= 20, (li, k)
 
 
@@ -101,3 +104,21 @@ def test_page_carries_the_saved_numbers():
         assert f"{x['top_speed_mps']['dark']:.2f} m/s" in DOC and f"{x['top_speed_mps']['sun']:.2f} m/s" in DOC
     for v in R["need_mm"].values():
         assert f"{v} mm" in DOC
+
+
+def test_the_floor_is_seen_the_same_far_from_the_worlds_centre():
+    """MuJoCo's ray cut-off also dropped the endless floor once the robot was more than the cut-off from the centre (found in CP-N5)."""
+    m, d = E.flat_world()
+    s = E.mount(m, E.FRONT, 1, 2, light="dark")[0]
+    near = s.look(d)[0]
+    d.qpos[0] += 11.0                                             # the test floor itself ends at 20 m
+    mujoco.mj_kinematics(m, d)
+    assert np.allclose(np.nan_to_num(s.look(d)[0], posinf=0), np.nan_to_num(near, posinf=0), atol=1e-6)
+
+
+def test_the_rears_own_frame_is_only_in_the_masked_corner():
+    m, d = E.flat_world()
+    for k, s in enumerate(E.mount(m, E.REAR, -1, 2, light="dark")):
+        for z in np.where(s.cast(d)[2].any(1))[0]:
+            r, c = divmod(int(z), 8)
+            assert r + (7 - c if k == 0 else c) <= 2, (k, z)   # kRearMask in rover_floor.h
