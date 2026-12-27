@@ -25,6 +25,7 @@ Supplier-published, Owner). Nothing here is measured until the owner's bench res
 | `e6_model.py` | Explorer 6 for the simulators: one robot description (`cad/rover/out/rover2_links.json`) to MuJoCo and URDF (CP-V9) | `explorer6/explorer6.xml`, `scene.xml`, `explorer6.urdf` |
 | `e6_checks.py` | Explorer 6 moving in MuJoCo against the paper sums: CP-R2 standing cases, kerb climb and drop, slope start/stop, e-stop coast in each setup (DC motor + 3 A model, 2 ms and 1 ms) (CP-V10) | `out/e6_checks.json`, `product/rover/E6_SIM_CHECKS.md` |
 | `e6_grid.py` | Explorer 6 v1.1: the VL53L5CX grid sensor model, its hand-sum and datasheet checks and the mounting sweep (CP-N2, D-048), about a minute; writes `out/e6_grid_check.json`. Results: `product/rover/E6_GRID_SENSOR.md` |
+| `e6_floor.py` | Explorer 6 v1.1: records the grid sensors while the robot drives over blocks, edges, ramps and a kerb, and runs the real floor logic (`rover_floor.h`) on them (CP-N3, D-048), under a minute; writes `out/e6_floor_check.json`. Results: `product/rover/E6_FLOOR_LOGIC.md` |
 | `sil/` | Software-in-the-loop: the real brain firmware (SalboticsRobot.cpp) and drive board logic (drive::Board) built into a DLL and driving the MuJoCo robot (CP-V11a); `sil/e6_sil_checks.py` checks the speed loop, setups and guards and settles the E6_MOTION values (CP-V11b); see `sil/README.md` | `sil/build/e6_sil.dll` (git-ignored), `out/e6_sil_checks.json`, `product/rover/E6_SIL_CHECKS.md` |
 | `bench_owner.py` | Feeds the owner's measured bench values back into the sums (D-038) | used by the sums |
 

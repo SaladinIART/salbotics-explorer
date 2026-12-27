@@ -3742,8 +3742,10 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
     nose up, bad and frozen readings.
 - Recommended model: opus-5-6 high
 - Token estimate: 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-27): [E6_FLOOR_LOGIC.md](E6_FLOOR_LOGIC.md). No ramp is ever called an edge. Far off, a ramp top and a drop look the
+  same, so there is a fourth answer, "unsure"; an edge is sure at about 90 mm in a room and too late in daylight on a dark floor.
+  Open for the owner before CP-N4: what the robot does while unsure outside Flat.
+- Model used: opus-5-6 low
 
 ### CP-N4: Stops, setups and reverse in the firmware
 - Goal: the robot acts on the floor logic by the agreed rules.
