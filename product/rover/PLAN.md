@@ -3685,10 +3685,10 @@ to avoid. One CP per run.
 
 ## Explorer 6 v1.1: safer around people (CP-N1..N10)
 
-**Status: proposed 2026-12-27, waiting for the owner's approval.** Same frame, motors and wheels as v1.0
+**Status: approved by the owner, 2026-12-27 (D-048), one CP per run.** Same frame, motors and wheels as v1.0
 ([E6_TECHNICAL_REPORT.md](E6_TECHNICAL_REPORT.md)). Hardware stays on hold (D-040): nothing is bought.
 
-Agreed with the owner, 2026-12-27 (D-number to be confirmed):
+Agreed with the owner, 2026-12-27 (D-048):
 
 1. **Low things:** Flat stops for them; Rough, Slope and Kerb only warn.
 2. **Floor edges:** stop in every setup, only reversing away allowed; the check pauses while the nose is well up on a climb.
@@ -3699,7 +3699,7 @@ Agreed with the owner, 2026-12-27 (D-number to be confirmed):
 6. **Scope:** the sensors, a brake fit study, a rated battery holder and charger, and four text corrections. Not in v1.1:
    the drive board layout, bumpers and the dead-motor check.
 
-Pass limits, set before any run (Design, for the owner to confirm; all Simulated):
+Pass limits, set before any run (approved by the owner with this plan, 2026-12-27; all to be Simulated):
 
 | Case | Pass |
 |---|---|
@@ -3720,8 +3720,8 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
   - The four corrections in section 12 of the technical report are made and marked done; document tests pass.
 - Recommended model: sonnet-5-6 medium
 - Token estimate: 60k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-27): D-048 recorded; the four corrections made and the knuckle stress rerun with no change; two drift tests added.
+- Model used: opus-5-6 low
 
 ### CP-N2: Grid sensor in the simulator
 - Goal: the simulated robot has the three grid sensors, with noise.

@@ -245,7 +245,7 @@ All results in this table are Simulated.
 - **Problem:** blocks of 60 and 100 mm never stopped it, and it did not notice an edge or a wall behind it (Simulated). The
   lasers sit 218 mm up and point 3 deg upwards, so all of this is below or behind their view.
 - **Now:** the [teaching rules](manual_e6/teaching_rules.md): clear floor, 2 m from stairs, look before reversing.
-- **Next:** extra distance sensors. Three rules are already agreed (Owner, 2026-12-27, no D-number yet):
+- **Next:** extra distance sensors. Three rules are agreed (Owner, 2026-12-27, D-048):
   1. **Low things:** Flat stops for them; Rough, Slope and Kerb only warn, because climbing is their job.
   2. **Floor edges:** stop in every setup, with only reversing away allowed. The check pauses while the nose is well up on a climb.
   3. **Reverse:** the same protection as the front, at 0.25 m/s at most.
@@ -323,19 +323,21 @@ All results in this table are Simulated.
 that nobody has measured. v1.1 improves safety whichever way those numbers come out. If the owner already knows the frame must
 change, for example to a smaller or cheaper robot, then v2 first makes sense, because v1.1's brackets would be thrown away.
 
-**Decisions still needed from the owner:** v1.1 or v2; which sensors and how many; D-numbers for the three sensor rules;
-and whether low obstacles in Flat justify a lower top speed.
+**Decided since this report was first written (Owner, 2026-12-27, D-048):** v1.1 first, with ST VL53L5CX grid sensors, two at the
+front and one at the back. The plan is CP-N1 to CP-N10 in [PLAN.md](PLAN.md). Still open: whether Flat keeps 0.50 m/s, which the
+simulator runs will show. The sums in O2 are for a single-beam sensor; a grid sensor sees further.
 
-## 12. Corrections needed in other pages
+## 12. Corrections made in other pages
 
-Found while writing this report. They do not change a result, and they are not corrected yet.
+Found while writing this report and corrected on 2026-12-27 (CP-N1, D-048). None of them changed a result. Tests now compare the
+`STAGE2_STATUS.md` and knuckle numbers with their sources.
 
-| Page | Says | Current value |
+| Page | Said | Corrected to |
 |---|---|---|
 | `STAGE2_STATUS.md` | 6 mm knuckles; slope load 5.54 kg.cm | 7 mm (D-043); 5.64 kg.cm (`rover2_check.json`) |
 | `E6_SAFETY.md`, H17 | 11.7 kg | 11.93 kg |
-| `STAGE2_STATUS.md` | harness 526 g | 537 g in the newer `E6_WIRING.md` |
-| `rover2_fea.json`, knuckle | plate field reads 6.0 mm | the CAD plate is 7 mm (D-043). The stress script uses this number to choose how far from the loads it reads stress; the effect is not checked |
+| `STAGE2_STATUS.md` | harness 526 g | 537 g, as in `rover2_check.json` |
+| `rover2_fea.json`, knuckle | plate field 6.0 mm | 7.0 mm, as in the CAD (D-043). The stress script uses this number to choose how far from the loads it reads stress. The knuckle was rerun: still 37.3 MPa and 0.616 mm (Calculated) |
 
 ## 13. Sources
 

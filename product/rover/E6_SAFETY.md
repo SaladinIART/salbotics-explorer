@@ -35,7 +35,7 @@ Severity (S): 1 minor (bruise, light pinch), 2 moderate (cut, burn or pinch need
 | H14 | Burns from a hot motor, driver or actuator | a stall held for a long time | 1 | 2 | 2 | 3 A clamp; wheel stall stop 0.5 s; knee progress stop 1 s; IR thermometer checks on the bench | 1 | 1 | 1 | BENCH_2A.md |
 | H15 | A knee keeps running when the I2C bus to the servo board fails | the PCA9685 keeps its last output | 2 | 1 | 2 | the knee stops at its own mechanical end (inside its range); **new for CP-V8:** a failed PCA9685 write is a fault and the brain stops; e-stop | 2 | 1 | 2 | CP-V8 |
 | H16 | Unexpected restart after a stop or when power returns | a phone still holding "forward", a script still running | 2 | 2 | 4 | hardware: e-stop latches, power needs RESET (K2 hold-in); software: reset needed at power-up and whenever motor power returns (D-042, CP-V8) | 2 | 1 | 2 | S8.9, S8.10 |
-| H17 | Lifting strain, dropped robot | 11.7 kg carried by one hand | 2 | 2 | 4 | both hands under the body, switch off first; never lift by an arm or a wheel | 2 | 1 | 2 | manual |
+| H17 | Lifting strain, dropped robot | 11.93 kg carried by one hand | 2 | 2 | 4 | both hands under the body, switch off first; never lift by an arm or a wheel | 2 | 1 | 2 | manual |
 
 Not a hazard here: the VL53L0X lasers are Class 1 (Supplier-published, ST).
 

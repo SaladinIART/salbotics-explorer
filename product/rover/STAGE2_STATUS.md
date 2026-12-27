@@ -17,7 +17,7 @@ and the simulation phase added 2026-12-08 (D-040, CP-V1 to CP-V15). Internal pag
 - **Budget:** reported, not gated, while the concepts are made to work. Cost is cut afterwards (D-029 note).
 - **Explorer 6 (rover 2A):**
   - body: 2 mm aluminium (D-033, was 1.5 mm steel), a 500 mm track, steering lock +/-60 deg (D-028, D-029, D-039);
-  - 6 mm knuckles, stiffer heads and box tube arms (D-034, D-035); arms judged on keeping 3 mm of every running
+  - 7 mm knuckles (D-043, was 6 mm), stiffer heads and box tube arms (D-034, D-035); arms judged on keeping 3 mm of every running
     gap at 3 g (D-036); pockets cut from the 2D topology maps (CP-M4 to CP-M6);
   - no mass target: the 37D 70:1 motors kept (the 25D failed the 20 deg slope continuous-load rule), 3 mm heads, a
     1.5 mm deck, 170 g wheels in the sums; the mass is reported (D-037);
@@ -36,7 +36,7 @@ and the simulation phase added 2026-12-08 (D-040, CP-V1 to CP-V15). Internal pag
 
 | What | The sums say | Why it matters |
 |---|---|---|
-| Explorer 6 mass | 11.93 kg (D-039 full-rule pivots, bogie hubs and kingpins; no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.4, slope 5.54 of 10 kg.cm continuous, run time 6.2 h, tipping 57 deg |
+| Explorer 6 mass | 11.93 kg (D-039 full-rule pivots, bogie hubs and kingpins; no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.4, slope 5.64 of 10 kg.cm continuous, run time 6.2 h, tipping 57 deg |
 | Knee actuator force | 106.4 N of 200 N | the L16 class (D-029 correction) |
 | Knee stroke time | 6.25 s | the knee estimate and the inchworm's roll speed |
 | Servo scale | 11.1 us per deg | corner angles: spin 46 / 43 deg |
@@ -67,7 +67,7 @@ Hardware on hold; the robot, its firmware and its guards were checked in simulat
 - **Explorer 6:**
   - A 150 mm kerb from a slope steeper than 13.7 deg lifts its front wheels (CP-R2).
   - The bogie's front-down stop is 38 deg, not 55 (CP-H3): the middle motor would sweep the cables at the pivot tube's end.
-  - The harness (526 g in the sums) is calculated on assumed wire masses; every route is drawn straight between clips.
+  - The harness (537 g in the sums) is calculated on assumed wire masses; every route is drawn straight between clips.
   - Margins at 11.93 kg (D-043, 10 % target, met): knuckle 7 mm, 0.616 of 1 mm; bogie bolt titanium, neck 176.4 of 415 MPa; bearings: arm pivots 1.66 (4.6 kN 61905), bogie 6201 1.74 and kingpin 608 1.76 (pairs 1 mm wider); rule 1.5.
   - The knees have their own channels and read their pots (D-041, on paper: the drive board is not made).
   - The self-test (`test`) checks each wheel's direction and encoder, not the steering or the knees.

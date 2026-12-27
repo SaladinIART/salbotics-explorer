@@ -168,7 +168,7 @@ def _h(x, y, z, d):
 # 'at' label in rover2_loads.json; matched by the first key that appears in the label).
 PARTS = {
     "knuckle": {
-        "objs": ["knuckle_R_L"], "mat": "5052-H32", "t": 6.0, "source": ("corner", "R", "knuckle"),
+        "objs": ["knuckle_R_L"], "mat": "5052-H32", "t": 7.0, "source": ("corner", "R", "knuckle"),
         "support": {"holes": [_h(-240, 250, 144, 6.0), _h(-257, 250, 144, 3.2), _h(-223, 250, 144, 3.2)],
                     "mates": ["kingpin_R_L", "kingpin_nut_R_L", "spacer_kingpin_R_L"]},
         "joints": {
