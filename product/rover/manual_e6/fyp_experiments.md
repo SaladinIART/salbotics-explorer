@@ -13,8 +13,8 @@ the sums.
   kerb face.
 - The geometry allows steps up to 213 mm.
 - The hardest phase is the front wheel at the kerb. It needs 0.88 N·m at each wheel, so each motor must manage
-  17.8 kg·cm at stall.
-- The 70:1 motor gives 25.0 kg·cm on the 3S pack: 1.4 times that.
+  17.9 kg·cm at stall.
+- The 70:1 motor gives 25.0 kg·cm on the 3S pack: 1.39 times that.
 
 **Method.**
 1. Build steps of 50, 100, 150, 200 and 230 mm from boards.
@@ -30,13 +30,13 @@ current (each motor is held to 3 A)?
 
 **Question.** Does every wheel keep its share of the weight when one corner stands on a block?
 
-**Prediction (Calculated, standing still).** On a flat floor each wheel carries 19.51 N.
+**Prediction (Calculated, standing still).** On a flat floor each wheel carries 19.58 N.
 
 | Case | Lightest wheel | Its load | Share of the flat load |
 |---|---|---|---|
-| Front-left on a 150 mm block | front-left | 10.68 N | 55 % |
-| Both front wheels on the 150 mm kerb | front-left | 10.71 N | 55 % |
-| Rear-left on a 150 mm block | rear-left | 16.04 N | 82 % |
+| Front-left on a 150 mm block | front-left | 10.72 N | 55 % |
+| Both front wheels on the 150 mm kerb | front-left | 10.75 N | 55 % |
+| Rear-left on a 150 mm block | rear-left | 16.10 N | 82 % |
 
 **Method.**
 1. Put a kitchen scale under one wheel at a time, with that wheel on a block of the same height.

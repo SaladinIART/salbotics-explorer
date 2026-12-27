@@ -38,6 +38,17 @@ def test_the_devices_are_all_there():
     assert "SW-HOME" not in tags and not any(p.startswith("J22.") for c in H.cables() for w in c["cores"] for p in [w["to"]])
 
 
+def test_floor_sensors_go_through_the_hub_to_the_brain():
+    # CP-N6 (D-048): one hub channel a sensor, the bus on J14, 5 V from J18 (not the ESP32 board's 3.3 V)
+    want = {"FLR-FL": 0, "FLR-FR": 1, "FLR-RL": 2, "FLR-RR": 3}
+    for t, ch in want.items():
+        assert [c["to"] for c in BY_TAG[t]["cores"]] == [f"hub.CH{ch}.{s}" for s in ("GND", "5V", "SDA", "SCL")]
+    assert {c["to"] for c in BY_TAG["FLR-BUS"]["cores"]} == {f"brain.J14.{s}" for s in ("GND", "3V3", "SDA", "SCL")}
+    five = BY_TAG["FLR-5V"]["cores"]
+    assert [c["to"] for c in five] == ["brain.J18.5V", "brain.J18.GND"]
+    assert five[0]["peak_a"] >= sum(BY_TAG[t]["cores"][1]["peak_a"] for t in want)
+
+
 def test_imu_and_lasers_go_to_the_brain_carriers_plugs():
     # CP-V2b (D-041): pins as product/rover/pcb/carrier.py's J13 (IMU) and J15 / J16 / J17 (lasers)
     want = {"IMU": "J13", "LAS-FL": "J15", "LAS-FR": "J16", "LAS-F": "J17"}
@@ -92,7 +103,7 @@ def test_wires_and_plugs_are_within_their_ratings():
     k = J["checks"]
     assert k["plug_peak_within_rating"] and k["plug_wires_fit_contacts"] and k["bundle_passes_bore"]
     assert max(k["bundle_mm"].values()) <= J["rules"]["bore_mm"]["value"]
-    assert J["rules"]["motor_slope_a"]["value"] == 1.31                # CP-V3c: 11.93 kg (7 mm knuckles)
+    assert J["rules"]["motor_slope_a"]["value"] == 1.31                # CP-V3c: 11.93 kg; still 1.31 at 11.98 kg (CP-N6)
 
 
 def test_plug_pin_maps_and_labels():

@@ -254,6 +254,46 @@
 "kind": "Laser sensor bracket (printed)",
 "joint": null
 },
+"grid_FL": {
+"stage": 2,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": null
+},
+"grid_FR": {
+"stage": 2,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": null
+},
+"grid_bracket_front": {
+"stage": 2,
+"kind": "Floor sensor bracket (printed)",
+"joint": null
+},
+"grid_RL": {
+"stage": 2,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": null
+},
+"grid_RR": {
+"stage": 2,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": null
+},
+"grid_bracket_rear": {
+"stage": 2,
+"kind": "Floor sensor bracket (printed)",
+"joint": null
+},
+"grid_hub": {
+"stage": 2,
+"kind": "Floor sensor hub (TCA9548A)",
+"joint": null
+},
+"standoffs_grid_hub": {
+"stage": 2,
+"kind": "Standoffs",
+"joint": null
+},
 "fast_body_J01": {
 "stage": 6,
 "kind": "Fasteners",

@@ -10,7 +10,7 @@
   <worldbody>
     <body name="body" pos="0 0 0.002">
       <freejoint name="root"/>
-      <inertial pos="-0.00644 -0.00247 0.20079" mass="3.56102" fullinertia="0.0154251 0.0347454 0.044665 -0.00116471 -0.000935603 3.74676e-05"/>
+      <inertial pos="-0.00621 -0.00249 0.20073" mass="3.60534" fullinertia="0.0154549 0.0354317 0.045365 -0.00115665 -0.000970345 3.27178e-05"/>
       <geom name="battery_tray" type="box" pos="-0.1015 0 0.18" size="0.0635 0.0415 0.013" class="part"/>
       <geom name="bec" type="box" pos="0.169 -0.025 0.173" size="0.013 0.025 0.006" class="part"/>
       <geom name="brain" type="box" pos="0.07 0.00055 0.22165" size="0.08 0.05355 0.00955" class="part"/>
@@ -68,7 +68,7 @@
           <geom name="front_doubler_L" type="box" pos="0.01885 0.025 -0.0075" size="0.05135 0.002 0.04" class="part"/>
           <geom name="front_ring_L" type="box" pos="0 0.014 0" size="0.0325 0.005 0.0325" class="part"/>
           <body name="bogie_L" pos="0.12 0.051 -0.05">
-            <joint name="bogie_L" type="hinge" axis="0 1 0" range="-0.959931 0.663225" limited="true" damping="1.099"/>
+            <joint name="bogie_L" type="hinge" axis="0 1 0" range="-0.959931 0.663225" limited="true" damping="1.103"/>
             <inertial pos="-0.02726 0.04246 -0.00189" mass="1.44012" fullinertia="0.00419933 0.0196434 0.0192142 -0.000642194 -0.00335981 -0.000416061"/>
             <geom name="bearing_bogie_a_L" type="box" pos="0 0.009 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bearing_bogie_b_L" type="box" pos="0 0.02 0" size="0.016 0.005 0.016" class="part"/>
@@ -146,7 +146,7 @@
           <geom name="front_doubler_Rt" type="box" pos="0.01885 -0.025 -0.0075" size="0.05135 0.002 0.04" class="part"/>
           <geom name="front_ring_Rt" type="box" pos="0 -0.014 0" size="0.0325 0.005 0.0325" class="part"/>
           <body name="bogie_R" pos="0.12 -0.051 -0.05">
-            <joint name="bogie_R" type="hinge" axis="0 1 0" range="-0.959931 0.663225" limited="true" damping="1.099"/>
+            <joint name="bogie_R" type="hinge" axis="0 1 0" range="-0.959931 0.663225" limited="true" damping="1.103"/>
             <inertial pos="-0.02727 -0.04246 -0.00189" mass="1.44012" fullinertia="0.00419942 0.0196433 0.019214 0.000642249 -0.00335979 0.000416195"/>
             <geom name="bearing_bogie_a_Rt" type="box" pos="0 -0.009 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bearing_bogie_b_Rt" type="box" pos="0 -0.02 0" size="0.016 0.005 0.016" class="part"/>

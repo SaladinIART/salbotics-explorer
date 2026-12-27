@@ -5803,7 +5803,7 @@
    ],
    "material": "5052-H32",
    "allowable_mpa": 96.5,
-   "plate_t_mm": 6.0,
+   "plate_t_mm": 7.0,
    "mesh": {
     "size_mm": 3.0,
     "nodes": 44987,
@@ -5861,7 +5861,7 @@
    "notes": [
     "'servo torque into the kingpin' acts on the support itself (goes straight to the support)"
    ],
-   "run_s": 139.0,
+   "run_s": 89.7,
    "cases": {
     "vertical": {
      "vm_away_mpa": 14.8,
@@ -5996,7 +5996,7 @@
      ]
     },
     "side inward": {
-     "vm_away_mpa": 15.3,
+     "vm_away_mpa": 14.1,
      "vm_peak_mpa": 34.1,
      "u_max_mm": 0.247,
      "applied_n": [
@@ -6005,18 +6005,18 @@
       105.6
      ],
      "vm_away_at_mm": [
-      -238.9,
-      238.2,
+      -236.3,
+      237.5,
       139.0
      ],
-     "stress_ratio": 0.159,
+     "stress_ratio": 0.146,
      "stress_ratio_at_mm": [
-      -238.9,
-      238.2,
+      -236.3,
+      237.5,
       139.0
      ],
      "stress_ratio_in": "plate",
-     "plate_vm_away_mpa": 15.3,
+     "plate_vm_away_mpa": 14.1,
      "u_max_at_mm": [
       -240.0,
       214.0,

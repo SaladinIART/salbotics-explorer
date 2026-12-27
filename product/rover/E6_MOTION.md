@@ -22,7 +22,7 @@ bench rechecks them on the robot.
 | Obstacle stop | on | on | on | off; a warning under 450 mm on the laser (Simulated: it reads a 150 mm kerb's top at 405-450 mm, never nearer) |
 
 Kept in every setup (D-045): the held tilt stop over 30 deg with a 20 % creep, the 60 deg tip lock, link-loss stops,
-the start-up gate and the stuck recovery. Tipping needs 56.8 deg (Calculated, `sim/rover2_check.py`).
+the start-up gate and the stuck recovery. Tipping needs 56.7 deg (Calculated, `sim/rover2_check.py`).
 
 **Lasers and the floor.** The three front lasers tilt 3 deg up; the lower edge of each 25 deg cone meets the floor.
 On the simulated robot (CP-V11b) that is 0.54 m with the knees fully down (0), 1.29 m at drive height (500), and out

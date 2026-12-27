@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "SalboticsRobot.h"
+#include "grid_sensors.h"
 #include "drive_core.h"
 #include "drive_link.h"
 #include "rover_odom.h"
@@ -256,6 +257,32 @@ SIL_API void sil_set_imu(const float* acc, const float* gyro) {
 }
 SIL_API void sil_set_tof(const int* mm) {         // front-left, front-right, front (the firmware's sensor order)
   for (int i = 0; i < 3; ++i) g_tof_mm[i] = mm[i];
+}
+// CP-N4: the grid sensors, in place of grid_sensors.cpp. fault: 1 = silent, 2 = frozen (the last frame again and again).
+struct SimGrid { uint16_t mm[64]; uint8_t ok[64]; bool sun, fresh, there; };
+SimGrid g_grid[4] = {};
+void gridhw::close_hub() {}
+uint32_t gridhw::last(int k, uint16_t mm[64], bool ok[64]) {
+  for (int i = 0; i < 64; ++i) mm[i] = g_grid[k].mm[i], ok[i] = g_grid[k].ok[i] != 0;
+  return g_grid[k].sun ? 99 : 0;
+}
+void gridhw::begin(bool found[4]) {
+  for (int k = 0; k < 4; ++k) found[k] = g_grid[k].there;
+}
+bool gridhw::frame(int k, uint16_t mm[64], bool ok[64], bool* daylight) {
+  SimGrid& g = g_grid[k];
+  if (!g.fresh) return false;
+  g.fresh = false;
+  for (int i = 0; i < 64; ++i) mm[i] = g.mm[i], ok[i] = g.ok[i] != 0;
+  *daylight = g.sun;
+  return true;
+}
+SIL_API void sil_grid_there(int k, int there) { g_grid[k].there = there != 0; }
+SIL_API void sil_set_grid(int k, const uint16_t* mm, const uint8_t* ok, int sun) {
+  SimGrid& g = g_grid[k];
+  for (int i = 0; i < 64; ++i) g.mm[i] = mm[i], g.ok[i] = ok[i];
+  g.sun = sun != 0;
+  g.fresh = true;
 }
 // Fault injection (E6_GAPS A4, A5): see g_tof_fault and g_imu_fault; 0 = healthy.
 SIL_API void sil_sensor_fault(const int* tof, int imu) {

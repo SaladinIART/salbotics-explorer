@@ -71,7 +71,9 @@ def far_end(c):
             "BEC-IN": "6 V supply input", "BEC-OUT": "6 V supply output", "ANG-DIFF": "balance-bar sensor",
             "IMU": "IMU (GY-521) header", "LAS-F": "front laser header", "LAS-FL": "front-left laser header",
             "LAS-FR": "front-right laser header", "ESTOP": "e-stop contact block (deck)",
-            "RESET": "RESET button (rear wall)", "RELAY-GND": "relay K1 socket, 85"}[t]
+            "FLR-BUS": "floor sensor hub, bus side", "FLR-5V": "lever connectors beside the hub",
+            "FLR-FL": "front-left floor sensor", "FLR-FR": "front-right floor sensor", "FLR-RL": "rear-left floor sensor",
+            "FLR-RR": "rear-right floor sensor", "RESET": "RESET button (rear wall)", "RELAY-GND": "relay K1 socket, 85"}[t]
 
 
 def totals(ps):
@@ -135,6 +137,14 @@ def bom_lines(ps):
     add("6 V 5 A BEC (servo supply)", "harness", 1, 35.00, "local or online hobby listing", "Malaysia", "CP-H4; price not seen")
     add("Laser sensor bracket, printed PETG", "harness", 1, 5.00, "own print", "Malaysia",
         "CP-V2b: about 30 g of PETG solid (Calculated in the CAD); the knee home switch it replaces in this list is gone (D-041)")
+    add("Floor sensor, VL53L5CX on a narrow carrier (13 x 18 mm class, own 3.3 V regulator)", "harness", 4, 108.00, "online listings", "Malaysia",
+        "CP-N6 (D-048): the dearer end of the RM 79 to 108 seen in search listings on 2026-12-27; width and regulator to confirm")
+    add("Floor sensor hub, TCA9548A I2C switch board", "harness", 1, 15.00, "local or online hobby listing", "Malaysia",
+        "CP-N6: four sensors share address 0x29; price not seen")
+    add("Lever connectors 5-way (2), 8 mm wall grommets (4), PTC fuse 1.85 A hold for the brain board's F4", "harness", 1, 15.00,
+        "local or online hobby listing", "Malaysia", "CP-N6: 5 V for the floor sensors; price not seen")
+    add("Floor sensor brackets, printed PETG (2)", "harness", 1, 5.00, "own print", "Malaysia",
+        "CP-N6: about 16 g of PETG solid (Calculated in the CAD)")
     for name, qty, rm, where, label, note in ESTOP_PARTS:            # CP-V3 (D-042): the e-stop circuit, e6_estop.py
         add(name, "harness", qty, rm, where, "Malaysia", note, label)
     return L

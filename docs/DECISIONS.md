@@ -674,3 +674,41 @@ Numbers are shared with another repository: entries keep their original D-number
 - **Trade-off:** 60 deg the other way is not tested on any corner. No drive command uses it.
 - **Falsifier / reopen:** a changed layout or steering limit (the angles move), or a real servo that reads otherwise.
 - **Test:** `base_station/tests/test_e6_turns.py`. **Gap:** `product/rover/E6_GAPS.md` A2.
+
+## D-048 (2026-12-27): Explorer 6 v1.1 sees low things, floor edges and behind it (owner, grill)
+
+- **Context:** Explorer 6 is mainly a teaching robot (Owner, 2026-12-25). Its three lasers sit 218 mm up, point 3 deg
+  upwards and all face forward. Blocks of 60 and 100 mm never stop it, it does not notice a floor edge, and in reverse it
+  pushed into a wall at the 3 A limit (Simulated; `product/rover/E6_GAPS.md` B1 to B3).
+- **Decision (owner, grilled one question at a time):**
+  1. **v1.1 before v2:** same frame, motors and wheels. v2 (brakes, motor power, mass) waits for the one-wheel test.
+  2. **Low things:** Flat stops for them. Rough, Slope and Kerb only warn, because climbing is their job.
+  3. **Floor edges:** stop in every setup, and only reversing away is allowed. The check pauses while the tilt sensor shows
+     the nose well up, as on a kerb climb.
+  4. **Reverse:** the same protection as the front, at 0.25 m/s at most.
+  5. **Sensor:** the ST VL53L5CX grid sensor (8 x 8 zones). The three VL53L0X lasers stay for walls. Two grid sensors at the front
+     and one at the back (the count is Design, from geometry sums; CP-N2 checks it).
+  6. **A grid sensor that is dead, covered or missing at power-up:** STOP; after `reset`, 0.15 m/s at most in the
+     direction it covers.
+  7. **Scope:** also a brake fit study (H10), a battery holder and charger with a proper rating, and four text corrections. The
+     drive board layout, bumpers and the dead-motor check wait.
+- **Pass limits, set before any run (Owner, 2026-12-27; to be Simulated):** at least 50 mm left at the tyre before a block of 50
+  or 100 mm, a wall behind it or a floor edge; no false stop in 10 minutes of level driving with sensor noise, nor on ramps up to
+  20 deg; the 150 mm kerb climb still works and then stops before the far edge; STOP within 0.5 s of a dead, frozen or
+  covered sensor. The full table is in `product/rover/PLAN.md`, "Explorer 6 v1.1".
+- **Alternatives:** more VL53L0X lasers tilted down (cheaper, but a blind strip and a shorter view); bumper switches only
+  (touch first, and no floor edge); low things stopping in every setup but Kerb; an edge override; no driving at all after a failed sensor.
+- **Trade-off:** more parts, a new driver, and one more reason for the robot to stop. In Rough, Slope and Kerb a foot still
+  gets only a warning. Nothing right beside a wheel is seen while the robot is parked, so people must still look before moving it.
+- **Falsifier / reopen:** a ramp top cannot be told from a floor edge without loosening the edge rule; the 50 mm cannot be kept at
+  0.50 m/s; or the real sensor cannot read dark, shiny or sunlit floors.
+- **Plan:** `product/rover/PLAN.md`, CP-N1 to CP-N10.
+- **Update 2026-12-27 (owner, after CP-N2): two grid sensors at the back, so four in all.** One in the middle does not see a
+  50 mm block in front of a rear tyre; two see it about 400 mm away in a room (Simulated, dark grey floor). Rule 5's "one
+  at the back" no longer holds. Cost: one more sensor, cable and bracket. Results: `product/rover/E6_GRID_SENSOR.md`.
+- **Result 2026-12-27 (CP-N4 to CP-N6, Simulated and Calculated; not a new decision):** every pass limit holds in a room, none was changed, and the
+  first falsifier did not fire: a ramp top and an edge are told apart by going nearer slowly. The four sensors sit outside the end
+  walls behind an I2C hub. Results: `product/rover/E6_LOOKOUT_CHECKS.md`.
+- **Update 2026-12-28 (owner): both speed rules set during CP-N4 and CP-N5 are kept.** (a) While unsure outside Flat: 0.05 m/s in
+  a room and STOP in daylight. (b) In strong daylight: 0.10 m/s at most forwards. The numbers are Simulated and the point where
+  daylight begins is an Assumption. **Reopen** if a real sensor (bench checks S5.10 to S5.13) shows they are too fast or too slow.

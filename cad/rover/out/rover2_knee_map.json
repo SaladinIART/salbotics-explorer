@@ -219,6 +219,46 @@
 "kind": "Laser sensor bracket (printed)",
 "joint": "lower"
 },
+"lower__grid_FL": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "lower"
+},
+"lower__grid_FR": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "lower"
+},
+"lower__grid_bracket_front": {
+"stage": 1,
+"kind": "Floor sensor bracket (printed)",
+"joint": "lower"
+},
+"lower__grid_RL": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "lower"
+},
+"lower__grid_RR": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "lower"
+},
+"lower__grid_bracket_rear": {
+"stage": 1,
+"kind": "Floor sensor bracket (printed)",
+"joint": "lower"
+},
+"lower__grid_hub": {
+"stage": 1,
+"kind": "Floor sensor hub (TCA9548A)",
+"joint": "lower"
+},
+"lower__standoffs_grid_hub": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "lower"
+},
 "lower__fast_body_J01": {
 "stage": 1,
 "kind": "Fasteners",
@@ -1089,6 +1129,46 @@
 "kind": "Laser sensor bracket (printed)",
 "joint": "rest"
 },
+"rest__grid_FL": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "rest"
+},
+"rest__grid_FR": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "rest"
+},
+"rest__grid_bracket_front": {
+"stage": 1,
+"kind": "Floor sensor bracket (printed)",
+"joint": "rest"
+},
+"rest__grid_RL": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "rest"
+},
+"rest__grid_RR": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "rest"
+},
+"rest__grid_bracket_rear": {
+"stage": 1,
+"kind": "Floor sensor bracket (printed)",
+"joint": "rest"
+},
+"rest__grid_hub": {
+"stage": 1,
+"kind": "Floor sensor hub (TCA9548A)",
+"joint": "rest"
+},
+"rest__standoffs_grid_hub": {
+"stage": 1,
+"kind": "Standoffs",
+"joint": "rest"
+},
 "rest__fast_body_J01": {
 "stage": 1,
 "kind": "Fasteners",
@@ -1957,6 +2037,46 @@
 "raise__nose_bracket": {
 "stage": 1,
 "kind": "Laser sensor bracket (printed)",
+"joint": "raise"
+},
+"raise__grid_FL": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "raise"
+},
+"raise__grid_FR": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "raise"
+},
+"raise__grid_bracket_front": {
+"stage": 1,
+"kind": "Floor sensor bracket (printed)",
+"joint": "raise"
+},
+"raise__grid_RL": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "raise"
+},
+"raise__grid_RR": {
+"stage": 1,
+"kind": "Floor sensor (VL53L5CX)",
+"joint": "raise"
+},
+"raise__grid_bracket_rear": {
+"stage": 1,
+"kind": "Floor sensor bracket (printed)",
+"joint": "raise"
+},
+"raise__grid_hub": {
+"stage": 1,
+"kind": "Floor sensor hub (TCA9548A)",
+"joint": "raise"
+},
+"raise__standoffs_grid_hub": {
+"stage": 1,
+"kind": "Standoffs",
 "joint": "raise"
 },
 "raise__fast_body_J01": {

@@ -1293,6 +1293,209 @@
    ],
    "colour_source": "Design: this harness's own colours",
    "note": "Dupont 6-way at the sensor's header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours; GPIO1 empty), JST-XH 5P at the brain board"
+  },
+  {
+   "tag": "FLR-FL",
+   "device": "front-left floor sensor (VL53L5CX), through the end wall, to the hub's channel 0",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "GND",
+     "awg": "26",
+     "colour": "black",
+     "to": "hub.CH0.GND",
+     "peak_a": 0.15
+    },
+    {
+     "signal": "5V",
+     "awg": "26",
+     "colour": "red",
+     "to": "hub.CH0.5V",
+     "peak_a": 0.15
+    },
+    {
+     "signal": "SDA",
+     "awg": "26",
+     "colour": "green",
+     "to": "hub.CH0.SDA"
+    },
+    {
+     "signal": "SCL",
+     "awg": "26",
+     "colour": "yellow",
+     "to": "hub.CH0.SCL"
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "to the carrier's VIN GND SDA SCL (its own 3.3 V regulator: Assumption, read yours). 5 V and GND of all four meet in two 5-way lever connectors beside the hub"
+  },
+  {
+   "tag": "FLR-FR",
+   "device": "front-right floor sensor (VL53L5CX), through the end wall, to the hub's channel 1",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "GND",
+     "awg": "26",
+     "colour": "black",
+     "to": "hub.CH1.GND",
+     "peak_a": 0.15
+    },
+    {
+     "signal": "5V",
+     "awg": "26",
+     "colour": "red",
+     "to": "hub.CH1.5V",
+     "peak_a": 0.15
+    },
+    {
+     "signal": "SDA",
+     "awg": "26",
+     "colour": "green",
+     "to": "hub.CH1.SDA"
+    },
+    {
+     "signal": "SCL",
+     "awg": "26",
+     "colour": "yellow",
+     "to": "hub.CH1.SCL"
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "to the carrier's VIN GND SDA SCL (its own 3.3 V regulator: Assumption, read yours). 5 V and GND of all four meet in two 5-way lever connectors beside the hub"
+  },
+  {
+   "tag": "FLR-RL",
+   "device": "rear-left floor sensor (VL53L5CX), through the end wall, to the hub's channel 2",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "GND",
+     "awg": "26",
+     "colour": "black",
+     "to": "hub.CH2.GND",
+     "peak_a": 0.15
+    },
+    {
+     "signal": "5V",
+     "awg": "26",
+     "colour": "red",
+     "to": "hub.CH2.5V",
+     "peak_a": 0.15
+    },
+    {
+     "signal": "SDA",
+     "awg": "26",
+     "colour": "green",
+     "to": "hub.CH2.SDA"
+    },
+    {
+     "signal": "SCL",
+     "awg": "26",
+     "colour": "yellow",
+     "to": "hub.CH2.SCL"
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "to the carrier's VIN GND SDA SCL (its own 3.3 V regulator: Assumption, read yours). 5 V and GND of all four meet in two 5-way lever connectors beside the hub"
+  },
+  {
+   "tag": "FLR-RR",
+   "device": "rear-right floor sensor (VL53L5CX), through the end wall, to the hub's channel 3",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "GND",
+     "awg": "26",
+     "colour": "black",
+     "to": "hub.CH3.GND",
+     "peak_a": 0.15
+    },
+    {
+     "signal": "5V",
+     "awg": "26",
+     "colour": "red",
+     "to": "hub.CH3.5V",
+     "peak_a": 0.15
+    },
+    {
+     "signal": "SDA",
+     "awg": "26",
+     "colour": "green",
+     "to": "hub.CH3.SDA"
+    },
+    {
+     "signal": "SCL",
+     "awg": "26",
+     "colour": "yellow",
+     "to": "hub.CH3.SCL"
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "to the carrier's VIN GND SDA SCL (its own 3.3 V regulator: Assumption, read yours). 5 V and GND of all four meet in two 5-way lever connectors beside the hub"
+  },
+  {
+   "tag": "FLR-BUS",
+   "device": "floor sensor hub (TCA9548A, address 0x71) to the brain board's J14",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "GND",
+     "awg": "26",
+     "colour": "black",
+     "to": "brain.J14.GND"
+    },
+    {
+     "signal": "3V3",
+     "awg": "26",
+     "colour": "red",
+     "to": "brain.J14.3V3",
+     "peak_a": 0.01
+    },
+    {
+     "signal": "SDA",
+     "awg": "26",
+     "colour": "green",
+     "to": "brain.J14.SDA"
+    },
+    {
+     "signal": "SCL",
+     "awg": "26",
+     "colour": "yellow",
+     "to": "brain.J14.SCL"
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "JST-XH 4P at J14; A0 bridged to 3V3 on the hub"
+  },
+  {
+   "tag": "FLR-5V",
+   "device": "5 V for the four floor sensors, from the brain board's J18 to the lever connectors",
+   "side": null,
+   "plug": null,
+   "cores": [
+    {
+     "signal": "5V",
+     "awg": "24",
+     "colour": "red",
+     "to": "brain.J18.5V",
+     "peak_a": 0.6
+    },
+    {
+     "signal": "GND",
+     "awg": "24",
+     "colour": "black",
+     "to": "brain.J18.GND",
+     "peak_a": 0.6
+    }
+   ],
+   "colour_source": "Design: this harness's own colours",
+   "note": "brain end: pin 5 (5 V), in one crimp with LINK's, and pin 4 (GND). Not from 3V3: four sensors take 0.6 A at most, too much for the ESP32 board's regulator. F4 on the brain board must be 1.85 A (E6_GRID_SENSOR.md)"
   }
  ],
  "plug_kinds": {

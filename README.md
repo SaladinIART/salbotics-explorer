@@ -2,7 +2,7 @@
 
 Two small field robots that share one brain (an ESP32-S3 carrier board, the same firmware library and a phone dashboard):
 
-- **Explorer 6**: a six-wheel rocker-bogie rover with knee joints that lift the belly, four steered corners and a hardware e-stop. Current CAD mass about 11.9 kg (Calculated).
+- **Explorer 6**: a six-wheel rocker-bogie rover with knee joints that lift the belly, four steered corners and a hardware e-stop. Current CAD mass about 12.0 kg (Calculated).
 - **Gecko**: a magnetic wall crawler, placed by hand on a tether.
 
 > Status: design, simulation and desk checks are done; nothing has been built or bench-tested yet. Every number in this repo carries an evidence label (Assumption / Calculated / Simulated / Bench-tested / Physically validated, see [docs/EVIDENCE.md](docs/EVIDENCE.md)).
@@ -46,6 +46,8 @@ Two small field robots that share one brain (an ESP32-S3 carrier board, the same
 | `product/rover/` | Plan, hardware and wiring lists, I/O list, safety, bench stages, build manuals for Explorer 6 and Gecko, PCB (KiCad) |
 | `base_station/tests/` | Python checks that tie CAD, sims, parts lists and manuals together |
 | `docs/` | Decision log, evidence rules, safety checklist, risks |
+
+For Explorer 6 as a whole (what it is, the problems met, the solutions, the next version): [product/rover/E6_TECHNICAL_REPORT.md](product/rover/E6_TECHNICAL_REPORT.md).
 
 Start with [product/rover/STAGE2_STATUS.md](product/rover/STAGE2_STATUS.md), then [product/rover/PLAN.md](product/rover/PLAN.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
 

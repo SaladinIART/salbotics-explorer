@@ -1,0 +1,1322 @@
+{
+ "note": "Simulated (CP-N3). Dark grey floor (17 %), guaranteed sensor ranges; 'dark' = a room, 'sun' = 5 klux of daylight. gap_mm: from the leading tyre when the answer first comes, 0 = never. The robot does not act on it yet.",
+ "scenes": {
+  "level forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    }
+   }
+  },
+  "level reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    }
+   }
+  },
+  "block 50 y 225 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 9.5,
+     "gap_mm": {
+      "worst": 81,
+      "typical": 163
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 17.6,
+     "gap_mm": {
+      "worst": 278,
+      "typical": 295
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "block 50 y 225 reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 9.1,
+     "gap_mm": {
+      "worst": 123,
+      "typical": 140
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 16.5,
+     "gap_mm": {
+      "worst": 239,
+      "typical": 263
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "block 50 y 50 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 10.1,
+     "gap_mm": {
+      "worst": 114,
+      "typical": 163
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 15.4,
+     "gap_mm": {
+      "worst": 229,
+      "typical": 245
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "block 50 y 50 reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 12.8,
+     "gap_mm": {
+      "worst": 140,
+      "typical": 206
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 17.1,
+     "gap_mm": {
+      "worst": 206,
+      "typical": 288
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "block 100 y 225 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 12.3,
+     "gap_mm": {
+      "worst": 229,
+      "typical": 229
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 24.9,
+     "gap_mm": {
+      "worst": 410,
+      "typical": 410
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "block 100 y 225 reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 12.2,
+     "gap_mm": {
+      "worst": 189,
+      "typical": 189
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 22.0,
+     "gap_mm": {
+      "worst": 354,
+      "typical": 354
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "block 100 y 50 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 14.0,
+     "gap_mm": {
+      "worst": 229,
+      "typical": 229
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 19.8,
+     "gap_mm": {
+      "worst": 278,
+      "typical": 328
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "block 100 y 50 reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 14.1,
+     "gap_mm": {
+      "worst": 222,
+      "typical": 222
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 18.9,
+     "gap_mm": {
+      "worst": 272,
+      "typical": 305
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "wall forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 16.2,
+     "gap_mm": {
+      "worst": 262,
+      "typical": 262
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 27.0,
+     "gap_mm": {
+      "worst": 443,
+      "typical": 443
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "wall reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 16.2,
+     "gap_mm": {
+      "worst": 255,
+      "typical": 255
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 26.0,
+     "gap_mm": {
+      "worst": 420,
+      "typical": 420
+     }
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    }
+   }
+  },
+  "edge 150 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 10.0,
+     "gap_mm": {
+      "worst": 130,
+      "typical": 179
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 60,
+     "frames_a_run": 7.0,
+     "gap_mm": {
+      "worst": 114,
+      "typical": 114
+     }
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 17.6,
+     "gap_mm": {
+      "worst": 245,
+      "typical": 295
+     }
+    }
+   }
+  },
+  "edge 150 reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 9.2,
+     "gap_mm": {
+      "worst": 156,
+      "typical": 156
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 60,
+     "frames_a_run": 5.0,
+     "gap_mm": {
+      "worst": 90,
+      "typical": 90
+     }
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 15.1,
+     "gap_mm": {
+      "worst": 255,
+      "typical": 255
+     }
+    }
+   }
+  },
+  "edge 1000 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 59,
+     "frames_a_run": 1.7,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 31
+     }
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 10.9,
+     "gap_mm": {
+      "worst": 146,
+      "typical": 179
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 60,
+     "frames_a_run": 6.0,
+     "gap_mm": {
+      "worst": 97,
+      "typical": 97
+     }
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 17.9,
+     "gap_mm": {
+      "worst": 278,
+      "typical": 295
+     }
+    }
+   }
+  },
+  "edge 1000 reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 60,
+     "frames_a_run": 2.0,
+     "gap_mm": {
+      "worst": 41,
+      "typical": 41
+     }
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 9.2,
+     "gap_mm": {
+      "worst": 156,
+      "typical": 156
+     }
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 60,
+     "frames_a_run": 4.6,
+     "gap_mm": {
+      "worst": 74,
+      "typical": 90
+     }
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0,
+     "gap_mm": {
+      "worst": 0,
+      "typical": 0
+     }
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 15.1,
+     "gap_mm": {
+      "worst": 255,
+      "typical": 255
+     }
+    }
+   }
+  },
+  "ramp 10 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 47.0
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 41.8
+    }
+   }
+  },
+  "ramp 10 reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 27.9
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 54.1
+    }
+   }
+  },
+  "ramp 15 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 59.9
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 73.5
+    }
+   }
+  },
+  "ramp 15 reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 47.9
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 66.6
+    }
+   }
+  },
+  "ramp 20 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 67.3
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 82.5
+    }
+   }
+  },
+  "ramp 20 reverse": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 56.5
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 75.2
+    }
+   }
+  },
+  "stones 30 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "unsure": {
+     "runs": 32,
+     "frames_a_run": 1.1
+    }
+   }
+  },
+  "kerb 150 forward": {
+   "seeds": 60,
+   "sun": {
+    "edge": {
+     "runs": 0,
+     "frames_a_run": 0.0
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 40.8
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 21.6
+    },
+    "edge_while_climbing": 0,
+    "far_edge_gap_mm": {
+     "worst": 0,
+     "typical": 0
+    }
+   },
+   "dark": {
+    "edge": {
+     "runs": 60,
+     "frames_a_run": 15.0
+    },
+    "thing": {
+     "runs": 60,
+     "frames_a_run": 83.2
+    },
+    "unsure": {
+     "runs": 60,
+     "frames_a_run": 50.6
+    },
+    "edge_while_climbing": 0,
+    "far_edge_gap_mm": {
+     "worst": 114,
+     "typical": 124
+    }
+   }
+  }
+ },
+ "level_draws": {
+  "minutes": 10,
+  "straight": 8,
+  "crooked": 2
+ },
+ "level": {
+  "0": {
+   "stance": [
+    7.93,
+    -31.8,
+    351.0,
+    293.7
+   ],
+   "bracket -2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket -2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   }
+  },
+  "250": {
+   "stance": [
+    4.08,
+    -16.2,
+    334.7,
+    299.8
+   ],
+   "bracket -2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket -2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   }
+  },
+  "500": {
+   "stance": [
+    0.16,
+    0.0,
+    315.9,
+    304.8
+   ],
+   "bracket -2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket -2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   }
+  },
+  "750": {
+   "stance": [
+    -3.39,
+    15.1,
+    296.7,
+    308.5
+   ],
+   "bracket -2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket -2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   }
+  },
+  "1000": {
+   "stance": [
+    -6.86,
+    29.9,
+    275.9,
+    311.1
+   ],
+   "bracket -2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket -2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +0.0 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 sun": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   },
+   "bracket +2.5 dark": {
+    "edge": 0,
+    "thing": 0,
+    "unsure": 0,
+    "stops_in_flat": 0
+   }
+  }
+ }
+}

@@ -5,28 +5,28 @@
   "body": {
    "parent": null,
    "joint": null,
-   "mass_g": 3561.02,
+   "mass_g": 3605.34,
    "com_mm": [
-    -6.44,
-    -2.47,
-    200.79
+    -6.21,
+    -2.49,
+    200.73
    ],
    "inertia_g_mm2": {
-    "ixx": 15425059.4,
-    "iyy": 34745375.5,
-    "izz": 44665030.7,
-    "ixy": -1164708.8,
-    "ixz": -935603.0,
-    "iyz": 37467.6
+    "ixx": 15454937.2,
+    "iyy": 35431749.3,
+    "izz": 45364982.4,
+    "ixy": -1156645.7,
+    "ixz": -970345.4,
+    "iyz": 32717.8
    },
    "bbox_mm": [
     [
-     -182.8,
+     -197.4,
      -144.5,
      162.8
     ],
     [
-     193.7,
+     207.0,
      144.5,
      278.5
     ]
@@ -347,6 +347,13 @@
     "fast_body_J29",
     "fast_dowel_J01_L",
     "fast_dowel_J01_Rt",
+    "grid_FL",
+    "grid_FR",
+    "grid_RL",
+    "grid_RR",
+    "grid_bracket_front",
+    "grid_bracket_rear",
+    "grid_hub",
     "hatch_posts",
     "imu",
     "inline_plugs_L",
@@ -376,6 +383,7 @@
     "spacer_shaft_Rt",
     "standoffs_brain",
     "standoffs_drive",
+    "standoffs_grid_hub",
     "standoffs_imu",
     "standoffs_mdd3a_1",
     "standoffs_mdd3a_2",
@@ -393,7 +401,7 @@
     "wall_doubler_Rt"
    ],
    "allowances_g": {
-    "wiring": 537.0,
+    "wiring": 560.0,
     "fasteners_not_drawn": 60.0
    }
   },
@@ -2459,17 +2467,17 @@
   "d_mm": 130,
   "w_mm": 50.0
  },
- "damper_nms_rad": 1.099,
+ "damper_nms_rad": 1.103,
  "totals": {
-  "links_g": 11933.3,
-  "drawn_g": 11336.3,
-  "cad_g": 11336.3,
-  "total_g": 11933.3,
+  "links_g": 11977.6,
+  "drawn_g": 11357.6,
+  "cad_g": 11357.6,
+  "total_g": 11977.6,
   "com_cad_mm": [
-   2.3,
+   2.4,
    -0.9,
-   155.5
+   155.6
   ],
-  "com_z_with_allowances_mm": 157.2
+  "com_z_with_allowances_mm": 157.4
  }
 }

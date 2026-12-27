@@ -2,6 +2,7 @@
 order, result reading), the hand-sum plate within 15 %, the mesh-convergence check, and a baseline result for every
 structural part under every CP-M1 case."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -88,3 +89,9 @@ def test_fe_mass_matches_the_cad():
         fe = R["parts"][name]["fe_mass_g"]
         cad = base[key]["mass_g"] / count
         assert abs(fe / cad - 1) < 0.03, (name, fe, cad)
+
+
+def test_knuckle_is_judged_at_its_cad_thickness():
+    # CP-N1 (D-048): the plate thickness sets how far from the loads stress is read; it stayed at 6 mm after D-043
+    kt = float(re.search(r"^KT = ([\d.]+)", (ROOT / "cad" / "rover" / "build_rover2.py").read_text(encoding="utf-8"), re.M)[1])
+    assert fea.PARTS["knuckle"]["t"] == kt == R["parts"]["knuckle"]["plate_t_mm"]

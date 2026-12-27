@@ -187,6 +187,16 @@ def build(E, floor_top, deck_under, wall_y, rear_wall_x, front_wall_x, wall_t):
     tp, win, scr = tof_bracket(E["tof"], front_wall_x, wall_t)
     p.update(tp)
     info["front_wall_windows"], info["front_wall_screws"] = win, scr
+    gp, gh = grid_brackets(E["grid"], front_wall_x + wall_t, rear_wall_x - wall_t)                # CP-N6 (D-048)
+    p.update(gp)
+    info["grid_wall_holes"] = gh
+    h = E["grid"]["hub"]                                                                          # its bus switch, on the floor
+    hh = [(h["x"] + sx * h["holes"][0] / 2, h["y"] + sy * h["holes"][1] / 2) for sx, sy in ((-1, -1), (1, 1))]
+    z = floor_top + h["standoff"]
+    p["grid_hub"] = Part.makeCompound([_cbox(h["x"], h["y"], z, *h["board"]).cut(
+        [_cyl((x, y, z - 1), (0, 0, 1), 1.3, 4.0) for x, y in hh]), _cbox(h["x"], h["y"], z + h["board"][2], 8.0, 5.0, 1.2)])
+    p["standoffs_grid_hub"] = Part.makeCompound([_cyl((x, y, floor_top), (0, 0, 1), 2.25, h["standoff"]) for x, y in hh])
+    info["floor_holes"] += hh
     return p, info
 
 
@@ -293,6 +303,72 @@ def tof_bracket(t, wall_x, wall_t):
         m = t["window_margin"]
         windows.append((n, b.YMin - m, b.YMax + m, b.ZMin - m, b.ZMax + m))
     return parts, windows, list(t["screws"])
+
+
+def grid_frames(g):
+    """CP-N6 (D-048): each floor sensor's lens and placement: x along its view, turned outwards, then tilted down."""
+    out = {}
+    for end, turn in (("front", 0.0), ("rear", 180.0)):
+        e = g[end]
+        for name, s in (("FL", 1), ("FR", -1)) if end == "front" else (("RL", 1), ("RR", -1)):   # as the robot sees them
+            yaw = turn + (s if end == "front" else -s) * e["yaw_out"]
+            out[name] = App.Placement(V(e["x"], s * e["y"], e["z"]), App.Rotation(yaw, e["tilt"], 0.0))
+    return out
+
+
+def grid_view(g, pl, length, a=None):
+    """The 45 x 45 deg view as a pyramid from the lens, `length` ahead; or only its part a = (y0, y1, z0, z1) in degrees."""
+    h = g["fov"] / 2
+    y0, y1, z0, z1 = (math.tan(math.radians(v)) * length for v in (a or (-h, h, -h, h)))
+    pts = [V(length, y, z) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
+    tip = V(0, 0, 0)
+    faces = [Part.Face(Part.makePolygon([tip, pts[i], pts[(i + 1) % 4], tip])) for i in range(4)]
+    faces.append(Part.Face(Part.makePolygon(pts + [pts[0]])))
+    return _local(Part.makeSolid(Part.makeShell(faces)), pl)
+
+
+def grid_used_view(g, name, pl, length):
+    """What the firmware looks at near the robot (rover_floor.h): not what is more than own_y beside it, where its own steered
+    corners are (kOwnPartsMm); at the rear not the 6 zones in the top outer corner either, where the arm passes (kRearMask)."""
+    s = grid_view(g, pl, length).common(_box(-600.0, -g["own_y"], -300.0, 1200.0, 2 * g["own_y"], 900.0))
+    if name[0] == "R":
+        out, h, w = (-1.0 if name == "RL" else 1.0), g["fov"] / 2, g["fov"] / 8
+        for r in range(3):                                         # row r from the top: its 3 - r outer zones
+            y = sorted((out * h * 1.02, out * (h - (3 - r) * w)))
+            s = s.cut(grid_view(g, pl, length * 1.05, (*y, h - (r + 1) * w, h * 1.02 if r == 0 else h - r * w)))
+    return s
+
+
+def grid_brackets(g, front_out, rear_out):
+    """CP-N6: a printed bracket outside each end wall, both sensors of that end on its two seats, 2 M3 screws into the wall
+    and a hole in the wall for each cable. Returns (parts, {end: [(y, z, d)]} holes in the walls)."""
+    fr, parts, holes = grid_frames(g), {}, {}
+    bw, bh, bt = g["board"]
+    for end, face, names in (("front", front_out, ("FL", "FR")), ("rear", rear_out, ("RL", "RR"))):
+        e, out = g[end], 1.0 if end == "front" else -1.0
+        def slab(y0, y1, z0, z1, d):
+            return _box(face if out > 0 else face - d, y0, z0, d, y1 - y0, z1 - z0)
+        z0, z1 = e["plate_z"]
+        solid = [slab(-e["plate_hy"], e["plate_hy"], z0, z1, g["plate_t"])]
+        cuts = []
+        for n in names:
+            pl = fr[n]
+            y = pl.Base.y
+            solid.append(slab(y - bw / 2, y + bw / 2, z0, e["z"] + 2.0, g["web_d"]))             # the seat's post
+            solid.append(_local(_box(-bt - g["seat_t"], -bw / 2, -bh / 2, g["seat_t"], bw, bh), pl).common(
+                slab(-90.0, 90.0, z0, e["z"] + 25.0, 60.0)))                                       # the seat behind the board
+            cuts.append(_local(_box(-bt, -bw, -bh, 60.0, 2 * bw, 2 * bh), pl))                    # nothing in front of the board's back
+            cuts.append(_local(_box(-bt - g["pocket_d"], -bw / 2 + 1.5, -bh / 2 + 4.0, g["pocket_d"] + 0.1, bw - 3.0, bh - 5.5), pl))
+            board = _box(-bt, -bw / 2, -bh / 2, bt, bw, bh)
+            chip = _box(0.0, -3.2, -1.5, 1.6, 6.4, 3.0)
+            parts[f"grid_{n}"] = _local(Part.makeCompound([board, chip]), pl)
+        sc = [(sy * e["screw_y"], e["hole_z"], g["screw_d"]) for sy in (-1, 1)]
+        ca = [(sy * e["cable_y"], e["hole_z"], g["cable_d"]) for sy in (-1, 1)]
+        holes[end] = sc + ca
+        br = solid[0].fuse(solid[1:]).removeSplitter()
+        ax = (out, 0, 0)
+        parts[f"grid_bracket_{end}"] = br.cut(cuts + [_cyl((face - out, yy, zz), ax, d / 2, 40.0) for yy, zz, d in sc + ca]).removeSplitter()
+    return parts, holes
 
 
 def lift_path(parts, z_top):

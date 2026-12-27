@@ -125,7 +125,8 @@ constexpr float kGyroWeight = 0.98f;           // heading: 98 % gyro, 2 % encode
 
 // --- Laser distance sensors (FYP Pro, CP-P6) ---
 // Order: front-left (J15, XSHUT GPIO 0), front-right (J16, XSHUT GPIO 3), front (J17, always on).
-constexpr uint8_t kTofAddr[3] = {0x2B, 0x29, 0x2A};   // after the start-up sequence (pcb/CARRIER.md)
+constexpr uint8_t kTofAddr[3] = {0x2B, 0x2C, 0x2A};   // after the start-up sequence (pcb/CARRIER.md); 0x29 stays free for the floor
+                                                      // sensors behind their hub (CP-N6, D-048)
 constexpr uint16_t kTofFarMm = 1200;           // readings above this (or errors) count as "nothing there"
 constexpr uint16_t kStopBaseMm = 120;          // obstacle stop: always keep at least this gap...
 constexpr float kStopTimeS = 0.4f;             // ...plus the distance covered in this time at the current speed

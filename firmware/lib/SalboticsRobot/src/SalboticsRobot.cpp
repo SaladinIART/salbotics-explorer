@@ -22,6 +22,8 @@
 #include <Arduino.h>
 
 #include "SalboticsRobot.h"
+#include "grid_sensors.h"
+#include "rover_lookout.h"
 #include <Preferences.h>
 #include <Wire.h>
 
@@ -56,6 +58,7 @@ namespace {
 using namespace rover;
 
 constexpr uint32_t kWatchMs = 200;
+constexpr uint32_t kLookSayMs = 2000;    // Design (CP-N4): a stop by the floor sensors is told again after this long
 constexpr uint32_t kTestDelayMs = 3000;
 constexpr uint32_t kLowBeepEveryMs = 5000;
 constexpr int kPcntLimit = 30000;  // hardware counter wraps here; the driver adds it to a 32-bit total
@@ -192,6 +195,10 @@ VL53L0X g_tof[kTofSensors];
 bool g_tof_ok[kTofSensors] = {};
 TofFilter g_tof_f[kTofSensors];
 uint16_t g_tof_mm[kTofSensors] = {kTofFarMm, kTofFarMm, kTofFarMm};
+lookout::Lookout g_look;               // CP-N4 (D-048): the four floor sensors of v1.1
+lookout::Say g_look_slow, g_look_warn;
+uint32_t g_look_said = 0;
+lookout::Why g_look_why = lookout::Why::kNone;
 bool g_laser_show = false, g_obstacle_on = true;
 uint16_t g_obst_mm[kTofSensors] = {kTofFarMm, kTofFarMm, kTofFarMm};   // CP-V8b: the floor rule applied (six-wheel)
 uint32_t g_last_laser_show = 0;
@@ -877,6 +884,69 @@ void tof_watch(float dt_s) {
     g_tof_fresh[k] = false;
   }
 }
+// CP-N4 (D-048): the floor sensors. A frame is read when there is one; a sensor that goes silent, is covered or freezes stops
+// the robot like a laser does, and after `reset` the robot may only crawl that way.
+void grid_setup() {
+  bool found[lookout::kEyes] = {};
+  const bool fitted = is_rover2() && g_prefs.getBool("grid", false);
+  if (fitted) gridhw::begin(found);
+  g_look.begin(fitted, found);
+  if (!fitted) return;
+  for (int k = 0; k < lookout::kEyes; ++k)
+    if (!found[k])
+      Serial.printf("No %s floor sensor: %.2f m/s at most that way.\n", lookout::eye_name(k), lookout::kBlindMps);
+}
+uint32_t g_grid_frames[lookout::kEyes] = {}, g_grid_since = 0;   // for `grid`: pictures a second since it was last typed
+void grid_poll() {
+  if (!g_look.on()) return;
+  static uint16_t mm[floorlogic::kZones];
+  static bool ok[floorlogic::kZones];
+  bool sun = false;
+  const link::Status& s = g_r2.last();
+  const float knee = g_r2.seen() ? 0.5f * (s.knee_pm[0] + s.knee_pm[1]) : (float)link::kKneeDrive;
+  for (int k = 0; k < lookout::kEyes; ++k)
+    if (gridhw::frame(k, mm, ok, &sun)) {
+      ++g_grid_frames[k];
+      g_look.frame(k, mm, ok, sun, knee, g_setup.active());
+    }
+}
+void grid_state() {
+  const float s = fmaxf(0.001f, (millis() - g_grid_since) / 1000.0f);
+  for (int k = 0; k < lookout::kEyes; ++k) {
+    Serial.printf("  %-11s %-6s %4.1f pictures/s\n", lookout::eye_name(k),
+                  g_look.lost(k) ? "LOST" : floorlogic::kind_name(g_look.last(k).kind), g_grid_frames[k] / s);
+    g_grid_frames[k] = 0;
+  }
+  g_grid_since = millis();
+}
+// `grid show fl`: the picture of one sensor, for the bench (S5.11, S5.12). One at a time: 0.03 s of text.
+void grid_show(int k) {
+  if (!g_look.on() || g_look.lost(k)) {
+    Serial.printf("No %s floor sensor.\n", lookout::eye_name(k));
+    return;
+  }
+  uint16_t mm[floorlogic::kZones];
+  bool ok[floorlogic::kZones];
+  const uint32_t light = gridhw::last(k, mm, ok);
+  Serial.printf("%s, mm, light %u:\n", lookout::eye_name(k), (unsigned)light);
+  for (int r = 0; r < floorlogic::kN; ++r) {
+    for (int c = 0; c < floorlogic::kN; ++c) {
+      const int i = r * floorlogic::kN + c;
+      if (ok[i]) Serial.printf("%5u", (unsigned)mm[i]);
+      else Serial.print("    -");
+    }
+    Serial.println();
+  }
+}
+void grid_watch(float dt_s) {
+  const float up = fmaxf(-1.0f, fminf(1.0f, g_tilt.level_known() ? g_tilt.nose_up() : 0.0f));
+  g_look.moved(g_odo.speed_mps(), deg(g_gyro), deg(asinf(up)), dt_s);
+  const int k = g_look.watch(dt_s);
+  if (k < 0) return;
+  g_reset.trip(lookout::lost_why(k));
+  all_stop(lookout::lost_why(k));
+  beep(3, 150);
+}
 bool obst_on();                         // CP-V8b: the obstacle stop is on (off in the Kerb setup)
 
 // --- Line pack I/O ---
@@ -1203,7 +1273,8 @@ float r2_setup_factor(float v, float w) {
   const uint16_t kpm = g_r2.seen() ? (uint16_t)((st.knee_pm[0] + st.knee_pm[1]) / 2) : link::kKneeDrive;
   float l, r;
   twist_to_wheels(v, w, &l, &r);
-  return setups::speed_cap_factor(l, r, setups::speed_limit(g_setup.active(), g_tilt.level_known(), g_tilt.angle_deg(), kpm));
+  const float lim = setups::speed_limit(g_setup.active(), g_tilt.level_known(), g_tilt.angle_deg(), kpm);
+  return setups::speed_cap_factor(l, r, fminf(lim, g_look.judge(g_setup.active(), v, w, g_odo.speed_mps()).limit_mps));
 }
 
 // Closed-loop move: planner -> wheel speeds -> speed PID per wheel -> volts. Runs inside the scan.
@@ -1726,6 +1797,7 @@ void telemetry(uint32_t now) {
     else if (g_tilt_hold.held()) t.r2_gate = "tilt over 30 deg: 20 % by hand";
     else if (g_test_failed) t.r2_gate = "self-test failed";
     else if (!any_tof()) t.r2_gate = "no lasers: obstacle stop off";
+    else if (g_look.lost(0) || g_look.lost(1) || g_look.lost(2) || g_look.lost(3)) t.r2_gate = "a floor sensor is lost: 0.15 m/s that way";
     else if (g_tof_watch[0].lost() || g_tof_watch[1].lost() || g_tof_watch[2].lost()) t.r2_gate = "a laser is lost";
   }
   t.wall = is_crawler();
@@ -2016,6 +2088,10 @@ void handle_line(const char* line) {
             note("No %s laser: drive with care", tof_name(k));
           }
         if (!any_tof()) Serial.println("No lasers left: the obstacle stop is OFF. Drive with care.");
+        for (int k = 0; k < lookout::kEyes; ++k)
+          if (g_look.lost(k))
+            Serial.printf("Driving without the %s floor sensor: %.2f m/s at most that way.\n", lookout::eye_name(k),
+                          lookout::kBlindMps);
       } else {
         Serial.printf("Reset refused: %s.\n", why);
         note("Reset refused: %s.", why);
@@ -2183,6 +2259,23 @@ void handle_line(const char* line) {
       }
       Serial.printf("Steering servo: centre %.0f us, direction %+.0f%s\n", g_servo_centre, g_servo_sign,
                     c.a > 0.0f ? " (saved)" : "");
+      break;
+    case Cmd::kGrid:                     // CP-N4: saved, so a robot with the sensors never forgets that it has them
+      if (!is_rover2()) {
+        Serial.println("grid: six-wheel chassis only (chassis sixwheel).");
+        break;
+      }
+      if (c.a > 2.5f) {
+        grid_show((int)c.a - 3);
+        break;
+      }
+      if (c.a > 0.0f) {
+        g_prefs.putBool("grid", c.a < 1.5f);
+        Serial.printf("Floor sensors: %s, saved. Restart the robot.\n", c.a < 1.5f ? "fitted" : "not fitted");
+        break;
+      }
+      if (!g_look.on()) Serial.println("Floor sensors: not fitted (`grid on` once they are).");
+      else grid_state();
       break;
     case Cmd::kObstacle:
       g_obstacle_on = c.a > 0.5f;
@@ -2356,6 +2449,7 @@ void scan(uint32_t now, float dt_s) {
     }
   }
   if (is_rover2()) tof_watch(dt_s);
+  if (is_rover2()) grid_watch(dt_s);
   if (is_rover2()) {                   // CP-V8b (D-046): the floor at the knees' present height is not an obstacle
     const link::Status& ks = g_r2.last();
     setups::floor_mask(g_tof_mm, g_obst_mm, kTofSensors, (uint16_t)((ks.knee_pm[0] + ks.knee_pm[1]) / 2), kTofFarMm);
@@ -2604,7 +2698,28 @@ void scan(uint32_t now, float dt_s) {
     const float k = max_wheel_mps() / kMotorMaxVolts;
     const link::Status& kst = g_r2.last();                 // CP-V14 F5: the measured knees (as the floor rule)
     const uint16_t kpm = g_r2.seen() ? (uint16_t)((kst.knee_pm[0] + kst.knee_pm[1]) / 2) : link::kKneeDrive;
-    const float lim = setups::speed_limit(su, tk, td, kpm);
+    // CP-N4 (D-048): every way of driving ends here, so this is the one place the floor sensors stop or slow it. The
+    // self-test and the bench step turn wheels on the stand, where there is no floor to see.
+    const float left = 0.5f * (volts[kFL] + volts[kRL]) * k, right = 0.5f * (volts[kFR] + volts[kRR]) * k;
+    lookout::Verdict look;
+    if (!g_r2test.running() && !g_bstep.active()) look = g_look.judge(su, 0.5f * (left + right), right - left, g_odo.speed_mps());
+    if (look.stop != lookout::Why::kNone) {
+      const bool said = look.stop == g_look_why && now - g_look_said < kLookSayMs;   // a held stick would repeat it 10 times a second
+      all_stop(said ? nullptr : lookout::why_text(look.stop, look.rear));
+      if (!said) beep(2, 100);
+      g_look_why = look.stop;
+      g_look_said = now;
+      for (int w = 0; w < kWheels; ++w) volts[w] = 0.0f;
+    }
+    if (g_look_slow.now(look.slow_unsure, dt_s)) {
+      Serial.printf("Drop or ramp top %s? Slowed to %.2f m/s until it is sure.\n", look.rear ? "behind" : "ahead", lookout::kUnsureMps);
+      note("Drop or ramp top? Slowed until it is sure");
+    }
+    if (g_look_warn.now(look.warn_thing, dt_s)) {
+      Serial.printf("Low thing or step %s: it does not stop for it in this setup.\n", look.rear ? "behind" : "ahead");
+      note("Low thing or step: no stop for it in this setup");
+    }
+    const float lim = fminf(setups::speed_limit(su, tk, td, kpm), look.limit_mps);
     const float f = setups::speed_cap_factor(0.5f * (volts[kFL] + volts[kRL]) * k,
                                              0.5f * (volts[kFR] + volts[kRR]) * k, lim);
     for (int w = 0; w < kWheels; ++w) volts[w] *= f;   // the ramp brings the speed down at the soft-start rate
@@ -2719,9 +2834,11 @@ void core_setup() {
   ina_setup();
   line_setup();
   imu_setup();
+  if (is_rover2()) gridhw::close_hub();   // CP-N7: no floor sensor at 0x29 while the lasers get their addresses
   tof_setup();
   steer_setup();
   g_recover.set_knees(is_rover2());    // CP-R10: lift and inchworm in the stuck recovery
+  grid_setup();
   if (is_rover2()) r2_setup();         // CP-R9: GPIO 41 / 42 carry the link, so no forklift lift
   else if (is_crawler()) pinMode(wall::kModulePin, INPUT_PULLUP);   // CP-B3: GPIO 47 = the module's present wire
   else lift_setup();
@@ -2762,6 +2879,7 @@ void core_loop() {
     if (g_reader.feed((char)Serial.read())) handle_line(g_reader.line());
   line_poll();
   tof_poll();
+  grid_poll();
   web::Incoming m;
   while (web::pop(&m)) handle_phone(m);
 

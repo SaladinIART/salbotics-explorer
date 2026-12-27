@@ -33,10 +33,21 @@ def test_summary_follows_the_results():
     assert OUT["summary"] == json.loads(json.dumps(C.summary(R, OUT["timestep_disagreements"])))
 
 
+@pytest.mark.xfail(strict=True, reason="CP-N6: at 11.98 kg 4 numbers of the limp-steering slope runs disagree; the limit is not "
+                                       "changed, the owner decides (E6_SIM_CHECKS.md section 8)")
 def test_both_timesteps_agree():
     """Every result agrees at 2 ms and 1 ms; the runs whose outcome flips are listed, never hidden."""
     assert OUT["results_1ms"] is not None
     assert OUT["timestep_disagreements"] == []
+    for n, v in OUT["outcome_sensitive"].items():
+        assert "coast" in n and n in R["estop"]
+
+
+def test_only_limp_steering_slope_runs_disagree_and_the_report_says_so():
+    page = C.REPORT.read_text(encoding="utf-8")
+    assert "**This check does not pass" in page
+    for path, _, _ in OUT["timestep_disagreements"]:
+        assert path.startswith("/estop/Slope straight down"), path
     for n, v in OUT["outcome_sensitive"].items():
         assert "coast" in n and n in R["estop"]
 

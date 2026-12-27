@@ -4,7 +4,7 @@ Internal page. Written before any logic changes (D-040): the operation and motio
 firmware (CP-V8) follow it. Every number is labelled; the e-stop's ratings are checked by `e6_estop.py`
 (`e6_estop.json`), the timings against the firmware by `base_station/tests/test_e6_safety.py`.
 
-The robot: 11.93 kg (Calculated, CAD), six wheels at up to 0.50 m/s (Calculated: 73.5 rpm on 130 mm wheels,
+The robot: 11.98 kg (Calculated, CAD), six wheels at up to 0.50 m/s (Calculated: 73.5 rpm on 130 mm wheels,
 `sim/out/rover2_check.json`), two knee actuators rated 200 N (Supplier-published, Actuonix L16), four steering servos,
 a 3S2P Li-ion motor pack (9.0-12.6 V, 20 A fuse) and a 2S control pack for the brain. It is a teaching and research
 robot, not a certified machine: this page uses the ideas of machine safety (hazard list, stop categories, restart
@@ -27,7 +27,7 @@ Severity (S): 1 minor (bruise, light pinch), 2 moderate (cut, burn or pinch need
 | H6 | Runaway: the brain hangs or its link to the drive board breaks | firmware fault, J18 cable | 2 | 2 | 4 | drive board watchdog: no Drive frame for 100 ms, wheels braked, knees off | 2 | 1 | 2 | host test (CP-R8), S7.6 |
 | H7 | Runaway: the phone, a program or ROS 2 stops sending | Wi-Fi drop, app closed, node died | 2 | 2 | 4 | drive commands (`rc`, `vel`) must repeat within 300 ms or the robot stops | 2 | 1 | 2 | host tests (CP-P9) |
 | H8 | Runaway: a wheel's encoder reads backwards or not at all | swapped encoder wires, a broken encoder | 2 | 2 | 4 | 3 A current clamp; wheel stall stop (no counts, 0.5 s, CP-V2c); **new for CP-V8:** measured speed opposite to the command for 0.5 s stops that wheel; bench S2.2 checks every direction | 2 | 1 | 2 | S2.2, CP-V8 |
-| H9 | The robot tips or rolls over | too steep a slope or kerb, sideways on a slope | 2 | 2 | 4 | tipping needs 56.8 deg (Calculated); tilt guard stops at 30 deg (IMU); kerb refused when already tilted over 13.7 deg; surface setups (CP-V7) | 2 | 1 | 2 | CP-V7, CP-V10 |
+| H9 | The robot tips or rolls over | too steep a slope or kerb, sideways on a slope | 2 | 2 | 4 | tipping needs 56.7 deg (Calculated); tilt guard stops at 30 deg (IMU); kerb refused when already tilted over 13.7 deg; surface setups (CP-V7) | 2 | 1 | 2 | CP-V7, CP-V10 |
 | H10 | The robot rolls away after the e-stop on a slope | the e-stop cuts the drivers, so the wheels coast (D-042) | 2 | 2 | 4 | on a slope use STOP first (it brakes); the e-stop is for emergencies; coast distance and roll-from-rest measured (CP-V10, S8.12) | 2 | 1 | 2 | CP-V10, S8.12 |
 | H11 | Battery fire | a damaged, over-charged or over-discharged Li-ion cell | 3 | 1 | 3 | a protection board (BMS) on each pack; firmware pack-low stop at 9.6 V; the battery rules in section 5 | 3 | 1 | 3 | section 5 |
 | H12 | Short circuit, wires overheat | a chafed cable, a tool across terminals | 3 | 2 | 6 | 20 A fuse on the drive board; 3 A PTC on the servo supply; 1 A fuse on the e-stop coils; the pack's BMS for the lead before the fuse; sleeved cables, 3 mm clearance to moving parts (CP-H3) | 3 | 1 | 3 | S1.4, S8.5 |
@@ -35,7 +35,12 @@ Severity (S): 1 minor (bruise, light pinch), 2 moderate (cut, burn or pinch need
 | H14 | Burns from a hot motor, driver or actuator | a stall held for a long time | 1 | 2 | 2 | 3 A clamp; wheel stall stop 0.5 s; knee progress stop 1 s; IR thermometer checks on the bench | 1 | 1 | 1 | BENCH_2A.md |
 | H15 | A knee keeps running when the I2C bus to the servo board fails | the PCA9685 keeps its last output | 2 | 1 | 2 | the knee stops at its own mechanical end (inside its range); **new for CP-V8:** a failed PCA9685 write is a fault and the brain stops; e-stop | 2 | 1 | 2 | CP-V8 |
 | H16 | Unexpected restart after a stop or when power returns | a phone still holding "forward", a script still running | 2 | 2 | 4 | hardware: e-stop latches, power needs RESET (K2 hold-in); software: reset needed at power-up and whenever motor power returns (D-042, CP-V8) | 2 | 1 | 2 | S8.9, S8.10 |
-| H17 | Lifting strain, dropped robot | 11.7 kg carried by one hand | 2 | 2 | 4 | both hands under the body, switch off first; never lift by an arm or a wheel | 2 | 1 | 2 | manual |
+| H17 | Lifting strain, dropped robot | 11.98 kg carried by one hand | 2 | 2 | 4 | both hands under the body, switch off first; never lift by an arm or a wheel | 2 | 1 | 2 | manual |
+| H18 | It drives into a foot, a pet or a person behind it | the lasers look ahead, level: low things and everything behind were not seen (gaps B1, B3) | 2 | 3 | 6 | **v1.1 (CP-N4):** in Flat the floor sensors stop it for things of 50 mm and up; reverse is watched and held to 0.25 m/s; teaching rules (1 m away, look behind). In Slope, Rough and Kerb a low thing gives only a message | 2 | 2 | 4 | Simulated (CP-N5); **the real sensors are not tried** |
+| H19 | It drives off a stair or a table | nothing looked for a floor edge (gap B2) | 3 | 2 | 6 | **v1.1 (CP-N4):** stops before a floor edge in every setup; teaching rules (2 m from stairs, never on a table) stay | 3 | 1 | 3 | Simulated (CP-N5); **the real sensors are not tried** |
+
+**H18 is open:** it stays at 4, over this page's limit of 3, because outside Flat a foot gets only a message. The owner decides: accept it for
+supervised lessons, keep learners in Flat, or stop for low things in more setups.
 
 Not a hazard here: the VL53L0X lasers are Class 1 (Supplier-published, ST).
 
@@ -48,13 +53,13 @@ on (control pack, D-025).
 |---|---|---|---|
 | Wheels | coast; only gearbox drag | the MDD3A drivers need the motor supply to brake | stopping distance from 0.50 m/s on flat ground; whether the robot rolls from rest on the Slope setup's steepest slope, and how far it rolls from 0.50 m/s there |
 | Steering | limp | the 6 V servo supply is fed from the motor pack | the heading change while the robot coasts with limp corners |
-| Knees | hold where they are | L16 lead screw (Assumption) | the knee force with the body at rest on raised knees (106.4 N worst, Calculated) against the L16's holding force (bench S8.11) |
+| Knees | hold where they are | L16 lead screw (Assumption) | the knee force with the body at rest on raised knees (106.8 N worst, Calculated) against the L16's holding force (bench S8.11) |
 | Drive board | stays on; reports the pack under 5 V | powered from the brain over the link (D-025) | - |
 | Brain | stays on; "motor power off", reset needed | control pack (D-025) | - |
 
 CP-V10 results (Simulated, `E6_SIM_CHECKS.md` section 5): wheels: 236 mm from 0.50 m/s on the flat; on the 20 deg
-slope they do **not** stop: from rest 411 mm in 1 s, from 0.25 m/s 648 mm in 1 s (H10 open). Steering: the heading
-turns 18-52 deg while coasting in the tightest arc. Knees: up to 133 N on the L16 (rolling back off the kerb).
+slope they do **not** stop: from rest 413 mm in 1 s, from 0.25 m/s 650 mm in 1 s (H10 open). Steering: the heading
+turns 18-52 deg while coasting in the tightest arc. Knees: up to 134 N on the L16 (rolling back off the kerb).
 
 When the **control pack** is cut (brain off): the drive board loses its 5 V; the RP2040 stops, the 10 k pull-downs hold
 every driver input low (braked while the motor pack is on), and the PCA9685 loses power (knees stop, servos limp).
@@ -70,6 +75,7 @@ Stop categories as IEC 60204-1 names them: **0** power removed at once; **1** co
 | Software STOP | Enter on the console, STOP on the phone, `stop`, a program's stop | wheel targets 0 (slowed under the 3 A clamp, then braked), steering holds, knees hold | 2 | next Drive frame (10 ms) plus the drive board's scan (10 ms), then the deceleration |
 | Guards | obstacle (lasers), tilt 30 deg, tipped 60 deg, pack low, stuck | as software STOP | 2 | as software STOP |
 | Lost sensor (E6_GAPS A4, A5, 2026-12-25) | a laser found at start-up, or the tilt sensor (IMU), gives no believable reading for 0.25 s (Design) | as software STOP, then no motion before `reset`. After a lost laser, `reset` lets a person drive on without it; after a lost IMU, `reset` is refused until it answers | 2 | 0.25 s, then as software STOP. Rules confirmed by the owner, 2026-12-25 |
+| Floor sensors (v1.1, `grid on`; CP-N4, D-048) | floor edge, low thing in Flat, wall behind, or a floor sensor lost, covered or missing | as software STOP. At an edge only straight back is allowed; after a lost sensor `reset` allows 0.15 m/s that way; reverse 0.25 m/s at most, forwards 0.10 m/s in strong daylight | 2 | about 0.2 s (Simulated). Not in v1.0; the owner kept the "unsure" and daylight rules on 2026-12-28 (D-048) |
 | Drive board faults | kWheelStall, kKneeFault | the stalled wheel / both knees, at once on the drive board; **new for CP-V8:** the brain then stops everything (software STOP) and shows why | 2 | wheel stall 0.5 s (Owner, D-041); knee stops 30 ms to 1 s |
 | Link: brain to drive board | no Drive frame | wheels braked, knees off, servos hold | 2 | 100 ms (kTimeoutMs) |
 | Link: drive board to brain | no Status frame | brain software STOP, "drive board not answering" | 2 | 200 ms (kLinkLostMs) |
@@ -149,14 +155,14 @@ hand on the switch); the first time on the pack is stage 8 with the e-stop in re
   (H5); speed opposite to the command stops a wheel (H8); a failed PCA9685 write is a fault (H15); the brain stops
   everything on kWheelStall or kKneeFault (section 3).
 - **CP-V10 (simulation):** done 2026-12-06 (`E6_SIM_CHECKS.md`, Simulated). H10 is **open**: on the 20 deg slope the
-  coasting robot rolls from rest (411 mm in the first second, over 2 m/s after 3 m); a dynamic brake (motors
-  shorted when K1 drops) only slows it to about 0.1 m/s; the owner's preferred direction is below. H13: the knees see up to 133 N
-  rolling back off the kerb after an e-stop (more than the 106.4 N at rest); S8.11 checks the L16 against it.
+  coasting robot rolls from rest (413 mm in the first second, over 2 m/s after 3 m); a dynamic brake (motors
+  shorted when K1 drops) only slows it to about 0.1 m/s; the owner's preferred direction is below. H13: the knees see up to 134 N
+  rolling back off the kerb after an e-stop (more than the 106.8 N at rest); S8.11 checks the L16 against it.
   Flat coast from 0.50 m/s: 236 mm (120-469 mm with the gearbox drag x2 to x0.5).
 - **H10, preferred direction (Owner, 2026-12-25; not a design decision yet, no D-number):** a mechanical holding brake
   that a **spring applies and power releases**, so losing the motor power for any reason makes it grip. **H10 stays
   open** until a brake is chosen, built and tested; nothing is bought while the hardware is on hold.
-  - Holding torque on 20 deg at 11.93 kg, shared by six wheels: 0.43 N.m a wheel, about 6.2 mN.m at each motor shaft
+  - Holding torque on 20 deg at 11.98 kg, shared by six wheels: 0.43 N.m a wheel, about 6.2 mN.m at each motor shaft
     before the 70:1 gearbox (Calculated; gearbox losses ignored, no safety margin). Fewer brakes must each hold more.
   - To check first: room on the motor (the encoder may be using the rear shaft), mass, release current, and what
     releases it with K1.

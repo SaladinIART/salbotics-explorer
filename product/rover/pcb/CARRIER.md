@@ -31,7 +31,7 @@ checked against the real parts.
 | J14 | JST-XH 4P | GND, 3V3, SDA, SCL | I2C port 2: spare; with the forklift pack, the PCA9685 steering servo board (0x40, D-024) |
 | J15 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | Laser sensor 1 (front-left), switched by GPIO 0 |
 | J16 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | Laser sensor 2 (front-right), switched by GPIO 3 |
-| J17 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | Laser sensor 3 (front), always on, keeps address 0x29 |
+| J17 | JST-XH 5P | GND, 3V3, SDA, SCL, XSHUT | Laser sensor 3 (front), always on |
 | R3 | 10k | 1, 2 | SDA pull-up |
 | R4 | 10k | 1, 2 | SCL pull-up |
 | R5 | 10k | 1, 2 | XSHUT 1 pull-up (also holds GPIO 0 high for a normal boot) |
@@ -100,7 +100,7 @@ Two identical packs (2 x 18650 each, own protection board, own switch; D-025):
 1. Firmware holds GPIO 0 and GPIO 3 low (sensors 1 and 2 off). Sensor 3 is always on.
 2. Sensor 3 alone answers at 0x29: change it to 0x2A.
 3. Release GPIO 0 (set it as an input; R5 pulls XSHUT high): sensor 1 at 0x29, change it to 0x2B.
-4. Release GPIO 3: sensor 2 stays at 0x29.
+4. Release GPIO 3: sensor 2 at 0x29, change it to 0x2C. Nothing on this bus stays at 0x29: Explorer 6's four floor sensors (VL53L5CX) use it behind their hub (0x71), whose channels stay closed until this is done.
 
 GPIO 0 and 3 are boot pins. They are safe here because R5 / R6 hold them high at power-up (normal boot), and the firmware only pulls them low or lets them float, never drives them high. R8 / R9 limit the current to 10 mA if a bug drives GPIO 0 high while the BOOT button is pressed.
 

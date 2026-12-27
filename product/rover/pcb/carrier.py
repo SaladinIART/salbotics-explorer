@@ -78,7 +78,7 @@ PARTS = {
     "J16": ("JST-XH 5P", "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
             ["GND", "3V3", "SDA", "SCL", "XSHUT"], "Laser sensor 2 (front-right), switched by GPIO 3"),
     "J17": ("JST-XH 5P", "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
-            ["GND", "3V3", "SDA", "SCL", "XSHUT"], "Laser sensor 3 (front), always on, keeps address 0x29"),
+            ["GND", "3V3", "SDA", "SCL", "XSHUT"], "Laser sensor 3 (front), always on"),
     "R3": ("10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"], "SDA pull-up"),
     "R4": ("10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"], "SCL pull-up"),
     "R5": ("10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", ["1", "2"],
@@ -244,7 +244,9 @@ def check(n: dict, cfg: dict | None = None) -> list[str]:
 
 # Every device on the one I2C bus and the addresses it answers (D-025 adds the INA219; it must not clash)
 I2C_ADDRS = {
-    "VL53L0X laser sensors (after start-up)": [0x29, 0x2A, 0x2B],
+    "VL53L0X laser sensors (after start-up)": [0x2A, 0x2B, 0x2C],
+    "VL53L5CX floor sensors (Explorer 6, all four behind the hub, one at a time)": [0x29],
+    "TCA9548A floor sensor hub (Explorer 6, A0 high)": [0x71],
     "PCA9685 servo board (forklift; and its all-call address)": [0x40, 0x70],
     "INA219 motor-pack monitor (A0 bridged)": [0x41],
     "ADS1115 line pack": [0x48],
@@ -370,7 +372,8 @@ def markdown(n: dict) -> str:
           "1. Firmware holds GPIO 0 and GPIO 3 low (sensors 1 and 2 off). Sensor 3 is always on.",
           "2. Sensor 3 alone answers at 0x29: change it to 0x2A.",
           "3. Release GPIO 0 (set it as an input; R5 pulls XSHUT high): sensor 1 at 0x29, change it to 0x2B.",
-          "4. Release GPIO 3: sensor 2 stays at 0x29.",
+          "4. Release GPIO 3: sensor 2 at 0x29, change it to 0x2C. Nothing on this bus stays at 0x29: Explorer 6's four floor "
+          "sensors (VL53L5CX) use it behind their hub (0x71), whose channels stay closed until this is done.",
           "",
           "GPIO 0 and 3 are boot pins. They are safe here because R5 / R6 hold them high at power-up (normal boot), "
           "and the firmware only pulls them low or lets them float, never drives them high. R8 / R9 limit the "

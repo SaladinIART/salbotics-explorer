@@ -185,9 +185,9 @@ def test_lesson_2_it_does_not_see_behind():
 # Lesson 3: the numbers in lesson_3_teacher.md
 def test_lesson_3_sums():
     guide = (LESSON / "lesson_3_teacher.md").read_text(encoding="utf-8")
-    rows = {"Force along the slope": lambda s, t: f"{11.93 * 9.81 * s:.0f} N",
-            "Torque for each wheel": lambda s, t: f"{11.93 * 9.81 * s / 6 * 0.065:.2f} N·m",
-            "Share of the motor's maximum": lambda s, t: f"{100 * 11.93 * 9.81 * s / 6 * 0.065 / 2.45:.0f} %",
+    rows = {"Force along the slope": lambda s, t: f"{11.98 * 9.81 * s:.0f} N",
+            "Torque for each wheel": lambda s, t: f"{11.98 * 9.81 * s / 6 * 0.065:.2f} N·m",
+            "Share of the motor's maximum": lambda s, t: f"{100 * 11.98 * 9.81 * s / 6 * 0.065 / 2.45:.0f} %",
             "Grip needed": lambda s, t: f"{t:.2f}"}
     for name, f in rows.items():
         a, b = (f(math.sin(math.radians(g)), math.tan(math.radians(g))) for g in (20, 32))

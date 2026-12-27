@@ -253,6 +253,18 @@ JOINTS = [
      "datum": "Each relay's socket on one M3 screw through a round floor hole (and a pad of double-sided foam tape "
               "against turning)", "why": "Must only not touch; the relays plug into their sockets after wiring.",
      "holes": "2 x M3 round in the floor", "tool": "PH1, 5.5 mm nut driver"},
+    # CP-N6 (D-048)
+    {"id": "J35", "parts": ["grid_bracket_front", "grid_FL", "grid_FR", "tray"], "class": "FLOAT",
+     "datum": "Printed bracket on 2 M3 screws outside the front wall; each floor sensor's board on its seat, pushed against "
+              "the seat's lower and inner edge, held by 2 M2 screws or a drop of glue",
+     "why": "The seats set each view (30 deg down, 27 deg outwards). 1 deg off is allowed (Simulated, E6_LOOKOUT_CHECKS.md).",
+     "holes": "2 x M3 and 2 x 8 mm (cables, with grommets) round in the front wall", "tool": "PH1, 5.5 mm nut driver"},
+    {"id": "J36", "parts": ["grid_bracket_rear", "grid_RL", "grid_RR", "tray"], "class": "FLOAT",
+     "datum": "As J35, outside the rear wall", "why": "As J35: 35 deg down, 25 deg outwards.",
+     "holes": "2 x M3 and 2 x 8 mm (cables, with grommets) round in the rear wall", "tool": "PH1, 5.5 mm nut driver"},
+    {"id": "J37", "parts": ["grid_hub", "standoffs_grid_hub", "tray"], "class": "FLOAT",
+     "datum": "Hub board on 2 nylon standoffs, screwed from under the floor", "why": "Must only not touch.",
+     "holes": "2 x M2.5 round in the floor", "tool": "PH1, 5 mm nut driver"},
 ]
 
 # ---------------------------------------------------------------- build order (each part's step; tools; notes)
@@ -260,17 +272,17 @@ STEPS = [
     (1, "Body: rocker blocks set by the bar, pinned, pivot tubes clamped, grommets in",
      ["tray", "wall_doubler", "rocker_block", "rocker_shaft", "spacer_shaft", "pivot_grommet"],
      "25 mm ground bar, 2.8 drill, 3H7 reamer, 2 and 3 mm keys"),
-    (2, "Floor: tray dowels, drive board, servo supply, plug brackets, IMU, relay sockets; wire the drive board, the "
+    (2, "Floor: tray dowels, drive board, servo supply, plug brackets, IMU, sensor hub, relay sockets; wire the drive board, the "
         "relay sockets and the plug tails now",
      ["pin_tray", "standoffs_drive", "drive_board", "bec", "plug_bracket", "inline_plugs", "standoffs_imu", "imu",
-      "relay_k1", "relay_k2"],
+      "standoffs_grid_hub", "grid_hub", "relay_k1", "relay_k2"],
      "Small hammer, 5.5 mm nut driver, PH2"),
     (3, "Shelf and brain carrier (after the drive board is wired: the shelf covers its connectors)",
      ["standoffs_shelf", "elec_shelf", "standoffs_brain", "brain"], "5.5 mm nut driver, PH2"),
-    (4, "Motor drivers on the walls, switches and RESET in the rear wall, laser bracket on the front wall",
+    (4, "Motor drivers on the walls, switches and RESET in the rear wall, laser bracket on the front wall, floor sensors outside both end walls",
      ["standoffs_mdd3a_1", "standoffs_mdd3a_2", "standoffs_mdd3a_3", "standoffs_mdd3a_4",
       "mdd3a_1", "mdd3a_2", "mdd3a_3", "mdd3a_4", "switch_motor", "switch_control", "reset_button", "nose_bracket",
-      "tof_F", "tof_FL", "tof_FR"], "5.5 mm nut driver, PH1, 16 mm spanner"),
+      "tof_F", "tof_FL", "tof_FR", "grid_bracket_front", "grid_FL", "grid_FR", "grid_bracket_rear", "grid_RL", "grid_RR"], "5.5 mm nut driver, PH1, 16 mm spanner"),
     (5, "Deck, differential bracket, hatch posts; the e-stop through the deck, then wired to its relays",
      ["deck", "diff_bracket", "hatch_posts", "estop"], "2.5 mm key, 5.5 mm spanner, 32 mm spanner"),
     (6, "Rear arms: seats co-reamed, bearings, head dowelled, kingpin seat reamed in the jig",

@@ -37,7 +37,7 @@ Power: 12 V, limit 3.5 A (5 A supply).
 | S2.5 | No-load current | through its MDD3A, full speed | clamp meter | 0.2 A (Supplier-published) | | under 0.4 A |  |
 | S2.6 | Firmware current limit | stalled on the torque arm by the board's own command, 2 s | clamp meter, torque arm | 3.0 A (Calculated) | | 2.4 to 3.5 A |  |
 | S2.7 | Torque at the limit | as S2.6: the 200 mm arm presses the kitchen scale | torque arm, kitchen scale | 0.72 kg on the scale (14.3 kg.cm) (Calculated) | | within 25 % |  |
-| S2.8 | Heat, 5 minutes on the slope load | a strap over the wheel, luggage scale reading 0.87 kg (its pull less the slack side), turning slowly; then the IR thermometer | luggage scale, IR thermometer, clamp meter | about 1.31 A (5.64 kg.cm) (Calculated) | | motor can under 60 C (Assumption) |  |
+| S2.8 | Heat, 5 minutes on the slope load | a strap over the wheel, luggage scale reading 0.87 kg (its pull less the slack side), turning slowly; then the IR thermometer | luggage scale, IR thermometer, clamp meter | about 1.31 A (5.66 kg.cm) (Calculated) | | motor can under 60 C (Assumption) |  |
 | S2.9 | Driver heat | the MDD3A chip at the end of S2.8 | IR thermometer | warm (Assumption) | | under 70 C |  |
 
 **Gate 2: all 9 rows passed. Date, by: ____________**
@@ -66,7 +66,7 @@ Power: 12 V, limit 1.5 A.
 | S4.2 | Full stroke, no load | stopwatch, 50 mm out | none | 6.25 s (8 mm/s) (Supplier-published) | | within 15 % | stroke time (`kstroke`) |
 | S4.3 | Stroke length | rule, eye to eye, in and out | none | 50 mm (118 to 168) (Supplier-published) | | 49 to 51 mm |  |
 | S4.4 | Current at the end stop | clamp meter, under 1 s | clamp meter | 1.0 A (Assumption) | | under 1.0 A |  |
-| S4.5 | Push | push down on the luggage-scale hook or a platform, 12 V | luggage scale | 200 N rated, 106.4 N needed at most (Supplier-published / Calculated) | | over the need x 1.3 |  |
+| S4.5 | Push | push down on the luggage-scale hook or a platform, 12 V | luggage scale | 200 N rated, 106.8 N needed at most (Supplier-published / Calculated) | | over the need x 1.3 |  |
 
 **Gate 4: all 5 rows passed. Date, by: ____________**
 
@@ -85,8 +85,12 @@ Power: USB power.
 | S5.7 | Dead laser | robot still, unplug one laser at the brain carrier (its J15, J16 or J17); then power off, plug it in, power on | none | `STOP: ... laser not answering` with its name, in under 1 s (Design) | | so, for each of the three |  |
 | S5.8 | IMU turn direction | `pose`, turn the robot or the carrier 90 deg to the left by hand, flat on the bench; `pose` again | none | the heading grows by 90 deg (Design) | | plus 80 to 100 deg (a minus: the IMU is fitted the other way up) |  |
 | S5.9 | IMU tilt | after `level`: tip the nose up 10 deg by the angle gauge, read `status` | angle gauge | tilt 10 deg (Design) | | 8 to 12 deg |  |
+| S5.10 | v1.1: four floor sensors start | all four on the hub, `grid on`, restart; wait 10 s, `grid` twice, 10 s apart. Then press only the brain's RST button and do it again | USB cable | 4 of 4 found, 15 pictures/s each, lasers still reading, both times (Supplier-published / Design) | | 4 of 4 and 13 or more, both times |  |
+| S5.11 | v1.1: picture the right way round | a hand 200 mm in front of the top left quarter of the front-left sensor's view (as the sensor looks), then `grid show fl`; the same for `grid show fr`, `grid show rl` and `grid show rr` | USB cable | the small numbers are at the top left (Supplier-published (lens) / Assumption (carrier)) | | so, for all four; otherwise set kQuarterTurns in rover_grid.h |  |
+| S5.12 | v1.1: where daylight begins | `grid show fl` in a lit room, then at a sunny window; note the light value both times | USB cable | under 7, then over 10 (Assumption) | | the two are clearly apart; set kSunKcps in rover_grid.h between them |  |
+| S5.13 | v1.1: difficult floors | the sensor in its bracket at its height, over the floors it will meet: black, shiny, tiles, carpet, wet; `grid` for 1 min each | none | floor, all the time (Design (only dark grey is simulated)) | | no edge, no low thing; a floor that fails is off limits |  |
 
-**Gate 5: all 9 rows passed. Date, by: ____________**
+**Gate 5: all 13 rows passed. Date, by: ____________**
 
 ## Stage 6: Harness, in the robot, unpowered
 
@@ -129,9 +133,15 @@ Power: packs out.
 | S6.33 | Board cable LAS-FL (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
 | S6.34 | Board cable LAS-FR (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
 | S6.35 | Board cable LAS-F (5 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
-| S6.36 | Wrong plugs | try each kind of inline plug in every other kind's receptacle by hand, unpowered | none | no two kinds mate (keyed by circuit count) (Design) | | none latches |  |
+| S6.36 | Board cable FLR-FL (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.37 | Board cable FLR-FR (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.38 | Board cable FLR-RL (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.39 | Board cable FLR-RR (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.40 | Board cable FLR-BUS (4 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.41 | Board cable FLR-5V (2 wires) | every wire end to end and to its neighbours | multimeter | end to end under 1 ohm; neighbours open (Design) | | no open, no short |  |
+| S6.42 | Wrong plugs | try each kind of inline plug in every other kind's receptacle by hand, unpowered | none | no two kinds mate (keyed by circuit count) (Design) | | none latches |  |
 
-**Gate 6: all 36 rows passed. Date, by: ____________**
+**Gate 6: all 42 rows passed. Date, by: ____________**
 
 ## Stage 7: First power-up of the robot
 
@@ -155,17 +165,17 @@ Power: 3S pack charged, the 20 A switch in reach.
 
 | Step | Check | How | Tools | Expected (label) | Measured | Pass when | Feeds |
 |---|---|---|---|---|---|---|---|
-| S8.1 | Mass | the finished robot hung from the luggage scale | luggage scale | 11.93 kg (Calculated (CAD)) | | within 10 % | robot mass |
+| S8.1 | Mass | the finished robot hung from the luggage scale | luggage scale | 11.98 kg (Calculated (CAD)) | | within 10 % | robot mass |
 | S8.2 | Wheel mass | one wheel with its hub | kitchen scale | 170 g (Supplier-published) | | within 20 % | wheel mass |
-| S8.3 | Damper rate | hang a known weight on the bogie's front wheel, film the drop: torque (N.m) over speed (rad/s) | kitchen scale, phone camera | 1.099 N.m.s/rad (useful 1.099 or more to 0.519) (Calculated) | | within a factor of 2 | damper rate |
+| S8.3 | Damper rate | hang a known weight on the bogie's front wheel, film the drop: torque (N.m) over speed (rad/s) | kitchen scale, phone camera | 1.103 N.m.s/rad (useful 1.103 or more to 0.521) (Calculated) | | within a factor of 2 | damper rate |
 | S8.4 | Pack voltage | at J1, charged | multimeter | 12.6 V (Supplier-published) | | 12.2 to 12.6 V |  |
 | S8.5 | Switch and fuse | switch off under power: motors dead, brain alive | none | brain stays on (Design) | | so |  |
-| S8.6 | Wheel loads | kitchen scale under each wheel in turn, the other five on the load blocks | kitchen scale, wheel-load blocks | 1.99 kg a wheel (Calculated) | | each within 20 % of the mean |  |
+| S8.6 | Wheel loads | kitchen scale under each wheel in turn, the other five on the load blocks | kitchen scale, wheel-load blocks | 2.00 kg a wheel (Calculated) | | each within 20 % of the mean |  |
 | S8.7 | The whole-robot checks | `BENCH_2A.md`, top to bottom | kerb block, ramp, IR thermometer, angle gauge | as that sheet (Calculated) | | every row |  |
 | S8.8 | E-stop cuts | wheels in the air, `wstep 30 2000`, press the e-stop | none | wheels lose power at once, brain stays on, `status` shows the pack under 5 V (Design) | | so; repeat as the daily e-stop check |  |
 | S8.9 | No restart | twist the e-stop out at once, then wait 10 s | none | nothing restarts until RESET (Design) | | so |  |
 | S8.10 | Reset | press RESET with the phone still sending forward | none | power back; the wheels stay still until `reset` (CP-V8) (Design) | | so |  |
-| S8.11 | Knees hold unpowered | body on fully raised knees, press the e-stop, wait 1 min; ruler at the pivots | none | no drop (the L16 lead screw holds; it must hold 133 N, the CP-V10 worst case rolling back off the kerb) (Assumption) | | under 1 mm drop |  |
-| S8.12 | Coast and roll | catch rope tied to the rear, slack 0.6 m; on the ramp at the Slope setup's angle: release from rest (e-stop pressed), mark where it is after 1 s (video); then from the top at the Slope speed 0.25 m/s down, press the e-stop, mark 0.5 s later; tape on the ramp | ramp | it rolls: 411 mm in 1 s from rest; 224 mm in 0.5 s from 0.25 m/s (gearbox drag x0.5 to x2: 172 to 541 mm in 1 s) (Calculated (MuJoCo, CP-V10 E6_SIM_CHECKS)) | | from rest, within 50 % of 411 mm (give mm) |  |
+| S8.11 | Knees hold unpowered | body on fully raised knees, press the e-stop, wait 1 min; ruler at the pivots | none | no drop (the L16 lead screw holds; it must hold 134 N, the CP-V10 worst case rolling back off the kerb) (Assumption) | | under 1 mm drop |  |
+| S8.12 | Coast and roll | catch rope tied to the rear, slack 0.6 m; on the ramp at the Slope setup's angle: release from rest (e-stop pressed), mark where it is after 1 s (video); then from the top at the Slope speed 0.25 m/s down, press the e-stop, mark 0.5 s later; tape on the ramp | ramp | it rolls: 413 mm in 1 s from rest; 225 mm in 0.5 s from 0.25 m/s (gearbox drag x0.5 to x2: 172 to 541 mm in 1 s) (Calculated (MuJoCo, CP-V10 E6_SIM_CHECKS)) | | from rest, within 50 % of 413 mm (give mm) |  |
 
 **Gate 8: all 12 rows passed. Date, by: ____________**
