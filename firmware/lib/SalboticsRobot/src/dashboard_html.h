@@ -66,7 +66,7 @@ a{color:var(--accent)}
   <div class="row" id="setrow" hidden><button data-cmd="setup flat">Flat</button><button data-cmd="setup rough">Rough</button><button data-cmd="setup slope">Slope</button><button data-cmd="setup kerb">Kerb</button></div>
   <div class="pad off" id="pad"><div class="knob" id="knob"></div></div>
   <div class="padinfo">Hold and drag: up = forward, sideways = turn. Let go = stop.</div>
-  <label class="sl">Top speed<input type="range" id="vmax" min="20" max="100" value="60"><span class="num" id="vmaxv">60 %</span></label>
+  <label class="sl">Top speed<input type="range" id="vmax" min="20" max="100" value="45" autocomplete="off"><span class="num" id="vmaxv">45 %</span></label>
 </div>
 
 <div class="card" id="fk" hidden><h2>Forklift</h2>

@@ -177,7 +177,7 @@ Page source `firmware/web/dashboard.html` (embedded by `firmware/web/embed.py`),
 3. Tap **Take control**. The first phone to ask drives; other phones watch the same live data and can only press
    **STOP**. Control passes on when the driver taps **Release control** or disconnects.
 
-The page has a drive pad (hold and drag; letting go stops; it sends `rc` 20 times a second, so a lost link stops the
+The page has a drive pad (hold and drag; letting go stops; its Top speed opens at 45 %; it sends `rc` 20 times a second, so a lost link stops the
 robot within 300 ms), STOP, `go` / `turn` / `square` / `home` buttons, live graphs (wheel rpm, battery, line
 position, laser distances), the pose and its path, gain sliders for the wheel speed and line follower (saved on the
 robot), the obstacle-stop switch, and **Download log.csv**: the last 10 minutes of the same data, 10 rows a second

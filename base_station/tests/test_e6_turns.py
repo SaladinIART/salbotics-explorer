@@ -154,10 +154,12 @@ def test_programmed_moves_finish_in_the_slower_setups(setup):
 
 
 def test_the_learners_slider_setting_keeps_the_teaching_speed():
-    """teaching_rules.md: learners drive in Flat at 0.25 m/s or less, with the phone's Top speed at 45 %, not its 60 %."""
+    """teaching_rules.md: learners drive in Flat at 0.25 m/s or less, and the phone page opens at 45 %. 60 % is too fast."""
     rules = (ROOT / "product/rover/manual_e6/teaching_rules.md").read_text(encoding="utf-8")
     page = (ROOT / "firmware/lib/SalboticsRobot/src/dashboard_html.h").read_text(encoding="utf-8")
-    assert "Top speed to 45 %" in rules and 'id="vmax" min="20" max="100" value="60"' in page
+    assert "Top speed at 45 %" in rules and "60 % is already 0.31 m/s" in rules
+    # autocomplete off: a browser must not bring back the last driver's setting when the page is reloaded
+    assert 'id="vmax" min="20" max="100" value="45" autocomplete="off"><span class="num" id="vmaxv">45 %' in page
     r = robot()
     for pct, told in ((45, 0.23), (60, 0.31)):
         for _ in range(15):

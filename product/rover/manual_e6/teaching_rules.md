@@ -33,7 +33,7 @@ floor edges in every setup and for walls behind it. In Slope, Rough and Kerb a f
 fitted **and** have passed their bench checks (S5.10 to S5.13), these rules replace rule 4 above (Owner, 2026-12-28):
 
 - **Learners drive only in Flat, at 0.25 m/s or less.** In a lesson there are always people near.
-  On the phone, set **Top speed to 45 %** (0.23 m/s, Simulated) every time the page opens: it starts at 60 %, which is 0.31 m/s.
+  The phone page opens with **Top speed at 45 %** (0.23 m/s, Simulated). Do not slide it higher: 60 % is already 0.31 m/s.
 - **Only the supervisor drives in Slope, Rough or Kerb,** with everybody else at least 1 m away and nobody in front of or behind the
   robot. Learners do these parts in the simulator.
 - **Before each lesson the supervisor types `grid`.** If it does not show all four sensors working, learners do not drive.

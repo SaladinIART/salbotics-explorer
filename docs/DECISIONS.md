@@ -716,3 +716,4 @@ Numbers are shared with another repository: entries keep their original D-number
   there only the supervisor drives, with everybody clear, and learners use the simulator. It applies once the four sensors are
   fitted and bench-checked. Hazard H18 goes from 4 to 2; the limit of 3 is unchanged. **Trade-off:** this is a rule for people, not a
   stop in the firmware. **Alternatives:** accept 4 for supervised lessons; stop for low things in more setups, which blocks climbing.
+  The phone page now opens at 45 % (0.23 m/s in Flat, Simulated) instead of 60 % (0.31 m/s), on every chassis; it can still be raised.
