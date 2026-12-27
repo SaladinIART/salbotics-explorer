@@ -12,6 +12,7 @@ CP-V9 model and the CP-V10 motor model. Every number here is **Simulated** unles
 | `sil.py` | `SilRobot`: loads a fresh copy of the DLL (fresh firmware state), couples it to MuJoCo, and offers `console()`, `run()`, `estop()` and `link()` |
 | `demo.py` | Drive it yourself: `python sim/sil/demo.py [flat, rough, slope, kerb or steep]` opens a MuJoCo window with keyboard driving, the four setups, the knees and the e-stop. No ROS 2 or WSL. The keys are listed in the window. |
 | `base_station/tests/test_e6_sil.py` | The CP-V11a pass list (7 tests, about 3 s) |
+| `sil.SilRobot(grids="dark")` | adds the four v1.1 grid sensors (`"sun"` = daylight); frames in `robot.grid`. The firmware does not read them until CP-N4 |
 
 ```python
 import sys; sys.path.insert(0, "sim/sil")

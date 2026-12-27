@@ -15,7 +15,7 @@ drive_board/main.cpp and the brain's sensors:
   and bogie angles. Knee pots: 12-bit raw, the configured ends at the knee's travel ends (up = high).
   Servos: pulse -> angle by the board's scale; no pulse or no motor pack = limp. Knees: L16 at its 6.25 s stroke;
   no motor pack = held (lead screw). Pack: 3S at 11.1 V steady (Assumption: no sag), INA219 current = the wheels'.
-  MPU-6050 and the three VL53L0X from MuJoCo's sensors, no noise.
+  MPU-6050 and the three VL53L0X from MuJoCo's sensors, no noise. Optional: the v1.1 VL53L5CX grid sensors (CP-N2).
 PLC view: the real PLC program on a simulated machine: same scan, same I/O, only the field devices are models.
 """
 from __future__ import annotations
@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import build as B  # noqa: E402
 import e6_checks as C  # noqa: E402
+import e6_grid as E  # noqa: E402
 
 COUNTS_PER_REV = 4480          # Calculated (drive_link.h Config): 64 CPR x 70:1
 PACK_V = 11.1                  # Design (D-027): 3S nominal
@@ -82,10 +83,11 @@ def _load():
 
 class SilRobot:
     def __init__(self, geoms=(), gravity_deg=0.0, mu=None, settle_s=1.0, noise=True, seed=1, stand_m=None,
-                 imu_tilt_deg=0.0, tyre=False):
+                 imu_tilt_deg=0.0, tyre=False, grids=None):
         """noise: CP-V11b sensor noise (fixed seed). stand_m: the body held this far up (wheels off the ground, the
         bench stand). imu_tilt_deg: the IMU reads as if pitched this much more (a fault-injection tilt). tyre: CP-V10's
-        tyre spring in place of MuJoCo's default contact."""
+        tyre spring in place of MuJoCo's default contact. grids: "dark" (a room) or "sun" (5 klux of daylight) adds the
+        v1.1 grid sensors (CP-N2, sim/e6_grid.py); their frames are in self.grid, not yet read by the firmware (CP-N4)."""
         self.L = _load()
         self.rng = np.random.default_rng(seed) if noise else None
         self.imu_tilt_deg = imu_tilt_deg
@@ -107,6 +109,13 @@ class SilRobot:
         self._cone = [(x, y) for x in a for y in a if x * x + y * y <= h * h + 1e-9]
         self._ray_geom = np.zeros(1, dtype=np.int32)
         jq = lambda n: m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)]
+        self.grids, self.grid, self._grid_next = {}, {}, {}
+        if grids:
+            g_rng = [np.random.default_rng([seed, 48, k]) if noise else None for k in range(4)]   # own noise: old runs repeat
+            pairs = [E.mount(m, p, s, 2, light=grids) for p, s in ((E.FRONT, 1), (E.REAR, -1))]
+            for k, (name, g) in enumerate(zip(("front_L", "front_R", "rear_1", "rear_2"), pairs[0] + pairs[1])):
+                self.grids[name] = g.with_noise(g_rng[k])
+            self.grid_every_ms = int(round(1000 * E.A["frame_s"][0][E.FRONT["n"]]))
         self.q_angles = [jq("rocker_L"), jq("bogie_L"), jq("bogie_R")]
         self.q_knee = [jq("front_L"), jq("front_R")]
         self.q_wheel = [jq(w) for w in C.WHEELS]
@@ -157,6 +166,9 @@ class SilRobot:
                 self.tof_mm = [int(round(d.sensordata[a] * 1000)) if d.sensordata[a] >= 0 else 8190
                                for a in self.s_tof]
         self.L.sil_set_tof((ctypes.c_int * 3)(*self.tof_mm))
+        if self.grids and self.t_ms % self.grid_every_ms == 0:       # a frame is read out while the next is taken
+            self.grid = self._grid_next
+            self._grid_next = {n: g.frame(d) for n, g in self.grids.items()}
 
     def _cone_mm(self, k):
         """The nearest return across the laser's cone (its own body excluded), or 8190 past its range."""

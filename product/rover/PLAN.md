@@ -3730,8 +3730,9 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
   - Checked against hand sums on a level floor, a block and an edge; the best tilt chosen from a sweep and recorded.
 - Recommended model: opus-5-6 medium
 - Token estimate: 150k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-27): [E6_GRID_SENSOR.md](E6_GRID_SENSOR.md). Tilt 27.5 deg front, 35 deg rear. Two findings for the owner: one rear
+  sensor misses a 50 mm block in front of a tyre (two see it), and a floor edge allows about 0.41 m/s in a room, 0.15 m/s in daylight.
+- Model used: opus-5-6 low
 
 ### CP-N3: Floor logic
 - Goal: from 64 distances, decide floor, low thing or edge.
