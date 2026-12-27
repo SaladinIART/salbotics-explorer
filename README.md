@@ -47,6 +47,8 @@ Two small field robots that share one brain (an ESP32-S3 carrier board, the same
 | `base_station/tests/` | Python checks that tie CAD, sims, parts lists and manuals together |
 | `docs/` | Decision log, evidence rules, safety checklist, risks |
 
+For Explorer 6 as a whole (what it is, the problems met, the solutions, the next version): [product/rover/E6_TECHNICAL_REPORT.md](product/rover/E6_TECHNICAL_REPORT.md).
+
 Start with [product/rover/STAGE2_STATUS.md](product/rover/STAGE2_STATUS.md), then [product/rover/PLAN.md](product/rover/PLAN.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Build and test
