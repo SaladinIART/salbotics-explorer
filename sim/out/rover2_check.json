@@ -303,7 +303,7 @@
   "lowest_deg": 56.8
  },
  "cost": {
-  "one_robot_parts_rm": 6840.4,
+  "one_robot_parts_rm": 7046.2,
   "_label": "CP-R3: product/rover/rover2_bom.csv (sources and labels per line)"
  },
  "search": {
