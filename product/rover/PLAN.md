@@ -3693,8 +3693,8 @@ Agreed with the owner, 2026-12-27 (D-048):
 1. **Low things:** Flat stops for them; Rough, Slope and Kerb only warn.
 2. **Floor edges:** stop in every setup, only reversing away allowed; the check pauses while the nose is well up on a climb.
 3. **Reverse:** same protection as the front, 0.25 m/s at most.
-4. **Sensor:** ST VL53L5CX grid sensor (8 x 8 zones, 45 x 45 deg, Supplier-published), two at the front and one at the back
-   (the count is Design). The three VL53L0X lasers stay for walls.
+4. **Sensor:** ST VL53L5CX grid sensor (8 x 8 zones, 45 x 45 deg, Supplier-published), two at the front and two at the back
+   (the rear count is the owner's choice after CP-N2). The three VL53L0X lasers stay for walls.
 5. **Failed, covered or missing grid sensor:** STOP; after `reset`, 0.15 m/s at most in the direction it covers.
 6. **Scope:** the sensors, a brake fit study, a rated battery holder and charger, and four text corrections. Not in v1.1:
    the drive board layout, bumpers and the dead-motor check.
@@ -3724,14 +3724,15 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
 - Model used: opus-5-6 low
 
 ### CP-N2: Grid sensor in the simulator
-- Goal: the simulated robot has the three grid sensors, with noise.
+- Goal: the simulated robot has the grid sensors, with noise.
 - Acceptance criteria:
   - 64 zones a sensor, set angle and place, range and noise labelled; the robot's own wheels and arms can block the view.
   - Checked against hand sums on a level floor, a block and an edge; the best tilt chosen from a sweep and recorded.
 - Recommended model: opus-5-6 medium
 - Token estimate: 150k (approximate)
-- Status: done (2026-12-27): [E6_GRID_SENSOR.md](E6_GRID_SENSOR.md). Tilt 27.5 deg front, 35 deg rear. Two findings for the owner: one rear
-  sensor misses a 50 mm block in front of a tyre (two see it), and a floor edge allows about 0.41 m/s in a room, 0.15 m/s in daylight.
+- Status: done (2026-12-27): [E6_GRID_SENSOR.md](E6_GRID_SENSOR.md). Tilt 27.5 deg front, 35 deg rear. One rear sensor misses
+  a 50 mm block in front of a tyre, two see it: the owner chose two (D-048 update).
+  For CP-N5: a floor edge allows about 0.41 m/s in a room, 0.15 m/s in daylight.
 - Model used: opus-5-6 low
 
 ### CP-N3: Floor logic
@@ -3766,7 +3767,7 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
 ### CP-N6: CAD, cables and parts list
 - Goal: the sensors have a real place on the robot.
 - Acceptance criteria:
-  - Two front mounts and one rear mount clear of the e-stop, RESET, switches and arms; the view is clear in every pose.
+  - Two front and two rear mounts clear of the e-stop, RESET, switches and arms; the view is clear in every pose.
   - Cables, I/O list, brain plug J14 and address plan (0x29 clash) written; mass, cost and stress margins updated.
 - Recommended model: opus-5-6 high
 - Token estimate: 300k (approximate)
@@ -3774,7 +3775,7 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
 - Model used: —
 
 ### CP-N7: Real sensor driver
-- Goal: the ESP32-S3 firmware can start and read three VL53L5CX sensors.
+- Goal: the ESP32-S3 firmware can start and read four VL53L5CX sensors.
 - Acceptance criteria:
   - A driver with an allowed licence, recorded in `references/THIRD_PARTY.md` (download asked for first); bus time and memory
     calculated; the ESP32 build succeeds; a bench check added. Not tried on hardware.

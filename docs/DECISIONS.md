@@ -703,3 +703,6 @@ Numbers are shared with another repository: entries keep their original D-number
 - **Falsifier / reopen:** a ramp top cannot be told from a floor edge without loosening the edge rule; the 50 mm cannot be kept at
   0.50 m/s; or the real sensor cannot read dark, shiny or sunlit floors.
 - **Plan:** `product/rover/PLAN.md`, CP-N1 to CP-N10.
+- **Update 2026-12-27 (owner, after CP-N2): two grid sensors at the back, so four in all.** One in the middle does not see a
+  50 mm block in front of a rear tyre; two see it about 400 mm away in a room (Simulated, dark grey floor). Rule 5's "one
+  at the back" no longer holds. Cost: one more sensor, cable and bracket. Results: `product/rover/E6_GRID_SENSOR.md`.

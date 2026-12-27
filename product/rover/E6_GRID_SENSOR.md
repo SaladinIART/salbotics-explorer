@@ -9,8 +9,8 @@ Numbers come from `sim/out/e6_grid_check.json`; run `sim/e6_grid.py` to make the
 - **In a room, on a dark grey floor, 0.50 m/s is too fast for a floor edge.** The sums allow about 0.41 m/s forwards and
   0.37 m/s in reverse, so the agreed 0.25 m/s in reverse fits.
 - **In daylight on that floor, about 0.15 m/s in both directions.** The sensor's guaranteed range is much shorter there.
-- **One sensor at the back is not enough.** It misses a 50 mm block in front of a tyre. Two at the back see it, which makes
-  four grid sensors, not three. This changes the count in D-048, so it waits for the owner.
+- **Two sensors at the back, four in all (Owner, 2026-12-27, D-048 update).** One in the middle misses a 50 mm block in front
+  of a tyre; two see it.
 - Whether Flat keeps 0.50 m/s is settled in CP-N5, with the real firmware driving. No pass limit has been changed.
 
 ## The sensor

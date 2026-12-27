@@ -324,8 +324,10 @@ that nobody has measured. v1.1 improves safety whichever way those numbers come 
 change, for example to a smaller or cheaper robot, then v2 first makes sense, because v1.1's brackets would be thrown away.
 
 **Decided since this report was first written (Owner, 2026-12-27, D-048):** v1.1 first, with ST VL53L5CX grid sensors, two at the
-front and one at the back. The plan is CP-N1 to CP-N10 in [PLAN.md](PLAN.md). Still open: whether Flat keeps 0.50 m/s, which the
-simulator runs will show. The sums in O2 are for a single-beam sensor; a grid sensor sees further.
+front and two at the back. The plan is CP-N1 to CP-N10 in [PLAN.md](PLAN.md). The sums in O2 are for a
+single-beam sensor. In the simulator the front grid sensors see a floor edge about 240 mm ahead in a room and 120 mm in
+daylight, on a dark grey floor ([E6_GRID_SENSOR.md](E6_GRID_SENSOR.md)). That is short for 0.50 m/s, so whether Flat keeps that speed is
+still open; CP-N5 will show it.
 
 ## 12. Corrections made in other pages
 
