@@ -25,7 +25,7 @@
     (comp (ref "J14") (value "JST-XH 4P") (footprint "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical") (fields (field (name "Note") "I2C port 2: spare; with the forklift pack, the PCA9685 steering servo board (0x40, D-024)")))
     (comp (ref "J15") (value "JST-XH 5P") (footprint "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical") (fields (field (name "Note") "Laser sensor 1 (front-left), switched by GPIO 0")))
     (comp (ref "J16") (value "JST-XH 5P") (footprint "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical") (fields (field (name "Note") "Laser sensor 2 (front-right), switched by GPIO 3")))
-    (comp (ref "J17") (value "JST-XH 5P") (footprint "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical") (fields (field (name "Note") "Laser sensor 3 (front), always on, keeps address 0x29")))
+    (comp (ref "J17") (value "JST-XH 5P") (footprint "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical") (fields (field (name "Note") "Laser sensor 3 (front), always on")))
     (comp (ref "R3") (value "10k") (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal") (fields (field (name "Note") "SDA pull-up")))
     (comp (ref "R4") (value "10k") (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal") (fields (field (name "Note") "SCL pull-up")))
     (comp (ref "R5") (value "10k") (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal") (fields (field (name "Note") "XSHUT 1 pull-up (also holds GPIO 0 high for a normal boot)")))

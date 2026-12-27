@@ -164,6 +164,15 @@ IN = {
                 "margin_deg": 2.0, "window_margin": 1.0, "seat_border": 3.0, "pocket_d": 1.5, "plate_t": 3.0,
                 "plate_z": (204.0, 238.0), "plate_hy": 56.0, "screws": [(21.0, 232.0), (-21.0, 232.0)],
                 "boss_r": 4.0, "boss_l": 8.0, "insert_r": 2.0, "insert_l": 6.0},
+        # CP-N6 (D-048): the four floor sensors outside the end walls. x, y, z, yaw_out and tilt are sim/e6_grid.py's FRONT
+        # and REAR (a test keeps them the same); the front pair stands between the lasers' windows
+        "grid": {"fov": 45.0, "own_y": 180.0, "board": (13.0, 18.0, 1.6), "seat_t": 3.0, "pocket_d": 1.5, "plate_t": 3.0, "web_d": 5.0,
+                 "screw_d": 3.4, "cable_d": 8.0,
+                 "hub": {"x": 48.0, "y": -66.0, "board": (31.0, 18.0, 1.6), "holes": (26.0, 13.0), "standoff": 5.0},
+                 "front": {"x": 200.0, "y": 20.0, "z": 225.0, "yaw_out": 27.0, "tilt": 30.0, "plate_z": (189.0, 203.0),
+                           "plate_hy": 40.0, "hole_z": 196.0, "screw_y": 8.0, "cable_y": 33.0},
+                 "rear": {"x": -190.0, "y": 30.0, "z": 195.0, "yaw_out": 25.0, "tilt": 35.0, "plate_z": (173.0, 187.0),
+                          "plate_hy": 50.0, "hole_z": 180.0, "screw_y": 12.0, "cable_y": 44.0}},
         # CP-V3a (D-042, E6_SAFETY.md): e-stop on the fixed deck's right strip (the hatch covers y +-58: a 30 mm head
         # clears it by 2 mm, a 40 mm one would stop the hatch lifting off), between the lip bolts at x -148.75 and
         # -87.25; RESET on the rear wall beside the motor switch; K1 and K2 on the floor in the rear right corner
@@ -186,7 +195,8 @@ IN = {
        "GY-521 21 x 16 x 1.6 with 2 x 3 mm holes on 15 mm, 2.5 mm in from the edge opposite its header; VL53L0X board 25 x "
        "10.7 x 1.6 (GY-530 type, as the FYP bracket) with 2 M2 holes on 20 mm: measure both before printing; Design: IMU "
        "and laser places, 220 mm laser height, 30 deg side yaw, a 2 deg margin round each view through the bracket and "
-       "the 1 mm-margin windows; Calculated: the tilt (see _TOF_TILT)"),
+       "the 1 mm-margin windows; Calculated: the tilt (see _TOF_TILT). CP-N6 (D-048): Assumption: a 13 x 18 x 1.6 VL53L5CX "
+       "carrier with the chip in its middle (measure before printing); Simulated: the floor sensors' places and angles (CP-N5)"),
     "allowances_g": ({"wiring": SA["wiring_g"], "fasteners_not_drawn": 60.0},
                      "Assumption (CP-R1): not drawn (CP-R7 drew the dampers, knee lift and angle sensors; CP-E4 drew "
                      "the bolts, nuts, washers, dowels and e-clips: 60 g left for rivnuts, hub and wheel screws, M2 "
@@ -847,6 +857,8 @@ def tray():
         cuts.append(box(XB1 - t - 1, y0, z0, t + 2, y1 - y0, z1 - z0))
     for y, z in EL_INFO["front_wall_screws"]:                 # and the laser bracket's 2 screws
         cuts.append(cyl((XB1 + 1, y, z), (-1, 0, 0), M3 / 2, t + 2))
+    for end, x in (("front", XB1 - t - 1), ("rear", XB0 - 1)):  # CP-N6 (D-048): the floor sensors' screws and cables
+        cuts += [cyl((x, y, z), (1, 0, 0), d / 2, t + 2) for y, z, d in EL_INFO["grid_wall_holes"][end]]
     return s.cut(cuts)
 
 
@@ -2158,7 +2170,7 @@ STEEL_PARTS = ("kingpin", "bogie_bolt", "motor_shaft", "pin_",
 EL_BOUGHT_G = {"plug_bracket": 0.0, "inline_plugs": 0.0,   # CP-P3: in the 200 g wiring allowance
                "pivot_grommet": 1.0, "mdd3a": 25.0, "bec": 30.0, "switch_motor": 20.0, "switch_control": 6.0, "tray_handle": 12.0,
                "hatch_posts": 4.0,   # Assumption (CP-E2): no masses published; the boards' own masses as before
-               "imu": 5.0, "tof_": 1.5,  # Assumption (CP-V2b): GY-521 with its plug, VL53L0X board as the FYP bracket
+               "imu": 5.0, "tof_": 1.5, "grid_FL": 1.0, "grid_FR": 1.0, "grid_RL": 1.0, "grid_RR": 1.0, "grid_hub": 2.5,  # Assumption (CP-V2b): GY-521 with its plug, VL53L0X board as the FYP bracket
                "estop": 45.0, "reset_button": 6.0, "relay_k1": 35.0, "relay_k2": 25.0}  # Assumption (CP-V3a): with sockets
 
 
@@ -2171,7 +2183,7 @@ TI = 4.43 / 1000.0                                            # g/mm3, Supplier-
 def density(name):
     if name.startswith("bogie_bolt"):
         return TI                                                # D-043: titanium grade 5, non-magnetic (the angle magnet)
-    if name.startswith("nose_bracket"):
+    if name.startswith(("nose_bracket", "grid_bracket")):
         return PETG                                              # CP-V2b: printed, solid (the print's infill only lightens it)
     if name.startswith(("servo_plate", "motor_shaft")):
         return STEEL if name.startswith("motor_shaft") else ALU
@@ -2308,15 +2320,18 @@ def sensor_view_checks(body, sides):
     ex, ey, ez, er, eh = EL_INFO["estop_reach"]                # CP-V3a (D-042): room for a hand above the e-stop
     cones["estop_reach"] = cyl((ex, ey, ez), (0, 0, 1), er, eh)
     own = ("tof_", "nose_bracket")
+    g = P["elec"]["grid"]                                      # CP-N6 (D-048): the floor sensors' views, 300 mm: past the tyres
+    cones.update({f"grid_{n}": ELY.grid_used_view(g, n, pl, 300.0) for n, pl in ELY.grid_frames(g).items()})
     hits = []
 
     def check(name, s, pose):
         for n, c in cones.items():
+            if name.startswith("grid_" if n.startswith("grid_") else own):
+                continue                                       # not its own boards and bracket
             if s.BoundBox.intersect(c.BoundBox) and s.common(c).Volume > 0.01:
                 hits.append([n, name, pose])
     for k, s in body.items():
-        if not k.startswith(own):
-            check(k, s, "rest")
+        check(k, s, "rest")
     lim_r, lim_b, lim_dn, lim_s = P["diff_stop_deg"], P["bogie_stop_deg"], P["bogie_stop_down_deg"], P["steer_lock_deg"]
     poses = 0
     for phi in (-lim_r, 0.0, lim_r):
@@ -2338,12 +2353,24 @@ def sensor_view_checks(body, sides):
             dip = t["fov"] / 2 - math.degrees(math.asin(max(-1.0, min(1.0, d.z))))   # bottom edge below level
             floor[f"{n}_{tag}"] = round(q.Base.z / math.sin(math.radians(dip)), 0) if dip > 0 else 1e9
     reach = [h for h in hits if h[0] == "estop_reach"]
-    hits = [h for h in hits if h[0] != "estop_reach"]
+    grid_hits = [h for h in hits if h[0].startswith("grid_")]
+    tilted = [h for h in grid_hits if h[2] != "rest" and h[2][0] != 0.0]
+    grid_hits = [h for h in grid_hits if h not in tilted]
+    hits = [h for h in hits if h[0] != "estop_reach" and not h[0].startswith("grid_")]
     return {"tilt_deg": t["tilt"], "height_mm": t["z"], "yaw_side_deg": t["yaw_side"], "fov_deg": t["fov"],
             "estop_reach": {"centre_mm": [ex, ey], "from_z_mm": round(ez, 1), "d_mm": 2 * er, "h_mm": eh,
                             "hits": reach[:20], "hit_count": len(reach),
                             "note": "Calculated (CP-V3a): a 60 mm wide, 80 mm tall space above the e-stop's head, "
                                     "against every part at rest and the arms and corners over the same poses"},
+            "floor_sensors": {
+                "places": {n: [round(v, 1) for v in pl.Base] for n, pl in ELY.grid_frames(g).items()},
+                "yaw_out_deg": {e: g[e]["yaw_out"] for e in ("front", "rear")},
+                "tilt_down_deg": {e: g[e]["tilt"] for e in ("front", "rear")},
+                "hits": grid_hits[:20], "hit_count": len(grid_hits), "tilted_arm_hits": len(tilted), "tilted_arm_parts": sorted({(h[0], h[1]) for h in tilted}),
+                "note": "Calculated (CP-N6): the zones the firmware uses of each 45 x 45 deg view, 300 mm long, against the "
+                        "same parts and poses. hits counts the poses with the arms level (every knee, bogie and "
+                        "steering end); with an arm at its 20 deg stop the rear arm enters the outer column of the rear "
+                        "sensor beside it (tilted_arm_*): one side on a ledge, E6_LOOKOUT_CHECKS.md, x7"},
             "range_mm": t["range"], "windows_mm": [[n] + [round(v, 1) for v in w] for n, *w in EL_INFO["front_wall_windows"]],
             "poses": poses, "hits": hits[:20], "hit_count": len(hits), "floor_at_mm": floor,
             "note": "Calculated (CP-V2b): view cones against the robot's parts, and the floor reach along the bottom edge on "
@@ -2455,7 +2482,7 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
     (1, ("tray", "wall_doubler", "rocker_block", "rocker_shaft"), "body"),
     (2, ("drive_board", "standoffs_drive", "standoffs_shelf", "elec_shelf", "standoffs_brain", "brain", "mdd3a",
          "standoffs_mdd3a", "bec", "switch_", "battery_tray", "pin_tray", "motor_pack", "control_pack", "tray_handle",
-         "plug_bracket", "inline_plugs", "imu", "standoffs_imu", "nose_bracket", "tof_", "relay_", "reset_button",
+         "plug_bracket", "inline_plugs", "imu", "standoffs_imu", "nose_bracket", "tof_", "grid_", "standoffs_grid_hub", "relay_", "reset_button",
          "deck", "estop", "hatch_posts",
          "diff_bracket"), "deck"),
     (3, ("rocker", "bearing_rocker", "horn_ball", "pin_knee_rear", "spacer_knee_rear", "diff_bar", "link", "bar_ball",
@@ -2483,6 +2510,7 @@ KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler
         "knuckle": "Knuckle", "motor": "Wheel motor", "hub": "Hub", "wheel": "130 mm wheel", "servo": "Steering servo",
         "servo_plate": "Servo plate", "standoffs": "Standoffs", "kingpin": "Kingpin", "bearing": "Ball bearing",
         "imu": "IMU (GY-521)", "standoffs_imu": "Standoffs", "tof_": "Laser distance sensor (VL53L0X)",
+        "grid_": "Floor sensor (VL53L5CX)", "grid_bracket": "Floor sensor bracket (printed)", "grid_hub": "Floor sensor hub (TCA9548A)",
         "nose_bracket": "Laser sensor bracket (printed)", "estop": "Emergency stop (latching)",
         "reset_button": "RESET button", "relay_k1": "Motor power relay K1", "relay_k2": "Hold-in relay K2"}
 
@@ -2575,6 +2603,7 @@ def main():
         "fasteners_no_clash": not f_hits,
         "fastener_lengths_ok": all(r["ok"] for r in hw_rows),
         "laser_views_clear": not view["hits"],
+        "floor_sensor_views_clear": not view["floor_sensors"]["hits"],
         "estop_reach_clear": not view["estop_reach"]["hits"],
         "laser_floor_past_range_at_rest": all(v >= P["elec"]["tof"]["range"] for k, v in view["floor_at_mm"].items()
                                               if k.endswith("_rest")),

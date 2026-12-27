@@ -158,7 +158,7 @@ Logic in `rover_speed.h`, `rover_odom.h`, `rover_motion.h` and `rover_tof.h`; ho
   0.3 deg off; on encoders only it ends 250 mm away and 39 deg off, because the simulated floor skids 1.7x while
   the firmware assumes 1.5x. Plant numbers are Assumptions until CP-9 on a real floor.
 - **Laser sensors:** at start the firmware holds sensors 1 and 2 off (GPIO 0 and 3 pulled low), gives each sensor
-  its own address in turn (0x2A front, 0x2B front-left, 0x29 front-right) and then only reads a sensor when it has a
+  its own address in turn (0x2A front, 0x2B front-left, 0x2C front-right; 0x29 stays free for the floor sensors) and then only reads a sensor when it has a
   new result, so the scan never waits. A median of 3 readings ignores single bad echoes.
 - **Host tests on Windows:** see [`firmware/tools/zigcc/README.md`](../../firmware/tools/zigcc/README.md).
 

@@ -46,11 +46,11 @@ Best of 162 mountings tried at each end: no robot part in view, then the furthes
 | Turned outwards | 5 deg | 15 deg |
 | **Tilted down** | **27.5 deg** | **35 deg** |
 
-**The final position (CP-N5):**
+**The final position (CP-N5, and 3 to 4 mm further out for the brackets of CP-N6):**
 
 | Final | Front pair | Rear pair |
 |---|---|---|
-| Ahead of / behind the body's centre | 197 mm | 186 mm |
+| Ahead of / behind the body's centre | 200 mm | 190 mm |
 | Left and right of the middle | 20 mm | 30 mm |
 | Height above the floor | 225 mm | 195 mm |
 | Turned outwards | 27 deg | 25 deg |
@@ -61,8 +61,31 @@ Why it moved: driving showed that a 50 mm block at the outer side of a tyre was 
 left less room for them. In the final position the rear arm's side plate fills the top outer corner of each rear view, which the firmware leaves
 out, and a front tyre steered to 60 deg comes into view, which the firmware knows.
 
-For the first choice: with the knees at both ends and the wheels steered 60 deg both ways, no wheel or arm comes into view. These are places in the
-simulator. Real brackets, clear of the e-stop, RESET and the switches, are CP-N6.
+For the first choice: with the knees at both ends and the wheels steered 60 deg both ways, no wheel or arm comes into view. Those were places
+in the simulator; the real brackets are next.
+
+## On the real robot (CP-N6)
+
+Drawn in the CAD, not made. `cad/rover/electronics_layout.py`, joints J35 to J37.
+
+| What | How | Label |
+|---|---|---|
+| Brackets | One printed bracket outside each end wall, 2 M3 screws, a seat for each sensor | Design |
+| Clear of | e-stop, RESET, both switches, the three lasers' views, arms and tyres: no clash in any of 81 poses | Calculated |
+| Clear view | With the arms level: nothing of the robot in the zones the firmware uses, at every knee and steering end | Calculated |
+| Address | All four start at 0x29, so a **hub** (TCA9548A, address 0x71) on the floor opens one sensor at a time | Design |
+| Front-right laser | It used 0x29 too. The firmware now moves it to 0x2C, so 0x29 is free | Design |
+| Signal cable | Hub to the spare plug J14 on the brain board (`FLR-BUS`); one 4-core cable a sensor (`FLR-FL` ...) | Design |
+| Power | 5 V from the brain board's J18, not 3.3 V: four sensors take 0.38 A, 0.6 A at most | Supplier-published (95 mA typical, 130 mA maximum, +20 mA peak each) |
+
+**Before the brain board is ordered: its fuse F4 must grow.** With the sensors the control pack gives up to 1.15 A when nearly empty
+(Calculated: 0.6 A more on the 5 V side); F4 holds 1.1 A. Use a 1.85 A hold type and check that it fits the holes. The parts list has it. Without
+this change the fuse could cut the brain's power on a warm day.
+
+**Order of starting up** (for the driver, CP-N7): close all hub channels first, give the three lasers their addresses, then open the
+hub one channel at a time. After a restart of the brain alone the hub may still be open, which would put two devices on 0x29.
+
+Check on the bought parts: the carrier must be at most 13 mm wide, with its own 3.3 V regulator (both Assumptions). A wider one hides a laser's window.
 
 ## What they see
 

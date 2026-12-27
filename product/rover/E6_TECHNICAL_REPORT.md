@@ -22,7 +22,7 @@ in [E6_GAPS.md](E6_GAPS.md); H numbers are hazards in [E6_SAFETY.md](E6_SAFETY.m
 ## 1. Summary
 
 - **Purpose:** a teaching robot, first for polytechnic and university students (Owner, 2026-12-25).
-- **What it is:** a six-wheel rover, 11.93 kg (Calculated), that keeps its wheels on the ground with a rocker-bogie
+- **What it is:** a six-wheel rover, 11.98 kg (Calculated, with the v1.1 floor sensors), that keeps its wheels on the ground with a rocker-bogie
   suspension, steers four corners, and can raise its belly with two powered "knees".
 - **What is strong:** the paper design is complete enough to check itself. 563 Python tests and 262 firmware tests pass
   (2026-12-25), all 11 stress-checked parts pass at the current mass, and the real firmware drives a simulated robot.
@@ -38,7 +38,7 @@ in [E6_GAPS.md](E6_GAPS.md); H numbers are hazards in [E6_SAFETY.md](E6_SAFETY.m
 | Item | Value | Label |
 |---|---|---|
 | Size | 620 x 550 mm, track 500 mm, six 130 mm wheels | Calculated / Supplier-published |
-| Mass | 11.93 kg | Calculated |
+| Mass | 11.98 kg | Calculated |
 | Belly height | 165 mm at drive height | Calculated |
 | Suspension | rocker-bogie, differential bar, soft dampers, no springs | Design (D-027, D-029) |
 | Belly lift | one Actuonix L16 actuator in each rocker; about +29 / -34 mm at the pivots | Calculated |
@@ -48,7 +48,7 @@ in [E6_GAPS.md](E6_GAPS.md); H numbers are hazards in [E6_SAFETY.md](E6_SAFETY.m
 | Usable wheel torque | 1.40 N.m at the 3 A limit | Calculated |
 | Top speed | Flat 0.50, Rough 0.35, Slope 0.25, Kerb 0.15 m/s | Owner / Calculated / Simulated / Owner |
 | Design slope and kerb | 20 deg; 150 mm straight on | Owner |
-| Tips over at | 56.8 deg | Calculated |
+| Tips over at | 56.7 deg | Calculated |
 | Batteries | 3S2P for the motors, a separate 2S for the brain | Design (D-025) |
 | Run time | about 6.2 h | Calculated |
 | Sensors | 3 lasers facing forward, tilt sensor, 3 linkage angles, 6 encoders, 2 knee positions, pack voltage and current | Design |
@@ -120,7 +120,7 @@ its limits; it does not choose the surface.
 Each problem lists what was **suggested**, and the **practical solution** that was chosen.
 
 ### M1. The robot became much heavier than planned
-- **Problem:** the target was 7.5 kg. Today it is 11.93 kg (Calculated).
+- **Problem:** the target was 7.5 kg. Today it is 11.98 kg (Calculated).
 - **Cause:** early sums used guesses for wheels, fasteners, bearings and cables. Then the honest strength checks added
   metal: the pivots and hubs took it from 9.95 to 11.36 kg and the harness to 11.69 kg.
 - **Suggested:** cut pockets, use lighter 25D motors, find lighter wheels, or accept a new target.
@@ -135,7 +135,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Suggested:** thicker plates, bent flanges, or box tubes.
 - **Practical solution:** U-shaped heads, and 6061 box tubes bolted between plates, with no welding (D-035). Bent
   flanges were tried first and failed. For the arms, the 1 mm bending limit became "keep 3 mm of every running gap" (D-036).
-- **Status:** all 11 parts pass at 11.93 kg. The rear arm is the tightest at 88.6 of 96.5 MPa, and the smallest arm gap
+- **Status:** all 11 parts pass at 11.93 kg (not run again for the 44 g of the v1.1 sensors, +0.4 %). The rear arm is the tightest at 88.6 of 96.5 MPa, and the smallest arm gap
   under load is 3.82 mm (Calculated). Two parts were **accepted over the limit** under an extra side push: the rear arm
   at 1.45 and the bogie at 1.29 times half their yield strength, last calculated at 11.69 kg (Owner, D-039).
 
@@ -158,7 +158,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Status:** 216 poses checked, worst gap 3.18 mm (Calculated). Bend radius and cables rubbing each other are not checked.
 
 ### M5. Driving off a kerb overloads the robot
-- **Problem:** dropping off a 150 mm kerb loads one wheel 9.6 to 22.6 times its standing load. The design rule is 3 times.
+- **Problem:** dropping off a 150 mm kerb loads one wheel 9.2 to 22.7 times its standing load. The design rule is 3 times.
 - **Cause:** the dampers were sized for small drops of about 50 mm, not a full kerb.
 - **Suggested:** drive down slowly, reverse down, stronger parts, or a rule.
 - **Practical solution now:** a teaching rule: never drive off a kerb; switch off and lift the robot down.
@@ -190,7 +190,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Status:** fixed (D-031). It was found while writing the manual, not by a test.
 
 ### E4. A powered-off robot cannot brake
-- **Problem:** after the e-stop the robot rolls away on a 20 deg slope: 411 mm in the first second, and 2.1 m/s after 3 m
+- **Problem:** after the e-stop the robot rolls away on a 20 deg slope: 413 mm in the first second, and 2.2 m/s after 3 m
   (Simulated). This is hazard H10.
 - **Cause:** motor drivers need power to brake, and the gearbox drag is too small. The drag is about 0.17 N.m a wheel; the slope pulls with
   0.43 (Calculated).
@@ -253,8 +253,10 @@ All results in this table are Simulated.
   2. **Floor edges:** stop in every setup, with only reversing away allowed. The check pauses while the nose is well up on a climb.
   3. **Reverse:** the same protection as the front, at 0.25 m/s at most.
 - **Solved in the simulator (CP-N2 to CP-N5, 2026-12-27):** four VL53L5CX grid sensors and new firmware. Every agreed limit holds in a room;
-  the thinnest margin is 63 mm where 50 is asked. Daylight on a dark floor stays a limit, and no real sensor has been tried:
+  the thinnest margin is about 60 mm where 50 is asked. Daylight on a dark floor stays a limit, and no real sensor has been tried:
   [E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md).
+- **Placed in the CAD (CP-N6):** printed brackets outside both end walls, cables, a hub for the shared address and 5 V power:
+  [E6_GRID_SENSOR.md](E6_GRID_SENSOR.md).
 - **First sums (before the grid sensors were chosen):** a sensor with a 25 deg cone at the present laser height, tilted 20 deg down, loses the floor about
   200 mm ahead of the tyre (Calculated). Braking from 0.50 m/s takes about 120 mm (Simulated). Filtering three readings
   at 33 ms adds roughly 50 mm of travel at worst, so only about **30 mm is left** (Calculated). That is thin:
@@ -262,7 +264,7 @@ All results in this table are Simulated.
 - **Practical limits:**
   - The brain has **one** free pin (GPIO 47) and the drive board has none.
   - The front-right laser already uses the address every new sensor of this type starts with (0x29). An I2C multiplexer on the brain's bus is
-    the likely answer, after giving that laser another address. Not designed yet.
+    the answer: the hub of CP-N6, and that laser now moves to 0x2C.
   - Dark, shiny or sunlit floors can fool this kind of sensor. Test on real floors before trusting it.
 
 ### O3. The kerb climb may not work
@@ -332,8 +334,9 @@ change, for example to a smaller or cheaper robot, then v2 first makes sense, be
 **Decided since this report was first written (Owner, 2026-12-27, D-048):** v1.1 first, with ST VL53L5CX grid sensors, two at the
 front and two at the back. The plan is CP-N1 to CP-N10 in [PLAN.md](PLAN.md). The sums in O2 are for a
 single-beam sensor. In the simulator the front grid sensors see a floor edge about 240 mm ahead in a room and 120 mm in
-daylight, on a dark grey floor ([E6_GRID_SENSOR.md](E6_GRID_SENSOR.md)). That is short for 0.50 m/s, so whether Flat keeps that speed is
-still open; CP-N5 will show it.
+daylight, on a dark grey floor ([E6_GRID_SENSOR.md](E6_GRID_SENSOR.md)). Flat still keeps 0.50 m/s in a room, because the firmware also stops when it is unsure,
+which comes sooner (Simulated, CP-N5). The brake does not fit on these motors (CP-N8), and a made-up battery pack with a balance
+charger is proposed (CP-N9).
 
 ## 12. Corrections made in other pages
 
@@ -342,9 +345,9 @@ Found while writing this report and corrected on 2026-12-27 (CP-N1, D-048). None
 
 | Page | Said | Corrected to |
 |---|---|---|
-| `STAGE2_STATUS.md` | 6 mm knuckles; slope load 5.54 kg.cm | 7 mm (D-043); 5.64 kg.cm (`rover2_check.json`) |
-| `E6_SAFETY.md`, H17 | 11.7 kg | 11.93 kg |
-| `STAGE2_STATUS.md` | harness 526 g | 537 g, as in `rover2_check.json` |
+| `STAGE2_STATUS.md` | 6 mm knuckles; slope load 5.54 kg.cm | 7 mm (D-043); 5.64 kg.cm, 5.66 since CP-N6 (`rover2_check.json`) |
+| `E6_SAFETY.md`, H17 | 11.7 kg | 11.93 kg (then; 11.98 kg since CP-N6) |
+| `STAGE2_STATUS.md` | harness 526 g | 537 g (560 g since CP-N6), as in `rover2_check.json` |
 | `rover2_fea.json`, knuckle | plate field 6.0 mm | 7.0 mm, as in the CAD (D-043). The stress script uses this number to choose how far from the loads it reads stress. The knuckle was rerun: still 37.3 MPa and 0.616 mm (Calculated) |
 
 ## 13. Sources

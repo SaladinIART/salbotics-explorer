@@ -2,7 +2,7 @@
 
 Two small field robots that share one brain (an ESP32-S3 carrier board, the same firmware library and a phone dashboard):
 
-- **Explorer 6**: a six-wheel rocker-bogie rover with knee joints that lift the belly, four steered corners and a hardware e-stop. Current CAD mass about 11.9 kg (Calculated).
+- **Explorer 6**: a six-wheel rocker-bogie rover with knee joints that lift the belly, four steered corners and a hardware e-stop. Current CAD mass about 12.0 kg (Calculated).
 - **Gecko**: a magnetic wall crawler, placed by hand on a tether.
 
 > Status: design, simulation and desk checks are done; nothing has been built or bench-tested yet. Every number in this repo carries an evidence label (Assumption / Calculated / Simulated / Bench-tested / Physically validated, see [docs/EVIDENCE.md](docs/EVIDENCE.md)).

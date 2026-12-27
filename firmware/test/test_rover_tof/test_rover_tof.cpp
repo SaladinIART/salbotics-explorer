@@ -69,9 +69,9 @@ void test_boot_pins_are_never_driven_high() {
   TEST_ASSERT_EQUAL_UINT8(3, kTofXshutPins[1]);
 }
 
-void test_addresses_are_distinct_and_one_keeps_0x29() {
+void test_addresses_are_distinct_and_0x29_stays_free() {
   TEST_ASSERT_TRUE(kTofAddr[0] != kTofAddr[1] && kTofAddr[1] != kTofAddr[2] && kTofAddr[0] != kTofAddr[2]);
-  TEST_ASSERT_EQUAL_UINT8(0x29, kTofAddr[1]);    // the last sensor released keeps the default
+  for (int k = 0; k < kTofSensors; ++k) TEST_ASSERT_TRUE(kTofAddr[k] != kTofDefaultAddr);   // the floor sensors use it (CP-N6)
   for (int k = 0; k < kTofSensors; ++k) TEST_ASSERT_TRUE(kTofAddr[k] != kImuAddr && kTofAddr[k] != 0x48);  // IMU, ADS1115
 }
 
@@ -106,7 +106,7 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_startup_gives_every_sensor_its_own_address);
   RUN_TEST(test_boot_pins_are_never_driven_high);
-  RUN_TEST(test_addresses_are_distinct_and_one_keeps_0x29);
+  RUN_TEST(test_addresses_are_distinct_and_0x29_stays_free);
   RUN_TEST(test_filter_takes_the_median_and_treats_errors_as_far);
   RUN_TEST(test_obstacle_stop_gap_grows_with_speed);
   return UNITY_END();

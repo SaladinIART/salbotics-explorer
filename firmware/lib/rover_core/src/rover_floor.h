@@ -49,9 +49,9 @@ struct Mount {                                // Simulated best places (CP-N2); 
   float yaw_deg, pitch_deg;                   // + = to its left, + = down
   bool rear;
 };
-constexpr Mount kFrontLeft = {197, 20, 225, 27, 30.0f, false}, kFrontRight = {197, -20, 225, -27, 30.0f, false};
+constexpr Mount kFrontLeft = {200, 20, 225, 27, 30.0f, false}, kFrontRight = {200, -20, 225, -27, 30.0f, false};
 // Named from the robot's seat: its rear-left sensor sits on the right of the way it looks.
-constexpr Mount kRearLeft = {186, -30, 195, -25, 35.0f, true}, kRearRight = {186, 30, 195, 25, 35.0f, true};
+constexpr Mount kRearLeft = {190, -30, 195, -25, 35.0f, true}, kRearRight = {190, 30, 195, 25, 35.0f, true};
 
 // Where the body sits by knee position 0, 500, 1000 (Simulated, CP-N2 poses; straight lines between).
 struct Stance { float nose_down_deg, up_mm, tyre_front_mm, tyre_rear_mm; };

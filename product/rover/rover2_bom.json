@@ -1,5 +1,5 @@
 {
- "one_robot_parts_rm": 7046.2,
+ "one_robot_parts_rm": 7529.6,
  "by_group_rm": {
   "drive": 1868.52,
   "steering": 100.74,
@@ -9,14 +9,14 @@
   "electronics": 718.12,
   "power": 345.0,
   "body": 1603.38,
-  "harness": 541.38
+  "harness": 1024.78
  },
  "bench_comparison_motors_rm": 168.0,
  "bench_kit_rm": 735.9,
- "one_robot_parts_with_generic_motors_rm": 6050.8,
+ "one_robot_parts_with_generic_motors_rm": 6534.2,
  "cost_note": "Owner (2026-11-17): the cost is reported, not gated, while the concept is made to work",
- "price_seen_share": 0.491,
- "motors_share_of_parts": 0.265,
+ "price_seen_share": 0.459,
+ "motors_share_of_parts": 0.248,
  "rates": {
   "RM per USD": {
    "value": 4.1,

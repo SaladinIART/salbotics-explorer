@@ -75,7 +75,7 @@ A = {
     "load_filter_ms": (10.0, "Assumption: the tyre and the arms pass no spike shorter than 10 ms; peaks averaged over it"),
     "g_rule": (3.0, "Owner (D-033): every wheel load at most 3 x its static load"),
     "knee_lever_mm": (47.2, "Calculated (CAD): the L16's least lever about the knee"),
-    "knee_hold_worst_n": (106.4, "Calculated (E6_SAFETY section 2): L16 force at rest on raised knees"),
+    "knee_hold_worst_n": (106.8, "Calculated (E6_SAFETY section 2): L16 force at rest on raised knees"),
     "bench_ramp_mm": (1200.0, "Design (E6_BENCH_KIT): the 20 deg ramp deck, 1200 mm"),
     "timestep_s": ([0.002, 0.001], "Design: each run at 2 ms and halved"),
     "agree": (0.10, "Design: the two timesteps agree within 10 % (or the absolute band of each result)"),
@@ -667,7 +667,7 @@ def report(out):
         f"gearbox drag ({dv['wheel_drag_nm']} N.m a wheel) is less than the slope's pull (about 0.43 N.m a wheel). From "
         f"rest it rolls {sr['marks']['1s']['dist_mm']:.0f} mm in the first second and is at {sr['v_max_mps']:.1f} m/s "
         f"after 3 m; from the Slope speed {s25['marks']['1s']['dist_mm']:.0f} mm in 1 s. Only at twice the drag does it "
-        "sometimes stop (outcome-sensitive). The proposed dynamic brake does not hold it either, but turns the "
+        "sometimes stop (outcome-sensitive): the limp front wheels slowly splay outwards and plough. The proposed dynamic brake does not hold it either, but turns the "
         f"runaway into a creep: {b0['v_end_mps']:.2f} m/s (0 ohm) or {b1['v_end_mps']:.2f} m/s (1 ohm). "
         "H10 is open: owner decision (new D-number).")
     add(f"2. **Driving off a 150 mm kerb breaks the 3 g rule several times over.** The worst wheel peaks at "
@@ -805,6 +805,17 @@ def report(out):
         f"{'all agree' if not n_dis else f'{n_dis} disagree (listed in the JSON)'}"
         f"{'; the outcome-sensitive runs above are set aside' if sens else ''}. Per-wheel peak loads are judged "
         "through the peak / static ratio only.")
+    if n_dis:
+        add("")
+        add("**This check does not pass; the limits were not changed.** The runs that disagree:")
+        add("")
+        for p, x, y in out["timestep_disagreements"]:
+            num = lambda q: re.sub(r"^np\.float64\((.*)\)$", r"\1", q)
+            add(f"- {p.replace('/estop/', '').replace(' | ', ', ')}: {num(x)} at 2 ms, {num(y)} at 1 ms")
+        add("")
+        add("With the servos limp, the front wheels splay outwards while it rolls down the slope (traced in the coast from 0.50 m/s: 0 to 50 deg within "
+            "3 m), and that slows it (the braked run was not traced). The splay feeds itself, so a tiny change shifts when it happens. Read these runs as "
+            "*rolls away for 3 m or so*, not as exact numbers. Every other result agrees.")
     add("")
     return "\n".join(L)
 

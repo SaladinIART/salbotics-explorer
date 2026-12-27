@@ -36,7 +36,7 @@ inline const TofStep* tof_startup_plan() {
       {TofStep::Kind::kRelease, kTofXshutPins[0], 0},    // sensor 0 boots at 0x29
       {TofStep::Kind::kWaitMs, 0, 10},
       {TofStep::Kind::kInitAndAddress, 0, kTofAddr[0]},  // move it to 0x2B
-      {TofStep::Kind::kRelease, kTofXshutPins[1], 0},    // sensor 1 boots at 0x29 and keeps it
+      {TofStep::Kind::kRelease, kTofXshutPins[1], 0},    // sensor 1 boots at 0x29: move it to 0x2C
       {TofStep::Kind::kInitAndAddress, 1, kTofAddr[1]},
   };
   return kPlan;

@@ -5,9 +5,9 @@
   <material name="tyre"><color rgba="0.15 0.15 0.15 1"/></material>
   <link name="body">
     <inertial>
-      <origin xyz="-0.00644 -0.00247 0.20079" rpy="0 0 0"/>
-      <mass value="3.56102"/>
-      <inertia ixx="0.0154251" ixy="-0.00116471" ixz="-0.000935603" iyy="0.0347454" iyz="3.74676e-05" izz="0.044665"/>
+      <origin xyz="-0.00621 -0.00249 0.20073" rpy="0 0 0"/>
+      <mass value="3.60534"/>
+      <inertia ixx="0.0154549" ixy="-0.00115665" ixz="-0.000970345" iyy="0.0354317" iyz="3.27178e-05" izz="0.045365"/>
     </inertial>
     <visual><origin xyz="-0.1015 0 0.18" rpy="0 0 0"/><geometry><box size="0.127 0.083 0.026"/></geometry><material name="part"/></visual>
     <collision><origin xyz="-0.1015 0 0.18" rpy="0 0 0"/><geometry><box size="0.127 0.083 0.026"/></geometry></collision>
@@ -374,7 +374,7 @@
     <origin xyz="0.12 0.051 -0.05" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
     <limit lower="-0.959931" upper="0.663225" effort="100" velocity="10"/>
-    <dynamics damping="1.099"/>
+    <dynamics damping="1.103"/>
   </joint>
   <joint name="rocker_R" type="revolute">
     <parent link="body"/>
@@ -397,7 +397,7 @@
     <origin xyz="0.12 -0.051 -0.05" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
     <limit lower="-0.959931" upper="0.663225" effort="100" velocity="10"/>
-    <dynamics damping="1.099"/>
+    <dynamics damping="1.103"/>
   </joint>
   <joint name="corner_RL" type="revolute">
     <parent link="rocker_L"/>

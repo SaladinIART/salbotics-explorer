@@ -32,7 +32,7 @@ the whole robot.
 | # | Gap | Evidence |
 |---|---|---|
 | B1 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** With four floor sensors, Flat stops for blocks of 50 mm and up; Rough, Slope and Kerb only warn: [E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md). **Low obstacles** without them: 60 and 100 mm high blocks never stop it; it hits them and climbs. A 150 mm block stops it at first, then drops out of the lasers' view, and with the key still held it drives on. From 180 mm it stops properly. It is built to climb 150 mm, but a foot or a pet is also that low | Simulated, Flat, 0.4 m/s |
-| B2 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** It stops before floor edges in every setup. **Drops** without the sensors: nothing looks for a step down or a stair edge. Driving off a 150 mm kerb already loads a wheel 9.6 to 22.6 times its standing load, against the 3 g design rule | No drop check in the firmware; `E6_SIM_SUMMARY.md` |
+| B2 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** It stops before floor edges in every setup. **Drops** without the sensors: nothing looks for a step down or a stair edge. Driving off a 150 mm kerb already loads a wheel 9.2 to 22.7 times its standing load, against the 3 g design rule | No drop check in the firmware; `E6_SIM_SUMMARY.md` |
 | B3 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** Two rear sensors, 0.25 m/s at most. **Behind** without them: all three lasers face forward. In reverse it pushed into a wall at the 3 A limit | Simulated |
 | B4 | **Narrow posts at the wheels.** A 30 mm post 250 mm off the centre line was touched before the robot stopped; at 200 mm, 12 mm was left | Simulated |
 | B5 | **A dead motor or a jammed steering servo is not noticed.** With one motor dead it drove on with no message; servos have no feedback (known, D-041) | Simulated |
@@ -132,5 +132,7 @@ that the real sensor does not read within 1 % of its electrical end when the kne
    (torque, current, heat, encoder) before the board or the frame is ordered. The drive-board firmware expects the brain and
    the servo board, so a small one-wheel Pico program avoids buying those first. Written 2026-12-25, not tried on
    hardware: [BENCH_ONE_WHEEL.md](BENCH_ONE_WHEEL.md).
-4. D1, then C1 to C4. Before learners drive the real robot, decide on sensing low obstacles, drops and behind (B1 to B3).
+4. D1, then C1 to C4. Sensing low obstacles, drops and behind (B1 to B3) was decided on
+   2026-12-27 (D-048) and works in the simulator; before learners drive the real robot it needs the sensor driver (CP-N7) and a bench test
+   on dark, shiny and sunlit floors.
 5. A9 (`go` over stones) after the tyre grip is measured. A1 to A8 and A10 are done.

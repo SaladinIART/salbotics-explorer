@@ -3766,7 +3766,7 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
 - Recommended model: opus-5-6 medium
 - Token estimate: 200k (approximate)
 - Status: done (2026-12-27): [E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md). Every pass limit holds in a room, none was changed; the
-  thinnest margin is 63 mm where 50 is asked. The sensors had to move: front 20 mm out, 27 deg sideways, 30 deg down; rear 25 deg. Daylight on a dark floor stays a limit.
+  thinnest margin is about 60 mm where 50 is asked. The sensors had to move: front 20 mm out, 27 deg sideways, 30 deg down; rear 25 deg. Daylight on a dark floor stays a limit.
 - Model used: opus-5-6 low
 
 ### CP-N6: CAD, cables and parts list
@@ -3776,8 +3776,12 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
   - Cables, I/O list, brain plug J14 and address plan (0x29 clash) written; mass, cost and stress margins updated.
 - Recommended model: opus-5-6 high
 - Token estimate: 300k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-27). Printed brackets outside both end walls, a hub (TCA9548A, 0x71) on the floor, 6 cables, joints J35 to J37, 4 I/O
+  rows, 4 parts list lines. All 22 CAD checks pass. The view is clear at every knee, bogie and steering end **with the arms level**; with
+  an arm near its 20 deg stop the rear arm enters one column of the rear sensor beside it (reported, not hidden; driven over 50 mm
+  stones without a false stop). The front-right laser moves to 0x2C. The brain board's fuse F4 must grow to 1.85 A. Stress was not run
+  again; the weight changes by 0.4 % ([E6_GRID_SENSOR.md](E6_GRID_SENSOR.md)).
+- Model used: opus-5-6 low
 
 ### CP-N7: Real sensor driver
 - Goal: the ESP32-S3 firmware can start and read four VL53L5CX sensors.
@@ -3786,7 +3790,8 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
     calculated; the ESP32 build succeeds; a bench check added. Not tried on hardware.
 - Recommended model: opus-5-6 medium
 - Token estimate: 200k (approximate)
-- Status: todo
+- Status: blocked, waits for the owner's yes to one download: `stm32duino/VL53L5CX` 1.2.3 from GitHub (ST's own driver, BSD-3-Clause, about
+  0.8 MB of source). To handle: close the hub's channels before the lasers get their addresses; read without holding up the drive loop.
 - Model used: —
 
 ### CP-N8: Brake fit study (H10)
@@ -3816,8 +3821,9 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
     test suite passes.
 - Recommended model: sonnet-5-6 medium
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done for everything but CP-N7 (2026-12-27). Safety file (new hazards H18 and H19), gap report, teaching rules, technical report and the
+  pages that quote the mass (now 11.98 kg). To repeat after CP-N7: firmware page and I/O list.
+- Model used: opus-5-6 low
 
 | CP | Task | Recommended model | Token estimate (approximate) |
 |---|---|---|---|

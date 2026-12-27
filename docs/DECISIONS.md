@@ -706,3 +706,7 @@ Numbers are shared with another repository: entries keep their original D-number
 - **Update 2026-12-27 (owner, after CP-N2): two grid sensors at the back, so four in all.** One in the middle does not see a
   50 mm block in front of a rear tyre; two see it about 400 mm away in a room (Simulated, dark grey floor). Rule 5's "one
   at the back" no longer holds. Cost: one more sensor, cable and bracket. Results: `product/rover/E6_GRID_SENSOR.md`.
+- **Result 2026-12-27 (CP-N4 to CP-N6, Simulated and Calculated; not a new decision):** every pass limit holds in a room, none was changed, and the
+  first falsifier did not fire: a ramp top and an edge are told apart by going nearer slowly. The four sensors sit outside the end
+  walls behind an I2C hub. **Still for the owner to confirm:** (a) while unsure outside Flat, 0.05 m/s in a room and STOP in
+  daylight; (b) 0.10 m/s at most forwards in strong daylight. Results: `product/rover/E6_LOOKOUT_CHECKS.md`.

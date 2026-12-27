@@ -5425,7 +5425,13 @@
   "IMU": 240,
   "LAS-FL": 100,
   "LAS-FR": 100,
-  "LAS-F": 110
+  "LAS-F": 110,
+  "FLR-FL": 390,
+  "FLR-FR": 310,
+  "FLR-RL": 460,
+  "FLR-RR": 370,
+  "FLR-BUS": 220,
+  "FLR-5V": 210
  },
  "tails_cut_mm": {
   "MOT-RL": {

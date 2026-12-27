@@ -60,7 +60,7 @@ Two columns side by side and two frames running must agree, so one mad zone chan
 What is needed to stop with 50 mm left (Calculated, CP-N2): 280 mm at 0.50 m/s, 165 mm at 0.25 m/s and 119 mm at 0.15 m/s.
 Turned round:
 
-- **Flat, room:** "unsure" also stops the robot, so an edge allows 0.50 m/s. For a 50 mm block the sum is tight; CP-N5 drove it: 63 mm left.
+- **Flat, room:** "unsure" also stops the robot, so an edge allows 0.50 m/s. For a 50 mm block the sum is tight; CP-N5 drove it: about 60 mm left.
 - **Outside Flat, room:** to stop only when sure, the robot must slow down while it is unsure: about 0.08 m/s by these sums, 0.05 m/s after
   CP-N5 drove edges at an angle.
 - **Daylight on a dark floor:** it is sure of an edge too late at any speed. Only stopping at "unsure" is safe there, which also

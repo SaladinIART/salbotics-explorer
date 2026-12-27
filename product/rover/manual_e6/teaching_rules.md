@@ -28,6 +28,10 @@ Print these rules and keep them with the robot.
 - **Behind it.** Look before you reverse.
 - **Thin posts** in line with the wheels, such as chair legs.
 
+**With the four floor sensors of version 1.1** (not built, Simulated only) the robot stops by itself for low things in the Flat setup, for
+floor edges in every setup and for walls behind it. Then rule 4 above changes: **start in Flat, at 0.25 m/s or less.** The other rules
+stay. In Slope, Rough and Kerb a foot still gets only a message, bright daylight shortens what it sees, and nobody has tried the real sensors.
+
 ## Stopping
 
 | When | Do this | What happens |

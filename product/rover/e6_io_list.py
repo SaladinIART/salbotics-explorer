@@ -85,6 +85,7 @@ def cad_counts(parts: dict) -> dict:
         "angle_sensor_caps": has(r"sensor_cap_\w+"),
         "imu": has(r"imu"),                                      # CP-V2b: the GY-521 on the floor
         "laser_sensors": has(r"tof_(F|FL|FR)"),                   # CP-V2b: the 3 VL53L0X on the front-wall bracket
+        "floor_sensors": has(r"grid_[FR][LR]"),                   # CP-N6: the 4 VL53L5CX outside the end walls
         "e_stop": [k for k in keys if re.search(r"e_?stop|estop", k, re.I)],
         "switches": has(r"switch_\w+"),
     }
@@ -211,6 +212,10 @@ def build() -> dict:
             "Supplier-published (VL53L0X)", "GPIO 3 is a boot pin: open-drain only"),
         row("TOF-3", "laser distance, front (VL53L0X)", "I2C in", "brain", f"I2C 0x{tof[2]:02X}, always on (carrier J17)",
             "about 0-1.2 m", "mm", "brain loop", "Supplier-published (VL53L0X)"),
+        *[row(f"GRID-{i + 1}", f"floor sensor, {what} (VL53L5CX, 8 x 8 distances)", "I2C in", "brain",
+              f"I2C 0x29 on channel {i} of the hub (0x71, carrier J14)", "about 0.05-4 m, less in daylight", "mm", "15 Hz",
+              "Supplier-published (VL53L5CX)", "D-048; off until `grid on`; the driver is CP-N7")
+          for i, what in enumerate(("front-left", "front-right", "rear-left", "rear-right"))],
         row("CTRL-V", "control pack voltage (2S)", "analog in (divider 100k / 33k)", "brain",
             f"GPIO {const(cfg_h, 'kBatteryPin')} (ADC1)", "6.4-8.4 V", "V", "brain loop", "Calculated (divider)"),
         row("BUZZER", "buzzer", "digital out", "brain", f"GPIO {const(cfg_h, 'kBuzzerPin')} (NPN on the carrier)",
@@ -281,6 +286,8 @@ def build() -> dict:
          const(link_h, "kAngles")),
         ("IMU", len(cad["imu"]), int("IMU" in cables), 1),
         ("laser distance sensors", len(cad["laser_sensors"]), sum(t.startswith("LAS-") for t in cables), len(tof)),
+        ("floor sensors", len(cad["floor_sensors"]), sum(bool(re.fullmatch("FLR-[FR][LR]", t)) for t in cables),
+         const(read(ROOT / "firmware/lib/rover_core/src/rover_lookout.h"), "kEyes")),
         ("hardware e-stop", len(cad["e_stop"]), int("ESTOP" in cables),
          int(bool(re.search(r"reset_needed|motor_power_off", brain)))),
     ]

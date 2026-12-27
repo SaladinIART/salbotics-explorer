@@ -182,6 +182,14 @@ def inside_points():
     for n, pl in B.ELY.tof_frames(e["tof"], B.XB1 - B.ST).items():
         q = pl.multVec(B.V(-16.0, 0.0, -e["tof"]["board"][1] / 2))
         pts[f"LAS-{n}"] = (q.x, q.y, q.z)
+    # CP-N6 (D-048): each floor sensor, its hole in the end wall, and the hub on the floor
+    g = e["grid"]
+    for n, pl in B.ELY.grid_frames(g).items():
+        w = g["front" if n[0] == "F" else "rear"]
+        side = 1 if pl.Base.y > 0 else -1
+        pts[f"FLR-{n}"] = (pl.Base.x, pl.Base.y, pl.Base.z)
+        pts[f"FLR-{n}.hole"] = ((B.XB1 + 10.0) if n[0] == "F" else (B.XB0 - 10.0), side * w["cable_y"], w["hole_z"])
+    pts["hub"] = (g["hub"]["x"], g["hub"]["y"], B.Z_FLOOR + B.ST + g["hub"]["standoff"] + 6.0)
     # CP-V3a (D-042): the e-stop's contact block under the deck, RESET's terminals behind the rear wall, the relay
     # sockets' tops
     es, rs = e["estop"], e["reset"]
@@ -190,7 +198,7 @@ def inside_points():
     for k, r in e["relays"].items():
         pts[k] = (r["x"], r["y"], B.Z_FLOOR + B.ST + r["size"][2])
     lay = (ROOT / "product" / "rover" / "pcb" / "layout.py").read_text(encoding="utf-8")
-    for n, x, y in re.findall(r'"(J1[3-7])": \((-?[\d.]+), (-?[\d.]+), ', lay):
+    for n, x, y in re.findall(r'"(J1[3-8])": \((-?[\d.]+), (-?[\d.]+), ', lay):
         pts[f"brain.{n}"] = (e["carrier"]["x"] + float(x), float(y), pts["brain"][2])
     return pts
 
@@ -217,6 +225,10 @@ def legs(tag):
         return ["ANG-DIFF", first]
     if tag == "IMU" or tag.startswith("LAS-"):                # CP-V2b: up the wall or bracket to the brain carrier
         return [tag, "brain." + c["cores"][0]["to"].split(".")[1]]
+    if tag in ("FLR-BUS", "FLR-5V"):                          # CP-N6: hub to the brain carrier
+        return ["hub", "brain." + c["cores"][0]["to"].split(".")[1]]
+    if tag.startswith("FLR-"):                                # floor sensor, through the end wall, to the hub
+        return [tag, tag + ".hole", "hub"]
     return [first, "MDD3A" + tag[-1]]                        # PWR-MDn, SIG-MDn
 
 

@@ -16,6 +16,7 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 | angle sensors | 3 | 3 | 3 |
 | IMU | 1 | 1 | 1 |
 | laser distance sensors | 3 | 3 | 3 |
+| floor sensors | 4 | 4 | 4 |
 | hardware e-stop | 1 | 1 | 1 |
 
 ## 2. Mismatches to settle
@@ -75,8 +76,12 @@ PLC view: the brain (ESP32-S3) is the PLC; the drive board (RP2040) is a remote 
 | LINK-UART-B | link to the drive board (brain end) | UART | brain | GPIO 41 TX, GPIO 42 RX (carrier J18) | 460800 baud | - | 100 Hz | Design (CP-R9) |  |
 | IMU | IMU, MPU6050 (GY-521): gyro for heading, accelerometer for tilt and tipped-over | I2C in | brain | I2C 0x68 on GPIO 39 / 40 (carrier J13) | +/-500 deg/s gyro; tilt from gravity | deg/s, deg | brain loop | Supplier-published (MPU6050) | level is learnt at start-up: start it on level ground |
 | TOF-1 | laser distance, front-left (VL53L0X) | I2C in | brain | I2C 0x2B, XSHUT GPIO 0 (carrier J15) | about 0-1.2 m | mm | brain loop | Supplier-published (VL53L0X) | GPIO 0 is a boot pin: open-drain only |
-| TOF-2 | laser distance, front-right (VL53L0X) | I2C in | brain | I2C 0x29, XSHUT GPIO 3 (carrier J16) | about 0-1.2 m | mm | brain loop | Supplier-published (VL53L0X) | GPIO 3 is a boot pin: open-drain only |
+| TOF-2 | laser distance, front-right (VL53L0X) | I2C in | brain | I2C 0x2C, XSHUT GPIO 3 (carrier J16) | about 0-1.2 m | mm | brain loop | Supplier-published (VL53L0X) | GPIO 3 is a boot pin: open-drain only |
 | TOF-3 | laser distance, front (VL53L0X) | I2C in | brain | I2C 0x2A, always on (carrier J17) | about 0-1.2 m | mm | brain loop | Supplier-published (VL53L0X) |  |
+| GRID-1 | floor sensor, front-left (VL53L5CX, 8 x 8 distances) | I2C in | brain | I2C 0x29 on channel 0 of the hub (0x71, carrier J14) | about 0.05-4 m, less in daylight | mm | 15 Hz | Supplier-published (VL53L5CX) | D-048; off until `grid on`; the driver is CP-N7 |
+| GRID-2 | floor sensor, front-right (VL53L5CX, 8 x 8 distances) | I2C in | brain | I2C 0x29 on channel 1 of the hub (0x71, carrier J14) | about 0.05-4 m, less in daylight | mm | 15 Hz | Supplier-published (VL53L5CX) | D-048; off until `grid on`; the driver is CP-N7 |
+| GRID-3 | floor sensor, rear-left (VL53L5CX, 8 x 8 distances) | I2C in | brain | I2C 0x29 on channel 2 of the hub (0x71, carrier J14) | about 0.05-4 m, less in daylight | mm | 15 Hz | Supplier-published (VL53L5CX) | D-048; off until `grid on`; the driver is CP-N7 |
+| GRID-4 | floor sensor, rear-right (VL53L5CX, 8 x 8 distances) | I2C in | brain | I2C 0x29 on channel 3 of the hub (0x71, carrier J14) | about 0.05-4 m, less in daylight | mm | 15 Hz | Supplier-published (VL53L5CX) | D-048; off until `grid on`; the driver is CP-N7 |
 | CTRL-V | control pack voltage (2S) | analog in (divider 100k / 33k) | brain | GPIO 1 (ADC1) | 6.4-8.4 V | V | brain loop | Calculated (divider) |  |
 | BUZZER | buzzer | digital out | brain | GPIO 2 (NPN on the carrier) | on / off | - | - | Design (CP-P3) |  |
 | SPARE-47 | spare pin on the carrier's J18 header | spare | brain | GPIO 47 (carrier J18) | - | - | - | Design | the only free brain pin on J18 today; kept free (D-042: the e-stop is sensed from PACK-V) |

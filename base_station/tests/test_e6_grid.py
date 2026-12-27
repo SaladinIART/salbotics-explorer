@@ -61,7 +61,8 @@ def test_saved_sweep_belongs_to_the_mounts_in_the_code():
     for end, p in (("front", E.FRONT), ("rear", E.REAR)):
         x = R["fitted"][end]                                      # wider sideways than the sweep's choice since CP-N5
         assert x["mount"] == p, end
-        assert all(R["ends"][end]["chosen"][k] == p[k] for k in ("n", "x", "z")), end
+        was = R["ends"][end]["chosen"]                            # 3 to 4 mm further out since CP-N6 (the brackets)
+        assert was["n"] == p["n"] and was["z"] == p["z"] and abs(was["x"] - p["x"]) < 0.005, end
         assert f"| {p['y'] * 1000:.0f} mm |" in DOC and f"{p['yaw_out']} deg" in DOC and f"{p['pitch']:.0f} deg" in DOC
         for pose, q in x["poses"].items():      # of 128: three corner zones a rear sensor (masked) and a tyre steered to 60 deg
             assert q["own_zones"] <= (6 if end == "rear" else 0) + (3 if pose.startswith("steer") else 0), (end, pose)

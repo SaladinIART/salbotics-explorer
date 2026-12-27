@@ -24,8 +24,8 @@ Calculated. The lesson has not been tried with students, so the times are estima
 | | 20 degree ramp | 32 degree ramp |
 |---|---|---|
 | Force along the slope | 40 N | 62 N |
-| Torque for each wheel | 0.43 N·m | 0.67 N·m |
-| Share of the motor's maximum | 18 % | 27 % |
+| Torque for each wheel | 0.44 N·m | 0.67 N·m |
+| Share of the motor's maximum | 18 % | 28 % |
 | Grip needed | 0.36 | 0.62 |
 
 1. On dry concrete (1.0) there is enough grip for both. On wet grass (0.3) there is not enough for either.
@@ -56,7 +56,7 @@ The sums leave out rolling resistance and gearbox losses, and assume that the si
 - **Up:** it does not climb. It says "Stuck: the wheels get power but do not turn". In this state the firmware allows only 20 % of the
   speed that was asked for. **Down:** it drives back down, and is free again under 27 degrees.
 - **Why it refuses:** it protects against tipping, not against weak motors.
-- **Tipping angle:** about 58 degrees sideways. (The lowest tipping angle in any direction is 56.8 degrees.) The 30 degree stop
+- **Tipping angle:** about 58 degrees sideways. (The lowest tipping angle in any direction is 56.7 degrees.) The 30 degree stop
   leaves room for bumps, a wheel in a hole, sensor error, a load on top and the time it takes to stop.
 
 ### Part 4

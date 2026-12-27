@@ -53,9 +53,9 @@ A = {
 }
 # Tilt, height and place from sweep(). The sideways angles are wider than its choice (5 and 15 deg) since CP-N5: with the real
 # firmware, a 50 mm block at the outer side of a tyre was seen too late (sweep() only tried 50 and 225 mm from the middle).
-# The real brackets are CP-N6. x forward, y left (a pair, one each side), z up from the floor at drive height.
-FRONT = {"n": 8, "x": 0.197, "y": 0.020, "z": 0.225, "yaw_out": 27, "pitch": 30.0}
-REAR = {"n": 8, "x": -0.186, "y": 0.030, "z": 0.195, "yaw_out": 25, "pitch": 35.0}
+# Drawn with brackets in the CAD since CP-N6 (build_rover2.py "grid"; a test keeps both the same). x forward, y left (a pair, one each side), z up from the floor at drive height.
+FRONT = {"n": 8, "x": 0.200, "y": 0.020, "z": 0.225, "yaw_out": 27, "pitch": 30.0}
+REAR = {"n": 8, "x": -0.190, "y": 0.030, "z": 0.195, "yaw_out": 25, "pitch": 35.0}
 BRAKE_M = {0.50: 0.120, 0.25: 0.060}      # Simulated 120 mm at 0.50 m/s (CP-V11b); Calculated half at half the speed (upper bound)
 KEEP_M = 0.050                            # Owner (D-048): at least 50 mm left
 SCAN_S = 0.020                            # Design: the brain's scan

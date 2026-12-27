@@ -7,7 +7,8 @@ driver for the real sensor is not written yet (CP-N7). Numbers: `sim/out/e6_look
 ## In short
 
 - **Every pass limit of D-048 holds in a room**, in 163 drives. None was changed. Flat keeps its 0.50 m/s.
-- **The thinnest margin is 63 mm** where 50 mm is asked: a 50 mm block at full speed in Flat.
+- **The thinnest margin is 66 mm** where 50 mm is asked: a low block at full speed in Flat. It was 62 mm before the robot's model
+  got its new weight (11.98 kg), so read it as about 60.
 - **It is made for indoors.** In daylight on a dark floor it holds itself to 0.10 m/s, and it refuses ramps.
 - The sensors are off until `grid on` is typed once. Without them the robot drives exactly as v1.0.
 
@@ -36,15 +37,15 @@ Pass limits, written down in D-048 before any run. A room, dark grey floor, 3 no
 
 | Check | Passed | Worst gap left |
 |---|---|---|
-| 1. 50 and 100 mm blocks at 7 places across the track, Flat, 0.50 m/s | 42 of 42 | 63 mm |
-| 2. Floor edges of 150 mm and 1 m, each setup at its top speed | 24 of 24 | 113 mm |
-| 3. Reverse at 0.25 m/s: wall, 50 mm block, edges | 36 of 36 | 66 mm |
+| 1. 50 and 100 mm blocks at 7 places across the track, Flat, 0.50 m/s | 42 of 42 | 66 mm |
+| 2. Floor edges of 150 mm and 1 m, each setup at its top speed | 24 of 24 | 116 mm |
+| 3. Reverse at 0.25 m/s: wall, 50 mm block, edges | 36 of 36 | 69 mm |
 | 4. Level floor, 10 minutes, straight and turning: no false stop | 12 of 12 | |
 | 5. Ramps of 10, 15 and 20 deg in Slope, up, over and down, both ways | 18 of 18 | |
-| 6. 150 mm kerb: climbs it, then stops before the far edge | 3 of 3 | 124 mm |
+| 6. 150 mm kerb: climbs it, then stops before the far edge | 3 of 3 | 127 mm |
 | 7. A sensor goes silent, freezes or is covered: STOP in 0.5 s, then 0.15 m/s | 12 of 12 | |
 | 8. A sensor missing at power-up: 0.15 m/s at most | 4 of 4 | |
-| 9. The same with `rc`, `drive` and `go` | 12 of 12 | 76 mm |
+| 9. The same with `rc`, `drive` and `go` | 12 of 12 | 75 mm |
 
 In check 7, 0.155 m/s counts as 0.15 (steady speed). While speeding up it peaks at about 0.17 m/s for a moment.
 
@@ -52,12 +53,13 @@ Not asked for in D-048, but told all the same:
 
 | Extra | Result |
 |---|---|
-| **Floor edge met at 20 and 45 deg** | **11 of 12**, 49 mm left, none fell |
-| Brackets 1 deg crooked, sideways or up and down, both ends | 36 of 36, 64 mm left |
+| Floor edge met at 20 and 45 deg | 12 of 12, 55 mm left |
+| Brackets 1 deg crooked, sideways or up and down, both ends | 36 of 36, 60 mm left |
 | Level floor, tight turns and spins, three knee heights | 14 of 14 |
-| Daylight, dark floor, forward, asked for 0.10 to 0.50 m/s | 30 of 30, 53 mm left |
-| Daylight, reverse | 27 of 27, 66 mm left |
+| Daylight, dark floor, forward, asked for 0.10 to 0.50 m/s | 30 of 30, 60 mm left |
+| Daylight, reverse | 27 of 27, 65 mm left |
 | **Daylight: level floor, ramps, kerb** | level floor 3 of 3 without a false stop; **both ramps refused, and it stops on top of the kerb** |
+| **Over square stones under one track at a time, Rough, 0.20 m/s, both ways** | **6 of 12**: 50 mm stones 6 of 6; on 75 mm stones a wheel stalls, with or without the floor sensors (gap A9) |
 
 ## Limits
 
@@ -66,6 +68,8 @@ Not asked for in D-048, but told all the same:
   the real robot stay indoors, away from sunny windows, until a real sensor has been tried.
 - **Outside Flat a 50 mm block gives no message**, only 75 mm and more does, because stones of 30 to 40 mm are normal there.
 - **Straight drives only for the blocks.** With the wheels steered to the full 60 deg, a tyre covers part of a view.
+- **One side on a ledge of 100 mm or more: it refuses to reverse** ("floor edge behind") and lets you drive forwards. A safe stop, but
+  not a real edge. The rear arm, tilted that far, also covers the outer column of the rear sensor beside it.
 - **Bracket accuracy matters.** Sideways, 1 deg either way is proven. A design angle 1.5 deg wider left only 14 mm for a block in the
   middle.
 - Black, shiny and wet floors, carpet and direct sun need the real sensor.
@@ -79,5 +83,6 @@ Not asked for in D-048, but told all the same:
 | A block on the middle line was then seen late | each sensor sees half of it | The two middle columns confirm each other |
 | False "low thing" at raised knees, "wall behind" on ramps | the rear arm's side plate half fills three corner zones and mixes with the floor | These corner zones are masked, like a light curtain's |
 | A false stop about 4 m from the start | **My sensor model:** a range cut-off also deleted the floor there | Cut-off removed; CP-N2 and CP-N3 numbers made again |
+| The same edge still left 49 mm once, 1 mm short | the brackets needed room anyway | Sensors 3 to 4 mm further out (CP-N6): 54 mm at worst |
 | An edge met at 20 deg left 43 mm; in daylight a block was run over at 0.35 m/s | crept too fast while unsure; the short reach in strong light | 0.05 m/s while unsure (was 0.08); 0.10 m/s at most in strong light |
 | "10 minutes on a level floor" was really about 3 | **My script:** turns sent in degrees, the firmware takes radians, so it refused | Units fixed; a refused command or a robot that stands still now fails the check |

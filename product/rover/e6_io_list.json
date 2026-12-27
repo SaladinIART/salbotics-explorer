@@ -50,6 +50,12 @@
    "firmware": 3
   },
   {
+   "what": "floor sensors",
+   "cad": 4,
+   "harness": 4,
+   "firmware": 4
+  },
+  {
    "what": "hardware e-stop",
    "cad": 1,
    "harness": 1,
@@ -578,7 +584,7 @@
    "device": "laser distance, front-right (VL53L0X)",
    "type": "I2C in",
    "board": "brain",
-   "pin": "I2C 0x29, XSHUT GPIO 3 (carrier J16)",
+   "pin": "I2C 0x2C, XSHUT GPIO 3 (carrier J16)",
    "range": "about 0-1.2 m",
    "units": "mm",
    "rate": "brain loop",
@@ -596,6 +602,54 @@
    "rate": "brain loop",
    "evidence": "Supplier-published (VL53L0X)",
    "note": ""
+  },
+  {
+   "tag": "GRID-1",
+   "device": "floor sensor, front-left (VL53L5CX, 8 x 8 distances)",
+   "type": "I2C in",
+   "board": "brain",
+   "pin": "I2C 0x29 on channel 0 of the hub (0x71, carrier J14)",
+   "range": "about 0.05-4 m, less in daylight",
+   "units": "mm",
+   "rate": "15 Hz",
+   "evidence": "Supplier-published (VL53L5CX)",
+   "note": "D-048; off until `grid on`; the driver is CP-N7"
+  },
+  {
+   "tag": "GRID-2",
+   "device": "floor sensor, front-right (VL53L5CX, 8 x 8 distances)",
+   "type": "I2C in",
+   "board": "brain",
+   "pin": "I2C 0x29 on channel 1 of the hub (0x71, carrier J14)",
+   "range": "about 0.05-4 m, less in daylight",
+   "units": "mm",
+   "rate": "15 Hz",
+   "evidence": "Supplier-published (VL53L5CX)",
+   "note": "D-048; off until `grid on`; the driver is CP-N7"
+  },
+  {
+   "tag": "GRID-3",
+   "device": "floor sensor, rear-left (VL53L5CX, 8 x 8 distances)",
+   "type": "I2C in",
+   "board": "brain",
+   "pin": "I2C 0x29 on channel 2 of the hub (0x71, carrier J14)",
+   "range": "about 0.05-4 m, less in daylight",
+   "units": "mm",
+   "rate": "15 Hz",
+   "evidence": "Supplier-published (VL53L5CX)",
+   "note": "D-048; off until `grid on`; the driver is CP-N7"
+  },
+  {
+   "tag": "GRID-4",
+   "device": "floor sensor, rear-right (VL53L5CX, 8 x 8 distances)",
+   "type": "I2C in",
+   "board": "brain",
+   "pin": "I2C 0x29 on channel 3 of the hub (0x71, carrier J14)",
+   "range": "about 0.05-4 m, less in daylight",
+   "units": "mm",
+   "rate": "15 Hz",
+   "evidence": "Supplier-published (VL53L5CX)",
+   "note": "D-048; off until `grid on`; the driver is CP-N7"
   },
   {
    "tag": "CTRL-V",

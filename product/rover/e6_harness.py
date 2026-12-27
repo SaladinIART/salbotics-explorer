@@ -228,6 +228,20 @@ def cables():
                            for s, c in I2C_CORES + [("XSHUT", "white")]],
                           "Dupont 6-way at the sensor's header (VIN GND SCL SDA GPIO1 XSHUT: Assumption, read yours; "
                           "GPIO1 empty), JST-XH 5P at the brain board"))
+    # CP-N6 (D-048): the four floor sensors (VL53L5CX) to their hub (TCA9548A) on the floor, the hub to the brain board
+    for n, ch, what in (("FL", 0, "front-left"), ("FR", 1, "front-right"), ("RL", 2, "rear-left"), ("RR", 3, "rear-right")):
+        out.append(inside(f"FLR-{n}", f"{what} floor sensor (VL53L5CX), through the end wall, to the hub's channel {ch}",
+                          [core("GND", "26", "black", f"hub.CH{ch}.GND", 0.15), core("5V", "26", "red", f"hub.CH{ch}.5V", 0.15),
+                           core("SDA", "26", "green", f"hub.CH{ch}.SDA"), core("SCL", "26", "yellow", f"hub.CH{ch}.SCL")],
+                          "to the carrier's VIN GND SDA SCL (its own 3.3 V regulator: Assumption, read yours). 5 V and GND of "
+                          "all four meet in two 5-way lever connectors beside the hub"))
+    out.append(inside("FLR-BUS", "floor sensor hub (TCA9548A, address 0x71) to the brain board's J14",
+                      [core(s, "26", c, f"brain.J14.{s}", 0.01 if s == "3V3" else None) for s, c in I2C_CORES],
+                      "JST-XH 4P at J14; A0 bridged to 3V3 on the hub"))
+    out.append(inside("FLR-5V", "5 V for the four floor sensors, from the brain board's J18 to the lever connectors",
+                      [core("5V", "24", "red", "brain.J18.5V", 0.6), core("GND", "24", "black", "brain.J18.GND", 0.6)],
+                      "brain end: pin 5 (5 V), in one crimp with LINK's, and pin 4 (GND). Not from 3V3: four sensors take 0.6 A "
+                      "at most, too much for the ESP32 board's regulator. F4 on the brain board must be 1.85 A (E6_GRID_SENSOR.md)"))
     return out
 
 

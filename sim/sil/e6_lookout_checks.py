@@ -40,6 +40,11 @@ def world(what, sign, y=0.225, h=0.05, drop=1.0):
         return g, 0.0, sign * (c[0] - 0.9), None
     if what == "kerb":
         return [("k", (0.9 + 0.75, 0, h / 2), (0.75, 1.0, h / 2))], 0.0, 0.0, 2.4
+    if what == "stones":                                       # flat stones under one track at a time: the arms tilt up to 20 deg
+        return [(f"s{i}", (sign * (0.8 + 0.7 * i), 0.25 * (1 if i % 2 else -1), h / 2), (0.15, 0.12, h / 2)) for i in range(4)], 0.0, 0.0, None
+    if what == "ledge":                                        # one wheel stands on a long ledge: that side's arm stays tilted
+        x = {"R": -0.24, "M": 0.0, "F": 0.25}[y[0]] if isinstance(y, str) else 0.0
+        return [("l", (x + sign * 1.4, 0.25 * (1 if y[1] == "L" else -1), h / 2), (1.5, 0.1, h / 2))], h + 0.01, 0.0, None
     return [], 0.0, 0.0, None
 
 
@@ -65,7 +70,7 @@ def run(case):
     if c["way"] == "go":
         r.console(f"go {int(sign * 250)} {c.get('pct', 60)}", 0.05)
     secs = c.get("secs") or (LEAD + 0.6) / c["v"] + c["tail"]
-    out = {"min_gap_mm": 9999.0, "vmax": 0.0, "stops": 0, "slow_s": 0.0, "way_m": 0.0, "turned_deg": 0.0}
+    out = {"min_gap_mm": 9999.0, "vmax": 0.0, "stops": 0, "slow_s": 0.0, "way_m": 0.0, "turned_deg": 0.0, "arm_deg": 0.0}
     at = r.d.qpos[:7].copy()
     t, last = 0.0, 0.0
     fell, still = False, 0.0
@@ -81,6 +86,7 @@ def run(case):
             out["stop_s"] = round(t - c["fault_at"], 2)        # rounded up to the next 0.1 s
         x = r.pos()[0]
         s = abs(r.speed())
+        out["arm_deg"] = max(out["arm_deg"], abs(math.degrees(r.d.joint("rocker_L").qpos[0])))
         out["vmax"] = max(out["vmax"], s)
         q, p0 = r.d.qpos[:7], at[3:7]
         out["way_m"] += math.hypot(q[0] - at[0], q[1] - at[1])
@@ -106,6 +112,7 @@ def run(case):
                slowed=log.count("Slowed to"), warned=log.count("Low thing or step"))
     out["min_gap_mm"] = round(out["min_gap_mm"]) if face is not None else None
     out["way_m"], out["turned_deg"] = round(out["way_m"], 1), round(out["turned_deg"])
+    out["arm_deg"] = round(float(out["arm_deg"]), 1)
     out["vmax"], out["slow_s"] = round(float(out["vmax"]), 2), round(out["slow_s"], 1)
     return {**case, **out}
 
@@ -184,6 +191,9 @@ def cases():
         + [dict(what="edge", sign=g, setup="flat", v=v, crooked=o) for g, v in ((1, 0.5), (-1, 0.25)) for o in off]
         + [dict(what="none", sign=1, setup="flat", v=0.5, turn=15.0, swing=10.0, secs=40.0, crooked=o) for o in off],
         lambda r: arrives(r) if r["what"] == "none" else gap(r))
+    c["x7 over 50 and 75 mm stones in Rough, both ways: no false stop"] = (
+        [dict(what="stones", sign=g, setup="rough", v=0.2, h=h, secs=22.0, seed=s) for h in (0.05, 0.075) for g in (1, -1) for s in ROOM_SEEDS],
+        lambda r: arrives(r) and r["end_x"] > 3.0)
     return c
 
 

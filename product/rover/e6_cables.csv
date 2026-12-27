@@ -199,3 +199,25 @@ LAS-F,board cable,2,3V3,26,red,110,front laser header,brain.J17.3V3
 LAS-F,board cable,3,SDA,26,green,110,front laser header,brain.J17.SDA
 LAS-F,board cable,4,SCL,26,yellow,110,front laser header,brain.J17.SCL
 LAS-F,board cable,5,XSHUT,26,white,110,front laser header,brain.J17.XSHUT
+FLR-FL,board cable,1,GND,26,black,390,front-left floor sensor,hub.CH0.GND
+FLR-FL,board cable,2,5V,26,red,390,front-left floor sensor,hub.CH0.5V
+FLR-FL,board cable,3,SDA,26,green,390,front-left floor sensor,hub.CH0.SDA
+FLR-FL,board cable,4,SCL,26,yellow,390,front-left floor sensor,hub.CH0.SCL
+FLR-FR,board cable,1,GND,26,black,310,front-right floor sensor,hub.CH1.GND
+FLR-FR,board cable,2,5V,26,red,310,front-right floor sensor,hub.CH1.5V
+FLR-FR,board cable,3,SDA,26,green,310,front-right floor sensor,hub.CH1.SDA
+FLR-FR,board cable,4,SCL,26,yellow,310,front-right floor sensor,hub.CH1.SCL
+FLR-RL,board cable,1,GND,26,black,460,rear-left floor sensor,hub.CH2.GND
+FLR-RL,board cable,2,5V,26,red,460,rear-left floor sensor,hub.CH2.5V
+FLR-RL,board cable,3,SDA,26,green,460,rear-left floor sensor,hub.CH2.SDA
+FLR-RL,board cable,4,SCL,26,yellow,460,rear-left floor sensor,hub.CH2.SCL
+FLR-RR,board cable,1,GND,26,black,370,rear-right floor sensor,hub.CH3.GND
+FLR-RR,board cable,2,5V,26,red,370,rear-right floor sensor,hub.CH3.5V
+FLR-RR,board cable,3,SDA,26,green,370,rear-right floor sensor,hub.CH3.SDA
+FLR-RR,board cable,4,SCL,26,yellow,370,rear-right floor sensor,hub.CH3.SCL
+FLR-BUS,board cable,1,GND,26,black,220,"floor sensor hub, bus side",brain.J14.GND
+FLR-BUS,board cable,2,3V3,26,red,220,"floor sensor hub, bus side",brain.J14.3V3
+FLR-BUS,board cable,3,SDA,26,green,220,"floor sensor hub, bus side",brain.J14.SDA
+FLR-BUS,board cable,4,SCL,26,yellow,220,"floor sensor hub, bus side",brain.J14.SCL
+FLR-5V,board cable,1,5V,24,red,210,lever connectors beside the hub,brain.J18.5V
+FLR-5V,board cable,2,GND,24,black,210,lever connectors beside the hub,brain.J18.GND
