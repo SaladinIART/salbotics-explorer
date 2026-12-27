@@ -708,5 +708,7 @@ Numbers are shared with another repository: entries keep their original D-number
   at the back" no longer holds. Cost: one more sensor, cable and bracket. Results: `product/rover/E6_GRID_SENSOR.md`.
 - **Result 2026-12-27 (CP-N4 to CP-N6, Simulated and Calculated; not a new decision):** every pass limit holds in a room, none was changed, and the
   first falsifier did not fire: a ramp top and an edge are told apart by going nearer slowly. The four sensors sit outside the end
-  walls behind an I2C hub. **Still for the owner to confirm:** (a) while unsure outside Flat, 0.05 m/s in a room and STOP in
-  daylight; (b) 0.10 m/s at most forwards in strong daylight. Results: `product/rover/E6_LOOKOUT_CHECKS.md`.
+  walls behind an I2C hub. Results: `product/rover/E6_LOOKOUT_CHECKS.md`.
+- **Update 2026-12-28 (owner): both speed rules set during CP-N4 and CP-N5 are kept.** (a) While unsure outside Flat: 0.05 m/s in
+  a room and STOP in daylight. (b) In strong daylight: 0.10 m/s at most forwards. The numbers are Simulated and the point where
+  daylight begins is an Assumption. **Reopen** if a real sensor (bench checks S5.10 to S5.13) shows they are too fast or too slow.

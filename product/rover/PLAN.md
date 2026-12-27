@@ -3754,8 +3754,8 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
   - The new code can only add stops and limits.
 - Recommended model: opus-5-6 high
 - Token estimate: 200k (approximate)
-- Status: done (2026-12-27), one rule provisional. `rover_lookout.h` acts at the one place where every way of driving becomes wheel
-  speeds; off until `grid on`. **The owner still has to confirm the "unsure" rule outside Flat:** in a room 0.05 m/s and stop only at a
+- Status: done (2026-12-27). `rover_lookout.h` acts at the one place where every way of driving becomes wheel
+  speeds; off until `grid on`. **The owner kept the "unsure" and daylight rules on 2026-12-28 (D-048):** outside Flat, in a room 0.05 m/s and stop only at a
   sure edge; in daylight stop at once, and never faster than 0.10 m/s forwards.
 - Model used: opus-5-6 low
 

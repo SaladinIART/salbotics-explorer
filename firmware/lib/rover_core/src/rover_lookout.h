@@ -36,8 +36,8 @@ inline const char* lost_why(int k) {
 
 constexpr float kReverseMps = 0.25f;          // Owner (D-048)
 constexpr float kBlindMps = 0.15f;            // Owner (D-048): a sensor that way is lost or missing
-constexpr float kUnsureMps = 0.05f;           // Simulated (CP-N5), provisional: 50 mm left at an edge met at 20 deg (0.08 left 43 mm)
-constexpr float kDaylightMps = 0.10f;       // Simulated (CP-N5), provisional: a dark floor in 5 klux, a 50 mm block at a tyre's outer side
+constexpr float kUnsureMps = 0.05f;           // Simulated (CP-N5), kept by the owner (D-048): 50 mm left at an edge met at 20 deg (0.08 left 43 mm)
+constexpr float kDaylightMps = 0.10f;       // Simulated (CP-N5), kept by the owner (D-048): a dark floor in 5 klux, a 50 mm block at a tyre's outer side
 constexpr float kKeepMm = 50.0f;              // Owner (D-048)
 constexpr float kSpareMm = 30.0f;             // Design: for the reading's own error and the step from zone to zone
 constexpr float kBrakeMmPerMps = 240.0f;      // Simulated: 120 mm from 0.50 m/s (CP-V11b)

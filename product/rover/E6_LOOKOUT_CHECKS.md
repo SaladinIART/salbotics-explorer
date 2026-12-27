@@ -30,7 +30,7 @@ only stop the robot or lower its speed, never raise it.
 | Reversing | 0.25 m/s at most | the same | the same |
 | Strong daylight, forwards | 0.10 m/s at most | the same | the same |
 
-**The two "unsure" rows and the daylight row are provisional.** They are proposals ("slow, then stop") and wait for the owner's yes. From far away a ramp top
+**The two "unsure" rows and the daylight row are the owner's decision (D-048, update 2026-12-28).** Their numbers are Simulated, so the real sensor may change them. From far away a ramp top
 and a drop look the same; outside Flat the robot slows and goes nearer, until it is sure.
 
 ## Results
