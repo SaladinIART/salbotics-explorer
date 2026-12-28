@@ -1,0 +1,23 @@
+item,group,qty,unit_rm,source,origin,date,evidence,note,url
+LDROBOT D500 lidar kit (STL-19P),module,1,393.56,Waveshare D500 LiDAR Kit,China (online),2026-12-28,Supplier-published,"USD 95.99 at RM 4.10/USD (rate: Assumption, as bom.csv); shipping not included. In the box: lidar, USB adapter, 4-pin cable about 100 mm; no screws listed. The adapter lets you try the lidar on a laptop first",https://www.waveshare.com/product/d500-lidar-kit.htm
+Seeed XIAO ESP32-S3 with its plug-in antenna,module,1,36.80,"DigiKey Malaysia, 102010634 (pre-soldered pins)",Malaysia (online),2026-12-28,Supplier-published,"RM 36.795 read in a search listing, not on the page itself; the plain board without pins fits too",https://www.digikey.my/en/products/detail/seeed-technology-co-ltd/102010634/26553885
+5 V 1 A step-down regulator (Pololu D24V10F5),module,1,57.20,Pololu 2831,USA (online),2026-12-28,Supplier-published,"USD 13.95 at RM 4.10/USD (rate: Assumption, as bom.csv), read in a search listing; shipping not included",https://www.pololu.com/product/2831
+"Diode 1N5819 (D1, D2; 2 spare)",module,4,0.50,local or online hobby listing,Malaysia,2026-12-28,Assumption,price not seen,
+"Capacitor 47 uF 50 V, with leads",module,1,0.50,local or online hobby listing,Malaysia,2026-12-28,Assumption,price not seen,
+"Perfboard, cut to 30 x 56 mm",module,1,3.00,local or online hobby listing,Malaysia,2026-12-28,Assumption,price not seen,
+"Printed PETG parts: base, housing, 2 nut strips",module,1,8.00,own print,Malaysia,2026-12-28,Assumption,68 g solid (Calculated in the CAD),
+Inline blade fuse holder with 1 A fuse (1 spare),cable,1,5.00,local auto or electronics shop,Malaysia,2026-12-28,Assumption,the same fuse as the e-stop's F2; price not seen,
+"Micro-Fit 3.0 2-way plug, 43640-0201",cable,1,2.50,distributor listing,Malaysia,2026-12-28,Assumption,"module's side, pin contacts; part number by the family's pattern: check it before ordering; price not seen",
+"Micro-Fit 3.0 2-way receptacle, 43645-0200",cable,1,2.50,distributor listing,Malaysia,2026-12-28,Assumption,"robot's side, socket contacts, so no live pin is bare; part number from the family's pattern; price not seen",
+"Micro-Fit 3.0 contacts, pin and socket pairs, 20-24 AWG (2 spare)",cable,4,0.80,distributor listing,Malaysia,2026-12-28,Assumption,as rover2_bom.csv; price not seen,
+"Silicone wire 24 AWG, metres (red, black)",cable,2,2.00,local or online hobby listing,Malaysia,2026-12-28,Assumption,cut lengths of e6_map_module_cables.csv + 15 %; price a metre not seen,
+"Piggy-back spade 6.3 mm, 22-18 AWG, insulated",cable,2,1.00,local auto or electronics shop,Malaysia,2026-12-28,Assumption,on the main switch's output and on K1's 85; fold a 24 AWG end double before crimping; price not seen,
+"Edge trim 60 mm, dust cap, sleeve, cable ties",cable,1,5.00,local or online hobby listing,Malaysia,2026-12-28,Assumption,trim for the edge of the cable window; cap for the robot's plug half while the module is off; price not seen,
+ISO 4762 M3 x 12,fasteners,6,0.20,local hardware shop,Malaysia,2026-12-28,Assumption,4 used: base to deck; 2 spare,
+ISO 10511 M3,fasteners,6,0.10,local hardware shop,Malaysia,2026-12-28,Assumption,"4 used, in the nut strips; 2 spare",
+ISO 7089 3 washer,fasteners,6,0.05,local hardware shop,Malaysia,2026-12-28,Assumption,"4 used, under the heads; 2 spare",
+ISO 10642 M3 x 8,fasteners,6,0.20,local hardware shop,Malaysia,2026-12-28,Assumption,"4 used: base to housing, from below; 2 spare",
+"M3 heat-set insert, 5.7 long",fasteners,5,0.30,local or online hobby listing,Malaysia,2026-12-28,Assumption,"4 used, in the housing; 1 spare",
+ISO 4762 M2 x 8,fasteners,5,0.20,local hardware shop,Malaysia,2026-12-28,Assumption,3 used: lidar to the roof; 2 spare. Length assumes the lidar's ears are 3 mm thick: measure,
+M2 self-locking nut (DIN 985),fasteners,5,0.20,local hardware shop,Malaysia,2026-12-28,Assumption,"3 used, under the roof; 2 spare",
+M2.5 x 6 screw for plastics,fasteners,6,0.20,local hardware shop,Malaysia,2026-12-28,Assumption,4 used: board on its posts; 2 spare,

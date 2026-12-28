@@ -5,7 +5,7 @@ stay as they are. It only makes maps. **No safety function uses it:** a flat lid
 
 Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar; CP-L2, the mapping core; CP-L3, the live map window;
 CP-L4, save, load and finding its place; CP-L5, the proof runs, and the owner's own drive;
-CP-L6, the module's electronics on paper; CP-L7, its CAD. Next: its cable and parts list (CP-L8).
+CP-L6, the module's electronics on paper; CP-L7, its CAD; CP-L8, its cable and parts list. Next: its program (CP-L9).
 
 ## The simulated lidar (CP-L1)
 
@@ -269,8 +269,8 @@ first time, they go in with the deck off.
 | Cable window, battery hatch, hand on the e-stop | All free |
 | Lidar's view, level ground, body low to high | All round |
 | Lidar's view, bogies turned as on the 150 mm kerb | All round |
-| Weight | 175 g (lidar 45 g Supplier-published; electronics, cable and screws 64 g Assumption) |
-| Centre of mass | 157.4 to 159.1 mm high |
+| Weight | 177 g (lidar 45 g Supplier-published; electronics, cable and screws 64 g Assumption) |
+| Centre of mass | 157.4 to 159.2 mm high |
 | Tips over at | 56.9 deg |
 | Ears in a 3 g drop | 2.2 MPa, printed PETG bears about 40 (Assumption) |
 
@@ -283,6 +283,41 @@ should leave the robot's own shape out.
 
 **To check on real parts:** the lidar's hole pattern against the drawing (its maker gives +-0.2 mm), how warm the housing gets (about 1 W inside), and whether
 the printed roof is stiff enough. Screws into the lidar are M2 with nuts.
+
+## The module's cable and parts list (CP-L8)
+
+Its own files; the base robot's lists don't change: `e6_map_module_bom.csv` (parts, prices, links), `e6_map_module_cables.csv` (pins, lengths), written and
+checked by `e6_map_module_kit.py`. The route is checked on the CAD by `cad/rover/map_module_route.py`. **Nothing is bought, crimped or laid.**
+
+| Piece | Pin | Signal | Colour | Cut, mm | From | To |
+|---|---|---|---|---|---|---|
+| robot lead | 1 | PACK+ to FM | red | 50 | main switch's output tab (piggy-back spade) | fuse FM 1 A, holder |
+| robot lead | 1 | PACK+ fused | red | 360 | fuse FM 1 A, holder | 2-way receptacle pin 1 |
+| robot lead | 2 | GND | black | 440 | relay K1 socket, 85 (piggy-back spade) | 2-way receptacle pin 2 |
+| module lead | 1 | PACK+ fused | red | 140 | 2-way plug pin 1 | D1, then the regulator's VIN |
+| module lead | 2 | GND | black | 140 | 2-way plug pin 2 | regulator's GND |
+| kit cable | 1 | Tx | check with a meter | - | lidar socket pin 1 | Wi-Fi board D7 (RX) |
+| kit cable | 2 | PWM | check with a meter | - | lidar socket pin 2 | GND |
+| kit cable | 3 | GND | check with a meter | - | lidar socket pin 3 | regulator's GND |
+| kit cable | 4 | P5V | check with a meter | - | lidar socket pin 4 | regulator's 5 V |
+
+Lengths are Calculated; wire is 24 AWG. The kit's cable has no published colours: find each wire with a meter first. **Pin 2 (PWM) goes to GND.**
+
+- **The plug can't go into a wrong socket.** It has 2 ways; the robot's other inline plugs have 3 to 6 (Design). The robot's half has the sockets, so no
+  live pin is bare.
+- **Taking the module off:** main switch off, unplug it in the cable window, undo 4 screws. The robot's lead stays, with a cap on it.
+- **Fitting the robot's lead once:** two piggy-back spades, on the main switch's output and on relay K1's terminal 85. Nothing is cut or soldered.
+- **The fuse sits under the battery hatch,** within 50 mm of the switch. The batteries still lift out past the cable.
+- **Nearest part along the route:** 2.9 mm, the fuse holder beside the battery tray's handle (Calculated; the holder's size is an Assumption).
+- The edge of the cable window gets a trim, so the sheet metal can't cut the wires.
+
+**Screws:** 4 x M3 x 12 with washers into self-locking nuts in the strips; 4 x M3 x 8 from below into inserts in the housing; 3 x M2 x 8 for the lidar; 4 x M2.5 x 6
+for the board. For the self-locking nuts the strips became 6 mm thick instead of 4, and the CAD check was run again.
+
+**Parts cost: about RM 533** (estimated, reported, not a limit). The lidar is RM 394 of it. 91 % of the sum has a price seen in a listing on 2026-12-28; the rest is
+an Assumption, marked line by line. Foreign shipping and import tax are not in it.
+
+**Check before ordering:** the two plug part numbers, the thickness of the lidar's ears (the M2 screws assume 3 mm), and today's prices.
 
 ## Rooms to map
 

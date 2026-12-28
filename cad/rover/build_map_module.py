@@ -39,6 +39,7 @@ PETG = (1.27e-3, "Supplier-published: PETG 1.27 g/cm3")      # g/mm3, drawn volu
 E_PETG = (2000.0, "Assumption: printed PETG, MPa")
 BOARD = {"x": 30.0, "y": 56.0, "z0": 6.0, "h": 14.0, "mass_g": 25.0}   # perfboard with Wi-Fi board, regulator, capacitor (Assumption)
 SMALL_G = {"cable and plug": 25.0, "screws, nuts, inserts": 14.0}        # Assumption
+T_STRIP = 6.0                                                # Design
 CLEAR = 3.0                                                  # Design: as rover2's clear_min_mm
 
 
@@ -85,10 +86,11 @@ def housing():
 
 
 def nut_strip(sy):
-    s = box(133, sy * 60 - 6, B.Z_TOP - 4, 34, 12, 4)
-    hexa = lambda x: Part.Face(Part.makePolygon([V(x + 3.25 * math.cos(a), sy * 60 + 3.25 * math.sin(a), B.Z_TOP - 5)
-                                                 for a in (k * math.pi / 3 for k in range(7))])).extrude(V(0, 0, 3.4))
-    return cut(s, [cyl((x, sy * 60, B.Z_TOP - 5), (0, 0, 1), 1.7, 6) for x in (140, 160)] + [hexa(x) for x in (140, 160)])
+    """1.6 mm under the deck, then pockets for self-locking nuts (ISO 10511 M3, at most 4.0 high), as everywhere on the robot (CP-L8)."""
+    s = box(133, sy * 60 - 6, B.Z_TOP - T_STRIP, 34, 12, T_STRIP)
+    hexa = lambda x: Part.Face(Part.makePolygon([V(x + 3.25 * math.cos(a), sy * 60 + 3.25 * math.sin(a), B.Z_TOP - T_STRIP - 1)
+                                                 for a in (k * math.pi / 3 for k in range(7))])).extrude(V(0, 0, T_STRIP - 1.6 + 1))
+    return cut(s, [cyl((x, sy * 60, B.Z_TOP - T_STRIP - 1), (0, 0, 1), 1.7, T_STRIP + 2) for x in (140, 160)] + [hexa(x) for x in (140, 160)])
 
 
 def lidar():
@@ -104,7 +106,7 @@ def parts():
     z = Z_BASE + BOARD["z0"]
     p = {"base": base(), "housing": housing(), "nut_strip_L": nut_strip(1), "nut_strip_Rt": nut_strip(-1), "lidar": lidar(),
          "electronics": box(cx - BOARD["x"] / 2, cy - BOARD["y"] / 2, z, BOARD["x"], BOARD["y"], BOARD["h"]),
-         "screws": Part.makeCompound([cyl((x, y, Z_BASE), (0, 0, 1), 2.75, 3.0).fuse(cyl((x, y, B.Z_TOP - 5), (0, 0, 1), 1.5, Z_BASE - B.Z_TOP + 5))
+         "screws": Part.makeCompound([cyl((x, y, Z_BASE), (0, 0, 1), 2.75, 3.0).fuse(cyl((x, y, Z_BASE + 0.5 - 12), (0, 0, 1), 1.5, 12))
                                       for x, y in HOLES])}
     return p
 

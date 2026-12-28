@@ -3963,8 +3963,8 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
   - Its own cable and pin table, parts list and fasteners, with links and prices labelled as seen or assumed; the base robot's lists do not change.
 - Recommended model: sonnet-5-6 medium
 - Token estimate: 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-28). On paper; nothing ordered. The nut strips of CP-L7 became 6 mm thick for self-locking nuts.
+- Model used: opus-5-6 low
 
 ### CP-L9: Module program and laptop receiver
 - Goal: real scans would reach the mapping core of CP-L2.

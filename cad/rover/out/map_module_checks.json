@@ -63,17 +63,19 @@
  "clashes_inside": {},
  "gaps_at_rest_mm": {
   "tray": 7.9,
-  "brain": 11.8,
-  "mdd3a_2": 20.2,
-  "mdd3a_4": 20.2,
+  "brain": 9.8,
+  "mdd3a_2": 18.7,
+  "mdd3a_4": 18.7,
   "tof_F": 21.2,
-  "tof_FL": 18.2,
-  "tof_FR": 18.2,
+  "tof_FL": 16.5,
+  "tof_FR": 16.5,
   "nose_bracket": 9.7,
   "grid_FL": 24.5,
   "grid_FR": 24.5,
   "grid_bracket_front": 21.7,
-  "fast_body_J20": 18.6
+  "fast_body_J20": 18.6,
+  "fast_body_J26": 24.7,
+  "fast_body_J25": 24.4
  },
  "free": {
   "cable window (30 mm up)": true,
@@ -158,27 +160,27 @@
  "mass_g": {
   "base": 21.6,
   "housing": 40.8,
-  "nut_strip_L": 1.9,
-  "nut_strip_Rt": 1.9,
+  "nut_strip_L": 2.8,
+  "nut_strip_Rt": 2.8,
   "lidar": 45.0,
   "electronics": 25.0,
   "cable and plug": 25.0,
   "screws, nuts, inserts": 14.0,
-  "total": 175.2,
+  "total": 177.0,
   "label": "Calculated from the drawing; lidar Supplier-published; electronics, cable, screws Assumption"
  },
  "robot": {
   "mass_g": [
    11977.6,
-   12152.8
+   12154.6
   ],
   "com_z_mm": [
    157.4,
-   159.1
+   159.2
   ],
   "com_x_mm": [
    2.2,
-   4.3
+   4.4
   ],
   "tips_at_deg": [
    {
@@ -195,7 +197,7 @@
   "label": "Calculated"
  },
  "rocking_hz": {
-  "value": 146,
+  "value": 147,
   "label": "Calculated, ears only; Assumption: printed PETG, MPa"
  },
  "ear_stress_at_3_g_mpa": {
