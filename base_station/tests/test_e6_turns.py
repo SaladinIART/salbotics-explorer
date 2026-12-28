@@ -151,3 +151,18 @@ def test_programmed_moves_finish_in_the_slower_setups(setup):
             break
     assert "Done." in r.log and "Stuck" not in r.log
     assert r.pos()[0] == pytest.approx(1.0, abs=0.03) and abs(r.pos()[1]) < 0.03
+
+
+def test_the_learners_slider_setting_keeps_the_teaching_speed():
+    """teaching_rules.md: learners drive in Flat at 0.25 m/s or less, and the phone page opens at 45 %. 60 % is too fast."""
+    rules = (ROOT / "product/rover/manual_e6/teaching_rules.md").read_text(encoding="utf-8")
+    page = (ROOT / "firmware/lib/SalboticsRobot/src/dashboard_html.h").read_text(encoding="utf-8")
+    assert "Top speed at 45 %" in rules and "60 % is already 0.31 m/s" in rules
+    # autocomplete off: a browser must not bring back the last driver's setting when the page is reloaded
+    assert 'id="vmax" min="20" max="100" value="45" autocomplete="off"><span class="num" id="vmaxv">45 %' in page
+    r = robot()
+    for pct, told in ((45, 0.23), (60, 0.31)):
+        for _ in range(15):
+            r.console(f"rc {pct} 0", 0.2)
+        assert r.vx() == pytest.approx(told, abs=0.015), pct
+        assert (r.vx() <= 0.25) == (pct == 45)

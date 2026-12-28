@@ -712,3 +712,8 @@ Numbers are shared with another repository: entries keep their original D-number
 - **Update 2026-12-28 (owner): both speed rules set during CP-N4 and CP-N5 are kept.** (a) While unsure outside Flat: 0.05 m/s in
   a room and STOP in daylight. (b) In strong daylight: 0.10 m/s at most forwards. The numbers are Simulated and the point where
   daylight begins is an Assumption. **Reopen** if a real sensor (bench checks S5.10 to S5.13) shows they are too fast or too slow.
+- **Update 2026-12-28 (owner): learners drive only in Flat, at 0.25 m/s or less.** Outside Flat a foot gets only a warning (rule 2), so
+  there only the supervisor drives, with everybody clear, and learners use the simulator. It applies once the four sensors are
+  fitted and bench-checked. Hazard H18 goes from 4 to 2; the limit of 3 is unchanged. **Trade-off:** this is a rule for people, not a
+  stop in the firmware. **Alternatives:** accept 4 for supervised lessons; stop for low things in more setups, which blocks climbing.
+  The phone page now opens at 45 % (0.23 m/s in Flat, Simulated) instead of 60 % (0.31 m/s), on every chassis; it can still be raised.
