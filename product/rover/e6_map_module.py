@@ -49,8 +49,9 @@ PACK_NOMINAL_V = (11.1, "Design (3 cells)")
 FUSE_MARGIN = (1.25, "Design: a blade fuse carries at most 80 % of its rating for long")
 TAP_FEED = ("main switch output tab, before K1", "Owner, 2026-12-28: the module stays on at an e-stop")
 WIFI = {"network": ("the robot's own hotspot: the module and the laptop are two of its guests", "Design"),
-        "bytes_per_reading": (3, "Assumption: 2 for the distance, 1 for the strength; the angle from the first and last"),
-        "readings_per_s": (5000, WAVE), "turns_per_s": (10, WAVE), "bytes_per_packet": (1400, "Design: under one Wi-Fi packet")}
+        "readings_per_s": (5000, WAVE), "turns_per_s": (10, WAVE),
+        "readings_per_packet": (252, "Design: firmware/lib/rover_core/src/map_module.h, 21 frames of 12"),
+        "bytes_per_packet": (902, "Design: map_module.h, kPacketBytes; under one Wi-Fi packet")}
 
 
 def sums():
@@ -63,13 +64,13 @@ def sums():
     robot = json.loads((ROOT / "sim" / "out" / "rover2_check.json").read_text(encoding="utf-8"))
     bat = next(v for v in walk(robot) if isinstance(v, dict) and "avg_motor_pack_w" in v)
     wh, p = bat["pack_wh_usable"], bat["avg_motor_pack_w"]
-    net = WIFI["readings_per_s"][0] * WIFI["bytes_per_reading"][0]
+    packets = WIFI["readings_per_s"][0] / WIFI["readings_per_packet"][0]
     return {"run_5v_a": round(run_5v, 3), "worst_5v_a": round(worst_5v, 3), "avg_pack_w": round(avg_w, 2),
             "avg_pack_a": round(avg_w / PACK_NOMINAL_V[0], 2), "worst_pack_a": round(limit_a, 2), "regulator_in_low_v": round(low_v, 2),
             "board_5v_pin_v": round(REG["out_v"][0] - D2["drop_v"][0], 2), "regulator_heat_w": round(run_5v * REG["out_v"][0] * (1 / eff - 1), 2),
             "robot_avg_w": p, "pack_wh": wh, "run_h_without": round(wh / p, 1), "run_h_with": round(wh / (p + avg_w), 1),
-            "module_alone_h": round(wh / avg_w, 0), "wifi_bytes_per_s": net,
-            "wifi_packets_per_s": WIFI["turns_per_s"][0] * -(-net // WIFI["turns_per_s"][0] // WIFI["bytes_per_packet"][0])}
+            "module_alone_h": round(wh / avg_w, 0), "wifi_bytes_per_s": round(packets * WIFI["bytes_per_packet"][0]),
+            "wifi_packets_per_s": round(packets)}
 
 
 def walk(v):

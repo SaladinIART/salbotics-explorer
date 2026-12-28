@@ -135,10 +135,6 @@
    "the robot's own hotspot: the module and the laptop are two of its guests",
    "Design"
   ],
-  "bytes_per_reading": [
-   3,
-   "Assumption: 2 for the distance, 1 for the strength; the angle from the first and last"
-  ],
   "readings_per_s": [
    5000,
    "Supplier-published (Waveshare wiki, D500 LiDAR Kit, read 2026-12-28)"
@@ -147,9 +143,13 @@
    10,
    "Supplier-published (Waveshare wiki, D500 LiDAR Kit, read 2026-12-28)"
   ],
+  "readings_per_packet": [
+   252,
+   "Design: firmware/lib/rover_core/src/map_module.h, 21 frames of 12"
+  ],
   "bytes_per_packet": [
-   1400,
-   "Design: under one Wi-Fi packet"
+   902,
+   "Design: map_module.h, kPacketBytes; under one Wi-Fi packet"
   ]
  },
  "sums": {
@@ -167,7 +167,7 @@
   "run_h_without": 6.2,
   "run_h_with": 4.6,
   "module_alone_h": 17.0,
-  "wifi_bytes_per_s": 15000,
+  "wifi_bytes_per_s": 17897,
   "wifi_packets_per_s": 20
  },
  "checks": {

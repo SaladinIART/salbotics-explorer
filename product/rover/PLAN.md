@@ -3973,8 +3973,8 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
     lost and late packets included. It builds; it stays untested on hardware.
 - Recommended model: opus-5-6 medium
 - Token estimate: 180k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-28). Built and tested with made-up data only; the lidar's byte format is from the maker's driver for its sister models.
+- Model used: opus-5-6 low
 
 ### CP-L10: Manual page and close-out
 - Goal: somebody else could add the pack.

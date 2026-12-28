@@ -22,7 +22,7 @@ def test_the_ratings_pass_are_current_and_match_the_page():
         assert (float(cells[1].split()[0]), float(cells[2].split()[0])) == (r["have"], r["need"]), r["check"]
     s = b["sums"]
     assert f"{s['avg_pack_w']} W, {s['avg_pack_a']} A" in DOC and f"{s['run_h_with']} h instead of {s['run_h_without']} h" in DOC
-    assert f"{s['wifi_bytes_per_s'] // 1000} kB and {s['wifi_packets_per_s']} packets a second" in DOC
+    assert f"{s['wifi_bytes_per_s'] / 1000:.0f} kB and {s['wifi_packets_per_s']} packets a second" in DOC
 
 
 def test_it_hangs_before_the_estop_relay_and_off_the_coil_circuit():

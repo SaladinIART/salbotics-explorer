@@ -1,11 +1,12 @@
 # Explorer 6 map pack: the optional lidar (D-049)
 
-**Simulated only. No lidar has been bought and no module exists.** The pack is an option: without it the robot, its parts lists and its tests
+**No lidar has been bought and no module exists: everything here is Simulated or on paper.** The pack is an option: without it the robot, its parts lists and its tests
 stay as they are. It only makes maps. **No safety function uses it:** a flat lidar misses feet and floor edges.
 
 Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar; CP-L2, the mapping core; CP-L3, the live map window;
 CP-L4, save, load and finding its place; CP-L5, the proof runs, and the owner's own drive;
-CP-L6, the module's electronics on paper; CP-L7, its CAD; CP-L8, its cable and parts list. Next: its program (CP-L9).
+CP-L6, the module's electronics on paper; CP-L7, its CAD; CP-L8, its cable and parts list; CP-L9, its program and
+the laptop's side. Next: the manual page (CP-L10).
 
 ## The simulated lidar (CP-L1)
 
@@ -240,9 +241,9 @@ It does not go round the e-stop: K1 still opens the only way from the pack to th
 | Main switch and pack fuse limit against motors, coils and module | 20.0 A | 18.91 A |
 
 **The thinnest margin is the regulator:** 0.95 of 1.0 A, because the lidar's maker does not say what it takes while it starts. The 0.6 A used here is an
-Assumption. The module's program (CP-L9) must switch Wi-Fi on only once the lidar turns, so that the two peaks do not meet.
+Assumption. The module's program (CP-L9) switches Wi-Fi on only once the lidar turns, so that the two peaks do not meet.
 
-**Wi-Fi:** the module and the laptop both join the robot's own hotspot, so nothing in the robot's firmware changes. About 15 kB and 20 packets a second
+**Wi-Fi:** the module and the laptop both join the robot's own hotspot, so nothing in the robot's firmware changes. About 18 kB and 20 packets a second
 (Calculated). **This is the open risk:** these packets pass through the brain's radio, which also carries the phone's drive commands. If that link suffers,
 the robot stops by itself within 0.3 s, so the risk is needless stops, not danger. The hotspot takes 4 guests; module and laptop use 2.
 If the bench shows stops, the module gets a hotspot of its own.
@@ -278,8 +279,8 @@ first time, they go in with the deck off.
 
 **Where the arms do get in the way.** With the knees high *and* the bogies turned far, or the two sides twisted against each other, an arm and its servo
 rise into the beam: at worst 57 deg of the turn for one side. They are then 16 to 27 cm from the lidar. The map ignores everything nearer than
-20 cm, so part of such an arm could be drawn as a wall. That doesn't happen on a floor, a ramp or the kerb at drive height. The module's own program (CP-L9)
-should leave the robot's own shape out.
+20 cm, so part of such an arm could be drawn as a wall. That doesn't happen on a floor, a ramp or the kerb at drive height. The laptop's side (CP-L9)
+leaves the robot's own shape out.
 
 **To check on real parts:** the lidar's hole pattern against the drawing (its maker gives +-0.2 mm), how warm the housing gets (about 1 W inside), and whether
 the printed roof is stiff enough. Screws into the lidar are M2 with nuts.
@@ -319,6 +320,84 @@ an Assumption, marked line by line. Foreign shipping and import tax are not in i
 
 **Check before ordering:** the two plug part numbers, the thickness of the lidar's ears (the M2 screws assume 3 mm), and today's prices.
 
+## The module's program and the laptop's side (CP-L9)
+
+**Built and tested with made-up data. Never tried on a real lidar, board or Wi-Fi.**
+
+```mermaid
+flowchart LR
+  L[Lidar] -- "serial, 5000 readings a second" --> M[Module's Wi-Fi board]
+  M -- "20 packets a second" --> H((Robot's hotspot))
+  R[Robot's brain] -- "position and tilt, 10 a second" --> H
+  H --> P[Laptop: map window]
+```
+
+| Part | File |
+|---|---|
+| The module's logic, no hardware in it | `firmware/lib/rover_core/src/map_module.h` |
+| The module's program | `firmware/map_module/main.cpp` |
+| The laptop's side | `sim/e6_map_link.py` |
+| The check of the whole way | `sim/sil/e6_map_link_checks.py`, results in `sim/out/e6_map_link.json` |
+
+**Nothing in the robot's firmware changed.** The laptop joins as one more guest and reads the data that every phone's dashboard gets. It sends the robot
+only the request to listen and answers to its "are you there" signals. The robot gives control to a phone that sends a command; this program has no way to send one.
+
+**Putting it to use, once the parts exist**
+
+1. Build and load the program with the board on USB: `pio run -d firmware -e map_module -t upload`.
+2. In its USB console (115200) type `wifi <the robot's hotspot> <its password>`. The board keeps it and never shows it again. Every 5 s the console
+   says what works: lidar, Wi-Fi, laptop.
+3. Join the laptop to the robot's Wi-Fi and start the map. It finds the module by itself:
+
+```powershell
+.venv/Scripts/python sim/e6_map_link.py --name home
+```
+
+S saves the map, L loads it, closing the window ends. It also saves itself. Maps stay on the laptop and out of git, because a map of a home is private.
+
+**What it does when something goes wrong**
+
+| Trouble | What happens |
+|---|---|
+| Broken serial bytes | every 47-byte frame has a check sum; a wrong one is dropped, the next one is found again |
+| A packet comes late, twice or in the wrong order | put in order by its number; a missing one is waited for 120 ms |
+| A packet is lost | that turn of the lidar is not used if less than 70 % of it arrived |
+| Three clocks that know nothing of each other | a packet can only be late, never early: the quickest one of the last 30 s sets each clock |
+| The robot's data stop | no turn is placed on the map by guessing; the window says SILENT |
+| The robot or the module is switched off and on, or `pose zero` | the position goes on from where it was |
+| The robot does not know its tilt yet | it follows its place but draws nothing, as the beam may see the floor |
+| One of the robot's arms is in the beam | left out: what lies 2 to 36 cm ahead of the robot's middle and at most 33 cm to its side is not a wall (measured on the CAD) |
+| The lidar never starts | Wi-Fi goes on after 10 s anyway, and the window says that the lidar sends nothing |
+
+**The check of the whole way.** One simulated drive through a flat (three rooms) was recorded, turned into the lidar's serial bytes, and sent through the module's real program logic,
+a made-up Wi-Fi and the real laptop program. The robot's messages were written by its real code. Limits as for the map itself, set before the runs:
+at most 5 cm and 3 deg at the end, 15 cm on the way.
+
+| Case (Simulated) | End | Worst on the way |
+|---|---|---|
+| good Wi-Fi | 0.1 cm | 0.9 cm |
+| busy Wi-Fi: 5 % lost, 25 ms late (worst of 3) | 0.5 cm | 1.2 cm |
+| broken serial bytes: 2 % of frames | 0.2 cm | 0.8 cm |
+| module starts again | 0.1 cm | 0.9 cm |
+| arms in the way half of the time | 0.2 cm | 0.9 cm |
+| no Wi-Fi for 4 s | 0.2 cm | 0.8 cm |
+| robot starts again | 0.1 cm | 0.9 cm |
+| bad Wi-Fi: 30 % lost, 60 ms late (worst of 3) | 0.5 cm | 1.8 cm |
+
+At 30 % loss only half of the turns are used, and the map still holds. The Wi-Fi figures are Assumptions; nobody has measured this hotspot.
+
+**Found on the way:** the first version used turns of which only 40 % had arrived. In 2 of 5 runs with a poor Wi-Fi the map then began with half a turn, got lost early
+and hardly found itself again. It never claimed a wrong place. Hence the 70 %, and a wait for the first 10 packets so that the clocks are steady.
+
+**Assumptions to check on the first real unit**
+
+- **The lidar's data format.** From the maker's open driver ([lipkg.h](https://github.com/ldrobotSensorTeam/ldlidar_stl_sdk/blob/master/ldlidar_driver/include/dataprocess/lipkg.h),
+  [lipkg.cpp](https://github.com/ldrobotSensorTeam/ldlidar_stl_sdk/blob/master/ldlidar_driver/src/dataprocess/lipkg.cpp)), which names the sister models
+  LD06 and LD19, not the STL-19P. That the low byte comes first and distances are in mm is not stated there. First test: a wall at a measured 1 m.
+- **Guests of the hotspot can reach each other.** If not, the module needs a hotspot of its own.
+- **The robot still drives well** with the module sending: the 10-minute test above.
+- Readings with a weak echo are used like all others; the maker gives no limit.
+
 ## Rooms to map
 
 - **`rooms`:** three furnished rooms on a hall, about 8 x 7 m.
@@ -326,6 +405,11 @@ an Assumption, marked line by line. Foreign shipping and import tax are not in i
 - **`corridor`:** 20 m long and plain. A lidar cannot tell how far along it is in the middle.
 
 ## Checked
+
+`firmware/test/test_map_module`: the check sum against the maker's table, every single broken byte noticed, packets, one laptop at a time, when Wi-Fi may start.
+
+`base_station/tests/test_e6_map_link.py`: lost, late, doubled and swapped packets, clocks, restarts, the robot's arms against the CAD, the whole way in short, and
+real sockets on one computer, where the robot's side was told nothing. It also judges the saved check again.
 
 `base_station/tests/test_e6_map_module.py`: the module's ratings pass and this page says what the script says; the tap is before K1 and off the coil circuit; the base robot's lists have none of it.
 

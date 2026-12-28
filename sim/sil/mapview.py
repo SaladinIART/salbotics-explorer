@@ -1,7 +1,7 @@
 """The live map beside the keyboard demo (CP-L3, D-049): lidar turns and the robot's own `pose` lines go in, a picture comes out.
 
-Used by demo.py (key M). It only listens: the robot's firmware knows nothing of the lidar or the map, and nothing goes back to it.
-Everything is Simulated.
+Used by demo.py (key M), where everything is Simulated, and by sim/e6_map_link.py for the real module (CP-L9). It only listens: the
+robot's firmware knows nothing of the lidar or the map, and nothing goes back to it.
 """
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ UNSEEN, FLOOR, WALL = (150, 156, 164), (248, 249, 250), (20, 24, 28)
 MAP_LINE, WHEEL_LINE, BEAM, ROBOT = (0, 90, 181), (220, 110, 0), (200, 30, 60), (0, 90, 181)
 EVERY_S = 0.2                                   # Design: the picture five times a second
 AUTOSAVE_S = 5.0                                # Design: how often, and how long the robot must stay sure before a copy counts
+TITLE = "Explorer 6 live map (option, Simulated)"
 CLOSED = -1                                     # instead of a key: the map window was closed
 SAYS = {"first": "starting", "ok": "sure", "weak": "unsure along the arrow", "lost": "LOST: does not fit the map",
         "search": "NOT SURE: drive a little"}
@@ -84,7 +85,9 @@ class LiveMap:
     def put(self, msg):
         what = msg[0]
         if what == "new":
-            self.start = msg[1]                                  # where the simulator knows it stands
+            self.real = msg[1] is None                           # a real robot: nobody knows the true position
+            self.start = np.zeros(3) if self.real else msg[1]    # where the simulator knows it stands
+            self.link = ("", "")
             self.mapper = M.Mapper(lidar_xy=LD.MOUNT[:2])
             self.fix = None
             self.path, self.wheels, self.points = [], [], np.zeros((0, 2))
@@ -102,6 +105,8 @@ class LiveMap:
             self.mapper.odometry(*self._last)
         elif what == "turn":
             self._scan(*msg[1:])
+        elif what == "link":
+            self.link = msg[1:]
         elif what == "save":
             self.note = self._save(msg[1])
         elif what == "load":
@@ -188,11 +193,12 @@ class LiveMap:
         if self._wheels_on_map is None:                          # just found: from here the wheels are compared again
             self._wheels_on_map = M.compose(np.array(f[:3]), M.between(raw, np.zeros(3)))
         w, last = M.compose(self._wheels_on_map, raw), M.compose(self._wheels_on_map, last)
-        now = M.between(self.start, self._true)
         self.wheels_now = last
-        off = M.between(now, M.compose(np.array(f[:3]), since))
-        self.error_m, self.error_rad = math.hypot(off[0], off[1]), abs(off[2])
-        self.wheel_error_m = math.hypot(*(last - now)[:2])
+        if not self.real:
+            now = M.between(self.start, self._true)
+            off = M.between(now, M.compose(np.array(f[:3]), since))
+            self.error_m, self.error_rad = math.hypot(off[0], off[1]), abs(off[2])
+            self.wheel_error_m = math.hypot(*(last - now)[:2])
         for line, p in ((self.path, f), (self.wheels, w)):
             if not line or math.hypot(p[0] - line[-1][0], p[1] - line[-1][1]) > 0.03:
                 line.append((float(p[0]), float(p[1])))
@@ -203,6 +209,9 @@ class LiveMap:
     # ------------------------------------------------------------ out
     def text(self):
         """(labels, values) for the corner of the window."""
+        if self.real:
+            return ("Position on the map\nLidar module\nRobot\nMap file",
+                    "\n".join([SAYS[self.fix.state] if self.fix else "waiting for the first turn of the lidar", *self.link, self.note or "-"]))
         if self.fix is None:
             return "Map\nMap file", f"waiting for the first turn of the lidar\n{self.note or '-'}"
         rows = [("Position on the map", SAYS[self.fix.state]),
@@ -258,17 +267,17 @@ class LiveMap:
 
 
 class MapWindow:
-    """The second window: the map as it grows. Everything on it is Simulated."""
+    """The second window: the map as it grows."""
     TOP = 104                                               # pixels for the text above the map
 
-    def __init__(self, hidden=False):
+    def __init__(self, hidden=False, title=TITLE):
         import glfw
         import mujoco
         self.mj = mujoco
         self.g, self.back = glfw, glfw.get_current_context()
         glfw.window_hint(glfw.VISIBLE, not hidden)
         glfw.window_hint(glfw.FOCUS_ON_SHOW, False)         # the arrow keys keep driving
-        self.win = glfw.create_window(820, 820, "Explorer 6 live map (option, Simulated)", None, None)
+        self.win = glfw.create_window(820, 820, title, None, None)
         glfw.make_context_current(self.win)
         glfw.swap_interval(0)
         self.ctx = mujoco.MjrContext(mujoco.MjModel.from_xml_string("<mujoco/>"), mujoco.mjtFontScale.mjFONTSCALE_100)
@@ -302,13 +311,13 @@ class MapWindow:
             self.g.make_context_current(self.back)
 
 
-def _serve(todo, keys):
+def _serve(todo, keys, title=TITLE):
     """The map window's own process: takes messages, maps, draws, and sends its key presses back."""
     import glfw
     if not glfw.init():
         keys.put((CLOSED, 1))
         return
-    win, live = MapWindow(), LiveMap()
+    win, live = MapWindow(title=title), LiveMap()
     glfw.set_key_callback(win.win, lambda w, key, sc, act, mods: act != glfw.REPEAT and keys.put((key, act)))
     glfw.set_window_focus_callback(win.win, lambda w, on: None if on else keys.put((CLOSED, 0)))      # let go of all keys
     while not glfw.window_should_close(win.win):
@@ -333,11 +342,11 @@ def _serve(todo, keys):
 class MapProcess:
     """A LiveMap with its window in a process of its own. put() never waits."""
 
-    def __init__(self):
+    def __init__(self, title=TITLE):
         c = multiprocessing.get_context("spawn")
         self._todo, self._keys = c.Queue(), c.Queue()
         self.held = set()
-        self.p = c.Process(target=_serve, args=(self._todo, self._keys), daemon=True)
+        self.p = c.Process(target=_serve, args=(self._todo, self._keys, title), daemon=True)
         self.p.start()
 
     def put(self, msg):

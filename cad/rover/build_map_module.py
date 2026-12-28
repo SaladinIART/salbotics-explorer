@@ -146,11 +146,20 @@ def level_stance():
     return out
 
 
+def reach(s, z0, z1):
+    """How far a shape reaches at the beam's height: (x lowest, x highest, |y| highest), or None."""
+    bb = s.BoundBox
+    if bb.ZMax <= z0 or bb.ZMin >= z1:
+        return None
+    q = s.common(box(bb.XMin - 1, bb.YMin - 1, z0, bb.XLength + 2, bb.YLength + 2, z1 - z0))
+    return (q.BoundBox.XMin, q.BoundBox.XMax, max(-q.BoundBox.YMin, q.BoundBox.YMax)) if q.Faces else None
+
+
 def travel(phi):
     """The module against everything that moves, at one rocker angle: clashes, the nearest part, and what stands in the lidar's view."""
     env = Part.makeCompound(list(parts().values()))
     lo, hi = AT[2] + LID["window"][0], AT[2] + LID["window"][1]
-    r = {"poses": 0, "clashes": [], "near": FAR, "views": []}
+    r = {"poses": 0, "clashes": [], "near": FAR, "views": [], "reach": []}
     for pose, side, diff in poses(phi):
         r["poses"] += 1
         left, both = set(), set()
@@ -163,6 +172,7 @@ def travel(phi):
                 if d < 1e-6:
                     r["clashes"].append([k, *pose])
             (both if k in diff else left).update(shadow(q, lo, hi))
+            r["reach"] += [e for e in [reach(q, lo, hi)] if e]
         r["views"].append([*pose, len(left), len(both), round(max(q.BoundBox.ZMax for k, q in side.items() if not k.startswith(("wheel", "motor"))), 1)])
     return r
 
@@ -220,6 +230,8 @@ def build():
     tr = [json.loads(q.communicate()[0].strip().splitlines()[-1]) for q in runs]
     clash, near, n = sum((t["clashes"] for t in tr), []), min(t["near"] for t in tr), sum(t["poses"] for t in tr)
     views = sum((t["views"] for t in tr), [])
+    far = sum((t["reach"] for t in tr), [])
+    outline = [round(min(e[0] for e in far), 1), round(max(e[1] for e in far), 1), round(max(e[2] for e in far), 1)]
     fixed = sorted(k for k, q in body.items() if shadow(q, lo, hi))
     worst = lambda ok: max((v[4] + v[5] for v in views if ok(v)), default=0)
     by_bogie = {f"{b:.0f}": worst(lambda v, b=b: v[2] == b) for b in sorted({v[2] for v in views})}
@@ -254,7 +266,7 @@ def build():
            "size_mm": [round(v, 1) for v in (ebb.XLength, ebb.YLength, ebb.ZMax - DECK)], "lidar": {**LID, "label": SHEET},
            "clashes_at_rest": hits, "clashes_inside": own, "gaps_at_rest_mm": gaps, "free": free,
            "travel": {"poses": n, "clashes": clash, "nearest_moving_part_mm": round(near, 1)},
-           "view": {"window_z_mm": [lo, hi], "blocked_by_the_body": fixed, "level_ground": flat, "kerb_150_mm_at_drive_height_deg": kerb,
+           "view": {"window_z_mm": [lo, hi], "blocked_by_the_body": fixed, "arms_reach_mm": {"x": outline[:2], "y": outline[2], "note": "at the beam's height, over the whole travel"}, "level_ground": flat, "kerb_150_mm_at_drive_height_deg": kerb,
                     "worst_by_bogie_angle_deg": by_bogie, "blocked_with_level_rockers": sorted({(v[1], v[2], v[4]) for v in views if v[0] == 0 and v[3] == 0 and v[4]}),
                     "note": "deg of a turn covered by one side's arm and wheel, all knee and steering angles"},
            "mass_g": {**add, "total": round(m, 1), "label": "Calculated from the drawing; lidar Supplier-published; electronics, cable, screws Assumption"},

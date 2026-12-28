@@ -93,6 +93,14 @@
    326.0
   ],
   "blocked_by_the_body": [],
+  "arms_reach_mm": {
+   "x": [
+    34.9,
+    343.0
+   ],
+   "y": 319.3,
+   "note": "at the beam's height, over the whole travel"
+  },
   "level_ground": {
    "-21.8": {
     "rocker_deg": 0.0,
