@@ -61,6 +61,7 @@ reversing.
 | D3 | **Real prices.** About half of the parts cost has a price that was actually seen; the rest is assumed | needs quotes |
 | D4 | **Shop drawings for the turned and machined parts** (CP-E11) | todo |
 | D5 | **Covers, bumpers, and any dust or rain protection** (CP-E7). No protection level is stated anywhere | todo |
+| D6 | **CAD mistakes found on 2026-12-28:** the bogie sensor cap runs into its bearing, the balance bar's pivot bolt has no holes, countersinks are not drawn; and bends that a shop may refuse | open, [E6_MANUFACTURING.md](E6_MANUFACTURING.md) |
 
 ## E. The question behind the project
 
