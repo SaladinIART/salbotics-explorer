@@ -38,9 +38,9 @@ def test_the_picture_shows_robot_walls_and_both_paths(driven):
     im = driven.map.image(600, 500)
     assert im.shape == (500, 600, 3)
     for colour in (V.UNSEEN, V.FLOOR, V.WALL, V.MAP_LINE, V.BEAM, V.WHEEL_LINE):
-        assert (im == colour).all(-1).sum() > 20, colour
+        assert (im == colour).all(-1).sum() > (5 if colour == V.WHEEL_LINE else 20), colour      # it lies mostly under the blue one
     left, right = driven.map.text()
-    assert left.count("\n") == right.count("\n") == 2 and right.startswith("sure")
+    assert left.count("\n") == right.count("\n") == 3 and right.startswith("sure")
 
 
 def test_it_draws_before_the_first_turn_of_the_lidar():
@@ -103,3 +103,51 @@ def test_the_panel_shows_the_speed_along_the_robot():
 def test_every_place_to_map_has_a_hint_and_the_old_scenes_are_unchanged():
     assert all(n in D.HELP for n in D.SCENES + D.ROOMS)
     assert D.SCENES == ("flat", "rough", "slope", "kerb", "steep") and not set(D.SCENES) & set(D.ROOMS)
+
+
+# ------------------------------------------------------------ CP-L4: the keys S, L and P
+def test_save_carry_load_and_find(driven, tmp_path, monkeypatch):
+    monkeypatch.setattr(D, "MAPS", tmp_path)
+    d = D.Demo("rooms")
+    d.show_map(True)
+    d.load_map()
+    assert "none saved" in d.map.note and d.map.mapper.finder is None      # no file: the map goes on as it was
+    driven.save_map()
+    assert "saved as rooms.npz" in driven.map.note and driven.map.text()[1].endswith("rooms.npz")
+    d.carry((1.6, 0.2, 100))                                     # another day, another place
+    d.load_map()
+    assert d.map.searching()
+    d.step(0.4)
+    for _ in range(12):
+        if d.map.fix.state != "search":
+            break
+        assert "NOT SURE" in d.map.text()[1] and d.map.image(300, 200).shape == (200, 300, 3)
+        d.step(0.5, 0, 1)
+    assert d.map.fix.state == "ok" and d.map.error_m < 0.05
+    d.step(0.5, 0, 1)
+    assert (d.map.image(300, 300) == V.MAP_LINE).all(-1).any() and d.map.wheel_error_m < 0.1
+
+
+def test_a_lost_or_searching_map_is_not_saved(driven, tmp_path):
+    m = V.LiveMap()
+    m.put(("save", str(tmp_path / "x.npz")))
+    assert m.note.startswith("not saved") and not list(tmp_path.iterdir())
+    (tmp_path / "x.npz").write_bytes(b"PK no map")
+    m.put(("load", str(tmp_path / "x.npz")))
+    assert "cannot be read" in m.note and m.mapper.finder is None
+
+
+def test_carrying_needs_a_standing_robot_in_a_room():
+    d = D.Demo("flat")
+    d.carry()
+    assert "places to map" in d.notes[-1] and abs(d.r.pos()[0]) < 0.05
+    d = D.Demo("twins")
+    d.step(1.0, 1, 0)
+    x = d.r.pos()[0]
+    d.carry((4, 0, 0))
+    assert "stop before" in d.notes[-1] and abs(d.r.pos()[0] - x) < 0.01
+    d.step(1.0)
+    d.carry()                                                    # anywhere free
+    a = d.r.pos()[:2].copy()
+    d.step(0.5)
+    assert np.hypot(*(d.r.pos()[:2] - a)) < 0.02 and not any(n.startswith("STOP") for n in d.notes)

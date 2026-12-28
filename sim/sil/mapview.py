@@ -11,6 +11,7 @@ import queue
 import re
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +27,8 @@ UNSEEN, FLOOR, WALL = (150, 156, 164), (248, 249, 250), (20, 24, 28)
 MAP_LINE, WHEEL_LINE, BEAM, ROBOT = (0, 90, 181), (220, 110, 0), (200, 30, 60), (0, 90, 181)
 EVERY_S = 0.2                                   # Design: the picture five times a second
 CLOSED = -1                                     # instead of a key: the map window was closed
-SAYS = {"first": "starting", "ok": "sure", "weak": "unsure along the arrow", "lost": "LOST: does not fit the map"}
+SAYS = {"first": "starting", "ok": "sure", "weak": "unsure along the arrow", "lost": "LOST: does not fit the map",
+        "search": "NOT SURE: drive a little"}
 VIEW_M = 5.0                                    # Design: show at least this much
 
 
@@ -84,22 +86,60 @@ class LiveMap:
             self.fix = None
             self.path, self.wheels, self.points = [], [], np.zeros((0, 2))
             self.error_m = self.wheel_error_m = 0.0
-            self._last = self._now = None
+            self._last = self._true = None
+            self._wheels_on_map = np.zeros(3)                    # where the wheels' own start lies on the map; None: not known
+            self.note = ""
         elif what == "pose":
-            self._last, self._now = msg[1:5], M.between(self.start, msg[5])
+            self._last, self._true = msg[1:5], msg[5]
             self.mapper.odometry(*self._last)
         elif what == "turn":
             self._scan(*msg[1:])
+        elif what == "save":
+            self.note = self._save(msg[1])
+        elif what == "load":
+            self.note = self._load(msg[1])
+
+    def searching(self):
+        return self.mapper.finder is not None
+
+    def _save(self, path):
+        if self.fix is None or self.fix.state not in ("ok", "weak", "first"):
+            return "not saved: it does not know its place"       # a map may be spoiled before it notices; do not keep that
+        try:
+            self.mapper.save(path, start=self.start)
+        except (OSError, ValueError) as e:
+            return f"not saved: {e}"
+        return f"saved as {Path(path).name}"
+
+    def _load(self, path):
+        if not Path(path).exists():
+            return "none saved here yet: S saves"
+        try:
+            self.mapper, more = M.Mapper.load(path)
+            self.start = more["start"]                           # only for the errors shown, which only a simulator knows
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e:
+            return f"{Path(path).name} cannot be read: {e}"
+        self.fix, self._wheels_on_map = None, None
+        self.path, self.wheels, self.points = [], [], np.zeros((0, 2))
+        return f"{Path(path).name} loaded"
 
     def _scan(self, t_ms, angle, r_m, tilt_rad):
         f = self.mapper.scan(t_ms, angle, r_m, tilt_rad)
         if f is None:
             return
         self.fix = f
-        w = self.mapper.wheels_at(t_ms[-1])
-        since = M.between(w, np.array(self._last[1:]))           # driven since the turn's end, by the wheels: at most 50 ms
-        self.error_m = math.hypot(*(M.compose(np.array(f[:3]), since) - self._now)[:2])
-        self.wheel_error_m = math.hypot(*(np.array(self._last[1:3]) - self._now[:2]))
+        if f.state == "search":
+            self.path, self.wheels, self.points, self._wheels_on_map = [], [], np.zeros((0, 2)), None
+            return
+        raw, last = self.mapper.wheels_at(t_ms[-1]), np.array(self._last[1:])
+        since = M.between(raw, last)                             # driven since the turn's end, by the wheels: at most 50 ms
+        if self._wheels_on_map is None:                          # just found: from here the wheels are compared again
+            self._wheels_on_map = M.compose(np.array(f[:3]), M.between(raw, np.zeros(3)))
+        w, last = M.compose(self._wheels_on_map, raw), M.compose(self._wheels_on_map, last)
+        now = M.between(self.start, self._true)
+        self.wheels_now = last
+        self.error_m = math.hypot(*(M.compose(np.array(f[:3]), since) - now)[:2])
+        self.wheel_error_m = math.hypot(*(last - now)[:2])
         for line, p in ((self.path, f), (self.wheels, w)):
             if not line or math.hypot(p[0] - line[-1][0], p[1] - line[-1][1]) > 0.03:
                 line.append((float(p[0]), float(p[1])))
@@ -111,19 +151,22 @@ class LiveMap:
     def text(self):
         """(labels, values) for the corner of the window."""
         if self.fix is None:
-            return "Map", "waiting for the first turn of the lidar"
+            return "Map\nMap file", f"waiting for the first turn of the lidar\n{self.note or '-'}"
         rows = [("Position on the map", SAYS[self.fix.state]),
-                ("Error with the map", f"{100 * self.error_m:.0f} cm"),
-                ("Error, wheels only", f"{100 * self.wheel_error_m:.0f} cm")]
+                ("Error with the map", "?" if self.searching() else f"{100 * self.error_m:.0f} cm"),
+                ("Error, wheels only", "?" if self.searching() else f"{100 * self.wheel_error_m:.0f} cm"),
+                ("Map file", self.note or "-")]
         return "\n".join(a for a, _ in rows), "\n".join(b for _, b in rows)
 
     def image(self, w, h):
         """The map as an RGB picture (h, w, 3), x to the right and y up, everything seen so far in view."""
         from PIL import Image, ImageDraw
         m, C = self.mapper, M.CELL_M
-        at = np.array(self.fix[:2]) if self.fix else np.zeros(2)
+        known = self.fix is not None and self.fix.state != "search"
+        at = np.array(self.fix[:2]) if known else np.zeros(2)
         lo, hi = m.seen()
-        lo, hi = np.minimum(lo, at), np.maximum(hi, at)
+        if known:
+            lo, hi = np.minimum(lo, at), np.maximum(hi, at)
         mid = (lo + hi) / 2
         px = min(w / max(hi[0] - lo[0] + 0.6, VIEW_M), h / max(hi[1] - lo[1] + 0.6, VIEW_M))      # pixels a metre
         # each pixel asks which square it shows
@@ -140,13 +183,17 @@ class LiveMap:
             return np.asarray(im)
         d = ImageDraw.Draw(im)
         q = lambda p: [(float(w / 2 + (a - mid[0]) * px), float(h / 2 - (b - mid[1]) * px)) for a, b in np.asarray(p).reshape(-1, 2)]
+        body = lambda p: q(M.place(p, np.array([[0.26, 0], [-0.22, 0.17], [-0.14, 0], [-0.22, -0.17]])))
+        if not known:
+            for p in self.mapper.finder.left():                  # every place it could be
+                d.polygon(body(p), outline=BEAM, width=2)
+            return np.asarray(im)
         for a, b in q(self.points[::3]):
             d.rectangle((a - 1, b - 1, a + 1, b + 1), fill=BEAM)
         for line, colour, width in ((self.wheels, WHEEL_LINE, 2), (self.path, MAP_LINE, 3)):
             if len(line) > 1:
                 d.line(q(line), fill=colour, width=width)
-        body = lambda p: q(M.place(p, np.array([[0.26, 0], [-0.22, 0.17], [-0.14, 0], [-0.22, -0.17]])))
-        d.polygon(body(np.array(self._last[1:])), outline=WHEEL_LINE)
+        d.polygon(body(self.wheels_now), outline=WHEEL_LINE)
         d.polygon(body(self.fix[:3]), fill=ROBOT if self.fix.state != "lost" else BEAM)
         if self.fix.state == "weak":
             u = 0.6 * np.array([math.cos(self.fix.weak_dir), math.sin(self.fix.weak_dir)])
@@ -217,11 +264,12 @@ def _serve(todo, keys):
         try:
             msg = todo.get(timeout=0.02)
             while msg is not None and time.perf_counter() < until:
-                live.put(msg)
+                if not (msg[0] == "turn" and live.searching() and todo.qsize() > 10):     # a search takes 1 s: skip old turns
+                    live.put(msg)
                 msg = todo.get_nowait()
             if msg is None:
                 break
-            live.put(msg)
+            live.put(msg)                                        # time was up with this one in hand
         except queue.Empty:
             pass
         win.draw(live)

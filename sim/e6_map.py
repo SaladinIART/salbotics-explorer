@@ -13,11 +13,15 @@ How it works:
    wall), held back by the guess itself: in a plain corridor the walls say nothing about the way along, the wheels do.
 3. Now and then the turn is drawn into the map: a hit where each reading ends, free floor on the way there.
 It says so when the readings do not lie on the map ("lost") or cannot fix one direction ("weak").
+
+On a saved map (Mapper.load), or after 3 s lost, a Finder searches the whole map. It says "search" until one place is left.
 PLC view: the wheels are an incremental encoder that drifts, the lidar is the reference mark that corrects it all the time.
 """
 from __future__ import annotations
 
 import math
+import os
+from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
@@ -44,13 +48,26 @@ WEAK_SD_M = 0.05                  # Design: the walls alone fix some direction w
 DRAW_M, DRAW_RAD = 0.15, 0.15     # Design: a turn is drawn after moving this far
 LEVEL_RAD = math.radians(4)       # Design: tilted more, the beam may see the floor: not drawn
 MIN_R_M = 0.20                    # Design: nearer is the robot itself
+SEARCH_TURNS = 30                 # Design: lost for so many turns (3 s): search the whole map
+
+# finding its place on a map (Finder)
+LOOK_M, LOOK_RAD = 0.15, 0.20     # Design: the next look after moving this far
+STEP_M, STEP_DEG = 0.15, 5        # Design: the search tries places this far apart, in headings this far apart
+KEEP = 40                         # Design: so many places are followed at once
+APART_M, APART_RAD = 0.40, 0.40   # Design: closer than this it is the same place
+AGREE_SURE, AGREE_MIN = 0.85, 0.60   # Design: share of the readings that must agree to be sure; to go on with the places found
+UNSEEN_MAX = 0.4                  # Design: with more readings than this on unseen ground a place is not believed
+OUT, OUT_BEHIND, FAR_BEHIND = 0.70, 0.12, 0.22   # Design: a place is out when at one look this little agrees and the best is OUT_BEHIND
+#                                   better, or when the best is FAR_BEHIND better. Small differences never add up: moved furniture
+#                                   costs the right place some agreement too (up to 0.17 seen, Simulated)
 
 
 class Fix(NamedTuple):
     x: float
     y: float
     th: float
-    state: str                    # "first", "ok", "weak" (one direction comes from the wheels only) or "lost" (wheels only)
+    state: str                    # "first", "ok", "weak" (one direction comes from the wheels only), "lost" (wheels only) or
+#                                   "search" (on a map, place not known: x, y and th mean nothing)
     fit: float                    # share of the readings on known ground that lie on a mapped wall
     weak_dir: float               # rad: the direction the walls do not fix, if weak
     drawn: bool
@@ -108,6 +125,7 @@ class Mapper:
         self._drawn_at = None
         self._lost, self._good = False, 0
         self._seen = None                                        # the squares drawn so far lie between these two
+        self.finder, self._lost_turns = None, 0                  # a Finder while it searches the map
 
     # ------------------------------------------------------------ in
     def odometry(self, t_ms, x, y, th):
@@ -128,6 +146,12 @@ class Mapper:
         if not self._odo:
             return None
         xy, now = self._straighten(np.asarray(t_ms, float), np.asarray(angle), np.asarray(r_m, float))
+        if self.finder:
+            p = self.finder.look(xy, now) if abs(tilt_rad) < LEVEL_RAD else None
+            if p is None:
+                return Fix(0.0, 0.0, 0.0, "search", 0.0, 0.0, False)
+            self.pose, self._guess_from, self._drawn_at = p, now, p.copy()
+            self.finder, self._lost, self._good, self._lost_turns = None, False, 0, 0
         guess = now.copy() if self.pose is None else compose(self.pose, between(self._guess_from, now))
         state, fit, weak = "first", 1.0, 0.0
         if self._drawn_at is not None:
@@ -141,6 +165,9 @@ class Mapper:
                 self._lost = self._good < TURNS_FOUND
             else:
                 self._lost, self._good = known < MIN_KNOWN or fit < FIT_LOST or (is_weak and clash >= CLASH), 0
+            self._lost_turns = self._lost_turns + 1 if self._lost else 0
+            if self._lost_turns >= SEARCH_TURNS:
+                self.finder = Finder(self)
             if self._lost:
                 state = "lost"
                 p = p if self._good else guess                    # it may fit: follow it, but do not trust or draw it yet
@@ -272,9 +299,149 @@ class Mapper:
         s = self._seen
         return (s[0] * CELL_M - self.half, s[1] * CELL_M - self.half) if s else (np.zeros(2), np.zeros(2))
 
+    def save(self, path, **more):
+        """The map in one file, replaced only when the new one is complete. more: small arrays to keep with it."""
+        if self._seen is None:
+            raise ValueError("nothing mapped yet")
+        a, b = self._seen
+        part = (slice(a[0], b[0] + 1), slice(a[1], b[1] + 1))
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        new = path.with_name(path.stem + ".new.npz")
+        np.savez_compressed(new, version=1, cell_m=CELL_M, half_m=self.half, lidar_xy=self.lidar_xy, corner=a, hits=self.hits[part],
+                            free=self.free[part], **{"more_" + k: v for k, v in more.items()})
+        os.replace(new, path)
+
+    @classmethod
+    def load(cls, path):
+        """(a Mapper with that map, searching for its place on it; what save() was given as `more`)."""
+        with np.load(path, allow_pickle=False) as f:
+            if int(f["version"]) != 1 or abs(float(f["cell_m"]) - CELL_M) > 1e-9:
+                raise ValueError("made by another version")
+            m = cls(tuple(float(v) for v in f["lidar_xy"]), float(f["half_m"]))
+            a, h = f["corner"].astype(int), f["hits"]
+            b = a + h.shape - 1
+            if (a < 0).any() or (b >= m.n).any() or f["free"].shape != h.shape:
+                raise ValueError("damaged")
+            part = (slice(a[0], b[0] + 1), slice(a[1], b[1] + 1))
+            m.hits[part], m.free[part] = h, f["free"]
+            more = {k[5:]: f[k] for k in f.files if k.startswith("more_")}
+        m._seen = (a, b)
+        m._measure(a, b)
+        m.finder = Finder(m)
+        return m, more
+
     def picture(self):
         """The map as grey values, x to the right and y up: 0 wall, 255 free floor, 160 not seen yet."""
         g = np.full((self.n, self.n), 160, np.uint8)
         g[self.free > 0] = 255
         g[self.walls()] = 0
         return g.T[::-1]
+
+
+class Finder:
+    """Finds the robot on a map with no hint. It follows every place that fits while the robot drives, and is sure only when all
+    others are ruled out: a wrong place shown as sure is the one thing that must not happen (D-049)."""
+
+    def __init__(self, m):
+        self.m, self.places, self._at = m, [], None              # places: [pose, ruled out?, agreement at the last look]
+
+    def left(self):
+        """The places still possible."""
+        return [q[0] for q in self.places if not q[1]]
+
+    def look(self, xy, now):
+        """One straightened turn of the lidar and the wheels' position. The pose on the map when sure, else None."""
+        if len(xy) < MIN_KNOWN:
+            return None
+        if self._at is not None:
+            d = between(self._at, now)
+            if self.places and math.hypot(d[0], d[1]) < LOOK_M and abs(d[2]) < LOOK_RAD:
+                return None                                      # the same view again tells nothing new
+            for q in self.places:
+                q[0] = compose(q[0], d)
+        self._at = now
+        n = facing(xy)
+        for q in self.places:
+            q[0] = self.m._match(q[0], xy[::3], n[::3], trust=(0.05, 0.05, math.radians(2)))[0]
+            q[2] = self._agree(q[0], xy)
+        self._weigh()
+        if max((q[2] for q in self.places if not q[1]), default=0.0) < AGREE_MIN:
+            self.places = []                                     # none of them after all: start again
+        elif self._sure() is None:
+            return None
+        self._search(xy, n)                                      # also before saying so: a place that was never looked at?
+        self._weigh()
+        return self._sure()
+
+    def _sure(self):
+        left = [q for q in self.places if not q[1]]
+        return left[0][0] if len(left) == 1 and left[0][2] >= AGREE_SURE else None
+
+    def _weigh(self):
+        """Rules places out, and keeps one of those that have become the same."""
+        best = max((q[2] for q in self.places), default=0.0)
+        one = []
+        for q in sorted(self.places, key=lambda q: (q[1], -q[2])):
+            q[1] = q[2] < best and (q[1] or best - q[2] >= (OUT_BEHIND if q[2] <= OUT else FAR_BEHIND))   # the best is possible again
+            if not any(self._same(q[0], o[0]) for o in one):
+                one.append(q)
+        self.places = [q for q in one if not q[1]][:KEEP] + [q for q in one if q[1] and q[2] > 0.3][:KEEP]
+
+    @staticmethod
+    def _same(a, b):
+        return math.hypot(a[0] - b[0], a[1] - b[1]) < APART_M and abs(wrap(a[2] - b[2])) < APART_RAD
+
+    def _agree(self, p, xy):
+        """Share of the readings that agree: they end on a wall and pass none on the way. One that ends on unseen ground counts half."""
+        m, xy = self.m, xy[::2]
+        w = place(p, xy)
+        i = np.rint((w + m.half) / CELL_M).astype(int)
+        inside = ((i >= 0) & (i < m.n)).all(1)
+        i = np.where(inside[:, None], i, 0)
+        near = inside & (m.dist[i[:, 0], i[:, 1]] <= NEAR_WALL_M)
+        unseen = ~near & ~(inside & (m.free[i[:, 0], i[:, 1]] > 0))
+        if unseen.mean() > UNSEEN_MAX:
+            return 0.0
+        o = place(p, np.array([m.lidar_xy]))[0]
+        far = np.hypot(*(w - o).T)
+        s = np.arange(MIN_R_M, max(far.max(), 2 * MIN_R_M), CELL_M)
+        q = np.rint((o + ((w - o) / far[:, None])[:, None] * s[None, :, None] + m.half) / CELL_M).astype(int)
+        ok = (s[None] < far[:, None] - 0.25) & ((q >= 0) & (q < m.n)).all(-1)
+        q = np.where(ok[..., None], q, 0)
+        through = (self._wall[q[..., 0], q[..., 1]] & ok).sum(1) >= 2
+        return float(((near & ~through) + 0.5 * (unseen & ~through)).mean())
+
+    def _search(self, xy, n):
+        """Every place and heading on the open floor, roughly; the best are matched closely and added if they agree and are new."""
+        m = self.m
+        self._wall = m.walls() & (m.hits >= 2)
+        lo, hi = (np.rint((v + m.half) / CELL_M).astype(int) for v in m.seen())
+        k = int(round(STEP_M / CELL_M))
+        c = np.stack(np.meshgrid(np.arange(lo[0], hi[0], k), np.arange(lo[1], hi[1], k), indexing="ij"), -1).reshape(-1, 2)
+        c = c[(m.free[c[:, 0], c[:, 1]] > 0) & (m.dist[c[:, 0], c[:, 1]] > 0.15)]
+        if not len(c):
+            return
+        like = np.exp(-0.5 * np.square(m.dist / 0.12))
+        like[m.dist >= CAP_M - 0.01] = 0
+        like[(m.free == 0) & (like == 0)] = 0.3                  # unseen ground speaks neither for nor against
+        like = like.ravel()
+        z = xy[np.linspace(0, len(xy) - 1, 70).astype(int)]
+        found = []
+        for th in np.radians(np.arange(0, 360, STEP_DEG)):
+            y = np.rint(place((0, 0, th), z) / CELL_M).astype(int)
+            a, b = (np.clip(c[:, j, None] + y[None, :, j], 0, m.n - 1) for j in (0, 1))
+            score = like[a * m.n + b].mean(1)
+            for j in np.argsort(score)[-KEEP:]:
+                found.append((score[j], *(c[j] * CELL_M - m.half), th))
+        seeds = []
+        for f in sorted(found, reverse=True):
+            if all(math.hypot(f[1] - s[1], f[2] - s[2]) > 0.25 or abs(wrap(f[3] - s[3])) > 0.2 for s in seeds):
+                seeds.append(f)
+                if len(seeds) >= KEEP:
+                    break
+        for f in seeds:
+            p = m._match(np.array(f[1:]), xy[::3], n[::3], trust=(0.3, 0.3, 0.2))[0]
+            a = self._agree(p, xy)
+            if a > OUT and all(not self._same(p, q[0]) for q in self.places):
+                self.places.append([p, False, a])

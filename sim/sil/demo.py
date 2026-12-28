@@ -34,6 +34,7 @@ KERB_M, KERB_X = 0.15, 1.5          # Owner (D-046): 150 mm kerb; 1.5 m ahead as
 RAMP_X = 0.8                        # Design: foot of the ramps, as sim/e6_worlds.py
 SCENES = ("flat", "rough", "slope", "kerb", "steep")
 ROOMS = tuple(mapview.LD.ROOMS)      # places for the optional map pack (D-049, sim/e6_lidar.py)
+MAPS = Path(__file__).resolve().parent / "maps"      # saved maps, one a scene; not in git
 SETUPS = ("flat", "rough", "slope", "kerb")
 # Fault cards for lesson 4: wheels whose motor wire is broken, in link order (0 rear-left, 1 middle-left, 2 front-left,
 # 3 rear-right, 4 middle-right, 5 front-right). The answers are in manual_e6/lesson_4_teacher.md; the window does not tell.
@@ -123,6 +124,34 @@ class Demo:
         if not on:
             self.r.lidar = None
 
+    def save_map(self):
+        if self.mapping:
+            self.map.put(("save", str(MAPS / f"{self.scene}.npz")))
+        else:
+            self.say("PANEL: no map is open. M opens one")
+
+    def load_map(self):
+        """The saved map of this scene; the robot then looks for its place on it."""
+        self.map.put(("load", str(MAPS / f"{self.scene}.npz")))
+
+    def carry(self, to=None):
+        """Someone lifts the robot and puts it down elsewhere: at `to` (x, y, deg) or anywhere free. The wheels notice nothing."""
+        if self.scene not in ROOMS:
+            return self.say("PANEL: carrying works in the places to map (key N)")
+        if self.moving or abs(self.speed()) > 0.02:
+            return self.say("PANEL: stop before you lift the robot")
+        boxes = world(self.scene)
+        gap = lambda x, y: min(math.hypot(max(abs(x - c[0]) - h[0], 0), max(abs(y - c[1]) - h[1], 0)) for _, c, h in boxes)
+        while to is None:
+            x = random.uniform(min(c[0] for _, c, _ in boxes), max(c[0] for _, c, _ in boxes))
+            y = random.uniform(min(c[1] for _, c, _ in boxes), max(c[1] for _, c, _ in boxes))
+            if gap(x, y) > 0.45:                                 # Design: the robot's half diagonal is about 0.4 m
+                to = (x, y, random.uniform(-180, 180))
+        d, a = self.r.d, math.radians(to[2]) / 2
+        d.qpos[0:2], d.qpos[3:7], d.qvel[:] = to[:2], (math.cos(a), 0, 0, math.sin(a)), 0
+        mujoco.mj_forward(self.r.m, d)
+        self.say("PANEL: the robot was carried to another place")
+
     def step(self, seconds, fwd=0, turn=0):
         """Run for `seconds` with the drive keys held as given (-1, 0 or 1 each)."""
         for _ in range(max(1, int(round(seconds * 1000)))):
@@ -176,6 +205,7 @@ KEYS = (("Arrows (hold)", "drive and turn"), ("Space", "stop"), ("1 2 3 4", "set
         ("PgUp / PgDn", "body up / down"), ("Home", "body to drive height"), ("E", "e-stop press / release"),
         ("R", "reset"), ("F1 .. F5", "scene: flat rough slope kerb steep"), ("F6 .. F9", "fault card A B C D in this scene"),
         ("Backspace", "start scene again"), ("M", "live map on / off (option)"), ("N", "next place to map"),
+        ("S / L", "save / load the map of this place"), ("P", "carry the robot somewhere else"),
         ("Mouse", "drag: look round, wheel: zoom"), ("Esc", "quit"))
 
 
@@ -261,12 +291,19 @@ def window(scene="flat", shot=None, script=None):
             if not demo.mapping and demo.scene not in ROOMS:
                 go(ROOMS[0])                                # the other scenes have nothing as high as the lidar
             open_map(not demo.mapping)
+        elif key == glfw.KEY_L:
+            if demo.scene not in ROOMS:
+                go(ROOMS[0])
+            if not demo.mapping:
+                open_map(True)
+            demo.load_map()
         elif key == glfw.KEY_N:
             go(ROOMS[(ROOMS.index(demo.scene) + 1) % len(ROOMS)] if demo.scene in ROOMS else ROOMS[0])
         elif key in actions:
             actions[key]()
 
     actions = {glfw.KEY_SPACE: lambda: demo.send("vel 0 0"), glfw.KEY_E: demo.toggle_estop, glfw.KEY_R: demo.reset,
+               glfw.KEY_S: demo.save_map, glfw.KEY_P: demo.carry,
                glfw.KEY_PAGE_UP: lambda: demo.knees("up"), glfw.KEY_PAGE_DOWN: lambda: demo.knees("down"),
                glfw.KEY_HOME: lambda: demo.knees("drive"), glfw.KEY_BACKSPACE: lambda: go(demo.scene, demo.card)}
     last = [0.0, 0.0]

@@ -3,7 +3,8 @@
 **Simulated only. No lidar has been bought and no module exists.** The pack is an option: without it the robot, its parts lists and its tests
 stay as they are. It only makes maps. **No safety function uses it:** a flat lidar misses feet and floor edges.
 
-Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar; CP-L2, the mapping core, and CP-L3, the live map window.
+Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar; CP-L2, the mapping core; CP-L3, the live map window;
+CP-L4, save, load and finding its place. Next: the proof runs (CP-L5).
 
 ## The simulated lidar (CP-L1)
 
@@ -82,15 +83,51 @@ Speed on this laptop: about 6 ms to match a turn and 40 ms when it also draws; a
 |---|---|
 | M | the live map on or off, in a second window. From another scene it goes to `rooms` first |
 | N | the next place to map: `rooms`, `twins`, `corridor` |
+| S / L | save the map of this place / load it and look for the robot on it (CP-L4) |
+| P | carry the robot to a random free spot; its wheels notice nothing |
 | Arrows and the rest | as in the demo without the map; they also work while the map window is in front |
 
 - **Blue:** the robot and its path with the map. **Orange:** where the wheels and gyro alone say it is. **Red dots:** the lidar's last turn.
 - **Black** is a wall, **white** open floor, **grey** not seen yet.
-- The text says how sure it is: `sure`, `unsure along the arrow` or `LOST`. The two errors are known only because this is a simulator.
-- M off and on, Backspace or a new scene starts a new map. Saving comes in CP-L4.
+- The text says how sure it is: `sure`, `unsure along the arrow`, `LOST` or `NOT SURE: drive a little`. The two errors are known only because this is a simulator.
+- M off and on, Backspace or a new scene starts a new map; save it first if you want to keep it.
 
 The map runs as a program of its own beside the simulator, so a slow picture cannot slow the robot down. On this laptop, busy with other programs, the
 simulator ran at 0.98 of real time with the map and 0.99 without (12 s each, 2026-12-28). In one program with the map it was 0.49.
+
+## Save, load, find its place (CP-L4)
+
+**Try it:** M, drive through the rooms, S, stop, P, L. If it says `NOT SURE`, drive a little.
+
+The map goes into one file a scene, `sim/sil/maps/<scene>.npz`, only on this computer. A map is not saved while the robot is lost or searching.
+
+How it finds its place (`Finder` in `sim/e6_map.py`):
+
+1. It compares one turn of the lidar with every spot (15 cm apart) and heading (5 deg apart) on the open floor, about 1 s of computing.
+2. It keeps every place that fits. The window shows each as a red outline.
+3. As the robot drives, each place moves with it and is compared again. A place is out only when a look **clearly** contradicts it.
+4. When one place is left and at least 85 % of the readings agree, it searches once more and only then says `sure`.
+
+If the robot is lost for 3 s, it searches in the same way.
+
+**Results so far (Simulated, 2026-12-28; trials, not the proof runs):**
+
+| Case | Right | Not sure | Wrong but shown as sure |
+|---|---|---|---|
+| Three rooms, put at random spots, real firmware driving | 32 (19 at the first look, the rest within 13 s of driving) | 0 | **0** |
+| Three rooms, up to 40 looks on a made-up walk | 34 | 0 | **0** |
+| The same with three pieces of furniture moved up to 60 cm | 46 | 2 | **0** |
+| Twin rooms with three pieces moved | 2 | 10 | **0** |
+| Plain corridor | 0 | 5 | **0** |
+
+**A fault found and corrected:** the first rule added up small differences between places. With furniture moved it was wrong 2 times in 8 on one map, and
+sure of it: the wrong end of a room fitted up to 94 %, the right place 77 to 90 %. Small differences now never count.
+
+**Known limits, on purpose:**
+
+- A room that looks almost the same when turned round stays `NOT SURE`, even when the right place fits 100 % and the wrong one 88 %. Moved furniture can
+  cost the right place that much, so the robot does not decide. A door to a different room or hall settles it.
+- If things are moved while the robot is away and the rooms look alike, it may stay `NOT SURE` for good.
 
 ## Rooms to map
 
@@ -104,7 +141,8 @@ simulator ran at 0.98 of real time with the map and 0.99 without (12 s each, 202
 black and far walls lost; nothing of the robot in view while the knees move; and **the robot drives exactly the same with and without the lidar.**
 
 `base_station/tests/test_e6_map.py`: made-up rooms from sums only: bad wheels corrected, the map against the true walls, the distance field against a
-plain count, weak only along a corridor, lost when carried away and found again when put back, nothing drawn while tilted, and speed.
+plain count, weak only along a corridor, lost when carried away and found again when put back, nothing drawn while tilted, and speed. Also saving
+and loading, finding its place, twin rooms, another building, moved furniture, and damaged files.
 
 `base_station/tests/test_e6_map_window.py`: the map grows while the demo drives, the picture shows what it should, a new scene starts a new map, off is off, and
 the robot drives the same with the map on. The second window itself was checked by hand (keys, closing), not in the automatic tests.

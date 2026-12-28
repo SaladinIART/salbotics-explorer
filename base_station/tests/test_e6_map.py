@@ -75,9 +75,10 @@ def drive(lines, way, scale=1.0, bend=0.0, seed=1, m=None, start=None, wheels_fr
     return m, log
 
 
-def error(entry):
+def error(entry, start=(0.0, 0.0)):
+    """(m, deg) against the truth; start: where the robot stood when the map was begun, facing along x."""
     _, p, _, f = entry
-    return math.hypot(f.x - p[0], f.y - p[1]), abs(math.degrees(M.wrap(f.th - p[2])))
+    return math.hypot(f.x - p[0] + start[0], f.y - p[1] + start[1]), abs(math.degrees(M.wrap(f.th - p[2])))
 
 
 ROUND = [(2.2, 0.2), (2.0, 2.3), (-1.2, 2.2), (-1.2, -0.8), (0, 0)] * 2
@@ -137,8 +138,11 @@ def test_carried_away_it_says_lost_and_leaves_the_map_alone(once_round):
     before = m.hits.copy()
     t, _, o, _ = log[-1]
     m, log = drive(ROOM, [(-1.2, 1.0), (-1.2, 2.0)], m=m, start=(-1.0, 1.8, 2.0), wheels_from=o, t0=t)      # the wheels noticed nothing
-    assert all(v[3].state == "lost" for v in log)
-    assert np.array_equal(m.hits, before)
+    assert log[0][3].state == "lost" and not any(v[3].drawn for v in log if v[3].state in ("lost", "search"))
+    first = next((k for k, v in enumerate(log) if v[3].state == "ok"), None)
+    assert first is None or (first >= 30 and error(log[first])[0] < 0.10)      # after 3 s it searches; found is found right
+    if first is None:
+        assert np.array_equal(m.hits, before)
 
 
 def test_carried_along_a_corridor_it_notices_at_the_end_wall():
@@ -146,7 +150,7 @@ def test_carried_along_a_corridor_it_notices_at_the_end_wall():
     t, p, o, _ = log[-1]
     m, log = drive(CORRIDOR, [(1, 0)], m=m, start=(p[0] - 3.0, 0, p[2]), wheels_from=o, t0=t)
     assert log[0][3].state != "lost"                             # known limit: nothing in view tells it yet
-    assert log[-1][3].state == "lost"
+    assert any(v[3].state == "lost" for v in log) and log[-1][3].state in ("lost", "search")
 
 
 def test_found_again_when_put_back(once_round):
@@ -191,3 +195,115 @@ def test_fast_enough_for_ten_turns_a_second(once_round):
 def test_it_needs_no_simulator():
     code = "import sys; sys.path.insert(0, 'sim'); import e6_map; print(sorted({'mujoco', 'scipy', 'e6_checks', 'sil'} & set(sys.modules)))"
     assert subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True).stdout.strip() == "[]"
+
+
+# ------------------------------------------------------------ CP-L4: save, load, find its place
+def shifted(lines, dx):
+    return [(a + dx, b, c + dx, d) for a, b, c, d in lines]
+
+
+# two rooms that look the same, each with a door to one hall; the hall has a cupboard at one end only
+TWIN = [(-1.5, 0, 0.5, 0), (1.5, 0, 1.5, -3), (-1.5, -3, 1.5, -3), (-1.5, 0, -1.5, -3)] + box(-1.2, -2.8, -0.5, -2.0)
+TWINS = TWIN + shifted(TWIN, 3.0) + [(4.5, 0, 6.0, 0), (6.0, 0, 6.0, 2), (6.0, 2, -1.5, 2), (-1.5, 2, -1.5, 0)] + box(5.0, 1.3, 6.0, 2.0)
+
+
+@pytest.fixture(scope="module")
+def saved(once_round, tmp_path_factory):
+    p = tmp_path_factory.mktemp("maps") / "room.npz"
+    once_round[0].save(p, start=np.array([1.0, 2.0, 3.0]))
+    return p
+
+
+@pytest.fixture(scope="module")
+def saved_twins(tmp_path_factory):
+    m, log = drive(TWINS, [(1.0, 1.0), (1.0, -1.2), (1.0, 1.0), (4.0, 1.0), (4.0, -1.2), (4.0, 0.9), (0, 1.0)], start=(0, 1.0, 0))
+    assert log[-1][3].state == "ok"
+    p = tmp_path_factory.mktemp("maps") / "twins.npz"
+    m.save(p)
+    return p
+
+
+def test_a_saved_map_comes_back_the_same(once_round, saved):
+    old, (m, more) = once_round[0], M.Mapper.load(saved)
+    assert np.array_equal(m.hits, old.hits) and np.array_equal(m.free, old.free)
+    assert np.allclose(m.dist, old.dist, atol=1e-6) and np.array_equal(more["start"], [1, 2, 3])
+    assert m.finder is not None and not list(saved.parent.glob("*.new*"))
+
+
+L_ROOM = [(-2, -1.5, 4, -1.5), (4, -1.5, 4, 1), (4, 1, 1, 1), (1, 1, 1, 3), (1, 3, -2, 3), (-2, 3, -2, -1.5)] + box(2.8, 0.4, 3.6, 1.0)
+
+
+@pytest.fixture(scope="module")
+def saved_l(tmp_path_factory):
+    m, _ = drive(L_ROOM, [(2.5, -0.4), (-0.5, 0), (-0.6, 2.0), (-0.8, 0)])
+    p = tmp_path_factory.mktemp("maps") / "l.npz"
+    m.save(p)
+    return p
+
+
+@pytest.mark.parametrize("start", [(1.8, -0.6, 2.0), (-1.2, 2.2, -1.0), (3.2, -0.7, 0.4)])
+def test_it_finds_its_place_from_anywhere(saved_l, start):
+    m, _ = M.Mapper.load(saved_l)
+    m, log = drive(L_ROOM, [(-0.4, 0.2), (0.6, -0.4)], m=m, start=start, wheels_from=(7, 7, 1))
+    sure = [v for v in log if v[3].state != "search"]
+    assert log[-1][3].state == "ok" and all(error(v)[0] < 0.05 and error(v)[1] < 1.5 for v in sure)
+
+
+def test_a_room_almost_the_same_when_turned_round_stays_unsure(saved):
+    """Known limit, on purpose: the wrong end of ROOM fits 85 to 92 %. Moved furniture can cost the right place as much."""
+    m, _ = M.Mapper.load(saved)
+    m, log = drive(ROOM, [(2.0, 0.6), (0.5, 0.2)], m=m, start=(1.5, 0.5, 2.0), wheels_from=(7, 7, 1))
+    assert all(v[3].state == "search" or error(v)[0] < 0.05 for v in log)
+    p = log[-1][1]
+    assert any(math.hypot(q[0] - p[0], q[1] - p[1]) < 0.2 for q in m.finder.left())      # the right place is still among them
+
+
+def test_one_table_moved_in_one_twin_room_does_not_fool_it(saved_twins):
+    moved = TWINS[:4] + box(0.5, -2.8, 1.2, -2.0) + TWINS[8:]                             # in the left room only
+    m, _ = M.Mapper.load(saved_twins)
+    m, log = drive(moved, [(1.0, -1.4), (0.2, -1.2), (0.9, -0.9)], m=m, start=(0.2, -1.4, 0.0))
+    assert all(error(v, start=(0, 1.0))[0] < 0.15 for v in log if v[3].state != "search")
+
+
+@pytest.mark.parametrize("room", [0.0, 3.0])
+def test_in_twin_rooms_it_is_not_sure_until_the_hall_tells(saved_twins, room):
+    m, _ = M.Mapper.load(saved_twins)
+    m, log = drive(TWINS, [(room + 1.0, -1.6), (room + 0.9, -1.0)], m=m, start=(room + 0.2, -1.6, 0.0))
+    assert all(v[3].state == "search" for v in log) and len(m.finder.left()) >= 2
+    t, p, o, _ = log[-1]
+    m, log = drive(TWINS, [(room + 1.0, 1.0), (4.2, 1.0), (1.0, 1.0)], m=m, start=p, wheels_from=o, t0=t)
+    sure = [v for v in log if v[3].state != "search"]
+    assert sure and all(error(v, start=(0, 1.0))[0] < 0.05 for v in sure)
+
+
+def test_in_another_building_it_is_never_sure(saved):
+    m, _ = M.Mapper.load(saved)
+    other = box(-3, -1, 1, 1) + box(-0.5, 0.4, 0.1, 1)
+    m, log = drive(other, [(-1.6, -0.2)], m=m, start=(-1, 0, 2.6))
+    assert all(v[3].state == "search" and not v[3].drawn for v in log)
+
+
+def test_with_furniture_moved_it_is_right_or_not_sure(saved):
+    moved = box(-2, -1.5, 4, 3) + box(1.6, 2.2, 2.4, 2.8) + [(1.0, -1.5, 1.0, -0.6)]
+    m, _ = M.Mapper.load(saved)
+    m, log = drive(moved, [(2.2, 0.2), (0, 0.8)], m=m, start=(0, 0, 0))
+    assert all(error(v)[0] < 0.15 for v in log if v[3].state != "search")
+
+
+def test_a_place_ruled_out_comes_back_when_it_fits_best():
+    f = M.Finder(M.Mapper(half_m=2.0))
+    f.places = [[np.zeros(3), False, 0.74], [np.ones(3), True, 0.90], [-np.ones(3), True, 0.60]]
+    f._weigh()
+    assert [q[1] for q in sorted(f.places, key=lambda q: -q[2])] == [False, False, True] and f._sure() is None
+
+
+def test_files_that_are_no_map_are_refused(tmp_path, saved):
+    bad = tmp_path / "bad.npz"
+    bad.write_bytes(saved.read_bytes()[:200])
+    with pytest.raises(Exception):
+        M.Mapper.load(bad)
+    np.savez(bad, version=2, cell_m=0.05)
+    with pytest.raises(ValueError):
+        M.Mapper.load(bad)
+    with pytest.raises(ValueError):
+        M.Mapper().save(tmp_path / "empty.npz")

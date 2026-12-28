@@ -3918,8 +3918,9 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
   - Save and load by key; after loading it searches, and shows its place or "not sure, drive a little".
 - Recommended model: opus-5-6 high
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-28): keys S, L and P (carry the robot somewhere else). 0 wrong places shown as sure in the trials; a room that looks the same
+  when turned round stays "not sure", on purpose. See E6_MAP_PACK.md.
+- Model used: opus-5-6 low
 
 ### CP-L5: Proof runs, then the owner drives it
 - Goal: know whether the idea is worth hardware.
