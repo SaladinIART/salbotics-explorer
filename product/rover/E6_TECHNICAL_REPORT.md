@@ -211,6 +211,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 | S9 | With the knees down, the floor was seen as an obstacle | the body leans 7.9 deg nose down, so the lasers hit the floor sooner | lift the lasers, or a new limit | a lower floor line, and 0.15 m/s with the knees low | fixed; one odd case logged (F5b) |
 | S10 | The steering check asked for angles the robot cannot reach | the check was written from the servo's limit, not from the motion | change the robot, or the check | the check now uses the reachable angles (D-047) | fixed |
 | S11 | Speed loops started untuned | default gains were on the edge of the good region | tune on the bench | tuned in the simulator first: kp 0.2, ki 2 | bench must repeat it |
+| S12 | False "Stuck" beside walls and furniture, nearly without end in a corridor | the side lasers look 45 deg out, so along a wall their distance stays the same | loosen the limit, or ask all lasers | only the front laser can show "no progress" | fixed: 0 false stops in 73 drives, 16 of 28 drives before (A11). Spinning with something only at the side is no longer noticed |
 
 All results in this table are Simulated.
 

@@ -31,6 +31,10 @@ inline const char* stuck_sign_text(StuckSign s) {
   }
 }
 
+// Which lasers can show "no progress". The side ones (0 left, 1 right) look 45 deg out: along a wall or a table their
+// distance stays the same while the robot drives well (E6_GAPS A11), so on Explorer 6 only the front one (2) counts.
+inline bool stuck_laser(int k, bool six_wheel) { return !six_wheel || k == 2; }
+
 // What the detector reads every scan.
 struct StuckInputs {
   const float* volts = nullptr;   // the wheels' commanded voltage (`wheels` of them)
