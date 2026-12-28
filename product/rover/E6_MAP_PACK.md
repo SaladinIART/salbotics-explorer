@@ -70,6 +70,18 @@ These are trials, not the proof runs: the pass limits in PLAN.md are judged in C
   Now a wall can only push the way it faces.
 - Carried 4.5 m along a corridor, it drew a second end wall instead of saying `lost`. Now a few readings that end on open floor are enough there.
 
+**A third fault, found on 2026-12-28 while testing the autosave:** a robot lifted **while the map had only just begun** could draw the new place onto the old map
+and call it `sure`, 4 m off. Most of what it saw there was not mapped yet, so little contradicted the map. The proof runs had only put it down on finished maps.
+Now a sudden fall counts as "someone lifted it": from one turn to the next (0.1 s) the share of readings that fit falls by more than 0.15, or the share on known ground
+by more than 0.25. In the healthy drives measured these fell by 0.01 and 0.06 at most.
+
+| Lifted at random while mapping (Simulated) | Lifts | Wrong but shown as sure |
+|---|---|---|
+| Before | 180, 60 of them on a map just begun | 1, and one more in a test |
+| After | 180, 150 of them on a map just begun | **0** |
+
+The simulator puts the robot down in an instant. A slow, level carry by hand is not simulated: try it on the real one.
+
 **Known limit:** carried along a plain corridor with no end in view, it cannot notice at once. It says `weak`, then `lost` when an end contradicts the map.
 
 Speed on this laptop: about 6 ms to match a turn and 40 ms when it also draws; a turn takes 100 ms (Simulated).
@@ -84,14 +96,14 @@ Speed on this laptop: about 6 ms to match a turn and 40 ms when it also draws; a
 |---|---|
 | M | the live map on or off, in a second window. From another scene it goes to `rooms` first |
 | N | the next place to map: `rooms`, `twins`, `corridor` |
-| S / L | save the map of this place / load it and look for the robot on it (CP-L4) |
+| S / L | save the map of this place / load the newest one and look for the robot on it (CP-L4). It also saves itself, see below |
 | P | carry the robot to a random free spot; its wheels notice nothing |
 | Arrows and the rest | as in the demo without the map; they also work while the map window is in front |
 
 - **Blue:** the robot and its path with the map. **Orange:** where the wheels and gyro alone say it is. **Red dots:** the lidar's last turn.
 - **Black** is a wall, **white** open floor, **grey** not seen yet.
 - The text says how sure it is: `sure`, `unsure along the arrow`, `LOST` or `NOT SURE: drive a little`. The two errors are known only because this is a simulator.
-- M off and on, Backspace or a new scene starts a new map; save it first if you want to keep it.
+- M off and on, Backspace or a new scene starts a new map. The old one was saved by itself, up to its last 5 to 10 s.
 
 The map runs as a program of its own beside the simulator, so a slow picture cannot slow the robot down. On this laptop, busy with other programs, the
 simulator ran at 0.98 of real time with the map and 0.99 without (12 s each, 2026-12-28). In one program with the map it was 0.49.
@@ -101,6 +113,18 @@ simulator ran at 0.98 of real time with the map and 0.99 without (12 s each, 202
 **Try it:** M, drive through the rooms, S, stop, P, L. If it says `NOT SURE`, drive a little.
 
 The map goes into one file a scene, `sim/sil/maps/<scene>.npz`, only on this computer. A map is not saved while the robot is lost or searching.
+
+**It also saves itself** (Owner, 2026-12-28), every 5 s while it is `sure`, as `<scene>.auto.npz` beside your own file:
+
+- **Next start:** the window says `there is one from last time: L loads it`. It loads nothing by itself. L takes the newest of the two files, and the other one if that cannot be read.
+- **A copy counts only when the robot was sure for 5 s after it.** A map can be spoiled before the robot notices. So a crash costs the last 5 to 10 s of mapping.
+- **It never touches the map you saved with S**, and a map just begun does not replace a bigger one from last time.
+- In a plain corridor (`unsure along the arrow`) it waits; S still works there.
+- **Checked by hand:** the map program was killed in the middle of a drive. After a new start and L, the robot was sure of its place within 0.5 s of turning, 0.3 cm off (Simulated).
+
+**After an e-stop there is nothing to load.** Only the motors lose power; the map goes on while the robot coasts. Pressed at 0.45 m/s, twice: it coasted 19 cm, stayed
+`sure`, and was 1.0 cm off at most (Simulated). It then drives on after RESET and `reset`, which a person must still do. An SD card was considered and left out: the
+laptop does the mapping, one map takes about 20 kB, and a card is one more part that can fail.
 
 How it finds its place (`Finder` in `sim/e6_map.py`):
 
@@ -137,17 +161,20 @@ under a ceiling. The limits stood in `PLAN.md` before the first run and were not
 
 | Case | Limit | Result | |
 |---|---|---|---|
-| 23 m drive through a furnished flat, 5 runs, the flat at 5 angles | end 5 cm and 3 deg; 15 cm on the way | end 2.1 cm and 0.13 deg at most; 2.9 cm on the way (wheels only: 10 to 19 cm at the end) | pass |
+| 23 m drive through a furnished flat, 5 runs, the flat at 5 angles | end 5 cm and 3 deg; 15 cm on the way | end 2.1 cm and 0.12 deg at most; 3.0 cm on the way (wheels only: 9 to 16 cm at the end) | pass |
 | Load the map, start anywhere, 50 tries | right or "not sure", never wrong | 50 right, 0 not sure, **0 wrong** | pass |
 | Two rooms that look the same, 12 tries | "not sure" until something different is in view | "not sure" in the room every time; 11 right in the hall, 1 still not sure at the end, 0 wrong | pass |
-| Plain corridor of 30 m, 6 runs | not sure how far along, or within 15 cm | 5.7 cm at most while sure. **Failed at first, see below** | pass, second round |
-| Three pieces of furniture moved 0.3 to 0.8 m, 20 tries | right or "not sure" | 18 right, 2 not sure, 0 wrong | pass |
+| Plain corridor of 30 m, 6 runs | not sure how far along, or within 15 cm | 5.3 cm at most while sure. **Failed at first, see below** | pass since the second round |
+| Three pieces of furniture moved 0.3 to 0.8 m, 20 tries | right or "not sure" | 17 right, 3 not sure, 0 wrong | pass |
 | Over a ramp of 12 and of 20 deg and back, 2 runs | the map is not spoiled | no false wall square; 2.5 cm off at the end | pass |
 | Demo without the map pack | today's tests pass unchanged | they do | pass |
 
 **What failed first:** the map covers 20 m each way from where it starts. In the long corridor the robot drove past that edge and the map program
-stopped with an error (3 of 3 runs that went so far). Now it ignores what lies beyond the edge. After this change the whole set was run again; the numbers
-above are from that second round.
+stopped with an error (3 of 3 runs that went so far). Now it ignores what lies beyond the edge. After this change the whole set was run again.
+
+**The numbers above are from a third round** the same evening, after two more changes: the false "Stuck" stops were gone, and the map notices a lift
+(see the third fault above). The limits stayed the same. The second round differed little: 2.9 cm on the way, 5.7 cm in the corridor, 18 right and 2 not sure with
+moved furniture.
 
 **What the runs taught:**
 
@@ -171,7 +198,7 @@ motor pack + -- main switch (20 A DC) --+-- K1 contact 30-87 -- drive board     
 
 | Part | Choice | Why |
 |---|---|---|
-| Lidar | LDROBOT D500 kit (STL-19P), Class 1 laser | the one the simulator copies. Its speed pin stays unconnected: it then turns by itself, 10 turns a second (Supplier-published) |
+| Lidar | LDROBOT D500 kit (STL-19P), Class 1 laser | the one the simulator copies. **Its speed pin (PWM) must be tied to GND:** it then turns by itself, 10 turns a second (Supplier-published, the maker's datasheet; the seller's wiki says it may stay open, and so did this page at first) |
 | Wi-Fi board | Seeed XIAO ESP32-S3, 21 x 17.8 mm, plug-in antenna | a test program with Wi-Fi and the lidar's serial speed was built for it on this laptop, with nothing downloaded. The cheaper ESP32-C3 boards need another compiler |
 | Regulator | Pololu D24V10F5, 5 V 1 A | protects itself against overload and heat, but not against a reversed supply: hence D1 |
 | Fuse FM | 1 A inline blade fuse | the same as F2, so one spare fits both |
@@ -242,4 +269,5 @@ plain count, weak only along a corridor, lost when carried away and found again 
 and loading, finding its place, twin rooms, another building, moved furniture, and damaged files.
 
 `base_station/tests/test_e6_map_window.py`: the map grows while the demo drives, the picture shows what it should, a new scene starts a new map, off is off, and
-the robot drives the same with the map on. The second window itself was checked by hand (keys, closing), not in the automatic tests.
+the robot drives the same with the map on. The autosave: a new start after a crash, a robot lifted while mapping, a small map beside a big one, your own file untouched,
+a broken file, a full disk. The second window itself was checked by hand (keys, closing), not in the automatic tests.

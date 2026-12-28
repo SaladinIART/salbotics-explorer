@@ -8,34 +8,34 @@
     5.0,
     5.5
    ],
-   "Supplier-published (Waveshare wiki, D500 LiDAR Kit, read 2026-12-28)"
+   "Supplier-published (LDROBOT STL-19P datasheet V1.0, read 2026-12-28)"
   ],
   "run_a": [
    0.29,
-   "Supplier-published (Waveshare wiki, D500 LiDAR Kit, read 2026-12-28)"
+   "Supplier-published (LDROBOT STL-19P datasheet V1.0, read 2026-12-28)"
   ],
   "start_a": [
    0.6,
-   "Assumption: twice the running current; the maker's sheet leaves it open. Measure it"
+   "Assumption: twice the running current; the maker's sheet says TBD. Measure it"
   ],
   "serial": [
    "230400 baud, 8N1, one way, 3.3 V typical",
-   "Supplier-published (Waveshare wiki, D500 LiDAR Kit, read 2026-12-28)"
+   "Supplier-published (LDROBOT STL-19P datasheet V1.0, read 2026-12-28)"
   ],
   "pwm": [
-   "not connected: it controls its own speed, 10 turns a second",
-   "Supplier-published (Waveshare wiki, D500 LiDAR Kit, read 2026-12-28)"
+   "must be grounded: it then controls its own speed, 10 turns a second",
+   "Supplier-published (LDROBOT STL-19P datasheet V1.0, read 2026-12-28). The seller's wiki says it may stay open: the maker's sheet counts"
   ],
   "temp_c": [
    [
     -10,
     45
    ],
-   "Supplier-published (Waveshare wiki, D500 LiDAR Kit, read 2026-12-28)"
+   "Supplier-published (LDROBOT STL-19P datasheet V1.0, read 2026-12-28)"
   ],
   "laser": [
-   "FDA Class 1",
-   "Supplier-published (Waveshare wiki, D500 LiDAR Kit, read 2026-12-28)"
+   "IEC 60825 Class 1",
+   "Supplier-published (LDROBOT STL-19P datasheet V1.0, read 2026-12-28)"
   ]
  },
  "board": {

@@ -7,7 +7,7 @@ An option of the kit: nothing here is on the base robot's lists. The robot gives
                                             +-- FM 1 A -- plug -- D1 -- regulator 5 V --+-- lidar (5 V, GND)
                                                                                         +-- D2 -- Wi-Fi board (5V pin)
     GND: K1 terminal 85 (the coils' return) -- plug -- regulator -- lidar and Wi-Fi board
-    lidar Tx -- Wi-Fi board D7 (RX)          lidar PWM: not connected (it then turns by itself, 10 turns a second)
+    lidar Tx -- Wi-Fi board D7 (RX)          lidar PWM -- GND (it then turns by itself, 10 turns a second)
 
 The tap is the main switch's output tab, before K1: the module stays on when the e-stop is pressed (owner, 2026-12-28), like the
 brain, so the map goes on while the robot coasts. The main switch turns it off. It does not go round the e-stop: K1 still
@@ -21,16 +21,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / "e6_map_module.json"
+SHEET = "Supplier-published (LDROBOT STL-19P datasheet V1.0, read 2026-12-28)"
 WAVE = "Supplier-published (Waveshare wiki, D500 LiDAR Kit, read 2026-12-28)"
 SEEED = "Supplier-published (Seeed wiki, XIAO ESP32-S3, read 2026-12-28)"
 POLOLU = "Supplier-published (Pololu 2831, read 2026-12-28)"
 
 LIDAR = {"part": "LDROBOT D500 kit (STL-19P)",
-         "supply_v": ((4.5, 5.0, 5.5), WAVE), "run_a": (0.290, WAVE),
-         "start_a": (0.6, "Assumption: twice the running current; the maker's sheet leaves it open. Measure it"),
-         "serial": ("230400 baud, 8N1, one way, 3.3 V typical", WAVE),
-         "pwm": ("not connected: it controls its own speed, 10 turns a second", WAVE),
-         "temp_c": ((-10, 45), WAVE), "laser": ("FDA Class 1", WAVE)}
+         "supply_v": ((4.5, 5.0, 5.5), SHEET), "run_a": (0.290, SHEET),
+         "start_a": (0.6, "Assumption: twice the running current; the maker's sheet says TBD. Measure it"),
+         "serial": ("230400 baud, 8N1, one way, 3.3 V typical", SHEET),
+         "pwm": ("must be grounded: it then controls its own speed, 10 turns a second", SHEET + ". The seller's wiki says it may stay open: the maker's sheet counts"),
+         "temp_c": ((-10, 45), SHEET), "laser": ("IEC 60825 Class 1", SHEET)}
 BOARD = {"part": "Seeed XIAO ESP32-S3 (plain), with its plug-in antenna", "pio_board": "seeed_xiao_esp32s3",
          "size_mm": ((21.0, 17.8), SEEED), "wifi_a": (0.100, SEEED + ", typical with Wi-Fi"),
          "peak_a": (0.35, "Assumption: short peaks while sending; the maker gives no peak"),

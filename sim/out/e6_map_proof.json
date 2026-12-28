@@ -4,11 +4,11 @@
 true,
 {
 "tries": 5,
-"path_m": 22.9307,
-"end_m": 0.0206,
-"end_deg": 0.1314,
-"max_m": 0.029,
-"wheels_only_end_m": 0.1897
+"path_m": 23.0676,
+"end_m": 0.0209,
+"end_deg": 0.1233,
+"max_m": 0.0295,
+"wheels_only_end_m": 0.1554
 }
 ],
 "anywhere": [
@@ -32,15 +32,15 @@ true,
 {
 "tries": 6,
 "crashes": 0,
-"max_m_while_sure": 0.0565,
-"end_m": 0.0887
+"max_m_while_sure": 0.0534,
+"end_m": 0.0475
 }
 ],
 "moved": [
 true,
 {
-"right": 18,
-"not sure": 2,
+"right": 17,
+"not sure": 3,
 "WRONG": 0
 }
 ],
@@ -67,7 +67,7 @@ true,
 "sure_after_s": 0.131,
 "first_look": "ok",
 "worst_m": 0.0036,
-"worst_deg": 0.4482
+"worst_deg": 0.4273
 },
 {
 "try": 1,
@@ -79,8 +79,8 @@ true,
 "result": "right",
 "sure_after_s": 1.431,
 "first_look": "search",
-"worst_m": 0.0053,
-"worst_deg": 0.4317
+"worst_m": 0.0054,
+"worst_deg": 0.4392
 },
 {
 "try": 2,
@@ -92,8 +92,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0026,
-"worst_deg": 0.3291
+"worst_m": 0.0022,
+"worst_deg": 0.3296
 },
 {
 "try": 3,
@@ -106,7 +106,7 @@ true,
 "sure_after_s": 0.131,
 "first_look": "ok",
 "worst_m": 0.0021,
-"worst_deg": 0.3572
+"worst_deg": 0.3652
 },
 {
 "try": 4,
@@ -118,8 +118,8 @@ true,
 "result": "right",
 "sure_after_s": 1.031,
 "first_look": "search",
-"worst_m": 0.0067,
-"worst_deg": 0.3923
+"worst_m": 0.0061,
+"worst_deg": 0.3862
 },
 {
 "try": 5,
@@ -131,8 +131,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.002,
-"worst_deg": 0.3563
+"worst_m": 0.0022,
+"worst_deg": 0.3541
 },
 {
 "try": 6,
@@ -144,8 +144,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0025,
-"worst_deg": 0.2807
+"worst_m": 0.0018,
+"worst_deg": 0.2551
 },
 {
 "try": 7,
@@ -157,8 +157,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0016,
-"worst_deg": 0.3505
+"worst_m": 0.0018,
+"worst_deg": 0.3248
 },
 {
 "try": 8,
@@ -170,8 +170,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0032,
-"worst_deg": 0.3183
+"worst_m": 0.0031,
+"worst_deg": 0.3223
 },
 {
 "try": 9,
@@ -183,8 +183,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0019,
-"worst_deg": 0.2511
+"worst_m": 0.0017,
+"worst_deg": 0.2628
 },
 {
 "try": 10,
@@ -197,7 +197,7 @@ true,
 "sure_after_s": 0.131,
 "first_look": "ok",
 "worst_m": 0.0045,
-"worst_deg": 0.3466
+"worst_deg": 0.3408
 },
 {
 "try": 11,
@@ -209,8 +209,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0022,
-"worst_deg": 0.3552
+"worst_m": 0.002,
+"worst_deg": 0.3477
 },
 {
 "try": 12,
@@ -222,8 +222,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0019,
-"worst_deg": 0.4308
+"worst_m": 0.0036,
+"worst_deg": 0.4284
 },
 {
 "try": 13,
@@ -235,8 +235,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0017,
-"worst_deg": 0.3444
+"worst_m": 0.0018,
+"worst_deg": 0.3263
 },
 {
 "try": 14,
@@ -248,8 +248,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0065,
-"worst_deg": 0.4075
+"worst_m": 0.0063,
+"worst_deg": 0.4139
 },
 {
 "try": 15,
@@ -261,8 +261,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0045,
-"worst_deg": 0.4059
+"worst_m": 0.0044,
+"worst_deg": 0.3963
 },
 {
 "try": 16,
@@ -274,8 +274,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0029,
-"worst_deg": 0.3437
+"worst_m": 0.0025,
+"worst_deg": 0.3274
 },
 {
 "try": 17,
@@ -287,8 +287,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0038,
-"worst_deg": 0.252
+"worst_m": 0.0047,
+"worst_deg": 0.23
 },
 {
 "try": 18,
@@ -300,8 +300,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0027,
-"worst_deg": 0.3517
+"worst_m": 0.0026,
+"worst_deg": 0.3506
 },
 {
 "try": 19,
@@ -313,8 +313,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0025,
-"worst_deg": 0.426
+"worst_m": 0.0022,
+"worst_deg": 0.4177
 },
 {
 "try": 20,
@@ -326,8 +326,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0035,
-"worst_deg": 0.2441
+"worst_m": 0.0028,
+"worst_deg": 0.2603
 },
 {
 "try": 21,
@@ -339,8 +339,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0025,
-"worst_deg": 0.4204
+"worst_m": 0.0033,
+"worst_deg": 0.3951
 },
 {
 "try": 22,
@@ -352,8 +352,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0017,
-"worst_deg": 0.3679
+"worst_m": 0.0016,
+"worst_deg": 0.3764
 },
 {
 "try": 23,
@@ -365,8 +365,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0045,
-"worst_deg": 0.3362
+"worst_m": 0.0043,
+"worst_deg": 0.3471
 },
 {
 "try": 24,
@@ -378,8 +378,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0026,
-"worst_deg": 0.3426
+"worst_m": 0.0029,
+"worst_deg": 0.3412
 },
 {
 "try": 25,
@@ -391,8 +391,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0035,
-"worst_deg": 0.4148
+"worst_m": 0.0037,
+"worst_deg": 0.401
 },
 {
 "try": 26,
@@ -404,8 +404,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0024,
-"worst_deg": 0.4464
+"worst_m": 0.0026,
+"worst_deg": 0.444
 },
 {
 "try": 27,
@@ -417,8 +417,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0016,
-"worst_deg": 0.3428
+"worst_m": 0.0019,
+"worst_deg": 0.3546
 },
 {
 "try": 28,
@@ -430,8 +430,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0026,
-"worst_deg": 0.4007
+"worst_m": 0.0028,
+"worst_deg": 0.4153
 },
 {
 "try": 29,
@@ -443,8 +443,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0036,
-"worst_deg": 0.3657
+"worst_m": 0.004,
+"worst_deg": 0.3217
 },
 {
 "try": 30,
@@ -456,8 +456,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0025,
-"worst_deg": 0.3516
+"worst_m": 0.0023,
+"worst_deg": 0.3777
 },
 {
 "try": 31,
@@ -469,8 +469,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0029,
-"worst_deg": 0.3358
+"worst_m": 0.0026,
+"worst_deg": 0.3797
 },
 {
 "try": 32,
@@ -482,8 +482,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0037,
-"worst_deg": 0.3672
+"worst_m": 0.0039,
+"worst_deg": 0.3791
 },
 {
 "try": 33,
@@ -495,8 +495,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.004,
-"worst_deg": 0.4213
+"worst_m": 0.0036,
+"worst_deg": 0.4173
 },
 {
 "try": 34,
@@ -508,8 +508,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0015,
-"worst_deg": 0.443
+"worst_m": 0.002,
+"worst_deg": 0.4215
 },
 {
 "try": 35,
@@ -522,7 +522,7 @@ true,
 "sure_after_s": 8.731,
 "first_look": "search",
 "worst_m": 0.0053,
-"worst_deg": 0.4177
+"worst_deg": 0.4184
 },
 {
 "try": 36,
@@ -535,7 +535,7 @@ true,
 "sure_after_s": 0.131,
 "first_look": "ok",
 "worst_m": 0.0031,
-"worst_deg": 0.3178
+"worst_deg": 0.3169
 },
 {
 "try": 37,
@@ -547,8 +547,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0018,
-"worst_deg": 0.2881
+"worst_m": 0.002,
+"worst_deg": 0.2995
 },
 {
 "try": 38,
@@ -561,7 +561,7 @@ true,
 "sure_after_s": 0.131,
 "first_look": "ok",
 "worst_m": 0.0028,
-"worst_deg": 0.3641
+"worst_deg": 0.3534
 },
 {
 "try": 39,
@@ -573,8 +573,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0032,
-"worst_deg": 0.4707
+"worst_m": 0.0029,
+"worst_deg": 0.4647
 },
 {
 "try": 40,
@@ -586,8 +586,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.003,
-"worst_deg": 0.3349
+"worst_m": 0.0033,
+"worst_deg": 0.3385
 },
 {
 "try": 41,
@@ -599,8 +599,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0029,
-"worst_deg": 0.3641
+"worst_m": 0.0036,
+"worst_deg": 0.3483
 },
 {
 "try": 42,
@@ -612,8 +612,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0035,
-"worst_deg": 0.3878
+"worst_m": 0.003,
+"worst_deg": 0.3679
 },
 {
 "try": 43,
@@ -625,8 +625,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0044,
-"worst_deg": 0.3304
+"worst_m": 0.0043,
+"worst_deg": 0.341
 },
 {
 "try": 44,
@@ -638,8 +638,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0028,
-"worst_deg": 0.3912
+"worst_m": 0.0026,
+"worst_deg": 0.4057
 },
 {
 "try": 45,
@@ -651,8 +651,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0034,
-"worst_deg": 0.3434
+"worst_m": 0.0036,
+"worst_deg": 0.3476
 },
 {
 "try": 46,
@@ -664,8 +664,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0045,
-"worst_deg": 0.3494
+"worst_m": 0.0051,
+"worst_deg": 0.3522
 },
 {
 "try": 47,
@@ -677,8 +677,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0041,
-"worst_deg": 0.3813
+"worst_m": 0.0035,
+"worst_deg": 0.3679
 },
 {
 "try": 48,
@@ -690,8 +690,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0037,
-"worst_deg": 0.2337
+"worst_m": 0.0029,
+"worst_deg": 0.2556
 },
 {
 "try": 49,
@@ -703,8 +703,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0027,
-"worst_deg": 0.2576
+"worst_m": 0.0026,
+"worst_deg": 0.2342
 }
 ],
 "corridor": [
@@ -719,77 +719,77 @@ true,
 "first": 1,
 "lost": 30,
 "ok": 183,
-"search": 1033,
+"search": 780,
 "weak": 294
 }
 },
 {
 "try": 1,
 "finished": true,
-"end_m": 0.0848,
-"end_deg": 0.1867,
-"max_m": 0.0848,
-"max_m_while_sure": 0.0163,
+"end_m": 0.0377,
+"end_deg": 0.189,
+"max_m": 0.0443,
+"max_m_while_sure": 0.0101,
 "states": {
 "first": 1,
 "lost": 30,
-"ok": 117,
-"search": 990,
-"weak": 650
+"ok": 79,
+"search": 733,
+"weak": 451
 }
 },
 {
 "try": 2,
 "finished": true,
-"end_m": 0.0887,
-"end_deg": 0.354,
-"max_m": 0.0887,
-"max_m_while_sure": 0.0124,
+"end_m": 0.0475,
+"end_deg": 0.0025,
+"max_m": 0.0475,
+"max_m_while_sure": 0.0097,
 "states": {
 "first": 1,
 "lost": 30,
-"ok": 128,
-"search": 859,
-"weak": 746
+"ok": 72,
+"search": 643,
+"weak": 552
 }
 },
 {
 "try": 3,
 "finished": true,
-"end_m": 0.0323,
-"end_deg": 0.0121,
-"max_m": 0.0581,
-"max_m_while_sure": 0.0565,
+"end_m": 0.0251,
+"end_deg": 0.0089,
+"max_m": 0.0534,
+"max_m_while_sure": 0.0534,
 "states": {
 "first": 1,
-"ok": 936,
-"weak": 757
+"ok": 766,
+"weak": 570
 }
 },
 {
 "try": 4,
 "finished": true,
-"end_m": 0.0129,
-"end_deg": 0.0425,
-"max_m": 0.0464,
-"max_m_while_sure": 0.0464,
+"end_m": 0.0107,
+"end_deg": 0.0482,
+"max_m": 0.0429,
+"max_m_while_sure": 0.0429,
 "states": {
 "first": 1,
-"ok": 551,
-"weak": 1266
+"ok": 478,
+"weak": 861
 }
 },
 {
 "try": 5,
 "finished": true,
-"end_m": 0.0165,
-"end_deg": 0.0215,
-"max_m": 0.0505,
-"max_m_while_sure": 0.0505,
+"end_m": 0.0017,
+"end_deg": 0.0554,
+"max_m": 0.0361,
+"max_m_while_sure": 0.0361,
 "states": {
 "first": 1,
-"ok": 432,
-"weak": 1386
+"ok": 340,
+"weak": 1006
 }
 }
 ],
@@ -798,116 +798,81 @@ true,
 "try": 0,
 "start_deg": 0,
 "finished": true,
-"path_m": 22.9972,
-"end_m": 0.0012,
-"end_deg": 0.0201,
-"max_m": 0.0106,
-"max_deg": 0.5783,
-"wheels_end_m": 0.1143,
+"path_m": 23.0896,
+"end_m": 0.0016,
+"end_deg": 0.0009,
+"max_m": 0.0078,
+"max_deg": 0.5394,
+"wheels_end_m": 0.1256,
 "states": {
 "first": 1,
-"ok": 777
+"ok": 762
 },
-"robot_said": [
-"2.8 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"3.4 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"4.1 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"4.8 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"35.8 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"36.4 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe"
-]
+"robot_said": []
 },
 {
 "try": 1,
 "start_deg": 20,
 "finished": true,
-"path_m": 23.1125,
-"end_m": 0.0052,
-"end_deg": 0.0193,
-"max_m": 0.0183,
-"max_deg": 0.6596,
-"wheels_end_m": 0.1897,
+"path_m": 23.0775,
+"end_m": 0.008,
+"end_deg": 0.1233,
+"max_m": 0.0146,
+"max_deg": 0.6415,
+"wheels_end_m": 0.1554,
 "states": {
 "first": 1,
-"ok": 797
+"ok": 770
 },
-"robot_said": [
-"4.3 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"4.9 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"5.6 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"6.3 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"37.1 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"37.8 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe"
-]
+"robot_said": []
 },
 {
 "try": 2,
 "start_deg": 45,
 "finished": true,
-"path_m": 22.9538,
-"end_m": 0.0206,
-"end_deg": 0.0631,
-"max_m": 0.029,
-"max_deg": 0.6926,
-"wheels_end_m": 0.1073,
+"path_m": 23.0712,
+"end_m": 0.0209,
+"end_deg": 0.0386,
+"max_m": 0.0295,
+"max_deg": 0.6292,
+"wheels_end_m": 0.1075,
 "states": {
 "first": 1,
-"ok": 794
+"ok": 770
 },
-"robot_said": [
-"4.3 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"4.9 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"5.6 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"6.3 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"37.0 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"37.7 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe"
-]
+"robot_said": []
 },
 {
 "try": 3,
 "start_deg": -33,
 "finished": true,
-"path_m": 22.9307,
-"end_m": 0.0014,
-"end_deg": 0.1314,
+"path_m": 23.0694,
+"end_m": 0.0031,
+"end_deg": 0.0234,
 "max_m": 0.0176,
-"max_deg": 0.7224,
-"wheels_end_m": 0.1018,
+"max_deg": 0.6551,
+"wheels_end_m": 0.0956,
 "states": {
 "first": 1,
-"ok": 778
+"ok": 764
 },
-"robot_said": [
-"35.4 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"36.1 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"36.8 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"37.5 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"38.2 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"38.9 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe"
-]
+"robot_said": []
 },
 {
 "try": 4,
 "start_deg": 70,
 "finished": true,
-"path_m": 23.116,
-"end_m": 0.0014,
-"end_deg": 0.0803,
-"max_m": 0.0183,
-"max_deg": 0.7734,
-"wheels_end_m": 0.0972,
+"path_m": 23.0676,
+"end_m": 0.004,
+"end_deg": 0.1101,
+"max_m": 0.0235,
+"max_deg": 0.8525,
+"wheels_end_m": 0.0881,
 "states": {
 "first": 1,
-"ok": 809
+"ok": 777
 },
-"robot_said": [
-"4.9 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"5.5 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"6.2 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"6.9 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"37.8 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe",
-"38.4 s Stuck: the wheels turn but the front laser shows no progress: wheels stopped. Drive anothe"
-]
+"robot_said": []
 }
 ],
 "make_twins": [
@@ -927,10 +892,10 @@ true,
 1.83
 ],
 "result": "right",
-"sure_after_s": 1.831,
+"sure_after_s": 1.031,
 "first_look": "search",
-"worst_m": 0.0036,
-"worst_deg": 0.5266
+"worst_m": 0.0849,
+"worst_deg": 1.0722
 },
 {
 "try": 1,
@@ -942,8 +907,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0025,
-"worst_deg": 0.3832
+"worst_m": 0.0021,
+"worst_deg": 0.3543
 },
 {
 "try": 2,
@@ -956,7 +921,7 @@ true,
 "sure_after_s": 0.131,
 "first_look": "ok",
 "worst_m": 0.0037,
-"worst_deg": 0.3653
+"worst_deg": 0.3623
 },
 {
 "try": 3,
@@ -968,8 +933,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0017,
-"worst_deg": 0.2828
+"worst_m": 0.0015,
+"worst_deg": 0.2805
 },
 {
 "try": 4,
@@ -979,10 +944,10 @@ true,
 -2.77
 ],
 "result": "right",
-"sure_after_s": 23.631,
+"sure_after_s": 24.031,
 "first_look": "search",
-"worst_m": 0.004,
-"worst_deg": 0.4288
+"worst_m": 0.0054,
+"worst_deg": 0.4341
 },
 {
 "try": 5,
@@ -994,8 +959,8 @@ true,
 "result": "right",
 "sure_after_s": 13.231,
 "first_look": "search",
-"worst_m": 0.0027,
-"worst_deg": 0.37
+"worst_m": 0.0034,
+"worst_deg": 0.3819
 },
 {
 "try": 6,
@@ -1004,11 +969,11 @@ true,
 3.37,
 1.75
 ],
-"result": "right",
-"sure_after_s": 47.631,
+"result": "not sure",
+"sure_after_s": null,
 "first_look": "search",
-"worst_m": 0.0078,
-"worst_deg": 0.345
+"worst_m": 0.0,
+"worst_deg": 0.0
 },
 {
 "try": 7,
@@ -1033,8 +998,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0032,
-"worst_deg": 0.334
+"worst_m": 0.0029,
+"worst_deg": 0.3369
 },
 {
 "try": 9,
@@ -1046,8 +1011,8 @@ true,
 "result": "right",
 "sure_after_s": 23.231,
 "first_look": "search",
-"worst_m": 0.0035,
-"worst_deg": 0.3797
+"worst_m": 0.0045,
+"worst_deg": 0.365
 },
 {
 "try": 10,
@@ -1059,8 +1024,8 @@ true,
 "result": "right",
 "sure_after_s": 22.831,
 "first_look": "search",
-"worst_m": 0.0036,
-"worst_deg": 0.3876
+"worst_m": 0.0041,
+"worst_deg": 0.3752
 },
 {
 "try": 11,
@@ -1073,7 +1038,7 @@ true,
 "sure_after_s": 14.031,
 "first_look": "search",
 "worst_m": 0.0049,
-"worst_deg": 0.5257
+"worst_deg": 0.5154
 },
 {
 "try": 12,
@@ -1083,10 +1048,10 @@ true,
 -1.08
 ],
 "result": "right",
-"sure_after_s": 13.631,
+"sure_after_s": 13.231,
 "first_look": "search",
-"worst_m": 0.0058,
-"worst_deg": 0.4146
+"worst_m": 0.0047,
+"worst_deg": 0.4665
 },
 {
 "try": 13,
@@ -1098,8 +1063,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0031,
-"worst_deg": 0.3864
+"worst_m": 0.003,
+"worst_deg": 0.3769
 },
 {
 "try": 14,
@@ -1124,8 +1089,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0021,
-"worst_deg": 0.3578
+"worst_m": 0.0022,
+"worst_deg": 0.3666
 },
 {
 "try": 16,
@@ -1137,8 +1102,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0042,
-"worst_deg": 0.3854
+"worst_m": 0.0045,
+"worst_deg": 0.3708
 },
 {
 "try": 17,
@@ -1148,10 +1113,10 @@ true,
 1.45
 ],
 "result": "right",
-"sure_after_s": 4.731,
+"sure_after_s": 5.431,
 "first_look": "search",
 "worst_m": 0.0033,
-"worst_deg": 0.3613
+"worst_deg": 0.451
 },
 {
 "try": 18,
@@ -1163,8 +1128,8 @@ true,
 "result": "right",
 "sure_after_s": 19.231,
 "first_look": "search",
-"worst_m": 0.0041,
-"worst_deg": 0.3432
+"worst_m": 0.0038,
+"worst_deg": 0.3329
 },
 {
 "try": 19,
@@ -1176,8 +1141,8 @@ true,
 "result": "right",
 "sure_after_s": 0.131,
 "first_look": "ok",
-"worst_m": 0.0033,
-"worst_deg": 0.2935
+"worst_m": 0.0032,
+"worst_deg": 0.3108
 }
 ],
 "ramp": [

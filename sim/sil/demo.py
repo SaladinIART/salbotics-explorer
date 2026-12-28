@@ -81,7 +81,8 @@ def world(scene):
 class Demo:
     """The panel without the window, so tests can press its keys."""
 
-    def __init__(self, scene="flat", card=""):
+    def __init__(self, scene="flat", card="", autosave=False):
+        self.autosave = autosave                            # only the real window: tests must not write among the owner's maps
         self.mapping, self.map, self.feed = False, None, None     # map: a mapview.LiveMap or MapProcess
         self.load(scene, card)
 
@@ -91,7 +92,7 @@ class Demo:
         self.r.console("reset", 0.3)                        # the RESET push after power-up
         self.notes, self.status, self.estop = [], "", False
         self.latched = self.moving = False
-        self.feed = mapview.Feed(self.r, self.map) if self.mapping else None
+        self.feed = self._feed() if self.mapping else None
         self.say(f"Ready. Fault card {card}: is something wrong with this robot?" if card else "Ready. " + HELP[scene])
 
     def say(self, text):
@@ -120,9 +121,12 @@ class Demo:
         to: who draws it; the window uses a process of its own."""
         self.mapping = on
         self.map = (to or mapview.LiveMap()) if on else None
-        self.feed = mapview.Feed(self.r, self.map) if on else None
+        self.feed = self._feed() if on else None
         if not on:
             self.r.lidar = None
+
+    def _feed(self):
+        return mapview.Feed(self.r, self.map, auto=str(MAPS / f"{self.scene}.auto.npz") if self.autosave else None)
 
     def save_map(self):
         if self.mapping:
@@ -131,7 +135,7 @@ class Demo:
             self.say("PANEL: no map is open. M opens one")
 
     def load_map(self):
-        """The saved map of this scene; the robot then looks for its place on it."""
+        """The newest saved map of this scene, by hand or by itself; the robot then looks for its place on it."""
         self.map.put(("load", str(MAPS / f"{self.scene}.npz")))
 
     def carry(self, to=None):
@@ -205,7 +209,7 @@ KEYS = (("Arrows (hold)", "drive and turn"), ("Space", "stop"), ("1 2 3 4", "set
         ("PgUp / PgDn", "body up / down"), ("Home", "body to drive height"), ("E", "e-stop press / release"),
         ("R", "reset"), ("F1 .. F5", "scene: flat rough slope kerb steep"), ("F6 .. F9", "fault card A B C D in this scene"),
         ("Backspace", "start scene again"), ("M", "live map on / off (option)"), ("N", "next place to map"),
-        ("S / L", "save / load the map of this place"), ("P", "carry the robot somewhere else"),
+        ("S / L", "save / load the map (it also saves itself)"), ("P", "carry the robot somewhere else"),
         ("Mouse", "drag: look round, wheel: zoom"), ("Esc", "quit"))
 
 
@@ -239,7 +243,7 @@ def window(scene="flat", shot=None, script=None):
         raise SystemExit("No window: OpenGL is not available")
     glfw.make_context_current(win)
     glfw.swap_interval(1)
-    demo = Demo(scene)
+    demo = Demo(scene, autosave=not shot)
     if script:
         script(demo)
     cam, opt = mujoco.MjvCamera(), mujoco.MjvOption()

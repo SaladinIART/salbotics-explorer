@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 import multiprocessing
+import os
 import queue
 import re
 import sys
@@ -26,6 +27,7 @@ POSE = re.compile(r"pose x (-?[\d.]+) cm +y (-?[\d.]+) cm +heading (-?[\d.]+) de
 UNSEEN, FLOOR, WALL = (150, 156, 164), (248, 249, 250), (20, 24, 28)
 MAP_LINE, WHEEL_LINE, BEAM, ROBOT = (0, 90, 181), (220, 110, 0), (200, 30, 60), (0, 90, 181)
 EVERY_S = 0.2                                   # Design: the picture five times a second
+AUTOSAVE_S = 5.0                                # Design: how often, and how long the robot must stay sure before a copy counts
 CLOSED = -1                                     # instead of a key: the map window was closed
 SAYS = {"first": "starting", "ok": "sure", "weak": "unsure along the arrow", "lost": "LOST: does not fit the map",
         "search": "NOT SURE: drive a little"}
@@ -40,12 +42,13 @@ def tilt(d, body):
 class Feed:
     """The robot's side: puts the lidar on a running SilRobot, asks it for its position, and passes both on with to.put()."""
 
-    def __init__(self, robot, to, noise=True):
+    def __init__(self, robot, to, noise=True, auto=None):
+        """auto: the file the map is saved in by itself; None: only when asked."""
         self.r, self.to = robot, to
         robot.lidar = LD.Lidar(robot.m, rng=np.random.default_rng([1, 49]) if noise else None)
         robot.L.sil_console(b"pose zero")
         self._wait = []
-        to.put(("new", self._true()))
+        to.put(("new", self._true(), auto))
 
     def _true(self):
         d, b = self.r.d, self.r.r.body
@@ -89,6 +92,11 @@ class LiveMap:
             self._last = self._true = None
             self._wheels_on_map = np.zeros(3)                    # where the wheels' own start lies on the map; None: not known
             self.note = ""
+            self.auto = Path(msg[2]) if len(msg) > 2 and msg[2] else None
+            self._waiting = None                                 # robot time of the copy that does not count yet
+            self._replaces = self.auto is None or not self.auto.exists()      # may an autosave replace the file that is there?
+            if self.auto and (self.auto.exists() or self._by_hand().exists()):
+                self.note = "there is one from last time: L loads it"
         elif what == "pose":
             self._last, self._true = msg[1:5], msg[5]
             self.mapper.odometry(*self._last)
@@ -111,23 +119,67 @@ class LiveMap:
             return f"not saved: {e}"
         return f"saved as {Path(path).name}"
 
-    def _load(self, path):
-        if not Path(path).exists():
-            return "none saved here yet: S saves"
+    def _by_hand(self):
+        return self.auto.with_name(self.auto.name.replace(".auto.", "."))
+
+    def _autosave(self, state, t_ms):
+        """Every AUTOSAVE_S while it is sure of its place. A map can be spoiled before the robot notices (someone lifts it), so a copy
+        counts only if the robot was sure all the time until the next one. It never touches the map saved by hand."""
+        if self.auto is None:
+            return
+        if state != "ok":
+            self._waiting = None
+            return
+        if self._waiting is not None and t_ms - self._waiting < 1000 * AUTOSAVE_S:
+            return
+        copy = self.auto.with_name(self.auto.stem + "_waiting.npz")
         try:
-            self.mapper, more = M.Mapper.load(path)
-            self.start = more["start"]                           # only for the errors shown, which only a simulator knows
-        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e:
-            return f"{Path(path).name} cannot be read: {e}"
-        self.fix, self._wheels_on_map = None, None
-        self.path, self.wheels, self.points = [], [], np.zeros((0, 2))
-        return f"{Path(path).name} loaded"
+            if self._waiting is not None and self._may_replace(copy):
+                os.replace(copy, self.auto)
+                self._replaces, self.note = True, time.strftime("autosaved at %H:%M:%S")
+            self.mapper.save(copy, start=self.start)
+            self._waiting = t_ms
+        except (OSError, ValueError) as e:
+            self._waiting, self.note = None, f"autosave failed: {e}"
+
+    def _may_replace(self, copy):
+        """A map just begun must not replace a bigger one from last time."""
+        if self._replaces:
+            return True
+        floor = []
+        for p in (copy, self.auto):
+            try:
+                floor.append(int((M.Mapper.load(p)[0].free > 0).sum()))
+            except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+                floor.append(0)
+        return floor[0] > floor[1]
+
+    def _load(self, path):
+        """The newest of the map saved by hand and the autosaved one; the other one if that cannot be read."""
+        files = sorted((p for p in {Path(path), self.auto} if p and p.exists()), key=lambda p: p.stat().st_mtime, reverse=True)
+        if not files:
+            return "none saved here yet: S saves"
+        bad = ""
+        for p in files:
+            try:
+                mapper, more = M.Mapper.load(p)
+                start = more["start"]                            # only for the errors shown, which only a simulator knows
+            except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e:
+                bad = bad or f"{p.name} cannot be read: {e}"
+                continue
+            self.mapper, self.start = mapper, start
+            self.fix, self._wheels_on_map, self._waiting = None, None, None
+            self.path, self.wheels, self.points = [], [], np.zeros((0, 2))
+            self._replaces = self._replaces or p == self.auto
+            return f"{p.name} loaded" + (f" ({bad})" if bad else "")
+        return bad
 
     def _scan(self, t_ms, angle, r_m, tilt_rad):
         f = self.mapper.scan(t_ms, angle, r_m, tilt_rad)
         if f is None:
             return
         self.fix = f
+        self._autosave(f.state, int(t_ms[-1]))
         if f.state == "search":
             self.path, self.wheels, self.points, self._wheels_on_map = [], [], np.zeros((0, 2)), None
             return

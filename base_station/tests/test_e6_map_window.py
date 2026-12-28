@@ -151,3 +151,109 @@ def test_carrying_needs_a_standing_robot_in_a_room():
     a = d.r.pos()[:2].copy()
     d.step(0.5)
     assert np.hypot(*(d.r.pos()[:2] - a)) < 0.02 and not any(n.startswith("STOP") for n in d.notes)
+
+
+# ------------------------------------------------------------ the map saves itself (owner, 2026-12-28)
+def files(folder):
+    return {p.name: p.read_bytes() for p in folder.iterdir() if "waiting" not in p.name}
+
+
+@pytest.fixture()
+def maps(tmp_path, monkeypatch):
+    monkeypatch.setattr(D, "MAPS", tmp_path)
+    return tmp_path
+
+
+@pytest.fixture(scope="module")
+def saved_by_itself(tmp_path_factory):
+    """A short drive after which nobody pressed S, and the program is simply gone."""
+    folder = tmp_path_factory.mktemp("maps")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(D, "MAPS", folder)
+        d = D.Demo("rooms", autosave=True)
+        d.show_map(True)
+        assert d.map.note == ""
+        d.step(2.5, 1, 0)
+        d.step(1.5, 0, 1)
+        d.step(0.5)
+        assert "rooms.auto.npz" not in files(folder)             # the first copy does not count yet
+        d.step(5.5)
+        assert "autosaved at" in d.map.text()[1]
+    return files(folder)["rooms.auto.npz"]
+
+
+def test_after_a_crash_the_last_map_is_offered_and_the_robot_finds_its_place(saved_by_itself, maps):
+    (maps / "rooms.auto.npz").write_bytes(saved_by_itself)
+    d = D.Demo("rooms", autosave=True)
+    d.show_map(True)
+    d.step(0.3)
+    assert "L loads it" in d.map.text()[1] and d.map.mapper.finder is None      # offered, not forced
+    d.step(1.0, 1, 0)                                            # not where it stood when the map began
+    d.load_map()
+    assert "rooms.auto.npz loaded" in d.map.note
+    for _ in range(12):
+        d.step(0.5, 0, 1)
+        if d.map.fix.state == "ok":
+            break
+    assert d.map.fix.state == "ok" and d.map.error_m < 0.05
+
+
+def test_a_robot_lifted_while_mapping_does_not_spoil_the_autosaved_map(maps):
+    d = D.Demo("rooms", autosave=True)
+    d.show_map(True)
+    d.step(10.6)
+    good = files(maps)
+    assert "rooms.auto.npz" in good
+    d.step(4.3)                                                  # a second copy waits; now someone lifts the robot
+    d.carry((4.0, 0.2, 170))                                     # here it said "sure", 4 m off, until 2026-12-28 (JUMP in e6_map.py)
+    d.step(3.0)
+    assert d.map.fix.state != "ok" and files(maps) == good
+
+
+def test_a_map_just_begun_does_not_replace_a_bigger_one(saved_by_itself, maps):
+    big = V.M.Mapper(lidar_xy=V.LD.MOUNT[:2])
+    big.free[100:400, 100:400], big._seen = 5, (np.array([100, 100]), np.array([399, 399]))
+    big.save(maps / "rooms.auto.npz", start=np.zeros(3))
+    before = files(maps)
+    d = D.Demo("rooms", autosave=True)
+    d.show_map(True)
+    d.step(11.0)
+    assert files(maps) == before and "L loads it" in d.map.note
+    (maps / "rooms.auto.npz").write_bytes(b"PK broken")          # but it does replace one that cannot be read
+    d.step(5.5)
+    assert "autosaved at" in d.map.note
+
+
+def test_the_map_saved_by_hand_is_never_touched_and_the_newest_is_loaded(driven, saved_by_itself, maps):
+    import os
+    driven.save_map()
+    (maps / "rooms.auto.npz").write_bytes(saved_by_itself)
+    hand, auto = maps / "rooms.npz", maps / "rooms.auto.npz"
+    mine = hand.read_bytes()
+    for newest, other in ((hand, auto), (auto, hand)):
+        os.utime(other, (1000, 1000)), os.utime(newest, (2000, 2000))
+        m = V.LiveMap()
+        m.put(("new", np.zeros(3), str(auto)))
+        m.put(("load", str(hand)))
+        assert m.note == f"{newest.name} loaded" and m.searching()
+    auto.write_bytes(b"PK broken")                               # the newest cannot be read: the other one, and it says so
+    m.put(("load", str(hand)))
+    assert m.note.startswith("rooms.npz loaded (rooms.auto.npz cannot be read") and hand.read_bytes() == mine
+
+
+def test_a_full_disk_does_not_stop_the_map(maps, monkeypatch):
+    d = D.Demo("rooms", autosave=True)
+    d.show_map(True)
+
+    def full(*a, **k):
+        raise OSError("no space left")
+    monkeypatch.setattr(V.M.Mapper, "save", full)
+    d.step(1.0)
+    assert "autosave failed" in d.map.note and d.map.fix.state == "ok"
+
+
+def test_without_the_window_nothing_is_saved_by_itself(maps):
+    d = D.Demo("rooms")
+    d.show_map(True)
+    d.step(11.0)
+    assert not list(maps.iterdir())

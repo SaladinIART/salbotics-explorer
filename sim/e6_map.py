@@ -42,6 +42,8 @@ FIT_FOUND, KNOWN_FOUND, TURNS_FOUND = 0.85, 0.7, 20   # Design: once lost, it is
 #                                   that is mostly known, for 20 turns (2 s) in a row
 CLASH, CLASH_FREE = 5, 3          # Design: this many readings that end on floor seen open this often contradict the map; in a "weak"
 #                                   place, where only a few readings tell how far along it is, that already means lost
+JUMP, JUMP_KNOWN = 0.15, 0.25     # Design: from one turn to the next (0.1 s) the share that fits, or that is on known ground, falls by more:
+                                  # someone lifted it. Healthy drives stay under 0.01 and 0.06 (Simulated)
 WALL_READS, WALL_SPAN_M, WALL_FLAT = 5, 0.6, 0.15     # Design: a reading and 5 neighbours each side make a piece of wall if they are
 #                                   within this span and this flat (thickness over length)
 WEAK_SD_M = 0.05                  # Design: the walls alone fix some direction worse than this
@@ -124,6 +126,7 @@ class Mapper:
         self._guess_from = None                                  # the wheels' position at the last turn
         self._drawn_at = None
         self._lost, self._good = False, 0
+        self._before = None                                      # (share that fits, share on known ground) at the last turn, while sure
         self._seen = None                                        # the squares drawn so far lie between these two
         self.finder, self._lost_turns = None, 0                  # a Finder while it searches the map
 
@@ -151,7 +154,7 @@ class Mapper:
             if p is None:
                 return Fix(0.0, 0.0, 0.0, "search", 0.0, 0.0, False)
             self.pose, self._guess_from, self._drawn_at = p, now, p.copy()
-            self.finder, self._lost, self._good, self._lost_turns = None, False, 0, 0
+            self.finder, self._lost, self._good, self._lost_turns, self._before = None, False, 0, 0, None
         guess = now.copy() if self.pose is None else compose(self.pose, between(self._guess_from, now))
         state, fit, weak = "first", 1.0, 0.0
         if self._drawn_at is not None:
@@ -164,7 +167,10 @@ class Mapper:
                 self._good = self._good + 1 if fit >= FIT_FOUND and clash < CLASH and known >= max(MIN_KNOWN, KNOWN_FOUND * len(xy)) else 0
                 self._lost = self._good < TURNS_FOUND
             else:
-                self._lost, self._good = known < MIN_KNOWN or fit < FIT_LOST or (is_weak and clash >= CLASH), 0
+                b, share = self._before, known / max(1, len(xy))
+                jump = b is not None and (b[0] - fit > JUMP or b[1] - share > JUMP_KNOWN)
+                self._lost, self._good = jump or known < MIN_KNOWN or fit < FIT_LOST or (is_weak and clash >= CLASH), 0
+                self._before = None if self._lost else (fit, share)
             self._lost_turns = self._lost_turns + 1 if self._lost else 0
             if self._lost_turns >= SEARCH_TURNS:
                 self.finder = Finder(self)
@@ -311,8 +317,11 @@ class Mapper:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         new = path.with_name(path.stem + ".new.npz")
-        np.savez_compressed(new, version=1, cell_m=CELL_M, half_m=self.half, lidar_xy=self.lidar_xy, corner=a, hits=self.hits[part],
-                            free=self.free[part], **{"more_" + k: v for k, v in more.items()})
+        with open(new, "wb") as f:
+            np.savez_compressed(f, version=1, cell_m=CELL_M, half_m=self.half, lidar_xy=self.lidar_xy, corner=a, hits=self.hits[part],
+                                free=self.free[part], **{"more_" + k: v for k, v in more.items()})
+            f.flush()
+            os.fsync(f.fileno())                                 # on the disk before the old one goes, also if the power fails
         os.replace(new, path)
 
     @classmethod

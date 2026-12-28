@@ -3920,6 +3920,8 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
 - Token estimate: 120k (approximate)
 - Status: done (2026-12-28): keys S, L and P (carry the robot somewhere else). 0 wrong places shown as sure in the trials; a room that looks the same
   when turned round stays "not sure", on purpose. See E6_MAP_PACK.md.
+  Added the same day (Owner): the map saves itself every 5 s while sure. Testing it showed a lifted robot that was wrong but "sure" on a map just begun;
+  corrected, and the CP-L5 set was run again.
 - Model used: opus-5-6 low
 
 ### CP-L5: Proof runs, then the owner drives it
