@@ -4,7 +4,8 @@
 stay as they are. It only makes maps. **No safety function uses it:** a flat lidar misses feet and floor edges.
 
 Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar; CP-L2, the mapping core; CP-L3, the live map window;
-CP-L4, save, load and finding its place; CP-L5, the proof runs. Next: the owner drives it and decides about the real module (CP-L6 to L10).
+CP-L4, save, load and finding its place; CP-L5, the proof runs, and the owner's own drive;
+CP-L6, the module's electronics on paper. Next: its CAD (CP-L7).
 
 ## The simulated lidar (CP-L1)
 
@@ -157,6 +158,70 @@ above are from that second round.
 
 Two mistakes of the test program itself were corrected before these numbers: the robot had started inside a wall, and the first ramp route turned right beside the platform.
 
+## The module's electronics (CP-L6)
+
+**On paper only. Nothing is bought or measured.** Source and checks: `product/rover/e6_map_module.py`, which writes `e6_map_module.json`.
+
+```
+motor pack + -- main switch (20 A DC) --+-- K1 contact 30-87 -- drive board        (as before)
+                                        +-- F2 1 A -- e-stop circuit               (as before)
+                                        +-- FM 1 A -- plug -- D1 -- regulator 5 V --+-- lidar (5 V, GND)
+                                                                                    +-- D2 -- Wi-Fi board (5V pin)
+```
+
+| Part | Choice | Why |
+|---|---|---|
+| Lidar | LDROBOT D500 kit (STL-19P), Class 1 laser | the one the simulator copies. Its speed pin stays unconnected: it then turns by itself, 10 turns a second (Supplier-published) |
+| Wi-Fi board | Seeed XIAO ESP32-S3, 21 x 17.8 mm, plug-in antenna | a test program with Wi-Fi and the lidar's serial speed was built for it on this laptop, with nothing downloaded. The cheaper ESP32-C3 boards need another compiler |
+| Regulator | Pololu D24V10F5, 5 V 1 A | protects itself against overload and heat, but not against a reversed supply: hence D1 |
+| Fuse FM | 1 A inline blade fuse | the same as F2, so one spare fits both |
+| D1, D2, capacitor | two 1N5819, 47 uF 50 V | D2: the board's maker asks for a diode before its 5V pin. Capacitor: the regulator's maker asks for one with long leads |
+
+**Where the power comes from:** the main switch's output, before the e-stop relay K1.
+
+- **Not the control pack:** its fuse F4 is already close to its limit with the floor sensors, and a fault in an option must not restart the brain.
+- **Not after K1:** the module would lose its place at every e-stop, and would share the motors' noisy supply.
+- **Not a power bank** (Owner): more weight up high and one more thing to charge. It is still the quickest way to try a lidar on the bench.
+
+**At an e-stop the module stays on** (Owner, 2026-12-28), like the brain: the map goes on while the robot coasts. **The main switch turns it off.**
+It does not go round the e-stop: K1 still opens the only way from the pack to the motors, and no wire of the module touches the coil circuit's nodes A and B.
+
+| If this fails | Then | Label |
+|---|---|---|
+| Short in the module or its cable | FM blows. If the supply dips first, K1 drops: motors off, RESET needed | Design |
+| Plug put in the wrong way round | the plug is keyed; if it is wired wrongly, D1 blocks | Design |
+| USB cable in the Wi-Fi board while the robot is on | D2 keeps USB and the regulator apart | Supplier-published |
+| The coils' ground wire breaks (the module shares it) | the coils and the module both lose their return: motors off | Design |
+| The regulator fails and passes the pack's voltage | the lidar and the board may die; nothing of the robot is on that side | Design |
+| Lidar or Wi-Fi stops | the map stops. The robot drives and stops as without the pack | Design |
+
+| Sum | Value | Label |
+|---|---|---|
+| Taken from the pack, on average | 2.54 W, 0.23 A | Calculated |
+| The most it can take (regulator at its limit, pack empty) | 0.73 A | Calculated |
+| Running time of the robot | 4.6 h instead of 6.2 h | Calculated; the pack's 5 Ah and the driving are Assumptions |
+| Parked with only the module on | 17 h: switch it off after use | Calculated |
+
+| Rating check | Has | Needs |
+|---|---|---|
+| Regulator output against the worst moment | 1.0 A | 0.95 A |
+| Regulator input with an empty pack | 8.55 V | 5.8 V |
+| Regulator input against a full pack | 36.0 V | 12.6 V |
+| Fuse FM against the most the module can take | 1.0 A | 0.91 A |
+| 24 AWG wire against fuse FM | 2.0 A | 1.0 A |
+| Diode D1 against the most the module can take | 1.0 A | 0.73 A |
+| Main switch and pack fuse limit against motors, coils and module | 20.0 A | 18.91 A |
+
+**The thinnest margin is the regulator:** 0.95 of 1.0 A, because the lidar's maker does not say what it takes while it starts. The 0.6 A used here is an
+Assumption. The module's program (CP-L9) must switch Wi-Fi on only once the lidar turns, so that the two peaks do not meet.
+
+**Wi-Fi:** the module and the laptop both join the robot's own hotspot, so nothing in the robot's firmware changes. About 15 kB and 20 packets a second
+(Calculated). **This is the open risk:** these packets pass through the brain's radio, which also carries the phone's drive commands. If that link suffers,
+the robot stops by itself within 0.3 s, so the risk is needless stops, not danger. The hotspot takes 4 guests; module and laptop use 2.
+If the bench shows stops, the module gets a hotspot of its own.
+
+**To measure first on the real parts:** the lidar's starting current; the 5 V while it starts; drive by phone for 10 minutes with the module sending, and count the stops.
+
 ## Rooms to map
 
 - **`rooms`:** three furnished rooms on a hall, about 8 x 7 m.
@@ -164,6 +229,8 @@ Two mistakes of the test program itself were corrected before these numbers: the
 - **`corridor`:** 20 m long and plain. A lidar cannot tell how far along it is in the middle.
 
 ## Checked
+
+`base_station/tests/test_e6_map_module.py`: the module's ratings pass and this page says what the script says; the tap is before K1 and off the coil circuit; the base robot's lists have none of it.
 
 `base_station/tests/test_e6_map_proof.py`: judges the saved proof runs against the limits again, and fails on one wrong place or one crash.
 

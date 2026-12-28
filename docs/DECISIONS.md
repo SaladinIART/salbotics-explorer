@@ -735,4 +735,7 @@ Numbers are shared with another repository: entries keep their original D-number
 - **Trade-off:** our own small mapping program instead of a well-tested one, one more board to buy, and a small time error between the lidar's and
   the robot's data (60 +-40 ms cost under 2 cm at the end, Simulated).
 - **Falsifier / reopen:** a pass limit in `product/rover/PLAN.md`, "Explorer 6 map pack", cannot be met; or a wrong place is ever shown as sure.
+- **After the proof runs (owner, 2026-12-28):** the real module is designed, step by step. It takes its power after the main switch and before the e-stop
+  relay K1, through its own fuse, so it stays on at an e-stop like the brain. Rejected: switching off with the motors (it loses its place at every
+  e-stop) and a power bank (weight up high, one more thing to charge).
 - **Plan:** `product/rover/PLAN.md`, CP-L1 to CP-L10.

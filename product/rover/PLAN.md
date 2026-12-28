@@ -3930,7 +3930,8 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
 - Recommended model: opus-5-6 medium
 - Token estimate: 150k (approximate)
 - Status: proof runs done (2026-12-28): every row passes, 0 wrong places in 82 tries; the corridor failed at first (the map program stopped at the
-  map's edge) and was run again after the fix. **Waiting for the owner:** drive it, then decide about CP-L6 to L10. See E6_MAP_PACK.md.
+  map's edge) and was run again after the fix. See E6_MAP_PACK.md. The owner drove it the same day (all
+  three rooms mapped; 0 cm off with the map, 59 cm with the wheels alone; save and load not tried) and decided to go on with CP-L6.
 - Model used: opus-5-6 low
 
 ### CP-L6: Module electronics on paper
@@ -3940,8 +3941,9 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
   - Where it takes power from the robot without loading the brain's 5 V rail or going around the e-stop; what it does during an e-stop.
 - Recommended model: opus-5-6 high
 - Token estimate: 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-28), on paper: Seeed XIAO ESP32-S3, 5 V 1 A regulator, 1 A fuse, fed from the main switch before K1. It stays on at an e-stop (Owner).
+  2.54 W; the robot runs 4.6 h instead of 6.2 h (Calculated). Open until the bench: the lidar's starting current, and the load on the brain's Wi-Fi.
+- Model used: opus-5-6 low
 
 ### CP-L7: Module CAD
 - Goal: a module that bolts on with 4 screws.
