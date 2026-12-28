@@ -307,3 +307,11 @@ def test_files_that_are_no_map_are_refused(tmp_path, saved):
         M.Mapper.load(bad)
     with pytest.raises(ValueError):
         M.Mapper().save(tmp_path / "empty.npz")
+
+
+def test_beyond_the_edge_of_the_map_it_is_not_sure_and_comes_back():
+    """Found by the proof runs (CP-L5): driving off the map stopped the map program."""
+    m, log = drive(box(-1, -1, 9, 1), [(6.0, 0.0), (0.0, 0.0)], m=M.Mapper(half_m=3.0))
+    outside = [v for v in log if v[1][0] > 4.5]
+    assert outside and all(v[3].state != "ok" for v in outside)      # only the two side walls are on the map there
+    assert max(error(v)[0] for v in log) < 0.05 and log[-1][3].state == "ok"

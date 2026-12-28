@@ -4,7 +4,7 @@
 stay as they are. It only makes maps. **No safety function uses it:** a flat lidar misses feet and floor edges.
 
 Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar; CP-L2, the mapping core; CP-L3, the live map window;
-CP-L4, save, load and finding its place. Next: the proof runs (CP-L5).
+CP-L4, save, load and finding its place; CP-L5, the proof runs. Next: the owner drives it and decides about the real module (CP-L6 to L10).
 
 ## The simulated lidar (CP-L1)
 
@@ -129,6 +129,34 @@ sure of it: the wrong end of a room fitted up to 94 %, the right place 77 to 90 
   cost the right place that much, so the robot does not decide. A door to a different room or hall settles it.
 - If things are moved while the robot is away and the rooms look alike, it may stay `NOT SURE` for good.
 
+## Proof runs (CP-L5)
+
+All Simulated, 2026-12-28, the real firmware driving, in places that the development did not use: another flat, other twin rooms, another corridor, a ramp
+under a ceiling. The limits stood in `PLAN.md` before the first run and were not changed. Every try is in `sim/out/e6_map_proof.json`.
+
+| Case | Limit | Result | |
+|---|---|---|---|
+| 23 m drive through a furnished flat, 5 runs, the flat at 5 angles | end 5 cm and 3 deg; 15 cm on the way | end 2.1 cm and 0.13 deg at most; 2.9 cm on the way (wheels only: 10 to 19 cm at the end) | pass |
+| Load the map, start anywhere, 50 tries | right or "not sure", never wrong | 50 right, 0 not sure, **0 wrong** | pass |
+| Two rooms that look the same, 12 tries | "not sure" until something different is in view | "not sure" in the room every time; 11 right in the hall, 1 still not sure at the end, 0 wrong | pass |
+| Plain corridor of 30 m, 6 runs | not sure how far along, or within 15 cm | 5.7 cm at most while sure. **Failed at first, see below** | pass, second round |
+| Three pieces of furniture moved 0.3 to 0.8 m, 20 tries | right or "not sure" | 18 right, 2 not sure, 0 wrong | pass |
+| Over a ramp of 12 and of 20 deg and back, 2 runs | the map is not spoiled | no false wall square; 2.5 cm off at the end | pass |
+| Demo without the map pack | today's tests pass unchanged | they do | pass |
+
+**What failed first:** the map covers 20 m each way from where it starts. In the long corridor the robot drove past that edge and the map program
+stopped with an error (3 of 3 runs that went so far). Now it ignores what lies beyond the edge. After this change the whole set was run again; the numbers
+above are from that second round.
+
+**What the runs taught:**
+
+- **On a ramp it says `LOST`, then `NOT SURE`, until it is level again.** The flat beam then sees the floor and the ramp instead of the walls. It
+  draws nothing meanwhile and finds its place again at the bottom.
+- The ramp runs do **not** prove that the rule "do not draw while tilted" is needed: a control without that rule drew no false wall either, because the robot was already lost.
+- **Past 20 m from the start there is no map.** In the plain corridor the robot then stays `NOT SURE`, also after it comes back.
+
+Two mistakes of the test program itself were corrected before these numbers: the robot had started inside a wall, and the first ramp route turned right beside the platform.
+
 ## Rooms to map
 
 - **`rooms`:** three furnished rooms on a hall, about 8 x 7 m.
@@ -136,6 +164,8 @@ sure of it: the wrong end of a room fitted up to 94 %, the right place 77 to 90 
 - **`corridor`:** 20 m long and plain. A lidar cannot tell how far along it is in the middle.
 
 ## Checked
+
+`base_station/tests/test_e6_map_proof.py`: judges the saved proof runs against the limits again, and fails on one wrong place or one crash.
 
 `base_station/tests/test_e6_lidar.py`: distances to a wall and to the floor when tilted, against hand sums; turning while it scans; the error's size;
 black and far walls lost; nothing of the robot in view while the knees move; and **the robot drives exactly the same with and without the lidar.**

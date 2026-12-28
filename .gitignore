@@ -41,3 +41,6 @@ sim/sil/build/
 
 # maps saved in the keyboard demo (key S)
 sim/sil/maps/
+
+# the proof runs one by one (sim/out/e6_map_proof.json keeps them all)
+sim/out/map_proof/

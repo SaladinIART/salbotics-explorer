@@ -260,6 +260,8 @@ class Mapper:
         end = np.rint((w + self.half) / CELL_M).astype(int)
         ok = ((end >= 0) & (end < self.n)).all(1)
         w, end = w[ok], end[ok]
+        if not len(end):                                          # all of it beyond the edge of the map
+            return
         o = place(p, np.array([self.lidar_xy]))[0]
         far = np.hypot(*(w - o).T)
         k = int(math.ceil(far.max() / CELL_M)) + 1
@@ -267,8 +269,9 @@ class Mapper:
         on = d[None, :] < far[:, None] - 1.5 * CELL_M
         unit = (w - o) / far[:, None]
         q = np.rint((o + unit[:, None, :] * d[None, :, None] + self.half) / CELL_M).astype(int)[on]
+        q = q[((q >= 0) & (q < self.n)).all(1)]                   # the robot may stand beyond the edge
         q = np.unique(q[:, 0] * self.n + q[:, 1])                 # each square once a turn
-        a = np.rint((o + self.half) / CELL_M).astype(int)
+        a = np.clip(np.rint((o + self.half) / CELL_M).astype(int), 0, self.n - 1)
         lo, hi = np.minimum(end.min(0), a), np.maximum(end.max(0), a)
         self._seen = (np.minimum(lo, self._seen[0]), np.maximum(hi, self._seen[1])) if self._seen else (lo, hi)
         part = (slice(lo[0], hi[0] + 1), slice(lo[1], hi[1] + 1))

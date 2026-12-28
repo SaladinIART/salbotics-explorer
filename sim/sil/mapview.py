@@ -85,7 +85,7 @@ class LiveMap:
             self.mapper = M.Mapper(lidar_xy=LD.MOUNT[:2])
             self.fix = None
             self.path, self.wheels, self.points = [], [], np.zeros((0, 2))
-            self.error_m = self.wheel_error_m = 0.0
+            self.error_m = self.wheel_error_m = self.error_rad = 0.0
             self._last = self._true = None
             self._wheels_on_map = np.zeros(3)                    # where the wheels' own start lies on the map; None: not known
             self.note = ""
@@ -138,7 +138,8 @@ class LiveMap:
         w, last = M.compose(self._wheels_on_map, raw), M.compose(self._wheels_on_map, last)
         now = M.between(self.start, self._true)
         self.wheels_now = last
-        self.error_m = math.hypot(*(M.compose(np.array(f[:3]), since) - now)[:2])
+        off = M.between(now, M.compose(np.array(f[:3]), since))
+        self.error_m, self.error_rad = math.hypot(off[0], off[1]), abs(off[2])
         self.wheel_error_m = math.hypot(*(last - now)[:2])
         for line, p in ((self.path, f), (self.wheels, w)):
             if not line or math.hypot(p[0] - line[-1][0], p[1] - line[-1][1]) > 0.03:

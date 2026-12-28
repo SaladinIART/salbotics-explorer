@@ -3929,8 +3929,9 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
   - **Stop here for the owner:** drive it, then decide whether CP-L6 to L10 go ahead.
 - Recommended model: opus-5-6 medium
 - Token estimate: 150k (approximate)
-- Status: todo
-- Model used: —
+- Status: proof runs done (2026-12-28): every row passes, 0 wrong places in 82 tries; the corridor failed at first (the map program stopped at the
+  map's edge) and was run again after the fix. **Waiting for the owner:** drive it, then decide about CP-L6 to L10. See E6_MAP_PACK.md.
+- Model used: opus-5-6 low
 
 ### CP-L6: Module electronics on paper
 - Goal: what is in the module and where its power comes from.
