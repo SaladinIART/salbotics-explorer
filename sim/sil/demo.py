@@ -31,6 +31,9 @@ KERB_M, KERB_X = 0.15, 1.5          # Owner (D-046): 150 mm kerb; 1.5 m ahead as
 RAMP_X = 0.8                        # Design: foot of the ramps, as sim/e6_worlds.py
 SCENES = ("flat", "rough", "slope", "kerb", "steep")
 SETUPS = ("flat", "rough", "slope", "kerb")
+# Fault cards for lesson 4: wheels whose motor wire is broken, in link order (0 rear-left, 1 middle-left, 2 front-left,
+# 3 rear-right, 4 middle-right, 5 front-right). The answers are in manual_e6/lesson_4_teacher.md; the window does not tell.
+CARDS = {"A": (0, 1), "B": (), "C": (0, 2, 4), "D": (0, 1, 2, 4)}
 HELP = {"flat": "a box ahead: drive at it and watch the obstacle stop",
         "rough": "30-40 mm stones: pick setup 2 (Rough) first",
         "slope": "a 20 deg ramp: pick setup 3 (Slope) first",
@@ -68,15 +71,16 @@ def world(scene):
 class Demo:
     """The panel without the window, so tests can press its keys."""
 
-    def __init__(self, scene="flat"):
-        self.load(scene)
+    def __init__(self, scene="flat", card=""):
+        self.load(scene, card)
 
-    def load(self, scene):
-        self.scene, self.r = scene, SilRobot(world(scene))
+    def load(self, scene, card=""):
+        self.scene, self.card, self.r = scene, card, SilRobot(world(scene))
+        self.r.dead_motors = set(CARDS[card]) if card else set()
         self.r.console("reset", 0.3)                        # the RESET push after power-up
         self.notes, self.status, self.estop = [], "", False
         self.latched = self.moving = False
-        self.say("Ready. " + HELP[scene])
+        self.say(f"Ready. Fault card {card}: is something wrong with this robot?" if card else "Ready. " + HELP[scene])
 
     def say(self, text):
         self.notes = ([n for n in self.notes if n != text] + [text])[-7:]    # a repeated message shows once, newest last
@@ -120,7 +124,7 @@ class Demo:
             ln = ln.strip()
             if ln.startswith("six-wheel |"):
                 self.status = ln
-            elif ln and not ln.startswith(("six-wheel counts", "control ")):
+            elif ln and not ln.startswith(("six-wheel counts", "six-wheel motors", "control ")):
                 self.say(ln)
                 if ln.startswith(("STOP", "Stopped")) and self.moving:
                     self.latched = True                     # a stop needs a fresh key press, like a start push button
@@ -132,7 +136,7 @@ class Demo:
     def panel(self):
         g = lambda pat: (re.search(pat, self.status) or [None, "?"])[1]
         las = " / ".join("clear" if v > 1200 else f"{v} mm" for v in self.r.tof_mm)
-        rows = [("Scene", f"{self.scene} (Simulated)"), ("Setup", g(r"setup (\w+)")),
+        rows = [("Scene", f"{self.scene}{', fault card ' + self.card if self.card else ''} (Simulated)"), ("Setup", g(r"setup (\w+)")),
                 ("Speed", f"{self.r.vx():+.2f} m/s"), ("Tilt", f"{self.tilt_deg():.0f} deg"),
                 ("Lasers L / R / front", las), ("Knees", g(r"knees (\d+ / \d+)") + " of 1000"),
                 ("Motor power", "OFF (e-stop)" if self.estop else "on"),
@@ -142,7 +146,8 @@ class Demo:
 
 KEYS = (("Arrows (hold)", "drive and turn"), ("Space", "stop"), ("1 2 3 4", "setup: Flat Rough Slope Kerb"),
         ("PgUp / PgDn", "body up / down"), ("Home", "body to drive height"), ("E", "e-stop press / release"),
-        ("R", "reset"), ("F1 .. F5", "scene: flat rough slope kerb steep"), ("Backspace", "start scene again"),
+        ("R", "reset"), ("F1 .. F5", "scene: flat rough slope kerb steep"), ("F6 .. F9", "fault card A B C D in this scene"),
+        ("Backspace", "start scene again"),
         ("Mouse", "drag: look round, wheel: zoom"), ("Esc", "quit"))
 
 
@@ -196,9 +201,9 @@ def window(scene="flat", shot=None, script=None):
         gl["scn"] = mujoco.MjvScene(demo.r.m, maxgeom=2000)
         gl["ctx"] = mujoco.MjrContext(demo.r.m, mujoco.mjtFontScale.mjFONTSCALE_100)
 
-    def go(name):
+    def go(name, card=""):
         gl["ctx"].free()
-        demo.load(name)
+        demo.load(name, card)
         graphics()
 
     def on_key(w, key, sc, act, mods):
@@ -210,12 +215,14 @@ def window(scene="flat", shot=None, script=None):
             demo.setup(key - glfw.KEY_1)
         elif glfw.KEY_F1 <= key <= glfw.KEY_F5:
             go(SCENES[key - glfw.KEY_F1])
+        elif glfw.KEY_F6 <= key <= glfw.KEY_F9:
+            go(demo.scene, "ABCD"[key - glfw.KEY_F6])
         elif key in actions:
             actions[key]()
 
     actions = {glfw.KEY_SPACE: lambda: demo.send("vel 0 0"), glfw.KEY_E: demo.toggle_estop, glfw.KEY_R: demo.reset,
                glfw.KEY_PAGE_UP: lambda: demo.knees("up"), glfw.KEY_PAGE_DOWN: lambda: demo.knees("down"),
-               glfw.KEY_HOME: lambda: demo.knees("drive"), glfw.KEY_BACKSPACE: lambda: go(demo.scene)}
+               glfw.KEY_HOME: lambda: demo.knees("drive"), glfw.KEY_BACKSPACE: lambda: go(demo.scene, demo.card)}
     last = [0.0, 0.0]
 
     def on_move(w, x, y):

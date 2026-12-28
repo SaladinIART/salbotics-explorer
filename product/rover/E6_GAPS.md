@@ -147,6 +147,10 @@ returning power moves nothing. With an empty battery or a silent drive board the
 What the person does is in [manual_e6/what_to_do.md](manual_e6/what_to_do.md). To check on hardware: that the INA219 really shows a 0.5 A step
 behind the drive board's capacitors, and that two motors on one driver are named together.
 
+**Found while rehearsing lesson 4 (Simulated, 2026-12-28):** with 3 or 4 dead motors the first message missed one of them in 9 of 23 runs.
+With 4 dead it then allows what is meant for 3, until it names the fourth, within about a second of driving on. Possible fix, not made: count
+for longer than 1.2 s before the stop. Until then the person reads every new message again (`manual_e6/what_to_do.md`).
+
 ## The knee fault at 0: explained, no firmware change needed
 
 The simulator never calibrates its knee sensors, so "fully down" sits at the very end of the sensor's range, where the

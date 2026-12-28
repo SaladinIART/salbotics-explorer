@@ -17,6 +17,7 @@ the kit robot.
 | [Lesson 1](lesson_1_simulator.md), its [teacher's guide](lesson_1_teacher.md) and an [observation sheet](lesson_1_observation.md) | One hour in the simulator, no robot needed: how the robot stops, and the slope |
 | [Lesson 2](lesson_2_simulator.md) and its [teacher's guide](lesson_2_teacher.md) | One hour in the simulator: how the robot turns, and what it cannot see |
 | [Lesson 3](lesson_3_simulator.md) and its [teacher's guide](lesson_3_teacher.md) | One hour in the simulator: how the robot climbs, and when it should refuse |
+| [Lesson 4](lesson_4_simulator.md) and its [teacher's guide](lesson_4_teacher.md) | One hour in the simulator: find hidden dead motors, and decide what the robot may still do |
 | [FYP experiments](fyp_experiments.md) | Kerb climbing against the sums, wheel loads, steering geometry |
 
 Wi-Fi, the phone page and the console are the same as on the kit robot: see chapter 2 of the kit manual.
