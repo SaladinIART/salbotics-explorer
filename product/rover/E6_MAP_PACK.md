@@ -5,7 +5,7 @@ stay as they are. It only makes maps. **No safety function uses it:** a flat lid
 
 Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar; CP-L2, the mapping core; CP-L3, the live map window;
 CP-L4, save, load and finding its place; CP-L5, the proof runs, and the owner's own drive;
-CP-L6, the module's electronics on paper. Next: its CAD (CP-L7).
+CP-L6, the module's electronics on paper; CP-L7, its CAD. Next: its cable and parts list (CP-L8).
 
 ## The simulated lidar (CP-L1)
 
@@ -34,7 +34,7 @@ The largest part of the turn covered by the robot itself (Simulated, 2026-12-28)
 | 300 mm | 11.5 deg | 0 | 0 |
 | 310 mm and more | 0 | 0 | 0 |
 
-320 mm leaves 10 mm to spare. CP-L7 checks it again with the CAD.
+320 mm leaves 10 mm to spare. CP-L7 checked it again with the CAD: [below](#the-modules-cad-cp-l7).
 
 ## The mapping core (CP-L2)
 
@@ -248,6 +248,41 @@ the robot stops by itself within 0.3 s, so the risk is needless stops, not dange
 If the bench shows stops, the module gets a hotspot of its own.
 
 **To measure first on the real parts:** the lidar's starting current; the 5 V while it starts; drive by phone for 10 minutes with the module sending, and count the stops.
+
+## The module's CAD (CP-L7)
+
+![The module on the robot, and taken apart](map_img/map_module.png)
+
+`cad/rover/build_map_module.py` draws it on the robot's own CAD and checks it; `cad/rover/render_map_module.py` makes the picture. Nothing has been
+printed or fitted. All numbers are Calculated unless marked.
+
+**What it is.** A printed base with two ears, a printed housing with the lidar on its roof, and two printed nut strips under the deck. Four M3 screws
+go into holes the deck already has (x 140 and 160 mm, y +-60 mm), so the robot isn't changed. It stands 57 x 134 x 81 mm on the deck.
+Plastic, because a metal box would shut in the Wi-Fi board's antenna. The housing is screwed to the base from below, so the electronics can only be reached
+with the module off the robot. The cable leaves at the back, straight into the deck's cable window. The nut strips stay under the deck once fitted; the
+first time, they go in with the deck off.
+
+| Question | Result |
+|---|---|
+| Touches anything, standing still? | No. Nearest part in the body: 7.9 mm |
+| Touches anything that moves? | No, in 315 poses over the whole travel. Nearest: 46.8 mm |
+| Cable window, battery hatch, hand on the e-stop | All free |
+| Lidar's view, level ground, body low to high | All round |
+| Lidar's view, bogies turned as on the 150 mm kerb | All round |
+| Weight | 175 g (lidar 45 g Supplier-published; electronics, cable and screws 64 g Assumption) |
+| Centre of mass | 157.4 to 159.1 mm high |
+| Tips over at | 56.9 deg |
+| Ears in a 3 g drop | 2.2 MPa, printed PETG bears about 40 (Assumption) |
+
+**Tipping:** the smallest angle goes from 57.0 deg to 56.9 deg, so the module hardly changes how the robot stands.
+
+**Where the arms do get in the way.** With the knees high *and* the bogies turned far, or the two sides twisted against each other, an arm and its servo
+rise into the beam: at worst 57 deg of the turn for one side. They are then 16 to 27 cm from the lidar. The map ignores everything nearer than
+20 cm, so part of such an arm could be drawn as a wall. That doesn't happen on a floor, a ramp or the kerb at drive height. The module's own program (CP-L9)
+should leave the robot's own shape out.
+
+**To check on real parts:** the lidar's hole pattern against the drawing (its maker gives +-0.2 mm), how warm the housing gets (about 1 W inside), and whether
+the printed roof is stiff enough. Screws into the lidar are M2 with nuts.
 
 ## Rooms to map
 

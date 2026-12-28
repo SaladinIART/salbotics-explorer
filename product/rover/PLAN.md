@@ -3954,8 +3954,8 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
   - Clear view all round, or the blocked angles listed. Mass and tipping angle with the module.
 - Recommended model: opus-5-6 high
 - Token estimate: 200k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-28). Not printed. Known limit: with the knees high and the bogies turned far, an arm can stand in the beam (E6_MAP_PACK.md); CP-L9 should leave the robot's own shape out.
+- Model used: opus-5-6 low
 
 ### CP-L8: Cable and optional parts list
 - Goal: the module is a kit option of its own.
