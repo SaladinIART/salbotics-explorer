@@ -113,7 +113,8 @@ its limits; it does not choose the surface.
 | 28 Nov - 2 Dec | Cables and pivots (D-038, D-039) | hollow pivots and larger bearings; 11.69 kg with the harness |
 | 2-8 Dec | Hardware on hold, simulate first (D-040 to D-046) | e-stop, setups, guards; the real firmware in two simulators |
 | 16-24 Dec | The external drive failed; the project was rebuilt | recovered from GitHub; stress checks repeated at 11.93 kg |
-| 25 Dec | Gap review and nine fixes; teaching purpose, three lessons, one-wheel test program | the state this report describes |
+| 25 Dec | Gap review and nine fixes; teaching purpose, three lessons, one-wheel test program | the state this report first described |
+| 28 Dec | An optional map pack: a lidar module and a live map (D-049) | designed and simulated, not built; the robot without it is unchanged |
 
 ## 5. Mechanical problems
 
@@ -211,6 +212,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 | S9 | With the knees down, the floor was seen as an obstacle | the body leans 7.9 deg nose down, so the lasers hit the floor sooner | lift the lasers, or a new limit | a lower floor line, and 0.15 m/s with the knees low | fixed; one odd case logged (F5b) |
 | S10 | The steering check asked for angles the robot cannot reach | the check was written from the servo's limit, not from the motion | change the robot, or the check | the check now uses the reachable angles (D-047) | fixed |
 | S11 | Speed loops started untuned | default gains were on the edge of the good region | tune on the bench | tuned in the simulator first: kp 0.2, ki 2 | bench must repeat it |
+| S12 | False "Stuck" beside walls and furniture, nearly without end in a corridor | the side lasers look 45 deg out, so along a wall their distance stays the same | loosen the limit, or ask all lasers | only the front laser can show "no progress" | fixed: 0 false stops in 73 drives, 16 of 28 drives before (A11). Spinning with something only at the side is no longer noticed |
 
 All results in this table are Simulated.
 
@@ -341,6 +343,25 @@ daylight, on a dark grey floor ([E6_GRID_SENSOR.md](E6_GRID_SENSOR.md)). Flat st
 which comes sooner (Simulated, CP-N5). The brake does not fit on these motors (CP-N8), and a made-up battery pack with a balance
 charger is proposed (CP-N9).
 
+### The map pack: an option beside v1.1 (D-049)
+
+The owner asked for mapping and for a robot that knows where it is. By wheels and gyro alone its position drifted 5 to 19 cm in 16 m (Simulated).
+
+| Question | Choice | Why, and what it costs |
+|---|---|---|
+| Built in, or an option? | an option: 4 screws, one plug | the kit is modular, and most lessons do not need it; one more board to buy |
+| Who does the mapping? | the laptop | the brain also runs the safety stops, so nothing was added to it; without a laptop there is no map |
+| How does it connect? | its own small Wi-Fi board; the robot only gives power | no pin and no robot firmware change; the packets share the hotspot with the phone |
+| What if it is not sure of its place? | it says so and asks for a little driving | a wrong place that looks certain is the dangerous case; it takes longer in rooms that look alike |
+| At the e-stop? | it stays on | it has no wire to the motors, and it keeps its place while the robot coasts |
+| May safety use it? | no | a flat lidar misses feet and floor edges |
+
+- **Result in the simulator:** 2 cm off after a 23 m drive through a flat; in 50 of 50 starts at a random spot it found the right place; never `sure` at a wrong one in the final proof runs.
+  With 5 % of the Wi-Fi packets lost it was 1.2 cm off at most (another drive).
+- **What went wrong on the way:** it was once `sure` 4 m off, after being lifted while the map had just begun. A sudden drop in agreement now counts as
+  "someone lifted it". And with a poor Wi-Fi it began maps from half a turn of the lidar and got lost; now a turn needs 70 % of its readings.
+- **Not proven:** everything that needs real parts. The bench checks MP1 to MP12 are in [E6_MAP_PACK.md](E6_MAP_PACK.md).
+
 ## 12. Corrections made in other pages
 
 Found while writing this report and corrected on 2026-12-27 (CP-N1, D-048). None of them changed a result. Tests now compare the
@@ -357,7 +378,7 @@ Found while writing this report and corrected on 2026-12-27 (CP-N1, D-048). None
 
 | Topic | Page |
 |---|---|
-| Decisions and reasons | [DECISIONS.md](../../docs/DECISIONS.md), D-027 to D-047 |
+| Decisions and reasons | [DECISIONS.md](../../docs/DECISIONS.md), D-027 to D-049 |
 | Open and fixed gaps | [E6_GAPS.md](E6_GAPS.md) |
 | Hazards, stops, e-stop circuit | [E6_SAFETY.md](E6_SAFETY.md) |
 | Setups and guards | [E6_MOTION.md](E6_MOTION.md), [E6_OPERATION.md](E6_OPERATION.md) |
@@ -366,6 +387,7 @@ Found while writing this report and corrected on 2026-12-27 (CP-N1, D-048). None
 | Sizing and stress numbers | `sim/out/rover2_check.json`, `cad/rover/out/rover2_fea.json` |
 | Bench plan | [BENCH_2A_STAGES.md](BENCH_2A_STAGES.md), [BENCH_ONE_WHEEL.md](BENCH_ONE_WHEEL.md) |
 | ROS 2 and Gazebo | [ROS2.md](ROS2.md) |
+| Map pack (option) | [E6_MAP_PACK.md](E6_MAP_PACK.md), [manual chapter 4](manual_e6/04_map_pack.md) |
 | Teaching | [teaching_rules.md](manual_e6/teaching_rules.md) and the lessons beside it |
 
 The three sensor rules in O2 and the sums beside them are new in this report. Everything else comes from the pages above.

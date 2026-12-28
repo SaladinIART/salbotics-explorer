@@ -16,6 +16,8 @@ jobs:
         run: pio test -d firmware -e native
       - name: Build rover ESP32-S3 firmware
         run: pio run -d firmware -e rover
+      - name: Build the lidar module's program (map pack, an option)
+        run: pio run -d firmware -e map_module
       - name: Build every SalboticsRobot example (CP-P8)
         run: python firmware/tools/build_examples.py
       - name: Package the Arduino IDE zip
@@ -82,4 +84,4 @@ jobs:
         run: python sim/sil/build.py
       - name: Tests
         working-directory: base_station
-        run: python -m pytest -q -rs tests/test_e6_grid.py tests/test_e6_floor.py tests/test_e6_lookout.py tests/test_e6_floor_mounts.py tests/test_e6_sil.py tests/test_e6_sil_checks.py tests/test_e6_demo.py tests/test_e6_turns.py tests/test_e6_stuck.py tests/test_e6_sensor_faults.py tests/test_e6_tilt_bumps.py tests/test_e6_dead_motor.py
+        run: python -m pytest -q -rs tests/test_e6_grid.py tests/test_e6_floor.py tests/test_e6_lookout.py tests/test_e6_floor_mounts.py tests/test_e6_sil.py tests/test_e6_sil_checks.py tests/test_e6_demo.py tests/test_e6_turns.py tests/test_e6_stuck.py tests/test_e6_sensor_faults.py tests/test_e6_tilt_bumps.py tests/test_e6_dead_motor.py tests/test_e6_lidar.py tests/test_e6_map.py tests/test_e6_map_window.py tests/test_e6_map_proof.py tests/test_e6_map_link.py

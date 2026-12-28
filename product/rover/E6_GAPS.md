@@ -26,6 +26,7 @@ the whole robot.
 | A8 | **Fixed 2026-12-25 (owner's OK).** Stones read as a tilt: in Flat, `go 250` once stopped with "tilted 31 deg" while the body leaned 2.5 deg, and all 8 stone layouts gave false "select Slope" warnings | Simulated. The guard smoothed the angle, which is never negative, so shocks from opposite sides added up | Done: the reading is smoothed first, then the angle is taken (`rover_chassis.h`). No false tilt stop in the simulated stone runs; 1 layout in 8 still warned once. A real tilt stops the robot within 20 ms of the old time. The 30 and 27 deg limits are unchanged. Not tried on a real robot. Tests: `test_e6_tilt_bumps.py`, `test_rover_chassis` |
 | A9 | **Open, no fix yet (2026-12-25).** `go` over 30 to 40 mm stones stops with "a wheel stalled" on 3 of 12 stone layouts; the same drive by a held key never did (48 runs) | Simulated. The heading correction in `go` is the trigger: with none, 0 of 12 stopped, but the robot drifted 32 cm sideways on average in 2.5 m. Gentler corrections and steering from the asked arc did not solve it | Ideas: let the robot back off and try again after one stalled wheel, as it does when stuck; or no automatic moves on stones. Check on the real robot first: tyre grip here is assumed |
 | A10 | **Fixed 2026-12-25 (owner's OK).** In Rough and Slope, `vel` at full speed lost the turn: `vel 0.5 0.5` drove straight on, and on the 20 deg ramp Up + Left turned the robot 4 deg in 2.5 s. An older fault, the same before the fix of A1. The phone's drive pad (`rc`) and programmed moves were not affected | Simulated. The setup's speed limit was applied after the left and right speed loops, so both sides reached the same ceiling and the difference that makes the turn was lost | Done: the limit is applied to the command, before the loops, and still to their outputs (`SalboticsRobot.cpp` `r2_setup_factor`). On the ramp it now turns 28 deg in the same time, no faster than before. A9 is unchanged: the same 3 of 12 stone layouts stop. Not tried on a real robot. Tests: `test_e6_turns.py` |
+| A11 | **Fixed 2026-12-28 (owner's OK).** False "Stuck" beside walls and furniture: the wheels stopped with "the front laser shows no progress" while the robot moved normally | Simulated. Not one place, as first thought: 16 of 28 drives of 2.5 m past walls and furniture (107 stops), 6 of 7 in a corridor. Cause: the check took the nearest of the three front lasers, and the two side ones look 45 deg out, so along a wall their distance stays the same | Done: on Explorer 6 only the front laser can show "no progress" (`stuck_laser()` in `rover_stuck.h`). 73 drives: 0 false stops; 2 right ones, about 1 s after a tyre ran into the wall. Spinning wheels with something ahead: 21 of 21 still caught, after 20 to 35 cm of wheel travel, as before. **The price:** spinning wheels with something only at the side are no longer noticed (19 of 19; before, all were, but the robot said the same when it drove well). With nothing in view it never was noticed. The other robots in this firmware have the same check and are not changed. Tests: `test_e6_stuck.py`, `test_rover_stuck` |
 
 ## B. What the robot cannot sense (owner decisions)
 
@@ -36,6 +37,8 @@ the whole robot.
 | B3 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** Two rear sensors, 0.25 m/s at most. **Behind** without them: all three lasers face forward. In reverse it pushed into a wall at the 3 A limit | Simulated |
 | B4 | **Narrow posts at the wheels.** A 30 mm post 250 mm off the centre line was touched before the robot stopped; at 200 mm, 12 mm was left | Simulated |
 | B5 | **Dead motor: fixed 2026-12-28 in the firmware, simulated only.** It names every dead motor, half of the time within 7.5 s, and then allows only what it can still do safely: see "Dead motors (B5)" below. **Jammed steering servo: still open**, servos have no feedback (known, D-041) | Simulated |
+
+**The optional map pack does not close any of these gaps** (D-049). Its lidar looks out flat, 320 mm above the floor, and no safety function uses it.
 
 For now these can be operating rules: a person watches, slow speed, no stairs or table tops, look behind before
 reversing.
@@ -89,6 +92,20 @@ What follows from it (proposed, not decided):
   described the older legged test bed), the next decision number in `AGENTS.md`, and the test count in `README.md`.
 - Five links point to files kept outside this repository.
 - `ROS2.md`, `E6_DEMO_WINDOWS.md` and `E6_ROS2_FLOW.md` need the failed drive D:. ROS 2 waits for a new drive.
+
+## Map pack (option, D-049): what is still open
+
+Designed, programmed and tested in the simulator by 2026-12-28 ([E6_MAP_PACK.md](E6_MAP_PACK.md)). Nothing is bought.
+
+| # | Open | How it is settled |
+|---|---|---|
+| L1 | **The lidar's data format** comes from the maker's driver for two sister models | MP5 and MP6 on the first real unit |
+| L2 | **The robot's hotspot carries the phone's commands and the lidar's 18 kB/s.** The risk is needless stops, not danger | MP8; if it fails, the module gets a hotspot of its own |
+| L3 | The lidar's starting current is not published; the regulator has 5 % to spare with an assumed 0.6 A | MP3, MP4 |
+| L4 | A slow, level carry by hand is not simulated: could it stay `sure` at a wrong place? | MP11 |
+| L5 | Glass, mirrors, sunlight and vibration are not in the simulator | the first drives in a real room |
+
+MP = the bench checks at the end of that page.
 
 ## The jerky turn
 
@@ -146,6 +163,10 @@ returning power moves nothing. With an empty battery or a silent drive board the
 
 What the person does is in [manual_e6/what_to_do.md](manual_e6/what_to_do.md). To check on hardware: that the INA219 really shows a 0.5 A step
 behind the drive board's capacitors, and that two motors on one driver are named together.
+
+**Found while rehearsing lesson 4 (Simulated, 2026-12-28):** with 3 or 4 dead motors the first message missed one of them in 9 of 23 runs.
+With 4 dead it then allows what is meant for 3, until it names the fourth, within about a second of driving on. Possible fix, not made: count
+for longer than 1.2 s before the stop. Until then the person reads every new message again (`manual_e6/what_to_do.md`).
 
 ## The knee fault at 0: explained, no firmware change needed
 

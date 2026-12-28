@@ -1,0 +1,10 @@
+cable,piece,pin,signal,awg,colour,cut_mm,from,to
+MAP,robot lead,1,PACK+ to FM,24,red,50,main switch's output tab (piggy-back spade),"fuse FM 1 A, holder"
+MAP,robot lead,1,PACK+ fused,24,red,360,"fuse FM 1 A, holder",2-way receptacle pin 1
+MAP,robot lead,2,GND,24,black,440,"relay K1 socket, 85 (piggy-back spade)",2-way receptacle pin 2
+MAP,module lead,1,PACK+ fused,24,red,140,2-way plug pin 1,"D1, then the regulator's VIN"
+MAP,module lead,2,GND,24,black,140,2-way plug pin 2,regulator's GND
+LIDAR,kit cable,1,Tx,,check with a meter,,lidar socket pin 1,Wi-Fi board D7 (RX)
+LIDAR,kit cable,2,PWM,,check with a meter,,lidar socket pin 2,GND
+LIDAR,kit cable,3,GND,,check with a meter,,lidar socket pin 3,regulator's GND
+LIDAR,kit cable,4,P5V,,check with a meter,,lidar socket pin 4,regulator's 5 V

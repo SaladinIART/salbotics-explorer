@@ -92,6 +92,9 @@ the restart interlock after an e-stop, in hardware and in software.
 
 ## 4. The e-stop (D-042)
 
+With the optional map pack fitted (D-049), its lidar module **stays on** when the e-stop is pressed, like the brain; the main switch turns it off. It has no
+wire to the motors or to this circuit's nodes A and B ([E6_MAP_PACK.md](E6_MAP_PACK.md)).
+
 ```
 pack + -- main switch (20 A DC) -- K1 contact 30-87 -- XT60 -- drive board J1 (F1 20 A, motor bus)
 pack + -- main switch -- F2 1 A -- E-stop NC -- node A

@@ -14,6 +14,7 @@ CP-V9 model and the CP-V10 motor model. Every number here is **Simulated** unles
 | `base_station/tests/test_e6_sil.py` | The CP-V11a pass list (7 tests, about 3 s) |
 | `sil.SilRobot(grids="dark")` | adds the four v1.1 grid sensors (`"sun"` = daylight); frames in `robot.grid`. The firmware does not read them until CP-N4 |
 | `floor_api.cpp` | A C interface to `rover_floor.h` for `sim/e6_floor.py` (its own small DLL) |
+| `map_module_api.cpp`, `e6_map_link_checks.py` | The lidar module's real program logic (`map_module.h`) in a small DLL, and the check of the whole way from the lidar over a made-up Wi-Fi to the map (CP-L9) |
 
 ```python
 import sys; sys.path.insert(0, "sim/sil")

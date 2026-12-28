@@ -717,3 +717,25 @@ Numbers are shared with another repository: entries keep their original D-number
   fitted and bench-checked. Hazard H18 goes from 4 to 2; the limit of 3 is unchanged. **Trade-off:** this is a rule for people, not a
   stop in the firmware. **Alternatives:** accept 4 for supervised lessons; stop for low things in more setups, which blocks climbing.
   The phone page now opens at 45 % (0.23 m/s in Flat, Simulated) instead of 60 % (0.31 m/s), on every chassis; it can still be raised.
+
+## D-049 (2026-12-28): the map pack, an optional lidar module for the kit (owner, grill)
+
+- **Context:** the owner asked for mapping and localization, and for a cheap lidar. Wheels and gyro alone drifted 5 to 19 cm and up to
+  7.5 deg on a 16 m drive; the three wall lasers see too little to correct that (Simulated).
+- **Decision (owner, grilled one question at a time):**
+  1. **The simulator first:** a live map while a person drives, save and load, and finding its place on a saved map. The robot does not drive itself.
+  2. **Finding its place:** it searches the whole map and says "not sure" when two places fit almost equally well. It never guesses.
+  3. **An optional kit module.** Without it the robot, its lists and its tests stay as they are.
+  4. **Self-contained:** its own small Wi-Fi board, regulator and fuse. The robot gives it only power: no brain pin, no change to the robot's firmware.
+  5. **Only maps.** No stop, speed limit or other safety function uses it.
+  6. **Design basis:** the LDROBOT D500, bolted to the deck's front sensor holes. After CP-L5 the owner decides whether the real module is designed.
+- **Alternatives:** the robot also drives to a clicked point (next step, once the map is proven); a marked start place, or a person clicking the
+  place; the lidar on the brain's last free pin (one board less, but work beside the safety code, and not with the forklift or crawler parts);
+  a home-made scanner with one VL53L0X (about 12 s a turn, Calculated: the robot moves too far meanwhile); slam_toolbox (needs ROS 2, on hold).
+- **Trade-off:** our own small mapping program instead of a well-tested one, one more board to buy, and a small time error between the lidar's and
+  the robot's data (60 +-40 ms cost under 2 cm at the end, Simulated).
+- **Falsifier / reopen:** a pass limit in `product/rover/PLAN.md`, "Explorer 6 map pack", cannot be met; or a wrong place is ever shown as sure.
+- **After the proof runs (owner, 2026-12-28):** the real module is designed, step by step. It takes its power after the main switch and before the e-stop
+  relay K1, through its own fuse, so it stays on at an e-stop like the brain. Rejected: switching off with the motors (it loses its place at every
+  e-stop) and a power bank (weight up high, one more thing to charge).
+- **Plan:** `product/rover/PLAN.md`, CP-L1 to CP-L10.

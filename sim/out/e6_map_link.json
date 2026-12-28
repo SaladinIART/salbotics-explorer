@@ -1,0 +1,208 @@
+{
+ "note": "Simulated. Limits as for the map itself (PLAN.md), set before the runs.",
+ "limits": {
+  "end_m": 0.05,
+  "end_deg": 3.0,
+  "way_m": 0.15
+ },
+ "today_without_the_link": {
+  "end_m": 0.0006638075686457225,
+  "end_deg": 0.05415340922470029,
+  "finished": true
+ },
+ "cases": {
+  "good Wi-Fi, try 1": {
+   "turns_used": 755,
+   "turns_dropped": 7,
+   "packets_lost": 0,
+   "frames_broken": 0,
+   "end_m": 0.0014705725876617633,
+   "end_deg": 0.014846546467512302,
+   "max_m": 0.008531132458796055,
+   "max_deg": 0.26757403969221166,
+   "max_while_sure_m": 0.008531132458796055,
+   "states": {
+    "first": 1,
+    "ok": 754
+   },
+   "ok": true
+  },
+  "busy Wi-Fi: 5 % lost, 25 ms late, try 1": {
+   "turns_used": 684,
+   "turns_dropped": 6,
+   "packets_lost": 79,
+   "frames_broken": 0,
+   "end_m": 0.001223121560158848,
+   "end_deg": 0.008713890120210392,
+   "max_m": 0.011927868189740901,
+   "max_deg": 0.2765583193566569,
+   "max_while_sure_m": 0.011927868189740901,
+   "states": {
+    "first": 1,
+    "ok": 683
+   },
+   "ok": true
+  },
+  "busy Wi-Fi: 5 % lost, 25 ms late, try 2": {
+   "turns_used": 686,
+   "turns_dropped": 5,
+   "packets_lost": 80,
+   "frames_broken": 0,
+   "end_m": 0.0012270237372741639,
+   "end_deg": 0.011754034133777543,
+   "max_m": 0.008942757573029375,
+   "max_deg": 0.3019471075810618,
+   "max_while_sure_m": 0.008942757573029375,
+   "states": {
+    "first": 1,
+    "ok": 685
+   },
+   "ok": true
+  },
+  "busy Wi-Fi: 5 % lost, 25 ms late, try 3": {
+   "turns_used": 676,
+   "turns_dropped": 7,
+   "packets_lost": 89,
+   "frames_broken": 0,
+   "end_m": 0.005069514149292227,
+   "end_deg": 0.007111737191000439,
+   "max_m": 0.009573092154396619,
+   "max_deg": 0.2958627738793144,
+   "max_while_sure_m": 0.009573092154396619,
+   "states": {
+    "first": 1,
+    "ok": 675
+   },
+   "ok": true
+  },
+  "broken serial bytes: 2 % of frames, try 1": {
+   "turns_used": 755,
+   "turns_dropped": 7,
+   "packets_lost": 0,
+   "frames_broken": 664,
+   "end_m": 0.0015273195806861906,
+   "end_deg": 0.010972610261194955,
+   "max_m": 0.008085890665351158,
+   "max_deg": 0.258007406180462,
+   "max_while_sure_m": 0.008085890665351158,
+   "states": {
+    "first": 1,
+    "ok": 754
+   },
+   "ok": true
+  },
+  "module starts again, try 1": {
+   "turns_used": 751,
+   "turns_dropped": 10,
+   "packets_lost": 0,
+   "frames_broken": 0,
+   "end_m": 0.0014619928392312755,
+   "end_deg": 0.01721286749872447,
+   "max_m": 0.008519592081976068,
+   "max_deg": 0.2695343827031408,
+   "max_while_sure_m": 0.008519592081976068,
+   "states": {
+    "first": 1,
+    "ok": 750
+   },
+   "ok": true
+  },
+  "arms in the way half of the time, try 1": {
+   "turns_used": 755,
+   "turns_dropped": 7,
+   "packets_lost": 0,
+   "frames_broken": 0,
+   "end_m": 0.0018934683272847288,
+   "end_deg": 0.02748471389531811,
+   "max_m": 0.008531132458796055,
+   "max_deg": 0.2899023010214875,
+   "max_while_sure_m": 0.008531132458796055,
+   "states": {
+    "first": 1,
+    "ok": 754
+   },
+   "ok": true
+  },
+  "no Wi-Fi for 4 s, try 1": {
+   "turns_used": 713,
+   "turns_dropped": 8,
+   "packets_lost": 80,
+   "frames_broken": 0,
+   "end_m": 0.001540474702795263,
+   "end_deg": 0.01855389463627011,
+   "max_m": 0.008016970529571494,
+   "max_deg": 0.24342818926712784,
+   "max_while_sure_m": 0.008016970529571494,
+   "states": {
+    "first": 1,
+    "ok": 712
+   },
+   "ok": true
+  },
+  "robot starts again, try 1": {
+   "turns_used": 746,
+   "turns_dropped": 16,
+   "packets_lost": 0,
+   "frames_broken": 0,
+   "end_m": 0.0012977904393562591,
+   "end_deg": 0.0157227504249864,
+   "max_m": 0.008531132458796055,
+   "max_deg": 0.3571297224680841,
+   "max_while_sure_m": 0.008531132458796055,
+   "states": {
+    "first": 1,
+    "ok": 745
+   },
+   "ok": true
+  },
+  "bad Wi-Fi: 30 % lost, 60 ms late, try 1": {
+   "turns_used": 400,
+   "turns_dropped": 3,
+   "packets_lost": 443,
+   "frames_broken": 0,
+   "end_m": 0.0012776330799414923,
+   "end_deg": 0.019011201230724386,
+   "max_m": 0.018396299104846865,
+   "max_deg": 0.40574208189763716,
+   "max_while_sure_m": 0.018396299104846865,
+   "states": {
+    "first": 1,
+    "ok": 399
+   },
+   "ok": true
+  },
+  "bad Wi-Fi: 30 % lost, 60 ms late, try 2": {
+   "turns_used": 392,
+   "turns_dropped": 4,
+   "packets_lost": 451,
+   "frames_broken": 0,
+   "end_m": 0.0020709554956520673,
+   "end_deg": 0.07670038736217169,
+   "max_m": 0.013402873034565194,
+   "max_deg": 0.3506891723668586,
+   "max_while_sure_m": 0.013402873034565194,
+   "states": {
+    "first": 1,
+    "ok": 391
+   },
+   "ok": true
+  },
+  "bad Wi-Fi: 30 % lost, 60 ms late, try 3": {
+   "turns_used": 388,
+   "turns_dropped": 3,
+   "packets_lost": 454,
+   "frames_broken": 0,
+   "end_m": 0.004754951423224089,
+   "end_deg": 0.0009837642619410824,
+   "max_m": 0.012070332673751787,
+   "max_deg": 0.37627337482187845,
+   "max_while_sure_m": 0.012070332673751787,
+   "states": {
+    "first": 1,
+    "ok": 387
+   },
+   "ok": true
+  }
+ },
+ "all_ok": true
+}

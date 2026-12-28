@@ -2691,14 +2691,15 @@ void scan(uint32_t now, float dt_s) {
     // the "stalled" sign and the board's wheel stall still stop a jam
     const bool laser_sign = !(is_rover2() && g_setup.active() == setups::Setup::kKerb);
     for (int k = 0; laser_sign && k < kTofSensors; ++k) {   // the front lasers; the forklift's middle one: the load
-      if (!tof_live(k) || (k == 2 && g_lift.present()) || g_obst_mm[k] >= kTofFarMm) continue;
+      if (!stuck_laser(k, is_rover2()) || !tof_live(k) || (k == 2 && g_lift.present()) || g_obst_mm[k] >= kTofFarMm) continue;
       const float m = g_obst_mm[k] / 1000.0f;
       si.front_m = si.front_ok ? fminf(si.front_m, m) : m;
       si.front_ok = true;
     }
     if (is_rover2() && !si.front_ok)   // the floor's distance too, so the smoothing has settled when a ramp comes near
       for (int k = 0; k < kTofSensors; ++k)
-        if (tof_live(k) && g_tof_mm[k] < kTofFarMm && (si.front_m <= 0.0f || g_tof_mm[k] / 1000.0f < si.front_m))
+        if (stuck_laser(k, true) && tof_live(k) && g_tof_mm[k] < kTofFarMm &&
+            (si.front_m <= 0.0f || g_tof_mm[k] / 1000.0f < si.front_m))
           si.front_m = g_tof_mm[k] / 1000.0f;
     float v6[r2::kWheels6] = {}, rpm6[r2::kWheels6] = {}, link_deg[link::kAngles] = {};
     if (is_rover2()) {                 // CP-V8b (D-045 6): the six measured wheels, the board's applied volts

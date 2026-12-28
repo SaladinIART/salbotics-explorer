@@ -228,6 +228,73 @@ def test_lesson_3_too_steep_holds_but_lets_it_back_down():
     assert d.tilt_deg() < 3
 
 
+# Lesson 4: the answers in lesson_4_teacher.md
+def dead_stop(d, limit, **keys):
+    """Hold the keys until the robot names dead motors: seconds taken (None: it named none), and the latest message."""
+    before, t = [n for n in d.notes if "motor not pulling" in n], 0.0
+    while t < limit:
+        d.step(0.1, **keys)
+        t += 0.1
+        new = [n for n in d.notes if n.startswith("STOP: motor not pulling") and n not in before]
+        if new:
+            return t, new[-1]
+    return None, ""
+
+
+def lesson_4_row(card):
+    guide = (LESSON / "lesson_4_teacher.md").read_text(encoding="utf-8")
+    return re.search(rf"\| {card} \(F\d\) \| ([^|]+) \| (\d) \| ([^|]+) \|", guide).groups()
+
+
+@pytest.mark.parametrize("card, todo", [("A", "Reset, then drive it back slowly"), ("C", "Reset, then drive back on flat ground"),
+                                        ("D", "Do not drive: block wheels, switch off, carry (2 people)")])
+def test_lesson_4_cards(card, todo):
+    names, working, after = lesson_4_row(card)
+    assert len(names.split(",")) == 6 - int(working) == len(D.CARDS[card])
+    d = D.Demo("flat", card)
+    d.step(1)
+    t, message = dead_stop(d, 20, fwd=-1)
+    assert message == f"STOP: motor not pulling: {names}. {todo}"
+    assert t == pytest.approx(float(after.split()[0]), abs=1)
+    d.step(0.3)
+    d.reset()
+    d.step(0.3)
+    assert said(d, "Reset refused") == (card == "D")
+    if card == "A":                                         # a restart repairs nothing, and the card is still in
+        d.load(d.scene, d.card)
+        assert dead_stop(d, 20, fwd=-1)[1] == message
+
+
+def test_lesson_4_healthy_card_says_nothing_and_a_dead_motor_cannot_be_seen():
+    end = {}
+    for card in "AB":
+        d = D.Demo("flat", card)
+        d.step(1)
+        d.step(5, fwd=-1)
+        end[card] = d.r.pos()[:2]
+        assert max(d.r.wheel_rpm()) - min(d.r.wheel_rpm()) < 3 and not said(d, "not pulling")
+    assert math.dist(end["A"], end["B"]) < 0.05
+    assert dead_stop(d, 15, fwd=-1)[0] is None              # d is card B: 20 s in all
+    assert lesson_4_row("B")[:2] == ("none", "6")
+
+
+def test_lesson_4_three_dead_on_the_ramp():
+    d = D.Demo("slope", "C")
+    d.setup(2)
+    d.step(0.3)
+    assert dead_stop(d, 15, fwd=1)[0] and d.tilt_deg() > 18
+    x = d.r.pos()[0]
+    d.step(4)
+    assert abs(d.r.pos()[0] - x) < 0.01
+    for _ in range(3):                                      # it may name the third motor only on the way down
+        d.reset()
+        d.step(0.3)
+        if dead_stop(d, 12, fwd=-1)[0] is None:
+            break
+        d.step(0.3)
+    assert abs(d.r.pos()[2]) < 0.02 and any("rear-left, front-left, middle-right" in n for n in d.notes)
+
+
 def test_lesson_3_kerb_up_and_off_again_without_a_stop():
     d, high = D.Demo("kerb"), 0.0
     d.setup(3)

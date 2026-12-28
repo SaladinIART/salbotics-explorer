@@ -58,7 +58,7 @@ struct Chip {
         loaded = loaded && program[i].size() == (i == 2 ? 0x5000u : 0x8000u) && !memcmp(program[i].data(), VL53L5CX_FIRMWARE + at, program[i].size());
     }
     if (page != 2 || reg < 0x2C00 || reg + n > 0x3000) return;
-    memcpy(ui + reg - 0x2C00, b, n);
+    memcpy(ui + (reg - 0x2C00), b, n);
     if (reg + n != 0x3000) return;            // a command is complete with its last byte
     if (ui[0x3FF - 3 + 1] == 0x03 && ui[0x3FC] == 0x00) { ranging = loaded; started_us = g_us; return; }
     if (ui[0x3FF] == 0x08 && ui[0x3FD] == 0x02) {  // read a parameter

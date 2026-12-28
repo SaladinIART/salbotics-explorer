@@ -135,6 +135,13 @@ void test_explorer_6_spinning_wheels_are_still_stuck() {
   TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.20f, e6_no_progress_after(0.0f, 0.0f, 9.0f, 0.1f));   // the arms shake: 20 cm
 }
 
+void test_explorer_6_only_the_front_laser_shows_no_progress() {   // E6_GAPS A11: a wall alongside
+  TEST_ASSERT_FALSE(stuck_laser(0, true));
+  TEST_ASSERT_FALSE(stuck_laser(1, true));
+  TEST_ASSERT_TRUE(stuck_laser(2, true));
+  for (int k = 0; k < 3; ++k) TEST_ASSERT_TRUE(stuck_laser(k, false));                    // the other robots: as before
+}
+
 void test_dug_in_in_a_turn_the_gyro_sees_no_turn() {
   SimRobot r;
   r.ground = SimRobot::Ground::kDugInTurn;
@@ -276,6 +283,7 @@ int main(int, char**) {
   RUN_TEST(test_beached_wheels_spin_and_the_laser_sees_no_progress);
   RUN_TEST(test_explorer_6_a_gentle_ramp_is_not_stuck);
   RUN_TEST(test_explorer_6_spinning_wheels_are_still_stuck);
+  RUN_TEST(test_explorer_6_only_the_front_laser_shows_no_progress);
   RUN_TEST(test_dug_in_in_a_turn_the_gyro_sees_no_turn);
   RUN_TEST(test_freed_on_try_2);
   RUN_TEST(test_gives_up_after_3_tries);

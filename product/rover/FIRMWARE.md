@@ -303,7 +303,8 @@ The encoders alone would say a robot with spinning wheels is moving, so stuck is
 | Timed out: a go or turn takes twice its planned time + 2 s | any of these | every robot |
 
 Thresholds are Assumptions (the 10 cm is the owner's) until the bench test. On the forklift the middle front laser
-looks at the load, so only the two outer ones count. Not checked in the self-test or service mode.
+looks at the load, so only the two outer ones count. On Explorer 6 only the middle one counts: the outer ones look 45 deg
+out, and beside a wall their distance stays the same while the robot drives well (E6_GAPS A11). Not checked in the self-test or service mode.
 
 - **The robot driving itself** (`go`, `turn`, `square`, a sketch's moves, line following, the Auto job) tries to
   free itself, up to 3 times: `Stuck: <sign>. Try 1 of 3: back 10 cm, aim 20 deg left, carry on.`. Each try backs
