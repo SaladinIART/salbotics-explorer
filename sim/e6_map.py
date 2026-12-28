@@ -107,6 +107,7 @@ class Mapper:
         self._guess_from = None                                  # the wheels' position at the last turn
         self._drawn_at = None
         self._lost, self._good = False, 0
+        self._seen = None                                        # the squares drawn so far lie between these two
 
     # ------------------------------------------------------------ in
     def odometry(self, t_ms, x, y, th):
@@ -224,8 +225,8 @@ class Mapper:
         return float(min(share)), int(known.sum()), int(clash.sum())
 
     # ------------------------------------------------------------ the map
-    def walls(self):
-        return (self.hits >= 1) & (self.hits > 0.25 * self.free)
+    def walls(self, part=(slice(None), slice(None))):
+        return (self.hits[part] >= 1) & (self.hits[part] > 0.25 * self.free[part])
 
     def _draw(self, p, xy):
         w = place(p, xy)
@@ -240,10 +241,16 @@ class Mapper:
         unit = (w - o) / far[:, None]
         q = np.rint((o + unit[:, None, :] * d[None, :, None] + self.half) / CELL_M).astype(int)[on]
         q = np.unique(q[:, 0] * self.n + q[:, 1])                 # each square once a turn
+        a = np.rint((o + self.half) / CELL_M).astype(int)
+        lo, hi = np.minimum(end.min(0), a), np.maximum(end.max(0), a)
+        self._seen = (np.minimum(lo, self._seen[0]), np.maximum(hi, self._seen[1])) if self._seen else (lo, hi)
+        part = (slice(lo[0], hi[0] + 1), slice(lo[1], hi[1] + 1))
+        before = self.walls(part)
         self.free.ravel()[q] += 1
         np.add.at(self.hits, (end[:, 0], end[:, 1]), 1)
-        self._measure(np.minimum(end.min(0), np.rint((o + self.half) / CELL_M).astype(int)),
-                      np.maximum(end.max(0), np.rint((o + self.half) / CELL_M).astype(int)))
+        new = np.argwhere(self.walls(part) != before)
+        if len(new):
+            self._measure(lo + new.min(0), lo + new.max(0))
 
     def _measure(self, lo, hi):
         """The distance to the nearest wall again, where the map changed."""
@@ -251,7 +258,7 @@ class Mapper:
         a = np.maximum(lo - 2 * k, 0)
         b = np.minimum(hi + 2 * k + 1, self.n)
         far = float(4 * k * k)
-        z = np.where(self.walls()[a[0]:b[0], a[1]:b[1]], 0.0, far).astype(np.float32)
+        z = np.where(self.walls((slice(a[0], b[0]), slice(a[1], b[1]))), 0.0, far).astype(np.float32)
         for axis in (0, 1):                                       # squared distance: first along one axis, then the other
             pad = [(k, k) if i == axis else (0, 0) for i in (0, 1)]
             y = np.pad(z, pad, constant_values=far)
@@ -259,6 +266,11 @@ class Mapper:
         z = np.minimum(np.sqrt(z) * CELL_M, CAP_M)
         i = [slice(0 if a[j] == 0 else k, None if b[j] == self.n else -k) for j in (0, 1)]     # the rim lacks its neighbours
         self.dist[a[0]:b[0], a[1]:b[1]][i[0], i[1]] = z[i[0], i[1]]
+
+    def seen(self):
+        """The corners (x, y) of the part mapped so far, or of nothing at the start."""
+        s = self._seen
+        return (s[0] * CELL_M - self.half, s[1] * CELL_M - self.half) if s else (np.zeros(2), np.zeros(2))
 
     def picture(self):
         """The map as grey values, x to the right and y up: 0 wall, 255 free floor, 160 not seen yet."""

@@ -3,7 +3,7 @@
 **Simulated only. No lidar has been bought and no module exists.** The pack is an option: without it the robot, its parts lists and its tests
 stay as they are. It only makes maps. **No safety function uses it:** a flat lidar misses feet and floor edges.
 
-Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar, and CP-L2, the mapping core. There is no window yet (CP-L3).
+Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar; CP-L2, the mapping core, and CP-L3, the live map window.
 
 ## The simulated lidar (CP-L1)
 
@@ -72,6 +72,26 @@ These are trials, not the proof runs: the pass limits in PLAN.md are judged in C
 
 Speed on this laptop: about 6 ms to match a turn and 40 ms when it also draws; a turn takes 100 ms (Simulated).
 
+## Drive and watch the map grow (CP-L3)
+
+```powershell
+.venv/Scripts/python sim/sil/demo.py rooms
+```
+
+| Key | What it does |
+|---|---|
+| M | the live map on or off, in a second window. From another scene it goes to `rooms` first |
+| N | the next place to map: `rooms`, `twins`, `corridor` |
+| Arrows and the rest | as in the demo without the map; they also work while the map window is in front |
+
+- **Blue:** the robot and its path with the map. **Orange:** where the wheels and gyro alone say it is. **Red dots:** the lidar's last turn.
+- **Black** is a wall, **white** open floor, **grey** not seen yet.
+- The text says how sure it is: `sure`, `unsure along the arrow` or `LOST`. The two errors are known only because this is a simulator.
+- M off and on, Backspace or a new scene starts a new map. Saving comes in CP-L4.
+
+The map runs as a program of its own beside the simulator, so a slow picture cannot slow the robot down. On this laptop, busy with other programs, the
+simulator ran at 0.98 of real time with the map and 0.99 without (12 s each, 2026-12-28). In one program with the map it was 0.49.
+
 ## Rooms to map
 
 - **`rooms`:** three furnished rooms on a hall, about 8 x 7 m.
@@ -85,3 +105,6 @@ black and far walls lost; nothing of the robot in view while the knees move; and
 
 `base_station/tests/test_e6_map.py`: made-up rooms from sums only: bad wheels corrected, the map against the true walls, the distance field against a
 plain count, weak only along a corridor, lost when carried away and found again when put back, nothing drawn while tilted, and speed.
+
+`base_station/tests/test_e6_map_window.py`: the map grows while the demo drives, the picture shows what it should, a new scene starts a new map, off is off, and
+the robot drives the same with the map on. The second window itself was checked by hand (keys, closing), not in the automatic tests.

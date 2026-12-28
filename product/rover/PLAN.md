@@ -3908,8 +3908,9 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
   - The simulator stays in real time on this laptop.
 - Recommended model: opus-5-6 medium
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-28): key M in `sim/sil/demo.py`, `sim/sil/mapview.py`. The map runs in its own process: 0.98 of real time with it, 0.99 without.
+  The demo no longer slows down on a busy laptop, and its speed is now along the robot. Found on the way: a false "Stuck" beside furniture (E6_GAPS.md A11).
+- Model used: opus-5-6 low
 
 ### CP-L4: Save, load and find its place
 - Goal: a saved map works the next day.
