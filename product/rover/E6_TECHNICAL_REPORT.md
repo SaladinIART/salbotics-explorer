@@ -52,7 +52,7 @@ in [E6_GAPS.md](E6_GAPS.md); H numbers are hazards in [E6_SAFETY.md](E6_SAFETY.m
 | Batteries | 3S2P for the motors, a separate 2S for the brain | Design (D-025) |
 | Run time | about 6.2 h | Calculated |
 | Sensors | 3 lasers facing forward, tilt sensor, 3 linkage angles, 6 encoders, 2 knee positions, pack voltage and current | Design |
-| Parts cost, one robot | about RM 6,840; about half of it has no price actually seen | Estimate |
+| Parts cost, one robot | about RM 7,180 with the v1.1 floor sensors; about half of it has no price actually seen | Estimate |
 | Bench tools (shared with Gecko) | about RM 736 more | Estimate, all assumed prices |
 
 The cost is a planning estimate, not a quote ([NOTICE.md](../../NOTICE.md)).
@@ -136,9 +136,10 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Suggested:** thicker plates, bent flanges, or box tubes.
 - **Practical solution:** U-shaped heads, and 6061 box tubes bolted between plates, with no welding (D-035). Bent
   flanges were tried first and failed. For the arms, the 1 mm bending limit became "keep 3 mm of every running gap" (D-036).
-- **Status:** all 11 parts pass at 11.93 kg (not run again for the 44 g of the v1.1 sensors, +0.4 %). The rear arm is the tightest at 88.6 of 96.5 MPa, and the smallest arm gap
+- **Status:** all 11 parts pass at 11.93 kg (the arms, wheel brackets and body were run again on 2026-12-28 with the corrected CAD). The rear arm is the tightest at 88.9 of 96.5 MPa, and the smallest arm gap
   under load is 3.82 mm (Calculated). Two parts were **accepted over the limit** under an extra side push: the rear arm
-  at 1.45 and the bogie at 1.29 times half their yield strength, last calculated at 11.69 kg (Owner, D-039).
+  at 1.45 and the bogie at 1.29 times half their yield strength at 11.69 kg (Owner, D-039). The run of 2026-12-28 gives
+  1.48 and 1.32: a little more, and still below yield (Calculated).
 
 ### M3. The pivot bearings were far too small
 - **Problem:** the chosen bearings would have carried about 1,647 N against a rating of about 838 N.
@@ -159,7 +160,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Status:** 216 poses checked, worst gap 3.18 mm (Calculated). Bend radius and cables rubbing each other are not checked.
 
 ### M5. Driving off a kerb overloads the robot
-- **Problem:** dropping off a 150 mm kerb loads one wheel 9.2 to 22.7 times its standing load. The design rule is 3 times.
+- **Problem:** dropping off a 150 mm kerb loads one wheel 9.1 to 22.7 times its standing load. The design rule is 3 times.
 - **Cause:** the dampers were sized for small drops of about 50 mm, not a full kerb.
 - **Suggested:** drive down slowly, reverse down, stronger parts, or a rule.
 - **Practical solution now:** a teaching rule: never drive off a kerb; switch off and lift the robot down.
@@ -387,6 +388,7 @@ Found while writing this report and corrected on 2026-12-27 (CP-N1, D-048). None
 | Sizing and stress numbers | `sim/out/rover2_check.json`, `cad/rover/out/rover2_fea.json` |
 | Bench plan | [BENCH_2A_STAGES.md](BENCH_2A_STAGES.md), [BENCH_ONE_WHEEL.md](BENCH_ONE_WHEEL.md) |
 | ROS 2 and Gazebo | [ROS2.md](ROS2.md) |
+| CAD mistakes fixed, hard parts; process and buying | [E6_MANUFACTURING.md](E6_MANUFACTURING.md), [E6_MAKE_OR_BUY.md](E6_MAKE_OR_BUY.md) |
 | Map pack (option) | [E6_MAP_PACK.md](E6_MAP_PACK.md), [manual chapter 4](manual_e6/04_map_pack.md) |
 | Teaching | [teaching_rules.md](manual_e6/teaching_rules.md) and the lessons beside it |
 

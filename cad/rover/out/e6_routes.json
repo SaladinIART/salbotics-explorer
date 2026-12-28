@@ -4485,19 +4485,19 @@
    ],
    "min_gap_mm": null,
    "where": null,
-   "own_min_mm": 1.85,
+   "own_min_mm": 1.43,
    "own_where": {
     "part": "sensor_cap_bogie",
     "pose": [
      -20.0,
-     23.6,
+     0.0,
      12.0,
      -60.0
     ],
     "at": [
-     137.9,
-     189.0,
-     214.7
+     134.1,
+     191.5,
+     158.6
     ]
    },
    "ok": true

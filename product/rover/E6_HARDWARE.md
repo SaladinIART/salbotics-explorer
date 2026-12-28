@@ -4,7 +4,7 @@ Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4)
 
 Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 608 pieces per robot, 18 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
-Hardware total about RM 1043.38 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)).
+Hardware total about RM 694.38 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)).
 
 ## Bought list (drawn parts)
 
@@ -51,7 +51,7 @@ Hardware total about RM 1043.38 with 10 % spares (Assumption: local hardware-sho
 | ISO 8734 3 x 16 m6 | 8 | 0 | 2 | 0.6 | 6.0 |
 | ISO 8734 3 x 20 m6 | 8 | 0 | 2 | 0.6 | 6.0 |
 | ISO 8734 3 x 8 m6 | 12 | 0 | 2 | 0.6 | 8.4 |
-| Turned bogie bolt 12 x 75 (titanium grade 5, Ti-6Al-4V; anti-seize on the thread, D-043) | 2 | 2 | 2 | 80.0 | 400.0 |
+| Turned bogie bolt 12 x 75 (titanium grade 5, Ti-6Al-4V; anti-seize on the thread, D-043) | 2 | 2 | 0 | 80.0 | 240.0 |
 
 ## Not drawn, but in the kit
 
@@ -70,7 +70,7 @@ Hardware total about RM 1043.38 with 10 % spares (Assumption: local hardware-sho
 | M3 F-F standoff 6 mm (motor drivers) | 16 | J26 (drawn) | 9.0 |
 | M3 F-F standoff 20 mm (servo plates) | 8 | J13 (drawn) | 5.0 |
 | Tray handle: clipped over the tray walls, no screws (Design) | 0 | J23 | 0.0 |
-| Inner-ring spacers 8.1 x 12 x 2.0 and 4.0 (drawn; kingpins, 2 each; D-043: the 1.0 head shim now 0, DIN 988 on assembly) | 12 | CP-P1f stacks | 210.0 |
+| Inner-ring spacers 8.1 x 12 x 2.0 and 4.0 (drawn; kingpins, 2 each; D-043: the 1.0 head shim now 0, DIN 988 on assembly) | 12 | CP-P1f stacks | 21.0 |
 | Inner-ring spacer 12.1 x 16 x 1.0 between the bogie 6201s (D-043) | 2 | J05 | 0.8 |
 | Pivot spacer 25.1 x 28 x 6.0 (drawn; block to rear hub) | 2 | D-039, CP-P1b | 20.0 |
 | Pivot spacer 25.1 x 28 x 1.0 (drawn; hub to hub, circlip, between the front bearings) | 6 | D-039, CP-P1f | 40.0 |

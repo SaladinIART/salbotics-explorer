@@ -22,7 +22,7 @@ where they disagree, the bench decides.
 | Bogie swing in use | stops -55 / +38 deg (Design) | -25.6 to 26.3 deg | - | - | agree: the +38 deg stop is never hit |
 | Knee actuator load | 106.8 N static worst case (Calculated) | 134 N (rolling back off the kerb after an e-stop) | - | - | **differ**: 134 N is the bench S8.11 target (L16 rated 200 N, Supplier-published) |
 | Kerb climb, 150 mm | a 213 mm step at grip 0.6 (Calculated, CP-R2) | climbs at grip 0.8 (6.2 s); fails at 0.5 | climbs (6.1 s) | **fails** at grip 1.0: front wheels stall at 3 A on the face | **differ**: paper optimistic; the contact model decides (F3) |
-| Driving off the 150 mm kerb | 3 g rule (Design, D-033) | 9.2 to 22.7 times static | - | - | **differ**: open owner decision |
+| Driving off the 150 mm kerb | 3 g rule (Design, D-033) | 9.1 to 22.7 times static | - | - | **differ**: open owner decision |
 | E-stop on the 20 deg slope | gearbox drag 0.17 N.m against the slope's 0.43 N.m per wheel (Calculated) | runs away: 413 mm in 1 s, 2.2 m/s after 3 m | 548 mm (report only) | - | agree: it runs away (H10, open) |
 | Powered stop down 20 deg from 0.25 m/s | must fit inside 75 mm (Calculated, gap less setback) | 68 mm | 23 mm, then holds | - | agree |
 | Obstacle stop from 0.50 m/s | trips at 120 mm + 0.4 s of travel = 320 mm at the tyre (Design) | - | trips at 319 mm, 200 mm left at the tyre | trips at 317 mm, 0.28-0.29 m left | trip agrees; **stopping distance differs** (120 mm vs 25-35 mm): bench measures it (F7) |

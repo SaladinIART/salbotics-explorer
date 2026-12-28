@@ -33,7 +33,7 @@ the whole robot.
 | # | Gap | Evidence |
 |---|---|---|
 | B1 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** With four floor sensors, Flat stops for blocks of 50 mm and up; Rough, Slope and Kerb only warn, so learners drive only in Flat (Owner, 2026-12-28): [E6_LOOKOUT_CHECKS.md](E6_LOOKOUT_CHECKS.md). **Low obstacles** without them: 60 and 100 mm high blocks never stop it; it hits them and climbs. A 150 mm block stops it at first, then drops out of the lasers' view, and with the key still held it drives on. From 180 mm it stops properly. It is built to climb 150 mm, but a foot or a pet is also that low | Simulated, Flat, 0.4 m/s |
-| B2 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** It stops before floor edges in every setup. **Drops** without the sensors: nothing looks for a step down or a stair edge. Driving off a 150 mm kerb already loads a wheel 9.2 to 22.7 times its standing load, against the 3 g design rule | No drop check in the firmware; `E6_SIM_SUMMARY.md` |
+| B2 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** It stops before floor edges in every setup. **Drops** without the sensors: nothing looks for a step down or a stair edge. Driving off a 150 mm kerb already loads a wheel 9.1 to 22.7 times its standing load, against the 3 g design rule | No drop check in the firmware; `E6_SIM_SUMMARY.md` |
 | B3 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** Two rear sensors, 0.25 m/s at most. **Behind** without them: all three lasers face forward. In reverse it pushed into a wall at the 3 A limit | Simulated |
 | B4 | **Narrow posts at the wheels.** A 30 mm post 250 mm off the centre line was touched before the robot stopped; at 200 mm, 12 mm was left | Simulated |
 | B5 | **Dead motor: fixed 2026-12-28 in the firmware, simulated only.** It names every dead motor, half of the time within 7.5 s, and then allows only what it can still do safely: see "Dead motors (B5)" below. **Jammed steering servo: still open**, servos have no feedback (known, D-041) | Simulated |
@@ -61,6 +61,8 @@ reversing.
 | D3 | **Real prices.** About half of the parts cost has a price that was actually seen; the rest is assumed | needs quotes |
 | D4 | **Shop drawings for the turned and machined parts** (CP-E11) | todo |
 | D5 | **Covers, bumpers, and any dust or rain protection** (CP-E7). No protection level is stated anywhere | todo |
+| D6 | **CAD mistakes found on 2026-12-28:** the bogie sensor cap ran into its bearing, the balance bar's pivot bolt had no holes, countersinks were not drawn | **fixed 2026-12-28**, before and after in [E6_MANUFACTURING.md](E6_MANUFACTURING.md) |
+| D7 | **The 7 mm wheel plate's bend may be too tight** (7 mm radius drawn, about 10.5 mm in a supplier's table), and few shops bend 7 mm aluminium | open: two quotes before any metal is cut, [E6_MAKE_OR_BUY.md](E6_MAKE_OR_BUY.md) |
 
 ## E. The question behind the project
 

@@ -103,10 +103,10 @@
  "bearings": {
   "rear": {
    "masses where they are, no push": {
-    "p0_n": 942.0,
-    "fr_n": 942.0,
+    "p0_n": 941.9,
+    "fr_n": 941.9,
     "fa_n": 11.9,
-    "moment_nm": 7.89,
+    "moment_nm": 7.88,
     "margin": 4.88,
     "ok": true,
     "case": "20 deg side slope / right / as listed",
@@ -125,8 +125,8 @@
     "centres_needed_61905_mm": 5.5
    },
    "masses where they are, one wheel pushed sideways": {
-    "p0_n": 2018.5,
-    "fr_n": 2018.5,
+    "p0_n": 2018.3,
+    "fr_n": 2018.3,
     "fa_n": 45.8,
     "moment_nm": 17.59,
     "margin": 2.28,
@@ -147,8 +147,8 @@
     "centres_needed_61905_mm": 8.8
    },
    "masses where they are, all three pushed sideways": {
-    "p0_n": 2018.5,
-    "fr_n": 2018.5,
+    "p0_n": 2018.3,
+    "fr_n": 2018.3,
     "fa_n": 45.8,
     "moment_nm": 17.59,
     "margin": 2.28,
@@ -193,13 +193,13 @@
     "centres_needed_61905_mm": 5.4
    },
    "masses where they are, one wheel pushed sideways": {
-    "p0_n": 1910.9,
-    "fr_n": 1910.9,
+    "p0_n": 1911.0,
+    "fr_n": 1911.0,
     "fa_n": 41.9,
     "moment_nm": 18.93,
     "margin": 2.41,
     "ok": true,
-    "case": "20 deg downhill / right / wheel F pushed out",
+    "case": "20 deg downhill / left / wheel F pushed out",
     "centres_needed_mm": 6.3,
     "centres_needed_61905_mm": 6.7
    },
@@ -215,8 +215,8 @@
     "centres_needed_61905_mm": 8.2
    },
    "masses where they are, all three pushed sideways": {
-    "p0_n": 2320.0,
-    "fr_n": 2320.0,
+    "p0_n": 2320.2,
+    "fr_n": 2320.2,
     "fa_n": 65.1,
     "moment_nm": 22.98,
     "margin": 1.98,
@@ -239,15 +239,15 @@
   },
   "bogie": {
    "masses where they are, no push": {
-    "p0_n": 713.4,
-    "fr_n": 713.4,
+    "p0_n": 713.5,
+    "fr_n": 713.5,
     "fa_n": 9.5,
-    "moment_nm": 7.7,
-    "margin": 4.35,
+    "moment_nm": 7.71,
+    "margin": 4.34,
     "ok": true,
     "case": "20 deg side slope / left / as listed",
     "centres_needed_mm": 3.8,
-    "centres_needed_61905_mm": 2.7
+    "centres_needed_61905_mm": 2.8
    },
    "masses at the body, no push": {
     "p0_n": 1016.1,
@@ -261,8 +261,8 @@
     "centres_needed_61905_mm": 3.8
    },
    "masses where they are, one wheel pushed sideways": {
-    "p0_n": 1276.7,
-    "fr_n": 1276.7,
+    "p0_n": 1276.8,
+    "fr_n": 1276.8,
     "fa_n": 41.9,
     "moment_nm": 13.7,
     "margin": 2.43,
@@ -283,8 +283,8 @@
     "centres_needed_61905_mm": 6.2
    },
    "masses where they are, all three pushed sideways": {
-    "p0_n": 1439.9,
-    "fr_n": 1439.9,
+    "p0_n": 1440.0,
+    "fr_n": 1440.0,
     "fa_n": 65.1,
     "moment_nm": 15.47,
     "margin": 2.15,
@@ -404,14 +404,14 @@
    "screw_ok": true
   },
   "masses where they are, all three pushed sideways": {
-   "moment_at_block_face_nm": 31.04,
+   "moment_at_block_face_nm": 31.05,
    "case": "front-left on a 150 mm block / left / all three pushed out",
    "tube_stress_mpa": 40.3,
    "tube_ok": true,
    "tube_tilt_mrad": 1.61,
    "axial_n": 137.8,
    "axial_grip_margin": 20.8,
-   "rocking_nm": 31.7,
+   "rocking_nm": 31.71,
    "rocking_margin": 2.01,
    "clamp_ok": true,
    "clamp_length_needed_mm": 10.0,
@@ -421,18 +421,18 @@
    "screw_ok": true
   },
   "masses at the body, all three pushed sideways": {
-   "moment_at_block_face_nm": 42.29,
+   "moment_at_block_face_nm": 42.3,
    "case": "front-left on a 150 mm block / left / all three pushed out",
    "tube_stress_mpa": 54.9,
    "tube_ok": true,
    "tube_tilt_mrad": 2.2,
    "axial_n": 175.9,
    "axial_grip_margin": 16.3,
-   "rocking_nm": 44.08,
+   "rocking_nm": 44.09,
    "rocking_margin": 1.44,
    "clamp_ok": true,
    "clamp_length_needed_mm": 13.8,
-   "socket_pressure_mpa": 26.4,
+   "socket_pressure_mpa": 26.5,
    "screw_n": 240.0,
    "floor_lip_screw_n": 386.0,
    "screw_ok": true

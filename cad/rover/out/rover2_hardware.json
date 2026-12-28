@@ -332,9 +332,9 @@
    "item": "Turned bogie bolt 12 x 75 (titanium grade 5, Ti-6Al-4V; anti-seize on the thread, D-043)",
    "qty": 2,
    "of_which_a2": 2,
-   "spares": 2,
+   "spares": 0,
    "unit_rm": 80.0,
-   "total_rm": 400.0
+   "total_rm": 240.0
   }
  ],
  "not_drawn": [
@@ -445,8 +445,8 @@
    "qty": 12,
    "where": "CP-P1f stacks",
    "spares": 2,
-   "unit_rm": 15.0,
-   "total_rm": 210.0
+   "unit_rm": 1.5,
+   "total_rm": 21.0
   },
   {
    "item": "Inner-ring spacer 12.1 x 16 x 1.0 between the bogie 6201s (D-043)",
@@ -585,7 +585,7 @@
    "total_rm": 15.0
   }
  ],
- "total_rm": 1043.38,
+ "total_rm": 694.38,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)",
  "pieces_drawn": 608,
  "a2_pieces": 18,
