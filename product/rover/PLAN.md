@@ -3839,3 +3839,154 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
 | CP-N9 | Battery holder and charger | sonnet-5-6 medium | 80k |
 | CP-N10 | Close-out | sonnet-5-6 medium | 120k |
 | | **Total** | | **about 1.63M** |
+
+## Explorer 6 map pack: an optional lidar module (CP-L1..L10)
+
+**Status: waiting for the owner's approval (proposed as D-049). One CP per run.** Hardware stays on hold (D-040): nothing is bought.
+
+Agreed with the owner, 2026-12-28:
+
+1. **First the simulator:** a live map while a person drives; save and load a map; the robot finds its place on it. It does not drive itself.
+2. **Finding its place:** it searches the whole map. If two places fit almost equally well it says "not sure" and does not guess.
+3. **An optional kit module, not a change to the robot.** Without it, everything stays as it is today.
+4. **Self-contained:** its own small Wi-Fi board, regulator and fuse. The robot gives it only power. No brain pin, no change to the robot's firmware.
+5. **Only maps.** No stop, speed limit or other safety function uses it. A flat lidar misses feet and floor edges.
+6. **Design basis:** LDROBOT D500 (0.03-12 m, 5000 readings and typically 10 turns a second, 5 V, 290 mA, 45 g; Supplier-published). It bolts to the
+   deck's sensor holes at the front (M3, x 140 and 160, y +-40 and +-60).
+
+Rough trial behind this plan (Simulated, 2026-12-28; two furnished rooms, a 16 m drive, 3 runs, the real firmware driving):
+
+| | Position error at the end | Largest on the way | Largest heading error |
+|---|---|---|---|
+| Wheels and gyro only | 5-19 cm | 10-20 cm | 3.0-7.5 deg |
+| With the lidar | under 1 cm | 8-10 cm | 0.7-1.1 deg |
+
+It found its place on a saved map in 80 of 80 tries. With lidar and robot data 60 +-40 ms apart the end error stayed under 2 cm. With the lidar's
+beam 290 mm or more above the body frame nothing on the robot blocks it, with the knees up as well. The trial used one room layout, no moving
+people, and no glass or black surfaces.
+
+Pass limits, set before the proof runs (all to be Simulated, in rooms that the trial did not use):
+
+| Case | Pass |
+|---|---|
+| 20 m drive through furnished rooms, ending where it started, 5 runs | end error 5 cm and 3 deg at most; never more than 15 cm on the way |
+| Load the map, start anywhere in it, 50 tries | right place (within 15 cm and 5 deg) or "not sure"; **never a wrong place shown as sure** |
+| Two rooms that look the same | "not sure" until something different is in view |
+| A long plain corridor | it says that it is not sure how far along it is, or stays inside the first limit |
+| Things moved since the map was made (3 boxes) | still finds its place, or "not sure" |
+| Over a ramp | the map is not spoiled by the floor or the ceiling seen while tilted |
+| Demo without the map pack | all of today's tests pass unchanged |
+
+Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi drop-outs, vibration. They need the real sensor.
+
+### CP-L1: Decision and the simulated lidar
+- Goal: the simulated robot can carry the lidar.
+- Acceptance criteria:
+  - D-049 with alternatives, trade-off and what would reopen it.
+  - An optional lidar in the simulator (range, noise, turning while it scans, the robot's own parts in view), every input labelled, checked against
+    hand sums; off by default. Two room scenes and a corridor.
+- Recommended model: opus-5-6 medium
+- Token estimate: 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-L2: Mapping core
+- Goal: from scans and the robot's own position estimate, a map and a corrected position.
+- Acceptance criteria:
+  - One Python file with no simulator in it, so the real module can use it later; tests with made-up rooms.
+  - It says when the lidar does not fit the map. Fast enough for 10 scans a second beside the simulator.
+- Recommended model: opus-5-6 high
+- Token estimate: 180k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-L3: Live map window
+- Goal: drive with the arrow keys and watch the map grow.
+- Acceptance criteria:
+  - A second window with the map, the robot and its path, and the wheels-only path for comparison; a key to turn it on.
+  - The simulator stays in real time on this laptop.
+- Recommended model: opus-5-6 medium
+- Token estimate: 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-L4: Save, load and find its place
+- Goal: a saved map works the next day.
+- Acceptance criteria:
+  - Save and load by key; after loading it searches, and shows its place or "not sure, drive a little".
+- Recommended model: opus-5-6 high
+- Token estimate: 120k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-L5: Proof runs, then the owner drives it
+- Goal: know whether the idea is worth hardware.
+- Acceptance criteria:
+  - Every row of the table above has a result, failures included, in `E6_MAP_PACK.md`.
+  - **Stop here for the owner:** drive it, then decide whether CP-L6 to L10 go ahead.
+- Recommended model: opus-5-6 medium
+- Token estimate: 150k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-L6: Module electronics on paper
+- Goal: what is in the module and where its power comes from.
+- Acceptance criteria:
+  - Wi-Fi board (one that this laptop's ESP32 tools already build for), regulator, fuse, plug; power budget and running time.
+  - Where it takes power from the robot without loading the brain's 5 V rail or going around the e-stop; what it does during an e-stop.
+- Recommended model: opus-5-6 high
+- Token estimate: 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-L7: Module CAD
+- Goal: a module that bolts on with 4 screws.
+- Acceptance criteria:
+  - Post, plate and housing on the deck's front sensor holes; the cable window, hatch and e-stop stay free; no clash at any knee or rocker position.
+  - Clear view all round, or the blocked angles listed. Mass and tipping angle with the module.
+- Recommended model: opus-5-6 high
+- Token estimate: 200k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-L8: Cable and optional parts list
+- Goal: the module is a kit option of its own.
+- Acceptance criteria:
+  - Its own cable and pin table, parts list and fasteners, with links and prices labelled as seen or assumed; the base robot's lists do not change.
+- Recommended model: sonnet-5-6 medium
+- Token estimate: 100k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-L9: Module program and laptop receiver
+- Goal: real scans would reach the mapping core of CP-L2.
+- Acceptance criteria:
+  - The module reads the D500's data and sends it over Wi-Fi; the laptop receives it together with the robot's position. Tested with made-up data,
+    lost and late packets included. It builds; it stays untested on hardware.
+- Recommended model: opus-5-6 medium
+- Token estimate: 180k (approximate)
+- Status: todo
+- Model used: —
+
+### CP-L10: Manual page and close-out
+- Goal: somebody else could add the pack.
+- Acceptance criteria:
+  - One manual page (fit, plug in, first map, what it cannot see), bench checks for the real sensor, the gap list and technical report updated; all tests pass.
+- Recommended model: sonnet-5-6 medium
+- Token estimate: 100k (approximate)
+- Status: todo
+- Model used: —
+
+| CP | Task | Recommended model | Tokens (approximate) |
+|---|---|---|---|
+| CP-L1 | Decision and simulated lidar | opus-5-6 medium | 120k |
+| CP-L2 | Mapping core | opus-5-6 high | 180k |
+| CP-L3 | Live map window | opus-5-6 medium | 120k |
+| CP-L4 | Save, load, find its place | opus-5-6 high | 120k |
+| CP-L5 | Proof runs, owner drives | opus-5-6 medium | 150k |
+| CP-L6 | Module electronics | opus-5-6 high | 100k |
+| CP-L7 | Module CAD | opus-5-6 high | 200k |
+| CP-L8 | Cable and parts list | sonnet-5-6 medium | 100k |
+| CP-L9 | Module program, receiver | opus-5-6 medium | 180k |
+| CP-L10 | Manual page, close-out | sonnet-5-6 medium | 100k |
+| | **Total** | | **about 1.37M** |
