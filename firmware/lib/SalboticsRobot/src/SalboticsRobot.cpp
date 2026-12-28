@@ -48,6 +48,7 @@
 #include "rover_steer.h"
 #include "rover_stuck.h"
 #include "rover_lift.h"
+#include "rover_scan_time.h"
 #include "rover_tof.h"
 #include "rover_web.h"
 #include "rover2.h"
@@ -233,6 +234,8 @@ void note(const char* fmt, const char* arg = "") {   // the last message, shown 
   snprintf(g_note, sizeof g_note, fmt, arg);
   ++g_note_id;
 }
+
+ScanTime g_scan_time;                            // the brain's own cycle time: shown by `status`, said when late
 
 // --- Buzzer: n beeps of on_ms, without blocking the scan ---
 int g_beeps_left = 0;
@@ -657,6 +660,9 @@ void print_status() {
   if (g_recover.active()) Serial.printf(" | stuck: try %d of %d", g_recover.tries(), kRecoverTries);
   if (!g_traction_on) Serial.print(" | traction off");
   if (chassis().type != ChassisType::kStandard) Serial.printf(" | chassis %s", chassis().name);
+  char st[80];
+  g_scan_time.status(st, sizeof st);
+  Serial.printf(" | %s", st);
   Serial.printf(" | %.0f counts/turn | %s | mode %s\n", g_cpr,
                 g_test.running() ? "self-test" : (g_guard.allowed(millis()) ? "moving" : "idle"),
                 op_mode_name(g_modes.mode()));
@@ -2953,7 +2959,14 @@ void core_loop() {
   if (now - g_last_tick >= kTickMs) {
     const float dt_s = (now - g_last_tick) / 1000.0f;
     g_last_tick = now;
+    if (g_scan_time.start(micros())) {
+      char m[80];
+      g_scan_time.warning(m, sizeof m, is_rover2());
+      Serial.printf("%s.\n", m);
+      note("%s", m);
+    }
     scan(now, dt_s);
+    g_scan_time.end(micros(), g_guard.allowed(now));
   }
 }
 

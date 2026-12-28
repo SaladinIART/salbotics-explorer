@@ -23,7 +23,7 @@ only)`); with the motor switch off the robot stays on and refuses to move (`Moto
 
 | Command | What it does |
 |---|---|
-| `status` | battery volts and state, encoder totals, wheel rpm, counts per wheel turn |
+| `status` | battery volts and state, encoder totals, wheel rpm, the brain's scan time (last, longest, late scans), counts per wheel turn |
 | `watch` | `status` 5 times a second; type `watch` again to turn it off |
 | `service` / `service off` | service mode (CP-F6): robot on its stand; `test`, `cal`, `motor` and `strim <us>` only work in it; phones, ROS 2 and sketches may only watch and STOP; `service off` back to manual |
 | `test` | self-test (below; service mode); wheels must be off the ground |

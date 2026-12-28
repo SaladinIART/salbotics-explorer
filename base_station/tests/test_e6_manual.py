@@ -147,7 +147,7 @@ def test_teaching_rules_match_the_firmware():
 def test_the_what_to_do_card_quotes_what_the_robot_says_and_does():
     card = DOCS["what_to_do.md"]
     core = FW / "lib" / "rover_core" / "src"
-    fw = MAIN + "".join((core / f"rover_{n}.h").read_text(encoding="utf-8") for n in ("safety", "lookout", "stuck", "battery", "power"))
+    fw = MAIN + "".join((core / f"rover_{n}.h").read_text(encoding="utf-8") for n in ("safety", "lookout", "stuck", "battery", "power", "scan_time"))
     quoted = re.findall(r'"([^"]{5,})"', "\n".join(l.split("|")[1] for l in card.splitlines() if l.startswith("| **")))
     assert len(quoted) >= 10
     for q in quoted:
