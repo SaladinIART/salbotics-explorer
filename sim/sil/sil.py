@@ -38,6 +38,7 @@ sys.path.insert(0, str(HERE.parent))
 import build as B  # noqa: E402
 import e6_checks as C  # noqa: E402
 import e6_grid as E  # noqa: E402
+import e6_lidar as LD  # noqa: E402
 
 GRID_LATE_MS = 66              # Simulated (firmware/test/test_rover_grid, CP-N7): the oldest a picture gets on the real bus, 8 ms scan
 COUNTS_PER_REV = 4480          # Calculated (drive_link.h Config): 64 CPR x 70:1
@@ -86,14 +87,16 @@ def _load():
 
 class SilRobot:
     def __init__(self, geoms=(), gravity_deg=0.0, mu=None, settle_s=1.0, noise=True, seed=1, stand_m=None,
-                 imu_tilt_deg=0.0, tyre=False, grids=None, grid_missing=(), start_z=0.0, start_x=0.0, crooked=(0.0, 0.0)):
+                 imu_tilt_deg=0.0, tyre=False, grids=None, grid_missing=(), start_z=0.0, start_x=0.0, crooked=(0.0, 0.0),
+                 lidar=False):
         """noise: CP-V11b sensor noise (fixed seed). stand_m: the body held this far up (wheels off the ground, the
         bench stand). imu_tilt_deg: the IMU reads as if pitched this much more (a fault-injection tilt). tyre: CP-V10's
         tyre spring in place of MuJoCo's default contact. grids: "dark" (a room) or "sun" (5 klux of daylight) adds the
         v1.1 grid sensors (CP-N2, sim/e6_grid.py), read by the firmware as if `grid on` was saved (CP-N4); the last frames are
         in self.grid. grid_missing: names that do not answer at start-up. grid_fault: see _send_grids.
         crooked: (sideways, down) deg the brackets are off, which the firmware does not know.
-        start_z, start_x: where it starts (m)."""
+        start_z, start_x: where it starts (m). lidar: carries the optional map pack's lidar (D-049, sim/e6_lidar.py); its finished
+        turns are in self.lidar.take(). The firmware does not know it."""
         self.L = _load()
         self.rng = np.random.default_rng(seed) if noise else None
         self.imu_tilt_deg = imu_tilt_deg
@@ -126,6 +129,7 @@ class SilRobot:
                 self.L.sil_grid_there(k, int(name not in grid_missing))
             self.L.sil_nvs_uchar(b"grid", 1)
             self.grid_every_ms = int(round(1000 * E.A["frame_s"][0][E.FRONT["n"]]))
+        self.lidar = LD.Lidar(m, rng=np.random.default_rng([seed, 49]) if noise else None) if lidar else None   # own noise: old runs repeat
         self.q_angles = [jq("rocker_L"), jq("bogie_L"), jq("bogie_R")]
         self.q_knee = [jq("front_L"), jq("front_R")]
         self.q_wheel = [jq(w) for w in C.WHEELS]
@@ -287,6 +291,8 @@ class SilRobot:
         if self.t_ms % 10 == 0:
             self._board()
         self._motors()
+        if self.lidar:
+            self.lidar.step(self.d, self.t_ms)
         if self._hold is not None:                                   # on the stand: the body does not move
             self.d.qpos[:7], self.d.qvel[:6] = self._hold, 0.0
         mujoco.mj_step(self.m, self.d)

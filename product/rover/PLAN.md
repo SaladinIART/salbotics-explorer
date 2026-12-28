@@ -3842,7 +3842,7 @@ Not provable in a simulator: dark, shiny and sunlit floors. They need the real s
 
 ## Explorer 6 map pack: an optional lidar module (CP-L1..L10)
 
-**Status: waiting for the owner's approval (proposed as D-049). One CP per run.** Hardware stays on hold (D-040): nothing is bought.
+**Status: approved by the owner, 2026-12-28 (D-049), one CP per run.** Hardware stays on hold (D-040): nothing is bought.
 
 Agreed with the owner, 2026-12-28:
 
@@ -3862,7 +3862,7 @@ Rough trial behind this plan (Simulated, 2026-12-28; two furnished rooms, a 16 m
 | With the lidar | under 1 cm | 8-10 cm | 0.7-1.1 deg |
 
 It found its place on a saved map in 80 of 80 tries. With lidar and robot data 60 +-40 ms apart the end error stayed under 2 cm. With the lidar's
-beam 290 mm or more above the body frame nothing on the robot blocks it, with the knees up as well. The trial used one room layout, no moving
+beam 310 mm or more above the body frame nothing on the robot blocks it, also while the knees move (corrected in CP-L1; the trial said 290 mm). The trial used one room layout, no moving
 people, and no glass or black surfaces.
 
 Pass limits, set before the proof runs (all to be Simulated, in rooms that the trial did not use):
@@ -3887,8 +3887,9 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
     hand sums; off by default. Two room scenes and a corridor.
 - Recommended model: opus-5-6 medium
 - Token estimate: 120k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-28): D-049 recorded; `sim/e6_lidar.py` and [E6_MAP_PACK.md](E6_MAP_PACK.md). The beam sits at 320 mm, not 300: lower, the
+  front arms come into view while the knees move. The robot drives exactly the same with and without it.
+- Model used: opus-5-6 low
 
 ### CP-L2: Mapping core
 - Goal: from scans and the robot's own position estimate, a map and a corrected position.
