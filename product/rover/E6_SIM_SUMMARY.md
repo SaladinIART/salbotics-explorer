@@ -19,11 +19,11 @@ where they disagree, the bench decides.
 | Quantity | Paper | MuJoCo | SIL | Gazebo | Verdict |
 |---|---|---|---|---|---|
 | Standing wheel loads, 11 terrains | CP-R2 free body (Calculated) | within 16 % of a fair share of the paper | - | - | agree |
-| Bogie swing in use | stops -55 / +38 deg (Design) | -25.6 to 26.3 deg | - | - | agree: the +38 deg stop is never hit |
-| Knee actuator load | 106.8 N static worst case (Calculated) | 134 N (rolling back off the kerb after an e-stop) | - | - | **differ**: 134 N is the bench S8.11 target (L16 rated 200 N, Supplier-published) |
+| Bogie swing in use | stops -55 / +38 deg (Design) | -25.6 to 26.4 deg | - | - | agree: the +38 deg stop is never hit |
+| Knee actuator load | 106.8 N static worst case (Calculated) | 144 N (rolling back off the kerb after an e-stop) | - | - | **differ**: 144 N is the bench S8.11 target (L16 rated 200 N, Supplier-published) |
 | Kerb climb, 150 mm | a 213 mm step at grip 0.6 (Calculated, CP-R2) | climbs at grip 0.8 (6.2 s); fails at 0.5 | climbs (6.1 s) | **fails** at grip 1.0: front wheels stall at 3 A on the face | **differ**: paper optimistic; the contact model decides (F3) |
 | Driving off the 150 mm kerb | 3 g rule (Design, D-033) | 9.1 to 22.7 times static | - | - | **differ**: open owner decision |
-| E-stop on the 20 deg slope | gearbox drag 0.17 N.m against the slope's 0.43 N.m per wheel (Calculated) | runs away: 413 mm in 1 s, 2.2 m/s after 3 m | 548 mm (report only) | - | agree: it runs away (H10, open) |
+| E-stop on the 20 deg slope | gearbox drag 0.17 N.m against the slope's 0.43 N.m per wheel (Calculated) | runs away: 408 mm in 1 s, 2.2 m/s after 3 m | 548 mm (report only) | - | agree: it runs away (H10, open) |
 | Powered stop down 20 deg from 0.25 m/s | must fit inside 75 mm (Calculated, gap less setback) | 68 mm | 23 mm, then holds | - | agree |
 | Obstacle stop from 0.50 m/s | trips at 120 mm + 0.4 s of travel = 320 mm at the tyre (Design) | - | trips at 319 mm, 200 mm left at the tyre | trips at 317 mm, 0.28-0.29 m left | trip agrees; **stopping distance differs** (120 mm vs 25-35 mm): bench measures it (F7) |
 | Floor seen by the lasers, knees 0 | 0.57 m line (Simulated, CP-V11b) | - | 0.541 m | 0.49-0.53 m standing, 0.449 m driving fast | **differed**: fixed (F5): line 0.45 m, 0.15 m/s under knees 400 |

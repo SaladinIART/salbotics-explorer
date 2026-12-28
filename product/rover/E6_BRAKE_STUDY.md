@@ -45,7 +45,7 @@ Four type 3 brakes would add 0.4 kg and draw about 13 W while driving; four type
 
 1. **Now, no parts:** keep the rules in `E6_SAFETY.md`: STOP first on a slope, chocks when parked, nobody below the robot.
 2. **v1.1 or later, small:** let K1's spare contact short the motors when it drops. It does **not** hold the robot, it only slows
-   it: 0.31 m in 3 s against 2.9 m when it coasts (Simulated, 20 deg). Not decided.
+   it: 0.31 m in 3 s, where coasting passes 3 m (Simulated, 20 deg). Not decided.
 3. **v2:** choose a motor that holds by itself: one with a built-in power-off brake, or a worm gearbox that cannot be turned from
    the wheel side. Both change the arms, the mass and the top speed, so they belong with the one-wheel test's results.
 

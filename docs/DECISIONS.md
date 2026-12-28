@@ -741,3 +741,16 @@ Numbers are shared with another repository: entries keep their original D-number
   relay K1, through its own fuse, so it stays on at an e-stop like the brain. Rejected: switching off with the motors (it loses its place at every
   e-stop) and a power bank (weight up high, one more thing to charge).
 - **Plan:** `product/rover/PLAN.md`, CP-L1 to CP-L10.
+
+## No number yet (2026-12-29): the e-stop check on a slope judges the worst case (owner)
+
+- **Context:** six numbers of the simulated e-stop runs changed with the simulator's time step. The cause: steps that were too coarse, soft friction that let
+  a held steering joint creep, and one perfectly straight start, from which rounding decided whether the limp front wheels turned outwards and braked the robot.
+- **Decision (owner):** finer steps and strict friction. Each slope run starts with five small sets of wheel angles, and the worst one counts. It judges the
+  distance and speed after 0.5 and 1 s, the top speed, and whether the robot can roll away. If one start rolls away, the page says so. The 10 % limit stays.
+- **Alternatives:** correct only the text and leave the check failing; or remove the slope distances until the ramp test on real parts.
+- **Trade-off:** the check takes about 15 min instead of 2. Where a robot stops by itself on a slope is no longer given, because only real parts can show it.
+- **Proof (Simulated):** the first run failed on two points: the speed after 1 s in the tightest turn on the slope (10.05 % apart), and the knee force of single
+  slope runs. The turn now runs at a finer step. The knee force is judged as the largest of all e-stop runs, the only one the pages use, because in a single
+  slope run it peaks when a loose corner hits its end stop. The second run, with 160 new random starts, passed.
+- **Falsifier / reopen:** the ramp test S8.12 lands outside its limits, or the real steering friction differs much from the assumed 0.05 N.m.
