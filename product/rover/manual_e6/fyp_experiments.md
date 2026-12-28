@@ -30,7 +30,7 @@ current (each motor is held to 3 A)?
 
 **Question.** Does every wheel keep its share of the weight when one corner stands on a block?
 
-**Prediction (Calculated, standing still).** On a flat floor each wheel carries 19.58 N.
+**Prediction (Calculated, standing still).** On a flat floor each wheel carries 19.59 N.
 
 | Case | Lightest wheel | Its load | Share of the flat load |
 |---|---|---|---|

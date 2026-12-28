@@ -10,12 +10,12 @@ Contact is MuJoCo's soft contact (default 0.02 s time constant); a tyre spring i
 ## What it says
 
 1. **After an e-stop on the 20 deg slope the robot runs away.** With the drivers dead the wheels coast, and the gearbox drag (0.1727 N.m a wheel) is less than the slope's pull (about 0.43 N.m a wheel). From rest it rolls 413 mm in the first second and is at 2.2 m/s after 3 m; from the Slope speed 650 mm in 1 s. Only at twice the drag does it sometimes stop (outcome-sensitive): the limp front wheels slowly splay outwards and plough. The proposed dynamic brake does not hold it either, but turns the runaway into a creep: 0.09 m/s (0 ohm) or 0.10 m/s (1 ohm). H10 is open: owner decision (new D-number).
-2. **Driving off a 150 mm kerb breaks the 3 g rule several times over.** The worst wheel peaks at 9.2 to 22.7 x its static load (10 ms average; the spread is the contact model and the speed). D-033's 3 g covers bumps and small drops (the dampers were sized for 50 mm), not a 150 mm drop: owner decision on how Kerb goes down.
-3. **The kerb climb works on dry concrete** (grip 0.8): 6.18 s at 0.15 m/s, the longest wheel stall 808 ms (under Kerb's 1500 ms). At grip 0.5 the front wheels cannot lift onto the kerb (the paper's 213 mm step at grip 0.6 is optimistic for this mass). At 0.50 m/s (Kerb not selected) it also climbs, longest stall 264 ms.
+2. **Driving off a 150 mm kerb breaks the 3 g rule several times over.** The worst wheel peaks at 9.1 to 22.7 x its static load (10 ms average; the spread is the contact model and the speed). D-033's 3 g covers bumps and small drops (the dampers were sized for 50 mm), not a 150 mm drop: owner decision on how Kerb goes down.
+3. **The kerb climb works on dry concrete** (grip 0.8): 6.18 s at 0.15 m/s, the longest wheel stall 812 ms (under Kerb's 1500 ms). At grip 0.5 the front wheels cannot lift onto the kerb (the paper's 213 mm step at grip 0.6 is optimistic for this mass). At 0.50 m/s (Kerb not selected) it also climbs, longest stall 264 ms.
 4. **Standing loads agree with the paper** sums within 16% of a fair share (the paper puts the arms' and wheels' mass at the body). Nothing but the tyres touches the ground.
-5. **The bogie never reaches its +38 deg stop** (widest -25.6 to 26.3 deg).
+5. **The bogie never reaches its +38 deg stop** (widest -25.6 to 26.4 deg).
 6. **The knees must hold 134 N, not 106 N**: rolling back off the kerb after an e-stop loads the L16 more than standing on raised knees. Bench S8.11 tests to this.
-7. **On the flat it coasts 236 mm from 0.50 m/s** (spread 120 to 469 mm with the drag); the brake would cut that to 48 mm. With limp steering in the tightest arc (flat or slope) the heading turns another 18 to 52 deg while it coasts.
+7. **On the flat it coasts 236 mm from 0.50 m/s** (spread 120 to 469 mm with the drag); the brake would cut that to 48 mm. With limp steering in the tightest arc (flat or slope) the heading turns another 18 to 51 deg while it coasts.
 
 ## Inputs
 
@@ -63,10 +63,10 @@ Wheels free to roll (the paper's free body has no wheel forces along the ground)
 | both front wheels on the 150 mm kerb | 20.8 25.3 12.6 20.9 25.4 12.6 | 20.7 27.3 10.8 20.7 27.3 10.8 | 0.10 | yes |
 | front and middle wheels on the kerb, rear below | 23.5 17.1 18.0 23.7 17.2 18.1 | 23.1 17.8 17.8 23.1 17.8 17.8 | 0.04 | yes |
 | rear-left on a 150 mm block | 17.4 21.6 22.6 18.5 18.3 19.2 | 16.1 21.7 21.7 20.6 18.7 18.7 | 0.11 | yes |
-| middle-left over a 100 mm ditch | 17.3 22.0 15.7 20.9 20.4 21.2 | 17.9 25.2 14.9 20.3 19.6 19.6 | 0.16 | yes |
+| middle-left over a 100 mm ditch | 17.3 22.1 15.7 20.9 20.5 21.2 | 17.9 25.2 14.9 20.3 19.6 19.6 | 0.16 | yes |
 | both front wheels in a 100 mm ditch | 18.3 15.3 24.9 18.4 15.4 25.1 | 18.6 14.9 25.2 18.6 14.9 25.2 | 0.03 | yes |
-| cross-axle: front-left up 100 mm | 21.8 24.3 16.5 18.3 17.9 18.7 | 21.0 24.1 14.2 19.0 19.6 19.6 | 0.12 | yes |
-| diagonal: front-left and rear-right up 100 mm | 19.4 21.7 14.9 18.4 21.1 22.0 | 21.6 23.3 13.8 16.7 21.0 21.0 | 0.11 | yes |
+| cross-axle: front-left up 100 mm | 21.8 24.3 16.5 18.2 17.9 18.7 | 21.0 24.1 14.2 19.0 19.6 19.6 | 0.12 | yes |
+| diagonal: front-left and rear-right up 100 mm | 19.4 21.7 14.9 18.4 21.1 22.0 | 21.6 23.3 13.8 16.8 21.0 21.0 | 0.12 | yes |
 | 20 deg uphill | 23.2 23.6 11.8 23.3 23.6 11.9 | 22.4 23.1 9.8 22.4 23.1 9.8 | 0.11 | yes |
 | 20 deg downhill | 15.9 14.4 28.3 16.0 14.4 28.4 | 15.4 11.8 27.9 15.4 11.8 27.9 | 0.14 | yes |
 
@@ -76,9 +76,9 @@ Pass: all six wheels on top; no wheel slower than 10 % of its target for longer 
 
 | Run | Climbed | Time (s) | Longest wheel stall (ms) | Longest wheel in the air (ms) | Bogie range (deg) |
 |---|---|---|---|---|---|
-| 0.15 m/s, mu 0.8 | yes | 6.18 | 808 | 24 | -25.2 to 26.3 |
-| 0.50 m/s, mu 0.8 | yes | 2.61 | 264 | 66 | -25.2 to 26.3 |
-| 0.15 m/s, mu 0.5 | **no** | - | 0 | 18 | -0.1 to 0.4 |
+| 0.15 m/s, mu 0.8 | yes | 6.18 | 812 | 24 | -25.2 to 26.3 |
+| 0.50 m/s, mu 0.8 | yes | 2.61 | 264 | 66 | -25.2 to 26.4 |
+| 0.15 m/s, mu 0.5 | **no** | - | 0 | 20 | -0.1 to 0.4 |
 
 ## 3. Driving off the 150 mm kerb (against the D-033 3 g rule)
 
@@ -86,10 +86,10 @@ Peak wheel load averaged over 10 ms, over that wheel's static load. Pass: at mos
 
 | Run | Static rl ml fl rr mr fr (N) | Peak (N) | Peak / static | Worst wheel | Pass |
 |---|---|---|---|---|---|
-| 0.15 m/s, default contact | 19.6 18.9 20.1 19.7 19.0 20.2 | 169 51 186 165 50 184 | 9.2 | wheel_FL | **no** |
-| 0.15 m/s, tyre spring | 19.6 18.9 20.2 19.7 18.9 20.2 | 257 87 311 257 86 263 | 15.4 | wheel_FL | **no** |
-| 0.50 m/s, default contact | 19.6 18.9 20.1 19.7 19.0 20.2 | 288 60 281 276 60 285 | 14.7 | wheel_RL | **no** |
-| 0.50 m/s, tyre spring | 19.6 18.9 20.2 19.7 18.9 20.2 | 408 132 457 398 126 459 | 22.7 | wheel_FR | **no** |
+| 0.15 m/s, default contact | 19.6 18.9 20.1 19.7 19.0 20.2 | 172 50 179 167 51 184 | 9.1 | wheel_FR | **no** |
+| 0.15 m/s, tyre spring | 19.6 18.9 20.2 19.7 18.9 20.2 | 266 86 291 265 84 298 | 14.7 | wheel_FR | **no** |
+| 0.50 m/s, default contact | 19.6 18.9 20.1 19.7 19.0 20.2 | 269 57 287 281 58 289 | 14.3 | wheel_RR | **no** |
+| 0.50 m/s, tyre spring | 19.6 18.9 20.2 19.7 18.9 20.2 | 406 126 455 438 121 460 | 22.7 | wheel_FR | **no** |
 
 ## 4. Start and stop on the 20 deg slope (powered)
 
@@ -109,41 +109,41 @@ Motor pack cut: today's design coasts (drivers dead, motors open circuit); the d
 | Flat straight / coast, drag x2 | 0.50 | yes | 120 | 0.84 | 119 | - | 0.50 | 0.00 | -0.0 | 43 |
 | Flat straight / brake 0 ohm | 0.50 | yes | 48 | 0.58 | 48 | - | 0.49 | 0.00 | -0.0 | 46 |
 | Flat straight / brake 1 ohm | 0.50 | yes | 63 | 0.65 | 63 | - | 0.49 | 0.00 | -0.0 | 45 |
-| Flat tightest arc / coast, drag x0.5 | 0.50 | yes | 245 | 1.10 | 202 | 245, 0.00 | 0.50 | 0.00 | 32.3 | 75 |
-| Flat tightest arc / coast, drag x1 | 0.50 | yes | 193 | 0.98 | 177 | - | 0.49 | 0.00 | 26.0 | 71 |
-| Flat tightest arc / coast, drag x2 | 0.50 | yes | 128 | 0.79 | 128 | - | 0.49 | 0.00 | 17.6 | 64 |
-| Flat tightest arc / brake 0 ohm | 0.50 | yes | 45 | 0.55 | 45 | - | 0.49 | 0.00 | 6.5 | 60 |
-| Flat tightest arc / brake 1 ohm | 0.50 | yes | 59 | 0.61 | 59 | - | 0.49 | 0.00 | 8.4 | 61 |
-| Rough straight over 30 mm bumps / coast, drag x0.5 | 0.37 | yes | 112 | 1.21 | 145 | 112, 0.00 | 0.42 | 0.00 | -0.0 | 121 |
-| Rough straight over 30 mm bumps / coast, drag x1 | 0.36 | yes | 114 | 1.09 | 130 | 114, 0.00 | 0.42 | 0.00 | -0.0 | 65 |
-| Rough straight over 30 mm bumps / coast, drag x2 | 0.35 | yes | 98 | 0.82 | 97 | - | 0.34 | 0.00 | 0.0 | 56 |
-| Rough straight over 30 mm bumps / brake 0 ohm | 0.36 | yes | 64 | 0.64 | 64 | - | 0.36 | 0.00 | -0.0 | 69 |
-| Rough straight over 30 mm bumps / brake 1 ohm | 0.36 | yes | 72 | 0.69 | 72 | - | 0.36 | 0.00 | -0.0 | 66 |
-| Slope: from rest / coast, drag x0.5 | 0.01 | **no** | 3000 | 2.37 | 137 | 542, 1.08 | 2.52 | 2.51 | -0.2 | 51 |
-| Slope: from rest / coast, drag x1 | 0.01 | **no** | 3004 | 2.73 | 106 | 413, 0.82 | 2.17 | 2.14 | -0.3 | 52 |
-| Slope: from rest / coast, drag x2 | 0.01 | yes | 2947 | 5.49 | 52 | 173, 0.31 | 0.97 | 0.00 | 0.1 | 68 |
+| Flat tightest arc / coast, drag x0.5 | 0.50 | yes | 246 | 1.10 | 202 | 246, 0.00 | 0.50 | 0.00 | 32.3 | 79 |
+| Flat tightest arc / coast, drag x1 | 0.49 | yes | 191 | 0.97 | 176 | - | 0.49 | 0.00 | 25.6 | 70 |
+| Flat tightest arc / coast, drag x2 | 0.49 | yes | 127 | 0.80 | 127 | - | 0.49 | 0.00 | 17.6 | 63 |
+| Flat tightest arc / brake 0 ohm | 0.49 | yes | 46 | 0.55 | 46 | - | 0.49 | 0.00 | 6.5 | 59 |
+| Flat tightest arc / brake 1 ohm | 0.49 | yes | 60 | 0.61 | 60 | - | 0.49 | 0.00 | 8.4 | 63 |
+| Rough straight over 30 mm bumps / coast, drag x0.5 | 0.36 | yes | 113 | 1.23 | 147 | 114, 0.00 | 0.39 | 0.00 | 0.0 | 116 |
+| Rough straight over 30 mm bumps / coast, drag x1 | 0.37 | yes | 114 | 1.10 | 132 | 114, 0.00 | 0.41 | 0.00 | 0.0 | 66 |
+| Rough straight over 30 mm bumps / coast, drag x2 | 0.35 | yes | 99 | 0.82 | 98 | - | 0.35 | 0.00 | 0.0 | 56 |
+| Rough straight over 30 mm bumps / brake 0 ohm | 0.37 | yes | 63 | 0.63 | 63 | - | 0.36 | 0.00 | 0.2 | 66 |
+| Rough straight over 30 mm bumps / brake 1 ohm | 0.37 | yes | 72 | 0.69 | 72 | - | 0.36 | 0.00 | 0.0 | 60 |
+| Slope: from rest / coast, drag x0.5 | 0.01 | **no** | 3002 | 2.37 | 137 | 543, 1.08 | 2.51 | 2.51 | -0.2 | 53 |
+| Slope: from rest / coast, drag x1 | 0.01 | **no** | 3003 | 2.73 | 106 | 413, 0.82 | 2.17 | 2.16 | -0.3 | 57 |
+| Slope: from rest / coast, drag x2 | 0.01 | yes | 2910 | 5.46 | 52 | 173, 0.31 | 0.95 | 0.00 | -2.3 | 71 |
 | Slope: from rest / brake 0 ohm | 0.01 | **no** | 991 | 10.00 | 41 | 95, 0.11 | 0.11 | 0.09 | -0.0 | 43 |
-| Slope: from rest / brake 1 ohm | 0.01 | **no** | 1373 | 10.00 | 52 | 129, 0.16 | 0.16 | 0.10 | -0.6 | 43 |
-| Slope straight down at 0.25 m/s / coast, drag x0.5 | 0.25 | **no** | 3002 | 2.16 | 258 | 783, 1.32 | 2.53 | 2.50 | -0.2 | 54 |
-| Slope straight down at 0.25 m/s / coast, drag x1 | 0.25 | **no** | 3001 | 2.46 | 225 | 650, 1.05 | 2.16 | 2.13 | -0.6 | 59 |
-| Slope straight down at 0.25 m/s / coast, drag x2 | 0.25 | yes | 2944 | 4.77 | 159 | 383, 0.52 | 0.99 | 0.00 | -2.2 | 69 |
+| Slope: from rest / brake 1 ohm | 0.01 | **no** | 1379 | 10.00 | 52 | 129, 0.16 | 0.16 | 0.10 | -0.5 | 43 |
+| Slope straight down at 0.25 m/s / coast, drag x0.5 | 0.25 | **no** | 3005 | 2.16 | 258 | 783, 1.32 | 2.54 | 2.53 | -0.0 | 54 |
+| Slope straight down at 0.25 m/s / coast, drag x1 | 0.25 | **no** | 3002 | 2.46 | 225 | 650, 1.05 | 2.16 | 2.16 | -0.3 | 58 |
+| Slope straight down at 0.25 m/s / coast, drag x2 | 0.25 | **no** | 3000 | 4.45 | 159 | 383, 0.52 | 0.98 | 0.12 | -2.7 | 69 |
 | Slope straight down at 0.25 m/s / brake 0 ohm | 0.25 | **no** | 1006 | 10.00 | 72 | 126, 0.11 | 0.25 | 0.08 | -0.1 | 44 |
-| Slope straight down at 0.25 m/s / brake 1 ohm | 0.25 | **no** | 1368 | 10.00 | 95 | 174, 0.16 | 0.25 | 0.09 | -0.7 | 43 |
-| Slope straight down at 0.50 m/s / coast, drag x0.5 | 0.50 | **no** | 3004 | 1.96 | 383 | 1032, 1.56 | 2.56 | 2.56 | -0.2 | 52 |
-| Slope straight down at 0.50 m/s / coast, drag x1 | 0.50 | **no** | 3002 | 2.20 | 350 | 899, 1.29 | 2.19 | 2.18 | -1.0 | 60 |
-| Slope straight down at 0.50 m/s / coast, drag x2 | 0.50 | **no** | 3001 | 3.44 | 284 | 633, 0.76 | 1.11 | 0.88 | -0.8 | 78 |
-| Slope straight down at 0.50 m/s / brake 0 ohm | 0.50 | **no** | 1015 | 10.00 | 110 | 164, 0.11 | 0.49 | 0.07 | -0.2 | 52 |
-| Slope straight down at 0.50 m/s / brake 1 ohm | 0.50 | **no** | 1377 | 10.00 | 141 | 223, 0.16 | 0.50 | 0.08 | -0.6 | 45 |
-| Slope tightest arc down / coast, drag x0.5 | 0.24 | yes | 683 | 2.41 | 172 | 403, 0.45 | 0.50 | 0.00 | 52.3 | 110 |
-| Slope tightest arc down / coast, drag x1 | 0.25 | yes | 467 | 2.21 | 149 | 316, 0.31 | 0.36 | 0.00 | 40.6 | 91 |
-| Slope tightest arc down / coast, drag x2 | 0.25 | yes | 288 | 9.69 | 99 | 134, 0.03 | 0.25 | 0.01 | 31.4 | 72 |
-| Slope tightest arc down / brake 0 ohm | 0.25 | **no** | 200 | 10.00 | 40 | 52, 0.02 | 0.25 | 0.01 | 24.0 | 70 |
-| Slope tightest arc down / brake 1 ohm | 0.25 | **no** | 220 | 10.00 | 53 | 69, 0.03 | 0.25 | 0.01 | 25.9 | 71 |
-| Kerb half way up / coast, drag x0.5 | 0.11 | yes | 165 | 1.44 | 95 | 160, 0.05 | 0.35 | 0.00 | 0.0 | 134 |
-| Kerb half way up / coast, drag x1 | 0.11 | yes | 112 | 1.12 | 86 | 112, 0.00 | 0.32 | 0.00 | 0.0 | 124 |
-| Kerb half way up / coast, drag x2 | 0.09 | yes | 83 | 1.00 | 73 | - | 0.24 | 0.00 | 0.0 | 104 |
-| Kerb half way up / brake 0 ohm | 0.11 | yes | 74 | 1.00 | 55 | 74, 0.00 | 0.16 | 0.00 | 0.0 | 81 |
-| Kerb half way up / brake 1 ohm | 0.11 | yes | 78 | 0.98 | 65 | - | 0.20 | 0.00 | 0.0 | 89 |
+| Slope straight down at 0.25 m/s / brake 1 ohm | 0.25 | **no** | 1370 | 10.00 | 95 | 174, 0.16 | 0.25 | 0.09 | -0.6 | 43 |
+| Slope straight down at 0.50 m/s / coast, drag x0.5 | 0.50 | **no** | 3000 | 1.96 | 383 | 1032, 1.57 | 2.56 | 2.54 | -0.4 | 54 |
+| Slope straight down at 0.50 m/s / coast, drag x1 | 0.50 | **no** | 3003 | 2.20 | 350 | 899, 1.30 | 2.20 | 2.18 | -0.0 | 59 |
+| Slope straight down at 0.50 m/s / coast, drag x2 | 0.50 | **no** | 3000 | 3.57 | 284 | 633, 0.76 | 1.08 | 0.49 | -2.4 | 71 |
+| Slope straight down at 0.50 m/s / brake 0 ohm | 0.50 | **no** | 1014 | 10.00 | 110 | 164, 0.11 | 0.49 | 0.07 | -0.3 | 52 |
+| Slope straight down at 0.50 m/s / brake 1 ohm | 0.50 | **no** | 1354 | 10.00 | 141 | 223, 0.16 | 0.50 | 0.07 | -0.7 | 45 |
+| Slope tightest arc down / coast, drag x0.5 | 0.26 | yes | 743 | 2.62 | 173 | 407, 0.47 | 0.50 | 0.00 | 50.9 | 106 |
+| Slope tightest arc down / coast, drag x1 | 0.26 | yes | 445 | 2.12 | 148 | 313, 0.30 | 0.36 | 0.00 | 40.7 | 90 |
+| Slope tightest arc down / coast, drag x2 | 0.25 | yes | 286 | 9.67 | 98 | 133, 0.03 | 0.25 | 0.01 | 31.4 | 72 |
+| Slope tightest arc down / brake 0 ohm | 0.26 | **no** | 200 | 10.00 | 40 | 52, 0.02 | 0.25 | 0.01 | 24.1 | 70 |
+| Slope tightest arc down / brake 1 ohm | 0.26 | **no** | 220 | 10.00 | 53 | 70, 0.03 | 0.25 | 0.01 | 26.0 | 71 |
+| Kerb half way up / coast, drag x0.5 | 0.11 | yes | 167 | 1.46 | 95 | 161, 0.06 | 0.35 | 0.00 | 0.0 | 134 |
+| Kerb half way up / coast, drag x1 | 0.11 | yes | 112 | 1.12 | 86 | 112, 0.00 | 0.32 | 0.00 | -0.0 | 125 |
+| Kerb half way up / coast, drag x2 | 0.10 | yes | 83 | 0.99 | 73 | - | 0.24 | 0.00 | 0.0 | 108 |
+| Kerb half way up / brake 0 ohm | 0.11 | yes | 74 | 1.01 | 55 | 74, 0.00 | 0.16 | 0.00 | -0.0 | 77 |
+| Kerb half way up / brake 1 ohm | 0.11 | yes | 78 | 0.98 | 65 | - | 0.20 | 0.00 | -0.0 | 89 |
 
 **Outcome-sensitive runs** (the robot stops at one timestep and runs away at the other: a small change decides it, so treat them as *may run away*):
 
@@ -153,7 +153,7 @@ Motor pack cut: today's design coasts (drivers dead, motors open circuit); the d
 
 ## 6. Stops and holds
 
-- Bogie: the widest swing seen in every run was -25.6 to 26.3 deg; the stops are -55.0 and +38.0 deg: the +38 deg stop was not hit.
+- Bogie: the widest swing seen in every run was -25.6 to 26.4 deg; the stops are -55.0 and +38.0 deg: the +38 deg stop was not hit.
 - Knees: the largest L16 force in the e-stop runs was 134 N (Simulated, at the 47.2 mm least lever, so on the high side), against the 106.8 N static worst case (Calculated) and the L16's 200 N rating (Supplier-published). Bench S8.11 must show the unpowered L16 holds at least this.
 
 ## 7. Targets for bench S8.12 (coast and roll on the 20 deg ramp)
@@ -162,20 +162,22 @@ Pass on the bench: within 50 % of the x1 value (BENCH_2A_STAGES). The x0.5 to x2
 
 | Bench run | Simulated, drag x1 | Spread, drag x0.5 to x2 |
 |---|---|---|
-| From rest, released (distance in 0.5 s / 1 s) | 106 / 413 mm | 173 to 542 mm in 1 s |
+| From rest, released (distance in 0.5 s / 1 s) | 106 / 413 mm | 173 to 543 mm in 1 s |
 | From 0.25 m/s down, e-stop (distance in 0.5 s / 1 s) | 225 / 650 mm | 383 to 783 mm in 1 s |
 
 The bench ramp is 1200 mm long and the robot 620 mm, so about 0.58 m of roll fits: a start at 0.50 m/s (the old S8.12 text) cannot be done on it; S8.12 now uses the Slope speed, 0.25 m/s, and a catch rope.
 
 ## 8. Timestep check
 
-Every number compared between 2 ms and 1 ms (within 10 % or its small absolute band): 4 disagree (listed in the JSON); the outcome-sensitive runs above are set aside. Per-wheel peak loads are judged through the peak / static ratio only.
+Every number compared between 2 ms and 1 ms (within 10 % or its small absolute band): 6 disagree (listed in the JSON); the outcome-sensitive runs above are set aside. Per-wheel peak loads are judged through the peak / static ratio only.
 
 **This check does not pass; the limits were not changed.** The runs that disagree:
 
-- Slope straight down at 0.25 m/s, coast, drag x2/heading_change_deg: -2.2 at 2 ms, 0.4 at 1 ms
-- Slope straight down at 0.50 m/s, coast, drag x2/v_end_mps: 0.878 at 2 ms, 0.557 at 1 ms
-- Slope straight down at 0.50 m/s, coast, drag x2/knee_n_max: 77.6 at 2 ms, 66.3 at 1 ms
-- Slope straight down at 0.50 m/s, brake 1 ohm/v_end_mps: 0.082 at 2 ms, 0.047 at 1 ms
+- Flat tightest arc, coast, drag x0.5/marks/0.5s/speed_mps: 0.261 at 2 ms, 0.302 at 1 ms
+- Slope: from rest, coast, drag x2/heading_change_deg: -2.3 at 2 ms, 0.7 at 1 ms
+- Slope straight down at 0.25 m/s, coast, drag x2/stopped: False at 2 ms, True at 1 ms
+- Slope straight down at 0.25 m/s, coast, drag x2/v_end_mps: 0.118 at 2 ms, 0.001 at 1 ms
+- Slope straight down at 0.25 m/s, coast, drag x2/heading_change_deg: -2.7 at 2 ms, 0.0 at 1 ms
+- Slope straight down at 0.50 m/s, coast, drag x2/v_end_mps: 0.492 at 2 ms, 0.438 at 1 ms
 
 With the servos limp, the front wheels splay outwards while it rolls down the slope (traced in the coast from 0.50 m/s: 0 to 50 deg within 3 m), and that slows it (the braked run was not traced). The splay feeds itself, so a tiny change shifts when it happens. Read these runs as *rolls away for 3 m or so*, not as exact numbers. Every other result agrees.

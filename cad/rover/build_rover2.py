@@ -834,6 +834,9 @@ def tray():
     for x, xi in ((XB0, XB0 + t), (XB1, XB1 - t)):
         bl.append(("y", (x, 0, Z_FLOOR), (xi, 0, Z_FLOOR + t), r, lambda m: abs(m.y) <= END_HW + 1e-6))
     s, BENDS_OK["tray"] = FE.bend(s, bl, t)
+    v0 = s.Volume                                             # M5 (E6_MANUFACTURING.md): the end walls' rounded corners
+    s.fix(1e-4, 1e-4, 1e-3)                                   # left an invalid solid: healed, same volume
+    assert s.isValid() and abs(s.Volume - v0) < 1.0, "tray: the bent solid is invalid"
     cuts = [box(x0, sy * HW_B - 2.0, Z_FLOOR + z0, x1 - x0, 4.0, z1 - z0) for x0, x1 in SIDE_WIN for sy in (1, -1)
             for z0, z1 in (SIDE_WIN_Z,)]
     for sy in (1, -1):                                        # rocker block bolts and the shaft clearance
@@ -1272,14 +1275,20 @@ def bogie_sensor_cap():
 
     def ring(a, c, r1):
         return cyl((X_BOG, a, Z_BOG), (0, 1, 0), r1, c - a).cut(cyl((X_BOG, a, Z_BOG), (0, 1, 0), 10.5, c - a))
-    return ring(Y_BHUB, Y_BHUB + 2.0, BH["hub_r"]).fuse([ring(Y_BHUB, y0 + 1.0, 12.5), box_]).removeSplitter()
+    cap = ring(Y_BHUB, Y_BHUB + CAP_BASE, BH["hub_r"]).fuse([ring(Y_BHUB, y0 + 1.0, 12.5), box_])
+    # M1 (E6_MANUFACTURING.md): since D-043 the outer bearing stands BH["gap"] proud of the ring, up to 0.36 more with
+    # the parts' tolerances (E6_FITS.md): the base is relieved over it
+    return cap.cut(cyl((X_BOG, Y_BHUB - 1.0, Z_BOG), (0, 1, 0), BBRG["D"] / 2 + 0.5, 1.0 + CAP_RELIEF)).removeSplitter()
 
 
+CAP_BASE, CAP_RELIEF = 3.0, BH["gap"] + 0.5                   # M1: the bogie cap's base and its relief (1.5 mm left)
 CAP_R = 13.0                                                  # clears the damper pin's nut at 17.5 mm
 
 
 # ---------------------------------------------------------------- CP-E4: fasteners (fasteners.py draws them)
-MAGNET_PTS = [(X_BOG, Y_BEND, Z_BOG), (X_DIFF, 0.0, Z_BAR + AT)]   # left bogie and the bar (A2 within 30)
+BAR_BOLT_L = 25.0                                             # M4: make_kit() checks that the kit picks this length
+Z_BAR_BOLT = Z_TOP - FS.WASHER[4][1] + BAR_BOLT_L             # the pivot bolt's end, with the magnet on it
+MAGNET_PTS = [(X_BOG, Y_BEND, Z_BOG), (X_DIFF, 0.0, Z_BAR_BOLT)]   # left bogie and the bar (A2 within 30)
 
 
 def make_kit():
@@ -1328,8 +1337,11 @@ def make_kit():
         for sy in (-1, 1):
             K.screw("body", "J17", (X_DIFF + sx * 12.0, sy * 12.0, Z_TOP), (0, 0, 1), 3, DKT, head="button", end="alu",
                     eng_avail=DIFF_BRK_H, own=("deck", "diff_bracket"), what="differential bracket to deck")
-    K.screw("body", "J16", (X_DIFF, 0.0, Z_TOP), (0, 0, 1), 4, DKT + DIFF_BRK_H + 2.0 + AT, end="nyloc",
-            own=("deck", "diff_bracket", "diff_bar", "sensor_cap_diff"), what="balance-bar pivot bolt", a2=True)
+    # M2, M3 (E6_MANUFACTURING.md): through the deck, threaded in the bracket (so the bolt and its magnet stand still while
+    # the bar turns), the nyloc only sets the bar's play
+    L = K.screw("body", "J16", (X_DIFF, 0.0, Z_TOP), (0, 0, 1), 4, DKT + DIFF_BRK_H + 2.0 + AT, end="nyloc",
+                own=("deck", "diff_bracket", "diff_bar"), clear_in=("deck",), what="balance-bar pivot bolt", a2=True)
+    assert L == BAR_BOLT_L, f"the pivot bolt is now {L} mm: set BAR_BOLT_L, the sensor cap follows it"
     # ---- floor boards: screws up into the standoffs from under the floor, and down through each board
     zd = zf + E["drive"]["standoff"]
     zs = zf + E["shelf"]["standoff"]
@@ -1566,7 +1578,10 @@ def body_parts():
         b[f"rocker_block_{side}"] = f(blk)
         b[f"rocker_shaft_{side}"] = f(shaft)
         b[f"pivot_grommet_{side}"] = f(grom)
-    b["diff_bracket"] = box(X_DIFF - 18.0, -18.0, Z_TOP + DKT, 36.0, 36.0, DIFF_BRK_H)
+    brk = box(X_DIFF - 18.0, -18.0, Z_TOP + DKT, 36.0, 36.0, DIFF_BRK_H)   # M3: M4 thread in the middle, 4 x M3
+    b["diff_bracket"] = brk.cut([cyl((X_DIFF + dx, dy, Z_TOP + DKT - 1.0), (0, 0, 1), d / 2, DIFF_BRK_H + 2.0)
+                                 for dx, dy, d in [(0.0, 0.0, M4_TAP)] + [(sx * 12.0, sy * 12.0, M3_TAP)
+                                                                           for sx in (-1, 1) for sy in (-1, 1)]])
     # CP-E5: inner-ring spacers on each stub shaft: block -> rear arm bearing, and between the rear and front arm pairs
     sp = Part.makeCompound([pivot_ring(a, c) for a, c in PIVOT_SPACERS])   # D-039: block / knee / circlip spacers
     b["spacer_shaft_L"], b["spacer_shaft_Rt"] = sp, mirror_y(sp)
@@ -1635,8 +1650,15 @@ def diff_parts(phi_l):
     bar.translate(V(X_DIFF, 0, Z_BAR))
     bar.rotate(V(X_DIFF, 0, 0), V(0, 0, 1), math.degrees(psi))
     # printed cap on the bar over its bolt (AS5600 inside; the magnet on the fixed bolt's top)
-    cap = cyl((X_DIFF, 0, Z_BAR + AT), (0, 0, 1), 15.0, 10.0)     # holds the 20 x 13.5 board (24.1 diagonal)
-    cap = cap.cut(cyl((X_DIFF, 0, Z_BAR + AT - 1), (0, 0, 1), 5.5, 8.0))   # CP-E4: pocket over the pivot's nyloc
+    # M4 (E6_MANUFACTURING.md): the bolt's end stood in the cap's roof. The cap now follows the bolt: 2.5 mm magnet, 1 mm
+    # of air, the 1 mm chip, the board, a 1.5 mm roof; open below, so the board goes in from the bar's side
+    A5, z0 = P["as5600"], Z_BAR + AT
+    zb = Z_BAR_BOLT + 2.5 + 1.0 + 1.0                             # the board's underside
+    cap = cyl((X_DIFF, 0, z0), (0, 0, 1), 15.0, zb + A5["board_t"] + A5["wall"] - z0)   # 24.1 mm board diagonal inside
+    bl, bw = A5["board_l"], A5["board_w"]                         # (its pocket is wide enough for the bolt's nyloc)
+    cap = cap.cut(box(X_DIFF - bl / 2 - 0.2, -bw / 2 - 0.2, z0 - 1, bl + 0.4, bw + 0.4, zb + A5["board_t"] + 1 - z0))
+    cap = cap.fuse([box(X_DIFF - bl / 2 - 0.2, -bw / 2 - 0.2, zb, bl + 0.4, bw + 0.4, A5["board_t"]),
+                    box(X_DIFF - 2.5, -2.0, zb - 1.0, 5.0, 4.0, 1.0)]).removeSplitter()
     out, lens = {"diff_bar": bar, "sensor_cap_diff": cap}, []
     for sg, tag in ((1, "L"), (-1, "Rt")):
         end = V(X_DIFF - sg * Y_LINK * math.sin(psi), sg * Y_LINK * math.cos(psi), Z_LINK)
@@ -1945,6 +1967,7 @@ PLATES = [  # flat name, instances in the CAD, material, thickness, holes drille
     ("head_doubler", [f"head_doubler_{c}_{sd}" for c in "RMF" for sd in ("L", "Rt")], "alu", DT, None),
     ("servo_plate", [f"servo_plate_{c}_{sd}" for c in "RF" for sd in ("L", "Rt")], "alu", AT, None),
     ("diff_bar", ["diff_bar"], "alu", AT, None),
+    ("diff_bracket", ["diff_bracket"], "alu", DIFF_BRK_H, None),   # M3: it was in no shop file
 ]
 # CP-M3d (D-035): the tube arms' sandwich plates and doublers
 PLATES += [(n, [f"{n}_L", f"{n}_Rt"], "alu", AT, None) for n in
@@ -2066,7 +2089,7 @@ def _instances_bent():
 AFTER_BEND = {"knuckle"}
 
 
-def laser_files(allp):
+def laser_files(allp, sink_rows=()):
     """CP-E5b: every laser part's DXF from its 3D part (outline, holes, slots, windows); reamed holes as pilots; the
     same blank shares one file (with its quantity), left and right files where the dowels differ."""
     QOUT.mkdir(parents=True, exist_ok=True)
@@ -2074,6 +2097,7 @@ def laser_files(allp):
         if not f.name.startswith("crawler_"):
             f.unlink()
     items = []                                                # (name, inst, mat, t, outline pts, feats, strips, mass)
+    csk2d = {}                                                # M6: part instance -> [((u, v) on its flat, screw, where)]
     for name, insts, mat, t, skip in PLATES:
         for k in insts:
             sh = allp[k]
@@ -2081,6 +2105,7 @@ def laser_files(allp):
             n = face.normalAt(0, 0)
             uv = _uv_plate(n, -1 if k.endswith("_Rt") else 1)
             feats, _ = FE.face_features(sh, (n.x, n.y, n.z), face.CenterOfMass, uv)
+            csk2d[k] = [(uv(q), f"M{z}", w) for part, _c, q, z, _d, w in sink_rows if part == k]
             ol = [uv(q) for q in face.OuterWire.discretize(Deflection=0.02)]
             strips = []
             if name == "rocker_block":                        # CP-P1b: a plain square with the bore's pilot: 25H7 is
@@ -2096,6 +2121,10 @@ def laser_files(allp):
         for nrm, pt, uv in fls:
             fs, _ = FE.face_features(allp[k], nrm, pt, uv)
             feats += fs
+            nv = V(*nrm)
+            csk2d.setdefault(k, []).extend(
+                (uv(q), f"M{z}", w) for part, _c, q, z, d, w in sink_rows
+                if part == k and abs(abs(d.dot(nv)) - 1) < 1e-6 and abs((q - V(*pt)).dot(nv)) < 1e-3)
         items.append((name, k, mat, t, ol, feats, strips, allp[k].Volume * (STEEL if mat == "steel" else ALU), skip))
     groups = {}
     for name, k, mat, t, ol, feats, strips, m3d, skip in items:
@@ -2121,6 +2150,10 @@ def laser_files(allp):
             d = QP.Dxf()
             d.polygon(ol)
             FE.write(d, feats)
+            csk = csk2d.get(k, [])                            # M6: a cross in each hole to be
+            for (cu, cv), _size, _side in csk:                # countersunk, on its own layer (inside the scrap: safe
+                for a_, b_ in ((1.0, 0.0), (0.0, 1.0)):       # even if a shop cuts every layer)
+                    d.line((cu - a_, cv - b_), (cu + a_, cv + b_), "CSK")
             us, vs = [q[0] for q in ol], [q[1] for q in ol]
             for st in strips:
                 if st[0] == "poly":                           # CP-M3b: a slanted bend strip: its two long edges
@@ -2140,13 +2173,13 @@ def laser_files(allp):
             steel = mat == "steel"
             body = name in BODY_FLATS
             heads = name in ("head_rocker", "head_bogie")         # CP-M10: 3 mm heads bend at 3 mm
-            r = P["body_bend_r_mm"] if body else (HR if heads else P["alu_bend_r_mm"])
+            r = P["body_bend_r_mm"] if body else (HR if heads else KR if name == "knuckle" else P["alu_bend_r_mm"])
             edge = FE.to_edge(ol, feats)
             tb = FE.to_bend(feats, strips) if strips else None
             area = FE.shoelace(ol) - sum(FE.area(f) for f in feats)
             mass = area * t * (STEEL if steel else ALU)
             us, vs = [q[0] for q in ol], [q[1] for q in ol]
-            e_rule = (2 if body else 1) * (AT if name in ("rocker_block", "rocker_ring", "front_ring", "bogie_ring_in", "bogie_ring_out") else t)   # the 4 mm rule
+            e_rule = (2 if body else 1) * (AT if name in ("rocker_block", "rocker_ring", "front_ring", "bogie_ring_in", "bogie_ring_out", "diff_bracket") else t)   # the 4 mm rule
             ok = edge >= e_rule - 1e-6 and (tb is None or tb >= 2 * t + r - 1e-6)
             pk = [f for f in feats if f[0] == "p" and FE.area(f) > 50.0] if name in POCKETED else []   # CP-M5: the
             # pocket web rule (a pocket: a cut-out over 50 mm2, so not the 3.1 x 3.6 dowel slots)
@@ -2159,6 +2192,7 @@ def laser_files(allp):
                           "flat_vs_cad": round(mass / m3d - 1, 3), "holes": len(feats),
                           "reamed": sorted(set(reamed)), "min_hole_to_edge_mm": edge,
                           "drilled_after_bend": len(after),
+                          "countersinks": [{"at": [round(c, 2) for c in q], "screw": z, "where": w} for q, z, w in csk],
                           "min_hole_to_bend_mm": tb, "bends": len(strips), "pockets": len(pk),
                           "min_pocket_web_mm": web, "pocket_web_rule_mm": pocket_web(t) if pk else None, "ok": ok}
     return res
@@ -2197,7 +2231,8 @@ def density(name):
 
 BOUGHT_G = {"motor": MOT["mass_g"], "wheel": P["wheel_mass_g"], "servo": SRV["mass_g"], "bearing": BRG["mass_g"],
             "bearing_rocker": PBRG["mass_g"], "bearing_front": PBRG["mass_g"], "bearing_bogie": BBRG["mass_g"],
-            "sensor_cap_bogie": P["sensor_cap_g"] + 5.0,      # Assumption (CP-P1e): its base disc and skirt
+            "sensor_cap_bogie": P["sensor_cap_g"] + 5.0 + 1.4,  # Assumption (CP-P1e): its base disc and skirt; + M1's thicker base
+            "sensor_cap_diff": P["sensor_cap_g"] + 3.4,         # + M4's taller cap (Calculated from both shapes, solid PETG)
            
             "horn_ball": P["rod_end"]["mass_g"], "bar_ball": P["rod_end"]["mass_g"], "horn": 5.0,
             "motor_pack": SA["motor_pack_g"], "actuator": ACT["mass_g"], "actuator_rod": 0.0, "damper": DMP["mass_g"],
@@ -2477,6 +2512,80 @@ def fastener_checks(allp, rows):
     return hits
 
 
+# ---------------------------------------------------------------- E6_MANUFACTURING.md: countersinks, every pair of parts
+def _sink_list(allp):
+    """(part, cone, head point, size, axis, what) of every countersunk head, both sides."""
+    out = []
+    for r in KIT.rows:
+        if not r["item"].startswith("ISO 10642"):
+            continue
+        size = int(r["item"].split(" M")[1].split(" ")[0])
+        hd, hk = FS.CSK[size]
+        for m in ((1,) if r["group"] == "body" else (1, -1)):   # body screws are listed for both sides already
+            p, d = V(r["head_p"][0], m * r["head_p"][1], r["head_p"][2]), V(r["axis"][0], m * r["axis"][1], r["axis"][2])
+            cone = Part.makeCone(hd / 2 + 0.05, size / 2 + 0.05, hk, p, d)
+            mid = p + d * 0.5
+            probe = Part.makeCylinder(hd / 2 - 0.2, 0.4, p + d * 0.05, d)
+            own = [n for n in allp if base_name_side(n) in r["own"] and allp[n].BoundBox.isInside(mid)
+                   and allp[n].common(probe).Volume > 1.0]
+            out.append((own[0] if len(own) == 1 else None, cone, p, size, d, r["what"]))
+    return out
+
+
+def countersink(allp, rows):
+    """M6: the cones cut in the part each countersunk head sits in (they were only named in the hardware list)."""
+    per, n = {}, 0
+    for part, cone, _p, size, _d, _w in rows:
+        if part is None:
+            continue
+        allp[part] = allp[part].cut(cone)
+        per.setdefault(part, []).append(size)
+        n += 1
+    return {"expected": len(rows), "cut": n, "per_part": {k: f"{len(v)} x M{v[0]}" for k, v in sorted(per.items())},
+            "head_mm": {f"M{s}": FS.CSK[s][0] for s in (3, 4)}, "angle_deg": 90}
+
+
+# Overlaps that are only a way of drawing (part, part, why; a name ending in _ stands for all that start so). Everything else is a clash.
+DRAWN_OVER = [
+    ("fast_", "standoffs_", "a screw in a threaded standoff, drawn solid"),
+    ("kingpin_", "kingpin_nut_", "a nut on its thread, drawn solid"),
+    ("fast_", "pin_knee_", "a nut or clip on the pin's thread or groove"),
+    ("fast_", "pin_damper_", "a nut or clip on the pin's thread or groove"),
+    ("fast_", "mdd3a_", "a bought board, drawn without its holes"),
+    ("fast_", "servo_", "a bought servo: its ear holes are drawn at the listed size"),
+    ("actuator", "actuator_rod", "the rod inside the actuator's body"),
+    ("damper", "damper_rod", "the rod inside the damper's body"),
+    ("bogie", "pin_damper_bottom", "the pin's M4 thread in its tapped hole"),
+    ("horn_ball", "link_", "a ball in its cup"),
+    ("bar_ball", "link_", "a ball in its cup"),
+]
+
+
+def same_group_clashes(allp, limit=0.3):
+    """Every pair of drawn parts at rest, also those that never move against each other: the travel sweep compares only
+    moving groups, and missed the bogie cap in its bearing. Shared volume over `limit` mm3 that DRAWN_OVER does not
+    explain is a clash."""
+    def is_(n, k):                                            # "fast_": any name that starts so; "bogie": that part
+        return n.startswith(k) if k.endswith("_") else base_name_side(n) == k
+    names = list(allp)
+    box_ = {n: allp[n].BoundBox for n in names}
+    clash, known, pairs = [], {}, 0
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if not box_[a].intersect(box_[b]):
+                continue
+            pairs += 1
+            c = allp[a].common(allp[b])
+            if c.Volume <= limit:
+                continue
+            why = next((w for x, y, w in DRAWN_OVER if (is_(a, x) and is_(b, y)) or (is_(b, x) and is_(a, y))), None)
+            if why:
+                known[why] = known.get(why, 0) + 1
+            else:
+                clash.append([a, b, round(c.Volume, 1)])
+    return {"parts": len(names), "near_pairs": pairs, "clashes": clash, "only_drawn": known}
+
+
 # ---------------------------------------------------------------- assembly map and knee poses (for the pictures)
 STAGES = [  # (stage, name prefixes, what the builder sees)
     (1, ("tray", "wall_doubler", "rocker_block", "rocker_shaft"), "body"),
@@ -2567,7 +2676,11 @@ def main():
     sg = static_gaps(kn_r, bogie, rocker, front, body)
     _, psi20, lens20 = diff_parts(P["diff_stop_deg"])
 
-    flats = laser_files(allp)                                 # CP-E5b: written from the 3D parts themselves
+    sink_rows = _sink_list(allp)
+    flats = laser_files(allp, sink_rows)                      # CP-E5b: written from the 3D parts themselves
+    sinks = countersink(allp, sink_rows)                                 # M6: after the flats (they need the holes, not the cones)
+    group_hits = same_group_clashes(allp)
+    broken = [n for n, s in allp.items() if not n.startswith("fast_") and not s.isValid()]
     tubes, tubes_ok = tube_cutlist()
 
     ms = masses(allp)
@@ -2601,6 +2714,9 @@ def main():
         "electronics_no_clash": not ebox["clashes"],
         "battery_tray_lifts_out": not ebox["lift_path_hits"],
         "fasteners_no_clash": not f_hits,
+        "no_clash_between_any_two_parts": not group_hits["clashes"],
+        "solids_valid": not broken,
+        "countersinks_drawn": sinks["cut"] == sinks["expected"],
         "fastener_lengths_ok": all(r["ok"] for r in hw_rows),
         "laser_views_clear": not view["hits"],
         "floor_sensor_views_clear": not view["floor_sensors"]["hits"],
@@ -2671,6 +2787,9 @@ def main():
         "electronics": ebox,
         "sensors": view,
         "fasteners": {"rows": hw_rows, "clashes": f_hits, "drawn": len(hw_rows)},
+        "all_pairs": group_hits,
+        "invalid_solids": broken,
+        "countersinks": sinks,
         "damper": damper,
         "mass": ms,
         "flats": flats,

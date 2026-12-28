@@ -52,7 +52,7 @@ in [E6_GAPS.md](E6_GAPS.md); H numbers are hazards in [E6_SAFETY.md](E6_SAFETY.m
 | Batteries | 3S2P for the motors, a separate 2S for the brain | Design (D-025) |
 | Run time | about 6.2 h | Calculated |
 | Sensors | 3 lasers facing forward, tilt sensor, 3 linkage angles, 6 encoders, 2 knee positions, pack voltage and current | Design |
-| Parts cost, one robot | about RM 6,840; about half of it has no price actually seen | Estimate |
+| Parts cost, one robot | about RM 7,180 with the v1.1 floor sensors; about half of it has no price actually seen | Estimate |
 | Bench tools (shared with Gecko) | about RM 736 more | Estimate, all assumed prices |
 
 The cost is a planning estimate, not a quote ([NOTICE.md](../../NOTICE.md)).
@@ -159,7 +159,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Status:** 216 poses checked, worst gap 3.18 mm (Calculated). Bend radius and cables rubbing each other are not checked.
 
 ### M5. Driving off a kerb overloads the robot
-- **Problem:** dropping off a 150 mm kerb loads one wheel 9.2 to 22.7 times its standing load. The design rule is 3 times.
+- **Problem:** dropping off a 150 mm kerb loads one wheel 9.1 to 22.7 times its standing load. The design rule is 3 times.
 - **Cause:** the dampers were sized for small drops of about 50 mm, not a full kerb.
 - **Suggested:** drive down slowly, reverse down, stronger parts, or a rule.
 - **Practical solution now:** a teaching rule: never drive off a kerb; switch off and lift the robot down.
@@ -387,6 +387,7 @@ Found while writing this report and corrected on 2026-12-27 (CP-N1, D-048). None
 | Sizing and stress numbers | `sim/out/rover2_check.json`, `cad/rover/out/rover2_fea.json` |
 | Bench plan | [BENCH_2A_STAGES.md](BENCH_2A_STAGES.md), [BENCH_ONE_WHEEL.md](BENCH_ONE_WHEEL.md) |
 | ROS 2 and Gazebo | [ROS2.md](ROS2.md) |
+| CAD mistakes fixed, hard parts; process and buying | [E6_MANUFACTURING.md](E6_MANUFACTURING.md), [E6_MAKE_OR_BUY.md](E6_MAKE_OR_BUY.md) |
 | Map pack (option) | [E6_MAP_PACK.md](E6_MAP_PACK.md), [manual chapter 4](manual_e6/04_map_pack.md) |
 | Teaching | [teaching_rules.md](manual_e6/teaching_rules.md) and the lessons beside it |
 

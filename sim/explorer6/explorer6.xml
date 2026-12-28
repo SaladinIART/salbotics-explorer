@@ -10,7 +10,7 @@
   <worldbody>
     <body name="body" pos="0 0 0.002">
       <freejoint name="root"/>
-      <inertial pos="-0.00621 -0.00249 0.20073" mass="3.60534" fullinertia="0.0154549 0.0354317 0.045365 -0.00115665 -0.000970345 3.27178e-05"/>
+      <inertial pos="-0.00616 -0.00249 0.2008" mass="3.6074" fullinertia="0.0154694 0.0354666 0.0453703 -0.0011571 -0.00098829 3.20615e-05"/>
       <geom name="battery_tray" type="box" pos="-0.1015 0 0.18" size="0.0635 0.0415 0.013" class="part"/>
       <geom name="bec" type="box" pos="0.169 -0.025 0.173" size="0.013 0.025 0.006" class="part"/>
       <geom name="brain" type="box" pos="0.07 0.00055 0.22165" size="0.08 0.05355 0.00955" class="part"/>
@@ -41,7 +41,7 @@
       <site name="tof_FR" pos="0.1677 -0.0317 0.2195" zaxis="0.864839 -0.499315 0.052336" size="0.006"/>
       <body name="rocker_L" pos="0 0.112 0.195">
         <joint name="rocker_L" type="hinge" axis="0 1 0" range="-0.349066 0.349066" limited="true"/>
-        <inertial pos="-0.14404 0.04763 -0.0105" mass="0.92283" fullinertia="0.00369789 0.00946495 0.0123354 0.0036676 -0.000949186 0.000465598"/>
+        <inertial pos="-0.14404 0.04762 -0.01049" mass="0.92244" fullinertia="0.00369543 0.00945893 0.0123275 0.00366467 -0.00094854 0.000464917"/>
         <geom name="actuator_L" type="box" pos="-0.12165 0.038 0.01095" size="0.05335 0.009 0.03015" class="part"/>
         <geom name="bearing_rocker_a_L" type="box" pos="0 -0.0055 0" size="0.021 0.0045 0.021" class="part"/>
         <geom name="bearing_rocker_b_L" type="box" pos="0 0.0035 0" size="0.021 0.0045 0.021" class="part"/>
@@ -57,7 +57,7 @@
         <geom name="servo_plate_R_L" type="box" pos="-0.2296 0.138 -0.009" size="0.038 0.026 0.002" class="part"/>
         <body name="front_L" pos="0 0 0">
           <joint name="front_L" type="hinge" axis="0 -1 0" range="-0.380482 0.411898" limited="true"/>
-          <inertial pos="0.04384 0.02227 -0.01654" mass="0.49425" fullinertia="0.000533306 0.00180988 0.00146339 -0.000113099 0.000641089 2.94026e-05"/>
+          <inertial pos="0.04382 0.02229 -0.01652" mass="0.49355" fullinertia="0.000532658 0.00180841 0.00146207 -0.000113434 0.000640561 2.96539e-05"/>
           <geom name="bearing_front_a_L" type="box" pos="0 0.0135 0" size="0.021 0.0045 0.021" class="part"/>
           <geom name="bearing_front_b_L" type="box" pos="0 0.0235 0" size="0.021 0.0045 0.021" class="part"/>
           <geom name="bogie_bolt_L" type="box" pos="0.12 0.0448 -0.05" size="0.014 0.0382 0.014" class="part"/>
@@ -69,7 +69,7 @@
           <geom name="front_ring_L" type="box" pos="0 0.014 0" size="0.0325 0.005 0.0325" class="part"/>
           <body name="bogie_L" pos="0.12 0.051 -0.05">
             <joint name="bogie_L" type="hinge" axis="0 1 0" range="-0.959931 0.663225" limited="true" damping="1.103"/>
-            <inertial pos="-0.02726 0.04246 -0.00189" mass="1.44012" fullinertia="0.00419933 0.0196434 0.0192142 -0.000642194 -0.00335981 -0.000416061"/>
+            <inertial pos="-0.02725 0.04244 -0.00189" mass="1.4409" fullinertia="0.00419892 0.0196374 0.0192066 -0.000641249 -0.0033598 -0.000415904"/>
             <geom name="bearing_bogie_a_L" type="box" pos="0 0.009 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bearing_bogie_b_L" type="box" pos="0 0.02 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bogie_L" type="box" pos="0 0.002 0.01575" size="0.168 0.002 0.04325" class="part"/>
@@ -119,7 +119,7 @@
       </body>
       <body name="rocker_R" pos="0 -0.112 0.195">
         <joint name="rocker_R" type="hinge" axis="0 1 0" range="-0.349066 0.349066" limited="true"/>
-        <inertial pos="-0.14404 -0.04763 -0.01049" mass="0.92283" fullinertia="0.00369833 0.00946512 0.0123352 -0.0036676 -0.000950231 -0.000466013"/>
+        <inertial pos="-0.14404 -0.04762 -0.01048" mass="0.92244" fullinertia="0.00369587 0.00945911 0.0123273 -0.00366467 -0.000949585 -0.000465332"/>
         <geom name="actuator_Rt" type="box" pos="-0.12165 -0.038 0.01095" size="0.05335 0.009 0.03015" class="part"/>
         <geom name="bearing_rocker_a_Rt" type="box" pos="0 0.0055 0" size="0.021 0.0045 0.021" class="part"/>
         <geom name="bearing_rocker_b_Rt" type="box" pos="0 -0.0035 0" size="0.021 0.0045 0.021" class="part"/>
@@ -135,7 +135,7 @@
         <geom name="servo_plate_R_Rt" type="box" pos="-0.2296 -0.138 -0.009" size="0.038 0.026 0.002" class="part"/>
         <body name="front_R" pos="0 0 0">
           <joint name="front_R" type="hinge" axis="0 -1 0" range="-0.380482 0.411898" limited="true"/>
-          <inertial pos="0.04384 -0.02227 -0.01659" mass="0.49425" fullinertia="0.000532471 0.00180905 0.00146339 0.000113099 0.000639646 -2.9295e-05"/>
+          <inertial pos="0.04382 -0.02229 -0.01657" mass="0.49355" fullinertia="0.000531824 0.00180757 0.00146207 0.000113434 0.000639118 -2.95457e-05"/>
           <geom name="bearing_front_a_Rt" type="box" pos="0 -0.0135 0" size="0.021 0.0045 0.021" class="part"/>
           <geom name="bearing_front_b_Rt" type="box" pos="0 -0.0235 0" size="0.021 0.0045 0.021" class="part"/>
           <geom name="bogie_bolt_Rt" type="box" pos="0.12 -0.0448 -0.05" size="0.014 0.0382 0.014" class="part"/>
@@ -147,7 +147,7 @@
           <geom name="front_ring_Rt" type="box" pos="0 -0.014 0" size="0.0325 0.005 0.0325" class="part"/>
           <body name="bogie_R" pos="0.12 -0.051 -0.05">
             <joint name="bogie_R" type="hinge" axis="0 1 0" range="-0.959931 0.663225" limited="true" damping="1.103"/>
-            <inertial pos="-0.02727 -0.04246 -0.00189" mass="1.44012" fullinertia="0.00419942 0.0196433 0.019214 0.000642249 -0.00335979 0.000416195"/>
+            <inertial pos="-0.02725 -0.04244 -0.00189" mass="1.4409" fullinertia="0.00419901 0.0196373 0.0192064 0.000641303 -0.00335978 0.000416038"/>
             <geom name="bearing_bogie_a_Rt" type="box" pos="0 -0.009 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bearing_bogie_b_Rt" type="box" pos="0 -0.02 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bogie_Rt" type="box" pos="0 -0.002 0.01575" size="0.168 0.002 0.04325" class="part"/>

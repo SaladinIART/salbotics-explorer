@@ -1,43 +1,93 @@
-# Explorer 6: what will be hard to make and to put together
+# Explorer 6: CAD mistakes fixed, and what will still be hard to make
 
-Checked on 2026-12-28, on the CAD of version 1.1. **Nothing has been made and no shop has seen the parts.** The CAD has
-not been changed after this check: the points in section 1 are still open.
+Checked and fixed on 2026-12-28, on the CAD of version 1.1. **Nothing has been made, and no shop has seen the parts.**
+Which process and which shop: [E6_MAKE_OR_BUY.md](E6_MAKE_OR_BUY.md).
 
-How it was checked: every pair of the 315 solids was compared for shared volume, with the robot at rest. The project's
-own clash check moves the arms through 315 poses, but it compares only parts that move against each other. Two parts
-bolted to the same arm were never compared, and that is where the errors were.
+**How the mistakes were found.** Every pair of drawn parts was compared for shared volume, with the robot at rest. The
+project's own clash check moves the arms through 315 poses, but it compares only parts that move against each other. Two
+parts bolted to the same arm were never compared, and that is where the mistakes were. The new check compares every pair,
+on every build, so this kind of mistake now stops the build's "all OK".
 
-## 1. Mistakes in the CAD
+| # | Part | Before | After | What would have happened |
+|---|---|---|---|---|
+| M1 | Bogie sensor cap (2) | 1 mm inside the bearing | relieved over it, 0.5 mm clear | The cap rubs or cracks; the arm's angle reads wrong |
+| M2 | Deck | no hole for the pivot bolt | 4.5 mm hole, also in the laser file | Drilling by hand through a coated deck |
+| M3 | Balance bar bracket | a plain block, in no shop file | 5 threads, and its own laser file | The part is missing on assembly day |
+| M4 | Balance bar sensor cap | bolt through its roof, no room for the magnet | follows the bolt's end | The angle sensor can't be fitted |
+| M5 | Body tray | invalid 3D solid | valid, same volume | A shop's program refuses the file |
+| M6 | 66 countersunk screws | named in a list only | cut in the CAD, marked in the laser files | Screw heads stand out and hit moving parts |
 
-| # | Where | What is wrong | Cheapest fix |
-|---|---|---|---|
-| M1 | Bogie angle-sensor cap, both sides | The printed cap runs 1.0 mm into the outer bogie bearing. The bearings were moved 1 mm apart (D-043) and the cap did not follow | Relieve the cap's base over the bearing. A printed part |
-| M2 | Deck, under the balance bar | No hole for the bar's M4 pivot bolt. It is missing in the laser file too | One hole in the deck |
-| M3 | Balance-bar bracket (5 mm plate) | Drawn as a plain block: no hole for the pivot bolt, no threads for its 4 screws | Draw 5 holes |
-| M4 | Balance-bar angle-sensor cap | The pivot bolt goes through 3 mm of solid cap | A hole, and check the magnet's air gap |
-| M5 | Body tray | FreeCAD calls the solid invalid. Its flat pattern matches it by area, but another CAD program may refuse the 3D file | Repair the solid |
-| M6 | 66 countersunk screws | The countersinks are only in the text. The laser files show plain holes | Mark them on the shop drawings |
+## 1. Each mistake, before and after
 
-The other overlaps found are drawing shortcuts: screws in threads, pins drawn twice, bought boards without holes.
-Plates that look overlapped in the pictures are bolted flat against each other.
+### M1: the sensor cap ran into the bearing
+
+![Before and after, the bogie sensor cap](fix_img/m1_bogie_cap.png)
+
+- **Cause:** decision D-043 moved the two bearings 1 mm apart, so the outer one stands 1 mm out of its ring. The cap was
+  not told. Its base stayed flat.
+- **Why this fix:** the cap is printed, so changing it costs nothing. Moving the bearings back would undo D-043, which
+  made the pivot strong enough. The base grew from 2 to 3 mm, so 1.5 mm is left under the relief.
+- **Reserve:** the bearing may stand out up to 0.36 mm more with the parts' tolerances ([E6_FITS.md](E6_FITS.md)). The
+  relief has 0.5 mm.
+
+### M2, M3 and M4: the balance bar's bolt had nowhere to go
+
+![Before and after, the balance bar's pivot](fix_img/m2_m4_balance_bar.png)
+
+![Before and after, the bracket from above](fix_img/m3_bracket.png)
+
+- **Cause:** the bolt was drawn, and the check was told that the deck, the bracket and the cap "belong" to it. That was
+  meant to allow a screw in its own hole. It also hid that there was no hole.
+- **Why a thread in the bracket:** the angle sensor reads a magnet on the bolt's end, so the bolt must stand still while
+  the bar turns. In a loose hole, the bar could drag it round. The assembly page already said "tapped bracket"; the CAD
+  didn't.
+- **Why a taller cap:** the bolt's end stood 1.7 mm **above** the old cap. The new one leaves room for the magnet
+  (2.5 mm), 1 mm of air, the sensor board and a roof. Its height now follows the bolt, and the build stops if the bolt's
+  length changes.
+- **The bracket was in no laser file and no order list.** It is now.
+
+### M5: a tray that another program might refuse
+
+There is nothing to see: both look the same. FreeCAD's check said "self-intersecting wire" at the two bent end walls. The
+strength program had already repaired this by itself and written a note, and nobody corrected the drawing. The solid is now
+repaired right after the bends are drawn, with the same volume. The build reports a failure if any part is invalid.
+
+### M6: countersinks that existed only in the text
+
+![Before and after, one countersunk screw](fix_img/m6_countersink.png)
+
+- **Cause:** the hardware list said "countersunk", the CAD showed a plain hole, and the laser file is made from the CAD. A
+  shop cuts what the file shows.
+- **Why a cross in the laser file:** each hole to be countersunk has a small cross on its own layer, `CSK`. It lies inside
+  the hole, so if a shop cuts every layer by mistake, only scrap is cut.
+- **Still tight:** in the 2 mm tray an M3 head is 1.86 mm deep. It fits, with no reserve. The shop must not go deeper.
 
 ## 2. Hard to make
 
 | # | Part | Why | What to do |
 |---|---|---|---|
-| P1 | Wheel plate (7 mm 5052, one bend), 6 pieces | Drawn with a 7 mm inside radius, 1 x thickness. A supplier table gives 1.5 x for 5052-H32 from 3.2 to 9.5 mm: 10.5 mm. Too tight a bend may crack, and this part carries the wheel | Ask the shop first. A larger radius moves the holes and needs the strength sum again |
-| P2 | Wheel brackets (3 mm 5052, 3 bend lines), 6 pieces | Same radius question (3 mm drawn, about 4.5 mm by the table). The inward tabs leave little room for the bending tool | Ask for the bend order; one trial piece |
-| P3 | Hub rings (10 mm) and clamp posts (20 mm) | 2.5 mm holes for M3 threads. Guides ask for laser holes of at least half to one full thickness | Drill and tap them: laser only the outline |
-| P4 | Pivot bearing seats, 42H7 and 32H7 | Bored through bolted layers so that both bearings line up. The hole may be 0.025 mm too big at most | A machine shop, bolted and dowelled first |
+| P1 | Wheel plate (7 mm 5052, one bend), 6 pieces | See below. **The biggest open risk** | Two quotes before anything else |
+| P2 | Wheel brackets (3 mm 5052, 3 bend lines), 6 pieces | Drawn with a 3 mm radius; the table gives about 4.5 mm. The inward tabs leave little room for the bending tool | Ask for the radius and the bend order; one trial piece |
+| P3 | Hub rings (10 mm), clamp posts (20 mm) | 2.5 mm holes for threads. [JLCCNC](https://jlccnc.com/capabilities/sheet-metal-fabrication) asks for at least half the thickness, [RapidDirect](https://www.rapiddirect.com/blog/what-is-laser-cutting/) for all of it | Laser only the outline; drill and tap the holes |
+| P4 | Pivot bearing seats, 42H7 and 32H7 | Bored through bolted layers, so that both bearings line up. At most 0.025 mm too big | A machine shop, bolted and pinned first |
 | P5 | Clamp posts, 25H7 | The left and right bores must line up across the body | Bore them alike and set them with one ground bar |
 | P6 | Bogie bolt (turned titanium), 2 pieces | Two fine fits and two threads in a metal that seizes easily | A machine shop; anti-seize on the threads |
-| P7 | Pivot tube (25 x 2 mm), 2 pieces | The circlip groove leaves about 1.45 mm of wall | Light cuts, a plug inside the tube |
-| P8 | Body tray (2 mm, 6 bends) | A box with inward lips: the order of the bends matters. Reaching all 86 holes afterwards depends on it staying square | The shop checks the order; oblong holes already take up some error |
+| P7 | Pivot tube (25 x 2 mm), 2 pieces | The clip groove leaves about 1.45 mm of wall | Light cuts, with a plug inside the tube |
+| P8 | Body tray (2 mm, 6 bends) | A box with inward lips: the order of the bends matters | The shop checks the order; oblong holes take up some error |
 
-Sources: the radius table is
-[Austral Wright Metals, 5052](https://www.australwright.com.au/technical-data/advice/aluminium/aluminium-alloy-5052/)
-(marked "indicative"); the laser hole guide is
-[RapidDirect](https://www.rapiddirect.com/blog/what-is-laser-cutting/). The shop's own limits come first.
+### P1: is the bend too tight?
+
+![The bend as drawn, and by the supplier's table](fix_img/p1_bend_radius.png)
+
+The project assumed an inside radius of 1 x the thickness. A
+[supplier's table](https://www.australwright.com.au/technical-data/advice/aluminium/aluminium-alloy-5052/), marked
+"indicative", gives 1.5 x for this metal from 3.2 to 9.5 mm. Too tight a bend can crack on the outside, and this plate
+carries the wheel.
+
+**Tried on 2026-12-28, not adopted:** with 10.5 mm the plate still fits. It touches nothing, and the 4 mm to the tyre
+stays the same (Calculated). But the motor's holes are then 18.5 mm from the bend, less than the project's own rule, so they
+would have to be drilled after bending. The strength sum was not repeated. The CAD keeps 7 mm until a shop says what it
+can do.
 
 ## 3. Hard to put together
 
@@ -46,14 +96,37 @@ Sources: the radius table is
 | A1 | Rear arm hub ring screws | Only 0.6 mm clear, and the front arm covers them afterwards | Tighten and mark them before the front arm goes on |
 | A2 | Clamp post screws | The deck and rear arm cover them | Same; check them twice |
 | A3 | Motor face screws | Behind the wheel and its hub | Threadlock, and a mark on each head |
-| A4 | Dowel holes, reamed with the parts together | Each set fits only its own partner, and left and right look alike | Stamp L, R and a number on each part |
+| A4 | Pins reamed with the parts together | Each set fits only its own partner, and left and right look alike | Stamp L, R and a number on each part |
 | A5 | Two angle-sensor caps | They may be 0.25 mm off centre; the sums give 0.23 and 0.25 | Centre them with a printed ring |
 | A6 | Pivot tube and kingpin shims | The play has to be measured, then a shim chosen | Buy a small shim set |
 | A7 | Servos, motors, wheels | Sizes come from sellers' pages | Measure real ones before cutting any metal |
 
-## 4. Order that wastes the least money
+## 4. Not mistakes, only drawn that way
 
-1. Fix M1 to M6 in the CAD, and compare parts on the same arm in the clash check from then on.
-2. Send one shop the wheel plate and the wheel bracket, with one question: which radius and bend order do you need?
-3. Measure one real motor, servo, wheel and bearing.
-4. Make **one** wheel corner. Make the rest only when it fits.
+Screws drawn solid in their threads, nuts on pins, bought boards without their holes, a rod inside its cylinder, and balls
+in their cups. The check lists them by name (`DRAWN_OVER` in `cad/rover/build_rover2.py`); anything else counts as a clash.
+Plates that look overlapped in the pictures are bolted flat against each other.
+
+## 5. Order that wastes the least money
+
+1. Send one shop the wheel plate and the wheel bracket, with one question: which radius and bend order do you need?
+2. Measure one real motor, servo, wheel and bearing.
+3. Make **one** wheel corner. Make the rest only when it fits.
+
+## 6. Is it still strong enough?
+
+The countersinks take a little metal away beside the screws, so the strength sums are repeated on the corrected shapes, with
+the same rule as before: at most 96.5 MPa at three times the robot's weight (Calculated).
+
+| Part | Before | After | State |
+|---|---|---|---|
+| Front arm | 79.1 MPa | 79.4 MPa | passes |
+| Wheel bracket on the bogie | 42.2 MPa | 42.5 MPa | passes |
+| Rear wheel bracket | 51.4 MPa | 51.7 MPa | passes |
+| Rear arm | 88.6 MPa | | being repeated |
+| Bogie | 71.4 MPa | | being repeated |
+| Body, two cases | 53.0 and 58.3 MPa | | being repeated |
+
+The wheel plate, servo plate, clamp posts and balance bar did not change shape. The robot's mass stays 11.98 kg.
+
+**What the new weight showed (+1.4 g).** The simulator checks were run again. The conclusions are the same, but a known weak check got weaker: after an e-stop, six numbers now depend on the simulator's time step, where it was four. One of them is on the flat. So a change of 0.01 % in weight can move these runs: read their distances as rough, not exact ([E6_SIM_CHECKS.md](E6_SIM_CHECKS.md) section 8). The limit was not changed; what to do is the owner's choice.

@@ -683,7 +683,7 @@
    "source": "Calculated: the damper's 30 mm stroke covers the bogie's +/-55 deg at a 17.5 mm arm"
   },
   "damper_rate_nms_rad": {
-   "value": 1.099,
+   "value": 1.103,
    "source": "Calculated (CP-R2): the soft-landing rate, owner choice D-029"
   },
   "shoulder_bolt": {
@@ -42921,7 +42921,7 @@
      0.2,
      142.1,
      -0.3,
-     74.7
+     74.8
     ],
     [
      2.2,
@@ -42987,7 +42987,7 @@
      22.2,
      120.2,
      -32.2,
-     103.3
+     103.4
     ],
     [
      23.6,
@@ -45230,8 +45230,7 @@
     "own": [
      "deck",
      "diff_bracket",
-     "diff_bar",
-     "sensor_cap_diff"
+     "diff_bar"
     ],
     "head_p": [
      60.0,
@@ -49925,10 +49924,54 @@
   "clashes": [],
   "drawn": 228
  },
+ "all_pairs": {
+  "parts": 315,
+  "near_pairs": 1131,
+  "clashes": [],
+  "only_drawn": {
+   "a screw in a threaded standoff, drawn solid": 15,
+   "a bought board, drawn without its holes": 4,
+   "a ball in its cup": 4,
+   "a nut or clip on the pin's thread or groove": 8,
+   "a bought servo: its ear holes are drawn at the listed size": 4,
+   "the pin's M4 thread in its tapped hole": 2,
+   "a nut on its thread, drawn solid": 6,
+   "the rod inside the actuator's body": 2
+  }
+ },
+ "invalid_solids": [],
+ "countersinks": {
+  "expected": 66,
+  "cut": 66,
+  "per_part": {
+   "bogie_L": "3 x M3",
+   "bogie_Rt": "3 x M3",
+   "front_doubler_L": "3 x M3",
+   "front_doubler_Rt": "3 x M3",
+   "front_sw_a_L": "2 x M4",
+   "front_sw_a_Rt": "2 x M4",
+   "front_sw_b_L": "2 x M4",
+   "front_sw_b_Rt": "2 x M4",
+   "head_doubler_F_L": "4 x M3",
+   "head_doubler_F_Rt": "4 x M3",
+   "head_doubler_M_L": "4 x M3",
+   "head_doubler_M_Rt": "4 x M3",
+   "head_doubler_R_L": "4 x M3",
+   "head_doubler_R_Rt": "4 x M3",
+   "rocker_doubler_L": "3 x M3",
+   "rocker_doubler_Rt": "3 x M3",
+   "tray": "16 x M3"
+  },
+  "head_mm": {
+   "M3": 6.72,
+   "M4": 8.96
+  },
+  "angle_deg": 90
+ },
  "damper": {
   "arm_mm": 17.5,
-  "rate_nms_rad": 1.099,
-  "rate_linear_ns_m": 3589.0,
+  "rate_nms_rad": 1.103,
+  "rate_linear_ns_m": 3602.0,
   "length_at_rest_mm": 85.0,
   "length_range_mm": [
    71.1,
@@ -49941,7 +49984,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 11357.6,
+  "cad_g": 11359.0,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -49956,7 +49999,7 @@
    "bearing_rocker_a": 90.0,
    "bearing_rocker_b": 90.0,
    "bec": 30.0,
-   "bogie": 299.2,
+   "bogie": 298.8,
    "bogie_bolt": 90.5,
    "bogie_nut": 37.5,
    "bogie_ring_in": 82.6,
@@ -49973,10 +50016,10 @@
    "control_pack": 130.0,
    "damper": 60.0,
    "damper_rod": 0.0,
-   "deck": 258.3,
+   "deck": 258.2,
    "deck_hatch": 95.6,
    "diff_bar": 34.1,
-   "diff_bracket": 17.5,
+   "diff_bracket": 17.1,
    "drive_board": 80.0,
    "elec_shelf": 77.8,
    "estop": 45.0,
@@ -50020,10 +50063,10 @@
    "front_arm_tsp": 5.4,
    "front_arm_tube": 84.6,
    "front_dbl_b": 50.5,
-   "front_doubler": 78.0,
+   "front_doubler": 77.6,
    "front_ring": 102.8,
-   "front_sw_a": 21.8,
-   "front_sw_b": 20.0,
+   "front_sw_a": 21.2,
+   "front_sw_b": 19.5,
    "grid_FL": 1.0,
    "grid_FR": 1.0,
    "grid_RL": 1.0,
@@ -50033,7 +50076,7 @@
    "grid_hub": 2.5,
    "hatch_posts": 4.0,
    "head": 738.8,
-   "head_doubler": 241.0,
+   "head_doubler": 239.7,
    "head_pad": 200.6,
    "horn": 20.0,
    "horn_ball": 8.0,
@@ -50064,7 +50107,7 @@
    "reset_button": 6.0,
    "rocker": 275.4,
    "rocker_block": 321.5,
-   "rocker_doubler": 74.7,
+   "rocker_doubler": 74.3,
    "rocker_ring": 102.8,
    "rocker_root": 69.2,
    "rocker_shaft": 53.2,
@@ -50072,8 +50115,8 @@
    "rocker_sw_b": 13.1,
    "rocker_tsp": 5.4,
    "rocker_tube": 142.4,
-   "sensor_cap_bogie": 34.0,
-   "sensor_cap_diff": 12.0,
+   "sensor_cap_bogie": 36.8,
+   "sensor_cap_diff": 15.4,
    "servo": 220.0,
    "servo_plate": 128.6,
    "spacer_kingpin": 17.4,
@@ -50095,7 +50138,7 @@
    "tof": 1.5,
    "tof_FL": 1.5,
    "tof_FR": 1.5,
-   "tray": 823.6,
+   "tray": 822.7,
    "tray_handle": 12.0,
    "wall_doubler": 29.6,
    "wheel": 1020.0
@@ -50109,11 +50152,11 @@
    "wiring": 560.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 11977.6,
+  "total_g": 11979.0,
   "com_z_with_allowances_mm": 157.4,
-  "com_x_with_allowances_mm": 2.2,
-  "cp_r1_total_g": 11954.8,
-  "cp_r1_com_z_mm": 157.3
+  "com_x_with_allowances_mm": 2.3,
+  "cp_r1_total_g": 11979.0,
+  "cp_r1_com_z_mm": 157.4
  },
  "flats": {
   "rocker_L": {
@@ -50137,6 +50180,7 @@
    ],
    "min_hole_to_edge_mm": 4.04,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 1,
@@ -50165,6 +50209,7 @@
    ],
    "min_hole_to_edge_mm": 4.03,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 1,
@@ -50194,6 +50239,7 @@
    ],
    "min_hole_to_edge_mm": 4.03,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50223,6 +50269,7 @@
    ],
    "min_hole_to_edge_mm": 4.04,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50249,6 +50296,32 @@
    ],
    "min_hole_to_edge_mm": 4.03,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      138.84,
+      155.88
+     ],
+     "screw": "M3",
+     "where": "bogie arm and inner ring to outer ring (countersunk)"
+    },
+    {
+     "at": [
+      101.16,
+      155.88
+     ],
+     "screw": "M3",
+     "where": "bogie arm and inner ring to outer ring (countersunk)"
+    },
+    {
+     "at": [
+      120.0,
+      123.25
+     ],
+     "screw": "M3",
+     "where": "bogie arm and inner ring to outer ring (countersunk)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 2,
@@ -50275,6 +50348,32 @@
    ],
    "min_hole_to_edge_mm": 4.03,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      138.84,
+      155.88
+     ],
+     "screw": "M3",
+     "where": "bogie arm and inner ring to outer ring (countersunk)"
+    },
+    {
+     "at": [
+      101.16,
+      155.88
+     ],
+     "screw": "M3",
+     "where": "bogie arm and inner ring to outer ring (countersunk)"
+    },
+    {
+     "at": [
+      120.0,
+      123.25
+     ],
+     "screw": "M3",
+     "where": "bogie arm and inner ring to outer ring (countersunk)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 2,
@@ -50302,6 +50401,32 @@
    ],
    "min_hole_to_edge_mm": 4.04,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      -25.14,
+      185.85
+     ],
+     "screw": "M3",
+     "where": "rear doubler and arm to hub ring (countersunk)"
+    },
+    {
+     "at": [
+      -0.0,
+      168.25
+     ],
+     "screw": "M3",
+     "where": "rear doubler and arm to hub ring (countersunk)"
+    },
+    {
+     "at": [
+      25.14,
+      185.85
+     ],
+     "screw": "M3",
+     "where": "rear doubler and arm to hub ring (countersunk)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50329,6 +50454,32 @@
    ],
    "min_hole_to_edge_mm": 4.03,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      -25.14,
+      185.85
+     ],
+     "screw": "M3",
+     "where": "rear doubler and arm to hub ring (countersunk)"
+    },
+    {
+     "at": [
+      -0.0,
+      168.25
+     ],
+     "screw": "M3",
+     "where": "rear doubler and arm to hub ring (countersunk)"
+    },
+    {
+     "at": [
+      25.14,
+      185.85
+     ],
+     "screw": "M3",
+     "where": "rear doubler and arm to hub ring (countersunk)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50356,6 +50507,32 @@
    ],
    "min_hole_to_edge_mm": 4.03,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      13.38,
+      218.17
+     ],
+     "screw": "M3",
+     "where": "front doubler and arm to hub ring (countersunk)"
+    },
+    {
+     "at": [
+      -26.75,
+      195.0
+     ],
+     "screw": "M3",
+     "where": "front doubler and arm to hub ring (countersunk)"
+    },
+    {
+     "at": [
+      13.38,
+      171.83
+     ],
+     "screw": "M3",
+     "where": "front doubler and arm to hub ring (countersunk)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50383,6 +50560,32 @@
    ],
    "min_hole_to_edge_mm": 4.03,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      13.38,
+      218.17
+     ],
+     "screw": "M3",
+     "where": "front doubler and arm to hub ring (countersunk)"
+    },
+    {
+     "at": [
+      -26.75,
+      195.0
+     ],
+     "screw": "M3",
+     "where": "front doubler and arm to hub ring (countersunk)"
+    },
+    {
+     "at": [
+      13.38,
+      171.83
+     ],
+     "screw": "M3",
+     "where": "front doubler and arm to hub ring (countersunk)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50410,6 +50613,7 @@
    ],
    "min_hole_to_edge_mm": 4.04,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50437,6 +50641,7 @@
    ],
    "min_hole_to_edge_mm": 4.03,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50463,6 +50668,7 @@
    ],
    "min_hole_to_edge_mm": 4.48,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50489,6 +50695,7 @@
    ],
    "min_hole_to_edge_mm": 4.49,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50516,6 +50723,7 @@
    ],
    "min_hole_to_edge_mm": 4.75,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50543,6 +50751,7 @@
    ],
    "min_hole_to_edge_mm": 4.34,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50570,6 +50779,7 @@
    ],
    "min_hole_to_edge_mm": 4.34,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50598,6 +50808,7 @@
    ],
    "min_hole_to_edge_mm": 4.33,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50623,6 +50834,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 4.3,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50654,6 +50866,7 @@
    ],
    "min_hole_to_edge_mm": 6.3,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50685,6 +50898,40 @@
    ],
    "min_hole_to_edge_mm": 8.3,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      -258.0,
+      234.0
+     ],
+     "screw": "M3",
+     "where": "head doubler R (countersunk from below)"
+    },
+    {
+     "at": [
+      -258.0,
+      266.0
+     ],
+     "screw": "M3",
+     "where": "head doubler R (countersunk from below)"
+    },
+    {
+     "at": [
+      -222.0,
+      234.0
+     ],
+     "screw": "M3",
+     "where": "head doubler R (countersunk from below)"
+    },
+    {
+     "at": [
+      -222.0,
+      266.0
+     ],
+     "screw": "M3",
+     "where": "head doubler R (countersunk from below)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50712,6 +50959,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 7.5,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50736,11 +50984,37 @@
    "reamed": [],
    "min_hole_to_edge_mm": 6.0,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 2,
    "min_pocket_web_mm": 6.0,
    "pocket_web_rule_mm": 6.0,
+   "ok": true
+  },
+  "diff_bracket": {
+   "material": "5.0 mm aluminium",
+   "qty_per_rover": 1,
+   "instances": [
+    "diff_bracket"
+   ],
+   "flat_mm": [
+    36.0,
+    36.0
+   ],
+   "mass_g": 17.1,
+   "cad_mass_g": 17.1,
+   "flat_vs_cad": 0.0,
+   "holes": 5,
+   "reamed": [],
+   "min_hole_to_edge_mm": 4.75,
+   "drilled_after_bend": 0,
+   "countersinks": [],
+   "min_hole_to_bend_mm": null,
+   "bends": 0,
+   "pockets": 0,
+   "min_pocket_web_mm": null,
+   "pocket_web_rule_mm": null,
    "ok": true
   },
   "rocker_root": {
@@ -50761,6 +51035,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 5.77,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50785,6 +51060,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 5.77,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50809,6 +51085,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 5.75,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50833,6 +51110,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 4.76,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50857,6 +51135,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 4.75,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50881,6 +51160,24 @@
    "reamed": [],
    "min_hole_to_edge_mm": 4.75,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      40.23,
+      164.15
+     ],
+     "screw": "M4",
+     "where": "front_arm tube joint (countersunk)"
+    },
+    {
+     "at": [
+      53.69,
+      170.46
+     ],
+     "screw": "M4",
+     "where": "front_arm tube joint (countersunk)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50905,6 +51202,24 @@
    "reamed": [],
    "min_hole_to_edge_mm": 4.76,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      40.23,
+      164.15
+     ],
+     "screw": "M4",
+     "where": "front_arm tube joint (countersunk)"
+    },
+    {
+     "at": [
+      53.69,
+      170.46
+     ],
+     "screw": "M4",
+     "where": "front_arm tube joint (countersunk)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50930,6 +51245,24 @@
    "reamed": [],
    "min_hole_to_edge_mm": 4.26,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      87.77,
+      144.35
+     ],
+     "screw": "M4",
+     "where": "front_arm tube joint (countersunk)"
+    },
+    {
+     "at": [
+      99.85,
+      151.23
+     ],
+     "screw": "M4",
+     "where": "front_arm tube joint (countersunk)"
+    }
+   ],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50957,6 +51290,7 @@
    ],
    "min_hole_to_edge_mm": 10.76,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -50982,6 +51316,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 7.75,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -51007,6 +51342,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 7.76,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -51032,6 +51368,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 7.75,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -51057,6 +51394,7 @@
    "reamed": [],
    "min_hole_to_edge_mm": 7.75,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": null,
    "bends": 0,
    "pockets": 0,
@@ -51081,6 +51419,136 @@
    "reamed": [],
    "min_hole_to_edge_mm": 4.1,
    "drilled_after_bend": 0,
+   "countersinks": [
+    {
+     "at": [
+      3.0,
+      88.0
+     ],
+     "screw": "M3",
+     "where": "post to floor (countersunk from below)"
+    },
+    {
+     "at": [
+      14.0,
+      88.0
+     ],
+     "screw": "M3",
+     "where": "post to floor (countersunk from below)"
+    },
+    {
+     "at": [
+      3.0,
+      -88.0
+     ],
+     "screw": "M3",
+     "where": "post to floor (countersunk from below)"
+    },
+    {
+     "at": [
+      14.0,
+      -88.0
+     ],
+     "screw": "M3",
+     "where": "post to floor (countersunk from below)"
+    },
+    {
+     "at": [
+      14.0,
+      112.4
+     ],
+     "screw": "M3",
+     "where": "rocker block to wall (countersunk from outside)"
+    },
+    {
+     "at": [
+      14.0,
+      141.4
+     ],
+     "screw": "M3",
+     "where": "rocker block to wall (countersunk from outside)"
+    },
+    {
+     "at": [
+      -19.0,
+      157.4
+     ],
+     "screw": "M3",
+     "where": "rocker block to wall (countersunk from outside)"
+    },
+    {
+     "at": [
+      14.0,
+      157.4
+     ],
+     "screw": "M3",
+     "where": "rocker block to wall (countersunk from outside)"
+    },
+    {
+     "at": [
+      14.0,
+      -112.4
+     ],
+     "screw": "M3",
+     "where": "rocker block to wall (countersunk from outside)"
+    },
+    {
+     "at": [
+      14.0,
+      -141.4
+     ],
+     "screw": "M3",
+     "where": "rocker block to wall (countersunk from outside)"
+    },
+    {
+     "at": [
+      -19.0,
+      -157.4
+     ],
+     "screw": "M3",
+     "where": "rocker block to wall (countersunk from outside)"
+    },
+    {
+     "at": [
+      14.0,
+      -157.4
+     ],
+     "screw": "M3",
+     "where": "rocker block to wall (countersunk from outside)"
+    },
+    {
+     "at": [
+      -17.0,
+      185.0
+     ],
+     "screw": "M3",
+     "where": "post to lip (countersunk, under the deck)"
+    },
+    {
+     "at": [
+      13.0,
+      185.0
+     ],
+     "screw": "M3",
+     "where": "post to lip (countersunk, under the deck)"
+    },
+    {
+     "at": [
+      -17.0,
+      -185.0
+     ],
+     "screw": "M3",
+     "where": "post to lip (countersunk, under the deck)"
+    },
+    {
+     "at": [
+      13.0,
+      -185.0
+     ],
+     "screw": "M3",
+     "where": "post to lip (countersunk, under the deck)"
+    }
+   ],
    "min_hole_to_bend_mm": 6.2,
    "bends": 6,
    "pockets": 0,
@@ -51098,13 +51566,14 @@
     367.5,
     222.2
    ],
-   "mass_g": 257.6,
-   "cad_mass_g": 258.3,
+   "mass_g": 257.5,
+   "cad_mass_g": 258.2,
    "flat_vs_cad": -0.003,
-   "holes": 33,
+   "holes": 34,
    "reamed": [],
    "min_hole_to_edge_mm": 8.75,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": 7.71,
    "bends": 2,
    "pockets": 0,
@@ -51132,6 +51601,7 @@
    ],
    "min_hole_to_edge_mm": 4.2,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": 14.0,
    "bends": 3,
    "pockets": 1,
@@ -51159,6 +51629,7 @@
    ],
    "min_hole_to_edge_mm": 4.2,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": 14.0,
    "bends": 3,
    "pockets": 1,
@@ -51191,6 +51662,7 @@
    ],
    "min_hole_to_edge_mm": 14.88,
    "drilled_after_bend": 3,
+   "countersinks": [],
    "min_hole_to_bend_mm": 22.0,
    "bends": 1,
    "pockets": 2,
@@ -51219,6 +51691,7 @@
    ],
    "min_hole_to_edge_mm": 4.2,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": 11.3,
    "bends": 3,
    "pockets": 1,
@@ -51247,6 +51720,7 @@
    ],
    "min_hole_to_edge_mm": 4.2,
    "drilled_after_bend": 0,
+   "countersinks": [],
    "min_hole_to_bend_mm": 11.3,
    "bends": 3,
    "pockets": 1,
@@ -51463,6 +51937,9 @@
   "electronics_no_clash": true,
   "battery_tray_lifts_out": true,
   "fasteners_no_clash": true,
+  "no_clash_between_any_two_parts": true,
+  "solids_valid": true,
+  "countersinks_drawn": true,
   "fastener_lengths_ok": true,
   "laser_views_clear": true,
   "floor_sensor_views_clear": true,

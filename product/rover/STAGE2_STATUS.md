@@ -58,7 +58,7 @@ Hardware on hold; the robot, its firmware and its guards were checked in simulat
 - **Changed by the simulation:** the obstacle gap counts the 145 mm the tyres sit ahead of the lasers; the floor
   rule's knees-down line (0.45 m) and a 0.15 m/s cap with the knees under 400 (F5); parking on a slope holds the
   wheels' counts; speed-loop gains kp 0.2, ki 2; Flat warning 12 deg; Kerb touch 2.5 A.
-- **Open for the owner:** H10 (the robot runs away down 20 deg after an e-stop), the kerb drop (9.2 to 22.7 times
+- **Open for the owner:** H10 (the robot runs away down 20 deg after an e-stop), the kerb drop (9.1 to 22.7 times
   static against the 3 g rule), F3 (the kerb climb works in MuJoCo, not in Gazebo), F4 (a ramp's foot reads as the
   kerb touch).
 

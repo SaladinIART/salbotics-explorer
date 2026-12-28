@@ -13,6 +13,7 @@ spec = importlib.util.spec_from_file_location("e6_model", ROOT / "sim" / "e6_mod
 E6 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(E6)
 GZ = ET.fromstring((ROOT / "sim" / "explorer6" / "explorer6_gz.urdf").read_text(encoding="utf-8"))
+LINKS_KG = json.loads((ROOT / "cad" / "rover" / "out" / "rover2_links.json").read_text(encoding="utf-8"))["totals"]["total_g"] / 1000
 
 
 def plugins():
@@ -29,7 +30,7 @@ def test_gazebo_model_matches_the_ros_model_with_unique_joint_names_and_no_mimic
     assert {"laser_front", "laser_front_left", "laser_front_right", "imu_link"} <= links
     assert GZ.find(".//mimic") is None                        # DART ignores it: the bar plugin instead
     mass = sum(float(l.find("inertial/mass").get("value")) for l in GZ.findall("link") if l.find("inertial") is not None)
-    assert abs(mass - 11.9776) < 0.001
+    assert abs(mass - LINKS_KG) < 0.001
 
 
 def test_controllers_bar_and_publishers():

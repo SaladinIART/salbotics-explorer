@@ -142,19 +142,19 @@
    "flat": {
     "loads_n": [
      19.44,
-     19.12,
-     20.02,
+     19.13,
+     20.03,
      19.55,
      19.23,
      20.13
     ],
     "paper_n": [
-     19.58,
-     19.58,
-     19.58,
-     19.58,
-     19.58,
-     19.58
+     19.59,
+     19.59,
+     19.59,
+     19.59,
+     19.59,
+     19.59
     ],
     "worst_diff_share": 0.028,
     "min_share": 0.977,
@@ -169,15 +169,15 @@
      22.0,
      26.79,
      13.26,
-     18.5,
+     18.49,
      18.08,
      18.88
     ],
     "paper_n": [
      21.52,
-     27.2,
+     27.21,
      10.72,
-     18.8,
+     18.81,
      19.63,
      19.63
     ],
@@ -195,14 +195,14 @@
      25.29,
      12.56,
      20.88,
-     25.38,
-     12.59
+     25.39,
+     12.6
     ],
     "paper_n": [
-     20.73,
+     20.74,
      27.27,
      10.75,
-     20.73,
+     20.74,
      27.27,
      10.75
     ],
@@ -218,9 +218,9 @@
     "loads_n": [
      23.53,
      17.08,
-     17.98,
+     17.99,
      23.66,
-     17.17,
+     17.18,
      18.08
     ],
     "paper_n": [
@@ -241,9 +241,9 @@
    },
    "rear-left on a 150 mm block": {
     "loads_n": [
-     17.38,
-     21.6,
-     22.55,
+     17.37,
+     21.61,
+     22.56,
      18.46,
      18.28,
      19.23
@@ -267,21 +267,21 @@
    "middle-left over a 100 mm ditch": {
     "loads_n": [
      17.26,
-     22.04,
+     22.05,
      15.67,
-     20.91,
-     20.45,
+     20.9,
+     20.46,
      21.17
     ],
     "paper_n": [
      17.95,
      25.21,
      14.92,
-     20.26,
+     20.27,
      19.58,
      19.58
     ],
-    "worst_diff_share": 0.162,
+    "worst_diff_share": 0.161,
     "min_share": 0.8,
     "bogie_deg": [
      -31.2,
@@ -291,12 +291,12 @@
    },
    "both front wheels in a 100 mm ditch": {
     "loads_n": [
-     18.33,
+     18.32,
      15.35,
-     24.91,
-     18.43,
-     15.43,
-     25.05
+     24.92,
+     18.42,
+     15.44,
+     25.06
     ],
     "paper_n": [
      18.63,
@@ -317,10 +317,10 @@
    "cross-axle: front-left up 100 mm": {
     "loads_n": [
      21.82,
-     24.3,
-     16.5,
-     18.26,
-     17.88,
+     24.31,
+     16.51,
+     18.25,
+     17.89,
      18.74
     ],
     "paper_n": [
@@ -345,18 +345,18 @@
      21.71,
      14.89,
      18.36,
-     21.12,
-     22.01
+     21.13,
+     22.02
     ],
     "paper_n": [
      21.65,
      23.29,
      13.78,
-     16.74,
+     16.75,
      21.02,
      21.02
     ],
-    "worst_diff_share": 0.114,
+    "worst_diff_share": 0.115,
     "min_share": 0.76,
     "bogie_deg": [
      -15.2,
@@ -374,10 +374,10 @@
      11.93
     ],
     "paper_n": [
-     22.37,
+     22.38,
      23.08,
      9.75,
-     22.37,
+     22.38,
      23.08,
      9.75
     ],
@@ -393,10 +393,10 @@
     "loads_n": [
      15.93,
      14.36,
-     28.32,
-     16.03,
+     28.33,
+     16.02,
      14.45,
-     28.42
+     28.43
     ],
     "paper_n": [
      15.45,
@@ -419,15 +419,15 @@
    "0.15 m/s, mu 0.8": {
     "climbed": true,
     "time_s": 6.18,
-    "stall_ms_max": 808,
+    "stall_ms_max": 812,
     "airborne_ms_max": 24,
     "peak_load_n": [
      36.5,
-     47.4,
-     36.5,
-     37.3,
-     54.1,
-     37.7
+     49.8,
+     36.9,
+     38.1,
+     50.1,
+     37.4
     ],
     "bogie_deg": [
      -25.2,
@@ -441,16 +441,16 @@
     "stall_ms_max": 264,
     "airborne_ms_max": 66,
     "peak_load_n": [
-     72.3,
-     65.4,
-     90.8,
+     72.2,
+     63.6,
+     86.3,
      72.4,
-     65.8,
-     86.3
+     65.0,
+     85.4
     ],
     "bogie_deg": [
      -25.2,
-     26.3
+     26.4
     ],
     "others_touch": 0
    },
@@ -458,14 +458,14 @@
     "climbed": false,
     "time_s": null,
     "stall_ms_max": 0,
-    "airborne_ms_max": 18,
+    "airborne_ms_max": 20,
     "peak_load_n": [
-     45.9,
+     45.3,
+     37.4,
+     36.2,
+     46.0,
      37.3,
-     35.2,
-     44.9,
-     37.3,
-     36.3
+     35.6
     ],
     "bogie_deg": [
      -0.1,
@@ -485,21 +485,21 @@
      20.2
     ],
     "peak_load_n": [
-     168.8,
-     51.2,
-     186.0,
-     165.0,
-     50.2,
-     183.5
+     171.5,
+     50.0,
+     178.7,
+     167.3,
+     51.4,
+     184.0
     ],
-    "peak_over_static": 9.24,
-    "worst_wheel": "wheel_FL",
+    "peak_over_static": 9.09,
+    "worst_wheel": "wheel_FR",
     "bogie_deg": [
-     -23.8,
-     23.5
+     -23.7,
+     23.6
     ],
     "others_touch": 0,
-    "airborne_ms_max": 944,
+    "airborne_ms_max": 948,
     "ok": false
    },
    "0.15 m/s, tyre spring": {
@@ -512,21 +512,21 @@
      20.2
     ],
     "peak_load_n": [
-     257.3,
-     86.8,
-     310.6,
-     257.4,
-     85.7,
-     262.6
+     266.4,
+     86.2,
+     290.6,
+     265.1,
+     84.3,
+     297.5
     ],
-    "peak_over_static": 15.39,
-    "worst_wheel": "wheel_FL",
+    "peak_over_static": 14.7,
+    "worst_wheel": "wheel_FR",
     "bogie_deg": [
      -23.4,
      23.6
     ],
     "others_touch": 0,
-    "airborne_ms_max": 1010,
+    "airborne_ms_max": 1008,
     "ok": false
    },
    "0.50 m/s, default contact": {
@@ -539,21 +539,21 @@
      20.2
     ],
     "peak_load_n": [
-     288.5,
-     60.0,
+     269.2,
+     57.0,
+     287.2,
      281.4,
-     276.5,
-     59.5,
-     284.7
+     58.0,
+     288.8
     ],
-    "peak_over_static": 14.74,
-    "worst_wheel": "wheel_RL",
+    "peak_over_static": 14.31,
+    "worst_wheel": "wheel_RR",
     "bogie_deg": [
      -0.1,
-     24.8
+     24.9
     ],
     "others_touch": 0,
-    "airborne_ms_max": 774,
+    "airborne_ms_max": 788,
     "ok": false
    },
    "0.50 m/s, tyre spring": {
@@ -566,21 +566,21 @@
      20.2
     ],
     "peak_load_n": [
-     407.8,
-     132.1,
-     457.3,
-     398.1,
-     125.9,
-     459.4
+     406.2,
+     125.7,
+     454.8,
+     438.4,
+     120.9,
+     460.0
     ],
-    "peak_over_static": 22.7,
+    "peak_over_static": 22.72,
     "worst_wheel": "wheel_FR",
     "bogie_deg": [
      0.0,
      23.9
     ],
     "others_touch": 0,
-    "airborne_ms_max": 766,
+    "airborne_ms_max": 770,
     "ok": false
    }
   },
@@ -602,7 +602,7 @@
    "Flat straight | coast, drag x0.5": {
     "v_at_cut_mps": 0.499,
     "stopped": true,
-    "dist_mm": 469.1,
+    "dist_mm": 469.2,
     "time_s": 2.15,
     "v_max_mps": 0.499,
     "v_end_mps": 0.0,
@@ -712,224 +712,224 @@
     ]
    },
    "Flat tightest arc | coast, drag x0.5": {
-    "v_at_cut_mps": 0.504,
+    "v_at_cut_mps": 0.501,
     "stopped": true,
-    "dist_mm": 244.6,
+    "dist_mm": 245.5,
     "time_s": 1.1,
-    "v_max_mps": 0.501,
+    "v_max_mps": 0.498,
     "v_end_mps": 0.0,
     "heading_change_deg": 32.3,
     "marks": {
      "0.5s": {
-      "dist_mm": 202.0,
-      "speed_mps": 0.272
+      "dist_mm": 202.2,
+      "speed_mps": 0.261
      },
      "1s": {
-      "dist_mm": 244.6,
+      "dist_mm": 245.5,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 74.7,
+    "knee_n_max": 78.8,
     "bogie_deg": [
      0.0,
      0.6
     ]
    },
    "Flat tightest arc | coast, drag x1": {
-    "v_at_cut_mps": 0.497,
+    "v_at_cut_mps": 0.495,
     "stopped": true,
-    "dist_mm": 193.3,
-    "time_s": 0.98,
+    "dist_mm": 190.9,
+    "time_s": 0.97,
     "v_max_mps": 0.494,
     "v_end_mps": 0.0,
-    "heading_change_deg": 26.0,
+    "heading_change_deg": 25.6,
     "marks": {
      "0.5s": {
-      "dist_mm": 177.2,
+      "dist_mm": 176.5,
       "speed_mps": 0.162
      }
     },
-    "knee_n_max": 70.6,
+    "knee_n_max": 69.6,
     "bogie_deg": [
      0.0,
      0.5
     ]
    },
    "Flat tightest arc | coast, drag x2": {
-    "v_at_cut_mps": 0.501,
+    "v_at_cut_mps": 0.49,
     "stopped": true,
-    "dist_mm": 127.6,
-    "time_s": 0.79,
+    "dist_mm": 127.4,
+    "time_s": 0.8,
     "v_max_mps": 0.495,
     "v_end_mps": 0.0,
     "heading_change_deg": 17.6,
     "marks": {
      "0.5s": {
-      "dist_mm": 127.5,
+      "dist_mm": 127.3,
       "speed_mps": 0.008
      }
     },
-    "knee_n_max": 64.4,
+    "knee_n_max": 63.4,
     "bogie_deg": [
      0.0,
      0.5
     ]
    },
    "Flat tightest arc | brake 0 ohm": {
-    "v_at_cut_mps": 0.497,
+    "v_at_cut_mps": 0.495,
     "stopped": true,
-    "dist_mm": 45.3,
+    "dist_mm": 45.6,
     "time_s": 0.55,
-    "v_max_mps": 0.487,
+    "v_max_mps": 0.486,
     "v_end_mps": 0.0,
     "heading_change_deg": 6.5,
     "marks": {
      "0.5s": {
-      "dist_mm": 45.3,
+      "dist_mm": 45.6,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 60.3,
+    "knee_n_max": 58.9,
     "bogie_deg": [
      0.0,
      0.5
     ]
    },
    "Flat tightest arc | brake 1 ohm": {
-    "v_at_cut_mps": 0.497,
+    "v_at_cut_mps": 0.495,
     "stopped": true,
-    "dist_mm": 59.3,
+    "dist_mm": 59.6,
     "time_s": 0.61,
     "v_max_mps": 0.489,
     "v_end_mps": 0.0,
     "heading_change_deg": 8.4,
     "marks": {
      "0.5s": {
-      "dist_mm": 59.3,
+      "dist_mm": 59.6,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 60.6,
+    "knee_n_max": 63.3,
     "bogie_deg": [
      0.0,
      0.5
     ]
    },
    "Rough straight over 30 mm bumps | coast, drag x0.5": {
-    "v_at_cut_mps": 0.369,
+    "v_at_cut_mps": 0.36,
     "stopped": true,
-    "dist_mm": 111.5,
-    "time_s": 1.21,
-    "v_max_mps": 0.423,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 145.1,
-      "speed_mps": 0.02
-     },
-     "1s": {
-      "dist_mm": 111.7,
-      "speed_mps": 0.003
-     }
-    },
-    "knee_n_max": 120.9,
-    "bogie_deg": [
-     -3.9,
-     4.6
-    ]
-   },
-   "Rough straight over 30 mm bumps | coast, drag x1": {
-    "v_at_cut_mps": 0.365,
-    "stopped": true,
-    "dist_mm": 113.8,
-    "time_s": 1.09,
-    "v_max_mps": 0.417,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 130.4,
-      "speed_mps": 0.02
-     },
-     "1s": {
-      "dist_mm": 113.8,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 64.9,
-    "bogie_deg": [
-     -3.9,
-     2.3
-    ]
-   },
-   "Rough straight over 30 mm bumps | coast, drag x2": {
-    "v_at_cut_mps": 0.349,
-    "stopped": true,
-    "dist_mm": 98.1,
-    "time_s": 0.82,
-    "v_max_mps": 0.345,
+    "dist_mm": 113.3,
+    "time_s": 1.23,
+    "v_max_mps": 0.389,
     "v_end_mps": 0.0,
     "heading_change_deg": 0.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 97.2,
-      "speed_mps": 0.013
+      "dist_mm": 147.3,
+      "speed_mps": 0.0
+     },
+     "1s": {
+      "dist_mm": 113.6,
+      "speed_mps": 0.004
      }
     },
-    "knee_n_max": 55.7,
+    "knee_n_max": 115.8,
     "bogie_deg": [
      -4.0,
-     0.7
+     4.5
     ]
    },
-   "Rough straight over 30 mm bumps | brake 0 ohm": {
-    "v_at_cut_mps": 0.365,
+   "Rough straight over 30 mm bumps | coast, drag x1": {
+    "v_at_cut_mps": 0.366,
     "stopped": true,
-    "dist_mm": 63.6,
-    "time_s": 0.64,
-    "v_max_mps": 0.359,
+    "dist_mm": 113.9,
+    "time_s": 1.1,
+    "v_max_mps": 0.405,
     "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
+    "heading_change_deg": 0.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 63.6,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 68.8,
-    "bogie_deg": [
-     -3.9,
-     0.7
-    ]
-   },
-   "Rough straight over 30 mm bumps | brake 1 ohm": {
-    "v_at_cut_mps": 0.365,
-    "stopped": true,
-    "dist_mm": 72.1,
-    "time_s": 0.69,
-    "v_max_mps": 0.361,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 72.0,
+      "dist_mm": 131.7,
+      "speed_mps": 0.016
+     },
+     "1s": {
+      "dist_mm": 113.9,
       "speed_mps": 0.001
      }
     },
-    "knee_n_max": 66.2,
+    "knee_n_max": 66.0,
     "bogie_deg": [
-     -3.9,
+     -4.0,
+     2.5
+    ]
+   },
+   "Rough straight over 30 mm bumps | coast, drag x2": {
+    "v_at_cut_mps": 0.348,
+    "stopped": true,
+    "dist_mm": 99.2,
+    "time_s": 0.82,
+    "v_max_mps": 0.347,
+    "v_end_mps": 0.0,
+    "heading_change_deg": 0.0,
+    "marks": {
+     "0.5s": {
+      "dist_mm": 98.3,
+      "speed_mps": 0.013
+     }
+    },
+    "knee_n_max": 56.0,
+    "bogie_deg": [
+     -4.0,
+     0.6
+    ]
+   },
+   "Rough straight over 30 mm bumps | brake 0 ohm": {
+    "v_at_cut_mps": 0.366,
+    "stopped": true,
+    "dist_mm": 63.2,
+    "time_s": 0.63,
+    "v_max_mps": 0.359,
+    "v_end_mps": 0.0,
+    "heading_change_deg": 0.2,
+    "marks": {
+     "0.5s": {
+      "dist_mm": 63.2,
+      "speed_mps": 0.0
+     }
+    },
+    "knee_n_max": 66.0,
+    "bogie_deg": [
+     -4.0,
+     0.6
+    ]
+   },
+   "Rough straight over 30 mm bumps | brake 1 ohm": {
+    "v_at_cut_mps": 0.366,
+    "stopped": true,
+    "dist_mm": 71.6,
+    "time_s": 0.69,
+    "v_max_mps": 0.36,
+    "v_end_mps": 0.0,
+    "heading_change_deg": 0.0,
+    "marks": {
+     "0.5s": {
+      "dist_mm": 71.5,
+      "speed_mps": 0.001
+     }
+    },
+    "knee_n_max": 60.3,
+    "bogie_deg": [
+     -4.0,
      0.7
     ]
    },
    "Slope: from rest | coast, drag x0.5": {
     "v_at_cut_mps": 0.007,
     "stopped": false,
-    "dist_mm": 3000.2,
+    "dist_mm": 3001.5,
     "time_s": 2.37,
-    "v_max_mps": 2.52,
-    "v_end_mps": 2.513,
+    "v_max_mps": 2.512,
+    "v_end_mps": 2.507,
     "heading_change_deg": -0.2,
     "marks": {
      "0.5s": {
@@ -937,15 +937,15 @@
       "speed_mps": 0.544
      },
      "1s": {
-      "dist_mm": 542.5,
+      "dist_mm": 542.6,
       "speed_mps": 1.077
      },
      "2s": {
-      "dist_mm": 2149.9,
-      "speed_mps": 2.123
+      "dist_mm": 2150.9,
+      "speed_mps": 2.132
      }
     },
-    "knee_n_max": 50.9,
+    "knee_n_max": 52.6,
     "bogie_deg": [
      0.0,
      0.4
@@ -954,10 +954,10 @@
    "Slope: from rest | coast, drag x1": {
     "v_at_cut_mps": 0.008,
     "stopped": false,
-    "dist_mm": 3004.2,
+    "dist_mm": 3003.2,
     "time_s": 2.73,
-    "v_max_mps": 2.167,
-    "v_end_mps": 2.138,
+    "v_max_mps": 2.173,
+    "v_end_mps": 2.156,
     "heading_change_deg": -0.3,
     "marks": {
      "0.5s": {
@@ -965,15 +965,15 @@
       "speed_mps": 0.414
      },
      "1s": {
-      "dist_mm": 412.6,
-      "speed_mps": 0.816
+      "dist_mm": 412.7,
+      "speed_mps": 0.819
      },
      "2s": {
       "dist_mm": 1624.4,
-      "speed_mps": 1.597
+      "speed_mps": 1.604
      }
     },
-    "knee_n_max": 52.5,
+    "knee_n_max": 57.3,
     "bogie_deg": [
      0.0,
      0.4
@@ -982,26 +982,26 @@
    "Slope: from rest | coast, drag x2": {
     "v_at_cut_mps": 0.008,
     "stopped": true,
-    "dist_mm": 2946.8,
-    "time_s": 5.49,
-    "v_max_mps": 0.97,
+    "dist_mm": 2910.2,
+    "time_s": 5.46,
+    "v_max_mps": 0.952,
     "v_end_mps": 0.001,
-    "heading_change_deg": 0.1,
+    "heading_change_deg": -2.3,
     "marks": {
      "0.5s": {
       "dist_mm": 52.2,
       "speed_mps": 0.175
      },
      "1s": {
-      "dist_mm": 173.3,
+      "dist_mm": 173.4,
       "speed_mps": 0.31
      },
      "2s": {
-      "dist_mm": 613.8,
-      "speed_mps": 0.569
+      "dist_mm": 614.1,
+      "speed_mps": 0.57
      }
     },
-    "knee_n_max": 68.5,
+    "knee_n_max": 71.1,
     "bogie_deg": [
      0.0,
      0.4
@@ -1010,19 +1010,19 @@
    "Slope: from rest | brake 0 ohm": {
     "v_at_cut_mps": 0.008,
     "stopped": false,
-    "dist_mm": 990.8,
+    "dist_mm": 991.1,
     "time_s": 10.0,
     "v_max_mps": 0.108,
-    "v_end_mps": 0.087,
+    "v_end_mps": 0.088,
     "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 41.3,
+      "dist_mm": 41.4,
       "speed_mps": 0.106
      },
      "1s": {
       "dist_mm": 94.9,
-      "speed_mps": 0.107
+      "speed_mps": 0.108
      },
      "2s": {
       "dist_mm": 201.9,
@@ -1038,11 +1038,11 @@
    "Slope: from rest | brake 1 ohm": {
     "v_at_cut_mps": 0.008,
     "stopped": false,
-    "dist_mm": 1372.6,
+    "dist_mm": 1378.6,
     "time_s": 10.0,
     "v_max_mps": 0.156,
-    "v_end_mps": 0.098,
-    "heading_change_deg": -0.6,
+    "v_end_mps": 0.101,
+    "heading_change_deg": -0.5,
     "marks": {
      "0.5s": {
       "dist_mm": 52.3,
@@ -1057,7 +1057,7 @@
       "speed_mps": 0.155
      }
     },
-    "knee_n_max": 42.7,
+    "knee_n_max": 42.8,
     "bogie_deg": [
      0.0,
      0.4
@@ -1066,26 +1066,26 @@
    "Slope straight down at 0.25 m/s | coast, drag x0.5": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 3002.1,
+    "dist_mm": 3005.1,
     "time_s": 2.16,
-    "v_max_mps": 2.528,
-    "v_end_mps": 2.501,
-    "heading_change_deg": -0.2,
+    "v_max_mps": 2.541,
+    "v_end_mps": 2.528,
+    "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
       "dist_mm": 258.2,
       "speed_mps": 0.784
      },
      "1s": {
-      "dist_mm": 783.1,
-      "speed_mps": 1.322
+      "dist_mm": 783.2,
+      "speed_mps": 1.323
      },
      "2s": {
-      "dist_mm": 2622.1,
-      "speed_mps": 2.355
+      "dist_mm": 2623.9,
+      "speed_mps": 2.36
      }
     },
-    "knee_n_max": 53.5,
+    "knee_n_max": 54.2,
     "bogie_deg": [
      0.0,
      0.4
@@ -1094,11 +1094,11 @@
    "Slope straight down at 0.25 m/s | coast, drag x1": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 3000.7,
+    "dist_mm": 3001.5,
     "time_s": 2.46,
-    "v_max_mps": 2.163,
-    "v_end_mps": 2.135,
-    "heading_change_deg": -0.6,
+    "v_max_mps": 2.161,
+    "v_end_mps": 2.158,
+    "heading_change_deg": -0.3,
     "marks": {
      "0.5s": {
       "dist_mm": 225.0,
@@ -1106,14 +1106,14 @@
      },
      "1s": {
       "dist_mm": 649.9,
-      "speed_mps": 1.051
+      "speed_mps": 1.047
      },
      "2s": {
-      "dist_mm": 2089.1,
-      "speed_mps": 1.823
+      "dist_mm": 2089.4,
+      "speed_mps": 1.811
      }
     },
-    "knee_n_max": 59.2,
+    "knee_n_max": 58.1,
     "bogie_deg": [
      0.0,
      0.4
@@ -1121,27 +1121,27 @@
    },
    "Slope straight down at 0.25 m/s | coast, drag x2": {
     "v_at_cut_mps": 0.25,
-    "stopped": true,
-    "dist_mm": 2943.5,
-    "time_s": 4.77,
-    "v_max_mps": 0.991,
-    "v_end_mps": 0.001,
-    "heading_change_deg": -2.2,
+    "stopped": false,
+    "dist_mm": 3000.2,
+    "time_s": 4.45,
+    "v_max_mps": 0.981,
+    "v_end_mps": 0.118,
+    "heading_change_deg": -2.7,
     "marks": {
      "0.5s": {
       "dist_mm": 158.6,
       "speed_mps": 0.384
      },
      "1s": {
-      "dist_mm": 383.3,
+      "dist_mm": 383.4,
       "speed_mps": 0.515
      },
      "2s": {
-      "dist_mm": 1022.5,
-      "speed_mps": 0.761
+      "dist_mm": 1022.7,
+      "speed_mps": 0.763
      }
     },
-    "knee_n_max": 68.9,
+    "knee_n_max": 68.8,
     "bogie_deg": [
      0.0,
      0.4
@@ -1150,7 +1150,7 @@
    "Slope straight down at 0.25 m/s | brake 0 ohm": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 1006.1,
+    "dist_mm": 1006.2,
     "time_s": 10.0,
     "v_max_mps": 0.248,
     "v_end_mps": 0.084,
@@ -1165,7 +1165,7 @@
       "speed_mps": 0.107
      },
      "2s": {
-      "dist_mm": 232.0,
+      "dist_mm": 232.1,
       "speed_mps": 0.105
      }
     },
@@ -1178,22 +1178,22 @@
    "Slope straight down at 0.25 m/s | brake 1 ohm": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 1368.4,
+    "dist_mm": 1370.1,
     "time_s": 10.0,
     "v_max_mps": 0.249,
     "v_end_mps": 0.088,
-    "heading_change_deg": -0.7,
+    "heading_change_deg": -0.6,
     "marks": {
      "0.5s": {
       "dist_mm": 95.1,
       "speed_mps": 0.163
      },
      "1s": {
-      "dist_mm": 174.2,
+      "dist_mm": 174.3,
       "speed_mps": 0.156
      },
      "2s": {
-      "dist_mm": 328.1,
+      "dist_mm": 328.2,
       "speed_mps": 0.152
      }
     },
@@ -1206,22 +1206,22 @@
    "Slope straight down at 0.50 m/s | coast, drag x0.5": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 3004.1,
+    "dist_mm": 3000.5,
     "time_s": 1.96,
-    "v_max_mps": 2.564,
-    "v_end_mps": 2.563,
-    "heading_change_deg": -0.2,
+    "v_max_mps": 2.558,
+    "v_end_mps": 2.543,
+    "heading_change_deg": -0.4,
     "marks": {
      "0.5s": {
       "dist_mm": 383.1,
       "speed_mps": 1.033
      },
      "1s": {
-      "dist_mm": 1032.5,
-      "speed_mps": 1.564
+      "dist_mm": 1032.3,
+      "speed_mps": 1.57
      }
     },
-    "knee_n_max": 52.3,
+    "knee_n_max": 53.9,
     "bogie_deg": [
      0.0,
      0.4
@@ -1230,26 +1230,26 @@
    "Slope straight down at 0.50 m/s | coast, drag x1": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 3002.5,
+    "dist_mm": 3002.8,
     "time_s": 2.2,
-    "v_max_mps": 2.194,
-    "v_end_mps": 2.182,
-    "heading_change_deg": -1.0,
+    "v_max_mps": 2.202,
+    "v_end_mps": 2.184,
+    "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
       "dist_mm": 349.9,
-      "speed_mps": 0.9
+      "speed_mps": 0.901
      },
      "1s": {
-      "dist_mm": 899.0,
-      "speed_mps": 1.292
+      "dist_mm": 899.3,
+      "speed_mps": 1.296
      },
      "2s": {
-      "dist_mm": 2575.7,
-      "speed_mps": 2.064
+      "dist_mm": 2581.3,
+      "speed_mps": 2.052
      }
     },
-    "knee_n_max": 60.4,
+    "knee_n_max": 59.1,
     "bogie_deg": [
      0.0,
      0.4
@@ -1258,50 +1258,50 @@
    "Slope straight down at 0.50 m/s | coast, drag x2": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 3000.9,
-    "time_s": 3.44,
-    "v_max_mps": 1.113,
-    "v_end_mps": 0.878,
-    "heading_change_deg": -0.8,
+    "dist_mm": 3000.4,
+    "time_s": 3.57,
+    "v_max_mps": 1.085,
+    "v_end_mps": 0.492,
+    "heading_change_deg": -2.4,
     "marks": {
      "0.5s": {
       "dist_mm": 283.5,
-      "speed_mps": 0.633
+      "speed_mps": 0.634
      },
      "1s": {
       "dist_mm": 632.6,
-      "speed_mps": 0.763
+      "speed_mps": 0.762
      },
      "2s": {
-      "dist_mm": 1511.8,
-      "speed_mps": 0.997
+      "dist_mm": 1511.5,
+      "speed_mps": 0.982
      }
     },
-    "knee_n_max": 77.6,
+    "knee_n_max": 70.6,
     "bogie_deg": [
      0.0,
-     0.5
+     0.4
     ]
    },
    "Slope straight down at 0.50 m/s | brake 0 ohm": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 1015.2,
+    "dist_mm": 1014.3,
     "time_s": 10.0,
     "v_max_mps": 0.495,
-    "v_end_mps": 0.071,
-    "heading_change_deg": -0.2,
+    "v_end_mps": 0.068,
+    "heading_change_deg": -0.3,
     "marks": {
      "0.5s": {
       "dist_mm": 109.7,
       "speed_mps": 0.116
      },
      "1s": {
-      "dist_mm": 164.0,
+      "dist_mm": 164.1,
       "speed_mps": 0.106
      },
      "2s": {
-      "dist_mm": 268.7,
+      "dist_mm": 268.8,
       "speed_mps": 0.104
      }
     },
@@ -1314,11 +1314,11 @@
    "Slope straight down at 0.50 m/s | brake 1 ohm": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 1377.2,
+    "dist_mm": 1353.8,
     "time_s": 10.0,
     "v_max_mps": 0.496,
-    "v_end_mps": 0.082,
-    "heading_change_deg": -0.6,
+    "v_end_mps": 0.072,
+    "heading_change_deg": -0.7,
     "marks": {
      "0.5s": {
       "dist_mm": 140.7,
@@ -1340,80 +1340,80 @@
     ]
    },
    "Slope tightest arc down | coast, drag x0.5": {
-    "v_at_cut_mps": 0.245,
+    "v_at_cut_mps": 0.255,
     "stopped": true,
-    "dist_mm": 683.1,
-    "time_s": 2.41,
-    "v_max_mps": 0.497,
+    "dist_mm": 743.4,
+    "time_s": 2.62,
+    "v_max_mps": 0.498,
     "v_end_mps": 0.001,
-    "heading_change_deg": 52.3,
+    "heading_change_deg": 50.9,
     "marks": {
      "0.5s": {
-      "dist_mm": 171.9,
-      "speed_mps": 0.437
+      "dist_mm": 173.3,
+      "speed_mps": 0.436
      },
      "1s": {
-      "dist_mm": 402.9,
-      "speed_mps": 0.446
+      "dist_mm": 407.0,
+      "speed_mps": 0.468
      },
      "2s": {
-      "dist_mm": 678.9,
-      "speed_mps": 0.06
+      "dist_mm": 720.3,
+      "speed_mps": 0.135
      }
     },
-    "knee_n_max": 110.0,
+    "knee_n_max": 105.9,
     "bogie_deg": [
      -0.1,
      0.8
     ]
    },
    "Slope tightest arc down | coast, drag x1": {
-    "v_at_cut_mps": 0.249,
+    "v_at_cut_mps": 0.255,
     "stopped": true,
-    "dist_mm": 466.8,
-    "time_s": 2.21,
-    "v_max_mps": 0.359,
-    "v_end_mps": 0.003,
-    "heading_change_deg": 40.6,
+    "dist_mm": 444.8,
+    "time_s": 2.12,
+    "v_max_mps": 0.363,
+    "v_end_mps": 0.002,
+    "heading_change_deg": 40.7,
     "marks": {
      "0.5s": {
-      "dist_mm": 149.1,
+      "dist_mm": 148.3,
       "speed_mps": 0.339
      },
      "1s": {
-      "dist_mm": 315.9,
-      "speed_mps": 0.308
+      "dist_mm": 313.1,
+      "speed_mps": 0.297
      },
      "2s": {
-      "dist_mm": 466.0,
-      "speed_mps": 0.005
+      "dist_mm": 444.6,
+      "speed_mps": 0.002
      }
     },
-    "knee_n_max": 90.8,
+    "knee_n_max": 89.6,
     "bogie_deg": [
      -0.1,
-     0.7
+     0.8
     ]
    },
    "Slope tightest arc down | coast, drag x2": {
-    "v_at_cut_mps": 0.248,
+    "v_at_cut_mps": 0.247,
     "stopped": true,
-    "dist_mm": 288.1,
-    "time_s": 9.69,
-    "v_max_mps": 0.248,
+    "dist_mm": 286.3,
+    "time_s": 9.67,
+    "v_max_mps": 0.246,
     "v_end_mps": 0.01,
     "heading_change_deg": 31.4,
     "marks": {
      "0.5s": {
-      "dist_mm": 99.0,
-      "speed_mps": 0.141
+      "dist_mm": 98.3,
+      "speed_mps": 0.136
      },
      "1s": {
-      "dist_mm": 134.3,
+      "dist_mm": 133.0,
       "speed_mps": 0.029
      },
      "2s": {
-      "dist_mm": 160.8,
+      "dist_mm": 159.6,
       "speed_mps": 0.025
      }
     },
@@ -1424,24 +1424,24 @@
     ]
    },
    "Slope tightest arc down | brake 0 ohm": {
-    "v_at_cut_mps": 0.249,
+    "v_at_cut_mps": 0.255,
     "stopped": false,
-    "dist_mm": 199.6,
+    "dist_mm": 200.3,
     "time_s": 10.0,
-    "v_max_mps": 0.253,
+    "v_max_mps": 0.249,
     "v_end_mps": 0.011,
-    "heading_change_deg": 24.0,
+    "heading_change_deg": 24.1,
     "marks": {
      "0.5s": {
-      "dist_mm": 39.6,
+      "dist_mm": 39.5,
       "speed_mps": 0.028
      },
      "1s": {
       "dist_mm": 52.0,
-      "speed_mps": 0.023
+      "speed_mps": 0.024
      },
      "2s": {
-      "dist_mm": 73.7,
+      "dist_mm": 73.9,
       "speed_mps": 0.021
      }
     },
@@ -1452,24 +1452,24 @@
     ]
    },
    "Slope tightest arc down | brake 1 ohm": {
-    "v_at_cut_mps": 0.249,
+    "v_at_cut_mps": 0.255,
     "stopped": false,
-    "dist_mm": 219.7,
+    "dist_mm": 220.5,
     "time_s": 10.0,
-    "v_max_mps": 0.254,
+    "v_max_mps": 0.25,
     "v_end_mps": 0.011,
-    "heading_change_deg": 25.9,
+    "heading_change_deg": 26.0,
     "marks": {
      "0.5s": {
       "dist_mm": 53.2,
       "speed_mps": 0.043
      },
      "1s": {
-      "dist_mm": 69.4,
+      "dist_mm": 69.5,
       "speed_mps": 0.028
      },
      "2s": {
-      "dist_mm": 93.8,
+      "dist_mm": 94.1,
       "speed_mps": 0.022
      }
     },
@@ -1480,112 +1480,112 @@
     ]
    },
    "Kerb half way up | coast, drag x0.5": {
-    "v_at_cut_mps": 0.112,
+    "v_at_cut_mps": 0.11,
     "stopped": true,
-    "dist_mm": 164.7,
-    "time_s": 1.44,
+    "dist_mm": 167.1,
+    "time_s": 1.46,
     "v_max_mps": 0.352,
     "v_end_mps": 0.0,
     "heading_change_deg": 0.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 94.7,
-      "speed_mps": 0.206
+      "dist_mm": 94.9,
+      "speed_mps": 0.207
      },
      "1s": {
-      "dist_mm": 160.2,
-      "speed_mps": 0.052
+      "dist_mm": 161.4,
+      "speed_mps": 0.056
      }
     },
-    "knee_n_max": 133.5,
+    "knee_n_max": 134.1,
+    "bogie_deg": [
+     -25.6,
+     3.0
+    ]
+   },
+   "Kerb half way up | coast, drag x1": {
+    "v_at_cut_mps": 0.111,
+    "stopped": true,
+    "dist_mm": 112.2,
+    "time_s": 1.12,
+    "v_max_mps": 0.317,
+    "v_end_mps": 0.0,
+    "heading_change_deg": -0.0,
+    "marks": {
+     "0.5s": {
+      "dist_mm": 86.0,
+      "speed_mps": 0.162
+     },
+     "1s": {
+      "dist_mm": 112.2,
+      "speed_mps": 0.001
+     }
+    },
+    "knee_n_max": 125.0,
     "bogie_deg": [
      -25.6,
      2.9
     ]
    },
-   "Kerb half way up | coast, drag x1": {
-    "v_at_cut_mps": 0.11,
-    "stopped": true,
-    "dist_mm": 111.7,
-    "time_s": 1.12,
-    "v_max_mps": 0.317,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 85.9,
-      "speed_mps": 0.161
-     },
-     "1s": {
-      "dist_mm": 111.6,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 124.3,
-    "bogie_deg": [
-     -25.5,
-     2.8
-    ]
-   },
    "Kerb half way up | coast, drag x2": {
-    "v_at_cut_mps": 0.094,
+    "v_at_cut_mps": 0.098,
     "stopped": true,
-    "dist_mm": 83.2,
-    "time_s": 1.0,
+    "dist_mm": 82.8,
+    "time_s": 0.99,
     "v_max_mps": 0.242,
     "v_end_mps": 0.0,
     "heading_change_deg": 0.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 73.4,
-      "speed_mps": 0.109
+      "dist_mm": 73.1,
+      "speed_mps": 0.108
      }
     },
-    "knee_n_max": 104.4,
+    "knee_n_max": 107.5,
     "bogie_deg": [
      -25.4,
      2.6
     ]
    },
    "Kerb half way up | brake 0 ohm": {
-    "v_at_cut_mps": 0.11,
+    "v_at_cut_mps": 0.111,
     "stopped": true,
-    "dist_mm": 74.1,
-    "time_s": 1.0,
+    "dist_mm": 74.2,
+    "time_s": 1.01,
     "v_max_mps": 0.162,
     "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
+    "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
       "dist_mm": 55.3,
       "speed_mps": 0.158
      },
      "1s": {
-      "dist_mm": 74.1,
+      "dist_mm": 74.2,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 80.6,
+    "knee_n_max": 77.4,
     "bogie_deg": [
      -25.4,
-     2.6
+     2.7
     ]
    },
    "Kerb half way up | brake 1 ohm": {
-    "v_at_cut_mps": 0.11,
+    "v_at_cut_mps": 0.111,
     "stopped": true,
-    "dist_mm": 77.5,
+    "dist_mm": 77.7,
     "time_s": 0.98,
     "v_max_mps": 0.195,
     "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
+    "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
       "dist_mm": 64.9,
       "speed_mps": 0.194
      }
     },
-    "knee_n_max": 88.9,
+    "knee_n_max": 89.2,
     "bogie_deg": [
      -25.4,
      2.7
@@ -1598,19 +1598,19 @@
    "flat": {
     "loads_n": [
      19.44,
-     19.12,
-     20.02,
+     19.13,
+     20.03,
      19.55,
      19.23,
      20.13
     ],
     "paper_n": [
-     19.58,
-     19.58,
-     19.58,
-     19.58,
-     19.58,
-     19.58
+     19.59,
+     19.59,
+     19.59,
+     19.59,
+     19.59,
+     19.59
     ],
     "worst_diff_share": 0.028,
     "min_share": 0.977,
@@ -1622,22 +1622,22 @@
    },
    "front-left on a 150 mm block": {
     "loads_n": [
-     21.99,
-     26.77,
-     13.23,
-     18.51,
+     21.98,
+     26.78,
+     13.24,
+     18.5,
      18.1,
      18.91
     ],
     "paper_n": [
      21.52,
-     27.2,
+     27.21,
      10.72,
-     18.8,
+     18.81,
      19.63,
      19.63
     ],
-    "worst_diff_share": 0.128,
+    "worst_diff_share": 0.129,
     "min_share": 0.676,
     "bogie_deg": [
      -25.2,
@@ -1649,21 +1649,21 @@
     "loads_n": [
      20.78,
      25.26,
-     12.54,
-     20.91,
-     25.41,
-     12.6
+     12.55,
+     20.9,
+     25.42,
+     12.61
     ],
     "paper_n": [
-     20.73,
+     20.74,
      27.27,
      10.75,
-     20.73,
+     20.74,
      27.27,
      10.75
     ],
-    "worst_diff_share": 0.103,
-    "min_share": 0.64,
+    "worst_diff_share": 0.102,
+    "min_share": 0.641,
     "bogie_deg": [
      -25.1,
      -25.1
@@ -1672,12 +1672,12 @@
    },
    "front and middle wheels on the kerb, rear below": {
     "loads_n": [
-     23.53,
+     23.52,
      17.08,
-     17.98,
-     23.66,
+     17.99,
+     23.67,
      17.17,
-     18.07
+     18.08
     ],
     "paper_n": [
      23.08,
@@ -1699,10 +1699,10 @@
     "loads_n": [
      17.36,
      21.6,
-     22.54,
-     18.48,
+     22.55,
+     18.47,
      18.29,
-     19.23
+     19.24
     ],
     "paper_n": [
      16.1,
@@ -1713,7 +1713,7 @@
      18.69
     ],
     "worst_diff_share": 0.109,
-    "min_share": 0.887,
+    "min_share": 0.886,
     "bogie_deg": [
      -23.2,
      0.3
@@ -1724,7 +1724,7 @@
     "loads_n": [
      17.26,
      22.0,
-     15.67,
+     15.68,
      20.92,
      20.47,
      21.18
@@ -1733,7 +1733,7 @@
      17.95,
      25.21,
      14.92,
-     20.26,
+     20.27,
      19.58,
      19.58
     ],
@@ -1747,12 +1747,12 @@
    },
    "both front wheels in a 100 mm ditch": {
     "loads_n": [
-     18.33,
+     18.32,
      15.35,
-     24.91,
-     18.43,
-     15.43,
-     25.05
+     24.92,
+     18.42,
+     15.44,
+     25.06
     ],
     "paper_n": [
      18.63,
@@ -1774,9 +1774,9 @@
     "loads_n": [
      21.83,
      24.31,
-     16.51,
+     16.52,
      18.25,
-     17.87,
+     17.88,
      18.73
     ],
     "paper_n": [
@@ -1798,8 +1798,8 @@
    "diagonal: front-left and rear-right up 100 mm": {
     "loads_n": [
      19.43,
-     21.73,
-     14.9,
+     21.74,
+     14.91,
      18.34,
      21.1,
      21.99
@@ -1808,7 +1808,7 @@
      21.65,
      23.29,
      13.78,
-     16.74,
+     16.75,
      21.02,
      21.02
     ],
@@ -1827,18 +1827,18 @@
      11.84,
      23.31,
      23.65,
-     11.93
+     11.94
     ],
     "paper_n": [
-     22.37,
+     22.38,
      23.08,
      9.75,
-     22.37,
+     22.38,
      23.08,
      9.75
     ],
     "worst_diff_share": 0.112,
-    "min_share": 0.604,
+    "min_share": 0.605,
     "bogie_deg": [
      0.3,
      0.3
@@ -1848,11 +1848,11 @@
    "20 deg downhill": {
     "loads_n": [
      15.93,
-     14.38,
-     28.29,
+     14.39,
+     28.3,
      16.02,
-     14.47,
-     28.39
+     14.48,
+     28.4
     ],
     "paper_n": [
      15.45,
@@ -1863,7 +1863,7 @@
      27.95
     ],
     "worst_diff_share": 0.136,
-    "min_share": 0.734,
+    "min_share": 0.735,
     "bogie_deg": [
      0.4,
      0.4
@@ -1875,15 +1875,15 @@
    "0.15 m/s, mu 0.8": {
     "climbed": true,
     "time_s": 6.17,
-    "stall_ms_max": 807,
+    "stall_ms_max": 805,
     "airborne_ms_max": 26,
     "peak_load_n": [
      37.5,
-     51.9,
-     35.8,
+     54.4,
+     35.3,
      37.6,
-     50.9,
-     36.7
+     51.9,
+     35.6
     ],
     "bogie_deg": [
      -25.2,
@@ -1893,16 +1893,16 @@
    },
    "0.50 m/s, mu 0.8": {
     "climbed": true,
-    "time_s": 2.58,
-    "stall_ms_max": 258,
-    "airborne_ms_max": 65,
+    "time_s": 2.6,
+    "stall_ms_max": 268,
+    "airborne_ms_max": 66,
     "peak_load_n": [
-     65.5,
-     73.4,
-     91.1,
-     52.3,
-     64.5,
-     76.5
+     63.2,
+     62.7,
+     87.2,
+     67.1,
+     63.4,
+     85.0
     ],
     "bogie_deg": [
      -25.2,
@@ -1916,12 +1916,12 @@
     "stall_ms_max": 0,
     "airborne_ms_max": 15,
     "peak_load_n": [
-     41.8,
-     35.0,
+     39.6,
+     36.0,
      34.3,
-     43.4,
-     36.2,
-     34.8
+     41.7,
+     34.7,
+     35.3
     ],
     "bogie_deg": [
      -0.0,
@@ -1941,21 +1941,21 @@
      20.2
     ],
     "peak_load_n": [
-     169.4,
-     47.0,
-     185.0,
-     169.6,
-     51.7,
-     180.6
+     164.0,
+     51.9,
+     179.5,
+     166.6,
+     50.3,
+     185.6
     ],
-    "peak_over_static": 9.19,
-    "worst_wheel": "wheel_FL",
+    "peak_over_static": 9.17,
+    "worst_wheel": "wheel_FR",
     "bogie_deg": [
-     -23.8,
+     -23.7,
      23.7
     ],
     "others_touch": 0,
-    "airborne_ms_max": 969,
+    "airborne_ms_max": 952,
     "ok": false
    },
    "0.15 m/s, tyre spring": {
@@ -1968,21 +1968,21 @@
      20.2
     ],
     "peak_load_n": [
-     260.0,
+     253.0,
      83.0,
-     291.2,
-     264.9,
-     85.4,
-     290.2
+     297.8,
+     273.2,
+     84.3,
+     287.6
     ],
-    "peak_over_static": 14.44,
+    "peak_over_static": 14.76,
     "worst_wheel": "wheel_FL",
     "bogie_deg": [
      -23.4,
-     23.4
+     23.6
     ],
     "others_touch": 0,
-    "airborne_ms_max": 1011,
+    "airborne_ms_max": 1010,
     "ok": false
    },
    "0.50 m/s, default contact": {
@@ -1995,21 +1995,21 @@
      20.2
     ],
     "peak_load_n": [
-     268.3,
-     58.6,
-     283.3,
-     281.5,
-     58.6,
-     286.7
+     276.5,
+     58.2,
+     281.6,
+     271.7,
+     58.3,
+     285.1
     ],
-    "peak_over_static": 14.31,
-    "worst_wheel": "wheel_RR",
+    "peak_over_static": 14.14,
+    "worst_wheel": "wheel_RL",
     "bogie_deg": [
-     0.0,
+     -0.0,
      25.1
     ],
     "others_touch": 0,
-    "airborne_ms_max": 784,
+    "airborne_ms_max": 783,
     "ok": false
    },
    "0.50 m/s, tyre spring": {
@@ -2022,14 +2022,14 @@
      20.2
     ],
     "peak_load_n": [
-     416.2,
-     129.9,
-     447.9,
-     427.7,
-     124.6,
-     451.3
+     424.2,
+     129.3,
+     453.4,
+     420.5,
+     126.8,
+     456.0
     ],
-    "peak_over_static": 22.3,
+    "peak_over_static": 22.53,
     "worst_wheel": "wheel_FR",
     "bogie_deg": [
      0.0,
@@ -2121,7 +2121,7 @@
       "speed_mps": 0.018
      }
     },
-    "knee_n_max": 42.4,
+    "knee_n_max": 42.5,
     "bogie_deg": [
      0.0,
      0.4
@@ -2141,7 +2141,7 @@
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 45.9,
+    "knee_n_max": 46.0,
     "bogie_deg": [
      0.0,
      0.4
@@ -2161,72 +2161,72 @@
       "speed_mps": 0.001
      }
     },
-    "knee_n_max": 44.7,
+    "knee_n_max": 44.8,
     "bogie_deg": [
      0.0,
      0.4
     ]
    },
    "Flat tightest arc | coast, drag x0.5": {
-    "v_at_cut_mps": 0.493,
+    "v_at_cut_mps": 0.49,
     "stopped": true,
-    "dist_mm": 265.2,
-    "time_s": 1.17,
-    "v_max_mps": 0.492,
+    "dist_mm": 259.5,
+    "time_s": 1.15,
+    "v_max_mps": 0.489,
     "v_end_mps": 0.0,
-    "heading_change_deg": 34.7,
+    "heading_change_deg": 34.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 205.4,
-      "speed_mps": 0.294
+      "dist_mm": 204.2,
+      "speed_mps": 0.302
      },
      "1s": {
-      "dist_mm": 265.2,
+      "dist_mm": 259.5,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 67.9,
+    "knee_n_max": 70.0,
     "bogie_deg": [
      0.0,
      0.5
     ]
    },
    "Flat tightest arc | coast, drag x1": {
-    "v_at_cut_mps": 0.492,
+    "v_at_cut_mps": 0.498,
     "stopped": true,
-    "dist_mm": 199.7,
+    "dist_mm": 201.2,
     "time_s": 1.02,
-    "v_max_mps": 0.491,
+    "v_max_mps": 0.496,
     "v_end_mps": 0.0,
-    "heading_change_deg": 26.8,
+    "heading_change_deg": 27.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 178.3,
-      "speed_mps": 0.187
+      "dist_mm": 178.8,
+      "speed_mps": 0.19
      },
      "1s": {
-      "dist_mm": 199.7,
+      "dist_mm": 201.2,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 61.8,
+    "knee_n_max": 62.7,
     "bogie_deg": [
      0.0,
      0.5
     ]
    },
    "Flat tightest arc | coast, drag x2": {
-    "v_at_cut_mps": 0.488,
+    "v_at_cut_mps": 0.484,
     "stopped": true,
-    "dist_mm": 128.4,
+    "dist_mm": 128.6,
     "time_s": 0.81,
-    "v_max_mps": 0.486,
+    "v_max_mps": 0.483,
     "v_end_mps": 0.0,
     "heading_change_deg": 17.7,
     "marks": {
      "0.5s": {
-      "dist_mm": 128.1,
-      "speed_mps": 0.013
+      "dist_mm": 128.3,
+      "speed_mps": 0.015
      }
     },
     "knee_n_max": 61.8,
@@ -2236,40 +2236,40 @@
     ]
    },
    "Flat tightest arc | brake 0 ohm": {
-    "v_at_cut_mps": 0.492,
+    "v_at_cut_mps": 0.498,
     "stopped": true,
-    "dist_mm": 44.9,
+    "dist_mm": 44.7,
     "time_s": 0.55,
-    "v_max_mps": 0.487,
+    "v_max_mps": 0.493,
     "v_end_mps": 0.0,
     "heading_change_deg": 6.4,
     "marks": {
      "0.5s": {
-      "dist_mm": 44.9,
+      "dist_mm": 44.7,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 59.0,
+    "knee_n_max": 59.5,
     "bogie_deg": [
      0.0,
      0.5
     ]
    },
    "Flat tightest arc | brake 1 ohm": {
-    "v_at_cut_mps": 0.492,
+    "v_at_cut_mps": 0.498,
     "stopped": true,
-    "dist_mm": 58.8,
+    "dist_mm": 58.6,
     "time_s": 0.61,
-    "v_max_mps": 0.488,
+    "v_max_mps": 0.494,
     "v_end_mps": 0.0,
     "heading_change_deg": 8.3,
     "marks": {
      "0.5s": {
-      "dist_mm": 58.8,
+      "dist_mm": 58.6,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 58.5,
+    "knee_n_max": 60.0,
     "bogie_deg": [
      0.0,
      0.5
@@ -2278,46 +2278,46 @@
    "Rough straight over 30 mm bumps | coast, drag x0.5": {
     "v_at_cut_mps": 0.354,
     "stopped": true,
-    "dist_mm": 116.9,
-    "time_s": 1.25,
-    "v_max_mps": 0.41,
+    "dist_mm": 116.5,
+    "time_s": 1.24,
+    "v_max_mps": 0.418,
     "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
+    "heading_change_deg": 0.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 151.6,
-      "speed_mps": 0.017
-     },
-     "1s": {
-      "dist_mm": 117.3,
-      "speed_mps": 0.005
-     }
-    },
-    "knee_n_max": 119.5,
-    "bogie_deg": [
-     -4.1,
-     4.5
-    ]
-   },
-   "Rough straight over 30 mm bumps | coast, drag x1": {
-    "v_at_cut_mps": 0.358,
-    "stopped": true,
-    "dist_mm": 117.2,
-    "time_s": 1.11,
-    "v_max_mps": 0.399,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 133.9,
+      "dist_mm": 150.2,
       "speed_mps": 0.011
      },
      "1s": {
-      "dist_mm": 117.2,
+      "dist_mm": 116.8,
+      "speed_mps": 0.005
+     }
+    },
+    "knee_n_max": 118.5,
+    "bogie_deg": [
+     -4.1,
+     4.4
+    ]
+   },
+   "Rough straight over 30 mm bumps | coast, drag x1": {
+    "v_at_cut_mps": 0.354,
+    "stopped": true,
+    "dist_mm": 118.8,
+    "time_s": 1.12,
+    "v_max_mps": 0.386,
+    "v_end_mps": 0.0,
+    "heading_change_deg": -0.0,
+    "marks": {
+     "0.5s": {
+      "dist_mm": 135.9,
+      "speed_mps": 0.025
+     },
+     "1s": {
+      "dist_mm": 118.8,
       "speed_mps": 0.001
      }
     },
-    "knee_n_max": 64.3,
+    "knee_n_max": 62.8,
     "bogie_deg": [
      -4.0,
      2.3
@@ -2326,58 +2326,58 @@
    "Rough straight over 30 mm bumps | coast, drag x2": {
     "v_at_cut_mps": 0.349,
     "stopped": true,
-    "dist_mm": 96.7,
+    "dist_mm": 97.8,
     "time_s": 0.81,
-    "v_max_mps": 0.348,
+    "v_max_mps": 0.351,
     "v_end_mps": 0.0,
     "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 95.9,
+      "dist_mm": 97.0,
       "speed_mps": 0.012
      }
     },
-    "knee_n_max": 54.7,
+    "knee_n_max": 53.7,
     "bogie_deg": [
      -4.0,
-     0.7
+     0.6
     ]
    },
    "Rough straight over 30 mm bumps | brake 0 ohm": {
-    "v_at_cut_mps": 0.358,
+    "v_at_cut_mps": 0.354,
     "stopped": true,
-    "dist_mm": 65.1,
-    "time_s": 0.66,
-    "v_max_mps": 0.354,
+    "dist_mm": 66.0,
+    "time_s": 0.67,
+    "v_max_mps": 0.351,
     "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
+    "heading_change_deg": 0.1,
     "marks": {
      "0.5s": {
-      "dist_mm": 65.1,
+      "dist_mm": 66.0,
       "speed_mps": 0.001
      }
     },
-    "knee_n_max": 61.8,
+    "knee_n_max": 61.0,
     "bogie_deg": [
      -4.0,
      0.6
     ]
    },
    "Rough straight over 30 mm bumps | brake 1 ohm": {
-    "v_at_cut_mps": 0.358,
+    "v_at_cut_mps": 0.354,
     "stopped": true,
-    "dist_mm": 73.3,
-    "time_s": 0.7,
-    "v_max_mps": 0.355,
+    "dist_mm": 73.7,
+    "time_s": 0.72,
+    "v_max_mps": 0.352,
     "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
+    "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 73.3,
+      "dist_mm": 73.6,
       "speed_mps": 0.002
      }
     },
-    "knee_n_max": 57.7,
+    "knee_n_max": 58.6,
     "bogie_deg": [
      -4.0,
      0.6
@@ -2386,26 +2386,26 @@
    "Slope: from rest | coast, drag x0.5": {
     "v_at_cut_mps": 0.007,
     "stopped": false,
-    "dist_mm": 3002.0,
-    "time_s": 2.37,
-    "v_max_mps": 2.511,
-    "v_end_mps": 2.51,
-    "heading_change_deg": -0.1,
+    "dist_mm": 3000.2,
+    "time_s": 2.36,
+    "v_max_mps": 2.507,
+    "v_end_mps": 2.507,
+    "heading_change_deg": -0.3,
     "marks": {
      "0.5s": {
       "dist_mm": 137.6,
       "speed_mps": 0.544
      },
      "1s": {
-      "dist_mm": 543.0,
+      "dist_mm": 543.1,
       "speed_mps": 1.079
      },
      "2s": {
-      "dist_mm": 2153.7,
-      "speed_mps": 2.132
+      "dist_mm": 2154.2,
+      "speed_mps": 2.135
      }
     },
-    "knee_n_max": 48.8,
+    "knee_n_max": 49.2,
     "bogie_deg": [
      0.0,
      0.4
@@ -2416,24 +2416,24 @@
     "stopped": false,
     "dist_mm": 3001.1,
     "time_s": 2.73,
-    "v_max_mps": 2.163,
-    "v_end_mps": 2.159,
-    "heading_change_deg": -0.3,
+    "v_max_mps": 2.143,
+    "v_end_mps": 2.143,
+    "heading_change_deg": -0.6,
     "marks": {
      "0.5s": {
       "dist_mm": 105.9,
       "speed_mps": 0.414
      },
      "1s": {
-      "dist_mm": 412.9,
+      "dist_mm": 413.0,
       "speed_mps": 0.815
      },
      "2s": {
-      "dist_mm": 1626.6,
+      "dist_mm": 1626.8,
       "speed_mps": 1.606
      }
     },
-    "knee_n_max": 51.9,
+    "knee_n_max": 53.8,
     "bogie_deg": [
      0.0,
      0.4
@@ -2442,11 +2442,11 @@
    "Slope: from rest | coast, drag x2": {
     "v_at_cut_mps": 0.008,
     "stopped": true,
-    "dist_mm": 2847.3,
-    "time_s": 5.45,
-    "v_max_mps": 0.911,
+    "dist_mm": 2989.3,
+    "time_s": 5.54,
+    "v_max_mps": 0.947,
     "v_end_mps": 0.001,
-    "heading_change_deg": 1.5,
+    "heading_change_deg": 0.7,
     "marks": {
      "0.5s": {
       "dist_mm": 52.2,
@@ -2457,11 +2457,11 @@
       "speed_mps": 0.31
      },
      "2s": {
-      "dist_mm": 614.5,
+      "dist_mm": 614.7,
       "speed_mps": 0.57
      }
     },
-    "knee_n_max": 59.5,
+    "knee_n_max": 63.0,
     "bogie_deg": [
      0.0,
      0.4
@@ -2470,7 +2470,7 @@
    "Slope: from rest | brake 0 ohm": {
     "v_at_cut_mps": 0.008,
     "stopped": false,
-    "dist_mm": 990.7,
+    "dist_mm": 990.9,
     "time_s": 10.0,
     "v_max_mps": 0.108,
     "v_end_mps": 0.087,
@@ -2482,10 +2482,10 @@
      },
      "1s": {
       "dist_mm": 94.9,
-      "speed_mps": 0.107
+      "speed_mps": 0.108
      },
      "2s": {
-      "dist_mm": 202.0,
+      "dist_mm": 202.1,
       "speed_mps": 0.106
      }
     },
@@ -2498,10 +2498,10 @@
    "Slope: from rest | brake 1 ohm": {
     "v_at_cut_mps": 0.008,
     "stopped": false,
-    "dist_mm": 1362.7,
+    "dist_mm": 1361.3,
     "time_s": 10.0,
     "v_max_mps": 0.156,
-    "v_end_mps": 0.089,
+    "v_end_mps": 0.087,
     "heading_change_deg": -0.5,
     "marks": {
      "0.5s": {
@@ -2513,7 +2513,7 @@
       "speed_mps": 0.156
      },
      "2s": {
-      "dist_mm": 284.4,
+      "dist_mm": 284.5,
       "speed_mps": 0.155
      }
     },
@@ -2526,26 +2526,26 @@
    "Slope straight down at 0.25 m/s | coast, drag x0.5": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 3002.0,
+    "dist_mm": 3000.6,
     "time_s": 2.15,
-    "v_max_mps": 2.516,
-    "v_end_mps": 2.512,
-    "heading_change_deg": -0.2,
+    "v_max_mps": 2.517,
+    "v_end_mps": 2.514,
+    "heading_change_deg": -0.5,
     "marks": {
      "0.5s": {
       "dist_mm": 258.5,
       "speed_mps": 0.784
      },
      "1s": {
-      "dist_mm": 783.6,
-      "speed_mps": 1.314
+      "dist_mm": 783.7,
+      "speed_mps": 1.316
      },
      "2s": {
-      "dist_mm": 2626.5,
-      "speed_mps": 2.365
+      "dist_mm": 2627.2,
+      "speed_mps": 2.372
      }
     },
-    "knee_n_max": 53.0,
+    "knee_n_max": 49.7,
     "bogie_deg": [
      0.0,
      0.4
@@ -2554,11 +2554,11 @@
    "Slope straight down at 0.25 m/s | coast, drag x1": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 3000.2,
+    "dist_mm": 3000.5,
     "time_s": 2.46,
-    "v_max_mps": 2.149,
-    "v_end_mps": 2.146,
-    "heading_change_deg": -0.5,
+    "v_max_mps": 2.144,
+    "v_end_mps": 2.139,
+    "heading_change_deg": -0.9,
     "marks": {
      "0.5s": {
       "dist_mm": 225.2,
@@ -2566,14 +2566,14 @@
      },
      "1s": {
       "dist_mm": 650.3,
-      "speed_mps": 1.055
+      "speed_mps": 1.05
      },
      "2s": {
-      "dist_mm": 2090.5,
-      "speed_mps": 1.821
+      "dist_mm": 2091.1,
+      "speed_mps": 1.818
      }
     },
-    "knee_n_max": 54.1,
+    "knee_n_max": 52.8,
     "bogie_deg": [
      0.0,
      0.4
@@ -2582,11 +2582,11 @@
    "Slope straight down at 0.25 m/s | coast, drag x2": {
     "v_at_cut_mps": 0.25,
     "stopped": true,
-    "dist_mm": 2844.3,
-    "time_s": 4.73,
-    "v_max_mps": 0.941,
+    "dist_mm": 2820.1,
+    "time_s": 4.72,
+    "v_max_mps": 0.931,
     "v_end_mps": 0.001,
-    "heading_change_deg": 0.4,
+    "heading_change_deg": 0.0,
     "marks": {
      "0.5s": {
       "dist_mm": 158.6,
@@ -2597,11 +2597,11 @@
       "speed_mps": 0.515
      },
      "2s": {
-      "dist_mm": 1022.6,
-      "speed_mps": 0.76
+      "dist_mm": 1022.1,
+      "speed_mps": 0.754
      }
     },
-    "knee_n_max": 61.8,
+    "knee_n_max": 60.9,
     "bogie_deg": [
      0.0,
      0.4
@@ -2610,7 +2610,7 @@
    "Slope straight down at 0.25 m/s | brake 0 ohm": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 1005.7,
+    "dist_mm": 1005.9,
     "time_s": 10.0,
     "v_max_mps": 0.249,
     "v_end_mps": 0.084,
@@ -2625,7 +2625,7 @@
       "speed_mps": 0.107
      },
      "2s": {
-      "dist_mm": 232.1,
+      "dist_mm": 232.2,
       "speed_mps": 0.105
      }
     },
@@ -2638,10 +2638,10 @@
    "Slope straight down at 0.25 m/s | brake 1 ohm": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 1337.4,
+    "dist_mm": 1341.9,
     "time_s": 10.0,
     "v_max_mps": 0.25,
-    "v_end_mps": 0.064,
+    "v_end_mps": 0.066,
     "heading_change_deg": -0.6,
     "marks": {
      "0.5s": {
@@ -2649,11 +2649,11 @@
       "speed_mps": 0.163
      },
      "1s": {
-      "dist_mm": 174.2,
+      "dist_mm": 174.3,
       "speed_mps": 0.156
      },
      "2s": {
-      "dist_mm": 328.3,
+      "dist_mm": 328.4,
       "speed_mps": 0.152
      }
     },
@@ -2666,22 +2666,22 @@
    "Slope straight down at 0.50 m/s | coast, drag x0.5": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 3000.3,
+    "dist_mm": 3001.3,
     "time_s": 1.95,
-    "v_max_mps": 2.553,
-    "v_end_mps": 2.551,
+    "v_max_mps": 2.557,
+    "v_end_mps": 2.547,
     "heading_change_deg": -0.3,
     "marks": {
      "0.5s": {
-      "dist_mm": 383.3,
+      "dist_mm": 383.4,
       "speed_mps": 1.034
      },
      "1s": {
-      "dist_mm": 1032.9,
-      "speed_mps": 1.566
+      "dist_mm": 1033.1,
+      "speed_mps": 1.567
      }
     },
-    "knee_n_max": 50.8,
+    "knee_n_max": 51.2,
     "bogie_deg": [
      0.0,
      0.4
@@ -2690,11 +2690,11 @@
    "Slope straight down at 0.50 m/s | coast, drag x1": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 3001.1,
+    "dist_mm": 3001.0,
     "time_s": 2.2,
-    "v_max_mps": 2.19,
-    "v_end_mps": 2.189,
-    "heading_change_deg": -0.8,
+    "v_max_mps": 2.202,
+    "v_end_mps": 2.199,
+    "heading_change_deg": -0.7,
     "marks": {
      "0.5s": {
       "dist_mm": 350.1,
@@ -2705,11 +2705,11 @@
       "speed_mps": 1.298
      },
      "2s": {
-      "dist_mm": 2583.0,
-      "speed_mps": 2.047
+      "dist_mm": 2582.7,
+      "speed_mps": 2.054
      }
     },
-    "knee_n_max": 62.4,
+    "knee_n_max": 59.0,
     "bogie_deg": [
      0.0,
      0.4
@@ -2718,11 +2718,11 @@
    "Slope straight down at 0.50 m/s | coast, drag x2": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 3000.4,
-    "time_s": 3.54,
-    "v_max_mps": 1.07,
-    "v_end_mps": 0.557,
-    "heading_change_deg": -0.9,
+    "dist_mm": 3000.2,
+    "time_s": 3.59,
+    "v_max_mps": 1.068,
+    "v_end_mps": 0.438,
+    "heading_change_deg": -1.8,
     "marks": {
      "0.5s": {
       "dist_mm": 283.5,
@@ -2730,14 +2730,14 @@
      },
      "1s": {
       "dist_mm": 632.6,
-      "speed_mps": 0.76
+      "speed_mps": 0.761
      },
      "2s": {
-      "dist_mm": 1511.5,
+      "dist_mm": 1510.1,
       "speed_mps": 0.985
      }
     },
-    "knee_n_max": 66.3,
+    "knee_n_max": 67.5,
     "bogie_deg": [
      0.0,
      0.4
@@ -2749,23 +2749,23 @@
     "dist_mm": 1011.4,
     "time_s": 10.0,
     "v_max_mps": 0.497,
-    "v_end_mps": 0.063,
+    "v_end_mps": 0.062,
     "heading_change_deg": -0.3,
     "marks": {
      "0.5s": {
-      "dist_mm": 109.6,
-      "speed_mps": 0.116
+      "dist_mm": 109.7,
+      "speed_mps": 0.117
      },
      "1s": {
       "dist_mm": 164.0,
       "speed_mps": 0.106
      },
      "2s": {
-      "dist_mm": 268.8,
+      "dist_mm": 269.1,
       "speed_mps": 0.104
      }
     },
-    "knee_n_max": 50.7,
+    "knee_n_max": 50.3,
     "bogie_deg": [
      0.0,
      0.5
@@ -2774,10 +2774,10 @@
    "Slope straight down at 0.50 m/s | brake 1 ohm": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 1319.3,
+    "dist_mm": 1319.7,
     "time_s": 10.0,
     "v_max_mps": 0.498,
-    "v_end_mps": 0.047,
+    "v_end_mps": 0.048,
     "heading_change_deg": -0.6,
     "marks": {
      "0.5s": {
@@ -2789,119 +2789,119 @@
       "speed_mps": 0.156
      },
      "2s": {
-      "dist_mm": 375.6,
+      "dist_mm": 375.7,
       "speed_mps": 0.151
      }
     },
-    "knee_n_max": 45.5,
+    "knee_n_max": 45.0,
     "bogie_deg": [
      0.0,
      0.4
     ]
    },
    "Slope tightest arc down | coast, drag x0.5": {
-    "v_at_cut_mps": 0.252,
+    "v_at_cut_mps": 0.246,
     "stopped": false,
-    "dist_mm": 3000.4,
-    "time_s": 4.2,
-    "v_max_mps": 1.537,
-    "v_end_mps": 1.537,
-    "heading_change_deg": -20.1,
+    "dist_mm": 3000.9,
+    "time_s": 4.61,
+    "v_max_mps": 1.402,
+    "v_end_mps": 1.379,
+    "heading_change_deg": -24.4,
     "marks": {
      "0.5s": {
-      "dist_mm": 174.1,
-      "speed_mps": 0.445
+      "dist_mm": 174.2,
+      "speed_mps": 0.439
      },
      "1s": {
-      "dist_mm": 422.9,
-      "speed_mps": 0.527
+      "dist_mm": 421.8,
+      "speed_mps": 0.516
      },
      "2s": {
-      "dist_mm": 896.2,
-      "speed_mps": 0.459
+      "dist_mm": 863.3,
+      "speed_mps": 0.388
      }
     },
-    "knee_n_max": 103.6,
+    "knee_n_max": 107.3,
     "bogie_deg": [
      -0.0,
      0.7
     ]
    },
    "Slope tightest arc down | coast, drag x1": {
-    "v_at_cut_mps": 0.258,
+    "v_at_cut_mps": 0.248,
     "stopped": true,
-    "dist_mm": 573.1,
-    "time_s": 2.59,
-    "v_max_mps": 0.361,
-    "v_end_mps": 0.005,
-    "heading_change_deg": 47.8,
+    "dist_mm": 623.4,
+    "time_s": 2.92,
+    "v_max_mps": 0.36,
+    "v_end_mps": 0.009,
+    "heading_change_deg": 45.5,
     "marks": {
      "0.5s": {
-      "dist_mm": 148.7,
-      "speed_mps": 0.338
+      "dist_mm": 148.2,
+      "speed_mps": 0.333
      },
      "1s": {
-      "dist_mm": 323.3,
-      "speed_mps": 0.339
+      "dist_mm": 320.8,
+      "speed_mps": 0.333
      },
      "2s": {
-      "dist_mm": 559.1,
-      "speed_mps": 0.089
+      "dist_mm": 579.8,
+      "speed_mps": 0.152
      }
     },
-    "knee_n_max": 84.8,
+    "knee_n_max": 85.4,
     "bogie_deg": [
-     0.0,
-     0.7
+     -0.0,
+     0.8
     ]
    },
    "Slope tightest arc down | coast, drag x2": {
-    "v_at_cut_mps": 0.247,
+    "v_at_cut_mps": 0.249,
     "stopped": true,
-    "dist_mm": 293.5,
-    "time_s": 9.83,
-    "v_max_mps": 0.247,
+    "dist_mm": 292.2,
+    "time_s": 9.78,
+    "v_max_mps": 0.248,
     "v_end_mps": 0.01,
     "heading_change_deg": 31.8,
     "marks": {
      "0.5s": {
       "dist_mm": 98.8,
-      "speed_mps": 0.14
+      "speed_mps": 0.139
      },
      "1s": {
       "dist_mm": 135.2,
       "speed_mps": 0.03
      },
      "2s": {
-      "dist_mm": 162.4,
-      "speed_mps": 0.026
+      "dist_mm": 162.2,
+      "speed_mps": 0.025
      }
     },
-    "knee_n_max": 72.0,
+    "knee_n_max": 72.1,
     "bogie_deg": [
      0.0,
      0.7
     ]
    },
    "Slope tightest arc down | brake 0 ohm": {
-    "v_at_cut_mps": 0.258,
+    "v_at_cut_mps": 0.248,
     "stopped": false,
-    "dist_mm": 201.1,
+    "dist_mm": 199.1,
     "time_s": 10.0,
-    "v_max_mps": 0.255,
+    "v_max_mps": 0.246,
     "v_end_mps": 0.011,
     "heading_change_deg": 24.1,
     "marks": {
      "0.5s": {
-      "dist_mm": 39.5,
+      "dist_mm": 39.2,
       "speed_mps": 0.028
      },
      "1s": {
-      "dist_mm": 52.1,
-      "speed_mps": 0.024
+      "dist_mm": 51.6,
+      "speed_mps": 0.023
      },
      "2s": {
-      "dist_mm": 74.1,
+      "dist_mm": 73.3,
       "speed_mps": 0.021
      }
     },
@@ -2912,35 +2912,35 @@
     ]
    },
    "Slope tightest arc down | brake 1 ohm": {
-    "v_at_cut_mps": 0.258,
+    "v_at_cut_mps": 0.248,
     "stopped": false,
-    "dist_mm": 221.5,
+    "dist_mm": 219.1,
     "time_s": 10.0,
-    "v_max_mps": 0.256,
+    "v_max_mps": 0.246,
     "v_end_mps": 0.011,
-    "heading_change_deg": 26.0,
+    "heading_change_deg": 25.9,
     "marks": {
      "0.5s": {
-      "dist_mm": 53.3,
-      "speed_mps": 0.044
+      "dist_mm": 52.8,
+      "speed_mps": 0.043
      },
      "1s": {
-      "dist_mm": 69.7,
+      "dist_mm": 68.9,
       "speed_mps": 0.028
      },
      "2s": {
-      "dist_mm": 94.5,
+      "dist_mm": 93.3,
       "speed_mps": 0.022
      }
     },
-    "knee_n_max": 71.0,
+    "knee_n_max": 71.1,
     "bogie_deg": [
      0.0,
      0.7
     ]
    },
    "Kerb half way up | coast, drag x0.5": {
-    "v_at_cut_mps": 0.111,
+    "v_at_cut_mps": 0.109,
     "stopped": true,
     "dist_mm": 167.8,
     "time_s": 1.47,
@@ -2957,60 +2957,60 @@
       "speed_mps": 0.058
      }
     },
-    "knee_n_max": 136.9,
+    "knee_n_max": 137.1,
     "bogie_deg": [
      -25.6,
      2.8
     ]
    },
    "Kerb half way up | coast, drag x1": {
-    "v_at_cut_mps": 0.111,
+    "v_at_cut_mps": 0.11,
     "stopped": true,
-    "dist_mm": 112.1,
+    "dist_mm": 112.2,
     "time_s": 1.12,
     "v_max_mps": 0.317,
     "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
+    "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
       "dist_mm": 86.1,
       "speed_mps": 0.16
      },
      "1s": {
-      "dist_mm": 112.0,
+      "dist_mm": 112.2,
       "speed_mps": 0.001
      }
     },
-    "knee_n_max": 126.7,
+    "knee_n_max": 128.7,
     "bogie_deg": [
      -25.5,
-     2.7
+     2.8
     ]
    },
    "Kerb half way up | coast, drag x2": {
-    "v_at_cut_mps": 0.099,
+    "v_at_cut_mps": 0.106,
     "stopped": true,
-    "dist_mm": 83.1,
+    "dist_mm": 82.9,
     "time_s": 1.0,
     "v_max_mps": 0.242,
     "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
+    "heading_change_deg": 0.0,
     "marks": {
      "0.5s": {
-      "dist_mm": 73.3,
-      "speed_mps": 0.114
+      "dist_mm": 73.0,
+      "speed_mps": 0.116
      }
     },
-    "knee_n_max": 106.4,
+    "knee_n_max": 108.4,
     "bogie_deg": [
      -25.4,
      2.5
     ]
    },
    "Kerb half way up | brake 0 ohm": {
-    "v_at_cut_mps": 0.111,
+    "v_at_cut_mps": 0.11,
     "stopped": true,
-    "dist_mm": 74.0,
+    "dist_mm": 74.1,
     "time_s": 1.01,
     "v_max_mps": 0.162,
     "v_end_mps": 0.0,
@@ -3021,58 +3021,68 @@
       "speed_mps": 0.158
      },
      "1s": {
-      "dist_mm": 74.0,
+      "dist_mm": 74.1,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 78.9,
+    "knee_n_max": 78.2,
     "bogie_deg": [
-     -25.4,
+     -25.3,
      2.6
     ]
    },
    "Kerb half way up | brake 1 ohm": {
-    "v_at_cut_mps": 0.111,
+    "v_at_cut_mps": 0.11,
     "stopped": true,
-    "dist_mm": 77.5,
-    "time_s": 0.98,
+    "dist_mm": 77.6,
+    "time_s": 0.99,
     "v_max_mps": 0.195,
     "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
+    "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
       "dist_mm": 65.0,
       "speed_mps": 0.194
      }
     },
-    "knee_n_max": 89.1,
+    "knee_n_max": 89.7,
     "bogie_deg": [
      -25.4,
-     2.6
+     2.7
     ]
    }
   }
  },
  "timestep_disagreements": [
   [
+   "/estop/Flat tightest arc | coast, drag x0.5/marks/0.5s/speed_mps",
+   "0.261",
+   "0.302"
+  ],
+  [
+   "/estop/Slope: from rest | coast, drag x2/heading_change_deg",
+   "-2.3",
+   "0.7"
+  ],
+  [
+   "/estop/Slope straight down at 0.25 m/s | coast, drag x2/stopped",
+   "False",
+   "True"
+  ],
+  [
+   "/estop/Slope straight down at 0.25 m/s | coast, drag x2/v_end_mps",
+   "0.118",
+   "0.001"
+  ],
+  [
    "/estop/Slope straight down at 0.25 m/s | coast, drag x2/heading_change_deg",
-   "-2.2",
-   "0.4"
+   "-2.7",
+   "0.0"
   ],
   [
    "/estop/Slope straight down at 0.50 m/s | coast, drag x2/v_end_mps",
-   "0.878",
-   "0.557"
-  ],
-  [
-   "/estop/Slope straight down at 0.50 m/s | coast, drag x2/knee_n_max",
-   "77.6",
-   "66.3"
-  ],
-  [
-   "/estop/Slope straight down at 0.50 m/s | brake 1 ohm/v_end_mps",
-   "0.082",
-   "0.047"
+   "0.492",
+   "0.438"
   ]
  ],
  "outcome_sensitive": {
@@ -3090,7 +3100,7 @@
   }
  },
  "summary": {
-  "standing_worst_diff_share": 0.162,
+  "standing_worst_diff_share": 0.161,
   "standing_ok": true,
   "kerb_drop_ok": false,
   "kerb_climb_ok": {
@@ -3099,19 +3109,19 @@
    "0.15 m/s, mu 0.5": false
   },
   "kerb_drop_peak_over_static": {
-   "0.15 m/s, default contact": 9.24,
-   "0.15 m/s, tyre spring": 15.39,
-   "0.50 m/s, default contact": 14.74,
-   "0.50 m/s, tyre spring": 22.7
+   "0.15 m/s, default contact": 9.09,
+   "0.15 m/s, tyre spring": 14.7,
+   "0.50 m/s, default contact": 14.31,
+   "0.50 m/s, tyre spring": 22.72
   },
   "bogie_range_seen_deg": [
    -25.6,
-   26.3
+   26.4
   ],
   "bogie_38_stop_hit": false,
   "slope_rolls_from_rest_coast": true,
-  "knee_n_max": 133.5,
+  "knee_n_max": 134.1,
   "timestep_ok": false,
-  "w6_n": 19.58
+  "w6_n": 19.59
  }
 }

@@ -116,6 +116,7 @@ def main():
         allp[f"{k}_Rt"] = B.mirror_y(v)
     allp.update(dparts)
     rows = B.add_dowels(allp)
+    B.countersink(allp, B._sink_list(allp))                      # the same metal as in rover2.FCStd
     owner = {}                                                 # part name -> link name
     for k in list(body) + list(dparts):
         owner[k] = "body"
