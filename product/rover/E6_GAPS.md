@@ -38,6 +38,8 @@ the whole robot.
 | B4 | **Narrow posts at the wheels.** A 30 mm post 250 mm off the centre line was touched before the robot stopped; at 200 mm, 12 mm was left | Simulated |
 | B5 | **Dead motor: fixed 2026-12-28 in the firmware, simulated only.** It names every dead motor, half of the time within 7.5 s, and then allows only what it can still do safely: see "Dead motors (B5)" below. **Jammed steering servo: still open**, servos have no feedback (known, D-041) | Simulated |
 
+**The optional map pack does not close any of these gaps** (D-049). Its lidar looks out flat, 320 mm above the floor, and no safety function uses it.
+
 For now these can be operating rules: a person watches, slow speed, no stairs or table tops, look behind before
 reversing.
 
@@ -90,6 +92,20 @@ What follows from it (proposed, not decided):
   described the older legged test bed), the next decision number in `AGENTS.md`, and the test count in `README.md`.
 - Five links point to files kept outside this repository.
 - `ROS2.md`, `E6_DEMO_WINDOWS.md` and `E6_ROS2_FLOW.md` need the failed drive D:. ROS 2 waits for a new drive.
+
+## Map pack (option, D-049): what is still open
+
+Designed, programmed and tested in the simulator by 2026-12-28 ([E6_MAP_PACK.md](E6_MAP_PACK.md)). Nothing is bought.
+
+| # | Open | How it is settled |
+|---|---|---|
+| L1 | **The lidar's data format** comes from the maker's driver for two sister models | MP5 and MP6 on the first real unit |
+| L2 | **The robot's hotspot carries the phone's commands and the lidar's 18 kB/s.** The risk is needless stops, not danger | MP8; if it fails, the module gets a hotspot of its own |
+| L3 | The lidar's starting current is not published; the regulator has 5 % to spare with an assumed 0.6 A | MP3, MP4 |
+| L4 | A slow, level carry by hand is not simulated: could it stay `sure` at a wrong place? | MP11 |
+| L5 | Glass, mirrors, sunlight and vibration are not in the simulator | the first drives in a real room |
+
+MP = the bench checks at the end of that page.
 
 ## The jerky turn
 

@@ -104,6 +104,19 @@ void test_packet_layout_and_numbers() {
   TEST_ASSERT_EQUAL_INT(kHeadBytes, k.close(3000, 3));   // "I am here", the lidar is silent
 }
 
+void test_the_distance_straight_ahead() {
+  Frame f;
+  for (int i = 0; i < kPoints; ++i) put16(f.points + 3 * i, (uint16_t)(1000 + i));
+  f.start = 35640; f.end = 432;                  // 5 readings before the zero mark, 6 after it
+  TEST_ASSERT_EQUAL_INT(1005, ahead_mm(f));
+  f.start = 0; f.end = 792;
+  TEST_ASSERT_EQUAL_INT(1000, ahead_mm(f));
+  f.start = 864; f.end = 1656;
+  TEST_ASSERT_EQUAL_INT(-1, ahead_mm(f));
+  f.start = f.end = 0;
+  TEST_ASSERT_EQUAL_INT(-1, ahead_mm(f));
+}
+
 void test_a_busy_moment_does_not_shift_the_time_stamps() {
   TEST_ASSERT_EQUAL_UINT32(5000, came_in(5000, 0));
   TEST_ASSERT_EQUAL_UINT32(4980, came_in(5000, 470));   // ten more frames wait: this one came in 20 ms ago
@@ -157,6 +170,7 @@ int main(int, char**) {
   RUN_TEST(test_starting_in_the_middle_and_missing_bytes);
   RUN_TEST(test_a_frame_that_spans_too_much_is_refused);
   RUN_TEST(test_packet_layout_and_numbers);
+  RUN_TEST(test_the_distance_straight_ahead);
   RUN_TEST(test_a_busy_moment_does_not_shift_the_time_stamps);
   RUN_TEST(test_one_laptop_at_a_time_and_silence_when_nobody_asks);
   RUN_TEST(test_wifi_waits_for_a_steady_lidar_but_not_for_ever);

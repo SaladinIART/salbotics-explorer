@@ -156,3 +156,22 @@ def test_the_what_to_do_card_quotes_what_the_robot_says_and_does():
     assert f"{fconst('kDeadMotorMps', safety):.2f} m/s at most" in card
     assert round(math.degrees(math.asin(fconst("kDeadClimbSin", safety)))) == 10 and "no climbing over 10 deg" in card
     assert "n <= 2 ? DeadStep::kCrawl : (n == 3 ? DeadStep::kNoClimb : DeadStep::kNoDrive)" in safety   # the card's three rows
+
+
+def test_the_map_pack_chapter_says_what_the_programs_say_and_do():
+    t = DOCS["04_map_pack.md"]
+    link = (ROOT / "sim/e6_map_link.py").read_text(encoding="utf-8")
+    view = (ROOT / "sim/sil/mapview.py").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `([^`]+)` \|", t, re.M)
+    assert len(rows) == 8 and all(f'"{q}"' in link + view for q in rows), rows
+    sums = json.loads((ROOT / "product/rover/e6_map_module.json").read_text(encoding="utf-8"))["sums"]
+    assert f"about {sums['run_h_with']} instead of {sums['run_h_without']} hours" in t
+    assert f"about {sums['module_alone_h']:.0f} hours" in t
+    assert "[env:map_module]" in (FW / "platformio.ini").read_text(encoding="utf-8") and "-e map_module -t upload" in t
+    assert "not a safety device" in t and "nobody has built this pack" in t
+    core = (ROOT / "sim/e6_map.py").read_text(encoding="utf-8")
+    assert "LEVEL_RAD = math.radians(4)" in core and "SEARCH_TURNS = 30 " in core      # "more than 4 degrees", "wait 3 seconds"
+    bench = (ROOT / "product/rover/E6_MAP_PACK.md").read_text(encoding="utf-8")
+    assert re.findall(r"^\| MP(\d+) \|", bench, re.M) == [str(k) for k in range(1, 13)]
+    done = [r for r in re.findall(r"^\| MP\d+ \|.*$", bench, re.M) if r.split("|")[-2].strip()]
+    assert not done or "None of these has been done" not in bench                       # a measured value and that sentence exclude each other

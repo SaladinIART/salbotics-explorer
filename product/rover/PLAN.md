@@ -3982,8 +3982,8 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
   - One manual page (fit, plug in, first map, what it cannot see), bench checks for the real sensor, the gap list and technical report updated; all tests pass.
 - Recommended model: sonnet-5-6 medium
 - Token estimate: 100k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-28). Manual chapter 4, bench checks MP1 to MP12 (none done), gap list and report updated.
+- Model used: opus-5-6 low
 
 | CP | Task | Recommended model | Tokens (approximate) |
 |---|---|---|---|

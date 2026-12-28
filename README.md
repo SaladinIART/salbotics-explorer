@@ -48,6 +48,7 @@ Two small field robots that share one brain (an ESP32-S3 carrier board, the same
 | `docs/` | Decision log, evidence rules, safety checklist, risks |
 
 For Explorer 6 as a whole (what it is, the problems met, the solutions, the next version): [product/rover/E6_TECHNICAL_REPORT.md](product/rover/E6_TECHNICAL_REPORT.md).
+An optional lidar with a live map, designed and simulated but not built: [product/rover/E6_MAP_PACK.md](product/rover/E6_MAP_PACK.md).
 
 Start with [product/rover/STAGE2_STATUS.md](product/rover/STAGE2_STATUS.md), then [product/rover/PLAN.md](product/rover/PLAN.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
 

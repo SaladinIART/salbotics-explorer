@@ -50,6 +50,13 @@ struct Frame {
   uint8_t points[3 * kPoints] = {};             // as received: distance (2), strength (1)
 };
 
+// For the bench check with a tape measure: the distance straight ahead in mm (0 = nothing came back), or -1 if this frame does not pass it.
+inline int ahead_mm(const Frame& f) {
+  const uint32_t span = (f.end + 36000u - f.start) % 36000u, to_zero = (36000u - f.start) % 36000u;
+  if (span == 0 || to_zero > span) return -1;
+  return get16(f.points + 3 * ((to_zero * (kPoints - 1) + span / 2) / span));
+}
+
 // Bytes in, checked frames out. After a broken frame it looks for the next start inside what it already has.
 class Parser {
  public:

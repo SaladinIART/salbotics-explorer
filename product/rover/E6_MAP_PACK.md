@@ -6,7 +6,9 @@ stay as they are. It only makes maps. **No safety function uses it:** a flat lid
 Plan and pass limits: [PLAN.md](PLAN.md), "Explorer 6 map pack". Done so far: CP-L1, the simulated lidar; CP-L2, the mapping core; CP-L3, the live map window;
 CP-L4, save, load and finding its place; CP-L5, the proof runs, and the owner's own drive;
 CP-L6, the module's electronics on paper; CP-L7, its CAD; CP-L8, its cable and parts list; CP-L9, its program and
-the laptop's side. Next: the manual page (CP-L10).
+the laptop's side; CP-L10, the manual chapter and the bench checks.
+**For the person who fits and uses it:** [manual chapter 4](manual_e6/04_map_pack.md).
+**The pack's own lists:** [parts](e6_map_module_bom.csv), [cables and pins](e6_map_module_cables.csv).
 
 ## The simulated lidar (CP-L1)
 
@@ -397,6 +399,29 @@ and hardly found itself again. It never claimed a wrong place. Hence the 70 %, a
 - **Guests of the hotspot can reach each other.** If not, the module needs a hotspot of its own.
 - **The robot still drives well** with the module sending: the 10-minute test above.
 - Readings with a weak echo are used like all others; the maker gives no limit.
+
+## Bench checks for the real module (CP-L10)
+
+**None of these has been done.** In this order; stop at the first one that fails. The robot is not needed before MP7.
+
+| # | Check | How | Pass | From | Measured |
+|---|---|---|---|---|---|
+| MP1 | Wiring | meter, no power: each pin of the lidar's cable; PWM to GND; plug polarity | as `e6_map_module_cables.csv`; no short from supply to ground | Design | |
+| MP2 | Regulator alone | bench supply 12 V, limit 0.2 A, nothing connected behind it | 4.8 to 5.2 V | Design | |
+| MP3 | Lidar's starting current | 5 V bench supply, limit 1 A, 5 starts, peak on an oscilloscope or a peak-hold meter | 0.6 A at most; more: do the sums of CP-L6 again before going on | Assumption | |
+| MP4 | 5 V while everything starts | whole module at 12 V, 5 starts, lowest value at the lidar's plug | 4.5 V or more | Supplier-published | |
+| MP5 | Data format | module's USB console for 1 min | 417 frames/s within 2 %, 0 bad | Calculated; format from the sister models | |
+| MP6 | Distance and direction | a wall at 1.00 m ahead by tape, then a box on the robot's **left** | 0.98 to 1.02 m; the box is on the left | Supplier-published | |
+| MP7 | Red button | module fitted, wheels in the air, drive, press it | motors off, the module goes on; nothing moves before RESET and `reset` | Design | |
+| MP8 | Drive while it sends | phone drives, laptop maps, 10 min on a clear floor | no stop for a lost phone; every stop is written down with its message | Design | |
+| MP9 | Arms | knees up and down, corners turned fully, on a flat floor | no wall drawn beside the robot | Calculated on the CAD | |
+| MP10 | Back to the mark | tape mark, once round a furnished room, back to the mark | the blue robot is within 10 cm of its start (the bar shows 1 m) | Simulated: 2 cm | |
+| MP11 | Carried by hand | lift it with a finished map, carry it 2 m slowly and level, set it down | `LOST` or `NOT SURE`, then the right place; **never `sure` at a wrong place** | not simulated | |
+| MP12 | Warmth | 30 min on, in the housing, room at 25 C | under 45 C at the lidar | Supplier-published | |
+
+**MP6 is a real check of a guess:** the byte order, the millimetres and the turning direction all come from the maker's driver for sister models. The module's
+USB console prints the distance straight ahead every 5 s; measure from the lidar's middle. For the direction, look at the red dots in the map window.
+If MP8 fails, the module gets a hotspot of its own, as noted in CP-L6.
 
 ## Rooms to map
 

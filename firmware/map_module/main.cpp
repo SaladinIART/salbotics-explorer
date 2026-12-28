@@ -25,6 +25,7 @@ Preferences g_prefs;
 char g_name[33] = "", g_pass[33] = "", g_line[96] = "";
 int g_len = 0;
 bool g_radio = false, g_udp_on = false;
+int g_ahead = 0;
 uint32_t g_sent_at = 0, g_said_at = 0, g_good_said = 0, g_sent = 0, g_failed = 0;
 
 void send(uint32_t now) {
@@ -68,8 +69,8 @@ void console() {
 void say(uint32_t now) {
   if (now - g_said_at < 5000) return;
   const float s = (now - g_said_at) / 1000.0f;
-  Serial.printf("lidar %.0f frames/s, %lu bad | Wi-Fi %s | laptop %s | sent %lu, failed %lu\n", (g_parser.good() - g_good_said) / s,
-                (unsigned long)g_parser.bad(), !g_name[0] ? "not set: type wifi <name> <password>" : g_udp_on ? "joined" : g_radio ? "joining" : "waits for the lidar",
+  Serial.printf("lidar %.0f frames/s, %lu bad, ahead %d mm | Wi-Fi %s | laptop %s | sent %lu, failed %lu\n", (g_parser.good() - g_good_said) / s,
+                (unsigned long)g_parser.bad(), g_ahead, !g_name[0] ? "not set: type wifi <name> <password>" : g_udp_on ? "joined" : g_radio ? "joining" : "waits for the lidar",
                 g_listener.active(now) ? "listens" : "none", (unsigned long)g_sent, (unsigned long)g_failed);
   g_good_said = g_parser.good();
   g_said_at = now;
@@ -93,6 +94,8 @@ void loop() {
     if (!g_parser.push((uint8_t)Serial1.read())) continue;
     now = millis();
     g_gate.frame(g_parser.frame().speed, now);
+    const int ahead = ahead_mm(g_parser.frame());
+    if (ahead >= 0) g_ahead = ahead;
     g_packer.add(g_parser.frame(), came_in(now, Serial1.available()));
     if (g_packer.due(now)) {
       if (g_udp_on && g_listener.active(now)) send(now);
