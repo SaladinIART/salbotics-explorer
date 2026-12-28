@@ -15,6 +15,7 @@
 #include <stdint.h>
 
 #include "drive_link.h"
+#include "motor_check.h"
 
 namespace rover {
 namespace drive {
@@ -230,6 +231,8 @@ class Board {
     const float ki = cfg_.ki_x1000 ? cfg_.ki_x1000 / 1000.0f : kKiDefault;
     const float lim = cfg_.current_limit_ma / 1000.0f;
     const float stall_s = (cfg_.wheel_stall_ms ? cfg_.wheel_stall_ms : 500) / 1000.0f;
+    float volts[kWheels6] = {};
+    bool go[kWheels6] = {};
     for (int w = 0; w < kWheels6; ++w) {
       const int32_t dc = first_ ? 0 : in.counts[w] - last_counts_[w];
       last_counts_[w] = in.counts[w];
@@ -264,10 +267,15 @@ class Board {
       if (stalled_[w]) faults_ |= link::kWheelStall;
       if (reversed_[w]) faults_ |= link::kWheelReversed;
       if (held) faults_ |= link::kCurrentLimit;
-      o.duty[w] = in.pack_v > 1.0f ? v / in.pack_v : 0.0f;
+      volts[w] = v;
+      go[w] = !brake && !stalled_[w] && !reversed_[w] && cmd_.wheel_rpm_x10[w] != 0;
+      // without the nudge below (it averages to zero), so the brain's stuck check sees a steady value
       amps_[w] = brake || stalled_[w] || reversed_[w] ? 0.0f : model_.current_a(v, rpm_[w]);
     }
     first_ = false;
+    if (brake || (cmd_.flags & link::kFlagNoMotorCheck)) check_.pause();
+    else check_.step(go, rpm_, in.pack_v, in.pack_a, lim, model_, volts);
+    for (int w = 0; w < kWheels6; ++w) o.duty[w] = in.pack_v > 1.0f ? volts[w] / in.pack_v : 0.0f;
     // servos: limp until the first Drive frame and when asked; hold the last angles while the link is lost
     for (int s = 0; s < kServos; ++s) {
       if (!got_drive_ || (cmd_.flags & link::kFlagServosLimp)) o.servo_us[s] = 0;
@@ -306,6 +314,7 @@ class Board {
     s.faults = faults_;
     s.seq = cmd_.seq;
     for (int k = 0; k < kKnees; ++k) s.knee_pm[k] = knees_[k].pos_pm();
+    s.dead_motors = check_.dead();
     return s;
   }
 
@@ -323,6 +332,7 @@ class Board {
   link::MotorModel model_;
   WheelLoop loops_[kWheels6];
   Knee knees_[kKnees];
+  MotorCheck check_;
   Inputs in_;
   int32_t last_counts_[kWheels6] = {};
   float rpm_[kWheels6] = {}, amps_[kWheels6] = {}, stall_s_[kWheels6] = {}, reverse_s_[kWheels6] = {};

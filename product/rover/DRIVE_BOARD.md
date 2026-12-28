@@ -91,9 +91,9 @@ Frame: `0xA5 0x5A`, type, length, payload (little-endian), CRC-16/CCITT-FALSE ov
 
 | Type | Direction | Payload |
 |---|---|---|
-| Drive (1) | brain to board, 100 Hz | 6 wheel speed targets (0.1 rpm), 4 steering angles (0.01 deg), 2 knee targets (permille: 0 body down, 500 drive, 1000 up; 0xFFFF hold), flags (brake, servos limp), a sequence number |
+| Drive (1) | brain to board, 100 Hz | 6 wheel speed targets (0.1 rpm), 4 steering angles (0.01 deg), 2 knee targets (permille: 0 body down, 500 drive, 1000 up; 0xFFFF hold), flags (brake, servos limp, no motor check), a sequence number |
 | Config (2) | brain to board, at start and on change | counts per wheel turn (4480: 64 CPR x 70:1), speed PI gains, motor current limit, servo centres, knee stroke time (6250 ms), the 3 angle sensors' rest readings, each knee pot's readings at fully down and fully up (`kpot`; the whole ADC range until calibrated), the wheel stall time (500 ms) |
-| Status (0x81) | board to brain, 100 Hz | 6 encoder counts, 6 measured speeds, 6 estimated currents, 3 linkage angles, motor pack voltage and current, fault bits, the last sequence number, 2 knee positions (permille, from the pots) |
+| Status (0x81) | board to brain, 100 Hz | 6 encoder counts, 6 measured speeds, 6 estimated currents, 3 linkage angles, motor pack voltage and current, fault bits, the last sequence number, 2 knee positions (permille, from the pots), the wheel motors that do not pull (one bit each, `motor_check.h`) |
 
 Both frames together use under a quarter of the line. The receiver is a byte-by-byte state machine: it checks the
 type's length before collecting a payload and the CRC after; a broken frame is dropped and the bytes it had taken are

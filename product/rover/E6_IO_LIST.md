@@ -100,7 +100,7 @@ Drive = command, Config = calibration and settings (what CP-V4's procedures set)
 | Drive | `wheel_rpm_x10` | int16_t | kWheels6 | `{}` | target wheel speeds, 0.1 rpm (forward positive) |
 | Drive | `steer_cdeg` | int16_t | kServos | `{}` | corner steering angles, 0.01 deg (+ = left) |
 | Drive | `knee_target_pm` | uint16_t | kKnees | `{kKneeHold, kKneeHold}` | 0 = body fully down, 1000 = fully up (permille) |
-| Drive | `flags` | uint8_t | 1 | `0` | bit0 brake (all wheels to 0 at once), bit1 servos limp |
+| Drive | `flags` | uint8_t | 1 | `0` | bit0 brake (all wheels to 0 at once), bit1 servos limp, bit2 no motor check |
 | Drive | `seq` | uint8_t | 1 | `0` | echoed in the status |
 | Config | `counts_per_rev` | uint16_t | 1 | `4480` | counts per wheel turn: Pololu 37D, 64 CPR x 70:1 (set per gearbox) |
 | Config | `kp_x1000` | uint16_t | 1 | `0` | speed PI gains |
@@ -124,6 +124,7 @@ Drive = command, Config = calibration and settings (what CP-V4's procedures set)
 | Status | `faults` | uint8_t | 1 | `0` | Fault bits |
 | Status | `seq` | uint8_t | 1 | `0` | the last Drive seq received |
 | Status | `knee_pm` | uint16_t | kKnees | `{}` | knee positions, permille, from the pots between their calibrated ends |
+| Status | `dead_motors` | uint8_t | 1 | `0` | bit w: wheel w's motor does not pull (motor_check.h, wheel order above) |
 
 ## 5. Fault bits (Status.faults)
 

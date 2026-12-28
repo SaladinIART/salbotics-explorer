@@ -782,7 +782,7 @@
    "c_type": "uint8_t",
    "count": "1",
    "default": "0",
-   "meaning": "bit0 brake (all wheels to 0 at once), bit1 servos limp",
+   "meaning": "bit0 brake (all wheels to 0 at once), bit1 servos limp, bit2 no motor check",
    "role": "command, brain -> drive board, every frame"
   },
   {
@@ -990,6 +990,15 @@
    "count": "kKnees",
    "default": "{}",
    "meaning": "knee positions, permille, from the pots between their calibrated ends",
+   "role": "feedback, drive board -> brain, every frame"
+  },
+  {
+   "frame": "Status",
+   "field": "dead_motors",
+   "c_type": "uint8_t",
+   "count": "1",
+   "default": "0",
+   "meaning": "bit w: wheel w's motor does not pull (motor_check.h, wheel order above)",
    "role": "feedback, drive board -> brain, every frame"
   }
  ],

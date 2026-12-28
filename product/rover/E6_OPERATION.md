@@ -235,10 +235,12 @@ flowchart LR
     S10["Knee fault (board)"]
     S10b["PCA9685 write failed, or the board<br/>restarted by its watchdog"]
     S11["Current limit, angle sensor,<br/>board pack low"]
+    S12["A laser, a floor sensor or the IMU lost;<br/>a wheel motor not pulling (motor_check.h)"]
   end
   subgraph ACT["What the firmware does"]
     A1["all_stop(reason): targets 0, wheels braked,<br/>knees hold, job ends, message on every phone"]
     A1R["... and RESET NEEDED: every move refused,<br/>wheels braked, knees hold"]
+    A1H["... and RESET NEEDED, but the wheels<br/>hold their place (the power never left)"]
     A2["Drive board brakes every wheel by itself,<br/>servos hold, knees stop"]
     A2b["RP2040 restarts: PWM braked from the first line;<br/>kOutputFault reported"]
     A3["Volts 0 every scan until under 30 deg"]
@@ -267,6 +269,8 @@ flowchart LR
   A4 --> A1
   A4b --> A1
   S11 --> A6
+  S12 --> A1
+  S12 --> A1H
 ```
 
 What clears each one:
@@ -276,6 +280,8 @@ What clears each one:
 | STOP, obstacle, link lost | the next motion command | no latch |
 | Motor pack cut-off | the pack back over 10.5 V (3S) | latched until recharged (`rover_battery.h`) |
 | Motor power off (e-stop) | release the e-stop, RESET on the robot (the K2 relay latch, hardware), then `reset` or phone Reset | software latch too, also set at power-up; `reset` is refused while the pack still reads under 5 V (`kMotorPowerOffMv`) |
+| Laser or floor sensor lost | `reset`; a lost floor sensor then limits the speed to 0.15 m/s that way | the wheels hold their place while it waits |
+| Wheel motor not pulling | `reset`: 1 or 2 dead 0.15 m/s; 3 dead also no climbing over 10 deg; 4 or more: `reset` is refused until a repair and a restart (Owner, 2026-12-28) | the limit goes when the motor answers again; [what to do](manual_e6/what_to_do.md) |
 | Tilt held | the tilt under 27 deg (`kTiltReleaseDeg`) | while held, only `rc` / `vel` at up to 20 % (`kTiltCreep`), only the way off the tilt (`tilt_creep`) |
 | Tipped | back under 30 deg | |
 | Wheel stall, wheel reversed | the brain's STOP asks every wheel for 0 | the robot stops; the next command drives again |

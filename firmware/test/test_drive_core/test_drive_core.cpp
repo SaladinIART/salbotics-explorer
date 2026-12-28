@@ -101,7 +101,9 @@ void test_speed_loops_reach_the_target() {
   Board b;
   Plant p;
   uint32_t now = 0;
-  run(b, p, drive_at(100.0f), 1.0f, &now);
+  link::Drive d = drive_at(100.0f);
+  d.flags = link::kFlagNoMotorCheck;                        // the speed loop alone: a nudge moves a free wheel a few rpm
+  run(b, p, d, 1.0f, &now);
   const link::Status s = b.status();
   for (int w = 0; w < kWheels6; ++w) {
     TEST_ASSERT_FLOAT_WITHIN(3.0f, 100.0f, p.rpm[w]);
@@ -147,7 +149,9 @@ void test_a_stalled_wheel_is_held_to_the_current_limit() {
   Plant p;
   p.stalled[2] = true;
   uint32_t now = 0;
-  const Outputs o = run(b, p, drive_at(120.0f), 0.4f, &now);   // inside the 0.5 s stall time
+  link::Drive d = drive_at(120.0f);
+  d.flags = link::kFlagNoMotorCheck;                        // the clamp alone: a nudge takes some of it off for 80 ms
+  const Outputs o = run(b, p, d, 0.4f, &now);   // inside the 0.5 s stall time
   const link::Status s = b.status();
   TEST_ASSERT_TRUE(s.faults & link::kCurrentLimit);
   TEST_ASSERT_FALSE(s.faults & link::kWheelStall);

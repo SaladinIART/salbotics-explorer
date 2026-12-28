@@ -99,8 +99,10 @@ void test_a_lost_sensor_trips_the_reset_latch_with_its_own_reason() {
   ResetLatch r;
   const char* why = "";
   TEST_ASSERT_TRUE(r.reset(true, 11800, &why));
+  TEST_ASSERT_FALSE(r.brake());
   r.trip(tof_lost_why(2));
   TEST_ASSERT_TRUE(r.needed());
+  TEST_ASSERT_FALSE(r.brake());                                       // the power never left: hold the place, do not just brake
   Permissives pm;
   pm.reset_needed = r.needed();
   pm.reset_why = r.why();
@@ -108,7 +110,12 @@ void test_a_lost_sensor_trips_the_reset_latch_with_its_own_reason() {
   TEST_ASSERT_NULL(motion_refused(parse_command("stop"), pm));
   TEST_ASSERT_TRUE(r.reset(true, 11800, &why));
   TEST_ASSERT_TRUE(r.update(true, 300));                              // the e-stop afterwards: its own reason again
+  TEST_ASSERT_TRUE(r.brake());
   TEST_ASSERT_EQUAL_STRING("reset needed: motor power was off. Type reset (or Reset on the phone)", r.why());
+  TEST_ASSERT_TRUE(r.reset(true, 11800, &why));
+  r.trip(tof_lost_why(2));
+  TEST_ASSERT_FALSE(r.update(true, 300));                             // the e-stop while already waiting: not said twice ...
+  TEST_ASSERT_TRUE(r.brake());                                        // ... but the returning power moves nothing
 }
 
 void test_start_up_waits_for_the_board_then_the_imu_not_the_lasers() {

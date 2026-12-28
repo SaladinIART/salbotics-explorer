@@ -4,7 +4,7 @@
 have not been tried in a lesson.** They add to [E6_SAFETY.md](../E6_SAFETY.md) and the
 [safety checklist](../../../docs/SAFETY.md).
 
-Print these rules and keep them with the robot.
+Print these rules and keep them with the robot, together with [what to do if...](what_to_do.md).
 
 ## Who does what
 

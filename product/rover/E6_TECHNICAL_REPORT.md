@@ -283,7 +283,7 @@ All results in this table are Simulated.
 | Item | Now | Next |
 |---|---|---|
 | `go` stalls on stones in 3 of 12 layouts (A9) | drive by hand on stones; a held key never stalled | measure tyre grip, then add "back off and try again" |
-| A dead motor or jammed servo is not noticed (B5) | run the self-test before each lesson; it checks wheels, not servos | compare the measured pack current with the sum the firmware expects. Not simple: a dead wheel is dragged along and its encoder still turns |
+| A dead motor (B5): noticed since 2026-12-28, Simulated only ([E6_GAPS.md](E6_GAPS.md)). A jammed servo is not | run the self-test before each lesson; it checks wheels, not servos | bench: does the pack current sensor show a 0.5 A nudge? For servos: position feedback |
 | Thin posts at the wheels (B4) | keep chair legs clear | place the new front sensors wide enough to cover the wheels |
 | A ramp's foot reads as the kerb touch (F4) | the gate works again after standing still 1 s | ask for a second sign as well as motor current |
 | A welded e-stop relay (C3) | daily e-stop check | a relay with a monitoring contact |
