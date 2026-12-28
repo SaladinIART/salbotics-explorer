@@ -45,7 +45,7 @@ def at(s, deg):
 def test_a_wall_ahead_is_seen_where_the_sums_say():
     r = placed([WALL])
     s = turn(r, LD.Lidar(r.m))
-    assert len(s["r_m"]) == 500 and s["t_ms"][0] == 1 and s["t_ms"][-1] == 100
+    assert len(s["r_m"]) == 500 and s["t_ms"][0] == 5 and s["t_ms"][-1] == 100
     x0 = r.d.xpos[r.body][0]
     for deg in (0, 30, -45):
         k = at(s, deg)

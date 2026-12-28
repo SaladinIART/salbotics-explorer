@@ -3898,8 +3898,8 @@ Not provable in a simulator: glass, mirrors, black furniture, sunlight, Wi-Fi dr
   - It says when the lidar does not fit the map. Fast enough for 10 scans a second beside the simulator.
 - Recommended model: opus-5-6 high
 - Token estimate: 180k (approximate)
-- Status: todo
-- Model used: —
+- Status: done (2026-12-28): `sim/e6_map.py` and 12 tests. Says `ok`, `weak` or `lost`. Two faults found in trials and corrected; see E6_MAP_PACK.md.
+- Model used: opus-5-6 low
 
 ### CP-L3: Live map window
 - Goal: drive with the arrow keys and watch the map grow.

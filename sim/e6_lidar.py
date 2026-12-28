@@ -5,7 +5,7 @@
 
 The model (Simulated; every input below carries its label):
 - One beam turns about the lidar's upright axis and measures 5000 times a second, so a turn takes 100 ms. The robot moves
-  meanwhile: every reading is cast from where the robot is in that millisecond.
+  meanwhile: the readings are cast from where the robot is, every 5 ms.
 - The beam also hits the robot's own parts, and the floor when the robot tilts, like the real one.
 - A reading comes back when reflectance x cos(angle of incidence) is enough for the distance; a dark or grazing wall is
   lost earlier than a white one met square on.
@@ -35,6 +35,7 @@ A = {
 # beam's height, all on the body frame, which is about the floor at drive height (m). Design: at 0.300 the front arms cover up to
 # 11.5 deg while the knees move to their ends, from 0.310 nothing was in view on the flat, stones, ramp and kerb (Simulated); 10 mm to spare.
 MOUNT = (0.150, 0.0, 0.320)
+STEP_MS = 5                         # Design: 25 readings at once keep the simulator fast; the robot moves 2.5 mm at most meanwhile
 
 
 class Lidar:
@@ -44,7 +45,7 @@ class Lidar:
         self.m, self.rng = m, rng
         self.body = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "body")
         self.pos = np.array(pos_m, dtype=float)
-        self.per_ms = A["rate_hz"][0] // 1000
+        self.batch = A["rate_hz"][0] * STEP_MS // 1000
         self.n = A["rate_hz"][0] // A["turns_hz"][0]              # readings a turn
         turn = np.arange(self.n) * 2 * math.pi / self.n
         self.angle = (-turn if A["clockwise"][0] else turn)       # rad on the body, + = to the left, 0 = ahead
@@ -53,40 +54,41 @@ class Lidar:
         for name, value in (rho or {}).items():
             self.rho[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, name)] = value
         self.offset = rng.normal(0, math.sqrt(A["err_fixed_share"][0])) if rng is not None else 0.0
-        k = self.per_ms
-        self._id, self._d, self._n = np.zeros(k, np.int32), np.zeros(k), np.zeros(3 * k)
-        self._k, self._done = 0, []
+        k = self.batch
+        self._ids, self._ds, self._ns = np.zeros(k, np.int32), np.zeros(k), np.zeros(3 * k)
+        self._k, self._calls, self._done = 0, 0, []
         self._new()
 
     def _new(self):
-        self._t, self._r, self._own = np.zeros(self.n, int), np.zeros(self.n), np.zeros(self.n, bool)
+        self._t, self._d, self._cos, self._gid = np.zeros(self.n, int), np.zeros(self.n), np.zeros(self.n), np.zeros(self.n, int)
 
-    def cast(self, d, i):
-        """The true distances of readings i (a slice of per_ms) now: (m, or 0 for nothing; whether it is a robot part)."""
+    def step(self, d, t_ms):
+        """Once a millisecond. The beam is cast in batches: the readings of STEP_MS from where the robot is at their end."""
+        self._calls += 1
+        if self._calls % STEP_MS:
+            return
+        i = slice(self._k, self._k + self.batch)
         R = d.xmat[self.body].reshape(3, 3)
         v = self.v[i] @ R.T
         # no cut-off here: MuJoCo then also drops the endless floor once its centre is further away than the cut-off
-        mujoco.mj_multiRay(self.m, d, d.xpos[self.body] + R @ self.pos, v.ravel(), None, 1, -1, self._id, self._d, self._n,
-                           len(v), mujoco.mjMAXVAL)
-        gid = np.maximum(self._id, 0)
-        cosi = np.abs((self._n.reshape(-1, 3) * v).sum(1))
-        lo, hi = A["range_m"][0]
-        reach = hi * np.sqrt(np.minimum(1.0, self.rho[gid] * cosi / A["range_rho"][0]))
-        ok = (self._d >= lo) & (self._d <= reach)
-        return np.where(ok, self._d, 0.0), ok & (self.m.geom_bodyid[gid] > 0)
-
-    def step(self, d, t_ms):
-        """Once a millisecond: the next readings of this turn."""
-        i = slice(self._k, self._k + self.per_ms)
-        r, self._own[i] = self.cast(d, i)
-        if self.rng is not None:
-            r = np.where(r > 0, r + sd(r) * (self.offset + math.sqrt(1 - A["err_fixed_share"][0]) * self.rng.normal(size=len(r))), 0.0)
-        self._t[i], self._r[i] = t_ms, np.maximum(r, 0.0)
+        mujoco.mj_multiRay(self.m, d, d.xpos[self.body] + R @ self.pos, v.ravel(), None, 1, -1, self._ids, self._ds, self._ns,
+                           self.batch, mujoco.mjMAXVAL)
+        self._t[i], self._d[i], self._gid[i] = t_ms, self._ds, self._ids
+        self._cos[i] = np.abs((self._ns.reshape(-1, 3) * v).sum(1))
         self._k = i.stop
         if self._k >= self.n:
-            self._done.append({"t_ms": self._t, "angle": self.angle, "r_m": np.round(self._r, 3), "own": self._own})
+            self._done.append(self._finish())
             self._k = 0
             self._new()
+
+    def _finish(self):
+        gid, r = np.maximum(self._gid, 0), self._d
+        lo, hi = A["range_m"][0]
+        ok = (r >= lo) & (r <= hi * np.sqrt(np.minimum(1.0, self.rho[gid] * self._cos / A["range_rho"][0])))
+        if self.rng is not None:
+            r = r + sd(r) * (self.offset + math.sqrt(1 - A["err_fixed_share"][0]) * self.rng.normal(size=self.n))
+        return {"t_ms": self._t, "angle": self.angle, "r_m": np.where(ok, np.round(np.maximum(r, 0.0), 3), 0.0),
+                "own": ok & (self.m.geom_bodyid[gid] > 0)}
 
     def take(self):
         """The finished turns since the last call: t_ms and angle of each reading, r_m (whole mm, 0 = nothing came back).
