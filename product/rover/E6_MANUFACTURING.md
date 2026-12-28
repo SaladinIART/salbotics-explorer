@@ -123,10 +123,10 @@ the same rule as before: at most 96.5 MPa at three times the robot's weight (Cal
 | Front arm | 79.1 MPa | 79.4 MPa | passes |
 | Wheel bracket on the bogie | 42.2 MPa | 42.5 MPa | passes |
 | Rear wheel bracket | 51.4 MPa | 51.7 MPa | passes |
-| Rear arm | 88.6 MPa | | being repeated |
-| Bogie | 71.4 MPa | | being repeated |
+| Rear arm | 88.6 MPa | 88.9 MPa | passes, the tightest |
+| Bogie | 71.4 MPa | 71.7 MPa | passes |
 | Body, two cases | 53.0 and 58.3 MPa | | being repeated |
 
-The wheel plate, servo plate, clamp posts and balance bar did not change shape. The robot's mass stays 11.98 kg.
+The smallest gap between moving arms under load stays 3.82 mm, and 3 mm is asked. The wheel plate, servo plate, clamp posts and balance bar did not change shape. The robot's mass stays 11.98 kg.
 
 **What the new weight showed (+1.4 g).** The simulator checks were run again. The conclusions are the same, but a known weak check got weaker: after an e-stop, six numbers now depend on the simulator's time step, where it was four. One of them is on the flat. So a change of 0.01 % in weight can move these runs: read their distances as rough, not exact ([E6_SIM_CHECKS.md](E6_SIM_CHECKS.md) section 8). The limit was not changed; what to do is the owner's choice.

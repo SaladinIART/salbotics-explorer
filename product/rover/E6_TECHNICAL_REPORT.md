@@ -136,7 +136,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Suggested:** thicker plates, bent flanges, or box tubes.
 - **Practical solution:** U-shaped heads, and 6061 box tubes bolted between plates, with no welding (D-035). Bent
   flanges were tried first and failed. For the arms, the 1 mm bending limit became "keep 3 mm of every running gap" (D-036).
-- **Status:** all 11 parts pass at 11.93 kg (not run again for the 44 g of the v1.1 sensors, +0.4 %). The rear arm is the tightest at 88.6 of 96.5 MPa, and the smallest arm gap
+- **Status:** all 11 parts pass at 11.93 kg (the arms and wheel brackets were run again on 2026-12-28 with the corrected CAD at 11.98 kg). The rear arm is the tightest at 88.9 of 96.5 MPa, and the smallest arm gap
   under load is 3.82 mm (Calculated). Two parts were **accepted over the limit** under an extra side push: the rear arm
   at 1.45 and the bogie at 1.29 times half their yield strength, last calculated at 11.69 kg (Owner, D-039).
 
