@@ -481,6 +481,42 @@ void r2_poll(uint32_t now) {
   }
 }
 
+// The drive board's motor check (motor_check.h): a motor that newly does not pull stops the robot like a lost sensor does.
+uint8_t g_dead_shown = 0;
+const char* dead_motor_names(uint8_t dead) {
+  static char s[80];                   // all six names with commas: 73
+  int n = 0;
+  s[0] = 0;
+  for (int w = 0; w < r2::kWheels6; ++w)
+    if ((dead >> w & 1) && n < (int)sizeof s) n += snprintf(s + n, sizeof s - n, "%s%s", n ? ", " : "", r2::wheel6_name(w));
+  return s;
+}
+void r2_motor_watch() {
+  if (!g_r2.link_ok(millis())) return;
+  const uint8_t dead = g_r2.last().dead_motors;
+  if (dead == g_dead_shown) return;
+  const uint8_t on = dead & ~g_dead_shown, off = g_dead_shown & ~dead;
+  static bool counting = false;        // several can die at once: count for one more round, then stop once with all of them
+  static uint32_t since = 0;
+  if (on) {
+    if (!counting) since = millis();
+    counting = true;
+    if (r2_moving() && millis() - since < safety::kDeadCountMs) return;
+  }
+  counting = false;
+  g_dead_shown = dead;
+  if (off) {
+    Serial.printf("Motor pulling again: %s.\n", dead_motor_names(off));
+    note("Motor pulling again: %s", dead_motor_names(off));
+  }
+  if (!on) return;
+  static char why[150];                // the reset latch keeps the pointer
+  snprintf(why, sizeof why, "motor not pulling: %s. %s", dead_motor_names(dead), safety::dead_todo(dead));
+  g_reset.trip(why);
+  all_stop(why);
+  beep(3, 150);
+}
+
 // The six measured wheels -> the virtual skid robot's four wheels (rpm and encoder totals) for the rest of the brain.
 void r2_virtual_encoders(float dt_s) {
   float l = 0.0f, r = 0.0f;
@@ -496,18 +532,19 @@ void r2_virtual_encoders(float dt_s) {
 // The brain's (ramped) wheel volts -> a Drive frame.
 void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
   const float k = max_wheel_mps() / kMotorMaxVolts;
-  const float left = 0.5f * (out_v[kFL] + out_v[kRL]) * k, right = 0.5f * (out_v[kFR] + out_v[kRR]) * k;
-  const bool brake = !motors_ok() || g_tip.tipped() || g_reset.needed();   // CP-V8a: no motion before `reset`
+  float left = 0.5f * (out_v[kFL] + out_v[kRL]) * k, right = 0.5f * (out_v[kFR] + out_v[kRR]) * k;
+  const bool brake = !motors_ok() || g_tip.tipped() || g_reset.brake();    // CP-V8a: no motion before `reset`
+  const bool still = brake || g_reset.needed();   // after a fault stop: no motion either, but the wheels hold their place
   if (g_tilt_hold.held() || g_reset.needed()) g_knee_pm = link::kKneeHold;  // and no knee moves (D-045 3)
   r2::Rover2::Out o;
   if (g_bstep.active()) {              // CP-V8c (G2): one wheel's step; the others 0, corners straight, knees hold
     float rpm6[r2::kWheels6], mps6[r2::kWheels6];
-    const bool on = !brake && g_r2.link_ok(now) && g_bstep.step((uint32_t)lroundf(dt_s * 1000.0f), rpm6);
+    const bool on = !still && g_r2.link_ok(now) && g_bstep.step((uint32_t)lroundf(dt_s * 1000.0f), rpm6);
     for (int i = 0; i < r2::kWheels6; ++i) mps6[i] = on ? rpm6[i] / 60.0f * (float)M_PI * r2::kWheelD : 0.0f;
     o = g_r2.step_wheels(mps6, link::kKneeHold, dt_s);
     if (!on) {
       g_bstep.stop();
-      Serial.println(brake || !g_r2.link_ok(now) ? "bstep stopped." : "bstep done.");
+      Serial.println(still || !g_r2.link_ok(now) ? "bstep stopped." : "bstep done.");
     }
   } else if (g_r2test.running()) {     // the six-wheel self-test drives one wheel at a time
     float tgt[r2::kWheels6];
@@ -534,7 +571,7 @@ void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
       }
       beep(f ? 3 : 1, f ? 150 : 600);
     }
-  } else if (g_inch.active() && !brake) {     // CP-R10: the crawl drives the wheels and the knees itself
+  } else if (g_inch.active() && !still) {     // CP-R10: the crawl drives the wheels and the knees itself
     const Pose& at = g_odo.pose();
     const float gained = (at.x - g_inch_from.x) * cosf(g_inch_from.th) + (at.y - g_inch_from.y) * sinf(g_inch_from.th);
     float wheel[r2::kWheels6];
@@ -553,6 +590,7 @@ void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
       recover_give_up(StuckSign::kNoProgress);
     }
   } else {
+    if (still) left = right = 0.0f;
     o = g_r2.step(left, right, brake, g_knee_pm, g_traction_on, dt_s, setups::row(g_setup.active()).steer,
                   g_r2_asked);
     if (g_steer_note.rose(o.steer_limited)) {   // CP-V8b: said once each time it starts
@@ -562,6 +600,7 @@ void r2_output(const float out_v[kWheels], float dt_s, uint32_t now) {
     }
   }
   g_traction_held = o.traction;
+  if (g_bstep.active() || g_r2test.running()) o.drive.flags |= link::kFlagNoMotorCheck;   // on the stand, measured alone
   uint8_t f[link::kMaxPayload + 6];
   const int n = link::frame(link::Type::kDrive, o.drive, f);
   Serial1.write(f, n);
@@ -582,6 +621,7 @@ void r2_print_status() {
                 g_r2.corner_deg(1), g_r2.corner_deg(2), g_r2.corner_deg(3), s.pack_mv / 1000.0f, s.pack_ma / 1000.0f,
                 s.faults, g_setup.row_now().name, g_reset.needed() ? " | RESET NEEDED" : "", g_tilt_hold.held() ? " | TILT HOLD (20 %)" : "",
                 g_test_failed ? " | SELF-TEST FAILED" : "");
+  if (s.dead_motors) Serial.printf("six-wheel motors not pulling: %s\n", dead_motor_names(s.dead_motors));
   Serial.print("six-wheel counts since zero |");   // CP-V8c (G7): each wheel's own drive-board count
   for (int i = 0; i < r2::kWheels6; ++i) Serial.printf(" %s %ld", commission::wheel6_code(i), (long)g_r2_zero.since(s.counts, i));
   Serial.printf(" | %u counts/turn\n", g_r2cfg.counts_per_rev);
@@ -1273,7 +1313,8 @@ float r2_setup_factor(float v, float w) {
   const uint16_t kpm = g_r2.seen() ? (uint16_t)((st.knee_pm[0] + st.knee_pm[1]) / 2) : link::kKneeDrive;
   float l, r;
   twist_to_wheels(v, w, &l, &r);
-  const float lim = setups::speed_limit(g_setup.active(), g_tilt.level_known(), g_tilt.angle_deg(), kpm);
+  const float lim = fminf(setups::speed_limit(g_setup.active(), g_tilt.level_known(), g_tilt.angle_deg(), kpm),
+                          safety::dead_motor_cap(st.dead_motors));
   return setups::speed_cap_factor(l, r, fminf(lim, g_look.judge(g_setup.active(), v, w, g_odo.speed_mps()).limit_mps));
 }
 
@@ -1793,9 +1834,12 @@ void telemetry(uint32_t now) {
     t.r2_setup = g_setup.row_now().name;   // CP-V8b
     if (!g_modes.start_done()) t.r2_gate = safety::start_wait_why(safety::start_wait(t.r2_link, g_imu_ok));
     else if (g_imu_watch.lost()) t.r2_gate = "tilt sensor (IMU) lost";
+    else if (safety::dead_step(g_dead_shown) == safety::DeadStep::kNoDrive) t.r2_gate = "too many dead motors: do not drive, carry it";
     else if (g_reset.needed()) t.r2_gate = "reset needed";
     else if (g_tilt_hold.held()) t.r2_gate = "tilt over 30 deg: 20 % by hand";
     else if (g_test_failed) t.r2_gate = "self-test failed";
+    else if (s.dead_motors) t.r2_gate = safety::dead_step(s.dead_motors) == safety::DeadStep::kNoClimb ? "3 motors not pulling: 0.15 m/s, no climbing"
+                                                                                      : "a motor is not pulling: 0.15 m/s";
     else if (!any_tof()) t.r2_gate = "no lasers: obstacle stop off";
     else if (g_look.lost(0) || g_look.lost(1) || g_look.lost(2) || g_look.lost(3)) t.r2_gate = "a floor sensor is lost: 0.15 m/s that way";
     else if (g_tof_watch[0].lost() || g_tof_watch[1].lost() || g_tof_watch[2].lost()) t.r2_gate = "a laser is lost";
@@ -2079,6 +2123,10 @@ void handle_line(const char* line) {
       if (g_imu_watch.lost()) {        // E6_GAPS A5: no driving without the tilt guard, as at start-up
         Serial.printf("Reset refused: %s.\n", safety::kImuLostWhy);
         note("Reset refused: %s.", safety::kImuLostWhy);
+      } else if (safety::dead_step(g_dead_shown) == safety::DeadStep::kNoDrive) {
+        Serial.printf("Reset refused: motors not pulling: %s. %s. After the repair, restart it.\n",
+                      dead_motor_names(g_dead_shown), safety::dead_todo(g_dead_shown));
+        note("Reset refused: too many dead motors. %s", safety::dead_todo(g_dead_shown));
       } else if (g_reset.reset(g_r2.link_ok(millis()), g_r2.last().pack_mv, &why)) {
         Serial.println("Reset: motion allowed.");
         note("Reset: motion allowed.");
@@ -2092,6 +2140,10 @@ void handle_line(const char* line) {
           if (g_look.lost(k))
             Serial.printf("Driving without the %s floor sensor: %.2f m/s at most that way.\n", lookout::eye_name(k),
                           lookout::kBlindMps);
+        if (g_dead_shown)
+          Serial.printf("Driving without these motors: %s. %.2f m/s at most%s.\n", dead_motor_names(g_dead_shown),
+                        safety::kDeadMotorMps,
+                        safety::dead_step(g_dead_shown) == safety::DeadStep::kNoClimb ? ", no climbing over 10 deg" : "");
       } else {
         Serial.printf("Reset refused: %s.\n", why);
         note("Reset refused: %s.", why);
@@ -2449,6 +2501,7 @@ void scan(uint32_t now, float dt_s) {
     }
   }
   if (is_rover2()) tof_watch(dt_s);
+  if (is_rover2()) r2_motor_watch();
   if (is_rover2()) grid_watch(dt_s);
   if (is_rover2()) {                   // CP-V8b (D-046): the floor at the knees' present height is not an obstacle
     const link::Status& ks = g_r2.last();
@@ -2701,6 +2754,17 @@ void scan(uint32_t now, float dt_s) {
     // CP-N4 (D-048): every way of driving ends here, so this is the one place the floor sensors stop or slow it. The
     // self-test and the bench step turn wheels on the stand, where there is no floor to see.
     const float left = 0.5f * (volts[kFL] + volts[kRL]) * k, right = 0.5f * (volts[kFR] + volts[kRR]) * k;
+    if (g_dead_shown && !g_r2test.running() && !g_bstep.active() && g_tilt.level_known() &&
+        safety::dead_too_steep(g_dead_shown, left + right, g_tilt.nose_up())) {
+      static bool ever = false;                            // a held stick would repeat it 10 times a second
+      static uint32_t told = 0;
+      const bool said = ever && now - told < kLookSayMs;
+      all_stop(said ? nullptr : "too steep with 3 dead motors: it only drives down here");
+      if (!said) beep(2, 100);
+      ever = true;
+      told = now;
+      for (int w = 0; w < kWheels; ++w) volts[w] = 0.0f;
+    }
     lookout::Verdict look;
     if (!g_r2test.running() && !g_bstep.active()) look = g_look.judge(su, 0.5f * (left + right), right - left, g_odo.speed_mps());
     if (look.stop != lookout::Why::kNone) {
@@ -2719,7 +2783,8 @@ void scan(uint32_t now, float dt_s) {
       Serial.printf("Low thing or step %s: it does not stop for it in this setup.\n", look.rear ? "behind" : "ahead");
       note("Low thing or step: no stop for it in this setup");
     }
-    const float lim = fminf(setups::speed_limit(su, tk, td, kpm), look.limit_mps);
+    float lim = fminf(setups::speed_limit(su, tk, td, kpm), look.limit_mps);
+    if (!g_r2test.running() && !g_bstep.active()) lim = fminf(lim, safety::dead_motor_cap(kst.dead_motors));
     const float f = setups::speed_cap_factor(0.5f * (volts[kFL] + volts[kRL]) * k,
                                              0.5f * (volts[kFR] + volts[kRR]) * k, lim);
     for (int w = 0; w < kWheels; ++w) volts[w] *= f;   // the ramp brings the speed down at the soft-start rate

@@ -9,6 +9,7 @@
 //   - TiltHold: a latched trip with a lower release point (30 deg on, 27 deg off) and a creep speed while tripped.
 //   - motion_refused(): every interlock asked in one place before a command may move anything.
 #pragma once
+#include <math.h>
 #include <stdint.h>
 
 #include "drive_link.h"
@@ -27,7 +28,9 @@ class ResetLatch {
  public:
   // Each fresh drive board Status. Returns true on the scan the latch drops out (motor power just went off).
   bool update(bool link_ok, uint16_t pack_mv) {
-    if (!link_ok || pack_mv >= kMotorPowerOffMv || needed_) return false;
+    if (!link_ok || pack_mv >= kMotorPowerOffMv) return false;
+    power_was_off_ = true;
+    if (needed_) return false;
     needed_ = true;
     return true;
   }
@@ -36,12 +39,16 @@ class ResetLatch {
     if (!link_ok) return refuse(why, "the drive board is not answering");
     if (pack_mv < kMotorPowerOffMv)
       return refuse(why, "motor power is still off: release the e-stop and press RESET on the robot first");
-    needed_ = false;
+    needed_ = power_was_off_ = false;
     why_ = nullptr;
     *why = "";
     return true;
   }
   bool needed() const { return needed_; }
+  // Waiting for `reset`, are the wheels only braked? Yes once the motor power has been off: the power that comes back must not
+  // move anything. After a fault stop the power never left, so the wheels hold their place: brake alone lets the robot creep
+  // down a slope (66 cm in 5 s at 20 deg with one dead motor, Simulated).
+  bool brake() const { return needed_ && power_was_off_; }
   // A sensor died while running (SensorWatch): the same latch, with its own reason.
   void trip(const char* why) {
     needed_ = true;
@@ -54,7 +61,7 @@ class ResetLatch {
     *why = w;
     return false;
   }
-  bool needed_ = true;                        // set at power-up
+  bool needed_ = true, power_was_off_ = true;  // set at power-up
   const char* why_ = nullptr;                 // a tripped sensor's reason; none: the motor power
 };
 
@@ -99,6 +106,42 @@ inline const char* tof_lost_why(int k) {      // the sensor order of rover_tof.h
 constexpr uint8_t kStopFaults =
     link::kWheelStall | link::kKneeFault | link::kOutputFault | link::kWheelReversed | link::kLinkLost;
 inline uint8_t new_stop_faults(uint8_t now, uint8_t before) { return now & ~before & kStopFaults; }
+
+// ---------------------------------------------------------------- dead wheel motors (motor_check.h; Owner, 2026-12-28)
+// The robot stops once and names them; what `reset` then allows depends on how many (Simulated, manual_e6/what_to_do.md):
+//   1 or 2: it still climbs and holds 20 deg: crawl home.   3: slips a little on 20 deg, hardly climbs it: none over 10 deg.
+//   4 or more: on a slope it can roll away even after STOP: no driving, carry it.
+constexpr float kDeadMotorMps = 0.15f;        // Owner: the crawl, as after a lost floor sensor
+constexpr float kDeadClimbSin = 0.17f;        // Owner: sin 10 deg
+constexpr uint32_t kDeadCountMs = 1200;       // Design: one more round of the check, so that all of them are counted
+enum class DeadStep : uint8_t { kNone, kCrawl, kNoClimb, kNoDrive };
+inline int dead_count(uint8_t dead) {
+  int n = 0;
+  for (; dead; dead &= (uint8_t)(dead - 1)) ++n;
+  return n;
+}
+inline DeadStep dead_step(uint8_t dead) {
+  const int n = dead_count(dead);
+  return n == 0 ? DeadStep::kNone : (n <= 2 ? DeadStep::kCrawl : (n == 3 ? DeadStep::kNoClimb : DeadStep::kNoDrive));
+}
+inline float dead_motor_cap(uint8_t dead) {
+  const DeadStep s = dead_step(dead);
+  return s == DeadStep::kNone ? INFINITY : (s == DeadStep::kNoDrive ? 0.0f : kDeadMotorMps);
+}
+// What the person does next: in the stop message and on the phone.
+inline const char* dead_todo(uint8_t dead) {
+  switch (dead_step(dead)) {
+    case DeadStep::kCrawl: return "Reset, then drive it back slowly";
+    case DeadStep::kNoClimb: return "Reset, then drive back on flat ground";
+    case DeadStep::kNoDrive: return "Do not drive: block wheels, switch off, carry (2 people)";
+    default: return "";
+  }
+}
+// Three dead: is this command uphill on more than 10 deg? forward: the command's sign; nose_up: sine of the pitch.
+inline bool dead_too_steep(uint8_t dead, float forward, float nose_up) {
+  return dead_step(dead) == DeadStep::kNoClimb &&
+         ((nose_up > kDeadClimbSin && forward > 0.0f) || (nose_up < -kDeadClimbSin && forward < 0.0f));
+}
 
 inline const char* stop_fault_why(uint8_t on) {
   if (on & link::kOutputFault) return "drive board outputs fault (PCA9685 write failed or the board restarted)";

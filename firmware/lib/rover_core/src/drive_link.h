@@ -27,7 +27,7 @@ constexpr uint32_t kTimeoutMs = 100;      // Design: 10 missed frames at 100 Hz
 constexpr int kWheels6 = 6;               // order: rear-left, middle-left, front-left, rear-right, middle-right, front-right
 constexpr int kServos = 4;                // front-left, front-right, rear-left, rear-right corner steering
 constexpr int kAngles = 3;                // differential bar, left bogie, right bogie
-constexpr int kMaxPayload = 64;
+constexpr int kMaxPayload = 72;
 
 enum class Type : uint8_t { kDrive = 1, kConfig = 2, kStatus = 0x81 };
 
@@ -40,11 +40,12 @@ struct Drive {
   int16_t wheel_rpm_x10[kWheels6] = {};   // target wheel speeds, 0.1 rpm (forward positive)
   int16_t steer_cdeg[kServos] = {};       // corner steering angles, 0.01 deg (+ = left)
   uint16_t knee_target_pm[kKnees] = {kKneeHold, kKneeHold};   // 0 = body fully down, 1000 = fully up (permille)
-  uint8_t flags = 0;                      // bit0 brake (all wheels to 0 at once), bit1 servos limp
+  uint8_t flags = 0;                      // bit0 brake (all wheels to 0 at once), bit1 servos limp, bit2 no motor check
   uint8_t seq = 0;                        // echoed in the status
 };
 constexpr int kDriveLen = kWheels6 * 2 + kServos * 2 + kKnees * 2 + 2;
 constexpr uint8_t kFlagBrake = 1 << 0, kFlagServosLimp = 1 << 1;
+constexpr uint8_t kFlagNoMotorCheck = 1 << 2;   // bench tests and the self-test: no nudges (motor_check.h)
 
 // Brain -> board when settings change (saved on the brain, sent at start and on change).
 struct Config {
@@ -77,8 +78,9 @@ struct Status {
   uint8_t faults = 0;                     // Fault bits
   uint8_t seq = 0;                        // the last Drive seq received
   uint16_t knee_pm[kKnees] = {};          // knee positions, permille, from the pots between their calibrated ends
+  uint8_t dead_motors = 0;                // bit w: wheel w's motor does not pull (motor_check.h, wheel order above)
 };
-constexpr int kStatusLen = kWheels6 * 4 + kWheels6 * 2 * 2 + kAngles * 2 + 2 + 2 + 2 + kKnees * 2;
+constexpr int kStatusLen = kWheels6 * 4 + kWheels6 * 2 * 2 + kAngles * 2 + 2 + 2 + 2 + kKnees * 2 + 1;
 
 enum Fault : uint8_t {
   kLinkLost = 1 << 0,      // no Drive frame for kTimeoutMs: outputs safe
@@ -185,6 +187,7 @@ inline int pack(const Status& s, uint8_t* out) {
   w.u8(s.faults);
   w.u8(s.seq);
   for (int i = 0; i < kKnees; ++i) w.u16(s.knee_pm[i]);
+  w.u8(s.dead_motors);
   return w.n;
 }
 inline void unpack(const uint8_t* in, Status* s) {
@@ -198,6 +201,7 @@ inline void unpack(const uint8_t* in, Status* s) {
   s->faults = r.u8();
   s->seq = r.u8();
   for (int i = 0; i < kKnees; ++i) s->knee_pm[i] = r.u16();
+  s->dead_motors = r.u8();
 }
 
 inline int expected_len(Type t) {

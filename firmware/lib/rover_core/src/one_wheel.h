@@ -128,7 +128,7 @@ class OneWheel {
     if (job_ == Job::kEnding && ((now - end_at_) / 1000.0f >= kEndS || fabsf(rpm_) < 2.0f)) close(now);
 
     link::Drive d;                         // knees on hold, corners centred: not used here
-    d.flags = running() ? 0 : link::kFlagBrake;
+    d.flags = link::kFlagNoMotorCheck | (running() ? 0 : link::kFlagBrake);   // one motor: no others to compare
     d.wheel_rpm_x10[0] = (int16_t)lroundf((job_ == Job::kEnding ? 0.0f : target_) * 10.0f);
     board_.drive(d, now);
     drive::Inputs bi;

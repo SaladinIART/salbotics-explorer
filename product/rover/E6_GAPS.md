@@ -35,7 +35,7 @@ the whole robot.
 | B2 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** It stops before floor edges in every setup. **Drops** without the sensors: nothing looks for a step down or a stair edge. Driving off a 150 mm kerb already loads a wheel 9.2 to 22.7 times its standing load, against the 3 g design rule | No drop check in the firmware; `E6_SIM_SUMMARY.md` |
 | B3 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** Two rear sensors, 0.25 m/s at most. **Behind** without them: all three lasers face forward. In reverse it pushed into a wall at the 3 A limit | Simulated |
 | B4 | **Narrow posts at the wheels.** A 30 mm post 250 mm off the centre line was touched before the robot stopped; at 200 mm, 12 mm was left | Simulated |
-| B5 | **A dead motor or a jammed steering servo is not noticed.** With one motor dead it drove on with no message; servos have no feedback (known, D-041) | Simulated |
+| B5 | **Dead motor: fixed 2026-12-28 in the firmware, simulated only.** It names every dead motor, half of the time within 7.5 s, and then allows only what it can still do safely: see "Dead motors (B5)" below. **Jammed steering servo: still open**, servos have no feedback (known, D-041) | Simulated |
 
 For now these can be operating rules: a person watches, slow speed, no stairs or table tops, look behind before
 reversing.
@@ -114,6 +114,38 @@ The fix changes 2 firmware files (31 lines added, 4 removed). The older tests on
 was missed. New tests cover spins of 0.8, 1.2 and 2.0 rad/s, `turn` of 90, -90 and 180, `square 60`, and a slow tight
 arc; 7 of these 8 fail on the old firmware. All 245 firmware unit tests pass and the ESP32 build succeeds. Not tried
 on a real robot.
+
+## Dead motors (B5): how it notices, and what it allows
+
+A dead motor is dragged along by the others and its encoder still turns. Comparing the measured pack current with the expected sum
+does not work: hot healthy motors draw about as much less (0.80 of the sum) as a robot with one dead motor (0.74 to 0.87). So the drive board
+nudges one motor at a time by 0.5 A (up, down, down, up, 0.16 s) and looks whether the pack current follows
+(`motor_check.h`). The nudges move the robot's speed by about 4 mm/s. All numbers here are Simulated.
+
+| Check | Result |
+|---|---|
+| Healthy robots in 11 situations (flat, slopes, stones, kerb, spin), hot or mixed motors, restless servos | 0 false alarms in 32 runs |
+| Long runs against a simple motor model, 180 h of driving, up to 0.5 A of restless servo current (Assumption) | 0 false alarms; an earlier batch of 180 h had 1 |
+| One dead motor, 40 runs | 35 found: half within 7.5 s, the slowest 19 s, with the 1.2 s to count the others. 5 not found in the run (19 to 24 s): 2 on a 20 deg downhill, 3 with hot motors and 0.5 A of servo current |
+
+An earlier version judged each motor by its own few answers only and gave 3 false alarms in 32 runs; the scatter is now taken from all six.
+
+**What it can still do,** every combination of dead motors (left/right mirrored ones once), 4 s at 0.15 m/s or standing after STOP:
+
+| Dead | Climbs 10 deg | Climbs 20 deg | Stands on 20 deg after STOP | After `reset` (Owner, 2026-12-28) |
+|---|---|---|---|---|
+| 0 | yes | yes | yes | normal |
+| 1 or 2 | yes | yes | yes | 0.15 m/s |
+| 3 | yes | hardly, or slips back | slips up to 80 mm in 4 s | 0.15 m/s, no climbing over 10 deg |
+| 4 | some | no | **rolls away in the worst case, 4.2 m in 4 s** | no driving |
+| 5 or 6 | no | no | **rolls away, up to 6.8 m in 4 s** | no driving |
+
+**Found on the way and fixed:** while it waited for `reset` after any fault stop, the wheels were only braked, so on a 20 deg slope the robot crept
+back 0.66 m in 5 s. Now the wheels hold their place (under 10 mm). After the e-stop they are still only braked until `reset`, so the
+returning power moves nothing. With an empty battery or a silent drive board they are only braked too, so it still creeps then.
+
+What the person does is in [manual_e6/what_to_do.md](manual_e6/what_to_do.md). To check on hardware: that the INA219 really shows a 0.5 A step
+behind the drive board's capacitors, and that two motors on one driver are named together.
 
 ## The knee fault at 0: explained, no firmware change needed
 

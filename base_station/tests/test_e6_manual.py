@@ -142,3 +142,17 @@ def test_teaching_rules_match_the_firmware():
     assert f"{speed['slope']} m/s instead of {speed['flat']} m/s" in rules
     assert re.search(r'\{"slope", [^}]*kArcs', setups) and "no turning on the spot" in rules
     assert re.search(r'\{"kerb", [^}]*false\}', setups) and "obstacle stop is **off**" in rules
+
+
+def test_the_what_to_do_card_quotes_what_the_robot_says_and_does():
+    card = DOCS["what_to_do.md"]
+    core = FW / "lib" / "rover_core" / "src"
+    fw = MAIN + "".join((core / f"rover_{n}.h").read_text(encoding="utf-8") for n in ("safety", "lookout", "stuck", "battery", "power"))
+    quoted = re.findall(r'"([^"]{5,})"', "\n".join(l.split("|")[1] for l in card.splitlines() if l.startswith("| **")))
+    assert len(quoted) >= 10
+    for q in quoted:
+        assert q in fw, q
+    safety = (core / "rover_safety.h").read_text(encoding="utf-8")
+    assert f"{fconst('kDeadMotorMps', safety):.2f} m/s at most" in card
+    assert round(math.degrees(math.asin(fconst("kDeadClimbSin", safety)))) == 10 and "no climbing over 10 deg" in card
+    assert "n <= 2 ? DeadStep::kCrawl : (n == 3 ? DeadStep::kNoClimb : DeadStep::kNoDrive)" in safety   # the card's three rows

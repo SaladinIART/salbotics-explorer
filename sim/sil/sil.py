@@ -14,7 +14,7 @@ drive_board/main.cpp and the brain's sensors:
   Encoders: 4480 counts a wheel turn, whole counts, forward positive. AS5600: 12-bit raw from the differential bar
   and bogie angles. Knee pots: 12-bit raw, the configured ends at the knee's travel ends (up = high).
   Servos: pulse -> angle by the board's scale; no pulse or no motor pack = limp. Knees: L16 at its 6.25 s stroke;
-  no motor pack = held (lead screw). Pack: 3S at 11.1 V steady (Assumption: no sag), INA219 current = the wheels'.
+  no motor pack = held (lead screw). Pack: 3S at 11.1 V steady (Assumption: no sag), INA219 current = the wheels' (and `servo_a`, if set).
   MPU-6050 and the three VL53L0X from MuJoCo's sensors, no noise. Optional: the v1.1 VL53L5CX grid sensors (CP-N2).
 PLC view: the real PLC program on a simulated machine: same scan, same I/O, only the field devices are models.
 """
@@ -131,6 +131,9 @@ class SilRobot:
         self.q_wheel = [jq(w) for w in C.WHEELS]
         self.servo_order = [C.CORNERS.index(c) for c in ("corner_FL", "corner_FR", "corner_RL", "corner_RR")]
         self.pack_v = PACK_V
+        self.dead_motors = set()                                  # wheels (link order) whose motor wire is broken
+        self.motor_r, self.motor_ke = np.ones(6), np.ones(6)      # each motor's resistance and back-EMF against the model
+        self.servo_a, self._servo_walk = 0.0, 0.0                 # A: the servos' average draw from the same pack
         self.duty = np.zeros(6)
         self.servo_us = np.zeros(4, dtype=np.uint16)
         self.knee_dir = np.zeros(2, dtype=np.int8)
@@ -232,7 +235,7 @@ class SilRobot:
             up = (KNEE_RANGE[1] - math.degrees(d.qpos[q])) / (KNEE_RANGE[1] - KNEE_RANGE[0])
             pots.append(int(round(lo[k] + min(1.0, max(0.0, up)) * (hi[k] - lo[k]))))
         duty, us, kd, f = (ctypes.c_float * 6)(), (ctypes.c_uint16 * 4)(), (ctypes.c_int8 * 2)(), ctypes.c_uint8()
-        pack_a = float(np.sum(np.abs(self.duty * self.amps)))
+        pack_a = float(np.sum(self.duty * self.amps)) + self.other_amps()   # signed: a motor driven by the slope gives current back
         if self.rng is not None:
             pack_a += float(self.rng.uniform(-PACK_A_NOISE, PACK_A_NOISE))
         self.L.sil_board_step(counts, (ctypes.c_uint16 * 3)(*ang), self.pack_v, pack_a, (ctypes.c_uint16 * 2)(*pots),
@@ -256,15 +259,24 @@ class SilRobot:
             if self.knee_override is not None:
                 d.ctrl[a] = self.knee_override
 
+    def other_amps(self):
+        """The servos' share of the pack current: restless (a slow random walk), like four working MG996R. 0 unless set."""
+        if not self.servo_a or self.rng is None:
+            return 0.0
+        self._servo_walk += -0.1 * self._servo_walk + float(self.rng.normal(0.0, 0.45 * self.servo_a))
+        return max(0.0, self.servo_a + self._servo_walk)
+
     def _motors(self):
         w = self.r.omega()
         if self.pack_v <= 1.0:
             self.amps = np.zeros(6)                                  # no supply: open circuit, the wheels coast
         else:
             v = self.duty * self.pack_v
-            self.amps = (v - C.KE * w) / C.R_OHM                     # duty 0: shorted through the low-side switches
-        for a, i in zip(self.r.wact, self.amps):
-            self.d.ctrl[a] = C.A["kt_nm_a"][0] * i
+            self.amps = (v - self.motor_ke * C.KE * w) / (self.motor_r * C.R_OHM)   # duty 0: shorted through the low-side switches
+            for i in self.dead_motors:                               # a broken wire: dragged along, its encoder still turns
+                self.amps[i] = 0.0
+        for a, i, k in zip(self.r.wact, self.amps, self.motor_ke):
+            self.d.ctrl[a] = C.A["kt_nm_a"][0] * k * i
 
     # ------------------------------------------------------------ running
     def step_ms(self):
