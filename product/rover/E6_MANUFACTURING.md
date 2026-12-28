@@ -115,7 +115,7 @@ Plates that look overlapped in the pictures are bolted flat against each other.
 
 ## 6. Is it still strong enough?
 
-The countersinks take a little metal away beside the screws, so the strength sums are repeated on the corrected shapes, with
+The countersinks take a little metal away beside the screws, so the strength sums were repeated on the corrected shapes, with
 the same rule as before: at most 96.5 MPa at three times the robot's weight (Calculated).
 
 | Part | Before | After | State |
@@ -125,8 +125,14 @@ the same rule as before: at most 96.5 MPa at three times the robot's weight (Cal
 | Rear wheel bracket | 51.4 MPa | 51.7 MPa | passes |
 | Rear arm | 88.6 MPa | 88.9 MPa | passes, the tightest |
 | Bogie | 71.4 MPa | 71.7 MPa | passes |
-| Body, two cases | 53.0 and 58.3 MPa | | being repeated |
+| Body, wheel loads | 53.0 MPa | 53.2 MPa | passes |
+| Body, with the arms' forces and a side push | 58.3 MPa | 56.7 MPa | passes |
 
 The smallest gap between moving arms under load stays 3.82 mm, and 3 mm is asked. The wheel plate, servo plate, clamp posts and balance bar did not change shape. The robot's mass stays 11.98 kg.
+
+**Two parts stay over the limit with an extra side push.** That case is judged separately, as an accepted exception (D-039).
+The rear arm is at 143.1 MPa, 1.48 times the limit (142.5 before), and the bogie at 127.3 MPa, 1.32 times (126.9 before). They were
+accepted at 1.45 and 1.29, when the robot weighed 11.69 kg. Both are still below the stress that bends the metal for good
+(193 MPa). Run it again at the final weight before any arm is cut.
 
 **What the new weight showed (+1.4 g).** The simulator checks were run again. The conclusions are the same, but a known weak check got weaker: after an e-stop, six numbers now depend on the simulator's time step, where it was four. One of them is on the flat. So a change of 0.01 % in weight can move these runs: read their distances as rough, not exact ([E6_SIM_CHECKS.md](E6_SIM_CHECKS.md) section 8). The limit was not changed; what to do is the owner's choice.

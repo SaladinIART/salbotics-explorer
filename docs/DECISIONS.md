@@ -469,6 +469,8 @@ Numbers are shared with another repository: entries keep their original D-number
     spacer in the damper): the middle motor swept the tube's outer end. Design; the owner may overrule. Point 4's window is not needed.
   - CP-H8 (2026-12-02): D-038 closed on paper (harness, stages, kit, results). The harness weighs 526 g, not 200: 11.69 kg, every rule
     holds (knuckle 0.985 of 1 mm, bogie bolt neck 172.8 of 175 MPa); the accepted side-push overload is now 1.45 (rear arm) and 1.29 (bogie).
+  - 2026-12-28: strength sums repeated on the corrected CAD: the same overload is 1.48 (rear arm) and 1.32 (bogie), 28 of 416 cases each,
+    still under yield (Calculated). The rule and the parts are unchanged; reported to the owner.
 
 ## D-040 (2026-12-02): simulate before any hardware; flowcharts, safety and calibration first (owner, grill)
 - **Context:** Explorer 6 is designed on paper (11.69 kg, 561 tests) but nothing is built or measured: every number is
