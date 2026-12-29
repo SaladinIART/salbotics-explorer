@@ -290,7 +290,7 @@ All results in this table are Simulated.
 | Thin posts at the wheels (B4) | keep chair legs clear | place the new front sensors wide enough to cover the wheels |
 | A ramp's foot reads as the kerb touch (F4) | the gate works again after standing still 1 s | ask for a second sign as well as motor current |
 | A welded e-stop relay (C3) | daily e-stop check | a relay with a monitoring contact |
-| Battery holder current: 9 A a cell at the limit (C4) | nothing bought | choose a rated holder or a ready-made pack, and a balance charger |
+| Battery holder current: 9 A a cell at the limit (C4) | nothing bought | chosen 2026-12-30 (D-054): a welded pack with a protection board, and a balance charger |
 | No covers, bumpers or stated dust and rain protection (D5) | indoor, dry use only | soft bumper and wheel guards for teaching |
 
 ### O5. Nothing is measured

@@ -1,6 +1,7 @@
 # Explorer 6: the motor battery and its charger (CP-N9, C4)
 
-**Status: a paper choice. Nothing is bought (hardware on hold, D-040).** The parts list is updated; the owner still has to agree.
+**Status: chosen by the owner on 2026-12-30 (D-054). Nothing is bought (hardware on hold, D-040).** The pack is first needed at bench stage 8;
+the stages before it run on a bench supply.
 
 ## In short
 
@@ -32,6 +33,18 @@ board of 20 A the board and the fuse were equal, so nobody could say which one t
   the board and the wrap. The mass stays about 330 g (Assumption), so the robot's weight does not change.
 - Ready-made hobby LiPo packs were looked at too: [one 5000 mAh pack](https://readymaderc.com/products/details/gens-ace-3s-50c-5000mah-lipo-xt60)
   is 155 mm long and does not fit the tray, and soft LiPo cells are easier to damage in a classroom.
+
+## Ready-made packs, compared again on 2026-12-30
+
+The tray is 124 x 80 mm inside. Sizes and prices are Supplier-published by Cytron; fit and running time are Calculated.
+
+| Pack | RM | Fits | Running time | Protection board | |
+|---|---|---|---|---|---|
+| Welded 3S2P 18650, 2500 to 2800 mAh cells | about 200 to 370 (Assumption) | yes | about 6 to 7 h | yes | **chosen** |
+| [LiPo 3S 3000 mAh, 25C](https://my.cytron.io/c-lipo-rechargeable-battery-and-charger/p-lipo-rechargeable-battery-11.1v-3000mah-25c), 100 x 32 x 27 mm | 85 | only with the control pack moved beside it | about 3.7 h | no | a cheap pack for the builder's own tests at most |
+| [LiPo 3S 5200 mAh, 30C](https://my.cytron.io/c-lipo-rechargeable-battery-and-charger/p-lipo-rechargeable-battery-11.1v-5200mah), 145 x 45 x 28 mm | 155 | **no** | - | no | too long |
+
+The robot stops its motors at 9.6 V, but its other parts keep drawing. Without a protection board, a robot left switched on ruins the pack.
 
 ## Charging
 
