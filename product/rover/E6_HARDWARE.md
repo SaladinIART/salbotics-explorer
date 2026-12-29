@@ -2,9 +2,9 @@
 
 Internal design page, written by `cad/rover/hardware_e6.py` from the CAD (CP-E4). Do not edit by hand.
 
-Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 608 pieces per robot, 18 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
+Every bolt, nut, washer, dowel and e-clip below is drawn in the CAD in its hole: 632 pieces per robot, 18 of them A2 stainless (within 30 mm of an angle-sensor magnet). Lengths are picked from the clamped stack (Calculated); the thread engagement rule is Design: at least 1.0 x d in 4 mm aluminium (threadlocker), 0.8 x d in board standoffs, 0.6 x d in the motor's steel face (its holes are 3 mm deep; through the 6 mm knuckle its screws are M3 x 8 with no washer). Nuts on moving joints are nylon-insert (ISO 10511).
 
-Hardware total about RM 694.38 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)).
+Hardware total about RM 703.78 with 10 % spares (Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)).
 
 ## Bought list (drawn parts)
 
@@ -18,13 +18,14 @@ Hardware total about RM 694.38 with 10 % spares (Assumption: local hardware-shop
 | ISO 10642 M3 x 14 | 12 | 0 | 2 | 0.2 | 2.8 |
 | ISO 10642 M3 x 20 | 22 | 6 | 3 | 0.2 | 5.6 |
 | ISO 10642 M3 x 25 | 8 | 0 | 2 | 0.2 | 2.0 |
-| ISO 10642 M3 x 6 | 4 | 0 | 2 | 0.2 | 1.2 |
+| ISO 10642 M3 x 6 | 20 | 0 | 2 | 0.2 | 4.4 |
 | ISO 10642 M4 x 35 | 8 | 0 | 2 | 0.3 | 3.0 |
 | ISO 4032 M10 | 2 | 2 | 2 | 0.8 | 4.0 |
 | ISO 4032 M4 | 8 | 0 | 2 | 0.15 | 1.5 |
 | ISO 4032 M8 | 2 | 0 | 2 | 0.5 | 2.0 |
 | ISO 4035 M10 | 2 | 2 | 2 | 0.8 | 4.0 |
 | ISO 4035 M6 | 6 | 0 | 2 | 0.2 | 1.6 |
+| ISO 4762 M3 x 12 | 4 | 0 | 2 | 0.2 | 1.2 |
 | ISO 4762 M3 x 14 | 24 | 0 | 3 | 0.2 | 5.4 |
 | ISO 4762 M3 x 35 | 4 | 0 | 2 | 0.2 | 1.2 |
 | ISO 4762 M4 x 25 | 1 | 1 | 2 | 0.3 | 1.05 |
@@ -42,7 +43,7 @@ Hardware total about RM 694.38 with 10 % spares (Assumption: local hardware-shop
 | ISO 7380-1 M3 x 12 | 4 | 0 | 2 | 0.2 | 1.2 |
 | ISO 7380-1 M3 x 4 | 16 | 0 | 2 | 0.2 | 3.6 |
 | ISO 7380-1 M3 x 5 | 24 | 0 | 3 | 0.2 | 5.4 |
-| ISO 7380-1 M3 x 6 | 28 | 0 | 3 | 0.2 | 6.2 |
+| ISO 7380-1 M3 x 6 | 32 | 0 | 4 | 0.2 | 7.2 |
 | ISO 7380-1 M3 x 8 | 40 | 0 | 4 | 0.2 | 8.8 |
 | ISO 7380-1 M4 x 20 | 4 | 0 | 2 | 0.3 | 1.8 |
 | ISO 7380-1 M4 x 35 | 8 | 0 | 2 | 0.3 | 3.0 |
@@ -68,7 +69,7 @@ Hardware total about RM 694.38 with 10 % spares (Assumption: local hardware-shop
 | M3 F-F standoff 35 mm (shelf) | 4 | J25 (drawn) | 3.0 |
 | M3 F-F standoff 10 mm (brain carrier) | 4 | J25 (drawn) | 3.0 |
 | M3 F-F standoff 6 mm (motor drivers) | 16 | J26 (drawn) | 9.0 |
-| M3 F-F standoff 20 mm (servo plates) | 8 | J13 (drawn) | 5.0 |
+| M3 F-F standoff 20 mm (servo plates) | 16 | J13 (drawn; 4 on each of 4 corners) | 9.0 |
 | Tray handle: clipped over the tray walls, no screws (Design) | 0 | J23 | 0.0 |
 | Inner-ring spacers 8.1 x 12 x 2.0 and 4.0 (drawn; kingpins, 2 each; D-043: the 1.0 head shim now 0, DIN 988 on assembly) | 12 | CP-P1f stacks | 21.0 |
 | Inner-ring spacer 12.1 x 16 x 1.0 between the bogie 6201s (D-043) | 2 | J05 | 0.8 |
@@ -150,3 +151,9 @@ Hardware total about RM 694.38 with 10 % spares (Assumption: local hardware-shop
 | J26 | motor driver to standoff | ISO 7380-1 M3 x 4 | 16 | 1.6 | standoff | 2.4 |
 | J26 | standoff to the side wall | ISO 7380-1 M3 x 5 | 16 | 2.0 | standoff | 3.0 |
 | J29 | plug bracket to floor, from below | ISO 7380-1 M3 x 12 | 4 | 5.0 | nyloc | - |
+| J38 | servo disc F centre screw (comes with the servo) | ISO 7380-1 M3 x 6 | 2 | 0.5 | steel | 5.5 |
+| J38 | servo disc F to clamp | ISO 10642 M3 x 6 | 8 | 2.5 | alu | 3.5 |
+| J38 | servo disc R centre screw (comes with the servo) | ISO 7380-1 M3 x 6 | 2 | 0.5 | steel | 5.5 |
+| J38 | servo disc R to clamp | ISO 10642 M3 x 6 | 8 | 2.5 | alu | 3.5 |
+| J38 | steering clamp screw F | ISO 4762 M3 x 12 | 2 | 5.0 | alu | 7.0 |
+| J38 | steering clamp screw R | ISO 4762 M3 x 12 | 2 | 5.0 | alu | 7.0 |

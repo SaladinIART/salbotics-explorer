@@ -23,8 +23,8 @@ Calculated. The lesson has not been tried with students, so the times are estima
 
 | | 20 degree ramp | 32 degree ramp |
 |---|---|---|
-| Force along the slope | 40 N | 62 N |
-| Torque for each wheel | 0.44 N·m | 0.67 N·m |
+| Force along the slope | 40 N | 63 N |
+| Torque for each wheel | 0.44 N·m | 0.68 N·m |
 | Share of the motor's maximum | 18 % | 28 % |
 | Grip needed | 0.36 | 0.62 |
 

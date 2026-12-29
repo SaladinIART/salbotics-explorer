@@ -754,3 +754,28 @@ Numbers are shared with another repository: entries keep their original D-number
   slope runs. The turn now runs at a finer step. The knee force is judged as the largest of all e-stop runs, the only one the pages use, because in a single
   slope run it peaks when a loose corner hits its end stop. The second run, with 160 new random starts, passed.
 - **Falsifier / reopen:** the ramp test S8.12 lands outside its limits, or the real steering friction differs much from the assumed 0.05 N.m.
+
+## D-051 (2026-12-29): the servo turns the wheel through a clamp on the steering bolt (owner)
+
+- **Context:** the picture manual showed that the servo arm in the CAD could not work. It only touched the end of the servo's toothed shaft
+  (0 mm of grip), and its hex tip sat where the arm's own screw must go.
+- **Decision (owner):** a bought 25-tooth aluminium disc on the servo, and a small aluminium clamp screwed to it that closes on the steering bolt's
+  round head with one M3 screw. The bolt's thin M6 nut keeps its 6 N.m (CP-P1f) and gets threadlocker and a paint mark.
+- **Alternatives:** a piece of 4 mm hex key in the bolt's socket: nothing to tighten, but about 2 deg of play each way, 4 at worst (Calculated).
+- **Trade-off:** one more machined part per steering corner (4), and two joints that hold by friction.
+- **Proof (Calculated):** the clamp holds 1.7 to 3.3 N.m and the nut 3.8 to 7.2 N.m; the servo gives 1.08 at stall. No clash from -60 to +60 deg. The
+  printed centring pin is no longer needed: the clamp pulls the servo into line before its plate is tightened.
+- **Falsifier / reopen:** the bought disc doesn't fit the drawn space, the bolt's head is not round enough to clamp, or the paint mark or the wheel
+  moves against the servo on the bench (S3.4, a held wheel at stall).
+
+## D-052 (2026-12-29): two checks after the steering clamps: the rear pivot's margin and the stones test (owner)
+
+- **Context:** the steering clamps (D-051) add 58 g, so the robot is 12.04 kg. Two tests then failed.
+- **Rear arm pivot bearings (changes D-043 for this hub only):** the margin is 1.64 (Calculated). The rule stays 1.5; the 10 % extra of D-043 asks
+  1.65. The owner accepts 1.64 and sets this hub's limit to 1.60, so more weight still raises an alarm. The other hubs keep 1.65.
+- **Stones and the tilt warning:** the old test drove over one layout of stones and expected no false "select Slope" warning. Over 60 new layouts at
+  0.5 m/s, 23 gave one, with the old weight and with the new one, and none gave a false stop (Simulated). The test now drives over 16 layouts:
+  a false stop always fails it, and so do warnings in more than half of them.
+- **Alternatives:** take 20 to 30 g out again; filter the warning in the firmware, which would need the real slopes tested again.
+- **Trade-off:** less margin on one bearing pair, and a known weakness: on stones the robot often slows to 0.25 m/s without a slope.
+- **Reopen:** the weighed robot is heavier than 12.04 kg, or learners are slowed by the false warning.

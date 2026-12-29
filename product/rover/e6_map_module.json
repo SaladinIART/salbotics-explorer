@@ -164,7 +164,7 @@
   "regulator_heat_w": 0.49,
   "robot_avg_w": 7.2,
   "pack_wh": 44.4,
-  "run_h_without": 6.2,
+  "run_h_without": 6.1,
   "run_h_with": 4.6,
   "module_alone_h": 17.0,
   "wifi_bytes_per_s": 17897,

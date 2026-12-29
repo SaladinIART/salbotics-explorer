@@ -229,7 +229,7 @@ It does not go round the e-stop: K1 still opens the only way from the pack to th
 |---|---|---|
 | Taken from the pack, on average | 2.54 W, 0.23 A | Calculated |
 | The most it can take (regulator at its limit, pack empty) | 0.73 A | Calculated |
-| Running time of the robot | 4.6 h instead of 6.2 h | Calculated; the pack's 5 Ah and the driving are Assumptions |
+| Running time of the robot | 4.6 h instead of 6.1 h | Calculated; the pack's 5 Ah and the driving are Assumptions |
 | Parked with only the module on | 17 h: switch it off after use | Calculated |
 
 | Rating check | Has | Needs |
@@ -273,7 +273,7 @@ first time, they go in with the deck off.
 | Lidar's view, level ground, body low to high | All round |
 | Lidar's view, bogies turned as on the 150 mm kerb | All round |
 | Weight | 177 g (lidar 45 g Supplier-published; electronics, cable and screws 64 g Assumption) |
-| Centre of mass | 157.4 to 159.2 mm high |
+| Centre of mass | 157.5 to 159.2 mm high |
 | Tips over at | 56.9 deg |
 | Ears in a 3 g drop | 2.2 MPa, printed PETG bears about 40 (Assumption) |
 

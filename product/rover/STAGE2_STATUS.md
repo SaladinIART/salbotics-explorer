@@ -36,8 +36,8 @@ and the simulation phase added 2026-12-08 (D-040, CP-V1 to CP-V15). Internal pag
 
 | What | The sums say | Why it matters |
 |---|---|---|
-| Explorer 6 mass | 11.98 kg (v1.1 floor sensors +44 g, CP-N6; D-039 full-rule pivots, bogie hubs and kingpins; no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.39, slope 5.66 of 10 kg.cm continuous, run time 6.2 h, tipping 57 deg |
-| Knee actuator force | 106.8 N of 200 N | the L16 class (D-029 correction) |
+| Explorer 6 mass | 12.04 kg (steering clamps +58 g, D-051; v1.1 floor sensors +44 g, CP-N6; D-039 full-rule pivots, bogie hubs and kingpins; no target since D-037: 3 mm heads, 1.5 mm deck, 170 g wheels; 37D 70:1 kept) | motor margin x1.39, slope 5.69 of 10 kg.cm continuous, run time 6.1 h, tipping 57 deg |
+| Knee actuator force | 107.4 N of 200 N | the L16 class (D-029 correction) |
 | Knee stroke time | 6.25 s | the knee estimate and the inchworm's roll speed |
 | Servo scale | 11.1 us per deg | corner angles: spin 46 / 43 deg |
 | Bogie damper | 2,952 N.s/m at a 17.5 mm arm | soft landing off a kerb |
@@ -53,12 +53,12 @@ Hardware on hold; the robot, its firmware and its guards were checked in simulat
   (CP-V9) and engineering checks (CP-V10); the real firmware driving the MuJoCo robot (CP-V11, SIL); ROS 2 Jazzy +
   Gazebo on WSL (CP-V12); Explorer 6 driven from ROS 2 in Gazebo (CP-V13); the four surface setups and every guard
   checked on four Gazebo worlds, 9 of 9 cases (CP-V14).
-- **Agrees with the paper:** standing wheel loads (within 16 %), speed caps, tilt warning and hold, the Kerb gate,
+- **Agrees with the paper:** standing wheel loads (within 17 %), speed caps, tilt warning and hold, the Kerb gate,
   the obstacle stop's trip point, odometry within 30 mm, the knees' stroke time.
 - **Changed by the simulation:** the obstacle gap counts the 145 mm the tyres sit ahead of the lasers; the floor
   rule's knees-down line (0.45 m) and a 0.15 m/s cap with the knees under 400 (F5); parking on a slope holds the
   wheels' counts; speed-loop gains kp 0.2, ki 2; Flat warning 12 deg; Kerb touch 2.5 A.
-- **Open for the owner:** H10 (the robot runs away down 20 deg after an e-stop), the kerb drop (9.1 to 22.7 times
+- **Open for the owner:** H10 (the robot runs away down 20 deg after an e-stop), the kerb drop (9.2 to 21.8 times
   static against the 3 g rule), F3 (the kerb climb works in MuJoCo, not in Gazebo), F4 (a ramp's foot reads as the
   kerb touch).
 
@@ -68,7 +68,7 @@ Hardware on hold; the robot, its firmware and its guards were checked in simulat
   - A 150 mm kerb from a slope steeper than 13.7 deg lifts its front wheels (CP-R2).
   - The bogie's front-down stop is 38 deg, not 55 (CP-H3): the middle motor would sweep the cables at the pivot tube's end.
   - The harness (560 g in the sums) is calculated on assumed wire masses; every route is drawn straight between clips.
-  - Margins at 11.98 kg (D-043, 10 % target, met; the knuckle at 11.93 kg, not run again for +0.4 %): knuckle 7 mm, 0.616 of 1 mm; bogie bolt titanium, neck 177.0 of 415 MPa; bearings: arm pivots 1.65 (4.6 kN 61905), bogie 6201 1.73 and kingpin 608 1.75 (pairs 1 mm wider); rule 1.5.
+  - Margins at 12.04 kg (D-043, 10 % target, met except the rear arm pivot, accepted in D-052): knuckle 7 mm, 0.623 of 1 mm; bogie bolt titanium, neck 177.9 of 415 MPa; bearings: arm pivots 1.64 rear and 1.65 front (4.6 kN 61905), bogie 6201 1.72 and kingpin 608 1.74 (pairs 1 mm wider); rule 1.5.
   - The knees have their own channels and read their pots (D-041, on paper: the drive board is not made).
   - The self-test (`test`) checks each wheel's direction and encoder, not the steering or the knees.
   - Simulated only: the kerb climb (simulators disagree), stopping distance (120 mm in MuJoCo, about 30 mm in

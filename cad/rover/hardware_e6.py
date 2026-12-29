@@ -39,7 +39,7 @@ NOT_DRAWN = [  # (item, qty per robot, where) -- Design / Assumption, listed so 
     ("M3 F-F standoff 35 mm (shelf)", 4, "J25 (drawn)"),
     ("M3 F-F standoff 10 mm (brain carrier)", 4, "J25 (drawn)"),
     ("M3 F-F standoff 6 mm (motor drivers)", 16, "J26 (drawn)"),
-    ("M3 F-F standoff 20 mm (servo plates)", 8, "J13 (drawn)"),
+    ("M3 F-F standoff 20 mm (servo plates)", 16, "J13 (drawn; 4 on each of 4 corners)"),
     ("Tray handle: clipped over the tray walls, no screws (Design)", 0, "J23"),
     ("Inner-ring spacers 8.1 x 12 x 2.0 and 4.0 (drawn; kingpins, 2 each; D-043: the 1.0 head shim now 0, DIN 988 on assembly)", 12, "CP-P1f stacks"),
     ("Inner-ring spacer 12.1 x 16 x 1.0 between the bogie 6201s (D-043)", 2, "J05"),

@@ -42,7 +42,7 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | J10 | FIX-SEAT | motor_R, motor_M, motor_F, motor_shaft_R ... | The motor's 12 mm boss in a 12H8 hole in the knuckle drop plate; 6 M3 in 3.4; cable exit up and inboard (etched arrow) | Wheel toe and camber: a skewed wheel scrubs and fights the others. |
 | J11 | PIN | hub_R, hub_M, hub_F, motor_shaft_R ... | D-shaft and set screw | The hub is located by the shaft. |
 | J12 | PIN | wheel_R, wheel_M, wheel_F, hub_R ... | 12 mm hex in the wheel's socket, one retaining screw | Self-locating. |
-| J13 | FLOAT-JIG | servo_plate_R, servo_plate_F, standoffs_R, standoffs_F ... | Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; a printed centring pin fills the spline and the kingpin top while the plate screws are tightened, then comes out | Spline and kingpin coaxial, or the servo is side-loaded and binds. |
+| J13 | FLOAT-JIG | servo_plate_R, servo_plate_F, standoffs_R, standoffs_F ... | Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; the plate goes on loose, the steering clamp (J38) closes on the kingpin's head and pulls the spline into line, then the plate screws are tightened (D-051: no centring pin) | Spline and kingpin coaxial, or the servo is side-loaded and binds. |
 | J14 | PIN | actuator, actuator_rod, pin_knee_rear, pin_knee_front ... | Stepped steel pins: 8 mm in 8H7 holes in the arms, 4 mm ends through the actuator eyes (4.25, Supplier-published); the front one has a flange and an M8 nut on the lever | The eyes have their own play; the geometry needs only the hole positions (laser). |
 | J15 | PIN | damper, damper_rod, pin_damper_top, pin_damper_bottom | M4 pins through the damper eyes | As J14. |
 | J16 | THREAD | horn_ball, bar_ball, link, diff_bar | The ball links are set by their thread length: both rockers level, then lock the nuts | The links take up every error in the balance bar. |
@@ -67,6 +67,7 @@ Internal design page, written by `cad/rover/datums.py` from the CAD (CP-E3). Do 
 | J35 | FLOAT | grid_bracket_front, grid_FL, grid_FR, tray | Printed bracket on 2 M3 screws outside the front wall; each floor sensor's board on its seat, pushed against the seat's lower and inner edge, held by 2 M2 screws or a drop of glue | The seats set each view (30 deg down, 27 deg outwards). 1 deg off is allowed (Simulated, E6_LOOKOUT_CHECKS.md). |
 | J36 | FLOAT | grid_bracket_rear, grid_RL, grid_RR, tray | As J35, outside the rear wall | As J35: 35 deg down, 25 deg outwards. |
 | J37 | FLOAT | grid_hub, standoffs_grid_hub, tray | Hub board on 2 nylon standoffs, screwed from under the floor | Must only not touch. |
+| J38 | PIN | horn_R, horn_F, steer_clamp_R, steer_clamp_F | A bought 25-tooth disc on the servo's spline, held by its centre screw; the clamp screwed to it by 4 flush M3; the clamp closed on the kingpin's 13 mm head by one M3 (1 N.m), wheel straight | Turns the wheel without play, and can be set again. The kingpin turns the knuckle by friction only: its M6 nut at 6 N.m with threadlocker carries the same torque (E6_FITS.md). |
 
 ## Dowel and slot sizes (Calculated)
 
@@ -112,7 +113,7 @@ Dowel 3.0 mm m6 (ISO 8734), pilot 2.8 mm, clocking slot width 3.10 mm (laser).
 | 9 | Bogies, their heads (jig-reamed), dampers, bogie angle sensor | 32H7 pivot seat (bored), 22H7 and 3H7 reamers, printed jig, 2 and 3 mm keys, 7 and 16 mm spanners |
 | 10 | Knuckles: motor on the knuckle first (its screws face the wheel side), then the kingpin | 6H7 and 12H8 reamers, printed jig, 2.5 mm key, 4 mm key, 10 mm spanner |
 | 11 | Hubs | 1.5 mm key |
-| 12 | Steering: servo plate and servo, set with the centring pin (standoffs went on with the heads) | Printed centring pin, 2.5 mm key, PH2 |
+| 12 | Steering: servo, disc and clamp made up on the servo plate on the bench, set on the standoffs, clamp closed with the wheel straight, plate screws last (standoffs went on with the heads) | 2, 2.5 and 3 mm keys, torque screwdriver |
 | 13 | Wheels | 2.5 mm key |
 | 14 | Batteries: tray in on its dowels, hatch on | Thumb screws |
 
@@ -247,6 +248,10 @@ A straight 6 mm key envelope along each screw's axis from its head, 60 mm long, 
 | J16 | bogie_f tube joint | as the rear arm: the bogie's tube joints are made up on the bench |
 | J05 | bogie arm and inner ring to outer ring (countersunk) | the hub rings are doweled, bolted and bored on the bench, before the bogie goes on its bolt |
 | J07 | corner head M to arm | the middle corner head is bolted to the bogie on the bench, before the bogie goes on: its nuts sit by the hollow pivot shaft's outer end afterwards |
+| J38 | servo disc R to clamp | disc and clamp screwed together on the bench (D-051) |
+| J38 | servo disc F to clamp | as the rear corner |
+| J38 | servo disc R centre screw (comes with the servo) | through the clamp's 7 mm hole on the bench, before the servo goes over the kingpin |
+| J38 | servo disc F centre screw (comes with the servo) | as the rear corner |
 | J25 | brain carrier standoff, from below | standoffs screwed to the shelf on the bench: the drive board is under these screws once the shelf is in |
 
 Every drawn screw (186 on the left side and the body) has a straight key path from its head, and every nut a nut-driver path, at its step (Calculated: `access_check.py`, table in `out/rover2_access.json`).

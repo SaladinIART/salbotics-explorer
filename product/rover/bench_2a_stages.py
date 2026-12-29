@@ -199,9 +199,9 @@ def stages():
         st("S8.12", "Coast and roll", "catch rope tied to the rear, slack 0.6 m; on the ramp at the Slope setup's "
            "angle: release from rest (e-stop pressed), mark where it is after 1 s (video); then from the top at the "
            "Slope speed 0.25 m/s down, press the e-stop, mark 0.5 s later; tape on the ramp",
-           ["ramp"], "it rolls: 408 mm in 1 s from rest; 226 mm in 0.5 s from 0.25 m/s (gearbox drag x0.5 to x2: "
-           "139 to 542 mm in 1 s)", "Calculated (MuJoCo, CP-V10 E6_SIM_CHECKS)",
-           "from rest, within 50 % of 408 mm (give mm)", "mm", 204.0, 612.0)]))
+           ["ramp"], "it rolls: 410 mm in 1 s from rest; 227 mm in 0.5 s from 0.25 m/s (gearbox drag x0.5 to x2: "
+           "142 to 544 mm in 1 s)", "Calculated (MuJoCo, CP-V10 E6_SIM_CHECKS)",
+           "from rest, within 50 % of 410 mm (give mm)", "mm", 205.0, 615.0)]))
     return S
 
 

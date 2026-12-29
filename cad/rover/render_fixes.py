@@ -1,8 +1,9 @@
-"""Before and after pictures of the CAD mistakes M1 to M6 (product/rover/E6_MANUFACTURING.md): cuts through the same
+"""Before and after pictures of the CAD mistakes M1 to M7 (product/rover/E6_MANUFACTURING.md): cuts through the same
 place in the old and the new CAD, drawn to the same scale. Red: two parts in the same place.
 
     "C:/Tools/FreeCAD 1.1/bin/python.exe" cad/rover/render_fixes.py OLD.FCStd [FOLDER]
 OLD.FCStd is the CAD before the fixes: build_rover2.py of commit 61583b6 writes it (generated CAD is not committed).
+M7 alone (the servo arm, D-051): add --m7; its OLD.FCStd is the CAD of commit fa3689d.
 The new CAD is out/rover2.FCStd. Writes product/rover/fix_img/*.png, and with FOLDER the first two
 pictures there as single panels.
 """
@@ -45,18 +46,23 @@ def paint(ax, sec, uv, colour, z, edge=0.8, **kw):
             ax.plot(q[:, 0], q[:, 1], color=INK, lw=edge, zorder=z + 0.5, solid_joinstyle="round")
 
 
-def panel(ax, doc, parts, axis, at, box, title):
-    """parts: [(object names, colour, label or None, label place, arrow end)]"""
+def panel(ax, doc, parts, axis, at, box, title, drawn_in=()):
+    """parts: [(object names, colour, label or None, label place, arrow end)]; drawn_in: two objects that are meant to
+    share space (a screw in a shaft that is drawn solid), so not painted red"""
     secs = []
     for names, col, *_ in parts:
         for n in names:
             o = doc.getObject(n)
+            if o is None:                                     # a part that only the new CAD has
+                continue
             s, uv = cut(o.Shape, axis, at)
             secs.append((n, s))
             paint(ax, s, uv, col, 2)
     bad = 0.0
     for i, (a, _) in enumerate(secs):
         for b, _ in secs[i + 1:]:
+            if {a, b} == set(drawn_in):
+                continue
             for p in doc.getObject(a).Shape.Solids:               # the shared volume of each two solids, then its cut
                 for q in doc.getObject(b).Shape.Solids:
                     if p.BoundBox.intersect(q.BoundBox):
@@ -82,12 +88,12 @@ def label(ax, text, at, to, colour=INK, size=10):
                 arrowprops={"arrowstyle": "-", "color": colour, "lw": 0.9})
 
 
-def pair(name, old, new, parts, axis, at, box, labels_old, labels_new, note, web=None):
+def pair(name, old, new, parts, axis, at, box, labels_old, labels_new, note, web=None, drawn_in=()):
     w = 6.0                                                   # inches a panel; the height follows the box
     h = w * (box[3] - box[2]) / (box[1] - box[0])
     fig, ax = plt.subplots(1, 2, figsize=(2 * w + 0.6, h + 0.9))
-    b0 = panel(ax[0], old, parts, axis, at, box, "Before")
-    b1 = panel(ax[1], new, parts, axis, at, box, "After")
+    b0 = panel(ax[0], old, parts, axis, at, box, "Before", drawn_in)
+    b1 = panel(ax[1], new, parts, axis, at, box, "After", drawn_in)
     for a, ls in zip(ax, (labels_old, labels_new)):
         for args in ls:
             label(a, *args)
@@ -99,7 +105,7 @@ def pair(name, old, new, parts, axis, at, box, labels_old, labels_new, note, web
     if web:                                                   # one file a panel, larger text, for the project's website
         for doc, ls, ti in ((old, labels_old, "before"), (new, labels_new, "after")):
             f1, a1 = plt.subplots(figsize=(w, h))
-            panel(a1, doc, parts, axis, at, box, "")
+            panel(a1, doc, parts, axis, at, box, "", drawn_in)
             for args in ls:
                 label(a1, *args, size=13)
             for sp in a1.spines.values():
@@ -108,6 +114,18 @@ def pair(name, old, new, parts, axis, at, box, labels_old, labels_new, note, web
             f1.savefig(Path(web) / f"{name}_{ti}.png", dpi=170, facecolor="white")
             plt.close(f1)
     print(name, "overlap in the cut, mm2: before", round(b0, 1), "after", round(b1, 1))
+
+
+def m7(old_path, web=None):
+    old, new = App.openDocument(old_path), App.openDocument(str(HERE / "out" / "rover2.FCStd"))
+    p = [(["head_pad_R_L"], "#cfd6dd"), (["bearing_head_b_R_L"], "#e3c98a"), (["servo_plate_R_L"], "#cfd6dd"), (["servo_R_L"], "#7c8894"),
+         (["kingpin_R_L"], "#8b959d"), (["horn_R_L"], "#7fb2d9"), (["steer_clamp_R_L"], "#f0a94a"), (["fast_kn_R_J38_L"], "#59636d")]
+    lb = [("servo", (226, 191), (243, 189)), ("steering bolt", (226, 161), (248, 164)), ("bearing", (274, 157), (258, 162))]
+    pair("m7_servo_arm", old, new, p, "x", -240.4, (210, 290, 155, 194),
+         lb + [("ends where the\nteeth begin: no grip", (271, 182), (252.8, 179), RED), ("hex tip where its\nown screw must go", (227, 172), (248.5, 170.5), RED)],
+         lb + [("bought 25-tooth disc\non the teeth", (279.5, 184), (260, 180), "#0b6b5d"), ("clamp grips the\nbolt's round head", (221.5, 172), (241.5, 169.5), "#0b6b5d"), ("the servo's\nown screw", (273, 173), (251, 176.6), "#0b6b5d")],
+         "Cut through one steering corner, seen from behind. The disc and the clamp turn with the wheel. One screw closes the clamp (not in this cut).",
+         web, drawn_in=("fast_kn_R_J38_L", "servo_R_L"))
 
 
 def main(old_path, web=None):
@@ -156,4 +174,5 @@ def main(old_path, web=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    args = [a for a in sys.argv[1:3] if a != "--m7"]
+    m7(*args) if "--m7" in sys.argv else main(*args)

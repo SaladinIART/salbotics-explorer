@@ -101,7 +101,7 @@ Stop at the first row that fails. The rows are those of stage 2.
 | S2.5 | `speed 150 10`, clamp meter | about 0.2 A, under 0.4 A |
 | Speed step | `speed 60 3`, then `speed 75 3` | 90 % within 0.3 s, under 10 % overshoot, within 2 rpm after 0.5 s |
 | S2.6, S2.7 | torque arm on the shaft, its bolt on the kitchen scale, clamp meter on: `stall`, `yes` | 2.4 to 3.5 A; about 0.72 kg on the scale (14.3 kg.cm) |
-| S2.8, S2.9 | wheel on, strap over it, luggage scale at 0.87 kg: `speed 20 300`, then both temperatures at once | about 1.31 A; motor under 60 C, driver chip under 70 C |
+| S2.8, S2.9 | wheel on, strap over it, luggage scale at 0.88 kg: `speed 20 300`, then both temperatures at once | about 1.32 A; motor under 60 C, driver chip under 70 C |
 
 - **S2.2, "the count runs against the command":** swap the encoder's yellow and white wires. Then, if forward is the wrong way
   round for you, swap the motor's two wires **and** yellow and white again.

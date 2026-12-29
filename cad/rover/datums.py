@@ -14,7 +14,7 @@ Owner decisions (CP-E3 grilling, 2026-11-19):
      face), so the press-brake angle error drops out.
   4. The two rocker blocks are set in line by an 8 mm ground rod through both, then drilled and reamed for their dowels
      through the side wall (pinned on assembly).
-  5. Steering servo: slotted servo-plate holes plus a printed centring pin over the spline and the kingpin top.
+  5. Steering servo: oversize servo-plate holes; the clamp on the kingpin's head centres the servo (D-051).
   6. Left / right: the dowel pattern is offset between the left and right parts, plus a laser-etched part code.
 """
 from __future__ import annotations
@@ -157,14 +157,15 @@ JOINTS = [
     {"id": "J12", "parts": ["wheel_R", "wheel_M", "wheel_F", "hub_R", "hub_M", "hub_F"], "class": "PIN",
      "datum": "12 mm hex in the wheel's socket, one retaining screw", "why": "Self-locating.", "holes": "Supplier",
      "tool": "2.5 mm hex key"},
-    {"id": "J13", "parts": ["servo_plate_R", "servo_plate_F", "standoffs_R", "standoffs_F", "servo_R", "servo_F",
-                            "horn_R", "horn_F"], "class": "FLOAT-JIG",
-     "datum": "Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; a printed centring "
-              "pin fills the spline and the kingpin top while the plate screws are tightened, then comes out",
+    {"id": "J13", "parts": ["servo_plate_R", "servo_plate_F", "standoffs_R", "standoffs_F", "servo_R", "servo_F"],
+     "class": "FLOAT-JIG",
+     "datum": "Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; the plate goes "
+              "on loose, the steering clamp (J38) closes on the kingpin's head and pulls the spline into line, then the plate "
+              "screws are tightened (D-051: no centring pin)",
      "why": "Spline and kingpin coaxial, or the servo is side-loaded and binds.",
      "holes": "servo-plate holes (oblong, below); servo ears 4.5 (Supplier)",
      "oblong": oblong(3.2, ["servo_case", "standoff_tilt", "ream_wander", "laser_pos"]),
-     "tool": "Printed centring pin, 2.5 mm key, PH2 for the servo ears"},
+     "tool": "2 mm key, 3 mm key for the servo ears"},
     {"id": "J14", "parts": ["actuator", "actuator_rod", "pin_knee_rear", "pin_knee_front", "spacer_knee_rear", "spacer_knee_front"],
      "class": "PIN", "datum": "Stepped steel pins: 8 mm in 8H7 holes in the arms, 4 mm ends through the actuator eyes (4.25, Supplier-published); "
               "the front one has a flange and an M8 nut on the lever",
@@ -265,6 +266,14 @@ JOINTS = [
     {"id": "J37", "parts": ["grid_hub", "standoffs_grid_hub", "tray"], "class": "FLOAT",
      "datum": "Hub board on 2 nylon standoffs, screwed from under the floor", "why": "Must only not touch.",
      "holes": "2 x M2.5 round in the floor", "tool": "PH1, 5 mm nut driver"},
+    # D-051
+    {"id": "J38", "parts": ["horn_R", "horn_F", "steer_clamp_R", "steer_clamp_F"], "class": "PIN",
+     "datum": "A bought 25-tooth disc on the servo's spline, held by its centre screw; the clamp screwed to it by 4 flush M3; "
+              "the clamp closed on the kingpin's 13 mm head by one M3 (1 N.m), wheel straight",
+     "why": "Turns the wheel without play, and can be set again. The kingpin turns the knuckle by friction only: its M6 nut at "
+            "6 N.m with threadlocker carries the same torque (E6_FITS.md).",
+     "holes": "Disc: 4 holes opened to 3.4 and countersunk. Clamp: 13.3 bore (measure the bolt's head), slit and kerf 1.0",
+     "tool": "2 mm key (disc), the servo's own screwdriver, 2.5 mm key (clamp), torque screwdriver"},
 ]
 
 # ---------------------------------------------------------------- build order (each part's step; tools; notes)
@@ -309,9 +318,10 @@ STEPS = [
       "spacer_kingpin_R", "spacer_kingpin_M", "spacer_kingpin_F"],
      "6H7 and 12H8 reamers, printed jig, 2.5 mm key, 4 mm key, 10 mm spanner"),
     (11, "Hubs", ["hub_R", "hub_M", "hub_F"], "1.5 mm key"),
-    (12, "Steering: servo plate and servo, set with the centring pin (standoffs went on with the heads)",
-     ["servo_plate_R", "servo_plate_F", "servo_R", "servo_F", "horn_R", "horn_F"],
-     "Printed centring pin, 2.5 mm key, PH2"),
+    (12, "Steering: servo, disc and clamp made up on the servo plate on the bench, set on the standoffs, clamp closed with the "
+         "wheel straight, plate screws last (standoffs went on with the heads)",
+     ["servo_plate_R", "servo_plate_F", "servo_R", "servo_F", "horn_R", "horn_F", "steer_clamp_R", "steer_clamp_F"],
+     "2, 2.5 and 3 mm keys, torque screwdriver"),
     (13, "Wheels", ["wheel_R", "wheel_M", "wheel_F"], "2.5 mm key"),
     (14, "Batteries: tray in on its dowels, hatch on", ["battery_tray", "motor_pack", "control_pack", "tray_handle",
                                                         "deck_hatch"], "Thumb screws"),
@@ -342,6 +352,12 @@ BENCH = [("J17", "differential bracket to deck", {"deck", "diff_bracket"},
          ("J07", "corner head M to arm", SUB_BOGIE,
           "the middle corner head is bolted to the bogie on the bench, before the bogie goes on: its nuts sit by the "
           "hollow pivot shaft's outer end afterwards"),
+         ("J38", "servo disc R to clamp", {"horn_R", "steer_clamp_R"}, "disc and clamp screwed together on the bench (D-051)"),
+         ("J38", "servo disc F to clamp", {"horn_F", "steer_clamp_F"}, "as the rear corner"),
+         ("J38", "servo disc R centre screw (comes with the servo)", {"horn_R", "steer_clamp_R", "servo_R", "servo_plate_R"},
+          "through the clamp's 7 mm hole on the bench, before the servo goes over the kingpin"),
+         ("J38", "servo disc F centre screw (comes with the servo)", {"horn_F", "steer_clamp_F", "servo_F", "servo_plate_F"},
+          "as the rear corner"),
          ("J25", "brain carrier standoff, from below", {"elec_shelf", "standoffs_shelf", "standoffs_brain"},
           "standoffs screwed to the shelf on the bench: the drive board is under these screws once the shelf is in")]
 

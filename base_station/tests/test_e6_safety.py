@@ -118,6 +118,10 @@ def test_estop_is_drawn_reachable_and_cabled():
     assert row["cad"] == 1 and row["harness"] == 1
 
 
+# D-043 asks 1.65 (the rule is 1.5). D-052 (owner, 2026-12-29): the rear arm pivot 1.60, after the steering clamps' 58 g
+PAIR_MARGIN = {"rear": 1.60}
+
+
 def test_d043_headroom_on_the_bolt_and_the_arm_pivot_bearings():
     # CP-V3b (D-043): titanium bogie bolt (non-magnetic: the angle sensor's magnet is on it), 61905 at 4.6 kN
     p = json.loads((ROOT / "sim" / "out" / "rover2_pivot.json").read_text(encoding="utf-8"))
@@ -128,7 +132,7 @@ def test_d043_headroom_on_the_bolt_and_the_arm_pivot_bearings():
     assert neck <= 0.9 * 415.0
     for hub in ("rear", "front"):
         ms = [v["margin"] for v in p["bearings"][hub].values() if isinstance(v, dict) and "margin" in v]
-        assert ms and min(ms) >= 1.65, hub
+        assert ms and min(ms) >= PAIR_MARGIN.get(hub, 1.65), hub
 
 
 def test_d043_knuckle_and_every_bearing_pair():
@@ -138,4 +142,4 @@ def test_d043_knuckle_and_every_bearing_pair():
     p = json.loads((ROOT / "sim" / "out" / "rover2_pivot.json").read_text(encoding="utf-8"))
     for hub in ("rear", "front", "bogie", "kingpin"):
         ms = [v["margin"] for v in p["bearings"][hub].values() if isinstance(v, dict) and "margin" in v]
-        assert ms and min(ms) >= 1.65, hub
+        assert ms and min(ms) >= PAIR_MARGIN.get(hub, 1.65), hub

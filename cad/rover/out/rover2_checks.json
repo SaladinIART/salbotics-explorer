@@ -705,6 +705,35 @@
    },
    "source": "Supplier-published: ISO 7379 shoulder bolt d 8 (shoulder f9, thread M6 x 11, head 13 x 5.5, 4 mm socket), ISO 4032 M6 nut 10 AF x 5.2, ISO 7089 6 washer 12 x 1.6; Owner (CP-E5): shoulder bolts for the kingpins (8 x 20 since CP-P1f)"
   },
+  "servo_disc": {
+   "value": {
+    "d": 24.5,
+    "t": 2.5,
+    "h": 4.5,
+    "hub_d": 9.0,
+    "web": 0.5,
+    "bore": 5.9,
+    "hole_r": 8.25,
+    "mass_g": 4.0
+   },
+   "source": "Supplier-published (retail listings, no maker's drawing): 25-tooth aluminium servo disc, 24.5 dia, holes 16.5 mm apart across, disc 2.5, 4.5 tall (other listings: 5.5 tall), hub 9; Assumption: web 0.5, 4 g. Buy it and measure it before the clamp is made (D-051)"
+  },
+  "steer_clamp": {
+   "value": {
+    "d": 26.0,
+    "bore": 13.3,
+    "z0": 1.0,
+    "grip_h": 5.2,
+    "kerf": 1.0,
+    "slot": 1.0,
+    "screw_x": 9.6,
+    "screw_z": 3.6,
+    "face_y": 4.5,
+    "pocket_d": 6.4,
+    "access_d": 7.0
+   },
+   "source": "Design (D-051): 6061 clamp, screwed to the disc, slit so one M3 closes it on the kingpin's 13 mm head; z0 and screw_z from the head's underside; bore: measure the bolt's head (ISO 7379 allows a knurl), + 0.2 to 0.3"
+  },
   "inner_stack": {
    "value": {
     "spacer_od": 12.0,
@@ -42845,155 +42874,155 @@
    "length_at_rest_mm": 142.4,
    "stroke_used_mm": 47.9,
    "lever_min_mm": 47.2,
-   "force_max_n": 106.8,
+   "force_max_n": 107.4,
    "force_max_at_knee_deg": 23.6,
    "force_rated_n": 200.0,
-   "margin": 1.87,
-   "per_side_weight_n": 58.8,
+   "margin": 1.86,
+   "per_side_weight_n": 59.0,
    "table_knee_len_dh_force": [
     [
      -21.8,
      166.9,
      28.8,
-     64.4
+     64.7
     ],
     [
      -19.8,
      164.6,
      26.3,
-     65.1
+     65.4
     ],
     [
      -17.8,
      162.4,
      23.8,
-     65.8
+     66.1
     ],
     [
      -15.8,
      160.1,
      21.2,
-     66.5
+     66.9
     ],
     [
      -13.8,
      157.9,
      18.6,
-     67.3
+     67.7
     ],
     [
      -11.8,
      155.6,
      16.0,
-     68.2
+     68.5
     ],
     [
      -9.8,
      153.3,
      13.4,
-     69.1
+     69.4
     ],
     [
      -7.8,
      151.1,
      10.7,
-     70.0
+     70.4
     ],
     [
      -5.8,
      148.8,
      8.0,
-     71.1
+     71.4
     ],
     [
      -3.8,
      146.6,
      5.3,
-     72.2
+     72.6
     ],
     [
      -1.8,
      144.3,
      2.5,
-     73.4
+     73.8
     ],
     [
      0.2,
      142.1,
      -0.3,
-     74.8
+     75.1
     ],
     [
      2.2,
      139.9,
      -3.1,
-     76.2
+     76.6
     ],
     [
      4.2,
      137.8,
      -5.9,
-     77.8
+     78.2
     ],
     [
      6.2,
      135.7,
      -8.8,
-     79.5
+     79.9
     ],
     [
      8.2,
      133.6,
      -11.6,
-     81.5
+     81.9
     ],
     [
      10.2,
      131.5,
      -14.5,
-     83.6
+     84.0
     ],
     [
      12.2,
      129.5,
      -17.4,
-     86.0
+     86.4
     ],
     [
      14.2,
      127.5,
      -20.4,
-     88.7
+     89.1
     ],
     [
      16.2,
      125.6,
      -23.3,
-     91.7
+     92.1
     ],
     [
      18.2,
      123.7,
      -26.3,
-     95.1
+     95.5
     ],
     [
      20.2,
      121.9,
      -29.2,
-     98.9
+     99.4
     ],
     [
      22.2,
      120.2,
      -32.2,
-     103.4
+     103.9
     ],
     [
      23.6,
      119.0,
      -34.3,
-     106.8
+     107.4
     ]
    ],
    "note": "Calculated: rear wheel load from moments about the rocker pivot on flat ground, the whole per-side weight at the pivot; arm and bogie masses are not placed separately (their effect on the force is not checked). Maximum from a 0.1 deg sweep including both ends of the knee range; the margin is against the supplier's rating, not a tested safety factor"
@@ -47116,6 +47145,179 @@
     "side": "L+Rt"
    },
    {
+    "joint": "J38",
+    "group": "kn_R",
+    "what": "servo disc R to clamp",
+    "item": "ISO 10642 M3 x 6",
+    "stack_mm": 2.5,
+    "end": "alu",
+    "engagement_mm": 3.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_R",
+     "steer_clamp_R"
+    ],
+    "head_p": [
+     -234.17,
+     255.83,
+     181.0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_R",
+    "what": "servo disc R to clamp",
+    "item": "ISO 10642 M3 x 6",
+    "stack_mm": 2.5,
+    "end": "alu",
+    "engagement_mm": 3.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_R",
+     "steer_clamp_R"
+    ],
+    "head_p": [
+     -245.83,
+     255.83,
+     181.0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_R",
+    "what": "servo disc R to clamp",
+    "item": "ISO 10642 M3 x 6",
+    "stack_mm": 2.5,
+    "end": "alu",
+    "engagement_mm": 3.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_R",
+     "steer_clamp_R"
+    ],
+    "head_p": [
+     -245.83,
+     244.17,
+     181.0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_R",
+    "what": "servo disc R to clamp",
+    "item": "ISO 10642 M3 x 6",
+    "stack_mm": 2.5,
+    "end": "alu",
+    "engagement_mm": 3.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_R",
+     "steer_clamp_R"
+    ],
+    "head_p": [
+     -234.17,
+     244.17,
+     181.0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_R",
+    "what": "servo disc R centre screw (comes with the servo)",
+    "item": "ISO 7380-1 M3 x 6",
+    "stack_mm": 0.5,
+    "end": "steel",
+    "engagement_mm": 5.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_R",
+     "servo_R"
+    ],
+    "head_p": [
+     -240.0,
+     250.0,
+     178.5
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_R",
+    "what": "steering clamp screw R",
+    "item": "ISO 4762 M3 x 12",
+    "stack_mm": 5.0,
+    "end": "alu",
+    "engagement_mm": 7.0,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "steer_clamp_R"
+    ],
+    "head_p": [
+     -230.4,
+     254.5,
+     169.6
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
     "joint": "J08",
     "group": "bogie",
     "what": "head doubler M (countersunk from below)",
@@ -47651,6 +47853,179 @@
     "nut": null,
     "washers": 1,
     "washer": "ISO 7089 4",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_F",
+    "what": "servo disc F to clamp",
+    "item": "ISO 10642 M3 x 6",
+    "stack_mm": 2.5,
+    "end": "alu",
+    "engagement_mm": 3.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_F",
+     "steer_clamp_F"
+    ],
+    "head_p": [
+     255.83,
+     255.83,
+     181.0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_F",
+    "what": "servo disc F to clamp",
+    "item": "ISO 10642 M3 x 6",
+    "stack_mm": 2.5,
+    "end": "alu",
+    "engagement_mm": 3.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_F",
+     "steer_clamp_F"
+    ],
+    "head_p": [
+     244.17,
+     255.83,
+     181.0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_F",
+    "what": "servo disc F to clamp",
+    "item": "ISO 10642 M3 x 6",
+    "stack_mm": 2.5,
+    "end": "alu",
+    "engagement_mm": 3.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_F",
+     "steer_clamp_F"
+    ],
+    "head_p": [
+     244.17,
+     244.17,
+     181.0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_F",
+    "what": "servo disc F to clamp",
+    "item": "ISO 10642 M3 x 6",
+    "stack_mm": 2.5,
+    "end": "alu",
+    "engagement_mm": 3.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_F",
+     "steer_clamp_F"
+    ],
+    "head_p": [
+     255.83,
+     244.17,
+     181.0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_F",
+    "what": "servo disc F centre screw (comes with the servo)",
+    "item": "ISO 7380-1 M3 x 6",
+    "stack_mm": 0.5,
+    "end": "steel",
+    "engagement_mm": 5.5,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "horn_F",
+     "servo_F"
+    ],
+    "head_p": [
+     250.0,
+     250.0,
+     178.5
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
+    "side": "L+Rt"
+   },
+   {
+    "joint": "J38",
+    "group": "kn_F",
+    "what": "steering clamp screw F",
+    "item": "ISO 4762 M3 x 12",
+    "stack_mm": 5.0,
+    "end": "alu",
+    "engagement_mm": 7.0,
+    "ok": true,
+    "a2": false,
+    "own": [
+     "steer_clamp_F"
+    ],
+    "head_p": [
+     259.6,
+     254.5,
+     169.6
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "nut": null,
+    "washers": 0,
+    "washer": "ISO 7089 3",
     "side": "L+Rt"
    },
    {
@@ -49922,18 +50297,18 @@
    }
   ],
   "clashes": [],
-  "drawn": 228
+  "drawn": 240
  },
  "all_pairs": {
-  "parts": 315,
-  "near_pairs": 1131,
+  "parts": 323,
+  "near_pairs": 1185,
   "clashes": [],
   "only_drawn": {
    "a screw in a threaded standoff, drawn solid": 15,
    "a bought board, drawn without its holes": 4,
    "a ball in its cup": 4,
    "a nut or clip on the pin's thread or groove": 8,
-   "a bought servo: its ear holes are drawn at the listed size": 4,
+   "a bought servo: its ear holes are drawn at the listed size, its shaft without the thread for the disc's screw": 8,
    "the pin's M4 thread in its tapped hole": 2,
    "a nut on its thread, drawn solid": 6,
    "the rod inside the actuator's body": 2
@@ -49941,8 +50316,8 @@
  },
  "invalid_solids": [],
  "countersinks": {
-  "expected": 66,
-  "cut": 66,
+  "expected": 82,
+  "cut": 82,
   "per_part": {
    "bogie_L": "3 x M3",
    "bogie_Rt": "3 x M3",
@@ -49958,6 +50333,10 @@
    "head_doubler_M_Rt": "4 x M3",
    "head_doubler_R_L": "4 x M3",
    "head_doubler_R_Rt": "4 x M3",
+   "horn_F_L": "4 x M3",
+   "horn_F_Rt": "4 x M3",
+   "horn_R_L": "4 x M3",
+   "horn_R_Rt": "4 x M3",
    "rocker_doubler_L": "3 x M3",
    "rocker_doubler_Rt": "3 x M3",
    "tray": "16 x M3"
@@ -49984,7 +50363,7 @@
   "note": "Calculated: the CP-R2 rate at this arm needs the linear rate above: thicker oil than the CP-R2 30 mm arm (set the oil on the bench, CP-R12); springs removed (D-029)"
  },
  "mass": {
-  "cad_g": 11359.0,
+  "cad_g": 11416.8,
   "by_part_g": {
    "actuator": 112.0,
    "actuator_rod": 0.0,
@@ -50052,7 +50431,9 @@
    "fast_front_J15": 0.6,
    "fast_front_J16": 32.7,
    "fast_kn_F_J10": 7.4,
+   "fast_kn_F_J38": 6.5,
    "fast_kn_R_J10": 7.4,
+   "fast_kn_R_J38": 6.5,
    "fast_rocker_J03": 4.3,
    "fast_rocker_J06": 16.9,
    "fast_rocker_J08": 7.4,
@@ -50078,7 +50459,7 @@
    "head": 738.8,
    "head_doubler": 239.7,
    "head_pad": 200.6,
-   "horn": 20.0,
+   "horn": 16.0,
    "horn_ball": 8.0,
    "hub": 42.8,
    "imu": 5.0,
@@ -50133,6 +50514,7 @@
    "standoffs_mdd3a_3": 1.5,
    "standoffs_mdd3a_4": 1.5,
    "standoffs_shelf": 9.0,
+   "steer_clamp": 48.8,
    "switch_control": 6.0,
    "switch_motor": 20.0,
    "tof": 1.5,
@@ -50146,14 +50528,14 @@
   "com_cad_mm": [
    2.4,
    -0.9,
-   155.6
+   155.7
   ],
   "allowances_g": {
    "wiring": 560.0,
    "fasteners_not_drawn": 60.0
   },
-  "total_g": 11979.0,
-  "com_z_with_allowances_mm": 157.4,
+  "total_g": 12036.8,
+  "com_z_with_allowances_mm": 157.5,
   "com_x_with_allowances_mm": 2.3,
   "cp_r1_total_g": 11979.0,
   "cp_r1_com_z_mm": 157.4

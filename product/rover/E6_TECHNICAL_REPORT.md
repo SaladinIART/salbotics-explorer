@@ -22,7 +22,7 @@ in [E6_GAPS.md](E6_GAPS.md); H numbers are hazards in [E6_SAFETY.md](E6_SAFETY.m
 ## 1. Summary
 
 - **Purpose:** a teaching robot, first for polytechnic and university students (Owner, 2026-12-25).
-- **What it is:** a six-wheel rover, 11.98 kg (Calculated, with the v1.1 floor sensors), that keeps its wheels on the ground with a rocker-bogie
+- **What it is:** a six-wheel rover, 12.04 kg (Calculated, with the v1.1 floor sensors and the steering clamps), that keeps its wheels on the ground with a rocker-bogie
   suspension, steers four corners, and can raise its belly with two powered "knees".
 - **What is strong:** the paper design is complete enough to check itself. 563 Python tests and 262 firmware tests pass
   (2026-12-25), all 11 stress-checked parts pass at the current mass, and the real firmware drives a simulated robot.
@@ -38,7 +38,7 @@ in [E6_GAPS.md](E6_GAPS.md); H numbers are hazards in [E6_SAFETY.md](E6_SAFETY.m
 | Item | Value | Label |
 |---|---|---|
 | Size | 620 x 550 mm, track 500 mm, six 130 mm wheels | Calculated / Supplier-published |
-| Mass | 11.98 kg | Calculated |
+| Mass | 12.04 kg | Calculated |
 | Belly height | 165 mm at drive height | Calculated |
 | Suspension | rocker-bogie, differential bar, soft dampers, no springs | Design (D-027, D-029) |
 | Belly lift | one Actuonix L16 actuator in each rocker; about +29 / -34 mm at the pivots | Calculated |
@@ -50,7 +50,7 @@ in [E6_GAPS.md](E6_GAPS.md); H numbers are hazards in [E6_SAFETY.md](E6_SAFETY.m
 | Design slope and kerb | 20 deg; 150 mm straight on | Owner |
 | Tips over at | 56.7 deg | Calculated |
 | Batteries | 3S2P for the motors, a separate 2S for the brain | Design (D-025) |
-| Run time | about 6.2 h | Calculated |
+| Run time | about 6.1 h | Calculated |
 | Sensors | 3 lasers facing forward, tilt sensor, 3 linkage angles, 6 encoders, 2 knee positions, pack voltage and current | Design |
 | Parts cost, one robot | about RM 7,180 with the v1.1 floor sensors; about half of it has no price actually seen | Estimate |
 | Bench tools (shared with Gecko) | about RM 736 more | Estimate, all assumed prices |
@@ -121,7 +121,7 @@ its limits; it does not choose the surface.
 Each problem lists what was **suggested**, and the **practical solution** that was chosen.
 
 ### M1. The robot became much heavier than planned
-- **Problem:** the target was 7.5 kg. Today it is 11.98 kg (Calculated).
+- **Problem:** the target was 7.5 kg. Today it is 12.04 kg (Calculated).
 - **Cause:** early sums used guesses for wheels, fasteners, bearings and cables. Then the honest strength checks added
   metal: the pivots and hubs took it from 9.95 to 11.36 kg and the harness to 11.69 kg.
 - **Suggested:** cut pockets, use lighter 25D motors, find lighter wheels, or accept a new target.
@@ -136,10 +136,10 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Suggested:** thicker plates, bent flanges, or box tubes.
 - **Practical solution:** U-shaped heads, and 6061 box tubes bolted between plates, with no welding (D-035). Bent
   flanges were tried first and failed. For the arms, the 1 mm bending limit became "keep 3 mm of every running gap" (D-036).
-- **Status:** all 11 parts pass at 11.93 kg (the arms, wheel brackets and body were run again on 2026-12-28 with the corrected CAD). The rear arm is the tightest at 88.9 of 96.5 MPa, and the smallest arm gap
+- **Status:** all 11 parts pass at 12.04 kg (all run again on 2026-12-30, with the steering clamps). The rear arm is the tightest at 89.4 of 96.5 MPa, and the smallest arm gap
   under load is 3.82 mm (Calculated). Two parts were **accepted over the limit** under an extra side push: the rear arm
-  at 1.45 and the bogie at 1.29 times half their yield strength at 11.69 kg (Owner, D-039). The run of 2026-12-28 gives
-  1.48 and 1.32: a little more, and still below yield (Calculated).
+  at 1.45 and the bogie at 1.29 times half their yield strength at 11.69 kg (Owner, D-039). The run of 2026-12-30 gives
+  1.49 and 1.33: a little more, and still below yield (Calculated).
 
 ### M3. The pivot bearings were far too small
 - **Problem:** the chosen bearings would have carried about 1,647 N against a rating of about 838 N.
@@ -148,7 +148,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Practical solution:** larger 61905 bearings spaced wider, a full-height clamp post, and a robot 16 mm wider. The first
   fix also failed under the full load rule, so it was done twice (D-039). D-043 then restored a reserve on this and two
   other tight checks: a titanium bogie bolt and a 7 mm steering knuckle.
-- **Status:** bearing margin 1.66 against a rule of 1.5 (Calculated). It depends on buying a bearing whose maker states
+- **Status:** bearing margin 1.64 against a rule of 1.5 (Calculated). It depends on buying a bearing whose maker states
   at least 4.6 kN.
 
 ### M4. There was no safe path for the cables to the moving arms
@@ -160,7 +160,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Status:** 216 poses checked, worst gap 3.18 mm (Calculated). Bend radius and cables rubbing each other are not checked.
 
 ### M5. Driving off a kerb overloads the robot
-- **Problem:** dropping off a 150 mm kerb loads one wheel 9.1 to 22.7 times its standing load. The design rule is 3 times.
+- **Problem:** dropping off a 150 mm kerb loads one wheel 9.2 to 21.8 times its standing load. The design rule is 3 times.
 - **Cause:** the dampers were sized for small drops of about 50 mm, not a full kerb.
 - **Suggested:** drive down slowly, reverse down, stronger parts, or a rule.
 - **Practical solution now:** a teaching rule: never drive off a kerb; switch off and lift the robot down.
@@ -192,7 +192,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Status:** fixed (D-031). It was found while writing the manual, not by a test.
 
 ### E4. A powered-off robot cannot brake
-- **Problem:** after the e-stop the robot rolls away on a 20 deg slope: 408 mm in the first second, and 2.2 m/s after 3 m
+- **Problem:** after the e-stop the robot rolls away on a 20 deg slope: 410 mm in the first second, and 2.2 m/s after 3 m
   (Simulated). This is hazard H10.
 - **Cause:** motor drivers need power to brake, and the gearbox drag is too small. The drag is about 0.17 N.m a wheel; the slope pulls with
   0.43 (Calculated).
@@ -371,7 +371,7 @@ Found while writing this report and corrected on 2026-12-27 (CP-N1, D-048). None
 | Page | Said | Corrected to |
 |---|---|---|
 | `STAGE2_STATUS.md` | 6 mm knuckles; slope load 5.54 kg.cm | 7 mm (D-043); 5.64 kg.cm, 5.66 since CP-N6 (`rover2_check.json`) |
-| `E6_SAFETY.md`, H17 | 11.7 kg | 11.93 kg (then; 11.98 kg since CP-N6) |
+| `E6_SAFETY.md`, H17 | 11.7 kg | 11.93 kg (then; 11.98 kg since CP-N6, 12.04 kg since D-051) |
 | `STAGE2_STATUS.md` | harness 526 g | 537 g (560 g since CP-N6), as in `rover2_check.json` |
 | `rover2_fea.json`, knuckle | plate field 6.0 mm | 7.0 mm, as in the CAD (D-043). The stress script uses this number to choose how far from the loads it reads stress. The knuckle was rerun: still 37.3 MPa and 0.616 mm (Calculated) |
 

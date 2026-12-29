@@ -21,6 +21,7 @@ in the parts themselves is in [E6_MANUFACTURING.md](E6_MANUFACTURING.md).
 | **Wheel plates (7 mm, one bend)** | 6 | **Ask for two prices: bent, and milled from a block** | See section 3 |
 | Bearing pads and their doublers (6 mm) | 12 | Laser the outline, ream the 22 mm seat | Turning a square plate needs a special chuck |
 | Hub rings (10 mm) | 8 | Laser the outline, then bore each hub **bolted together** | Bored one by one, the two bearings would not line up |
+| Steering clamps (26 x 11.5 mm, D-051) | 4 | Turn from 26 mm bar, then mill one pocket, the slit and the kerf | A print would creep, and lose its grip |
 | Clamp posts (20 mm) | 2 | Saw from flat bar, mill, bore, slit | Too thick for the laser cutters listed below |
 | Balance bar bracket (5 mm) | 1 | Laser, then tap 5 threads | |
 | Box tubes | 8 | Saw and drill by hand with a printed guide | A tube laser is not worth it for 8 short pieces |
@@ -84,6 +85,8 @@ so they are for boards and covers, not for the arms.
 |---|---|---|
 | 14 small kingpin spacers | priced like a shim set, RM 15.00 each: RM 210.00 | RM 1.50 each: RM 21.00 (Assumption) |
 | Two spare titanium bolts | RM 160.00 | none: a made-to-order part is ordered again if it breaks |
-| **All hardware** | **RM 1043.38** | **RM 694.38** |
+| **All hardware**, 28 December | **RM 1043.38** | **RM 694.38** |
+| Posts under the servo plates | 8 counted, but there are 16 (4 on each of 4 corners) | 16 |
+| **All hardware**, 29 December, with the steering clamps' screws | RM 694.38 | **RM 703.78** |
 
 These are assumed prices, not quotes.

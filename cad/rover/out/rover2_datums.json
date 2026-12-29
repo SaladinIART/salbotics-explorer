@@ -272,12 +272,10 @@
     "standoffs_R",
     "standoffs_F",
     "servo_R",
-    "servo_F",
-    "horn_R",
-    "horn_F"
+    "servo_F"
    ],
    "class": "FLOAT-JIG",
-   "datum": "Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; a printed centring pin fills the spline and the kingpin top while the plate screws are tightened, then comes out",
+   "datum": "Standoffs in round holes in the head (co-drilled in J08); servo-plate holes oversize; the plate goes on loose, the steering clamp (J38) closes on the kingpin's head and pulls the spline into line, then the plate screws are tightened (D-051: no centring pin)",
    "why": "Spline and kingpin coaxial, or the servo is side-loaded and binds.",
    "holes": "servo-plate holes (oblong, below); servo ears 4.5 (Supplier)",
    "oblong": {
@@ -291,7 +289,7 @@
      "laser_pos"
     ]
    },
-   "tool": "Printed centring pin, 2.5 mm key, PH2 for the servo ears"
+   "tool": "2 mm key, 3 mm key for the servo ears"
   },
   {
    "id": "J14",
@@ -705,6 +703,20 @@
    "why": "Must only not touch.",
    "holes": "2 x M2.5 round in the floor",
    "tool": "PH1, 5 mm nut driver"
+  },
+  {
+   "id": "J38",
+   "parts": [
+    "horn_R",
+    "horn_F",
+    "steer_clamp_R",
+    "steer_clamp_F"
+   ],
+   "class": "PIN",
+   "datum": "A bought 25-tooth disc on the servo's spline, held by its centre screw; the clamp screwed to it by 4 flush M3; the clamp closed on the kingpin's 13 mm head by one M3 (1 N.m), wheel straight",
+   "why": "Turns the wheel without play, and can be set again. The kingpin turns the knuckle by friction only: its M6 nut at 6 N.m with threadlocker carries the same torque (E6_FITS.md).",
+   "holes": "Disc: 4 holes opened to 3.4 and countersunk. Clamp: 13.3 bore (measure the bolt's head), slit and kerf 1.0",
+   "tool": "2 mm key (disc), the servo's own screwdriver, 2.5 mm key (clamp), torque screwdriver"
   }
  ],
  "steps": [
@@ -923,16 +935,18 @@
   },
   {
    "step": 12,
-   "what": "Steering: servo plate and servo, set with the centring pin (standoffs went on with the heads)",
+   "what": "Steering: servo, disc and clamp made up on the servo plate on the bench, set on the standoffs, clamp closed with the wheel straight, plate screws last (standoffs went on with the heads)",
    "parts": [
     "servo_plate_R",
     "servo_plate_F",
     "servo_R",
     "servo_F",
     "horn_R",
-    "horn_F"
+    "horn_F",
+    "steer_clamp_R",
+    "steer_clamp_F"
    ],
-   "tools": "Printed centring pin, 2.5 mm key, PH2"
+   "tools": "2, 2.5 and 3 mm keys, torque screwdriver"
   },
   {
    "step": 13,
@@ -1000,7 +1014,7 @@
   ]
  ],
  "coverage": {
-  "parts": 150,
+  "parts": 152,
   "no_joint": [],
   "no_step": []
  },

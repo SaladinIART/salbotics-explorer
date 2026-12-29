@@ -117,5 +117,5 @@ def test_the_steps_follow_bench_stage_2():
     rows = re.findall(r"^\| (S2\.\d) \|", STAGES, re.M)
     steps = PAGE[PAGE.index("## Steps"):]
     assert rows and all(r in steps for r in rows)
-    for figure in ("4480", "2.75 A", "0.72 kg", "14.3 kg.cm", "0.87 kg", "1.31 A", "2.4 to 3.5 A", "under 0.4 A"):
+    for figure in ("4480", "2.75 A", "0.72 kg", "14.3 kg.cm", "0.88 kg", "1.32 A", "2.4 to 3.5 A", "under 0.4 A"):
         assert figure in steps and figure in STAGES, figure

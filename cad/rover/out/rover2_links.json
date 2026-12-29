@@ -425,19 +425,19 @@
     ],
     "source": "Design (CP-R2): each rocker +/-20 deg; the differential bar turns the right one the other way"
    },
-   "mass_g": 922.44,
+   "mass_g": 917.44,
    "com_mm": [
-    -144.04,
-    159.62,
-    184.51
+    -143.52,
+    159.12,
+    184.57
    ],
    "inertia_g_mm2": {
-    "ixx": 3695430.1,
-    "iyy": 9458930.8,
-    "izz": 12327527.3,
-    "ixy": 3664671.3,
-    "ixz": -948540.0,
-    "iyz": 464917.3
+    "ixx": 3653662.2,
+    "iyy": 9411942.8,
+    "izz": 12239952.3,
+    "ixy": 3621071.2,
+    "ixz": -943362.2,
+    "iyz": 460040.2
    },
    "bbox_mm": [
     [
@@ -627,7 +627,6 @@
     "head_R_L",
     "head_doubler_R_L",
     "head_pad_R_L",
-    "horn_R_L",
     "horn_ball_L",
     "pin_knee_rear_L",
     "rocker_L",
@@ -845,19 +844,19 @@
     ],
     "source": "Design: bogie -55 deg (CP-R2) to +38 deg front down (CP-H3)"
    },
-   "mass_g": 1440.9,
+   "mass_g": 1435.9,
    "com_mm": [
-    92.75,
-    205.44,
-    143.11
+    92.2,
+    205.28,
+    143.0
    ],
    "inertia_g_mm2": {
-    "ixx": 4198923.3,
-    "iyy": 19637409.9,
-    "izz": 19206597.9,
-    "ixy": -641248.5,
-    "ixz": -3359797.9,
-    "iyz": -415904.5
+    "ixx": 4184121.5,
+    "iyy": 19508503.4,
+    "izz": 19072348.1,
+    "ixy": -606090.1,
+    "ixz": -3335604.0,
+    "iyz": -409048.4
    },
    "bbox_mm": [
     [
@@ -1111,7 +1110,6 @@
     "head_doubler_M_L",
     "head_pad_F_L",
     "head_pad_M_L",
-    "horn_F_L",
     "kingpin_M_L",
     "kingpin_nut_M_L",
     "knuckle_M_L",
@@ -1148,19 +1146,19 @@
      "multiplier": -1.0
     }
    },
-   "mass_g": 922.44,
+   "mass_g": 917.44,
    "com_mm": [
-    -144.04,
-    -159.62,
-    184.52
+    -143.52,
+    -159.12,
+    184.58
    ],
    "inertia_g_mm2": {
-    "ixx": 3695867.2,
-    "iyy": 9459105.5,
-    "izz": 12327265.0,
-    "ixy": -3664671.3,
-    "ixz": -949585.4,
-    "iyz": -465332.2
+    "ixx": 3654098.4,
+    "iyy": 9412116.6,
+    "izz": 12239689.9,
+    "ixy": -3621071.2,
+    "ixz": -944403.1,
+    "iyz": -460450.9
    },
    "bbox_mm": [
     [
@@ -1350,7 +1348,6 @@
     "head_R_Rt",
     "head_doubler_R_Rt",
     "head_pad_R_Rt",
-    "horn_R_Rt",
     "horn_ball_Rt",
     "pin_knee_rear_Rt",
     "rocker_Rt",
@@ -1568,19 +1565,19 @@
     ],
     "source": "Design: bogie -55 deg (CP-R2) to +38 deg front down (CP-H3)"
    },
-   "mass_g": 1440.9,
+   "mass_g": 1435.9,
    "com_mm": [
-    92.75,
-    -205.44,
-    143.11
+    92.2,
+    -205.28,
+    143.0
    ],
    "inertia_g_mm2": {
-    "ixx": 4199012.6,
-    "iyy": 19637337.3,
-    "izz": 19206436.0,
-    "ixy": 641303.0,
-    "ixz": -3359776.6,
-    "iyz": 416038.1
+    "ixx": 4184209.9,
+    "iyy": 19508428.1,
+    "izz": 19072184.3,
+    "ixy": 606144.4,
+    "ixz": -3335580.1,
+    "iyz": 409181.3
    },
    "bbox_mm": [
     [
@@ -1834,7 +1831,6 @@
     "head_doubler_M_Rt",
     "head_pad_F_Rt",
     "head_pad_M_Rt",
-    "horn_F_Rt",
     "kingpin_M_Rt",
     "kingpin_nut_M_Rt",
     "knuckle_M_Rt",
@@ -1867,19 +1863,19 @@
     ],
     "source": "Owner (D-028): +/-60 deg; + = toward the left"
    },
-   "mass_g": 393.71,
+   "mass_g": 413.16,
    "com_mm": [
     -240.0,
-    203.09,
-    90.1
+    205.3,
+    94.1
    ],
    "inertia_g_mm2": {
-    "ixx": 779043.0,
-    "iyy": 490881.6,
-    "izz": 422015.3,
-    "ixy": 0.0,
-    "ixz": 0.0,
-    "iyz": -248859.5
+    "ixx": 954938.2,
+    "iyy": 625942.4,
+    "izz": 464618.1,
+    "ixy": -40.6,
+    "ixz": -40.6,
+    "iyz": -322808.1
    },
    "bbox_mm": [
     [
@@ -1890,7 +1886,7 @@
     [
      -210.0,
      265.0,
-     171.5
+     184.5
     ]
    ],
    "boxes_mm": {
@@ -1921,11 +1917,14 @@
    },
    "parts": [
     "fast_kn_R_J10_L",
+    "fast_kn_R_J38_L",
+    "horn_R_L",
     "kingpin_R_L",
     "kingpin_nut_R_L",
     "knuckle_R_L",
     "motor_R_L",
-    "spacer_kingpin_R_L"
+    "spacer_kingpin_R_L",
+    "steer_clamp_R_L"
    ]
   },
   "corner_FL": {
@@ -1948,19 +1947,19 @@
     ],
     "source": "Owner (D-028): +/-60 deg; + = toward the left"
    },
-   "mass_g": 393.71,
+   "mass_g": 413.16,
    "com_mm": [
     250.0,
-    203.09,
-    90.1
+    205.3,
+    94.1
    ],
    "inertia_g_mm2": {
-    "ixx": 779043.0,
-    "iyy": 490881.6,
-    "izz": 422015.3,
-    "ixy": -0.0,
-    "ixz": -0.0,
-    "iyz": -248859.5
+    "ixx": 954938.2,
+    "iyy": 625942.4,
+    "izz": 464618.1,
+    "ixy": -40.6,
+    "ixz": -40.6,
+    "iyz": -322808.1
    },
    "bbox_mm": [
     [
@@ -1971,7 +1970,7 @@
     [
      280.0,
      265.0,
-     171.5
+     184.5
     ]
    ],
    "boxes_mm": {
@@ -2002,11 +2001,14 @@
    },
    "parts": [
     "fast_kn_F_J10_L",
+    "fast_kn_F_J38_L",
+    "horn_F_L",
     "kingpin_F_L",
     "kingpin_nut_F_L",
     "knuckle_F_L",
     "motor_F_L",
-    "spacer_kingpin_F_L"
+    "spacer_kingpin_F_L",
+    "steer_clamp_F_L"
    ]
   },
   "corner_RR": {
@@ -2029,19 +2031,19 @@
     ],
     "source": "Owner (D-028): +/-60 deg; + = toward the left"
    },
-   "mass_g": 393.71,
+   "mass_g": 413.16,
    "com_mm": [
     -240.0,
-    -203.09,
-    90.1
+    -205.3,
+    94.1
    ],
    "inertia_g_mm2": {
-    "ixx": 779043.0,
-    "iyy": 490881.6,
-    "izz": 422015.3,
-    "ixy": -0.0,
-    "ixz": 0.0,
-    "iyz": 248859.5
+    "ixx": 954938.2,
+    "iyy": 625942.4,
+    "izz": 464618.1,
+    "ixy": 40.6,
+    "ixz": -40.6,
+    "iyz": 322808.1
    },
    "bbox_mm": [
     [
@@ -2052,7 +2054,7 @@
     [
      -210.0,
      -143.9,
-     171.5
+     184.5
     ]
    ],
    "boxes_mm": {
@@ -2083,11 +2085,14 @@
    },
    "parts": [
     "fast_kn_R_J10_Rt",
+    "fast_kn_R_J38_Rt",
+    "horn_R_Rt",
     "kingpin_R_Rt",
     "kingpin_nut_R_Rt",
     "knuckle_R_Rt",
     "motor_R_Rt",
-    "spacer_kingpin_R_Rt"
+    "spacer_kingpin_R_Rt",
+    "steer_clamp_R_Rt"
    ]
   },
   "corner_FR": {
@@ -2110,19 +2115,19 @@
     ],
     "source": "Owner (D-028): +/-60 deg; + = toward the left"
    },
-   "mass_g": 393.71,
+   "mass_g": 413.16,
    "com_mm": [
     250.0,
-    -203.09,
-    90.1
+    -205.3,
+    94.1
    ],
    "inertia_g_mm2": {
-    "ixx": 779043.0,
-    "iyy": 490881.6,
-    "izz": 422015.3,
-    "ixy": 0.0,
-    "ixz": -0.0,
-    "iyz": 248859.5
+    "ixx": 954938.2,
+    "iyy": 625942.4,
+    "izz": 464618.1,
+    "ixy": 40.6,
+    "ixz": -40.6,
+    "iyz": 322808.1
    },
    "bbox_mm": [
     [
@@ -2133,7 +2138,7 @@
     [
      280.0,
      -143.9,
-     171.5
+     184.5
     ]
    ],
    "boxes_mm": {
@@ -2164,11 +2169,14 @@
    },
    "parts": [
     "fast_kn_F_J10_Rt",
+    "fast_kn_F_J38_Rt",
+    "horn_F_Rt",
     "kingpin_F_Rt",
     "kingpin_nut_F_Rt",
     "knuckle_F_Rt",
     "motor_F_Rt",
-    "spacer_kingpin_F_Rt"
+    "spacer_kingpin_F_Rt",
+    "steer_clamp_F_Rt"
    ]
   },
   "wheel_RL": {
@@ -2469,15 +2477,15 @@
  },
  "damper_nms_rad": 1.103,
  "totals": {
-  "links_g": 11979.0,
-  "drawn_g": 11359.0,
-  "cad_g": 11359.0,
-  "total_g": 11979.0,
+  "links_g": 12036.8,
+  "drawn_g": 11416.8,
+  "cad_g": 11416.8,
+  "total_g": 12036.8,
   "com_cad_mm": [
    2.4,
    -0.9,
-   155.6
+   155.7
   ],
-  "com_z_with_allowances_mm": 157.4
+  "com_z_with_allowances_mm": 157.5
  }
 }

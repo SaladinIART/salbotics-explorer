@@ -42,6 +42,25 @@ Set on assembly:
 - Bogie bearing pair in its two 10 mm rings (fit-up): The sensor cap's base is relieved over the bearing; the thin nut clamps the inner rings on the collar whatever the rings' thickness.
 - Kingpin inner stack under the shoulder-bolt head (clamp): Fit without the top shim, measure how far the shoulder stands below the upper inner ring, then shim so the head clamps the rings (the stack 0..0.3 longer than the shoulder).
 
+## What turns the wheel (D-051, Calculated)
+
+Servo, bought disc, clamp, the steering bolt's head, the bolt, the knuckle. The last two joints hold by friction only.
+
+| Joint | Holds at least N.m | At most N.m | Lowest, against the servo's stall |
+|---|---|---|---|
+| Steering clamp on the bolt's head | 1.73 | 3.25 | 1.6 x |
+| Steering bolt in the knuckle (M6 nut) | 3.85 | 7.22 | 3.6 x |
+
+- servo_stall_nm: 1.08 (Supplier-published: MG996R 11 kg.cm at 6 V stall (Waveshare))
+- clamp_screw_nm: 1.0 (Design: M3, class 8.8, in 7 mm of aluminium thread)
+- kingpin_nut_nm: 6.0 (Design (CP-P1f): thin M6 nut, class 04 or better, with threadlocker)
+- friction: (0.1, 0.15) (Assumption: steel on aluminium, dry to slightly oily)
+- nut_factor: (0.25, 0.2) (Assumption: tightening torque / (load x diameter), dry to oiled)
+- margin_min: 1.5 (Design: the weakest grip holds at least 1.5 x the servo's stall)
+- The nut pulls up to 5000 N; its proof load is 7600 N (Supplier-published: ISO 898-2, class 04 thin nut, 380 MPa on 20.1 mm2).
+- Not tested on real parts. A paint mark across the nut and the knuckle shows if it has turned.
+- **Buy the disc and measure it before the clamp is made.** A disc 1 mm taller (5.5 mm, some listings) puts the clamp on the bearing's outer ring: then the clamp is made 1 mm shorter at its top.
+
 ## Tolerances used
 
 | Item | Value | Label |
@@ -63,6 +82,8 @@ Set on assembly:
 
 | Check | Result |
 |---|---|
+| steering_grips_hold_the_servo | OK |
+| thin_nut_under_its_proof_load | OK |
 | bearing_seat_is_slide_fit | OK |
 | running_gaps_worst_case_ok | OK |
 | kingpin_nut_clears_tyre | OK |

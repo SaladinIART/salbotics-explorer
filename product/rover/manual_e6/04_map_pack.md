@@ -101,4 +101,4 @@ A map of a home or a school shows its rooms. Ask before you share one.
 - **Whether two equal rooms are the same room.** It should then say `NOT SURE`.
 - **A slow, level carry by hand.** The simulator could not test that. After carrying the robot, look at whether the map still fits.
 
-The robot runs shorter with the pack: about 4.6 instead of 6.2 hours (Calculated).
+The robot runs shorter with the pack: about 4.6 instead of 6.1 hours (Calculated).

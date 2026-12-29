@@ -165,7 +165,7 @@ some, `--hand` for the hand-sum plate, `--converge` for the mesh-convergence che
     6 mm pad).
   - Under the head is a bent knuckle on a vertical 8 mm kingpin through the tyre's centre.
   - The motor bolts to the knuckle's drop plate, inboard of the wheel.
-  - The 4 corners have an MG996R turned over on a plate on 20 mm standoffs, its spline on the kingpin.
+  - The 4 corners have an MG996R turned over on a plate on 20 mm standoffs, a bought 25-tooth disc and a clamp joining its spline to the kingpin's head (D-051).
   - The 2 middle wheels use the same head and knuckle, locked by 2 M3 bolts.
 
 Checks (`out/rover2_checks.json`, all pass):

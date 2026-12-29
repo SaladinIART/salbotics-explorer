@@ -129,7 +129,7 @@ flowchart TD
   A --> B{"Corner wheel parallel to<br/>the middle wheel, within 1 deg?"}
   B -- no --> T["ctrim fl 1520 (example): move the centre<br/>in 10 us steps, 1300 to 1700"]
   T --> R{"Inside 1300-1700?"}
-  R -- no --> C7["Card C7: horn on the wrong spline"]
+  R -- no --> C7["Card C7: clamp set with the wheel not straight"]
   R -- yes --> B
   B -- yes --> V["This corner's two end commands<br/>(table below): gauge reads each way"]
   V --> D{"Front about 60 and 46 deg, rear about<br/>57 and 43 deg, no buzzing at the end?"}
@@ -331,7 +331,7 @@ six-wheel, G2 `bstep`, G3 `cscale`, G4 `asign`, G5 `level`, G6 `izero`, G7 the c
 | C4 | Self-test: another wheel moved, or a wheel did not turn | plugs in the wrong sockets | match plugs to the wiring table (manual 2.6 "Another wheel moved") |
 | C5 | Current over 0.05 A with nothing running | something is drawing (servo holding, knee driver) or the INA219 offset | unplug the servo BEC and knees, read again; still there and under 0.2 A: `izero` |
 | C6 | Current differs from the clamp meter by over 0.1 A | wrong shunt fitted or a bad joint on it | check the shunt's marking (2 mohm) and its solder; the clamp meter zeroed? |
-| C7 | Trim needs under 1300 or over 1700 us | horn one spline off | take the horn off, refit one spline nearer straight, trim again |
+| C7 | Trim needs under 1300 or over 1700 us | clamp closed with the wheel not straight | send `ctrim` back to 1500, loosen the clamp screw on the steering bolt, turn the wheel straight, tighten to 1 N·m, trim again |
 | C8 | More than 10 % short of an end in section 4's table, or buzzing there | servo hits the stop, a cable pulls, or the BEC sags | check the free swing by hand, the cable slack, and S3.5 (BEC over 5.0 V) |
 | C9 | Scale outside 10.0 to 12.2 us/deg | a servo unlike the assumed MG996R | record it; `cscale <corner>` saves its own scale (8 to 14); outside that, a different servo |
 | C10 | An angle sensor does not answer | J19 to J21 unplugged or a cap off | manual 2.6 "an angle sensor does not answer" |

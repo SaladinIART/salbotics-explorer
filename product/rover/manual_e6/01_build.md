@@ -71,6 +71,8 @@ vice or a bearing press for the bearings.
 | Wheel motors with encoders (37 mm, 12 V, 70:1) | bought | 6 |
 | 130 mm wheels and hubs | bought | 6 |
 | Steering servos (MG996R class) | bought | 4 |
+| Servo discs, 25-tooth, 24.5 mm | bought | 4 |
+| Steering clamps | aluminium 6061, turned and milled | 4 |
 | Knee actuators (50 mm stroke, 12 V, with a position pot) | bought | 2 |
 | Oil dampers, springs removed | bought | 2 |
 | Angle sensors (AS5600) in printed caps | bought + printed | 3 |
@@ -134,8 +136,9 @@ The stack along the pivot, from the body wall out to the wheel:
 1. Every corner has the same bent head, bolted to its arm (4 x M3 and 2 dowels). A 6 mm doubler under the head and a
    6 mm pad over it make the 15 mm seat for two 8 x 22 x 7 mm bearings, glued in.
 2. The knuckle hangs under the head on an 8 mm shoulder bolt through the tyre's centre. From the knuckle up: a 2 mm
-   spacer, a bearing, a 3 mm spacer, a bearing, a 1 mm spacer or shims, the bolt's head. Tighten the thin M6 nut below
-   to 6 N·m (Design).
+   spacer, a bearing, a 4 mm spacer, a bearing, thin shims if there is play, the bolt's head. Tighten the thin M6 nut below
+   to 6 N·m (Design), with threadlocker, and paint a line across the nut and the knuckle. The servo turns the wheel through
+   this nut's grip: if the line breaks, the nut has moved.
 3. The wheel motor bolts to the knuckle (6 x M3 on a 31 mm circle).
 4. On the two middle corners, lock the knuckle to the head with 2 x M3: they do not steer.
 
@@ -143,8 +146,14 @@ The stack along the pivot, from the body wall out to the wheel:
 
 **Step 7: servos and wheels.**
 1. On the four outer corners, fit the servo plate on four 20 mm standoffs.
-2. Fit the servo upside down on it, its spline on the kingpin.
-3. Push the wheels onto their hubs.
+   Leave its screws loose.
+2. On the bench: screw the clamp to the 25-tooth disc (4 flush M3), push the disc onto the servo's toothed shaft, and fit
+   the disc's centre screw through the hole in the clamp. Use threadlocker on all of them. Buy the disc first and measure it: the
+   clamp is made to fit it.
+3. Fit the servo upside down on its plate, the clamp over the round head of the steering bolt.
+4. Set the servo to the middle of its travel, turn the wheel straight, and tighten the clamp's M3 screw to 1 N·m (Design). Now
+   tighten the plate's screws. The same screw lets you set the wheel again later.
+5. Push the wheels onto their hubs.
 
 ![Step 7](img/e6_step7_wheels.png)
 

@@ -26,6 +26,8 @@ product/rover/manual/out/
 product/rover/manual_e6/out/
 product/rover/manual_gecko/out/
 cad/rover/out/web/
+# assembly manual pictures (e6_manual_draw.py makes them)
+cad/rover/out/manual/
 
 # Generated CAD and 3D exports: rebuilt by the scripts, not committed,
 # milestone copies attached to GitHub Releases

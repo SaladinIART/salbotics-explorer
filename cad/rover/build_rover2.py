@@ -231,6 +231,14 @@ IN = {
                       "Supplier-published: ISO 7379 shoulder bolt d 8 (shoulder f9, thread M6 x 11, head 13 x 5.5, 4 mm "
                       "socket), ISO 4032 M6 nut 10 AF x 5.2, ISO 7089 6 washer 12 x 1.6; Owner (CP-E5): shoulder bolts "
                       "for the kingpins (8 x 20 since CP-P1f)"),
+    "servo_disc": ({"d": 24.5, "t": 2.5, "h": 4.5, "hub_d": 9.0, "web": 0.5, "bore": 5.9, "hole_r": 8.25, "mass_g": 4.0},
+                   "Supplier-published (retail listings, no maker's drawing): 25-tooth aluminium servo disc, 24.5 dia, holes "
+                   "16.5 mm apart across, disc 2.5, 4.5 tall (other listings: 5.5 tall), hub 9; Assumption: web 0.5, 4 g. "
+                   "Buy it and measure it before the clamp is made (D-051)"),
+    "steer_clamp": ({"d": 26.0, "bore": 13.3, "z0": 1.0, "grip_h": 5.2, "kerf": 1.0, "slot": 1.0, "screw_x": 9.6,
+                     "screw_z": 3.6, "face_y": 4.5, "pocket_d": 6.4, "access_d": 7.0},
+                    "Design (D-051): 6061 clamp, screwed to the disc, slit so one M3 closes it on the kingpin's 13 mm head; z0 "
+                    "and screw_z from the head's underside; bore: measure the bolt's head (ISO 7379 allows a knurl), + 0.2 to 0.3"),
     "inner_stack": ({"spacer_od": 12.0, "bottom": 2.0, "pair": 4.0, "knee_spacer": 0.8, "kingpin_top": 0.0},
                     "Design (CP-E5, CP-P1f): kingpin inner-ring spacers (8.1 bore, 12 OD: the inner rings only) set every "
                     "running gap; the shim under the kingpin head is chosen on assembly "
@@ -1126,15 +1134,48 @@ def servo_parts(kx, side_sign):
     zs = Z_SPLATE + AT                                        # plate top
     z_face = zs - SRV["ear_from_spline_face"]                 # spline face (below the plate, through the cut-out)
     body = BP.servo(SRV, kx, cx, Y_W, z_face, side_sign)
-    horn = cyl((kx, Y_W, z_face - 7.0), (0, 0, 1), 10.0, 3.0).fuse(cyl((kx, Y_W, z_face - 4.0), (0, 0, 1), 3.0, 4.0))
-    horn = horn.fuse(FS._hex((kx, Y_W, z_face - 7.0), (0, 0, -1), SB["s"], 2.5))   # CP-E5: 4 mm hex into the socket
     plate = servo_plate_local().copy()
     if side_sign < 0:
         plate = plate.mirror(V(0, 0, 0), V(1, 0, 0))
     plate.translate(V(cx, Y_W, Z_SPLATE))
     sos = [cyl((kx + sx * HD["so_x"], Y_W + sy * HD["so_y"], Z_HEAD + HT + PT), (0, 0, 1), 2.75, STANDOFF)
            for sx in (-1, 1) for sy in (-1, 1)]
-    return {"servo": body, "horn": horn, "servo_plate": plate, "standoffs": Part.makeCompound(sos)}
+    return {"servo": body, "servo_plate": plate, "standoffs": Part.makeCompound(sos)}
+
+
+# D-051: how the servo turns the wheel. A bought 25-tooth disc on the spline (its centre screw from below), four flush M3 into
+# a clamp, the clamp closed on the kingpin's round head by one M3. They steer with the knuckle.
+SDISC, SCL = P["servo_disc"], P["steer_clamp"]
+Z_SFACE = Z_SPLATE + AT - SRV["ear_from_spline_face"]         # the end of the servo's spline
+Z_SDISC = Z_SFACE - SDISC["web"]                              # the disc's underside = the clamp's top face
+Z_KHEAD = Z_KB1 + BRG["B"] + IS["kingpin_top"]                # the kingpin head's underside
+Z_CL0 = Z_KHEAD + SCL["z0"]                                   # the clamp's lower end, clear of the bearing's outer ring
+Z_CLK = Z_CL0 + SCL["grip_h"]                                 # the kerf between the clamp ring and its solid top
+SDISC_XY = [(SDISC["hole_r"] * math.cos(math.radians(a)), SDISC["hole_r"] * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]
+
+
+def servo_disc(kx):
+    c = (kx, Y_W)
+    s = cyl((*c, Z_SDISC), (0, 0, 1), SDISC["d"] / 2, SDISC["t"]).fuse(
+        cyl((*c, Z_SDISC), (0, 0, 1), SDISC["hub_d"] / 2, SDISC["h"]))
+    cuts = [cyl((*c, Z_SFACE), (0, 0, 1), SDISC["bore"] / 2, SDISC["h"]), cyl((*c, Z_SDISC - 1), (0, 0, 1), M3 / 2, 3.0)]
+    cuts += [cyl((kx + x, Y_W + y, Z_SDISC - 1), (0, 0, 1), M3 / 2, SDISC["t"] + 2) for x, y in SDISC_XY]
+    return s.cut(cuts).removeSplitter()
+
+
+def steer_clamp(kx):
+    c, h = (kx, Y_W), Z_SDISC - Z_CL0
+    r = SCL["d"] / 2
+    s = cyl((*c, Z_CL0), (0, 0, 1), r, h)
+    sx, zs = kx + SCL["screw_x"], Z_KHEAD + SCL["screw_z"]
+    cuts = [cyl((*c, Z_CL0 - 1), (0, 0, 1), SCL["bore"] / 2, Z_CLK + SCL["kerf"] - Z_CL0 + 1),
+            cyl((*c, Z_CL0 - 1), (0, 0, 1), SCL["access_d"] / 2, h + 2),                          # the centre screw's head and key
+            box(kx, Y_W - SCL["slot"] / 2, Z_CL0 - 1, r + 1, SCL["slot"], Z_CLK - Z_CL0 + 1.5),   # the slit
+            box(kx, Y_W - r - 1, Z_CLK, r + 1, 2 * r + 2, SCL["kerf"]),                           # the kerf: half the ring is free
+            cyl((sx, Y_W, zs), (0, 1, 0), M3 / 2, r), cyl((sx, Y_W, zs), (0, -1, 0), M3_TAP / 2, r),
+            cyl((sx, Y_W + SCL["face_y"], zs), (0, 1, 0), SCL["pocket_d"] / 2, r)]
+    cuts += [cyl((kx + x, Y_W + y, Z_CLK + 0.5), (0, 0, 1), M3_TAP / 2, h) for x, y in SDISC_XY]
+    return s.cut(cuts).removeSplitter()
 
 
 def corner(c, y_face, steered):
@@ -1154,6 +1195,8 @@ def corner(c, y_face, steered):
     pin, nut, spc = kingpin(kx)
     knk = {"knuckle": knuckle(kx), "motor": can, "motor_shaft": shaft, "hub": hub(kx), "wheel": wheel(kx),
            "kingpin": pin, "kingpin_nut": nut, "spacer_kingpin": spc}
+    if steered:
+        knk.update(horn=servo_disc(kx), steer_clamp=steer_clamp(kx))
     return arm, knk
 
 
@@ -1419,6 +1462,16 @@ def make_kit():
                                          zp + SRV["ear_t"]), (0, 0, -1), 4, SRV["ear_t"], end="alu",
                             eng_avail=AT + 3.0, own=(f"servo_{c}", f"servo_plate_{c}"),
                             what=f"servo {c} ear (servo plate tapped M4)")
+            kg, jt = f"kn_{c}", "J38"                        # D-051: servo disc, steering clamp
+            for x, y in SDISC_XY:
+                K.screw(kg, jt, (kx + x, Y_W + y, Z_SDISC + SDISC["t"]), (0, 0, -1), 3, SDISC["t"], head="csk", flush=True,
+                        end="alu", eng_avail=Z_SDISC - Z_CLK - SCL["kerf"], own=(f"horn_{c}", f"steer_clamp_{c}"),
+                        what=f"servo disc {c} to clamp")
+            K.screw(kg, jt, (kx, Y_W, Z_SDISC), (0, 0, 1), 3, SDISC["web"], head="button", end="steel", eng_avail=6.0,
+                    washer_head=False, own=(f"horn_{c}", f"servo_{c}"), what=f"servo disc {c} centre screw (comes with the servo)")
+            K.screw(kg, jt, (kx + SCL["screw_x"], Y_W + SCL["face_y"], Z_KHEAD + SCL["screw_z"]), (0, -1, 0), 3,
+                    SCL["face_y"] + SCL["slot"] / 2, end="alu", eng_avail=7.5, washer_head=False,
+                    own=(f"steer_clamp_{c}",), what=f"steering clamp screw {c}")
     # CP-P1d: the stepped knee pins: a clip on the 8 mm body inside the rear arm, a nut inside the front arm (its flange
     # outside), and a 3.2 clip on each 4 mm end
     own_r = ("pin_knee_rear", "rocker", "spacer_knee_rear", "actuator")
@@ -1700,8 +1753,9 @@ def gap_pts(a, b):
 
 SWEEP_ALLOW = {("kingpin_R", "head_R"), ("kingpin_R", "head_doubler_R"), ("kingpin_R", "bearing_head_a_R"),
                ("kingpin_R", "bearing_head_b_R"), ("kingpin_R", "head_pad_R"), ("kingpin_F", "head_pad_F"), ("kingpin_F", "head_F"), ("kingpin_F", "head_doubler_F"),
-               ("kingpin_F", "bearing_head_a_F"), ("kingpin_F", "bearing_head_b_F"), ("kingpin_R", "horn_R"),
-               ("kingpin_F", "horn_F"), ("horn_ball", "link_L"), ("bar_ball_L", "diff_bar"),
+               ("kingpin_F", "bearing_head_a_F"), ("kingpin_F", "bearing_head_b_F"), 
+               ("fast_kn_R_J38", "servo_R"), ("fast_kn_F_J38", "servo_F"),   # D-051: the disc's centre screw in the servo's shaft
+               ("horn_ball", "link_L"), ("bar_ball_L", "diff_bar"),
                ("diff_bar", "diff_bracket"), ("link_L", "bar_ball_L"),
                ("bogie_bolt", "bogie"), ("bogie_bolt", "bearing_bogie_a"),
                ("bogie_bolt", "bearing_bogie_b")}
@@ -2234,7 +2288,7 @@ BOUGHT_G = {"motor": MOT["mass_g"], "wheel": P["wheel_mass_g"], "servo": SRV["ma
             "sensor_cap_bogie": P["sensor_cap_g"] + 5.0 + 1.4,  # Assumption (CP-P1e): its base disc and skirt; + M1's thicker base
             "sensor_cap_diff": P["sensor_cap_g"] + 3.4,         # + M4's taller cap (Calculated from both shapes, solid PETG)
            
-            "horn_ball": P["rod_end"]["mass_g"], "bar_ball": P["rod_end"]["mass_g"], "horn": 5.0,
+            "horn_ball": P["rod_end"]["mass_g"], "bar_ball": P["rod_end"]["mass_g"], "horn": P["servo_disc"]["mass_g"],
             "motor_pack": SA["motor_pack_g"], "actuator": ACT["mass_g"], "actuator_rod": 0.0, "damper": DMP["mass_g"],
             "damper_rod": 0.0, "sensor_cap": P["sensor_cap_g"]}
 BOUGHT_G.update({k: v[3] for k, v in P["electronics"].items()})
@@ -2552,7 +2606,7 @@ DRAWN_OVER = [
     ("fast_", "pin_knee_", "a nut or clip on the pin's thread or groove"),
     ("fast_", "pin_damper_", "a nut or clip on the pin's thread or groove"),
     ("fast_", "mdd3a_", "a bought board, drawn without its holes"),
-    ("fast_", "servo_", "a bought servo: its ear holes are drawn at the listed size"),
+    ("fast_", "servo_", "a bought servo: its ear holes are drawn at the listed size, its shaft without the thread for the disc's screw"),
     ("actuator", "actuator_rod", "the rod inside the actuator's body"),
     ("damper", "damper_rod", "the rod inside the damper's body"),
     ("bogie", "pin_damper_bottom", "the pin's M4 thread in its tapped hole"),
@@ -2599,7 +2653,7 @@ STAGES = [  # (stage, name prefixes, what the builder sees)
     (4, ("front_arm", "front_doubler", "front_ring", "bearing_front", "pin_knee_front", "spacer_knee_front", "pin_damper_top", "actuator"), "front arm"),
     (5, ("bogie", "bearing_bogie", "pin_damper_bottom", "damper", "sensor_cap_bogie"), "bogie"),
     (6, ("head", "bearing_head", "knuckle", "kingpin", "motor", "hub"), "corners"),
-    (7, ("servo", "horn_R", "horn_F", "standoffs", "wheel"), "servos and wheels"),
+    (7, ("servo", "horn_R", "horn_F", "steer_clamp", "standoffs", "wheel"), "servos and wheels"),
 ]
 KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler", "rocker_block": "Rocker bearing block",
         "rocker_shaft": "Pivot tube (hollow shaft)", "pivot_grommet": "Pivot grommet", "plug_bracket": "Plug bracket",
@@ -2617,7 +2671,7 @@ KIND = {"fast_": "Fasteners", "tray": "Body tray", "wall_doubler": "Wall doubler
         "actuator_rod": "Knee actuator (L16)", "damper": "Oil damper", "damper_rod": "Oil damper",
         "sensor_cap": "Angle sensor cap", "head": "Corner head", "head_doubler": "Corner head doubler", "head_pad": "Corner head pad",
         "knuckle": "Knuckle", "motor": "Wheel motor", "hub": "Hub", "wheel": "130 mm wheel", "servo": "Steering servo",
-        "servo_plate": "Servo plate", "standoffs": "Standoffs", "kingpin": "Kingpin", "bearing": "Ball bearing",
+        "servo_plate": "Servo plate", "steer_clamp": "Steering clamp", "standoffs": "Standoffs", "kingpin": "Kingpin", "bearing": "Ball bearing",
         "imu": "IMU (GY-521)", "standoffs_imu": "Standoffs", "tof_": "Laser distance sensor (VL53L0X)",
         "grid_": "Floor sensor (VL53L5CX)", "grid_bracket": "Floor sensor bracket (printed)", "grid_hub": "Floor sensor hub (TCA9548A)",
         "nose_bracket": "Laser sensor bracket (printed)", "estop": "Emergency stop (latching)",
