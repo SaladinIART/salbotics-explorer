@@ -7,6 +7,17 @@ Two small field robots that share one brain (an ESP32-S3 carrier board, the same
 
 > Status: design, simulation and desk checks are done; nothing has been built or bench-tested yet. Every number in this repo carries an evidence label (Assumption / Calculated / Simulated / Bench-tested / Physically validated, see [docs/EVIDENCE.md](docs/EVIDENCE.md)).
 
+## Try it now, without a robot
+
+The robot's real control program drives a simulated Explorer 6 on your own computer. You need Python 3.12 and this repository:
+
+    python start.py
+
+Hold the Up arrow. Press E for the emergency stop, on the flat first, then on the slope (F3). What the robot does there is
+[lesson 1](product/rover/manual_e6/lesson_1_simulator.md). It worked, or it did not? [Tell us](CONTRIBUTING.md).
+
+Thinking of building one? Read [what it costs, in steps, and which other rovers exist](product/rover/E6_STEPS.md) first.
+
 ## How AI was used in this project
 
 *As of 4 December 2026.*
@@ -22,7 +33,7 @@ Two small field robots that share one brain (an ESP32-S3 carrier board, the same
 - Reviewed the output, rejected or redirected what was wrong, and checked key numbers by hand.
 
 **How it is checked:**
-- 563 Python checks tie the CAD, simulations, parts lists and manuals together (563 pass, 3 skipped, 25 Dec 2026), plus firmware host tests.
+- Over 750 Python checks tie the CAD, simulations, parts lists and manuals together (757 pass, 4 skipped, 30 Dec 2026), plus firmware host tests.
 - A second AI model reviews selected work independently.
 - Every number carries an evidence label (see the status note above).
 

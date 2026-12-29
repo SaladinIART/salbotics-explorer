@@ -12,7 +12,6 @@ from __future__ import annotations
 import ctypes
 import json
 import math
-import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -25,10 +24,11 @@ sys.path[:0] = [str(SIL), str(SIL.parent)]
 import e6_map as M  # noqa: E402
 import e6_map_link as K  # noqa: E402
 import mapview as V  # noqa: E402
+import native as N  # noqa: E402
 
 INC = ROOT / "firmware/lib/rover_core/src"
 SRC = [SIL / "map_module_api.cpp", INC / "map_module.h", INC / "rover_web.h"]
-DLL = SIL / "build" / "e6_map_module.dll"
+DLL = SIL / "build" / f"e6_map_module{N.SUFFIX}"
 OUT = SIL.parent / "out" / "e6_map_link.json"
 END_M, END_DEG, WAY_M = 0.05, 3.0, 0.15             # as product/rover/PLAN.md for the map itself
 LAPTOP, MODULE, ROBOT = 500_000, 777, 123_456       # ms on each clock when the recording's is 0
@@ -40,12 +40,7 @@ NETS = {"good": (2, 3, 0.0, 0.0), "busy": (3, 25, 0.05, 0.02), "bad": (5, 60, 0.
 
 def lib():
     if not _LIB:
-        if not DLL.exists() or any(s.stat().st_mtime > DLL.stat().st_mtime for s in SRC):
-            DLL.parent.mkdir(parents=True, exist_ok=True)
-            r = subprocess.run([sys.executable, "-m", "ziglang", "c++", "-target", "x86_64-windows-gnu", "-std=gnu++17", "-O2", "-shared",
-                                "-Wall", "-Werror", f"-I{INC}", "-o", str(DLL), str(SRC[0])], capture_output=True, text=True)
-            if r.returncode:
-                raise RuntimeError(r.stderr[-4000:])
+        N.build(DLL, SRC[:1], [INC, SIL], SRC + [SIL / "sil_export.h"])
         L = ctypes.CDLL(str(DLL))
         L.mm_new.restype, L.mm_new.argtypes = ctypes.c_void_p, [ctypes.c_uint32]
         L.mm_free.argtypes = [ctypes.c_void_p]

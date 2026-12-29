@@ -7,7 +7,8 @@ struct Mod {
   Packer k;
   explicit Mod(uint32_t boot) : k(boot) {}
 };
-#define OUT extern "C" __declspec(dllexport)
+#include "sil_export.h"
+#define OUT SIL_API
 OUT void* mm_new(uint32_t boot) { return new Mod(boot); }
 OUT void mm_free(void* m) { delete (Mod*)m; }
 // Serial bytes in, as in the module's loop(). Returns the length of the packet that became due, else 0.

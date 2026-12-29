@@ -1,0 +1,15 @@
+name: Start report
+description: The simulator started, or it did not
+labels: ["start"]
+body:
+  - type: input
+    id: system
+    attributes: {label: Your system and Python, placeholder: "Windows 11, Python 3.12"}
+    validations: {required: true}
+  - type: dropdown
+    id: result
+    attributes: {label: What happened, options: ["It works", "It stopped at step 1 (Python)", "It stopped at step 2 (packages)", "It stopped at step 3 (firmware, test drive)", "The window did not open or was too slow"]}
+    validations: {required: true}
+  - type: textarea
+    id: lines
+    attributes: {label: The last lines on the screen, description: "Remove your user name from folder names first. This page is public.", render: text}

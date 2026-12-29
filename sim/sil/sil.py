@@ -62,7 +62,7 @@ _TMP = Path(tempfile.mkdtemp(prefix="e6_sil_"))
 def _load():
     """A fresh copy of the DLL for each robot: its globals (the brain's state, NVS) start clean."""
     src = B.build()
-    p = _TMP / f"e6_sil_{os.getpid()}_{next(_copies)}.dll"
+    p = _TMP / f"e6_sil_{os.getpid()}_{next(_copies)}{B.N.SUFFIX}"
     shutil.copy(src, p)
     L = ctypes.CDLL(str(p))
     f, u16, i32, i8, u8 = (ctypes.POINTER(t) for t in (ctypes.c_float, ctypes.c_uint16, ctypes.c_int32, ctypes.c_int8,

@@ -1,0 +1,23 @@
+name: Lesson report
+description: You taught or did one of the lessons
+labels: ["lesson"]
+body:
+  - type: markdown
+    attributes: {value: "Please write **no names and no photos of students**. This page is public."}
+  - type: dropdown
+    id: lesson
+    attributes: {label: Which lesson, options: ["1: how a robot stops", "2", "3", "4: dead motors"]}
+    validations: {required: true}
+  - type: input
+    id: people
+    attributes: {label: "How many people, and at what level", placeholder: "6 students, second-year polytechnic"}
+  - type: input
+    id: minutes
+    attributes: {label: Minutes it really took}
+  - type: textarea
+    id: stuck
+    attributes: {label: Where did people get stuck?}
+    validations: {required: true}
+  - type: textarea
+    id: after
+    attributes: {label: "Afterwards, how many could restart the robot correctly after an e-stop without help?"}

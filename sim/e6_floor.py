@@ -12,16 +12,16 @@ from __future__ import annotations
 import ctypes
 import json
 import math
-import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE / "sil")]
 import e6_grid as E  # noqa: E402  (first: it sets one thread a worker)
 import e6_checks as C  # noqa: E402
 import mujoco  # noqa: E402
+import native as N  # noqa: E402
 import numpy as np  # noqa: E402
 
 ROOT = HERE.parent
@@ -115,18 +115,12 @@ def drives(pool, jobs=JOBS):
 FLAT, SLOPED, KERB = 0, 1, 2
 FIELDS = ("kind", "edge", "edge_mm", "thing", "thing_mm", "top_mm", "unsure", "unsure_mm", "flags")
 SRC = [HERE / "sil" / "floor_api.cpp", ROOT / "firmware/lib/rover_core/src/rover_floor.h"]
-DLL = HERE / "sil" / "build" / "e6_floor.dll"
+DLL = HERE / "sil" / "build" / f"e6_floor{N.SUFFIX}"
 _LIB = []
 
 
 def build():
-    if not DLL.exists() or any(s.stat().st_mtime > DLL.stat().st_mtime for s in SRC):
-        DLL.parent.mkdir(parents=True, exist_ok=True)
-        r = subprocess.run([sys.executable, "-m", "ziglang", "c++", "-target", "x86_64-windows-gnu", "-std=gnu++17", "-O2", "-shared",
-                            "-Wall", "-Werror", f"-I{SRC[1].parent}", "-o", str(DLL), str(SRC[0])], capture_output=True, text=True)
-        if r.returncode:
-            raise RuntimeError(r.stderr[-4000:])
-    return DLL
+    return N.build(DLL, SRC[:1], [SRC[1].parent, HERE / "sil"], SRC + [HERE / "sil" / "sil_export.h"])
 
 
 def logic(which, mm, ok, knee, nose_up, travel, sun, ground):

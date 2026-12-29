@@ -18,13 +18,13 @@ been tried with students, so the times are estimates.** The PC set-up is the sam
 
 | Card | Dead motors | Still work | Message after about | What the card page says |
 |---|---|---|---|---|
-| A (F6) | rear-left, middle-left | 4 | 7 s | `reset`, then drive it back slowly |
+| A (F6) | rear-left, middle-left | 4 | 9 s | `reset`, then drive it back slowly |
 | B (F7) | none | 6 | no message | nothing to do, but see Part 3 |
-| C (F8) | rear-left, front-left, middle-right | 3 | 8 s | `reset`, then back on flat ground only |
+| C (F8) | rear-left, front-left, middle-right | 3 | 10 s | `reset`, then back on flat ground only |
 | D (F9) | rear-left, middle-left, front-left, middle-right | 2 | 7 s | do not drive: block the wheels, switch off, carry it |
 
-**It can name too few at first.** In 23 rehearsals with cards C and D, the first message missed one dead motor 9 times. Card D then looks
-like a robot with 3 dead motors, and `reset` works. It names the fourth motor within about a second of driving on. That is why students read
+**It can name too few at first.** In 71 simulated drives with three or four dead motors, the first message missed one once. On the ramp of Part 4,
+card C still names only two at first. A robot that has named too few allows too much: `reset` works when it should not. It names the missing motor when it drives on. That is why students read
 every message again.
 
 ## What students should see
@@ -39,7 +39,7 @@ every message again.
 - All six wheels turn at the same speed, and the robot drives straight. Nobody can see which motor is dead, and A looks like B.
 - The other motors move the robot, and the floor turns the dead wheel. So its sensor counts normally. Counting proves that the
   wheel **turns**, not that its motor **works**.
-- After about 7 seconds: "STOP: motor not pulling: rear-left, middle-left. Reset, then drive it back slowly".
+- After about 9 seconds: "STOP: motor not pulling: rear-left, middle-left. Reset, then drive it back slowly".
 
 ### Part 2
 
@@ -66,11 +66,11 @@ every message again.
    motors were not found, and the robot does not check everything. A jammed steering servo gives no message at all.
 3. **Card D:** "Reset refused". With 2 working motors it can roll away on a slope, even after STOP. If the first message named only
    three motors, let them drive on until it names the fourth.
-4. **No.** After about 7 seconds the same message comes back. A restart makes the robot forget; it repairs nothing.
+4. **No.** After about 9 seconds the same message comes back. A restart makes the robot forget; it repairs nothing.
 
 ### Part 4
 
-- It climbs onto the ramp and stops after about 8 seconds, on the 20 degree part. It names two or three motors, depending on the moment.
+- It climbs onto the ramp and stops after about 10 seconds, on the 20 degree part. It names two or three motors, depending on the moment.
 - It holds its place: less than 1 cm in 4 seconds.
 - **Before `reset` on a real robot:** block the wheels on the downhill side, from beside the robot, with nobody below it.
 - **Up again, three motors named:** "too steep with 3 dead motors: it only drives down here".

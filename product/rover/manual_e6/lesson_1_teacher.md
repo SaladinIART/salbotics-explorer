@@ -6,21 +6,21 @@ tried with students, so the times are estimates.** No real robot is needed. Befo
 
 ## Before the lesson
 
-One **Windows** PC for every one or two students, with Python 3.12, a copy of this repository and, once, an internet
-connection. The firmware part of the simulator is built for Windows only. In the repository folder, run once:
+One PC for every one or two students (tried on Windows; Linux and macOS builds exist but nobody has tried the window there),
+with Python 3.12, a copy of this repository and, once, an internet connection. On every PC, **the day before**, in the
+repository folder:
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r base_station\requirements.txt ziglang==0.17.1
+python start.py --check
 ```
 
-Start the simulator:
+It sets everything up, builds the robot's program and makes a short test drive. It must end with "Ready". In class:
 
 ```powershell
-.venv\Scripts\python sim\sil\demo.py
+python start.py
 ```
 
-The first start also builds the firmware, so do it once on every PC before the class. Then try all four parts yourself.
+Then try all four parts yourself. If a PC refuses, it says what to do; please [tell us](../../../CONTRIBUTING.md) too.
 
 ## How to run it
 
