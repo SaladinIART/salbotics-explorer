@@ -63,7 +63,7 @@ CP-V10 results (Simulated, `E6_SIM_CHECKS.md` section 5): wheels: 234 mm from 0.
 slope they do **not** stop: from rest 408 mm in 1 s, from 0.25 m/s 655 mm in 1 s (H10 open). Steering: the heading
 turns 18-35 deg while coasting in the tightest arc on the flat. Knees: up to 144 N on the L16 (rolling back off the kerb).
 On the slope some simulated starts stop by themselves, because the limp front wheels turn outwards and plough. **Never count on that:** it
-depends on small wheel angles and friction, so the worst of several starts is what counts (Owner, 2026-12-29).
+depends on small wheel angles and friction, so the worst of several starts is what counts (D-050).
 
 When the **control pack** is cut (brain off): the drive board loses its 5 V; the RP2040 stops, the 10 k pull-downs hold
 every driver input low (braked while the motor pack is on), and the PCA9685 loses power (knees stop, servos limp).

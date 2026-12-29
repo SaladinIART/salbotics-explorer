@@ -828,7 +828,7 @@ def report(out):
         "proposal (each motor shorted through 0 or 1 ohm when K1 drops). Logged until the robot stops "
         "(under 0.01 m/s for 0.3 s), 3 m, or 10 s. Steering limp, knees held.")
     add("")
-    add(f"**On the slope the worst of {len(A_['start_deg']['value'])} starts is shown** (Owner, 2026-12-29). Each start adds a little play to the steering, up to 2 deg "
+    add(f"**On the slope the worst of {len(A_['start_deg']['value'])} starts is shown** (D-050, Owner, 2026-12-29). Each start adds a little play to the steering, up to 2 deg "
         "(`start_deg` above). Without power the wheels turn freely against the servo's friction. Where they turn outwards, they plough and brake the "
         "robot; where they stay straight, it rolls on. Which one happens hangs on angles and friction that only the real parts can show, so a run that "
         "stops by itself proves nothing. *Stopped* says yes only if every start stopped. The time and the heading of these runs are not judged and not shown. Their knee force is shown but not judged run by run: it peaks when a loose corner hits its 60 deg end stop, a knock that is never twice the same. Only the largest of all runs is used (section 6).")
