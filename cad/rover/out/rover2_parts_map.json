@@ -534,16 +534,6 @@
 "kind": "Steering servo",
 "joint": null
 },
-"horn_R_L": {
-"stage": 7,
-"kind": "Pin, bolt, ball joint",
-"joint": null
-},
-"horn_R_Rt": {
-"stage": 7,
-"kind": "Pin, bolt, ball joint",
-"joint": null
-},
 "servo_plate_R_L": {
 "stage": 7,
 "kind": "Servo plate",
@@ -1154,16 +1144,6 @@
 "kind": "Steering servo",
 "joint": null
 },
-"horn_F_L": {
-"stage": 7,
-"kind": "Pin, bolt, ball joint",
-"joint": null
-},
-"horn_F_Rt": {
-"stage": 7,
-"kind": "Pin, bolt, ball joint",
-"joint": null
-},
 "servo_plate_F_L": {
 "stage": 7,
 "kind": "Servo plate",
@@ -1344,6 +1324,36 @@
 "kind": "Pin, bolt, ball joint",
 "joint": null
 },
+"horn_R_L": {
+"stage": 7,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"horn_R_Rt": {
+"stage": 7,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"steer_clamp_R_L": {
+"stage": 7,
+"kind": "Steering clamp",
+"joint": null
+},
+"steer_clamp_R_Rt": {
+"stage": 7,
+"kind": "Steering clamp",
+"joint": null
+},
+"fast_kn_R_J38_L": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_kn_R_J38_Rt": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
 "fast_kn_R_J10_L": {
 "stage": 6,
 "kind": "Fasteners",
@@ -1432,6 +1442,36 @@
 "spacer_kingpin_F_Rt": {
 "stage": 6,
 "kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"horn_F_L": {
+"stage": 7,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"horn_F_Rt": {
+"stage": 7,
+"kind": "Pin, bolt, ball joint",
+"joint": null
+},
+"steer_clamp_F_L": {
+"stage": 7,
+"kind": "Steering clamp",
+"joint": null
+},
+"steer_clamp_F_Rt": {
+"stage": 7,
+"kind": "Steering clamp",
+"joint": null
+},
+"fast_kn_F_J38_L": {
+"stage": 6,
+"kind": "Fasteners",
+"joint": null
+},
+"fast_kn_F_J38_Rt": {
+"stage": 6,
+"kind": "Fasteners",
 "joint": null
 },
 "fast_kn_F_J10_L": {

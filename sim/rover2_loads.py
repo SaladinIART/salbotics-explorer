@@ -143,7 +143,7 @@ def per(name, n):
 CORNER_PARTS = {"knuckle": 6, "motor": 6, "motor_shaft": 6, "hub": 6, "wheel": 6, "kingpin": 6, "kingpin_nut": 6,
                 "spacer_kingpin": 6, "head": 6, "head_doubler": 6, "head_pad": 6, "bearing_head_a": 6, "bearing_head_b": 6,
                 "fast_kn_F_J10": 2, "fast_kn_R_J10": 2}
-STEER_PARTS = {"servo": 4, "servo_plate": 4, "standoffs": 4, "horn": 4}
+STEER_PARTS = {"servo": 4, "servo_plate": 4, "standoffs": 4, "horn": 4, "steer_clamp": 4, "fast_kn_F_J38": 2, "fast_kn_R_J38": 2}
 CORNER_G = sum(per(k, n) for k, n in CORNER_PARTS.items())
 STEER_G = sum(per(k, n) for k, n in STEER_PARTS.items())
 ARM_G = {

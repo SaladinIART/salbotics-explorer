@@ -20,7 +20,7 @@ Without looking back at the other lessons:
 
 ## Part 1: what does a slope ask for? (15 min)
 
-The robot's mass is 11.98 kg, it has 6 driven wheels, and each wheel has a radius of 0.065 m. At standstill, one motor can
+The robot's mass is 12.04 kg, it has 6 driven wheels, and each wheel has a radius of 0.065 m. At standstill, one motor can
 give at most 2.45 N·m at its wheel.
 
 > force along the slope (N) = mass x 9.81 x sin(angle)

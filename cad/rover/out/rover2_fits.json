@@ -242,7 +242,21 @@
   "motor_to_tyre": 5.0,
   "middle_motor_inner_end_y": 143.9
  },
+ "grips_nm": [
+  [
+   "Steering clamp on the bolt's head",
+   1.73,
+   3.25
+  ],
+  [
+   "Steering bolt in the knuckle (M6 nut)",
+   3.85,
+   7.22
+  ]
+ ],
  "checks": {
+  "steering_grips_hold_the_servo": true,
+  "thin_nut_under_its_proof_load": true,
   "bearing_seat_is_slide_fit": true,
   "running_gaps_worst_case_ok": true,
   "kingpin_nut_clears_tyre": true,

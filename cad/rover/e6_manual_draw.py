@@ -65,12 +65,13 @@ LABEL = {
     "bogie_nut:2": ("thin nut M10", YEL), "pin_knee_front": ("front knee pin", "#c9a0dc"), "pin_damper_top": ("damper pin, top", "#c9a0dc"),
     "pin_damper_bottom": ("damper pin, bottom", "#c9a0dc"), "actuator": ("knee actuator", "#9b6fc4"), "actuator_rod": (None, "#b9bec3"),
     "damper": ("oil damper", "#e9c46a"), "damper_rod": (None, "#b9bec3"), "kingpin": ("shoulder bolt 8 x 20", YEL), "kingpin_nut": ("thin nut M6", YEL),
-    "hub": ("wheel hub", "#c9a0dc"), "horn": ("servo arm", "#e59866"), "servo_plate": ("servo plate", "#5fb3b3"), "servo_": ("steering servo", "#3465a4"),
+    "hub": ("wheel hub", "#c9a0dc"), "horn": ("servo disc", BLUE), "steer_clamp": ("steering clamp", "#e59866"), "servo_plate": ("servo plate", "#5fb3b3"), "servo_": ("steering servo", "#3465a4"),
     "wheel": ("wheel 130 mm", "#50575e"),
 }
 UNIT_LABEL = {"A": ("unit A: body tray", "#9fb4c7"), "B1": ("unit B1: deck", "#9fb4c7"), "B2": ("unit B2: hatch", "#9fb4c7"), "C": ("unit C: brain shelf", GREEN),
               "E": ("unit E: batteries", "#4a90c2"), "F": ("unit F: rear arm", "#d8b365"), "G": ("unit G: front arm", "#8fc1a9"), "H": ("unit H: bogie", "#e59866"),
               "J:R": (None, "#d8b365"), "J:F": (None, "#e59866"), "J:M": (None, "#e59866"), "K": ("unit K: wheel motor", GREEN), "9": (None, "#c9a0dc"), "12": (None, "#c9a0dc"),
+              "L1": ("unit L1: disc and clamp", "#e59866"), "L2": (None, "#5fb3b3"), "L3": ("unit L: steering servo", "#3465a4"),
               "D1": ("unit D1: lasers", "#e59866"), "D2": ("unit D2: floor sensors", "#e59866")}
 KEYS = {"ISO 4762 M3": "hex key 2.5 mm", "ISO 4762 M4": "hex key 3 mm", "ISO 7380-1 M3": "hex key 2 mm", "ISO 7380-1 M4": "hex key 2.5 mm",
         "ISO 10642 M3": "hex key 2 mm", "ISO 10642 M4": "hex key 2.5 mm", "ISO 7379 8": "hex key 4 mm", "DIN 471 25": "circlip pliers",
@@ -182,7 +183,7 @@ def pieces(st, s, c, moves=True):
         elif e["k"] == "unit":
             col = UNIT_LABEL[e["letter"]][1]
             for n, i, _m, cc, _l, k, r in unit(e["letter"], s, c):
-                res.append((n, i, e["move"], cc if st.get("cols") else (col if k == "part" else "#d9dde0"), None, "unit", r))
+                res.append((n, i, e["move"], cc if st.get("cols") else (col if k in ("part", "unit") else "#d9dde0"), None, "unit", r))
     return res
 
 
@@ -224,7 +225,7 @@ def check():
     shop = {(p[0], p[1]) for st in M.STEPS if st["id"][0].isalpha() for p in all_pieces(st)}
     start = {(p[0], p[1]) for p in unit("A", None, None)}
     lost = sorted(shop - start - set(placed))
-    again = [k for k, v in placed.items() if v > (2 if k in {(p[0], p[1]) for i in ("9", "12") for p in all_pieces(BYID[i])} else 1)]
+    again = [k for k, v in placed.items() if v > (2 if k in {(p[0], p[1]) for i in ("9", "12", "L1") for p in all_pieces(BYID[i])} else 1)]
     print("solids in the CAD", len(every), "| missing", len(miss), miss[:12], "| used twice", len(twice), twice[:12])
     print("workshop solids never fitted to the robot", len(lost), lost[:12], "| fitted twice", len(again), again[:8])
     print("screws, dowels and clips", len(ROWS))
@@ -420,7 +421,9 @@ def step_scene(st, robot, size=(1700, 1460)):
         mine = {(p[0], p[1]) for p in new_all}
     for k in dict.fromkeys(old):
         if k not in mine and not k[0].startswith(tuple(st.get("hide", ["?"]))):
-            sc.add(k[0], k[1], edge=1.7, fit=st["base"] != "robot" and not st.get("start") and bool(st["id"][0] in "ABCDEFGHK"))
+            # "show": fitted parts that must be in the picture; "tint": the fitted part the text talks about
+            sc.add(k[0], k[1], (0, 0, 0), look(*k)[1] if k[0] in st.get("tint", ()) else OLD, edge=1.7,
+                   fit=k[0] in st.get("show", ()) or (st["base"] != "robot" and not st.get("start") and st["id"][0] in "ABCDEFGHKL"))
     for n, i, mv, col, _l, _k, _r in new_all:
         sc.add(n, i, mv, col, home=not st.get("at"))
     if st.get("bar"):
@@ -541,7 +544,7 @@ def parts_box(st):
             lab = UNIT_LABEL[e["letter"]][0]
             if lab:
                 ps = unit(e["letter"], s, c)
-                extra = {"F": ["J:R", "9"], "G": ["12"], "H": ["J:F", "J:M"]}.get(e["letter"], [])
+                extra = {"F": ["J:R", "9"], "G": ["12"], "H": ["J:F", "J:M"], "L3": ["L2"]}.get(e["letter"], [])
                 for x in extra:
                     ps = ps + unit(x, s, c)
                 res.append((thumb("unit_" + e["letter"], [(p[0], p[1], (0, 0, 0), p[3]) for p in ps]), 1, lab))
@@ -655,9 +658,9 @@ def screw_chart():
 
 def groups():
     """One picture for each workshop unit, for the overview pages."""
-    for u, sel in {"A": ["A"], "B": ["B"], "C": ["C"], "D": ["D1", "D2"], "E": ["E"], "F": ["F", "J:R"], "G": ["G"], "H": ["H", "J:F", "J:M"], "J": ["J:F"], "K": ["K"]}.items():
+    for u, sel in {"A": ["A"], "B": ["B"], "C": ["C"], "D": ["D1", "D2"], "E": ["E"], "F": ["F", "J:R"], "G": ["G"], "H": ["H", "J:F", "J:M"], "J": ["J:F"], "K": ["K"], "L": ["L2", "L3"]}.items():
         sc = Scene((1, 1.25, .62), (560, 380))
-        s, c = ("L" if u in "FGHJK" else None), ("F" if u in "K" else None)
+        s, c = ("L" if u in "FGHJKL" else None), ("F" if u in "KL" else None)
         for x in sel:
             for n, i, _m, col, _l, _k, _r in unit(x, s, c):
                 sc.add(n, i, (0, 0, 0), col, edge=1.4, home=False)

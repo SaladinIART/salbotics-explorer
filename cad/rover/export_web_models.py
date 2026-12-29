@@ -41,7 +41,7 @@ E6_NAMES = [("bogie_tube", "Bogie tube", 1), ("bogie_sw", "Tube joint plate", 1)
             ("rocker_tube", "Rear arm tube", 1), ("rocker_tsp", "Tube crush spacer", 1), ("rocker_sw", "Tube joint plate", 1),
             ("rocker_root", "Rear arm root doubler", 1), ("motor_shaft", "Wheel motor", 0), ("actuator_rod", "Knee actuator", 0),
             ("damper_rod", "Oil damper", 0), ("kingpin_nut", "Kingpin", 0), ("horn_ball", "Ball joint", 1), ("bar_ball", "Ball joint", 1),
-            ("horn_R", "Servo horn", 1), ("horn_F", "Servo horn", 1)]
+            ("horn_R", "Servo horn", 1), ("horn_F", "Servo horn", 1), ("steer_clamp", "Servo horn", 1)]
 BY_SOLIDS = ("Standoffs", "Inline cable plugs", "Pins and spacers", "Tray locating pins")
 BLOCKS = ("drive_board", "brain")                             # KiCad STEP boards: every component becomes its box
 CABLE = {"MOT": ("Motor cable", "#d35400"), "SRV": ("Servo cable", "#2471a3"), "KNEE": ("Knee actuator cable", "#7d3c98"),

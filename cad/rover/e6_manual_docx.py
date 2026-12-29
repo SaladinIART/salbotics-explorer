@@ -317,7 +317,7 @@ doc.add_heading("Glue and grease", 3)
 grid([["What", "Where"], ["Medium threadlocker (243)", "Screws that go into tapped aluminium, and nuts on turning joints"],
       ["Bearing glue (641)", "Outside of the bearings only, never inside"], ["Anti-seize paste", "The titanium bogie bolt: titanium seizes without it"]], [60, 120])
 doc.add_heading("How tight?", 3)
-grid([["Where", "How tight", "Where the number comes from"], ["Bogie bolt, M10 nut", "17 N·m", "design value"], ["Wheel plate bolt, thin M6 nut", "6 N·m", "design value"],
+grid([["Where", "How tight", "Where the number comes from"], ["Bogie bolt, M10 nut", "17 N·m", "design value"], ["Wheel plate bolt, thin M6 nut", "6 N·m", "design value"], ["Steering clamp, M3 screw", "1 N·m", "design value"],
       ["Clamp posts, M4 x 40", "2 N·m", "assumption, to be tested"], ["All other screws", "firm by hand with the short end of the key", "no value set yet"]], [66, 60, 54])
 
 # ---------------------------------------------------------------- screws at real size
@@ -369,12 +369,12 @@ grid([["", "What", "", "What"]] + [a + b for a, b in zip(extra[:mid], extra[mid:
 # ---------------------------------------------------------------- part 1
 h1("Part 1: Workshop units")
 para("Make these first. Mark each finished unit with its letter, and with L or R.", after=4)
-t = table(5, [90, 90], "C5D3E0")
+t = table((len(D["units"]) + 1) // 2, [90, 90], "C5D3E0")
 for k, (u, (name, n)) in enumerate(D["units"].items()):
     c = t.rows[k // 2].cells[k % 2]
     p = cellp(c)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pic(p, IMG / f"unit_{u}.png", h=34, alt=name)
+    pic(p, IMG / f"unit_{u}.png", h=28, alt=name)
     p = cellp(c, False)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     put(p, f"{u}  ", 14, True, DARK)
@@ -401,14 +401,14 @@ grid([["OK", "Check", "How", "What you should see"],
       ["☐", "Arms free", "Lift one rear wheel by hand", "The other side's rear wheel goes down. Nothing rubs."],
       ["☐", "Bogies free", "Lift a front wheel 150 mm", "The bogie turns. The damper slows it, without springing back."],
       ["☐", "Knees", "Move the actuator rod by hand, power off", "Slow and stiff. The body rises and falls. No rubbing."],
-      ["☐", "Steering", "Turn each outer wheel to its stops", "60° each way, touching nothing"],
+      ["☐", "Steering", "Turn each outer wheel slowly to its stops, power off", "60° each way, touching nothing"],
       ["☐", "Middle motors", "Turn a bogie to its stop, each way", "The motor's end stays clear of the pivot"],
       ["☐", "Screws", "Look for the paint mark on every screw", "No screw without a mark"],
       ["☐", "Left over", "Look in the parts boxes", "Nothing left but spare shims"],
       ["☐", "Cables", "Do the tests in the wiring chapter", "All passed, before the batteries go in"]], [12, 32, 64, 72])
 note("Raise the robot on blocks, wheels in the air, for the first power-up. Follow the manual's power-up chapter, with one hand near the red button.", RED, "FDE8E8", "First power")
 doc.add_heading("Still open: settle these on the first build", 3)
-bullets(["How the servo arm is locked on its bolt (step 21). The CAD shows it in place, but not the fixing.",
+bullets(["The size of the bought servo disc. Measure it before the steering clamp is made: sellers' sizes differ.",
          "The exact screws for the sensor hub and servo supply (step 2), and the lock nuts for the floor sensor brackets (steps 6 and 7).",
          "The tightening value for all other screws.",
          "Whether every tool really reaches. The project checked this by calculation only."])

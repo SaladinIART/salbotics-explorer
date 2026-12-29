@@ -43,7 +43,7 @@ def test_the_balance_bar_bolt_has_its_holes():
 def test_every_countersunk_head_has_a_countersink():
     s = CAD["countersinks"]
     heads = sum(1 if r["side"] == "both" else 2 for r in CAD["fasteners"]["rows"] if r["item"].startswith("ISO 10642"))
-    assert s["cut"] == s["expected"] == heads == 66
+    assert s["cut"] == s["expected"] == heads == 82                # 66 in the plates, 16 in the bought servo discs (D-051)
     marked = 0
     for name, f in CAD["flats"].items():
         n = len(f["countersinks"])
@@ -52,8 +52,19 @@ def test_every_countersunk_head_has_a_countersink():
     assert marked == 66
 
 
+def test_the_servo_turns_the_wheel():
+    """M7 (D-051): the old servo arm gripped nothing, and stood still while the wheel steered."""
+    fits = json.loads((ROOT / "cad/rover/out/rover2_fits.json").read_text(encoding="utf-8"))
+    assert fits["checks"]["steering_grips_hold_the_servo"] and fits["checks"]["thin_nut_under_its_proof_load"]
+    assert len(fits["grips_nm"]) == 2 and all(low >= 1.5 * 1.08 for _name, low, _high in fits["grips_nm"])
+    rows = [r for r in CAD["fasteners"]["rows"] if r["joint"] == "J38"]
+    assert all(r["ok"] and r["group"] in ("kn_R", "kn_F") for r in rows)          # they turn with the wheel plate
+    qty = lambda what: sum(1 if r["side"] == "both" else 2 for r in rows if what in r["what"])
+    assert (qty("to clamp"), qty("centre screw"), qty("clamp screw")) == (16, 4, 4)
+
+
 def test_the_pages_agree_with_the_cad():
-    assert all(f"| M{i} " in PAGE or f"### M{i}" in PAGE for i in range(1, 7)) and "66 countersunk" in PAGE
+    assert all(f"| M{i} " in PAGE or f"### M{i}" in PAGE for i in range(1, 8)) and "66 countersunk" in PAGE
     for pic in re.findall(r"\(fix_img/([\w.]+)\)", PAGE):
         assert (ROOT / "product/rover/fix_img" / pic).exists(), pic
     n = {}

@@ -68,7 +68,7 @@ def sums():
     return {"run_5v_a": round(run_5v, 3), "worst_5v_a": round(worst_5v, 3), "avg_pack_w": round(avg_w, 2),
             "avg_pack_a": round(avg_w / PACK_NOMINAL_V[0], 2), "worst_pack_a": round(limit_a, 2), "regulator_in_low_v": round(low_v, 2),
             "board_5v_pin_v": round(REG["out_v"][0] - D2["drop_v"][0], 2), "regulator_heat_w": round(run_5v * REG["out_v"][0] * (1 / eff - 1), 2),
-            "robot_avg_w": p, "pack_wh": wh, "run_h_without": round(wh / p, 1), "run_h_with": round(wh / (p + avg_w), 1),
+            "robot_avg_w": p, "pack_wh": wh, "run_h_without": bat["run_time_h"], "run_h_with": round(wh / (p + avg_w), 1),
             "module_alone_h": round(wh / avg_w, 0), "wifi_bytes_per_s": round(packets * WIFI["bytes_per_packet"][0]),
             "wifi_packets_per_s": round(packets)}
 

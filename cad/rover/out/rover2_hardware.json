@@ -66,11 +66,11 @@
   },
   {
    "item": "ISO 10642 M3 x 6",
-   "qty": 4,
+   "qty": 20,
    "of_which_a2": 0,
    "spares": 2,
    "unit_rm": 0.2,
-   "total_rm": 1.2
+   "total_rm": 4.4
   },
   {
    "item": "ISO 10642 M4 x 35",
@@ -119,6 +119,14 @@
    "spares": 2,
    "unit_rm": 0.2,
    "total_rm": 1.6
+  },
+  {
+   "item": "ISO 4762 M3 x 12",
+   "qty": 4,
+   "of_which_a2": 0,
+   "spares": 2,
+   "unit_rm": 0.2,
+   "total_rm": 1.2
   },
   {
    "item": "ISO 4762 M3 x 14",
@@ -258,11 +266,11 @@
   },
   {
    "item": "ISO 7380-1 M3 x 6",
-   "qty": 28,
+   "qty": 32,
    "of_which_a2": 0,
-   "spares": 3,
+   "spares": 4,
    "unit_rm": 0.2,
-   "total_rm": 6.2
+   "total_rm": 7.2
   },
   {
    "item": "ISO 7380-1 M3 x 8",
@@ -428,11 +436,11 @@
   },
   {
    "item": "M3 F-F standoff 20 mm (servo plates)",
-   "qty": 8,
-   "where": "J13 (drawn)",
+   "qty": 16,
+   "where": "J13 (drawn; 4 on each of 4 corners)",
    "spares": 2,
    "unit_rm": 0.5,
-   "total_rm": 5.0
+   "total_rm": 9.0
   },
   {
    "item": "Tray handle: clipped over the tray walls, no screws (Design)",
@@ -585,9 +593,9 @@
    "total_rm": 15.0
   }
  ],
- "total_rm": 694.38,
+ "total_rm": 703.78,
  "price_source": "Assumption: local hardware-shop retail per piece (not seen yet); A2 stainless +50 % (the titanium bogie bolt: RM 80 + 50 % = RM 120 each, D-043)",
- "pieces_drawn": 608,
+ "pieces_drawn": 632,
  "a2_pieces": 18,
  "lengths_ok": true,
  "clashes": []

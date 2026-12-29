@@ -2370,6 +2370,60 @@
    "key_ok": true
   },
   {
+   "joint": "J38",
+   "what": "servo disc R to clamp",
+   "item": "ISO 10642 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "servo disc R to clamp",
+   "item": "ISO 10642 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "servo disc R to clamp",
+   "item": "ISO 10642 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "servo disc R to clamp",
+   "item": "ISO 10642 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "servo disc R centre screw (comes with the servo)",
+   "item": "ISO 7380-1 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "steering clamp screw R",
+   "item": "ISO 4762 M3 x 12",
+   "step": 12,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
    "joint": "J08",
    "what": "head doubler M (countersunk from below)",
    "item": "ISO 10642 M3 x 25",
@@ -2538,6 +2592,60 @@
    "joint": "J13",
    "what": "servo F ear (servo plate tapped M4)",
    "item": "ISO 4762 M4 x 8",
+   "step": 12,
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "servo disc F to clamp",
+   "item": "ISO 10642 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "servo disc F to clamp",
+   "item": "ISO 10642 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "servo disc F to clamp",
+   "item": "ISO 10642 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "servo disc F to clamp",
+   "item": "ISO 10642 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "servo disc F centre screw (comes with the servo)",
+   "item": "ISO 7380-1 M3 x 6",
+   "step": "bench",
+   "key_clear_mm": 60.0,
+   "key_blocked_by": null,
+   "key_ok": true
+  },
+  {
+   "joint": "J38",
+   "what": "steering clamp screw F",
+   "item": "ISO 4762 M3 x 12",
    "step": 12,
    "key_clear_mm": 60.0,
    "key_blocked_by": null,

@@ -41,7 +41,7 @@
       <site name="tof_FR" pos="0.1677 -0.0317 0.2195" zaxis="0.864839 -0.499315 0.052336" size="0.006"/>
       <body name="rocker_L" pos="0 0.112 0.195">
         <joint name="rocker_L" type="hinge" axis="0 1 0" range="-0.349066 0.349066" limited="true"/>
-        <inertial pos="-0.14404 0.04762 -0.01049" mass="0.92244" fullinertia="0.00369543 0.00945893 0.0123275 0.00366467 -0.00094854 0.000464917"/>
+        <inertial pos="-0.14352 0.04712 -0.01043" mass="0.91744" fullinertia="0.00365366 0.00941194 0.01224 0.00362107 -0.000943362 0.00046004"/>
         <geom name="actuator_L" type="box" pos="-0.12165 0.038 0.01095" size="0.05335 0.009 0.03015" class="part"/>
         <geom name="bearing_rocker_a_L" type="box" pos="0 -0.0055 0" size="0.021 0.0045 0.021" class="part"/>
         <geom name="bearing_rocker_b_L" type="box" pos="0 0.0035 0" size="0.021 0.0045 0.021" class="part"/>
@@ -69,7 +69,7 @@
           <geom name="front_ring_L" type="box" pos="0 0.014 0" size="0.0325 0.005 0.0325" class="part"/>
           <body name="bogie_L" pos="0.12 0.051 -0.05">
             <joint name="bogie_L" type="hinge" axis="0 1 0" range="-0.959931 0.663225" limited="true" damping="1.103"/>
-            <inertial pos="-0.02725 0.04244 -0.00189" mass="1.4409" fullinertia="0.00419892 0.0196374 0.0192066 -0.000641249 -0.0033598 -0.000415904"/>
+            <inertial pos="-0.0278 0.04228 -0.002" mass="1.4359" fullinertia="0.00418412 0.0195085 0.0190723 -0.00060609 -0.0033356 -0.000409048"/>
             <geom name="bearing_bogie_a_L" type="box" pos="0 0.009 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bearing_bogie_b_L" type="box" pos="0 0.02 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bogie_L" type="box" pos="0 0.002 0.01575" size="0.168 0.002 0.04325" class="part"/>
@@ -89,7 +89,7 @@
             <geom name="servo_plate_F_L" type="box" pos="0.1196 0.087 0.041" size="0.038 0.026 0.002" class="part"/>
             <body name="corner_FL" pos="0.13 0.087 -0.08">
               <joint name="corner_FL" type="hinge" axis="0 0 1" range="-1.0472 1.0472" limited="true"/>
-              <inertial pos="0 -0.04691 0.0251" mass="0.39371" fullinertia="0.000779043 0.000490882 0.000422015 -0 -0 -0.000248859"/>
+              <inertial pos="0 -0.0447 0.0291" mass="0.41316" fullinertia="0.000954938 0.000625942 0.000464618 -4.06e-08 -4.06e-08 -0.000322808"/>
               <geom name="knuckle_F_L" type="box" pos="0 -0.0105 0.0255" size="0.03 0.0255 0.0555" class="part"/>
               <geom name="motor_F_L" type="box" pos="0 -0.06805 0.011" size="0.0184 0.03805 0.0224" class="part"/>
               <body name="wheel_FL" pos="0 0 0">
@@ -107,7 +107,7 @@
         </body>
         <body name="corner_RL" pos="-0.24 0.138 -0.13">
           <joint name="corner_RL" type="hinge" axis="0 0 1" range="-1.0472 1.0472" limited="true"/>
-          <inertial pos="0 -0.04691 0.0251" mass="0.39371" fullinertia="0.000779043 0.000490882 0.000422015 0 0 -0.000248859"/>
+          <inertial pos="0 -0.0447 0.0291" mass="0.41316" fullinertia="0.000954938 0.000625942 0.000464618 -4.06e-08 -4.06e-08 -0.000322808"/>
           <geom name="knuckle_R_L" type="box" pos="0 -0.0105 0.0255" size="0.03 0.0255 0.0555" class="part"/>
           <geom name="motor_R_L" type="box" pos="0 -0.06805 0.011" size="0.0184 0.03805 0.0224" class="part"/>
           <body name="wheel_RL" pos="0 0 0">
@@ -119,7 +119,7 @@
       </body>
       <body name="rocker_R" pos="0 -0.112 0.195">
         <joint name="rocker_R" type="hinge" axis="0 1 0" range="-0.349066 0.349066" limited="true"/>
-        <inertial pos="-0.14404 -0.04762 -0.01048" mass="0.92244" fullinertia="0.00369587 0.00945911 0.0123273 -0.00366467 -0.000949585 -0.000465332"/>
+        <inertial pos="-0.14352 -0.04712 -0.01042" mass="0.91744" fullinertia="0.0036541 0.00941212 0.0122397 -0.00362107 -0.000944403 -0.000460451"/>
         <geom name="actuator_Rt" type="box" pos="-0.12165 -0.038 0.01095" size="0.05335 0.009 0.03015" class="part"/>
         <geom name="bearing_rocker_a_Rt" type="box" pos="0 0.0055 0" size="0.021 0.0045 0.021" class="part"/>
         <geom name="bearing_rocker_b_Rt" type="box" pos="0 -0.0035 0" size="0.021 0.0045 0.021" class="part"/>
@@ -147,7 +147,7 @@
           <geom name="front_ring_Rt" type="box" pos="0 -0.014 0" size="0.0325 0.005 0.0325" class="part"/>
           <body name="bogie_R" pos="0.12 -0.051 -0.05">
             <joint name="bogie_R" type="hinge" axis="0 1 0" range="-0.959931 0.663225" limited="true" damping="1.103"/>
-            <inertial pos="-0.02725 -0.04244 -0.00189" mass="1.4409" fullinertia="0.00419901 0.0196373 0.0192064 0.000641303 -0.00335978 0.000416038"/>
+            <inertial pos="-0.0278 -0.04228 -0.002" mass="1.4359" fullinertia="0.00418421 0.0195084 0.0190722 0.000606144 -0.00333558 0.000409181"/>
             <geom name="bearing_bogie_a_Rt" type="box" pos="0 -0.009 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bearing_bogie_b_Rt" type="box" pos="0 -0.02 0" size="0.016 0.005 0.016" class="part"/>
             <geom name="bogie_Rt" type="box" pos="0 -0.002 0.01575" size="0.168 0.002 0.04325" class="part"/>
@@ -167,7 +167,7 @@
             <geom name="servo_plate_F_Rt" type="box" pos="0.1196 -0.087 0.041" size="0.038 0.026 0.002" class="part"/>
             <body name="corner_FR" pos="0.13 -0.087 -0.08">
               <joint name="corner_FR" type="hinge" axis="0 0 1" range="-1.0472 1.0472" limited="true"/>
-              <inertial pos="0 0.04691 0.0251" mass="0.39371" fullinertia="0.000779043 0.000490882 0.000422015 0 -0 0.000248859"/>
+              <inertial pos="0 0.0447 0.0291" mass="0.41316" fullinertia="0.000954938 0.000625942 0.000464618 4.06e-08 -4.06e-08 0.000322808"/>
               <geom name="knuckle_F_Rt" type="box" pos="0 0.0105 0.0255" size="0.03 0.0255 0.0555" class="part"/>
               <geom name="motor_F_Rt" type="box" pos="0 0.06805 0.011" size="0.0184 0.03805 0.0224" class="part"/>
               <body name="wheel_FR" pos="0 0 0">
@@ -185,7 +185,7 @@
         </body>
         <body name="corner_RR" pos="-0.24 -0.138 -0.13">
           <joint name="corner_RR" type="hinge" axis="0 0 1" range="-1.0472 1.0472" limited="true"/>
-          <inertial pos="0 0.04691 0.0251" mass="0.39371" fullinertia="0.000779043 0.000490882 0.000422015 -0 0 0.000248859"/>
+          <inertial pos="0 0.0447 0.0291" mass="0.41316" fullinertia="0.000954938 0.000625942 0.000464618 4.06e-08 -4.06e-08 0.000322808"/>
           <geom name="knuckle_R_Rt" type="box" pos="0 0.0105 0.0255" size="0.03 0.0255 0.0555" class="part"/>
           <geom name="motor_R_Rt" type="box" pos="0 0.06805 0.011" size="0.0184 0.03805 0.0224" class="part"/>
           <body name="wheel_RR" pos="0 0 0">

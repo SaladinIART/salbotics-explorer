@@ -145,6 +145,28 @@ def stacks(I, piv):
     return out
 
 
+GRIP = {                       # D-051: what turns the wheel: servo -> disc -> clamp -> bolt head -> bolt -> knuckle
+    "servo_stall_nm": (1.08, "Supplier-published: MG996R 11 kg.cm at 6 V stall (Waveshare)"),
+    "clamp_screw_nm": (1.0, "Design: M3, class 8.8, in 7 mm of aluminium thread"),
+    "kingpin_nut_nm": (6.0, "Design (CP-P1f): thin M6 nut, class 04 or better, with threadlocker"),
+    "friction": ((0.10, 0.15), "Assumption: steel on aluminium, dry to slightly oily"),
+    "nut_factor": ((0.25, 0.20), "Assumption: tightening torque / (load x diameter), dry to oiled"),
+    "margin_min": (1.5, "Design: the weakest grip holds at least 1.5 x the servo's stall"),
+}
+THIN_NUT_PROOF_N = (7600.0, "Supplier-published: ISO 898-2, class 04 thin nut, 380 MPa on 20.1 mm2")
+
+
+def grips():
+    """(name, low, high N.m): friction of one M3 on the 13 mm head (two sides), and of the M6 nut's clamp on both faces of the
+    knuckle (the 2 mm spacer above, the washer below). Low = low friction with a high nut factor."""
+    v = {k: x[0] for k, x in GRIP.items()}
+    out = []
+    for name, tq, d, arm in (("Steering clamp on the bolt's head", v["clamp_screw_nm"], 3.0, 2 * 13.0 / 2),
+                             ("Steering bolt in the knuckle (M6 nut)", v["kingpin_nut_nm"], 6.0, (8.1 + 12) / 4 + (6.4 + 12) / 4)):
+        out.append((name, *[round(mu * tq / (k * d) * arm, 2) for mu, k in zip(v["friction"], v["nut_factor"])]))
+    return out
+
+
 def main():
     chk = json.loads((HERE / "out" / "rover2_checks.json").read_text(encoding="utf-8"))
     I = chk["inputs"]
@@ -158,14 +180,19 @@ def main():
     assert abs(rear[0] - wall[1] - piv["wall_gap"]) < 1e-6 and abs(front[0] - rear[1] - piv["hub_gap"]) < 1e-6
     F, S = fits(), stacks(I, piv)
     sg = chk["static_gaps_mm"]
+    G = grips()
+    stall, need = GRIP["servo_stall_nm"][0], GRIP["margin_min"][0]
+    nut_n = GRIP["kingpin_nut_nm"][0] / (min(GRIP["nut_factor"][0]) * 0.006)
     checks = {
+        "steering_grips_hold_the_servo": all(lo >= need * stall for _n, lo, _hi in G),
+        "thin_nut_under_its_proof_load": nut_n <= 0.75 * THIN_NUT_PROOF_N[0],
         "bearing_seat_is_slide_fit": F[0]["clear_min_um"] >= 0,
         "running_gaps_worst_case_ok": all(s["ok"] for s in S),
         "kingpin_nut_clears_tyre": sg["kingpin_nut_to_tyre"] >= I["clear_min_mm"]["value"],
         "every_input_labelled": all(v[1].split(":")[0] in ("Assumption", "Supplier-published", "Design")
                                     for v in TOL.values()),
     }
-    res = {"tolerances": TOL, "fits": F, "stacks": S, "static_gaps_mm": sg, "checks": checks,
+    res = {"tolerances": TOL, "fits": F, "stacks": S, "static_gaps_mm": sg, "grips_nm": G, "checks": checks,
            "all_ok": all(checks.values())}
     (HERE / "out" / "rover2_fits.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
 
@@ -195,6 +222,18 @@ def main():
          "Set on assembly:",
          "",
          *[f"- {s['gap']}: {s['fix']}" for s in S if s.get("fix")],
+         "",
+         "## What turns the wheel (D-051, Calculated)",
+         "",
+         "Servo, bought disc, clamp, the steering bolt's head, the bolt, the knuckle. The last two joints hold by friction only.",
+         "",
+         tab([(n, lo, hi, f"{lo / stall:.1f} x") for n, lo, hi in G],
+             ["Joint", "Holds at least N.m", "At most N.m", "Lowest, against the servo's stall"]),
+         *[f"- {k}: {v} ({lab})" for k, (v, lab) in GRIP.items()],
+         f"- The nut pulls up to {nut_n:.0f} N; its proof load is {THIN_NUT_PROOF_N[0]:.0f} N ({THIN_NUT_PROOF_N[1]}).",
+         "- Not tested on real parts. A paint mark across the nut and the knuckle shows if it has turned.",
+         "- **Buy the disc and measure it before the clamp is made.** A disc 1 mm taller (5.5 mm, some listings) puts the clamp "
+         "on the bearing's outer ring: then the clamp is made 1 mm shorter at its top.",
          "",
          "## Tolerances used",
          "",
