@@ -1,7 +1,8 @@
 // C interface to rover_floor.h for sim/e6_floor.py (CP-N3): one call reads a whole recorded drive.
 #include "rover_floor.h"
+#include "sil_export.h"
 using namespace rover::floorlogic;
-extern "C" __declspec(dllexport) void floor_run(int which, int n, const uint16_t* mm, const uint8_t* ok, const float* knee,
+SIL_API void floor_run(int which, int n, const uint16_t* mm, const uint8_t* ok, const float* knee,
                                                 const float* nose_up, const float* travel, int daylight, int ground, float* out) {
   static const Mount kM[4] = {kFrontLeft, kFrontRight, kRearLeft, kRearRight};
   Sensor s(kM[which]);

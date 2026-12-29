@@ -22,7 +22,7 @@
 #include "rover_odom.h"
 #include "web_server.h"
 
-#define SIL_API extern "C" __declspec(dllexport)
+#include "sil_export.h"
 
 namespace {
 uint32_t g_ms = 0;

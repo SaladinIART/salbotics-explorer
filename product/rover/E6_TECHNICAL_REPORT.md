@@ -52,7 +52,7 @@ in [E6_GAPS.md](E6_GAPS.md); H numbers are hazards in [E6_SAFETY.md](E6_SAFETY.m
 | Batteries | 3S2P for the motors, a separate 2S for the brain | Design (D-025) |
 | Run time | about 6.1 h | Calculated |
 | Sensors | 3 lasers facing forward, tilt sensor, 3 linkage angles, 6 encoders, 2 knee positions, pack voltage and current | Design |
-| Parts cost, one robot | about RM 7,180 with the v1.1 floor sensors; about half of it has no price actually seen | Estimate |
+| Parts cost, one robot | about RM 7,382 with the v1.1 floor sensors and the steering clamps; about half of it has no price actually seen | Estimate |
 | Bench tools (shared with Gecko) | about RM 736 more | Estimate, all assumed prices |
 
 The cost is a planning estimate, not a quote ([NOTICE.md](../../NOTICE.md)).
@@ -148,7 +148,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Practical solution:** larger 61905 bearings spaced wider, a full-height clamp post, and a robot 16 mm wider. The first
   fix also failed under the full load rule, so it was done twice (D-039). D-043 then restored a reserve on this and two
   other tight checks: a titanium bogie bolt and a 7 mm steering knuckle.
-- **Status:** bearing margin 1.64 against a rule of 1.5 (Calculated). It depends on buying a bearing whose maker states
+- **Status:** bearing margin 1.64 against a rule of 1.5 (Calculated, 12.04 kg; accepted in D-052). It depends on buying a bearing whose maker states
   at least 4.6 kN.
 
 ### M4. There was no safe path for the cables to the moving arms

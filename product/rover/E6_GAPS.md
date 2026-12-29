@@ -37,7 +37,7 @@ the whole robot.
 | B2 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** It stops before floor edges in every setup. **Drops** without the sensors: nothing looks for a step down or a stair edge. Driving off a 150 mm kerb already loads a wheel 9.2 to 21.8 times its standing load, against the 3 g design rule | No drop check in the firmware; `E6_SIM_SUMMARY.md` |
 | B3 | **Fixed in the simulator for v1.1 (CP-N5), open on today's design.** Two rear sensors, 0.25 m/s at most. **Behind** without them: all three lasers face forward. In reverse it pushed into a wall at the 3 A limit | Simulated |
 | B4 | **Narrow posts at the wheels.** A 30 mm post 250 mm off the centre line was touched before the robot stopped; at 200 mm, 12 mm was left | Simulated |
-| B5 | **Dead motor: fixed 2026-12-28 in the firmware, simulated only.** It names every dead motor, half of the time within 7.5 s, and then allows only what it can still do safely: see "Dead motors (B5)" below. **Jammed steering servo: still open**, servos have no feedback (known, D-041) | Simulated |
+| B5 | **Dead motor: fixed 2026-12-28 in the firmware, simulated only.** It names every dead motor, half of the time within 7.5 s (about 1.3 s later since 2026-12-29, so that the first message is complete), and then allows only what it can still do safely: see "Dead motors (B5)" below. **Jammed steering servo: still open**, servos have no feedback (known, D-041) | Simulated |
 
 **The optional map pack does not close any of these gaps** (D-049). Its lidar looks out flat, 320 mm above the floor, and no safety function uses it.
 
@@ -168,8 +168,11 @@ What the person does is in [manual_e6/what_to_do.md](manual_e6/what_to_do.md). T
 behind the drive board's capacitors, and that two motors on one driver are named together.
 
 **Found while rehearsing lesson 4 (Simulated, 2026-12-28):** with 3 or 4 dead motors the first message missed one of them in 9 of 23 runs.
-With 4 dead it then allows what is meant for 3, until it names the fourth, within about a second of driving on. Possible fix, not made: count
-for longer than 1.2 s before the stop. Until then the person reads every new message again (`manual_e6/what_to_do.md`).
+With 4 dead it then allows what is meant for 3, until it names the fourth, within about a second of driving on. **Improved 2026-12-29:** counting for
+longer helped little (9 misses in 94 runs became 6 with 2.4 s and 4 with 3.6 s). The cause was that it reported while still in doubt about a wheel. Now
+the drive board waits until every driven wheel is known to pull or not, 2 s at most (`motor_check.h`, `kTellScans`). On 96 new cases the first
+message missed a motor once instead of 9 times (47 runs with four dead; none with one or three). The price: the stop comes about 1.3 s later (8.6 s on average, was 7.3).
+It can still miss one, so the person still reads every new message again (`manual_e6/what_to_do.md`).
 
 ## The knee fault at 0: explained, no firmware change needed
 

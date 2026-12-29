@@ -14,7 +14,7 @@ hardware.** This page adds to the [teaching rules](teaching_rules.md). Print it 
 
 ## Dead wheel motors
 
-The robot checks its six motors while it drives. It often needs 7 or 8 seconds of driving to notice a dead one, and 20 or more when it steers a lot. Then it
+The robot checks its six motors while it drives. It often needs 8 to 10 seconds of driving to notice a dead one, and 20 or more when it steers a lot. Then it
 stops, names every motor that does not pull, and shows the next step. **It can miss one at first and name it after `reset`, so read every new
 message again and use the row for the new number.**
 

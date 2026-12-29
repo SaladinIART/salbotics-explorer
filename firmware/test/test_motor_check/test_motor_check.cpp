@@ -25,6 +25,7 @@ struct Robot {
   double counts = 0.0;
   uint32_t now = 0, rnd = 1;
   uint8_t seen = 0;                            // every wheel ever reported
+  uint8_t first = 0;                           // what the first report named
   float noise(float a) {
     rnd = rnd * 1664525u + 1013904223u;
     return a * ((float)(rnd >> 16) / 32768.0f - 1.0f);
@@ -57,6 +58,7 @@ struct Robot {
       const Outputs o = b.step(in, now, 0.01f);
       for (int w = 0; w < kWheels6; ++w) duty[w] = o.duty[w];
       seen |= b.status().dead_motors;
+      if (!first) first = b.status().dead_motors;
     }
   }
 };
@@ -68,6 +70,26 @@ void test_each_dead_motor_is_named_within_ten_seconds() {
     r.run(40.0f, 10.0f);
     TEST_ASSERT_EQUAL_HEX8(1u << w, r.seen);
   }
+}
+
+// How many are dead decides what the robot may still do, so the first report must be complete (2026-12-29).
+void test_the_first_report_names_all_of_them() {
+  for (uint8_t cut : kMany)
+    for (uint32_t seed = 1; seed <= 20; ++seed) {
+      Robot r;
+      r.cut = cut;
+      r.rnd = seed * 7919u;
+      r.shake = 0.1f;
+      r.load_a = 0.15f;                        // as below: one motor alone must be able to move it
+      r.run(40.0f, 20.0f);
+      TEST_ASSERT_EQUAL_HEX8(cut, r.first);
+    }
+}
+
+void test_a_stop_ends_the_wait_and_tells_what_is_known() {
+  MotorCheck c;
+  c.pause();
+  TEST_ASSERT_EQUAL_HEX8(0, c.dead());
 }
 
 void test_healthy_motors_cold_or_hot_never_raise_it() {
@@ -199,6 +221,8 @@ void test_the_brain_crawls_while_a_motor_is_dead() {
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_each_dead_motor_is_named_within_ten_seconds);
+  RUN_TEST(test_the_first_report_names_all_of_them);
+  RUN_TEST(test_a_stop_ends_the_wait_and_tells_what_is_known);
   RUN_TEST(test_healthy_motors_cold_or_hot_never_raise_it);
   RUN_TEST(test_a_motor_that_dies_on_the_way_is_found);
   RUN_TEST(test_a_dead_driver_channel_counts_as_a_dead_motor);

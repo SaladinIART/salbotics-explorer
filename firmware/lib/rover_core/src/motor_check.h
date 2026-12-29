@@ -6,7 +6,8 @@
 // PLC view: a broken-wire check on an output card: a short test pulse, and the common supply current must answer.
 //
 // No hardware calls. Three answers per wheel: live, dead, or not known (a wheel doing little work on a steep downhill
-// answers too weakly to judge); "not known" never raises an alarm.
+// answers too weakly to judge); "not known" never raises an alarm. It does hold a report back for a moment: how many motors
+// are dead decides what the robot may still do, so while a wheel is in doubt it asks on, up to kTellScans (2026-12-29).
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -24,6 +25,7 @@ constexpr int kNudgeJudge = 6;           // Simulated: answers needed before jud
 constexpr float kNudgeRatio = 0.5f;      // Design: halfway between dead (0) and live (about 1)
 constexpr float kNudgeSigma = 4.0f;      // Simulated: how sure, in standard errors; 3 gave a false alarm every 2 h with restless servos
 constexpr float kNudgeMinErr = 0.03f;    // Design: six answers that happen to agree are not trusted further than this
+constexpr int kTellScans = 200;           // Simulated: 2 s at most to settle the wheels in doubt before the dead ones are told
 constexpr float kOthersRatio = 0.25f;    // Design: another motor must answer at least this well, or it is the current sensor that is silent
 
 class MotorCheck {
@@ -32,6 +34,7 @@ class MotorCheck {
   // want; the nudged wheel's is changed in place, still inside the current limit and the pack voltage.
   void step(const bool go[link::kWheels6], const float rpm[link::kWheels6], float pack_v, float pack_a, float limit_a,
             const link::MotorModel& m, float volts[link::kWheels6]) {
+    tell(go);
     const int w = kOrder[at_];
     if (!go[w] || pack_v <= 1.0f) {      // nothing to ask here: drop a half-finished nudge, try the next wheel
       if (go_any(go)) next();
@@ -66,11 +69,13 @@ class MotorCheck {
   }
   // Not checking now (brake, link lost, bench test): forget the half-finished nudge, keep what is known about the motors.
   void pause() {
+    told_ = dead_;                       // it stands: no more answers to wait for
+    wait_ = 0;
     k_ = 0;
     clear_sums();
     for (float& v : last_v_) v = 0.0f;
   }
-  uint8_t dead() const { return dead_; }               // bit w: that wheel's motor does not pull (link wheel order)
+  uint8_t dead() const { return told_; }               // bit w: that wheel's motor does not pull (link wheel order)
 
  private:
   static constexpr int kOrder[link::kWheels6] = {0, 4, 2, 3, 1, 5};   // left and right in turn: the robot does not swing
@@ -82,6 +87,26 @@ class MotorCheck {
   static bool go_any(const bool go[link::kWheels6]) {
     for (int i = 0; i < link::kWheels6; ++i)
       if (go[i]) return true;
+    return false;
+  }
+  // Passes the dead motors on once no driven wheel is in doubt, or after kTellScans. A motor that pulls again is told at once.
+  void tell(const bool go[link::kWheels6]) {
+    told_ &= dead_;
+    if (told_ == dead_) {
+      wait_ = 0;
+      return;
+    }
+    if (++wait_ < kTellScans && in_doubt(go)) return;
+    told_ = dead_;
+    wait_ = 0;
+  }
+  bool in_doubt(const bool go[link::kWheels6]) const {
+    const float sc = scatter();
+    for (int w = 0; w < link::kWheels6; ++w) {
+      if (!go[w] || (dead_ >> w & 1)) continue;
+      const Fit f = fit(sums((uint8_t)(1u << w), kNudgeKeep), sc);
+      if (n_[w] < kNudgeJudge || f.ratio - kNudgeSigma * f.err <= kNudgeRatio) return true;      // not proven to pull
+    }
     return false;
   }
   void next() { at_ = (at_ + 1) % link::kWheels6; }
@@ -154,7 +179,8 @@ class MotorCheck {
   float last_v_[link::kWheels6] = {};
   float got_a_[link::kWheels6][kNudgeKeep] = {}, want_a_[link::kWheels6][kNudgeKeep] = {};
   uint8_t head_[link::kWheels6] = {}, n_[link::kWheels6] = {};
-  uint8_t dead_ = 0;
+  uint8_t dead_ = 0, told_ = 0;                        // found, and passed on
+  int wait_ = 0;
 };
 
 }  // namespace drive

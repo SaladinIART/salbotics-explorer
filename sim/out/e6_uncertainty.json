@@ -1,0 +1,262 @@
+{
+ "_label": "Calculated from Assumption ranges; for choosing what to measure first, not a prediction of success",
+ "runs": 40000,
+ "seed": 29,
+ "at_nominal": {
+  "kerb": true,
+  "slope": true,
+  "runtime": true,
+  "bearing": true,
+  "speed": true
+ },
+ "nominal_hours": 6.1,
+ "nominal_rear_margin": 1.64,
+ "pass_share": {
+  "kerb": 0.947,
+  "slope": 0.843,
+  "runtime": 0.921,
+  "bearing": 0.466,
+  "speed": 1.0
+ },
+ "all_pass_share": 0.347,
+ "settles": {
+  "kerb": {
+   "mass": 0.0,
+   "torque_per_amp": 0.0,
+   "current_limit": 0.0,
+   "grip_kerb": 0.946,
+   "grip_grass": 0.0,
+   "rolling": 0.0,
+   "efficiency": 0.0,
+   "pack": 0.0,
+   "bearing": 0.0,
+   "shock": 0.0
+  },
+  "slope": {
+   "mass": 0.0,
+   "torque_per_amp": 0.0,
+   "current_limit": 0.0,
+   "grip_kerb": 0.0,
+   "grip_grass": 0.672,
+   "rolling": 0.044,
+   "efficiency": 0.0,
+   "pack": 0.0,
+   "bearing": 0.0,
+   "shock": 0.0
+  },
+  "runtime": {
+   "mass": 0.006,
+   "torque_per_amp": 0.0,
+   "current_limit": 0.0,
+   "grip_kerb": 0.0,
+   "grip_grass": 0.0,
+   "rolling": 0.223,
+   "efficiency": 0.089,
+   "pack": 0.077,
+   "bearing": 0.0,
+   "shock": 0.0
+  },
+  "bearing": {
+   "mass": 0.029,
+   "torque_per_amp": 0.0,
+   "current_limit": 0.0,
+   "grip_kerb": 0.0,
+   "grip_grass": 0.0,
+   "rolling": 0.0,
+   "efficiency": 0.0,
+   "pack": 0.0,
+   "bearing": 0.005,
+   "shock": 0.789
+  },
+  "speed": {
+   "mass": 0.0,
+   "torque_per_amp": 0.0,
+   "current_limit": 0.0,
+   "grip_kerb": 0.0,
+   "grip_grass": 0.0,
+   "rolling": 0.0,
+   "efficiency": 0.0,
+   "pack": 0.0,
+   "bearing": 0.0,
+   "shock": 0.0
+  }
+ },
+ "ranges": {
+  "mass": [
+   0.97,
+   1.0,
+   1.15
+  ],
+  "torque_per_amp": [
+   0.75,
+   1.0,
+   1.1
+  ],
+  "current_limit": [
+   0.9,
+   1.0,
+   1.0
+  ],
+  "grip_kerb": [
+   0.5,
+   0.8,
+   1.0
+  ],
+  "grip_grass": [
+   0.35,
+   0.6,
+   0.8
+  ],
+  "rolling": [
+   0.05,
+   0.1,
+   0.2
+  ],
+  "efficiency": [
+   0.3,
+   0.45,
+   0.55
+  ],
+  "pack": [
+   0.75,
+   1.0,
+   1.05
+  ],
+  "bearing": [
+   0.93,
+   1.0,
+   1.0
+  ],
+  "shock": [
+   2.0,
+   3.0,
+   4.5
+  ]
+ },
+ "what_to_measure_first": [
+  {
+   "test": "a phone on the body, or the robot's tilt sensor",
+   "share_of_what_can_be_settled": 0.523
+  },
+  {
+   "test": "pull one wheel with a luggage scale",
+   "share_of_what_can_be_settled": 0.363
+  },
+  {
+   "test": "pull one loaded wheel over grass",
+   "share_of_what_can_be_settled": 0.059
+  },
+  {
+   "test": "weigh the parts as they arrive",
+   "share_of_what_can_be_settled": 0.02
+  },
+  {
+   "test": "one wheel on the bench",
+   "share_of_what_can_be_settled": 0.017
+  },
+  {
+   "test": "one timed discharge",
+   "share_of_what_can_be_settled": 0.015
+  },
+  {
+   "test": "the maker's own data sheet",
+   "share_of_what_can_be_settled": 0.003
+  }
+ ],
+ "least_kerb_grip": 0.59,
+ "least_slope_grip": 0.46,
+ "other_ranges": {
+  "every range half as wide": {
+   "pass_share": {
+    "kerb": 1.0,
+    "slope": 0.997,
+    "runtime": 1.0,
+    "bearing": 0.65,
+    "speed": 1.0
+   },
+   "first": [
+    {
+     "test": "a phone on the body, or the robot's tilt sensor",
+     "share_of_what_can_be_settled": 0.96
+    },
+    {
+     "test": "weigh the parts as they arrive",
+     "share_of_what_can_be_settled": 0.033
+    },
+    {
+     "test": "the maker's own data sheet",
+     "share_of_what_can_be_settled": 0.005
+    }
+   ]
+  },
+  "knocks between 2.5 and 3.5 g": {
+   "pass_share": {
+    "kerb": 0.947,
+    "slope": 0.843,
+    "runtime": 0.921,
+    "bearing": 0.637,
+    "speed": 1.0
+   },
+   "first": [
+    {
+     "test": "pull one wheel with a luggage scale",
+     "share_of_what_can_be_settled": 0.414
+    },
+    {
+     "test": "a phone on the body, or the robot's tilt sensor",
+     "share_of_what_can_be_settled": 0.365
+    },
+    {
+     "test": "weigh the parts as they arrive",
+     "share_of_what_can_be_settled": 0.099
+    }
+   ]
+  },
+  "motors down to half their label": {
+   "pass_share": {
+    "kerb": 0.836,
+    "slope": 0.843,
+    "runtime": 0.921,
+    "bearing": 0.466,
+    "speed": 1.0
+   },
+   "first": [
+    {
+     "test": "a phone on the body, or the robot's tilt sensor",
+     "share_of_what_can_be_settled": 0.449
+    },
+    {
+     "test": "pull one wheel with a luggage scale",
+     "share_of_what_can_be_settled": 0.288
+    },
+    {
+     "test": "one wheel on the bench",
+     "share_of_what_can_be_settled": 0.177
+    }
+   ]
+  },
+  "drivers down to 2 A": {
+   "pass_share": {
+    "kerb": 0.908,
+    "slope": 0.843,
+    "runtime": 0.921,
+    "bearing": 0.466,
+    "speed": 1.0
+   },
+   "first": [
+    {
+     "test": "a phone on the body, or the robot's tilt sensor",
+     "share_of_what_can_be_settled": 0.513
+    },
+    {
+     "test": "pull one wheel with a luggage scale",
+     "share_of_what_can_be_settled": 0.346
+    },
+    {
+     "test": "pull one loaded wheel over grass",
+     "share_of_what_can_be_settled": 0.057
+    }
+   ]
+  }
+ }
+}

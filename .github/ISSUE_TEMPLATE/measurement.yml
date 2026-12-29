@@ -1,0 +1,15 @@
+name: Measurement
+description: You measured a real part
+labels: ["measurement"]
+body:
+  - type: input
+    id: what
+    attributes: {label: "What you measured, and which test page", placeholder: "Tyre grip, BENCH_GRIP.md"}
+    validations: {required: true}
+  - type: textarea
+    id: numbers
+    attributes: {label: "All the numbers with their units, not only the average"}
+    validations: {required: true}
+  - type: textarea
+    id: how
+    attributes: {label: "How, with what tool, and what could be wrong with it"}
