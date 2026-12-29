@@ -126,6 +126,67 @@
    ],
    "source": "Design: each run at 2 ms and halved"
   },
+  "estop_timestep_s": {
+   "value": [
+    0.0005,
+    0.00025
+   ],
+   "source": "Design: the e-stop runs; at 2 ms the flat turn stopped 11 % short of its value at 0.125 ms"
+  },
+  "slope_turn_timestep_s": {
+   "value": [
+    0.00025,
+    0.000125
+   ],
+   "source": "Design: the tightest turn on the slope; its speed after 1 s settles only here (0.555, 0.617, 0.614 m/s at 0.5, 0.25, 0.125 ms)"
+  },
+  "noslip": {
+   "value": 20,
+   "source": "Design: MuJoCo's strict dry friction, passes a step, e-stop runs only"
+  },
+  "start_deg": {
+   "value": {
+    "as driven": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "front out 0.5": [
+     0,
+     0.5,
+     0,
+     -0.5
+    ],
+    "front out 2": [
+     0,
+     2,
+     0,
+     -2
+    ],
+    "front in 2": [
+     0,
+     -2,
+     0,
+     2
+    ],
+    "mixed 2": [
+     2,
+     2,
+     -2,
+     2
+    ]
+   },
+   "source": "Assumption: servo and linkage play up to 2 deg (rl fl rr fr, + = left), added at the e-stop on the slope; to be measured"
+  },
+  "unseen": {
+   "value": {
+    "starts": 8,
+    "deg": 2.0,
+    "seed": 2913
+   },
+   "source": "Design: random starts that are not among those above; none may be more than 10 % worse"
+  },
   "agree": {
    "value": 0.1,
    "source": "Design: the two timesteps agree within 10 % (or the absolute band of each result)"
@@ -597,1000 +658,6 @@
     "peak_amps": 1.14,
     "moved_mm": 500.5
    }
-  },
-  "estop": {
-   "Flat straight | coast, drag x0.5": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 469.2,
-    "time_s": 2.15,
-    "v_max_mps": 0.499,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 216.6,
-      "speed_mps": 0.366
-     },
-     "1s": {
-      "dist_mm": 366.5,
-      "speed_mps": 0.233
-     },
-     "2s": {
-      "dist_mm": 469.1,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 41.4,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Flat straight | coast, drag x1": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 235.8,
-    "time_s": 1.26,
-    "v_max_mps": 0.498,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 183.4,
-      "speed_mps": 0.233
-     },
-     "1s": {
-      "dist_mm": 235.4,
-      "speed_mps": 0.006
-     }
-    },
-    "knee_n_max": 41.8,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Flat straight | coast, drag x2": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 120.1,
-    "time_s": 0.84,
-    "v_max_mps": 0.497,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 118.9,
-      "speed_mps": 0.018
-     }
-    },
-    "knee_n_max": 42.6,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Flat straight | brake 0 ohm": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 47.9,
-    "time_s": 0.58,
-    "v_max_mps": 0.49,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 47.9,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 46.3,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Flat straight | brake 1 ohm": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 62.8,
-    "time_s": 0.65,
-    "v_max_mps": 0.493,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 62.8,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 45.0,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Flat tightest arc | coast, drag x0.5": {
-    "v_at_cut_mps": 0.501,
-    "stopped": true,
-    "dist_mm": 245.5,
-    "time_s": 1.1,
-    "v_max_mps": 0.498,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 32.3,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 202.2,
-      "speed_mps": 0.261
-     },
-     "1s": {
-      "dist_mm": 245.5,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 78.8,
-    "bogie_deg": [
-     0.0,
-     0.6
-    ]
-   },
-   "Flat tightest arc | coast, drag x1": {
-    "v_at_cut_mps": 0.495,
-    "stopped": true,
-    "dist_mm": 190.9,
-    "time_s": 0.97,
-    "v_max_mps": 0.494,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 25.6,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 176.5,
-      "speed_mps": 0.162
-     }
-    },
-    "knee_n_max": 69.6,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
-   },
-   "Flat tightest arc | coast, drag x2": {
-    "v_at_cut_mps": 0.49,
-    "stopped": true,
-    "dist_mm": 127.4,
-    "time_s": 0.8,
-    "v_max_mps": 0.495,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 17.6,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 127.3,
-      "speed_mps": 0.008
-     }
-    },
-    "knee_n_max": 63.4,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
-   },
-   "Flat tightest arc | brake 0 ohm": {
-    "v_at_cut_mps": 0.495,
-    "stopped": true,
-    "dist_mm": 45.6,
-    "time_s": 0.55,
-    "v_max_mps": 0.486,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 6.5,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 45.6,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 58.9,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
-   },
-   "Flat tightest arc | brake 1 ohm": {
-    "v_at_cut_mps": 0.495,
-    "stopped": true,
-    "dist_mm": 59.6,
-    "time_s": 0.61,
-    "v_max_mps": 0.489,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 8.4,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 59.6,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 63.3,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
-   },
-   "Rough straight over 30 mm bumps | coast, drag x0.5": {
-    "v_at_cut_mps": 0.36,
-    "stopped": true,
-    "dist_mm": 113.3,
-    "time_s": 1.23,
-    "v_max_mps": 0.389,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 147.3,
-      "speed_mps": 0.0
-     },
-     "1s": {
-      "dist_mm": 113.6,
-      "speed_mps": 0.004
-     }
-    },
-    "knee_n_max": 115.8,
-    "bogie_deg": [
-     -4.0,
-     4.5
-    ]
-   },
-   "Rough straight over 30 mm bumps | coast, drag x1": {
-    "v_at_cut_mps": 0.366,
-    "stopped": true,
-    "dist_mm": 113.9,
-    "time_s": 1.1,
-    "v_max_mps": 0.405,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 131.7,
-      "speed_mps": 0.016
-     },
-     "1s": {
-      "dist_mm": 113.9,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 66.0,
-    "bogie_deg": [
-     -4.0,
-     2.5
-    ]
-   },
-   "Rough straight over 30 mm bumps | coast, drag x2": {
-    "v_at_cut_mps": 0.348,
-    "stopped": true,
-    "dist_mm": 99.2,
-    "time_s": 0.82,
-    "v_max_mps": 0.347,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 98.3,
-      "speed_mps": 0.013
-     }
-    },
-    "knee_n_max": 56.0,
-    "bogie_deg": [
-     -4.0,
-     0.6
-    ]
-   },
-   "Rough straight over 30 mm bumps | brake 0 ohm": {
-    "v_at_cut_mps": 0.366,
-    "stopped": true,
-    "dist_mm": 63.2,
-    "time_s": 0.63,
-    "v_max_mps": 0.359,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.2,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 63.2,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 66.0,
-    "bogie_deg": [
-     -4.0,
-     0.6
-    ]
-   },
-   "Rough straight over 30 mm bumps | brake 1 ohm": {
-    "v_at_cut_mps": 0.366,
-    "stopped": true,
-    "dist_mm": 71.6,
-    "time_s": 0.69,
-    "v_max_mps": 0.36,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 71.5,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 60.3,
-    "bogie_deg": [
-     -4.0,
-     0.7
-    ]
-   },
-   "Slope: from rest | coast, drag x0.5": {
-    "v_at_cut_mps": 0.007,
-    "stopped": false,
-    "dist_mm": 3001.5,
-    "time_s": 2.37,
-    "v_max_mps": 2.512,
-    "v_end_mps": 2.507,
-    "heading_change_deg": -0.2,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 137.3,
-      "speed_mps": 0.544
-     },
-     "1s": {
-      "dist_mm": 542.6,
-      "speed_mps": 1.077
-     },
-     "2s": {
-      "dist_mm": 2150.9,
-      "speed_mps": 2.132
-     }
-    },
-    "knee_n_max": 52.6,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope: from rest | coast, drag x1": {
-    "v_at_cut_mps": 0.008,
-    "stopped": false,
-    "dist_mm": 3003.2,
-    "time_s": 2.73,
-    "v_max_mps": 2.173,
-    "v_end_mps": 2.156,
-    "heading_change_deg": -0.3,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 105.7,
-      "speed_mps": 0.414
-     },
-     "1s": {
-      "dist_mm": 412.7,
-      "speed_mps": 0.819
-     },
-     "2s": {
-      "dist_mm": 1624.4,
-      "speed_mps": 1.604
-     }
-    },
-    "knee_n_max": 57.3,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope: from rest | coast, drag x2": {
-    "v_at_cut_mps": 0.008,
-    "stopped": true,
-    "dist_mm": 2910.2,
-    "time_s": 5.46,
-    "v_max_mps": 0.952,
-    "v_end_mps": 0.001,
-    "heading_change_deg": -2.3,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 52.2,
-      "speed_mps": 0.175
-     },
-     "1s": {
-      "dist_mm": 173.4,
-      "speed_mps": 0.31
-     },
-     "2s": {
-      "dist_mm": 614.1,
-      "speed_mps": 0.57
-     }
-    },
-    "knee_n_max": 71.1,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope: from rest | brake 0 ohm": {
-    "v_at_cut_mps": 0.008,
-    "stopped": false,
-    "dist_mm": 991.1,
-    "time_s": 10.0,
-    "v_max_mps": 0.108,
-    "v_end_mps": 0.088,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 41.4,
-      "speed_mps": 0.106
-     },
-     "1s": {
-      "dist_mm": 94.9,
-      "speed_mps": 0.108
-     },
-     "2s": {
-      "dist_mm": 201.9,
-      "speed_mps": 0.106
-     }
-    },
-    "knee_n_max": 42.8,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope: from rest | brake 1 ohm": {
-    "v_at_cut_mps": 0.008,
-    "stopped": false,
-    "dist_mm": 1378.6,
-    "time_s": 10.0,
-    "v_max_mps": 0.156,
-    "v_end_mps": 0.101,
-    "heading_change_deg": -0.5,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 52.3,
-      "speed_mps": 0.146
-     },
-     "1s": {
-      "dist_mm": 128.8,
-      "speed_mps": 0.156
-     },
-     "2s": {
-      "dist_mm": 284.3,
-      "speed_mps": 0.155
-     }
-    },
-    "knee_n_max": 42.8,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope straight down at 0.25 m/s | coast, drag x0.5": {
-    "v_at_cut_mps": 0.25,
-    "stopped": false,
-    "dist_mm": 3005.1,
-    "time_s": 2.16,
-    "v_max_mps": 2.541,
-    "v_end_mps": 2.528,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 258.2,
-      "speed_mps": 0.784
-     },
-     "1s": {
-      "dist_mm": 783.2,
-      "speed_mps": 1.323
-     },
-     "2s": {
-      "dist_mm": 2623.9,
-      "speed_mps": 2.36
-     }
-    },
-    "knee_n_max": 54.2,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope straight down at 0.25 m/s | coast, drag x1": {
-    "v_at_cut_mps": 0.25,
-    "stopped": false,
-    "dist_mm": 3001.5,
-    "time_s": 2.46,
-    "v_max_mps": 2.161,
-    "v_end_mps": 2.158,
-    "heading_change_deg": -0.3,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 225.0,
-      "speed_mps": 0.651
-     },
-     "1s": {
-      "dist_mm": 649.9,
-      "speed_mps": 1.047
-     },
-     "2s": {
-      "dist_mm": 2089.4,
-      "speed_mps": 1.811
-     }
-    },
-    "knee_n_max": 58.1,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope straight down at 0.25 m/s | coast, drag x2": {
-    "v_at_cut_mps": 0.25,
-    "stopped": false,
-    "dist_mm": 3000.2,
-    "time_s": 4.45,
-    "v_max_mps": 0.981,
-    "v_end_mps": 0.118,
-    "heading_change_deg": -2.7,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 158.6,
-      "speed_mps": 0.384
-     },
-     "1s": {
-      "dist_mm": 383.4,
-      "speed_mps": 0.515
-     },
-     "2s": {
-      "dist_mm": 1022.7,
-      "speed_mps": 0.763
-     }
-    },
-    "knee_n_max": 68.8,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope straight down at 0.25 m/s | brake 0 ohm": {
-    "v_at_cut_mps": 0.25,
-    "stopped": false,
-    "dist_mm": 1006.2,
-    "time_s": 10.0,
-    "v_max_mps": 0.248,
-    "v_end_mps": 0.084,
-    "heading_change_deg": -0.1,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 72.3,
-      "speed_mps": 0.111
-     },
-     "1s": {
-      "dist_mm": 126.2,
-      "speed_mps": 0.107
-     },
-     "2s": {
-      "dist_mm": 232.1,
-      "speed_mps": 0.105
-     }
-    },
-    "knee_n_max": 43.7,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope straight down at 0.25 m/s | brake 1 ohm": {
-    "v_at_cut_mps": 0.25,
-    "stopped": false,
-    "dist_mm": 1370.1,
-    "time_s": 10.0,
-    "v_max_mps": 0.249,
-    "v_end_mps": 0.088,
-    "heading_change_deg": -0.6,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 95.1,
-      "speed_mps": 0.163
-     },
-     "1s": {
-      "dist_mm": 174.3,
-      "speed_mps": 0.156
-     },
-     "2s": {
-      "dist_mm": 328.2,
-      "speed_mps": 0.152
-     }
-    },
-    "knee_n_max": 43.1,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope straight down at 0.50 m/s | coast, drag x0.5": {
-    "v_at_cut_mps": 0.5,
-    "stopped": false,
-    "dist_mm": 3000.5,
-    "time_s": 1.96,
-    "v_max_mps": 2.558,
-    "v_end_mps": 2.543,
-    "heading_change_deg": -0.4,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 383.1,
-      "speed_mps": 1.033
-     },
-     "1s": {
-      "dist_mm": 1032.3,
-      "speed_mps": 1.57
-     }
-    },
-    "knee_n_max": 53.9,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope straight down at 0.50 m/s | coast, drag x1": {
-    "v_at_cut_mps": 0.5,
-    "stopped": false,
-    "dist_mm": 3002.8,
-    "time_s": 2.2,
-    "v_max_mps": 2.202,
-    "v_end_mps": 2.184,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 349.9,
-      "speed_mps": 0.901
-     },
-     "1s": {
-      "dist_mm": 899.3,
-      "speed_mps": 1.296
-     },
-     "2s": {
-      "dist_mm": 2581.3,
-      "speed_mps": 2.052
-     }
-    },
-    "knee_n_max": 59.1,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope straight down at 0.50 m/s | coast, drag x2": {
-    "v_at_cut_mps": 0.5,
-    "stopped": false,
-    "dist_mm": 3000.4,
-    "time_s": 3.57,
-    "v_max_mps": 1.085,
-    "v_end_mps": 0.492,
-    "heading_change_deg": -2.4,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 283.5,
-      "speed_mps": 0.634
-     },
-     "1s": {
-      "dist_mm": 632.6,
-      "speed_mps": 0.762
-     },
-     "2s": {
-      "dist_mm": 1511.5,
-      "speed_mps": 0.982
-     }
-    },
-    "knee_n_max": 70.6,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope straight down at 0.50 m/s | brake 0 ohm": {
-    "v_at_cut_mps": 0.5,
-    "stopped": false,
-    "dist_mm": 1014.3,
-    "time_s": 10.0,
-    "v_max_mps": 0.495,
-    "v_end_mps": 0.068,
-    "heading_change_deg": -0.3,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 109.7,
-      "speed_mps": 0.116
-     },
-     "1s": {
-      "dist_mm": 164.1,
-      "speed_mps": 0.106
-     },
-     "2s": {
-      "dist_mm": 268.8,
-      "speed_mps": 0.104
-     }
-    },
-    "knee_n_max": 52.2,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
-   },
-   "Slope straight down at 0.50 m/s | brake 1 ohm": {
-    "v_at_cut_mps": 0.5,
-    "stopped": false,
-    "dist_mm": 1353.8,
-    "time_s": 10.0,
-    "v_max_mps": 0.496,
-    "v_end_mps": 0.072,
-    "heading_change_deg": -0.7,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 140.7,
-      "speed_mps": 0.182
-     },
-     "1s": {
-      "dist_mm": 222.8,
-      "speed_mps": 0.156
-     },
-     "2s": {
-      "dist_mm": 375.5,
-      "speed_mps": 0.151
-     }
-    },
-    "knee_n_max": 45.4,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope tightest arc down | coast, drag x0.5": {
-    "v_at_cut_mps": 0.255,
-    "stopped": true,
-    "dist_mm": 743.4,
-    "time_s": 2.62,
-    "v_max_mps": 0.498,
-    "v_end_mps": 0.001,
-    "heading_change_deg": 50.9,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 173.3,
-      "speed_mps": 0.436
-     },
-     "1s": {
-      "dist_mm": 407.0,
-      "speed_mps": 0.468
-     },
-     "2s": {
-      "dist_mm": 720.3,
-      "speed_mps": 0.135
-     }
-    },
-    "knee_n_max": 105.9,
-    "bogie_deg": [
-     -0.1,
-     0.8
-    ]
-   },
-   "Slope tightest arc down | coast, drag x1": {
-    "v_at_cut_mps": 0.255,
-    "stopped": true,
-    "dist_mm": 444.8,
-    "time_s": 2.12,
-    "v_max_mps": 0.363,
-    "v_end_mps": 0.002,
-    "heading_change_deg": 40.7,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 148.3,
-      "speed_mps": 0.339
-     },
-     "1s": {
-      "dist_mm": 313.1,
-      "speed_mps": 0.297
-     },
-     "2s": {
-      "dist_mm": 444.6,
-      "speed_mps": 0.002
-     }
-    },
-    "knee_n_max": 89.6,
-    "bogie_deg": [
-     -0.1,
-     0.8
-    ]
-   },
-   "Slope tightest arc down | coast, drag x2": {
-    "v_at_cut_mps": 0.247,
-    "stopped": true,
-    "dist_mm": 286.3,
-    "time_s": 9.67,
-    "v_max_mps": 0.246,
-    "v_end_mps": 0.01,
-    "heading_change_deg": 31.4,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 98.3,
-      "speed_mps": 0.136
-     },
-     "1s": {
-      "dist_mm": 133.0,
-      "speed_mps": 0.029
-     },
-     "2s": {
-      "dist_mm": 159.6,
-      "speed_mps": 0.025
-     }
-    },
-    "knee_n_max": 72.0,
-    "bogie_deg": [
-     0.0,
-     0.7
-    ]
-   },
-   "Slope tightest arc down | brake 0 ohm": {
-    "v_at_cut_mps": 0.255,
-    "stopped": false,
-    "dist_mm": 200.3,
-    "time_s": 10.0,
-    "v_max_mps": 0.249,
-    "v_end_mps": 0.011,
-    "heading_change_deg": 24.1,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 39.5,
-      "speed_mps": 0.028
-     },
-     "1s": {
-      "dist_mm": 52.0,
-      "speed_mps": 0.024
-     },
-     "2s": {
-      "dist_mm": 73.9,
-      "speed_mps": 0.021
-     }
-    },
-    "knee_n_max": 70.5,
-    "bogie_deg": [
-     0.0,
-     0.7
-    ]
-   },
-   "Slope tightest arc down | brake 1 ohm": {
-    "v_at_cut_mps": 0.255,
-    "stopped": false,
-    "dist_mm": 220.5,
-    "time_s": 10.0,
-    "v_max_mps": 0.25,
-    "v_end_mps": 0.011,
-    "heading_change_deg": 26.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 53.2,
-      "speed_mps": 0.043
-     },
-     "1s": {
-      "dist_mm": 69.5,
-      "speed_mps": 0.028
-     },
-     "2s": {
-      "dist_mm": 94.1,
-      "speed_mps": 0.022
-     }
-    },
-    "knee_n_max": 71.2,
-    "bogie_deg": [
-     0.0,
-     0.7
-    ]
-   },
-   "Kerb half way up | coast, drag x0.5": {
-    "v_at_cut_mps": 0.11,
-    "stopped": true,
-    "dist_mm": 167.1,
-    "time_s": 1.46,
-    "v_max_mps": 0.352,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 94.9,
-      "speed_mps": 0.207
-     },
-     "1s": {
-      "dist_mm": 161.4,
-      "speed_mps": 0.056
-     }
-    },
-    "knee_n_max": 134.1,
-    "bogie_deg": [
-     -25.6,
-     3.0
-    ]
-   },
-   "Kerb half way up | coast, drag x1": {
-    "v_at_cut_mps": 0.111,
-    "stopped": true,
-    "dist_mm": 112.2,
-    "time_s": 1.12,
-    "v_max_mps": 0.317,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 86.0,
-      "speed_mps": 0.162
-     },
-     "1s": {
-      "dist_mm": 112.2,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 125.0,
-    "bogie_deg": [
-     -25.6,
-     2.9
-    ]
-   },
-   "Kerb half way up | coast, drag x2": {
-    "v_at_cut_mps": 0.098,
-    "stopped": true,
-    "dist_mm": 82.8,
-    "time_s": 0.99,
-    "v_max_mps": 0.242,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 73.1,
-      "speed_mps": 0.108
-     }
-    },
-    "knee_n_max": 107.5,
-    "bogie_deg": [
-     -25.4,
-     2.6
-    ]
-   },
-   "Kerb half way up | brake 0 ohm": {
-    "v_at_cut_mps": 0.111,
-    "stopped": true,
-    "dist_mm": 74.2,
-    "time_s": 1.01,
-    "v_max_mps": 0.162,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 55.3,
-      "speed_mps": 0.158
-     },
-     "1s": {
-      "dist_mm": 74.2,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 77.4,
-    "bogie_deg": [
-     -25.4,
-     2.7
-    ]
-   },
-   "Kerb half way up | brake 1 ohm": {
-    "v_at_cut_mps": 0.111,
-    "stopped": true,
-    "dist_mm": 77.7,
-    "time_s": 0.98,
-    "v_max_mps": 0.195,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 64.9,
-      "speed_mps": 0.194
-     }
-    },
-    "knee_n_max": 89.2,
-    "bogie_deg": [
-     -25.4,
-     2.7
-    ]
-   }
   }
  },
  "results_1ms": {
@@ -2053,1052 +1120,3287 @@
     "peak_amps": 1.14,
     "moved_mm": 500.8
    }
+  }
+ },
+ "estop_coarse": {
+  "Flat straight | coast, drag x0.5": {
+   "v_at_cut_mps": 0.5,
+   "stopped": true,
+   "dist_mm": 466.7,
+   "time_s": 2.13,
+   "v_max_mps": 0.499,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.1,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 216.4,
+     "speed_mps": 0.366
+    },
+    "1s": {
+     "dist_mm": 366.2,
+     "speed_mps": 0.232
+    },
+    "2s": {
+     "dist_mm": 466.7,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 41.4,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
   },
-  "estop": {
-   "Flat straight | coast, drag x0.5": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 468.9,
-    "time_s": 2.15,
-    "v_max_mps": 0.499,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 216.5,
-      "speed_mps": 0.366
-     },
-     "1s": {
-      "dist_mm": 366.3,
-      "speed_mps": 0.233
-     },
-     "2s": {
-      "dist_mm": 468.8,
-      "speed_mps": 0.001
-     }
+  "Flat straight | coast, drag x1": {
+   "v_at_cut_mps": 0.499,
+   "stopped": true,
+   "dist_mm": 234.1,
+   "time_s": 1.22,
+   "v_max_mps": 0.499,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 183.1,
+     "speed_mps": 0.233
     },
-    "knee_n_max": 41.4,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
+    "1s": {
+     "dist_mm": 234.1,
+     "speed_mps": 0.001
+    }
    },
-   "Flat straight | coast, drag x1": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 235.6,
-    "time_s": 1.26,
-    "v_max_mps": 0.499,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 183.2,
-      "speed_mps": 0.233
-     },
-     "1s": {
-      "dist_mm": 235.2,
-      "speed_mps": 0.006
-     }
+   "knee_n_max": 41.7,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
+  },
+  "Flat straight | coast, drag x2": {
+   "v_at_cut_mps": 0.499,
+   "stopped": true,
+   "dist_mm": 117.1,
+   "time_s": 0.76,
+   "v_max_mps": 0.499,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 117.2,
+     "speed_mps": 0.003
+    }
+   },
+   "knee_n_max": 42.5,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
+  },
+  "Flat straight | brake 0 ohm": {
+   "v_at_cut_mps": 0.499,
+   "stopped": true,
+   "dist_mm": 46.9,
+   "time_s": 0.56,
+   "v_max_mps": 0.497,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 46.9,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 45.8,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
+  },
+  "Flat straight | brake 1 ohm": {
+   "v_at_cut_mps": 0.499,
+   "stopped": true,
+   "dist_mm": 61.7,
+   "time_s": 0.63,
+   "v_max_mps": 0.498,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 61.7,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 44.7,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
+  },
+  "Flat tightest arc | coast, drag x0.5": {
+   "v_at_cut_mps": 0.488,
+   "stopped": true,
+   "dist_mm": 264.3,
+   "time_s": 1.17,
+   "v_max_mps": 0.488,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 34.5,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 203.8,
+     "speed_mps": 0.299
     },
-    "knee_n_max": 41.7,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
+    "1s": {
+     "dist_mm": 264.3,
+     "speed_mps": 0.0
+    }
    },
-   "Flat straight | coast, drag x2": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 119.9,
-    "time_s": 0.84,
-    "v_max_mps": 0.498,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 118.7,
-      "speed_mps": 0.018
-     }
+   "knee_n_max": 67.2,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Flat tightest arc | coast, drag x1": {
+   "v_at_cut_mps": 0.487,
+   "stopped": true,
+   "dist_mm": 205.8,
+   "time_s": 1.05,
+   "v_max_mps": 0.486,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 27.5,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 179.3,
+     "speed_mps": 0.201
     },
-    "knee_n_max": 42.5,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
+    "1s": {
+     "dist_mm": 205.8,
+     "speed_mps": 0.0
+    }
    },
-   "Flat straight | brake 0 ohm": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 47.8,
-    "time_s": 0.59,
-    "v_max_mps": 0.495,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 47.8,
-      "speed_mps": 0.0
-     }
+   "knee_n_max": 58.4,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Flat tightest arc | coast, drag x2": {
+   "v_at_cut_mps": 0.484,
+   "stopped": true,
+   "dist_mm": 127.6,
+   "time_s": 0.79,
+   "v_max_mps": 0.483,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 17.6,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 127.6,
+     "speed_mps": 0.004
+    }
+   },
+   "knee_n_max": 58.4,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Flat tightest arc | brake 0 ohm": {
+   "v_at_cut_mps": 0.487,
+   "stopped": true,
+   "dist_mm": 44.3,
+   "time_s": 0.55,
+   "v_max_mps": 0.484,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 6.3,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 44.3,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 58.8,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Flat tightest arc | brake 1 ohm": {
+   "v_at_cut_mps": 0.487,
+   "stopped": true,
+   "dist_mm": 58.1,
+   "time_s": 0.6,
+   "v_max_mps": 0.485,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 8.2,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 58.1,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 59.3,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Rough straight over 30 mm bumps | coast, drag x0.5": {
+   "v_at_cut_mps": 0.358,
+   "stopped": true,
+   "dist_mm": 116.2,
+   "time_s": 1.22,
+   "v_max_mps": 0.4,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 149.1,
+     "speed_mps": 0.008
     },
-    "knee_n_max": 46.0,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
+    "1s": {
+     "dist_mm": 116.1,
+     "speed_mps": 0.001
+    }
    },
-   "Flat straight | brake 1 ohm": {
-    "v_at_cut_mps": 0.499,
-    "stopped": true,
-    "dist_mm": 62.7,
-    "time_s": 0.65,
-    "v_max_mps": 0.496,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 62.7,
-      "speed_mps": 0.001
-     }
+   "knee_n_max": 120.3,
+   "bogie_deg": [
+    -4.0,
+    4.5
+   ]
+  },
+  "Rough straight over 30 mm bumps | coast, drag x1": {
+   "v_at_cut_mps": 0.352,
+   "stopped": true,
+   "dist_mm": 123.9,
+   "time_s": 1.06,
+   "v_max_mps": 0.394,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 135.6,
+     "speed_mps": 0.054
     },
-    "knee_n_max": 44.8,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
+    "1s": {
+     "dist_mm": 123.9,
+     "speed_mps": 0.0
+    }
    },
-   "Flat tightest arc | coast, drag x0.5": {
-    "v_at_cut_mps": 0.49,
-    "stopped": true,
-    "dist_mm": 259.5,
-    "time_s": 1.15,
-    "v_max_mps": 0.489,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 34.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 204.2,
-      "speed_mps": 0.302
-     },
-     "1s": {
-      "dist_mm": 259.5,
-      "speed_mps": 0.0
-     }
+   "knee_n_max": 63.4,
+   "bogie_deg": [
+    -4.0,
+    1.9
+   ]
+  },
+  "Rough straight over 30 mm bumps | coast, drag x2": {
+   "v_at_cut_mps": 0.349,
+   "stopped": true,
+   "dist_mm": 96.6,
+   "time_s": 0.75,
+   "v_max_mps": 0.348,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 96.7,
+     "speed_mps": 0.003
+    }
+   },
+   "knee_n_max": 55.3,
+   "bogie_deg": [
+    -4.0,
+    0.6
+   ]
+  },
+  "Rough straight over 30 mm bumps | brake 0 ohm": {
+   "v_at_cut_mps": 0.352,
+   "stopped": true,
+   "dist_mm": 66.5,
+   "time_s": 0.66,
+   "v_max_mps": 0.35,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.1,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 66.5,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 62.6,
+   "bogie_deg": [
+    -4.0,
+    0.6
+   ]
+  },
+  "Rough straight over 30 mm bumps | brake 1 ohm": {
+   "v_at_cut_mps": 0.352,
+   "stopped": true,
+   "dist_mm": 73.9,
+   "time_s": 0.69,
+   "v_max_mps": 0.35,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 73.9,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 57.7,
+   "bogie_deg": [
+    -4.0,
+    0.6
+   ]
+  },
+  "Slope: from rest | coast, drag x0.5": {
+   "v_at_cut_mps": 0.004,
+   "stopped": false,
+   "dist_mm": 3000.8,
+   "v_max_mps": 2.541,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 136.3,
+     "speed_mps": 0.542
     },
-    "knee_n_max": 70.0,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
+    "1s": {
+     "dist_mm": 542.2,
+     "speed_mps": 1.08
+    }
    },
-   "Flat tightest arc | coast, drag x1": {
-    "v_at_cut_mps": 0.498,
-    "stopped": true,
-    "dist_mm": 201.2,
-    "time_s": 1.02,
-    "v_max_mps": 0.496,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 27.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 178.8,
-      "speed_mps": 0.19
-     },
-     "1s": {
-      "dist_mm": 201.2,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 62.7,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
-   },
-   "Flat tightest arc | coast, drag x2": {
-    "v_at_cut_mps": 0.484,
-    "stopped": true,
-    "dist_mm": 128.6,
-    "time_s": 0.81,
-    "v_max_mps": 0.483,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 17.7,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 128.3,
-      "speed_mps": 0.015
-     }
-    },
-    "knee_n_max": 61.8,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
-   },
-   "Flat tightest arc | brake 0 ohm": {
-    "v_at_cut_mps": 0.498,
-    "stopped": true,
-    "dist_mm": 44.7,
-    "time_s": 0.55,
-    "v_max_mps": 0.493,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 6.4,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 44.7,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 59.5,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
-   },
-   "Flat tightest arc | brake 1 ohm": {
-    "v_at_cut_mps": 0.498,
-    "stopped": true,
-    "dist_mm": 58.6,
-    "time_s": 0.61,
-    "v_max_mps": 0.494,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 8.3,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 58.6,
-      "speed_mps": 0.0
-     }
-    },
-    "knee_n_max": 60.0,
-    "bogie_deg": [
-     0.0,
-     0.5
-    ]
-   },
-   "Rough straight over 30 mm bumps | coast, drag x0.5": {
-    "v_at_cut_mps": 0.354,
-    "stopped": true,
-    "dist_mm": 116.5,
-    "time_s": 1.24,
-    "v_max_mps": 0.418,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 150.2,
-      "speed_mps": 0.011
-     },
-     "1s": {
-      "dist_mm": 116.8,
-      "speed_mps": 0.005
-     }
-    },
-    "knee_n_max": 118.5,
-    "bogie_deg": [
-     -4.1,
-     4.4
-    ]
-   },
-   "Rough straight over 30 mm bumps | coast, drag x1": {
-    "v_at_cut_mps": 0.354,
-    "stopped": true,
-    "dist_mm": 118.8,
-    "time_s": 1.12,
-    "v_max_mps": 0.386,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 135.9,
-      "speed_mps": 0.025
-     },
-     "1s": {
-      "dist_mm": 118.8,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 62.8,
-    "bogie_deg": [
-     -4.0,
-     2.3
-    ]
-   },
-   "Rough straight over 30 mm bumps | coast, drag x2": {
-    "v_at_cut_mps": 0.349,
-    "stopped": true,
-    "dist_mm": 97.8,
-    "time_s": 0.81,
-    "v_max_mps": 0.351,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 97.0,
-      "speed_mps": 0.012
-     }
-    },
-    "knee_n_max": 53.7,
-    "bogie_deg": [
-     -4.0,
-     0.6
-    ]
-   },
-   "Rough straight over 30 mm bumps | brake 0 ohm": {
-    "v_at_cut_mps": 0.354,
-    "stopped": true,
-    "dist_mm": 66.0,
-    "time_s": 0.67,
-    "v_max_mps": 0.351,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.1,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 66.0,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 61.0,
-    "bogie_deg": [
-     -4.0,
-     0.6
-    ]
-   },
-   "Rough straight over 30 mm bumps | brake 1 ohm": {
-    "v_at_cut_mps": 0.354,
-    "stopped": true,
-    "dist_mm": 73.7,
-    "time_s": 0.72,
-    "v_max_mps": 0.352,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 73.6,
-      "speed_mps": 0.002
-     }
-    },
-    "knee_n_max": 58.6,
-    "bogie_deg": [
-     -4.0,
-     0.6
-    ]
-   },
-   "Slope: from rest | coast, drag x0.5": {
-    "v_at_cut_mps": 0.007,
-    "stopped": false,
-    "dist_mm": 3000.2,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
     "time_s": 2.36,
-    "v_max_mps": 2.507,
-    "v_end_mps": 2.507,
-    "heading_change_deg": -0.3,
+    "knee_n_max": 75.6,
+    "heading_change_deg": [
+     -0.8,
+     9.0
+    ],
+    "each_dist_mm": [
+     3000.8,
+     3000.5,
+     3000.4,
+     3000.4,
+     3000.5
+    ],
+    "v_end_mps": 2.541
+   }
+  },
+  "Slope: from rest | coast, drag x1": {
+   "v_at_cut_mps": 0.003,
+   "stopped": false,
+   "dist_mm": 3000.7,
+   "v_max_mps": 2.204,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 102.4,
+     "speed_mps": 0.407
+    },
+    "1s": {
+     "dist_mm": 407.6,
+     "speed_mps": 0.812
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 2.74,
+    "knee_n_max": 94.6,
+    "heading_change_deg": [
+     -2.8,
+     3.8
+    ],
+    "each_dist_mm": [
+     3000.4,
+     3000.2,
+     3000.1,
+     3000.6,
+     3000.7
+    ],
+    "v_end_mps": 2.204
+   }
+  },
+  "Slope: from rest | coast, drag x2": {
+   "v_at_cut_mps": 0.002,
+   "stopped": false,
+   "dist_mm": 3000.6,
+   "v_max_mps": 1.286,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 35.1,
+     "speed_mps": 0.14
+    },
+    "1s": {
+     "dist_mm": 139.3,
+     "speed_mps": 0.277
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.5
+   ],
+   "not_judged": {
+    "starts_that_stopped": 1,
+    "starts": 5,
+    "time_s": 4.8,
+    "knee_n_max": 51.4,
+    "heading_change_deg": [
+     -1.4,
+     6.9
+    ],
+    "each_dist_mm": [
+     3000.4,
+     3000.6,
+     1167.6,
+     3000.1,
+     3000.4
+    ],
+    "v_end_mps": 1.286
+   }
+  },
+  "Slope: from rest | brake 0 ohm": {
+   "v_at_cut_mps": 0.003,
+   "stopped": false,
+   "dist_mm": 1065.7,
+   "v_max_mps": 0.108,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 40.1,
+     "speed_mps": 0.106
+    },
+    "1s": {
+     "dist_mm": 93.9,
+     "speed_mps": 0.108
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 43.6,
+    "heading_change_deg": [
+     -0.5,
+     1.9
+    ],
+    "each_dist_mm": [
+     1065.7,
+     1016.3,
+     962.3,
+     1037.5,
+     1039.2
+    ]
+   },
+   "v_end_mps": 0.108
+  },
+  "Slope: from rest | brake 1 ohm": {
+   "v_at_cut_mps": 0.003,
+   "stopped": false,
+   "dist_mm": 1544.2,
+   "v_max_mps": 0.158,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 50.8,
+     "speed_mps": 0.146
+    },
+    "1s": {
+     "dist_mm": 127.5,
+     "speed_mps": 0.157
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 43.8,
+    "heading_change_deg": [
+     -0.7,
+     3.1
+    ],
+    "each_dist_mm": [
+     1544.2,
+     1469.7,
+     1163.2,
+     1506.6,
+     1517.8
+    ]
+   },
+   "v_end_mps": 0.157
+  },
+  "Slope straight down at 0.25 m/s | coast, drag x0.5": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 3001.1,
+   "v_max_mps": 2.553,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 259.3,
+     "speed_mps": 0.788
+    },
+    "1s": {
+     "dist_mm": 788.2,
+     "speed_mps": 1.326
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 2.14,
+    "knee_n_max": 65.2,
+    "heading_change_deg": [
+     0.1,
+     9.0
+    ],
+    "each_dist_mm": [
+     3001.1,
+     3000.6,
+     3000.8,
+     3000.2,
+     3000.0
+    ],
+    "v_end_mps": 2.553
+   }
+  },
+  "Slope straight down at 0.25 m/s | coast, drag x1": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 3001.1,
+   "v_max_mps": 2.218,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 226.0,
+     "speed_mps": 0.654
+    },
+    "1s": {
+     "dist_mm": 654.8,
+     "speed_mps": 1.059
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 2.43,
+    "knee_n_max": 90.0,
+    "heading_change_deg": [
+     -0.3,
+     3.5
+    ],
+    "each_dist_mm": [
+     3001.1,
+     3000.2,
+     3000.7,
+     3000.9,
+     3001.0
+    ],
+    "v_end_mps": 2.218
+   }
+  },
+  "Slope straight down at 0.25 m/s | coast, drag x2": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 3000.5,
+   "v_max_mps": 1.31,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 159.4,
+     "speed_mps": 0.388
+    },
+    "1s": {
+     "dist_mm": 388.0,
+     "speed_mps": 0.526
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 1,
+    "starts": 5,
+    "time_s": 3.96,
+    "knee_n_max": 57.6,
+    "heading_change_deg": [
+     -1.7,
+     6.4
+    ],
+    "each_dist_mm": [
+     3000.3,
+     3000.5,
+     1087.4,
+     3000.3,
+     3000.2
+    ],
+    "v_end_mps": 1.31
+   }
+  },
+  "Slope straight down at 0.25 m/s | brake 0 ohm": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 1098.4,
+   "v_max_mps": 0.249,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 72.5,
+     "speed_mps": 0.111
+    },
+    "1s": {
+     "dist_mm": 127.0,
+     "speed_mps": 0.108
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 44.2,
+    "heading_change_deg": [
+     0.3,
+     1.9
+    ],
+    "each_dist_mm": [
+     1098.4,
+     1046.4,
+     990.6,
+     1073.7,
+     1077.9
+    ]
+   },
+   "v_end_mps": 0.108
+  },
+  "Slope straight down at 0.25 m/s | brake 1 ohm": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 1591.8,
+   "v_max_mps": 0.25,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 95.4,
+     "speed_mps": 0.165
+    },
+    "1s": {
+     "dist_mm": 175.5,
+     "speed_mps": 0.158
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.5
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 44.6,
+    "heading_change_deg": [
+     0.3,
+     4.1
+    ],
+    "each_dist_mm": [
+     1591.8,
+     1516.0,
+     1375.1,
+     1557.5,
+     1567.9
+    ]
+   },
+   "v_end_mps": 0.157
+  },
+  "Slope straight down at 0.50 m/s | coast, drag x0.5": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 3001.3,
+   "v_max_mps": 2.589,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 384.1,
+     "speed_mps": 1.037
+    },
+    "1s": {
+     "dist_mm": 1037.8,
+     "speed_mps": 1.576
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 1.95,
+    "knee_n_max": 78.5,
+    "heading_change_deg": [
+     0.1,
+     10.7
+    ],
+    "each_dist_mm": [
+     3000.2,
+     3001.3,
+     3000.0,
+     3000.2,
+     3000.7
+    ],
+    "v_end_mps": 2.589
+   }
+  },
+  "Slope straight down at 0.50 m/s | coast, drag x1": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 3001.0,
+   "v_max_mps": 2.259,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 350.8,
+     "speed_mps": 0.904
+    },
+    "1s": {
+     "dist_mm": 904.5,
+     "speed_mps": 1.309
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 2.19,
+    "knee_n_max": 72.6,
+    "heading_change_deg": [
+     0.1,
+     6.2
+    ],
+    "each_dist_mm": [
+     3000.4,
+     3001.0,
+     3000.4,
+     3000.4,
+     3000.1
+    ],
+    "v_end_mps": 2.259
+   }
+  },
+  "Slope straight down at 0.50 m/s | coast, drag x2": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 3000.5,
+   "v_max_mps": 1.379,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 284.2,
+     "speed_mps": 0.638
+    },
+    "1s": {
+     "dist_mm": 637.8,
+     "speed_mps": 0.776
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 1,
+    "starts": 5,
+    "time_s": 3.22,
+    "knee_n_max": 53.2,
+    "heading_change_deg": [
+     -1.1,
+     5.4
+    ],
+    "each_dist_mm": [
+     3000.2,
+     3000.0,
+     1819.6,
+     3000.4,
+     3000.5
+    ],
+    "v_end_mps": 1.379
+   }
+  },
+  "Slope straight down at 0.50 m/s | brake 0 ohm": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 1130.0,
+   "v_max_mps": 0.498,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 111.2,
+     "speed_mps": 0.118
+    },
+    "1s": {
+     "dist_mm": 166.1,
+     "speed_mps": 0.108
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.5
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 50.0,
+    "heading_change_deg": [
+     -0.0,
+     1.9
+    ],
+    "each_dist_mm": [
+     1130.0,
+     1068.8,
+     1007.4,
+     1104.8,
+     1120.2
+    ]
+   },
+   "v_end_mps": 0.107
+  },
+  "Slope straight down at 0.50 m/s | brake 1 ohm": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 1636.8,
+   "v_max_mps": 0.499,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 143.0,
+     "speed_mps": 0.184
+    },
+    "1s": {
+     "dist_mm": 226.0,
+     "speed_mps": 0.159
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.5
+   ],
+   "not_judged": {
+    "starts_that_stopped": 1,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 47.6,
+    "heading_change_deg": [
+     -0.0,
+     1.9
+    ],
+    "each_dist_mm": [
+     1636.8,
+     1552.1,
+     805.0,
+     1609.0,
+     1622.7
+    ]
+   },
+   "v_end_mps": 0.156
+  },
+  "Slope tightest arc down | coast, drag x0.5": {
+   "v_at_cut_mps": 0.248,
+   "stopped": false,
+   "dist_mm": 3000.1,
+   "v_max_mps": 1.63,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 177.5,
+     "speed_mps": 0.469
+    },
+    "1s": {
+     "dist_mm": 447.8,
+     "speed_mps": 0.617
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.8
+   ],
+   "not_judged": {
+    "starts_that_stopped": 2,
+    "starts": 5,
+    "time_s": 5.29,
+    "knee_n_max": 108.3,
+    "heading_change_deg": [
+     -57.5,
+     56.8
+    ],
+    "each_dist_mm": [
+     3000.1,
+     3000.0,
+     3000.1,
+     884.2,
+     931.8
+    ],
+    "v_end_mps": 1.602
+   }
+  },
+  "Slope tightest arc down | coast, drag x1": {
+   "v_at_cut_mps": 0.255,
+   "stopped": true,
+   "dist_mm": 587.8,
+   "v_max_mps": 0.365,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 150.8,
+     "speed_mps": 0.345
+    },
+    "1s": {
+     "dist_mm": 329.0,
+     "speed_mps": 0.355
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.7
+   ],
+   "not_judged": {
+    "starts_that_stopped": 5,
+    "starts": 5,
+    "time_s": 2.51,
+    "knee_n_max": 79.9,
+    "heading_change_deg": [
+     19.2,
+     49.2
+    ],
+    "each_dist_mm": [
+     582.3,
+     587.8,
+     541.6,
+     552.8,
+     551.2
+    ],
+    "v_end_mps": 0.0
+   }
+  },
+  "Slope tightest arc down | coast, drag x2": {
+   "v_at_cut_mps": 0.253,
+   "stopped": true,
+   "dist_mm": 131.5,
+   "v_max_mps": 0.253,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 99.5,
+     "speed_mps": 0.14
+    },
+    "1s": {
+     "dist_mm": 131.5,
+     "speed_mps": 0.0
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.7
+   ],
+   "not_judged": {
+    "starts_that_stopped": 5,
+    "starts": 5,
+    "time_s": 1.22,
+    "knee_n_max": 66.8,
+    "heading_change_deg": [
+     8.9,
+     16.7
+    ],
+    "each_dist_mm": [
+     129.9,
+     131.5,
+     95.8,
+     121.0,
+     121.1
+    ],
+    "v_end_mps": 0.0
+   }
+  },
+  "Slope tightest arc down | brake 0 ohm": {
+   "v_at_cut_mps": 0.255,
+   "stopped": true,
+   "dist_mm": 100.6,
+   "v_max_mps": 0.254,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 39.4,
+     "speed_mps": 0.025
+    },
+    "1s": {
+     "dist_mm": 49.7,
+     "speed_mps": 0.019
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.6
+   ],
+   "not_judged": {
+    "starts_that_stopped": 5,
+    "starts": 5,
+    "time_s": 4.56,
+    "knee_n_max": 64.9,
+    "heading_change_deg": [
+     11.5,
+     13.0
+    ],
+    "each_dist_mm": [
+     92.4,
+     93.8,
+     100.6,
+     91.0,
+     81.7
+    ]
+   },
+   "v_end_mps": 0.009
+  },
+  "Slope tightest arc down | brake 1 ohm": {
+   "v_at_cut_mps": 0.255,
+   "stopped": true,
+   "dist_mm": 113.4,
+   "v_max_mps": 0.254,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 53.7,
+     "speed_mps": 0.044
+    },
+    "1s": {
+     "dist_mm": 69.6,
+     "speed_mps": 0.026
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.6
+   ],
+   "not_judged": {
+    "starts_that_stopped": 5,
+    "starts": 5,
+    "time_s": 3.78,
+    "knee_n_max": 65.7,
+    "heading_change_deg": [
+     13.9,
+     14.6
+    ],
+    "each_dist_mm": [
+     105.4,
+     106.8,
+     113.4,
+     107.5,
+     100.3
+    ]
+   },
+   "v_end_mps": 0.009
+  },
+  "Kerb half way up | coast, drag x0.5": {
+   "v_at_cut_mps": 0.113,
+   "stopped": true,
+   "dist_mm": 170.4,
+   "time_s": 1.49,
+   "v_max_mps": 0.352,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 94.7,
+     "speed_mps": 0.207
+    },
+    "1s": {
+     "dist_mm": 163.1,
+     "speed_mps": 0.065
+    }
+   },
+   "knee_n_max": 141.4,
+   "bogie_deg": [
+    -25.6,
+    2.8
+   ]
+  },
+  "Kerb half way up | coast, drag x1": {
+   "v_at_cut_mps": 0.113,
+   "stopped": true,
+   "dist_mm": 111.2,
+   "time_s": 1.09,
+   "v_max_mps": 0.317,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 85.8,
+     "speed_mps": 0.16
+    },
+    "1s": {
+     "dist_mm": 111.3,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 131.5,
+   "bogie_deg": [
+    -25.5,
+    2.7
+   ]
+  },
+  "Kerb half way up | coast, drag x2": {
+   "v_at_cut_mps": 0.106,
+   "stopped": true,
+   "dist_mm": 80.5,
+   "time_s": 0.94,
+   "v_max_mps": 0.24,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 70.5,
+     "speed_mps": 0.194
+    }
+   },
+   "knee_n_max": 110.2,
+   "bogie_deg": [
+    -25.4,
+    2.7
+   ]
+  },
+  "Kerb half way up | brake 0 ohm": {
+   "v_at_cut_mps": 0.113,
+   "stopped": true,
+   "dist_mm": 73.1,
+   "time_s": 0.98,
+   "v_max_mps": 0.161,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 54.8,
+     "speed_mps": 0.158
+    }
+   },
+   "knee_n_max": 81.7,
+   "bogie_deg": [
+    -25.3,
+    2.6
+   ]
+  },
+  "Kerb half way up | brake 1 ohm": {
+   "v_at_cut_mps": 0.113,
+   "stopped": true,
+   "dist_mm": 76.6,
+   "time_s": 0.96,
+   "v_max_mps": 0.195,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 64.5,
+     "speed_mps": 0.194
+    }
+   },
+   "knee_n_max": 92.9,
+   "bogie_deg": [
+    -25.4,
+    2.6
+   ]
+  }
+ },
+ "estop_fine": {
+  "Flat straight | coast, drag x0.5": {
+   "v_at_cut_mps": 0.499,
+   "stopped": true,
+   "dist_mm": 467.6,
+   "time_s": 2.14,
+   "v_max_mps": 0.499,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.1,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 216.5,
+     "speed_mps": 0.366
+    },
+    "1s": {
+     "dist_mm": 366.2,
+     "speed_mps": 0.233
+    },
+    "2s": {
+     "dist_mm": 467.6,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 41.3,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
+  },
+  "Flat straight | coast, drag x1": {
+   "v_at_cut_mps": 0.499,
+   "stopped": true,
+   "dist_mm": 234.0,
+   "time_s": 1.22,
+   "v_max_mps": 0.499,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 183.2,
+     "speed_mps": 0.233
+    },
+    "1s": {
+     "dist_mm": 234.1,
+     "speed_mps": 0.001
+    }
+   },
+   "knee_n_max": 41.7,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
+  },
+  "Flat straight | coast, drag x2": {
+   "v_at_cut_mps": 0.499,
+   "stopped": true,
+   "dist_mm": 117.0,
+   "time_s": 0.76,
+   "v_max_mps": 0.499,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 117.2,
+     "speed_mps": 0.003
+    }
+   },
+   "knee_n_max": 42.5,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
+  },
+  "Flat straight | brake 0 ohm": {
+   "v_at_cut_mps": 0.499,
+   "stopped": true,
+   "dist_mm": 46.9,
+   "time_s": 0.56,
+   "v_max_mps": 0.498,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 46.9,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 45.7,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
+  },
+  "Flat straight | brake 1 ohm": {
+   "v_at_cut_mps": 0.499,
+   "stopped": true,
+   "dist_mm": 61.7,
+   "time_s": 0.63,
+   "v_max_mps": 0.499,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 61.7,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 44.6,
+   "bogie_deg": [
+    0.0,
+    0.4
+   ]
+  },
+  "Flat tightest arc | coast, drag x0.5": {
+   "v_at_cut_mps": 0.492,
+   "stopped": true,
+   "dist_mm": 271.6,
+   "time_s": 1.2,
+   "v_max_mps": 0.492,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 35.4,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 204.5,
+     "speed_mps": 0.305
+    },
+    "1s": {
+     "dist_mm": 271.6,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 62.0,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Flat tightest arc | coast, drag x1": {
+   "v_at_cut_mps": 0.487,
+   "stopped": true,
+   "dist_mm": 206.4,
+   "time_s": 1.05,
+   "v_max_mps": 0.486,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 27.5,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 179.1,
+     "speed_mps": 0.202
+    },
+    "1s": {
+     "dist_mm": 206.4,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 59.1,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Flat tightest arc | coast, drag x2": {
+   "v_at_cut_mps": 0.486,
+   "stopped": true,
+   "dist_mm": 128.1,
+   "time_s": 0.79,
+   "v_max_mps": 0.485,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 17.6,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 128.1,
+     "speed_mps": 0.005
+    }
+   },
+   "knee_n_max": 59.9,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Flat tightest arc | brake 0 ohm": {
+   "v_at_cut_mps": 0.487,
+   "stopped": true,
+   "dist_mm": 44.1,
+   "time_s": 0.54,
+   "v_max_mps": 0.485,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 6.3,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 44.1,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 57.8,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Flat tightest arc | brake 1 ohm": {
+   "v_at_cut_mps": 0.487,
+   "stopped": true,
+   "dist_mm": 57.6,
+   "time_s": 0.6,
+   "v_max_mps": 0.486,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 8.2,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 57.6,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 58.5,
+   "bogie_deg": [
+    0.0,
+    0.5
+   ]
+  },
+  "Rough straight over 30 mm bumps | coast, drag x0.5": {
+   "v_at_cut_mps": 0.361,
+   "stopped": true,
+   "dist_mm": 115.3,
+   "time_s": 1.22,
+   "v_max_mps": 0.412,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 148.9,
+     "speed_mps": 0.001
+    },
+    "1s": {
+     "dist_mm": 115.3,
+     "speed_mps": 0.001
+    }
+   },
+   "knee_n_max": 123.7,
+   "bogie_deg": [
+    -4.0,
+    4.6
+   ]
+  },
+  "Rough straight over 30 mm bumps | coast, drag x1": {
+   "v_at_cut_mps": 0.354,
+   "stopped": true,
+   "dist_mm": 121.3,
+   "time_s": 1.08,
+   "v_max_mps": 0.391,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 136.0,
+     "speed_mps": 0.03
+    },
+    "1s": {
+     "dist_mm": 121.3,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 64.7,
+   "bogie_deg": [
+    -4.1,
+    2.3
+   ]
+  },
+  "Rough straight over 30 mm bumps | coast, drag x2": {
+   "v_at_cut_mps": 0.349,
+   "stopped": true,
+   "dist_mm": 96.7,
+   "time_s": 0.74,
+   "v_max_mps": 0.348,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 96.8,
+     "speed_mps": 0.003
+    }
+   },
+   "knee_n_max": 51.7,
+   "bogie_deg": [
+    -4.0,
+    0.6
+   ]
+  },
+  "Rough straight over 30 mm bumps | brake 0 ohm": {
+   "v_at_cut_mps": 0.354,
+   "stopped": true,
+   "dist_mm": 65.7,
+   "time_s": 0.64,
+   "v_max_mps": 0.353,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.2,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 65.7,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 63.8,
+   "bogie_deg": [
+    -4.1,
+    0.6
+   ]
+  },
+  "Rough straight over 30 mm bumps | brake 1 ohm": {
+   "v_at_cut_mps": 0.354,
+   "stopped": true,
+   "dist_mm": 73.7,
+   "time_s": 0.69,
+   "v_max_mps": 0.354,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 73.7,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 59.1,
+   "bogie_deg": [
+    -4.1,
+    0.6
+   ]
+  },
+  "Slope: from rest | coast, drag x0.5": {
+   "v_at_cut_mps": 0.004,
+   "stopped": false,
+   "dist_mm": 3000.5,
+   "v_max_mps": 2.541,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 136.5,
+     "speed_mps": 0.542
+    },
+    "1s": {
+     "dist_mm": 542.0,
+     "speed_mps": 1.08
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 2.36,
+    "knee_n_max": 79.1,
+    "heading_change_deg": [
+     -8.4,
+     4.6
+    ],
+    "each_dist_mm": [
+     3000.5,
+     3000.3,
+     3000.4,
+     3000.0,
+     3000.3
+    ],
+    "v_end_mps": 2.541
+   }
+  },
+  "Slope: from rest | coast, drag x1": {
+   "v_at_cut_mps": 0.003,
+   "stopped": false,
+   "dist_mm": 3000.2,
+   "v_max_mps": 2.204,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 102.5,
+     "speed_mps": 0.408
+    },
+    "1s": {
+     "dist_mm": 407.5,
+     "speed_mps": 0.812
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 1,
+    "starts": 5,
+    "time_s": 2.72,
+    "knee_n_max": 76.6,
+    "heading_change_deg": [
+     -7.7,
+     4.5
+    ],
+    "each_dist_mm": [
+     3000.2,
+     3000.1,
+     2535.7,
+     3000.2,
+     3000.1
+    ],
+    "v_end_mps": 2.204
+   }
+  },
+  "Slope: from rest | coast, drag x2": {
+   "v_at_cut_mps": 0.002,
+   "stopped": false,
+   "dist_mm": 3000.2,
+   "v_max_mps": 1.284,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 35.1,
+     "speed_mps": 0.14
+    },
+    "1s": {
+     "dist_mm": 139.2,
+     "speed_mps": 0.277
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.5
+   ],
+   "not_judged": {
+    "starts_that_stopped": 2,
+    "starts": 5,
+    "time_s": 4.8,
+    "knee_n_max": 50.0,
+    "heading_change_deg": [
+     -0.7,
+     6.6
+    ],
+    "each_dist_mm": [
+     3000.1,
+     3000.2,
+     674.7,
+     1097.9,
+     3000.1
+    ],
+    "v_end_mps": 1.284
+   }
+  },
+  "Slope: from rest | brake 0 ohm": {
+   "v_at_cut_mps": 0.003,
+   "stopped": false,
+   "dist_mm": 1065.9,
+   "v_max_mps": 0.108,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 40.2,
+     "speed_mps": 0.106
+    },
+    "1s": {
+     "dist_mm": 93.8,
+     "speed_mps": 0.108
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 43.6,
+    "heading_change_deg": [
+     -0.5,
+     1.9
+    ],
+    "each_dist_mm": [
+     1065.9,
+     1016.3,
+     962.1,
+     1037.5,
+     1039.2
+    ]
+   },
+   "v_end_mps": 0.108
+  },
+  "Slope: from rest | brake 1 ohm": {
+   "v_at_cut_mps": 0.003,
+   "stopped": false,
+   "dist_mm": 1544.4,
+   "v_max_mps": 0.158,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 50.8,
+     "speed_mps": 0.146
+    },
+    "1s": {
+     "dist_mm": 127.5,
+     "speed_mps": 0.157
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 1,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 43.6,
+    "heading_change_deg": [
+     -0.7,
+     2.9
+    ],
+    "each_dist_mm": [
+     1544.4,
+     1469.3,
+     1076.6,
+     1506.5,
+     1517.8
+    ]
+   },
+   "v_end_mps": 0.157
+  },
+  "Slope straight down at 0.25 m/s | coast, drag x0.5": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 3000.5,
+   "v_max_mps": 2.553,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 259.6,
+     "speed_mps": 0.788
+    },
+    "1s": {
+     "dist_mm": 788.0,
+     "speed_mps": 1.326
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 2.15,
+    "knee_n_max": 79.0,
+    "heading_change_deg": [
+     -3.7,
+     4.5
+    ],
+    "each_dist_mm": [
+     3000.2,
+     3000.4,
+     3000.3,
+     3000.0,
+     3000.5
+    ],
+    "v_end_mps": 2.553
+   }
+  },
+  "Slope straight down at 0.25 m/s | coast, drag x1": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 3000.5,
+   "v_max_mps": 2.218,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 226.2,
+     "speed_mps": 0.655
+    },
+    "1s": {
+     "dist_mm": 654.7,
+     "speed_mps": 1.059
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 1,
+    "starts": 5,
+    "time_s": 2.47,
+    "knee_n_max": 71.2,
+    "heading_change_deg": [
+     -3.3,
+     4.2
+    ],
+    "each_dist_mm": [
+     3000.3,
+     3000.5,
+     2833.9,
+     3000.1,
+     3000.0
+    ],
+    "v_end_mps": 2.218
+   }
+  },
+  "Slope straight down at 0.25 m/s | coast, drag x2": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 3000.2,
+   "v_max_mps": 1.306,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 159.5,
+     "speed_mps": 0.388
+    },
+    "1s": {
+     "dist_mm": 387.6,
+     "speed_mps": 0.525
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 2,
+    "starts": 5,
+    "time_s": 3.93,
+    "knee_n_max": 49.1,
+    "heading_change_deg": [
+     -1.0,
+     4.5
+    ],
+    "each_dist_mm": [
+     3000.1,
+     3000.2,
+     925.1,
+     1025.7,
+     3000.1
+    ],
+    "v_end_mps": 1.306
+   }
+  },
+  "Slope straight down at 0.25 m/s | brake 0 ohm": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 1098.5,
+   "v_max_mps": 0.25,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 72.5,
+     "speed_mps": 0.111
+    },
+    "1s": {
+     "dist_mm": 127.0,
+     "speed_mps": 0.108
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 44.1,
+    "heading_change_deg": [
+     0.3,
+     1.9
+    ],
+    "each_dist_mm": [
+     1098.5,
+     1046.6,
+     991.5,
+     1073.8,
+     1077.5
+    ]
+   },
+   "v_end_mps": 0.108
+  },
+  "Slope straight down at 0.25 m/s | brake 1 ohm": {
+   "v_at_cut_mps": 0.25,
+   "stopped": false,
+   "dist_mm": 1592.0,
+   "v_max_mps": 0.25,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 95.4,
+     "speed_mps": 0.165
+    },
+    "1s": {
+     "dist_mm": 175.4,
+     "speed_mps": 0.158
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.5
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 44.6,
+    "heading_change_deg": [
+     0.3,
+     4.0
+    ],
+    "each_dist_mm": [
+     1592.0,
+     1516.1,
+     1355.3,
+     1558.0,
+     1569.2
+    ]
+   },
+   "v_end_mps": 0.157
+  },
+  "Slope straight down at 0.50 m/s | coast, drag x0.5": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 3000.5,
+   "v_max_mps": 2.589,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 384.4,
+     "speed_mps": 1.038
+    },
+    "1s": {
+     "dist_mm": 1037.6,
+     "speed_mps": 1.575
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 1.94,
+    "knee_n_max": 77.9,
+    "heading_change_deg": [
+     0.1,
+     5.8
+    ],
+    "each_dist_mm": [
+     3000.5,
+     3000.4,
+     3000.4,
+     3000.5,
+     3000.3
+    ],
+    "v_end_mps": 2.589
+   }
+  },
+  "Slope straight down at 0.50 m/s | coast, drag x1": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 3000.4,
+   "v_max_mps": 2.259,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 351.1,
+     "speed_mps": 0.904
+    },
+    "1s": {
+     "dist_mm": 904.3,
+     "speed_mps": 1.309
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.4
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 2.18,
+    "knee_n_max": 73.8,
+    "heading_change_deg": [
+     -2.5,
+     5.1
+    ],
+    "each_dist_mm": [
+     3000.1,
+     3000.3,
+     3000.3,
+     3000.0,
+     3000.4
+    ],
+    "v_end_mps": 2.259
+   }
+  },
+  "Slope straight down at 0.50 m/s | coast, drag x2": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 3000.3,
+   "v_max_mps": 1.375,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 284.5,
+     "speed_mps": 0.637
+    },
+    "1s": {
+     "dist_mm": 637.4,
+     "speed_mps": 0.774
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.5
+   ],
+   "not_judged": {
+    "starts_that_stopped": 2,
+    "starts": 5,
+    "time_s": 3.22,
+    "knee_n_max": 50.2,
+    "heading_change_deg": [
+     -0.6,
+     4.2
+    ],
+    "each_dist_mm": [
+     3000.0,
+     3000.0,
+     1642.1,
+     1686.5,
+     3000.3
+    ],
+    "v_end_mps": 1.375
+   }
+  },
+  "Slope straight down at 0.50 m/s | brake 0 ohm": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 1129.1,
+   "v_max_mps": 0.499,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 111.4,
+     "speed_mps": 0.118
+    },
+    "1s": {
+     "dist_mm": 166.5,
+     "speed_mps": 0.108
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.5
+   ],
+   "not_judged": {
+    "starts_that_stopped": 0,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 49.2,
+    "heading_change_deg": [
+     -0.0,
+     3.9
+    ],
+    "each_dist_mm": [
+     1126.1,
+     1071.8,
+     1007.9,
+     1111.0,
+     1129.1
+    ]
+   },
+   "v_end_mps": 0.106
+  },
+  "Slope straight down at 0.50 m/s | brake 1 ohm": {
+   "v_at_cut_mps": 0.5,
+   "stopped": false,
+   "dist_mm": 1637.1,
+   "v_max_mps": 0.499,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 143.0,
+     "speed_mps": 0.184
+    },
+    "1s": {
+     "dist_mm": 226.0,
+     "speed_mps": 0.159
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.5
+   ],
+   "not_judged": {
+    "starts_that_stopped": 1,
+    "starts": 5,
+    "time_s": 10.0,
+    "knee_n_max": 47.2,
+    "heading_change_deg": [
+     -0.1,
+     1.9
+    ],
+    "each_dist_mm": [
+     1637.1,
+     1551.9,
+     685.3,
+     1606.7,
+     1623.1
+    ]
+   },
+   "v_end_mps": 0.156
+  },
+  "Slope tightest arc down | coast, drag x0.5": {
+   "v_at_cut_mps": 0.248,
+   "stopped": false,
+   "dist_mm": 3000.1,
+   "v_max_mps": 1.62,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 177.0,
+     "speed_mps": 0.462
+    },
+    "1s": {
+     "dist_mm": 446.2,
+     "speed_mps": 0.614
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.8
+   ],
+   "not_judged": {
+    "starts_that_stopped": 2,
+    "starts": 5,
+    "time_s": 4.56,
+    "knee_n_max": 86.2,
+    "heading_change_deg": [
+     -30.8,
+     57.0
+    ],
+    "each_dist_mm": [
+     3000.0,
+     3000.1,
+     3000.1,
+     883.1,
+     930.4
+    ],
+    "v_end_mps": 1.616
+   }
+  },
+  "Slope tightest arc down | coast, drag x1": {
+   "v_at_cut_mps": 0.251,
+   "stopped": true,
+   "dist_mm": 593.3,
+   "v_max_mps": 0.365,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 149.7,
+     "speed_mps": 0.345
+    },
+    "1s": {
+     "dist_mm": 329.2,
+     "speed_mps": 0.356
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.8
+   ],
+   "not_judged": {
+    "starts_that_stopped": 5,
+    "starts": 5,
+    "time_s": 2.53,
+    "knee_n_max": 77.7,
+    "heading_change_deg": [
+     20.1,
+     49.1
+    ],
+    "each_dist_mm": [
+     586.3,
+     593.3,
+     452.1,
+     559.3,
+     557.4
+    ],
+    "v_end_mps": 0.0
+   }
+  },
+  "Slope tightest arc down | coast, drag x2": {
+   "v_at_cut_mps": 0.25,
+   "stopped": true,
+   "dist_mm": 131.2,
+   "v_max_mps": 0.25,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 99.4,
+     "speed_mps": 0.14
+    },
+    "1s": {
+     "dist_mm": 131.2,
+     "speed_mps": 0.0
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.7
+   ],
+   "not_judged": {
+    "starts_that_stopped": 5,
+    "starts": 5,
+    "time_s": 1.21,
+    "knee_n_max": 66.4,
+    "heading_change_deg": [
+     9.3,
+     16.7
+    ],
+    "each_dist_mm": [
+     129.8,
+     131.2,
+     96.5,
+     120.2,
+     121.3
+    ],
+    "v_end_mps": 0.0
+   }
+  },
+  "Slope tightest arc down | brake 0 ohm": {
+   "v_at_cut_mps": 0.251,
+   "stopped": true,
+   "dist_mm": 101.7,
+   "v_max_mps": 0.251,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 39.6,
+     "speed_mps": 0.025
+    },
+    "1s": {
+     "dist_mm": 49.8,
+     "speed_mps": 0.019
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.6
+   ],
+   "not_judged": {
+    "starts_that_stopped": 5,
+    "starts": 5,
+    "time_s": 4.62,
+    "knee_n_max": 64.9,
+    "heading_change_deg": [
+     11.7,
+     13.0
+    ],
+    "each_dist_mm": [
+     92.7,
+     94.0,
+     101.7,
+     91.3,
+     83.7
+    ]
+   },
+   "v_end_mps": 0.009
+  },
+  "Slope tightest arc down | brake 1 ohm": {
+   "v_at_cut_mps": 0.251,
+   "stopped": true,
+   "dist_mm": 115.1,
+   "v_max_mps": 0.251,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 53.7,
+     "speed_mps": 0.044
+    },
+    "1s": {
+     "dist_mm": 69.6,
+     "speed_mps": 0.026
+    }
+   },
+   "bogie_deg": [
+    0.0,
+    0.6
+   ],
+   "not_judged": {
+    "starts_that_stopped": 5,
+    "starts": 5,
+    "time_s": 3.85,
+    "knee_n_max": 65.7,
+    "heading_change_deg": [
+     13.8,
+     14.6
+    ],
+    "each_dist_mm": [
+     105.3,
+     106.9,
+     115.1,
+     106.7,
+     99.9
+    ]
+   },
+   "v_end_mps": 0.009
+  },
+  "Kerb half way up | coast, drag x0.5": {
+   "v_at_cut_mps": 0.114,
+   "stopped": true,
+   "dist_mm": 171.3,
+   "time_s": 1.5,
+   "v_max_mps": 0.352,
+   "v_end_mps": 0.0,
+   "heading_change_deg": 0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 94.8,
+     "speed_mps": 0.208
+    },
+    "1s": {
+     "dist_mm": 163.5,
+     "speed_mps": 0.066
+    }
+   },
+   "knee_n_max": 143.6,
+   "bogie_deg": [
+    -25.6,
+    2.8
+   ]
+  },
+  "Kerb half way up | coast, drag x1": {
+   "v_at_cut_mps": 0.111,
+   "stopped": true,
+   "dist_mm": 111.4,
+   "time_s": 1.09,
+   "v_max_mps": 0.317,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 86.0,
+     "speed_mps": 0.159
+    },
+    "1s": {
+     "dist_mm": 111.4,
+     "speed_mps": 0.0
+    }
+   },
+   "knee_n_max": 129.4,
+   "bogie_deg": [
+    -25.5,
+    2.7
+   ]
+  },
+  "Kerb half way up | coast, drag x2": {
+   "v_at_cut_mps": 0.11,
+   "stopped": true,
+   "dist_mm": 80.6,
+   "time_s": 0.94,
+   "v_max_mps": 0.24,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 70.3,
+     "speed_mps": 0.199
+    }
+   },
+   "knee_n_max": 111.6,
+   "bogie_deg": [
+    -25.4,
+    2.8
+   ]
+  },
+  "Kerb half way up | brake 0 ohm": {
+   "v_at_cut_mps": 0.111,
+   "stopped": true,
+   "dist_mm": 73.2,
+   "time_s": 0.99,
+   "v_max_mps": 0.162,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 54.9,
+     "speed_mps": 0.158
+    }
+   },
+   "knee_n_max": 79.1,
+   "bogie_deg": [
+    -25.3,
+    2.6
+   ]
+  },
+  "Kerb half way up | brake 1 ohm": {
+   "v_at_cut_mps": 0.111,
+   "stopped": true,
+   "dist_mm": 76.6,
+   "time_s": 0.96,
+   "v_max_mps": 0.195,
+   "v_end_mps": 0.0,
+   "heading_change_deg": -0.0,
+   "marks": {
+    "0.5s": {
+     "dist_mm": 64.6,
+     "speed_mps": 0.194
+    }
+   },
+   "knee_n_max": 90.4,
+   "bogie_deg": [
+    -25.4,
+    2.6
+   ]
+  }
+ },
+ "unseen_starts": {
+  "Slope: from rest | coast, drag x0.5": {
+   "unseen": {
+    "v_at_cut_mps": 0.004,
+    "stopped": false,
+    "dist_mm": 3001.2,
+    "v_max_mps": 2.537,
     "marks": {
      "0.5s": {
-      "dist_mm": 137.6,
-      "speed_mps": 0.544
+      "dist_mm": 135.3,
+      "speed_mps": 0.538
      },
      "1s": {
-      "dist_mm": 543.1,
-      "speed_mps": 1.079
-     },
-     "2s": {
-      "dist_mm": 2154.2,
-      "speed_mps": 2.135
+      "dist_mm": 538.3,
+      "speed_mps": 1.073
      }
     },
-    "knee_n_max": 49.2,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 2.38,
+     "knee_n_max": 62.1,
+     "heading_change_deg": [
+      -12.4,
+      12.0
+     ],
+     "each_dist_mm": [
+      3000.4,
+      3000.5,
+      3000.4,
+      3000.1,
+      3001.2,
+      3000.6,
+      3000.6,
+      3000.9
+     ],
+     "v_end_mps": 2.537
+    }
    },
-   "Slope: from rest | coast, drag x1": {
-    "v_at_cut_mps": 0.008,
+   "worse_than_shown": []
+  },
+  "Slope: from rest | coast, drag x1": {
+   "unseen": {
+    "v_at_cut_mps": 0.003,
     "stopped": false,
     "dist_mm": 3001.1,
-    "time_s": 2.73,
-    "v_max_mps": 2.143,
-    "v_end_mps": 2.143,
-    "heading_change_deg": -0.6,
+    "v_max_mps": 2.199,
     "marks": {
      "0.5s": {
-      "dist_mm": 105.9,
-      "speed_mps": 0.414
+      "dist_mm": 101.4,
+      "speed_mps": 0.403
      },
      "1s": {
-      "dist_mm": 413.0,
-      "speed_mps": 0.815
-     },
-     "2s": {
-      "dist_mm": 1626.8,
-      "speed_mps": 1.606
+      "dist_mm": 403.7,
+      "speed_mps": 0.805
      }
     },
-    "knee_n_max": 53.8,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 2.73,
+     "knee_n_max": 65.2,
+     "heading_change_deg": [
+      -9.2,
+      1.6
+     ],
+     "each_dist_mm": [
+      3000.4,
+      3001.1,
+      3000.7,
+      3001.0,
+      3000.0,
+      3000.5,
+      3000.3,
+      3000.3
+     ],
+     "v_end_mps": 2.199
+    }
    },
-   "Slope: from rest | coast, drag x2": {
-    "v_at_cut_mps": 0.008,
-    "stopped": true,
-    "dist_mm": 2989.3,
-    "time_s": 5.54,
-    "v_max_mps": 0.947,
-    "v_end_mps": 0.001,
-    "heading_change_deg": 0.7,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 52.2,
-      "speed_mps": 0.175
-     },
-     "1s": {
-      "dist_mm": 173.3,
-      "speed_mps": 0.31
-     },
-     "2s": {
-      "dist_mm": 614.7,
-      "speed_mps": 0.57
-     }
-    },
-    "knee_n_max": 63.0,
-    "bogie_deg": [
-     0.0,
-     0.4
-    ]
-   },
-   "Slope: from rest | brake 0 ohm": {
-    "v_at_cut_mps": 0.008,
+   "worse_than_shown": []
+  },
+  "Slope: from rest | coast, drag x2": {
+   "unseen": {
+    "v_at_cut_mps": 0.002,
     "stopped": false,
-    "dist_mm": 990.9,
-    "time_s": 10.0,
-    "v_max_mps": 0.108,
-    "v_end_mps": 0.087,
-    "heading_change_deg": -0.0,
+    "dist_mm": 3000.5,
+    "v_max_mps": 1.277,
     "marks": {
      "0.5s": {
-      "dist_mm": 41.3,
-      "speed_mps": 0.106
+      "dist_mm": 34.5,
+      "speed_mps": 0.137
      },
      "1s": {
-      "dist_mm": 94.9,
-      "speed_mps": 0.108
-     },
-     "2s": {
-      "dist_mm": 202.1,
-      "speed_mps": 0.106
+      "dist_mm": 136.6,
+      "speed_mps": 0.271
      }
     },
-    "knee_n_max": 42.8,
+    "bogie_deg": [
+     0.0,
+     0.5
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 4.91,
+     "knee_n_max": 50.1,
+     "heading_change_deg": [
+      -0.9,
+      5.4
+     ],
+     "each_dist_mm": [
+      3000.1,
+      3000.2,
+      3000.4,
+      3000.3,
+      3000.0,
+      3000.5,
+      3000.4,
+      3000.3
+     ],
+     "v_end_mps": 1.277
+    }
+   },
+   "worse_than_shown": []
+  },
+  "Slope: from rest | brake 0 ohm": {
+   "unseen": {
+    "v_at_cut_mps": 0.003,
+    "stopped": false,
+    "dist_mm": 1052.2,
+    "v_max_mps": 0.107,
+    "marks": {
+     "0.5s": {
+      "dist_mm": 39.8,
+      "speed_mps": 0.105
+     },
+     "1s": {
+      "dist_mm": 93.1,
+      "speed_mps": 0.107
+     }
+    },
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 10.0,
+     "knee_n_max": 43.2,
+     "heading_change_deg": [
+      -0.5,
+      0.9
+     ],
+     "each_dist_mm": [
+      1042.9,
+      1048.6,
+      1042.3,
+      1046.2,
+      990.2,
+      1048.9,
+      1052.2,
+      1018.9
+     ]
+    },
+    "v_end_mps": 0.107
    },
-   "Slope: from rest | brake 1 ohm": {
-    "v_at_cut_mps": 0.008,
+   "worse_than_shown": []
+  },
+  "Slope: from rest | brake 1 ohm": {
+   "unseen": {
+    "v_at_cut_mps": 0.003,
     "stopped": false,
-    "dist_mm": 1361.3,
-    "time_s": 10.0,
-    "v_max_mps": 0.156,
-    "v_end_mps": 0.087,
-    "heading_change_deg": -0.5,
+    "dist_mm": 1526.1,
+    "v_max_mps": 0.157,
     "marks": {
      "0.5s": {
-      "dist_mm": 52.3,
-      "speed_mps": 0.146
+      "dist_mm": 50.3,
+      "speed_mps": 0.144
      },
      "1s": {
-      "dist_mm": 128.8,
-      "speed_mps": 0.156
-     },
-     "2s": {
-      "dist_mm": 284.5,
+      "dist_mm": 126.3,
       "speed_mps": 0.155
      }
     },
-    "knee_n_max": 42.7,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 10.0,
+     "knee_n_max": 43.0,
+     "heading_change_deg": [
+      -0.5,
+      0.8
+     ],
+     "each_dist_mm": [
+      1518.1,
+      1523.3,
+      1518.8,
+      1522.0,
+      1432.8,
+      1522.5,
+      1526.1,
+      1477.4
+     ]
+    },
+    "v_end_mps": 0.157
    },
-   "Slope straight down at 0.25 m/s | coast, drag x0.5": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.25 m/s | coast, drag x0.5": {
+   "unseen": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 3000.6,
-    "time_s": 2.15,
-    "v_max_mps": 2.517,
-    "v_end_mps": 2.514,
-    "heading_change_deg": -0.5,
+    "dist_mm": 3001.0,
+    "v_max_mps": 2.549,
     "marks": {
      "0.5s": {
-      "dist_mm": 258.5,
+      "dist_mm": 258.3,
       "speed_mps": 0.784
      },
      "1s": {
-      "dist_mm": 783.7,
-      "speed_mps": 1.316
-     },
-     "2s": {
-      "dist_mm": 2627.2,
-      "speed_mps": 2.372
+      "dist_mm": 784.6,
+      "speed_mps": 1.32
      }
     },
-    "knee_n_max": 49.7,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 2.16,
+     "knee_n_max": 62.5,
+     "heading_change_deg": [
+      -11.4,
+      13.0
+     ],
+     "each_dist_mm": [
+      3000.4,
+      3000.9,
+      3000.2,
+      3001.0,
+      3000.2,
+      3000.1,
+      3000.1,
+      3000.4
+     ],
+     "v_end_mps": 2.549
+    }
    },
-   "Slope straight down at 0.25 m/s | coast, drag x1": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.25 m/s | coast, drag x1": {
+   "unseen": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 3000.5,
-    "time_s": 2.46,
-    "v_max_mps": 2.144,
-    "v_end_mps": 2.139,
-    "heading_change_deg": -0.9,
+    "dist_mm": 3000.6,
+    "v_max_mps": 2.213,
     "marks": {
      "0.5s": {
-      "dist_mm": 225.2,
+      "dist_mm": 225.0,
       "speed_mps": 0.651
      },
      "1s": {
-      "dist_mm": 650.3,
-      "speed_mps": 1.05
-     },
-     "2s": {
-      "dist_mm": 2091.1,
-      "speed_mps": 1.818
+      "dist_mm": 651.2,
+      "speed_mps": 1.053
      }
     },
-    "knee_n_max": 52.8,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 2.44,
+     "knee_n_max": 68.2,
+     "heading_change_deg": [
+      -6.7,
+      9.8
+     ],
+     "each_dist_mm": [
+      3000.4,
+      3000.5,
+      3000.2,
+      3000.4,
+      3000.1,
+      3000.2,
+      3000.6,
+      3000.2
+     ],
+     "v_end_mps": 2.213
+    }
    },
-   "Slope straight down at 0.25 m/s | coast, drag x2": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.25 m/s | coast, drag x2": {
+   "unseen": {
     "v_at_cut_mps": 0.25,
-    "stopped": true,
-    "dist_mm": 2820.1,
-    "time_s": 4.72,
-    "v_max_mps": 0.931,
-    "v_end_mps": 0.001,
-    "heading_change_deg": 0.0,
+    "stopped": false,
+    "dist_mm": 3000.6,
+    "v_max_mps": 1.301,
     "marks": {
      "0.5s": {
       "dist_mm": 158.6,
       "speed_mps": 0.384
      },
      "1s": {
-      "dist_mm": 383.5,
-      "speed_mps": 0.515
-     },
-     "2s": {
-      "dist_mm": 1022.1,
-      "speed_mps": 0.754
+      "dist_mm": 384.6,
+      "speed_mps": 0.519
      }
     },
-    "knee_n_max": 60.9,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 3.9,
+     "knee_n_max": 52.0,
+     "heading_change_deg": [
+      -1.2,
+      4.0
+     ],
+     "each_dist_mm": [
+      3000.4,
+      3000.4,
+      3000.3,
+      3000.6,
+      3000.4,
+      3000.1,
+      3000.3,
+      3000.2
+     ],
+     "v_end_mps": 1.301
+    }
    },
-   "Slope straight down at 0.25 m/s | brake 0 ohm": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.25 m/s | brake 0 ohm": {
+   "unseen": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 1005.9,
-    "time_s": 10.0,
+    "dist_mm": 1084.3,
     "v_max_mps": 0.249,
-    "v_end_mps": 0.084,
-    "heading_change_deg": -0.0,
     "marks": {
      "0.5s": {
       "dist_mm": 72.3,
       "speed_mps": 0.111
      },
      "1s": {
-      "dist_mm": 126.2,
+      "dist_mm": 126.3,
       "speed_mps": 0.107
-     },
-     "2s": {
-      "dist_mm": 232.2,
-      "speed_mps": 0.105
      }
     },
-    "knee_n_max": 43.6,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 10.0,
+     "knee_n_max": 44.1,
+     "heading_change_deg": [
+      -0.5,
+      0.9
+     ],
+     "each_dist_mm": [
+      1077.0,
+      1081.8,
+      1077.2,
+      1079.4,
+      1019.4,
+      1084.3,
+      1084.3,
+      1051.2
+     ]
+    },
+    "v_end_mps": 0.107
    },
-   "Slope straight down at 0.25 m/s | brake 1 ohm": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.25 m/s | brake 1 ohm": {
+   "unseen": {
     "v_at_cut_mps": 0.25,
     "stopped": false,
-    "dist_mm": 1341.9,
-    "time_s": 10.0,
+    "dist_mm": 1574.6,
     "v_max_mps": 0.25,
-    "v_end_mps": 0.066,
-    "heading_change_deg": -0.6,
     "marks": {
      "0.5s": {
-      "dist_mm": 95.1,
+      "dist_mm": 95.0,
       "speed_mps": 0.163
      },
      "1s": {
-      "dist_mm": 174.3,
-      "speed_mps": 0.156
-     },
-     "2s": {
-      "dist_mm": 328.4,
-      "speed_mps": 0.152
+      "dist_mm": 174.5,
+      "speed_mps": 0.157
      }
     },
-    "knee_n_max": 43.0,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 10.0,
+     "knee_n_max": 43.9,
+     "heading_change_deg": [
+      -0.6,
+      0.9
+     ],
+     "each_dist_mm": [
+      1567.6,
+      1571.7,
+      1569.2,
+      1570.1,
+      1478.2,
+      1574.6,
+      1573.9,
+      1524.4
+     ]
+    },
+    "v_end_mps": 0.157
    },
-   "Slope straight down at 0.50 m/s | coast, drag x0.5": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.50 m/s | coast, drag x0.5": {
+   "unseen": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 3001.3,
-    "time_s": 1.95,
-    "v_max_mps": 2.557,
-    "v_end_mps": 2.547,
-    "heading_change_deg": -0.3,
+    "dist_mm": 3001.2,
+    "v_max_mps": 2.585,
     "marks": {
      "0.5s": {
       "dist_mm": 383.4,
       "speed_mps": 1.034
      },
      "1s": {
-      "dist_mm": 1033.1,
-      "speed_mps": 1.567
+      "dist_mm": 1035.1,
+      "speed_mps": 1.57
      }
     },
-    "knee_n_max": 51.2,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 1.95,
+     "knee_n_max": 84.2,
+     "heading_change_deg": [
+      -11.1,
+      9.7
+     ],
+     "each_dist_mm": [
+      3000.7,
+      3001.0,
+      3001.2,
+      3000.1,
+      3001.0,
+      3001.1,
+      3000.6,
+      3000.5
+     ],
+     "v_end_mps": 2.585
+    }
    },
-   "Slope straight down at 0.50 m/s | coast, drag x1": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.50 m/s | coast, drag x1": {
+   "unseen": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 3001.0,
-    "time_s": 2.2,
-    "v_max_mps": 2.202,
-    "v_end_mps": 2.199,
-    "heading_change_deg": -0.7,
+    "dist_mm": 3001.1,
+    "v_max_mps": 2.255,
     "marks": {
      "0.5s": {
       "dist_mm": 350.1,
       "speed_mps": 0.901
      },
      "1s": {
-      "dist_mm": 899.6,
-      "speed_mps": 1.298
-     },
-     "2s": {
-      "dist_mm": 2582.7,
-      "speed_mps": 2.054
+      "dist_mm": 901.7,
+      "speed_mps": 1.303
      }
     },
-    "knee_n_max": 59.0,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 2.19,
+     "knee_n_max": 65.1,
+     "heading_change_deg": [
+      -3.1,
+      12.9
+     ],
+     "each_dist_mm": [
+      3001.1,
+      3000.6,
+      3001.1,
+      3000.1,
+      3000.2,
+      3000.2,
+      3000.1,
+      3000.2
+     ],
+     "v_end_mps": 2.255
+    }
    },
-   "Slope straight down at 0.50 m/s | coast, drag x2": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.50 m/s | coast, drag x2": {
+   "unseen": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 3000.2,
-    "time_s": 3.59,
-    "v_max_mps": 1.068,
-    "v_end_mps": 0.438,
-    "heading_change_deg": -1.8,
+    "dist_mm": 3000.5,
+    "v_max_mps": 1.372,
     "marks": {
      "0.5s": {
-      "dist_mm": 283.5,
-      "speed_mps": 0.634
+      "dist_mm": 283.6,
+      "speed_mps": 0.635
      },
      "1s": {
-      "dist_mm": 632.6,
-      "speed_mps": 0.761
-     },
-     "2s": {
-      "dist_mm": 1510.1,
-      "speed_mps": 0.985
+      "dist_mm": 635.0,
+      "speed_mps": 0.77
      }
     },
-    "knee_n_max": 67.5,
     "bogie_deg": [
      0.0,
      0.4
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 1,
+     "starts": 8,
+     "time_s": 3.22,
+     "knee_n_max": 57.1,
+     "heading_change_deg": [
+      -1.0,
+      3.3
+     ],
+     "each_dist_mm": [
+      3000.4,
+      3000.5,
+      3000.5,
+      3000.3,
+      3000.2,
+      2706.5,
+      3000.2,
+      3000.1
+     ],
+     "v_end_mps": 1.372
+    }
    },
-   "Slope straight down at 0.50 m/s | brake 0 ohm": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.50 m/s | brake 0 ohm": {
+   "unseen": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 1011.4,
-    "time_s": 10.0,
-    "v_max_mps": 0.497,
-    "v_end_mps": 0.062,
-    "heading_change_deg": -0.3,
+    "dist_mm": 1127.5,
+    "v_max_mps": 0.498,
     "marks": {
      "0.5s": {
-      "dist_mm": 109.7,
-      "speed_mps": 0.117
+      "dist_mm": 110.6,
+      "speed_mps": 0.118
      },
      "1s": {
-      "dist_mm": 164.0,
-      "speed_mps": 0.106
-     },
-     "2s": {
-      "dist_mm": 269.1,
-      "speed_mps": 0.104
+      "dist_mm": 165.7,
+      "speed_mps": 0.108
      }
     },
-    "knee_n_max": 50.3,
     "bogie_deg": [
      0.0,
      0.5
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 10.0,
+     "knee_n_max": 49.9,
+     "heading_change_deg": [
+      -0.5,
+      2.6
+     ],
+     "each_dist_mm": [
+      1121.2,
+      1121.0,
+      1123.5,
+      1116.8,
+      1054.6,
+      1127.5,
+      1122.8,
+      1086.4
+     ]
+    },
+    "v_end_mps": 0.107
    },
-   "Slope straight down at 0.50 m/s | brake 1 ohm": {
+   "worse_than_shown": []
+  },
+  "Slope straight down at 0.50 m/s | brake 1 ohm": {
+   "unseen": {
     "v_at_cut_mps": 0.5,
     "stopped": false,
-    "dist_mm": 1319.7,
-    "time_s": 10.0,
-    "v_max_mps": 0.498,
-    "v_end_mps": 0.048,
-    "heading_change_deg": -0.6,
+    "dist_mm": 1630.0,
+    "v_max_mps": 0.499,
     "marks": {
      "0.5s": {
-      "dist_mm": 140.7,
-      "speed_mps": 0.182
+      "dist_mm": 142.1,
+      "speed_mps": 0.183
      },
      "1s": {
-      "dist_mm": 222.8,
-      "speed_mps": 0.156
-     },
-     "2s": {
-      "dist_mm": 375.7,
-      "speed_mps": 0.151
+      "dist_mm": 224.8,
+      "speed_mps": 0.158
      }
     },
-    "knee_n_max": 45.0,
     "bogie_deg": [
      0.0,
      0.4
-    ]
-   },
-   "Slope tightest arc down | coast, drag x0.5": {
-    "v_at_cut_mps": 0.246,
-    "stopped": false,
-    "dist_mm": 3000.9,
-    "time_s": 4.61,
-    "v_max_mps": 1.402,
-    "v_end_mps": 1.379,
-    "heading_change_deg": -24.4,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 174.2,
-      "speed_mps": 0.439
-     },
-     "1s": {
-      "dist_mm": 421.8,
-      "speed_mps": 0.516
-     },
-     "2s": {
-      "dist_mm": 863.3,
-      "speed_mps": 0.388
-     }
+    ],
+    "not_judged": {
+     "starts_that_stopped": 0,
+     "starts": 8,
+     "time_s": 10.0,
+     "knee_n_max": 46.9,
+     "heading_change_deg": [
+      -0.7,
+      1.2
+     ],
+     "each_dist_mm": [
+      1621.1,
+      1620.8,
+      1576.8,
+      1621.8,
+      1525.2,
+      1630.0,
+      1622.8,
+      1562.7
+     ]
     },
-    "knee_n_max": 107.3,
-    "bogie_deg": [
-     -0.0,
-     0.7
-    ]
+    "v_end_mps": 0.157
    },
-   "Slope tightest arc down | coast, drag x1": {
+   "worse_than_shown": []
+  },
+  "Slope tightest arc down | coast, drag x0.5": {
+   "unseen": {
     "v_at_cut_mps": 0.248,
-    "stopped": true,
-    "dist_mm": 623.4,
-    "time_s": 2.92,
-    "v_max_mps": 0.36,
-    "v_end_mps": 0.009,
-    "heading_change_deg": 45.5,
+    "stopped": false,
+    "dist_mm": 3000.2,
+    "v_max_mps": 1.618,
     "marks": {
      "0.5s": {
-      "dist_mm": 148.2,
-      "speed_mps": 0.333
+      "dist_mm": 175.3,
+      "speed_mps": 0.446
      },
      "1s": {
-      "dist_mm": 320.8,
-      "speed_mps": 0.333
-     },
-     "2s": {
-      "dist_mm": 579.8,
-      "speed_mps": 0.152
+      "dist_mm": 430.3,
+      "speed_mps": 0.553
      }
     },
-    "knee_n_max": 85.4,
     "bogie_deg": [
-     -0.0,
+     0.0,
      0.8
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 4,
+     "starts": 8,
+     "time_s": 5.03,
+     "knee_n_max": 90.2,
+     "heading_change_deg": [
+      -50.9,
+      56.5
+     ],
+     "each_dist_mm": [
+      1005.5,
+      3000.2,
+      3000.0,
+      1045.1,
+      3000.1,
+      909.4,
+      1110.6,
+      3000.2
+     ],
+     "v_end_mps": 1.612
+    }
    },
-   "Slope tightest arc down | coast, drag x2": {
-    "v_at_cut_mps": 0.249,
+   "worse_than_shown": []
+  },
+  "Slope tightest arc down | coast, drag x1": {
+   "unseen": {
+    "v_at_cut_mps": 0.255,
     "stopped": true,
-    "dist_mm": 292.2,
-    "time_s": 9.78,
-    "v_max_mps": 0.248,
-    "v_end_mps": 0.01,
-    "heading_change_deg": 31.8,
+    "dist_mm": 592.4,
+    "v_max_mps": 0.368,
     "marks": {
      "0.5s": {
-      "dist_mm": 98.8,
-      "speed_mps": 0.139
+      "dist_mm": 151.9,
+      "speed_mps": 0.347
      },
      "1s": {
-      "dist_mm": 135.2,
-      "speed_mps": 0.03
-     },
-     "2s": {
-      "dist_mm": 162.2,
-      "speed_mps": 0.025
+      "dist_mm": 331.1,
+      "speed_mps": 0.357
      }
     },
-    "knee_n_max": 72.1,
     "bogie_deg": [
      0.0,
      0.7
-    ]
+    ],
+    "not_judged": {
+     "starts_that_stopped": 8,
+     "starts": 8,
+     "time_s": 2.52,
+     "knee_n_max": 80.0,
+     "heading_change_deg": [
+      22.8,
+      49.2
+     ],
+     "each_dist_mm": [
+      574.7,
+      592.4,
+      573.6,
+      563.2,
+      581.9,
+      563.1,
+      583.8,
+      551.1
+     ],
+     "v_end_mps": 0.0
+    }
    },
-   "Slope tightest arc down | brake 0 ohm": {
-    "v_at_cut_mps": 0.248,
-    "stopped": false,
-    "dist_mm": 199.1,
-    "time_s": 10.0,
-    "v_max_mps": 0.246,
-    "v_end_mps": 0.011,
-    "heading_change_deg": 24.1,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 39.2,
-      "speed_mps": 0.028
-     },
-     "1s": {
-      "dist_mm": 51.6,
-      "speed_mps": 0.023
-     },
-     "2s": {
-      "dist_mm": 73.3,
-      "speed_mps": 0.021
-     }
-    },
-    "knee_n_max": 70.3,
-    "bogie_deg": [
-     0.0,
-     0.7
-    ]
-   },
-   "Slope tightest arc down | brake 1 ohm": {
-    "v_at_cut_mps": 0.248,
-    "stopped": false,
-    "dist_mm": 219.1,
-    "time_s": 10.0,
-    "v_max_mps": 0.246,
-    "v_end_mps": 0.011,
-    "heading_change_deg": 25.9,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 52.8,
-      "speed_mps": 0.043
-     },
-     "1s": {
-      "dist_mm": 68.9,
-      "speed_mps": 0.028
-     },
-     "2s": {
-      "dist_mm": 93.3,
-      "speed_mps": 0.022
-     }
-    },
-    "knee_n_max": 71.1,
-    "bogie_deg": [
-     0.0,
-     0.7
-    ]
-   },
-   "Kerb half way up | coast, drag x0.5": {
-    "v_at_cut_mps": 0.109,
+   "worse_than_shown": []
+  },
+  "Slope tightest arc down | coast, drag x2": {
+   "unseen": {
+    "v_at_cut_mps": 0.253,
     "stopped": true,
-    "dist_mm": 167.8,
-    "time_s": 1.47,
-    "v_max_mps": 0.352,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
+    "dist_mm": 131.6,
+    "v_max_mps": 0.253,
     "marks": {
      "0.5s": {
-      "dist_mm": 94.9,
-      "speed_mps": 0.207
+      "dist_mm": 99.7,
+      "speed_mps": 0.14
      },
      "1s": {
-      "dist_mm": 161.7,
-      "speed_mps": 0.058
-     }
-    },
-    "knee_n_max": 137.1,
-    "bogie_deg": [
-     -25.6,
-     2.8
-    ]
-   },
-   "Kerb half way up | coast, drag x1": {
-    "v_at_cut_mps": 0.11,
-    "stopped": true,
-    "dist_mm": 112.2,
-    "time_s": 1.12,
-    "v_max_mps": 0.317,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 86.1,
-      "speed_mps": 0.16
-     },
-     "1s": {
-      "dist_mm": 112.2,
-      "speed_mps": 0.001
-     }
-    },
-    "knee_n_max": 128.7,
-    "bogie_deg": [
-     -25.5,
-     2.8
-    ]
-   },
-   "Kerb half way up | coast, drag x2": {
-    "v_at_cut_mps": 0.106,
-    "stopped": true,
-    "dist_mm": 82.9,
-    "time_s": 1.0,
-    "v_max_mps": 0.242,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 73.0,
-      "speed_mps": 0.116
-     }
-    },
-    "knee_n_max": 108.4,
-    "bogie_deg": [
-     -25.4,
-     2.5
-    ]
-   },
-   "Kerb half way up | brake 0 ohm": {
-    "v_at_cut_mps": 0.11,
-    "stopped": true,
-    "dist_mm": 74.1,
-    "time_s": 1.01,
-    "v_max_mps": 0.162,
-    "v_end_mps": 0.0,
-    "heading_change_deg": 0.0,
-    "marks": {
-     "0.5s": {
-      "dist_mm": 55.3,
-      "speed_mps": 0.158
-     },
-     "1s": {
-      "dist_mm": 74.1,
+      "dist_mm": 131.6,
       "speed_mps": 0.0
      }
     },
-    "knee_n_max": 78.2,
     "bogie_deg": [
-     -25.3,
-     2.6
-    ]
+     0.0,
+     0.7
+    ],
+    "not_judged": {
+     "starts_that_stopped": 8,
+     "starts": 8,
+     "time_s": 1.21,
+     "knee_n_max": 66.8,
+     "heading_change_deg": [
+      9.5,
+      16.7
+     ],
+     "each_dist_mm": [
+      126.3,
+      131.6,
+      126.3,
+      124.0,
+      129.1,
+      127.3,
+      129.4,
+      96.4
+     ],
+     "v_end_mps": 0.0
+    }
    },
-   "Kerb half way up | brake 1 ohm": {
-    "v_at_cut_mps": 0.11,
+   "worse_than_shown": []
+  },
+  "Slope tightest arc down | brake 0 ohm": {
+   "unseen": {
+    "v_at_cut_mps": 0.255,
     "stopped": true,
-    "dist_mm": 77.6,
-    "time_s": 0.99,
-    "v_max_mps": 0.195,
-    "v_end_mps": 0.0,
-    "heading_change_deg": -0.0,
+    "dist_mm": 97.2,
+    "v_max_mps": 0.254,
     "marks": {
      "0.5s": {
-      "dist_mm": 65.0,
-      "speed_mps": 0.194
+      "dist_mm": 39.4,
+      "speed_mps": 0.025
+     },
+     "1s": {
+      "dist_mm": 50.0,
+      "speed_mps": 0.02
      }
     },
-    "knee_n_max": 89.7,
     "bogie_deg": [
-     -25.4,
-     2.7
-    ]
-   }
+     0.0,
+     0.6
+    ],
+    "not_judged": {
+     "starts_that_stopped": 8,
+     "starts": 8,
+     "time_s": 4.34,
+     "knee_n_max": 64.9,
+     "heading_change_deg": [
+      11.7,
+      13.2
+     ],
+     "each_dist_mm": [
+      83.8,
+      90.2,
+      84.6,
+      84.0,
+      89.1,
+      95.4,
+      91.0,
+      97.2
+     ]
+    },
+    "v_end_mps": 0.009
+   },
+   "worse_than_shown": []
+  },
+  "Slope tightest arc down | brake 1 ohm": {
+   "unseen": {
+    "v_at_cut_mps": 0.255,
+    "stopped": true,
+    "dist_mm": 110.0,
+    "v_max_mps": 0.254,
+    "marks": {
+     "0.5s": {
+      "dist_mm": 53.8,
+      "speed_mps": 0.044
+     },
+     "1s": {
+      "dist_mm": 69.5,
+      "speed_mps": 0.025
+     }
+    },
+    "bogie_deg": [
+     0.0,
+     0.6
+    ],
+    "not_judged": {
+     "starts_that_stopped": 8,
+     "starts": 8,
+     "time_s": 3.64,
+     "knee_n_max": 65.6,
+     "heading_change_deg": [
+      13.6,
+      14.9
+     ],
+     "each_dist_mm": [
+      99.3,
+      103.4,
+      98.6,
+      97.7,
+      102.3,
+      108.6,
+      104.1,
+      110.0
+     ]
+    },
+    "v_end_mps": 0.009
+   },
+   "worse_than_shown": []
   }
  },
- "timestep_disagreements": [
-  [
-   "/estop/Flat tightest arc | coast, drag x0.5/marks/0.5s/speed_mps",
-   "0.261",
-   "0.302"
-  ],
-  [
-   "/estop/Slope: from rest | coast, drag x2/heading_change_deg",
-   "-2.3",
-   "0.7"
-  ],
-  [
-   "/estop/Slope straight down at 0.25 m/s | coast, drag x2/stopped",
-   "False",
-   "True"
-  ],
-  [
-   "/estop/Slope straight down at 0.25 m/s | coast, drag x2/v_end_mps",
-   "0.118",
-   "0.001"
-  ],
-  [
-   "/estop/Slope straight down at 0.25 m/s | coast, drag x2/heading_change_deg",
-   "-2.7",
-   "0.0"
-  ],
-  [
-   "/estop/Slope straight down at 0.50 m/s | coast, drag x2/v_end_mps",
-   "0.492",
-   "0.438"
-  ]
- ],
- "outcome_sensitive": {
-  "Slope tightest arc down | coast, drag x0.5": {
-   "stopped_2ms": true,
-   "stopped_1ms": false
-  },
-  "Slope tightest arc down | coast, drag x1": {
-   "stopped_2ms": true,
-   "stopped_1ms": true
-  },
-  "Slope tightest arc down | coast, drag x2": {
-   "stopped_2ms": true,
-   "stopped_1ms": true
-  }
- },
+ "timestep_disagreements": [],
  "summary": {
   "standing_worst_diff_share": 0.161,
   "standing_ok": true,
@@ -3120,8 +4422,8 @@
   ],
   "bogie_38_stop_hit": false,
   "slope_rolls_from_rest_coast": true,
-  "knee_n_max": 134.1,
-  "timestep_ok": false,
+  "knee_n_max": 143.6,
+  "timestep_ok": true,
   "w6_n": 19.59
  }
 }

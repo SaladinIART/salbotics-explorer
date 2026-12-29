@@ -59,9 +59,11 @@ on (control pack, D-025).
 | Drive board | stays on; reports the pack under 5 V | powered from the brain over the link (D-025) | - |
 | Brain | stays on; "motor power off", reset needed | control pack (D-025) | - |
 
-CP-V10 results (Simulated, `E6_SIM_CHECKS.md` section 5): wheels: 236 mm from 0.50 m/s on the flat; on the 20 deg
-slope they do **not** stop: from rest 413 mm in 1 s, from 0.25 m/s 650 mm in 1 s (H10 open). Steering: the heading
-turns 18-52 deg while coasting in the tightest arc. Knees: up to 134 N on the L16 (rolling back off the kerb).
+CP-V10 results (Simulated, `E6_SIM_CHECKS.md` section 5): wheels: 234 mm from 0.50 m/s on the flat; on the 20 deg
+slope they do **not** stop: from rest 408 mm in 1 s, from 0.25 m/s 655 mm in 1 s (H10 open). Steering: the heading
+turns 18-35 deg while coasting in the tightest arc on the flat. Knees: up to 144 N on the L16 (rolling back off the kerb).
+On the slope some simulated starts stop by themselves, because the limp front wheels turn outwards and plough. **Never count on that:** it
+depends on small wheel angles and friction, so the worst of several starts is what counts (Owner, 2026-12-29).
 
 When the **control pack** is cut (brain off): the drive board loses its 5 V; the RP2040 stops, the 10 k pull-downs hold
 every driver input low (braked while the motor pack is on), and the PCA9685 loses power (knees stop, servos limp).
@@ -160,10 +162,10 @@ hand on the switch); the first time on the pack is stage 8 with the e-stop in re
   (H5); speed opposite to the command stops a wheel (H8); a failed PCA9685 write is a fault (H15); the brain stops
   everything on kWheelStall or kKneeFault (section 3).
 - **CP-V10 (simulation):** done 2026-12-06 (`E6_SIM_CHECKS.md`, Simulated). H10 is **open**: on the 20 deg slope the
-  coasting robot rolls from rest (413 mm in the first second, over 2 m/s after 3 m); a dynamic brake (motors
-  shorted when K1 drops) only slows it to about 0.1 m/s; the owner's preferred direction is below. H13: the knees see up to 134 N
+  coasting robot rolls from rest (408 mm in the first second, over 2 m/s after 3 m); a dynamic brake (motors
+  shorted when K1 drops) only slows it to about 0.1 m/s; the owner's preferred direction is below. H13: the knees see up to 144 N
   rolling back off the kerb after an e-stop (more than the 106.8 N at rest); S8.11 checks the L16 against it.
-  Flat coast from 0.50 m/s: 236 mm (120-469 mm with the gearbox drag x2 to x0.5).
+  Flat coast from 0.50 m/s: 234 mm (117-468 mm with the gearbox drag x2 to x0.5).
 - **H10, preferred direction (Owner, 2026-12-25; not a design decision yet, no D-number):** a mechanical holding brake
   that a **spring applies and power releases**, so losing the motor power for any reason makes it grip. **H10 stays
   open** until a brake is chosen, built and tested; nothing is bought while the hardware is on hold.
@@ -172,7 +174,7 @@ hand on the switch); the first time on the pack is stage 8 with the e-stop in re
   - To check first: room on the motor (the encoder may be using the rear shaft), mass, release current, and what
     releases it with K1.
   - Proposed step before it (not decided): short the motors when K1 drops. It needs no brake parts, but it only slows
-    the robot: 0.31 m in 3 s against 2.9 m coasting, from rest on 20 deg (Simulated, 2026-12-25).
+    the robot: 0.31 m in 3 s, where coasting passes 3 m, from rest on 20 deg (Simulated).
   - Until then: STOP first on a slope, wheel chocks when parked, nobody below the robot, a safety rope on slope tests.
 - **Board routing (after the hold):** a 1 M pull-down on each knee pot wiper, so an open wiper is caught at rest too
   (DRIVE_BOARD.md section 6).

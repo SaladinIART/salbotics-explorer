@@ -192,7 +192,7 @@ Each problem lists what was **suggested**, and the **practical solution** that w
 - **Status:** fixed (D-031). It was found while writing the manual, not by a test.
 
 ### E4. A powered-off robot cannot brake
-- **Problem:** after the e-stop the robot rolls away on a 20 deg slope: 413 mm in the first second, and 2.2 m/s after 3 m
+- **Problem:** after the e-stop the robot rolls away on a 20 deg slope: 408 mm in the first second, and 2.2 m/s after 3 m
   (Simulated). This is hazard H10.
 - **Cause:** motor drivers need power to brake, and the gearbox drag is too small. The drag is about 0.17 N.m a wheel; the slope pulls with
   0.43 (Calculated).
@@ -241,7 +241,7 @@ All results in this table are Simulated.
 - **Next:** a brake that a **spring applies and power releases** (Owner's preferred direction, 2026-12-25). It must hold
   0.43 N.m a wheel, about 6.2 mN.m at each motor shaft before the gearbox (Calculated, no safety margin or losses).
 - **Practical limits:** the encoder may already use the motor's rear shaft, so check for room first. Fewer brakes must
-  each hold more. Shorting the motors is cheaper but only slows it to a creep: 0.31 m in 3 s against 2.9 m
+  each hold more. Shorting the motors is cheaper but only slows it to a creep: 0.31 m in 3 s, where it otherwise passes 3 m
   (Simulated). It also needs a contact for every motor.
 - **Studied (CP-N8, 2026-12-27): no brake fits these motors.** The motor's shaft is 2 mm and there are 10.9 mm of room where
   20.5 mm is needed. At least four braked wheels are needed for grip. It moves to v2, where the motor is bought with its brake:

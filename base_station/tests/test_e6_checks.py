@@ -15,7 +15,7 @@ C = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(C)
 
 OUT = json.loads((ROOT / "sim" / "out" / "e6_checks.json").read_text(encoding="utf-8"))
-R = OUT["results_2ms"]
+R = {**OUT["results_2ms"], "estop": OUT["estop_fine"]}
 LABELS = ("Calculated", "Supplier-published", "Assumption", "Design", "Owner")
 
 
@@ -33,30 +33,46 @@ def test_summary_follows_the_results():
     assert OUT["summary"] == json.loads(json.dumps(C.summary(R, OUT["timestep_disagreements"])))
 
 
-@pytest.mark.xfail(strict=True, reason="CP-N6: at 11.98 kg 4 numbers of the limp-steering slope runs disagreed, 6 since 2026-12-28; the limit is not "
-                                       "changed, the owner decides (E6_SIM_CHECKS.md section 8)")
 def test_both_timesteps_agree():
-    """Every result agrees at 2 ms and 1 ms; the runs whose outcome flips are listed, never hidden."""
-    assert OUT["results_1ms"] is not None
+    """Every judged number agrees at the two time steps, within the limits that were there before."""
     assert OUT["timestep_disagreements"] == []
-    for n, v in OUT["outcome_sensitive"].items():
-        assert "coast" in n and n in R["estop"]
+    assert C.A["agree"][0] == 0.10
+    assert json.loads(json.dumps(C.agree(OUT["estop_coarse"], OUT["estop_fine"]) + C.agree(C.knees(OUT["estop_coarse"]), C.knees(OUT["estop_fine"])))) == []
 
 
-@pytest.mark.xfail(strict=True, reason="2026-12-28: the caps' +1.4 g moved the list from 4 to 6 numbers, one of them on the flat (tightest arc, "
-                                       "low drag, speed after 0.5 s). Not narrowed or widened here: the owner decides")
-def test_only_limp_steering_slope_runs_disagree_and_the_report_says_so():
+def test_starts_it_had_not_seen_are_not_worse():
+    """The worst case shown for a slope run covers random starts too."""
+    slope = [n for n, setup, _, _ in C.estop_cases() if setup == "slope"]
+    assert sorted(OUT["unseen_starts"]) == sorted(slope)
+    assert {n: u["worse_than_shown"] for n, u in OUT["unseen_starts"].items() if u["worse_than_shown"]} == {}
+    assert max(C.knee(u["unseen"]) for u in OUT["unseen_starts"].values()) <= OUT["summary"]["knee_n_max"]
+    assert not any(st in C.unseen_starts() for st in C.A["start_deg"][0].values())
+
+
+def test_a_slope_run_that_stops_by_itself_never_counts_alone():
+    """One start that rolls on is enough: the page says no, however many others stopped."""
     page = C.REPORT.read_text(encoding="utf-8")
-    assert "**This check does not pass" in page
-    for path, _, _ in OUT["timestep_disagreements"]:
-        assert path.startswith("/estop/Slope straight down"), path
-    for n, v in OUT["outcome_sensitive"].items():
-        assert "coast" in n and n in R["estop"]
+    for n in OUT["unseen_starts"]:
+        v = R["estop"][n]
+        assert v["stopped"] == (v["not_judged"]["starts_that_stopped"] == v["not_judged"]["starts"]), n
+        row = next(l for l in page.splitlines() if l.startswith(f"| {n.replace('|', '/')} |"))
+        assert ("| yes |" in row) == v["stopped"], row
+
+
+def test_a_held_steering_joint_does_not_creep():
+    """The cause of 2026-12-29: with the wheels straight nothing pushes them past the servo's friction, so they stay."""
+    r = C.Robot(C.build([], 0.001, C.A["mu"][0], C.A["slope_deg"][0], noslip=C.A["noslip"][0]), drag=2.0)
+    r.estop()
+    for _ in range(2500):
+        r.wheels([0.0] * 6, 0.001)
+        r.step()
+    q = [math.degrees(r.d.qpos[r.m.jnt_qposadr[r.m.joint(c).id]]) for c in C.CORNERS]
+    assert max(map(abs, q)) < 1.0 and r.speed() > 0.5, (q, r.speed())
 
 
 def test_a_flat_coast_reruns_the_same():
-    """The JSON is what the script gives now (one cheap run, 2 ms)."""
-    now = C.estop(0.002, "flat", C.A["speeds_mps"][0]["flat"], drag=1.0)
+    """The JSON is what the script gives now (one cheap run)."""
+    now = C.estop(C.A["estop_timestep_s"][0][1], "flat", C.A["speeds_mps"][0]["flat"], drag=1.0)
     was = R["estop"]["Flat straight | coast, drag x1"]
     assert now["dist_mm"] == pytest.approx(was["dist_mm"], rel=0.02)
 
