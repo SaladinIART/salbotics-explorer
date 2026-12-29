@@ -2,7 +2,7 @@
 
 Each entry: Question / Evidence / Alternatives / Trade-off / Falsifier / Reopen condition.
 
-Numbers are shared with another repository: entries keep their original D-number, and a new decision takes the next free number (next: **D-045**). Decisions that do not concern Explorer 6 or Gecko are kept elsewhere, so gaps in the sequence are expected.
+Numbers are shared with another repository: entries keep their original D-number, and a new decision takes the next free number (next: **D-051**). Decisions that do not concern Explorer 6 or Gecko are kept elsewhere, so gaps in the sequence are expected.
 
 ## D-022 (2026-11-09): Rover body redesign: two-deck sandwich on M3 hardware (owner, grill)
 - **Context:** owner asked for a body built to common hardware: the Shopee 800-piece stainless hex bolt, nut, spring
@@ -742,7 +742,7 @@ Numbers are shared with another repository: entries keep their original D-number
   e-stop) and a power bank (weight up high, one more thing to charge).
 - **Plan:** `product/rover/PLAN.md`, CP-L1 to CP-L10.
 
-## No number yet (2026-12-29): the e-stop check on a slope judges the worst case (owner)
+## D-050 (2026-12-29): the e-stop check on a slope judges the worst case (owner)
 
 - **Context:** six numbers of the simulated e-stop runs changed with the simulator's time step. The cause: steps that were too coarse, soft friction that let
   a held steering joint creep, and one perfectly straight start, from which rounding decided whether the limp front wheels turned outwards and braked the robot.
