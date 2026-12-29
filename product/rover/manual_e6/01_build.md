@@ -134,7 +134,7 @@ The stack along the pivot, from the body wall out to the wheel:
 1. Every corner has the same bent head, bolted to its arm (4 x M3 and 2 dowels). A 6 mm doubler under the head and a
    6 mm pad over it make the 15 mm seat for two 8 x 22 x 7 mm bearings, glued in.
 2. The knuckle hangs under the head on an 8 mm shoulder bolt through the tyre's centre. From the knuckle up: a 2 mm
-   spacer, a bearing, a 3 mm spacer, a bearing, a 1 mm spacer or shims, the bolt's head. Tighten the thin M6 nut below
+   spacer, a bearing, a 4 mm spacer, a bearing, thin shims if there is play, the bolt's head. Tighten the thin M6 nut below
    to 6 N·m (Design).
 3. The wheel motor bolts to the knuckle (6 x M3 on a 31 mm circle).
 4. On the two middle corners, lock the knuckle to the head with 2 x M3: they do not steer.
