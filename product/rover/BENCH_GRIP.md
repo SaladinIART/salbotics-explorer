@@ -12,7 +12,7 @@ cheapest test that can still change the design.
 |---|---|---|
 | **One** 130 mm rubber wheel with a hexagon socket | 27.49 | Supplier-published: [Robotronik](https://robotronik.com.my/wheel-130mm-hex), read 2026-12-30, 4 in stock, delivery not included |
 | Luggage scale that shows 10 g steps | 20 | Assumption: price not seen; borrow one if you can |
-| 2 kg of weight (two 1 litre bottles of water), a board, tape, string, a bolt through the hub, a ruler | 0 | from the house |
+| 2 kg of weight (two 1 litre bottles of water), a board, two strips of wood, tape, string, a bolt through the hub, a ruler | 0 | from the house |
 
 About RM 47 and delivery. This page first asked for a set of four (RM 161, from a US shop). One is enough, and six are only worth buying
 after the test. The same kind of wheel, if the first is sold out: [QQ Trading](https://qqtrading.com.my/rubber-tire-wheel-125mm-hexagon-mount), RM 40.
@@ -27,15 +27,20 @@ after the test. The same kind of wheel, if the first is sold out: [QQ Trading](h
 
 ## How
 
-1. Bolt the wheel to the board so that it **cannot turn**. Put the weight on the board straight above the wheel; two smooth
-   runners behind it only keep the board level.
+1. Bolt the wheel between two strips of wood under the board so that it **cannot turn**. The strips end about 1 cm above the
+   ground. Put the weight on the board straight above the wheel; two smooth runners about 25 cm behind it only keep the board level.
 2. Weigh what the **wheel** presses on the ground: the scale under the wheel, or lift the board at the wheel with the luggage
    scale. Write it down. About 2 kg is right: one sixth of the robot (Calculated).
-3. Pull the string level, slowly, in the direction the wheel rolls. Read the scale just **before it slides**.
+3. Tie the string to the lower ends of the two strips, **about 1 cm above the ground**. Pull it level, slowly, in the direction the
+   wheel rolls. Read the scale just **before it slides**. If the runners lift, the string is too high.
 4. Grip = pull / weight on the wheel. Do it ten times in each place. **Use the third lowest**, not the average.
 5. Check yourself: the runners alone must need under a tenth of the pull. If not, subtract what they need.
 6. While the wheel is on the ground: measure the height of its centre without the weight and with it. The difference is the squash.
    Also write down the wheel's own weight, its real diameter and width, and the hexagon's size across the flats (12 mm is drawn).
+
+**Why so low:** a high string tips the board forward and presses the wheel harder on the ground, so the grip reads too high. With
+the string at the middle of the wheel, a tyre of 0.59 would read about 0.70 and pass. At 1 cm it reads 0.60 (Calculated: reading =
+grip / (1 - grip x string height / runner distance)). Corrected on 2026-12-30, before any test; the page did not give a height before.
 
 Keep your feet clear of the weight, and do the wet and dusty places off the road.
 
