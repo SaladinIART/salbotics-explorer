@@ -4,7 +4,7 @@
     python start.py slope        another scene: flat rough slope kerb steep rooms twins corridor
     python start.py --check      sets up and checks, opens nothing (do this on every classroom PC the day before)
 
-Windows, Linux and macOS; Python 3.10 or newer (the project is tested with 3.12 and 3.13). The first start needs an internet
+Windows and Linux (a macOS build exists, not tried); Python 3.10 or newer (the project is tested with 3.12 and 3.13). The first start needs an internet
 connection and a few minutes. Everything goes into the folder .venv here; delete that folder to undo it.
 The robot on screen is simulated, but the program inside it is the robot's real firmware.
 """

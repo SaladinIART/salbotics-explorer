@@ -779,3 +779,14 @@ Numbers are shared with another repository: entries keep their original D-number
 - **Alternatives:** take 20 to 30 g out again; filter the warning in the firmware, which would need the real slopes tested again.
 - **Trade-off:** less margin on one bearing pair, and a known weakness: on stones the robot often slows to 0.25 m/s without a slope.
 - **Reopen:** the weighed robot is heavier than 12.04 kg, or learners are slowed by the false warning.
+
+## D-053 (2026-12-30): the hardware hold is lifted for the tyre grip test only (owner)
+
+- **Context:** D-040 stopped all buying until the simulation work was done; it was done on 2026-12-08. Nothing on Explorer 6 is measured. The climb
+  depends mostly on tyre grip: below about 0.59 no motor gets the robot over the 150 mm kerb (Calculated), and the sums take 0.80 (Assumption).
+- **Decision (owner):** the parts on `product/rover/BENCH_GRIP.md` may be bought: one wheel and a luggage scale. Motors, circuit boards, metal and
+  everything else stay on hold. The first student try and the start on a Mac have low priority.
+- **Alternatives:** two workshop quotes for the 7 mm bend first (RM 0; still open); the whole set of four wheels from a US shop (RM 161).
+- **Trade-off:** the wheel found in Malaysia is 60 mm wide and the CAD has 50 mm, so it may only serve the test. That risks about RM 27.
+- **Falsifier / reopen:** the third lowest of ten pulls on a dry kerb gives a grip under 0.65, or the tyre is squashed more than 5 mm by 2 kg (the 5 mm
+  is Claude's proposal, not yet the owner's).
