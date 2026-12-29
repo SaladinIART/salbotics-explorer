@@ -152,3 +152,31 @@ def test_cp_v11d_bstep_rows_advance_by_10_ms():
     out = r.console("bstep ml 60 500", 1.0)
     t = [int(ln.split(",")[0]) for ln in out.splitlines() if ln.count(",") == 4 and ln.split(",")[0].isdigit()]
     assert len(t) > 30 and t[:4] == [0, 10, 20, 30] and len(set(t)) == len(t)
+
+
+def test_the_brain_measures_its_own_scan_time():
+    """Normal driving: a scan every 20 ms, none late, nothing said."""
+    r = moving(3.0)
+    assert "scan 20 ms, longest 20 ms (work 0 ms), late 0" in r.console("status", 0.1)   # the simulated clock stands still in a scan
+    assert "The brain was busy" not in r.log
+
+
+def test_a_late_brain_says_so_and_drives_on():
+    r = moving()
+    for _ in range(70):
+        r.step_ms(brain=False)
+    r.run(1.0, every=0.2, each=keep)
+    assert r.log.count("The brain was busy for") == 1 and "braked the wheels" not in r.log
+    assert r.speed() == pytest.approx(V, rel=0.10)
+    assert ", late 1" in r.console("status", 0.1)
+
+
+def test_a_brain_busy_past_the_watchdog_names_the_reason_for_the_brake():
+    r = moving()
+    braked = False
+    for _ in range(150):
+        r.step_ms(brain=False)
+        braked = braked or abs(r.duty).max() == 0.0
+    assert braked                                            # the drive board, by itself
+    r.run(0.3)
+    assert ": the drive board braked the wheels." in r.log

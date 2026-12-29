@@ -283,11 +283,13 @@ class SilRobot:
             self.d.ctrl[a] = C.A["kt_nm_a"][0] * k * i
 
     # ------------------------------------------------------------ running
-    def step_ms(self):
+    def step_ms(self, brain=True):
+        """brain=False: the brain is busy with something else for this ms; the drive board and the physics go on."""
         self.t_ms += 1
         self.L.sil_set_ms(self.t_ms)
         self._sensors()
-        self.L.sil_update()
+        if brain:
+            self.L.sil_update()
         if self.t_ms % 10 == 0:
             self._board()
         self._motors()

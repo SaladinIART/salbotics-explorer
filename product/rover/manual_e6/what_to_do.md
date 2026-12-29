@@ -45,6 +45,7 @@ and switch off.
 | **"tilt sensor (IMU) not answering"** | It will not drive. Block the wheels if it is on a slope, switch off, carry it. | the sensor works again after a restart |
 | **"the driving phone disconnected"** | It has stopped. Connect again, and look at the robot before you touch the pad. | the phone page shows the robot again |
 | **"drive board not answering"** | Block the wheels. Switch off. Check the cable between the two boards. | it answers after a restart |
+| **"The brain was busy for"** and a time | Look at the robot: if it also says "the drive board braked the wheels", it slowed or stopped by itself. Type `status` and write down the scan time. If it comes back, stop, and check the sensor cables. | the message stays away |
 | **One short beep again and again** (battery low) | Drive back now, not up a slope. | the battery is charged |
 | **"cut-off: motors off"** | Block the wheels: they only brake, so on a slope it creeps. Switch off and carry it. | the battery is charged |
 | **It moves without a command** | Red button. | the cause is found; not in this lesson |
