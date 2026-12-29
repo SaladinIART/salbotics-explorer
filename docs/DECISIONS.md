@@ -790,3 +790,14 @@ Numbers are shared with another repository: entries keep their original D-number
 - **Trade-off:** the wheel found in Malaysia is 60 mm wide and the CAD has 50 mm, so it may only serve the test. That risks about RM 27.
 - **Falsifier / reopen:** the third lowest of ten pulls on a dry kerb gives a grip under 0.65, or the tyre is squashed more than 5 mm by 2 kg (the 5 mm
   is Claude's proposal, not yet the owner's).
+
+## D-054 (2026-12-30): a welded 18650 motor pack and a balance charger (owner)
+
+- **Context:** the motors can ask 18 A, 9 A a cell (Calculated), and no current rating was found for hobby cell holders (gap C4).
+- **Decision (owner):** the motor pack is a welded 3S2P 18650 pack: cells of 15 A continuous or more on the maker's datasheet, a 30 A
+  protection board, a balance lead. The charger is a balance charger for Li-ion and LiPo (Cytron LIP-CR-B6AC, RM 95.00). Not bought: D-040 still holds.
+- **Alternatives:** a 3000 mAh LiPo (RM 85, about 3.7 h, no protection board, soft cells); a 5200 mAh LiPo (145 mm, does not fit the tray);
+  loose cells in holders (no rating).
+- **Trade-off:** it costs more than a LiPo, its price is not known yet (about RM 200 to 370, Assumption), and a shop must build it.
+- **Falsifier / reopen:** no builder makes one piece with a cell datasheet; the price is far over RM 370; or the protection board trips when
+  the motors brake (test on the bench).
