@@ -47,7 +47,9 @@ def test_the_step_costs_come_from_the_parts_list():
     price = {r["item"]: float(r["unit_rm"]) for r in csv.DictReader((R / "rover2_bom.csv").open(encoding="utf-8"))}
     one = lambda word: next(v for k, v in price.items() if word in k)
     text = (R / "E6_STEPS.md").read_text(encoding="utf-8")
-    assert f"about {one('Crawler wheels') + 20:.0f} |" in text                                # wheels and a luggage scale
+    grip = (R / "BENCH_GRIP.md").read_text(encoding="utf-8")
+    need = sum(float(x) for x in re.findall(r"^\|[^|]+\| ([\d.]+) \|", grip.split("## How")[0], re.M))
+    assert f"| about {need:.0f}, delivery" in text and f"About RM {need:.0f} and delivery" in grip   # one wheel and a luggage scale
     parts = one("37D 70:1") + one("Cytron MDD3A") + one("Raspberry Pi Pico") + 35
     assert f"about {parts + 235:.0f} more" in text
 
@@ -74,7 +76,10 @@ def test_no_motor_climbs_the_kerb_below_the_least_grip():
     zc = res["mass"]["com_z_mm"] / 1000
     can = lambda mu: all(U.K.climbable(g, 0.15, w, zc, mu, 0.5)[0] for w in (0, 1, 2))
     assert can(o["least_kerb_grip"] + 0.02) and not can(o["least_kerb_grip"] - 0.02)
-    assert f"below a grip of about {o['least_kerb_grip']}" in (R / "BENCH_GRIP.md").read_text(encoding="utf-8")
+    page = (R / "BENCH_GRIP.md").read_text(encoding="utf-8")
+    assert f"below a grip of about {o['least_kerb_grip']}" in page
+    for grip in (0.65, o["least_kerb_grip"], 0.50):                    # the pull to read on the scale, with 2 kg on the wheel
+        assert f"{2 * grip:.2f}" in page.split("## What the numbers mean")[1]
 
 
 def test_start_checks_the_same_versions_as_the_project():

@@ -9,7 +9,8 @@ Written on 2026-12-29, for the owner. Plain rule: a point is only here if someth
    on and mistakes that are written down.
 2. The largest weakness has not moved: **nothing is measured, and nobody outside has used it.** No desk work can fix that.
 3. The largest threat is simple: a similar rover from NASA's JPL costs a little less, weighs about the same, and has really been built.
-4. New today: the climb depends on **tyre grip**, more than on the motor everybody worried about. The first test can cost RM 181.
+4. New today: the climb depends on **tyre grip**, more than on the motor everybody worried about. The first test costs about RM 47 and delivery
+   (corrected 2026-12-30: one wheel is enough, the picture still says RM 181).
 5. Next step that counts: 3 to 5 students and lesson 1. It costs nothing.
 
 ![One page with the SWOT, the fixes, the five whys and the verdict](swot_img/explorer6_swot.png)
@@ -56,7 +57,7 @@ I chose by one question: **what removes the most doubt for the least money?** No
 
 | Against | Fix made today | Why this one | Result |
 |---|---|---|---|
-| W3, W2 | `python start.py`: one command sets up, builds, makes a test drive and opens the simulator. The program now also builds for Linux and Mac | a lesson nobody can start teaches nobody | works on this Windows laptop; the other systems are **built but not run**: GitHub's new check does that |
+| W3, W2 | `python start.py`: one command sets up, builds, makes a test drive and opens the simulator. The program now also builds for Linux and Mac | a lesson nobody can start teaches nobody | works on this Windows laptop; since 2026-12-30 its test drive also passes on GitHub's Linux; on a Mac it is **built but not run** |
 | W1, T3 | [E6_UNCERTAINTY.md](E6_UNCERTAINTY.md): every unknown varied together, 40,000 times | with little money, the order of tests matters more than their number | grip and knocks decide most; **under a grip of 0.59 no motor climbs the kerb** |
 | W1, T3 | [BENCH_GRIP.md](BENCH_GRIP.md): a grip test with one wheel and a luggage scale, limits set first | cheapest test that can still change the design | written, not done |
 | W4, T3 | [E6_STEPS.md](E6_STEPS.md): five steps from RM 0 to the whole robot, each with a stop limit | stops the project from spending RM 7,382 on trust | owner to accept |
@@ -74,7 +75,7 @@ would restart every strength check before a single number is measured), and more
 |---|---|---|---|
 | W1 nothing measured | very serious | **very serious** | I now know what to measure first. That is not a measurement |
 | W2 no users | very serious | **very serious** | the door is open; nobody has walked in |
-| W3 hard to start | serious | small | one command; Linux and Mac still to be proven by GitHub |
+| W3 hard to start | serious | small | one command; passes on Windows and Linux, not tried on a Mac |
 | W4 heavy and dear | serious | serious | unchanged; only the risk of paying it blindly is smaller |
 | W5 checks miss mistakes | serious | medium | a grip check was added with D-051; the next blind spot is unknown by nature |
 | W6 dead motor count | medium | small | missed in 1 of 47 runs instead of 9 (Simulated) |
