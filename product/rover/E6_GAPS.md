@@ -48,7 +48,7 @@ reversing.
 
 | # | Item | Where |
 |---|---|---|
-| C1 | H10: it rolls away on a slope after the e-stop. Preferred direction: a spring-applied brake. **It does not fit on these motors (CP-N8);** it is a v2 item, chosen with the motor | `E6_SAFETY.md` section 6, [E6_BRAKE_STUDY.md](E6_BRAKE_STUDY.md) |
+| C1 | H10: it rolls away on a slope after the e-stop. Preferred direction: a spring-applied brake. **It does not fit on these motors (CP-N8);** it is a v2 item, chosen with the motor. No ready-made motor with a brake suits this version either (searched 2026-12-30; owner keeps today's motor) | `E6_SAFETY.md` section 6, [E6_BRAKE_STUDY.md](E6_BRAKE_STUDY.md) |
 | C2 | Driving down a kerb is over the design load (see B2): needs a rule or a new design | `E6_SIM_SUMMARY.md` section 2 |
 | C3 | A welded e-stop relay contact is not sensed; only the daily check finds it | `E6_SAFETY.md` section 4 |
 | C4 | Battery: the safety page asks for a balance charger, but no list contains one. At the 3 A limit on all six wheels each cell gives 9 A (Calculated) through a hobby cell holder whose current rating was never checked. **Chosen by the owner (2026-12-30, D-054), not bought:** a made-up pack of high-current cells, a 30 A protection board and a balance charger | `rover2_bom.csv`, [E6_BATTERY.md](E6_BATTERY.md) |
